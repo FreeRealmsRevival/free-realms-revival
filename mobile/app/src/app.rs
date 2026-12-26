@@ -1545,7 +1545,11 @@ impl App {
                 return;
             }
             if !shown {
-                let doing = if play.placed { "Loading the land around you" } else { "Starting your world" };
+                let doing = match (play.placed, play.session.abroad()) {
+                    (true, _) => "Loading the land around you",
+                    (false, true) => "Entering the other world",
+                    (false, false) => "Starting your world",
+                };
                 return hud.message(screen, &["Free Realms".into(), doing.into(), ".".repeat(self.time as usize % 4)]);
             }
         }
@@ -1615,7 +1619,9 @@ impl App {
             hud.write(said_at + Vec2::new(0.0, f32::from(i) * SAID_ROW), Face::Body, SAID, [1.0, 1.0, 1.0, *alpha], part);
         }
         if !play.placed {
-            hud.centered(Vec2::new(screen.size.x * 0.5, screen.size.y * 0.3), 12.0, WHITE, "Returning to your world...");
+            // Also when a lost connection is made again.
+            let doing = if play.session.abroad() { "Entering the other world..." } else { "Returning to your world..." };
+            hud.centered(Vec2::new(screen.size.x * 0.5, screen.size.y * 0.3), 12.0, WHITE, doing);
         }
     }
 

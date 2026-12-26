@@ -270,7 +270,8 @@ impl Session {
         self.connect(false);
     }
 
-    /// Whether the player makes a character for somebody else's world. The own one waits.
+    /// Whether this is about somebody else's world: the player is in it, on the way there, or makes a character for
+    /// it. The own one waits.
     pub fn abroad(&self) -> bool {
         self.trip.is_some()
     }
