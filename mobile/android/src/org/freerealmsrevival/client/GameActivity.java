@@ -57,6 +57,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private int entry = -1;
     /** Return empties the line, and the game is not to take that for writing. */
     private boolean emptying;
+    /** After return, until the game says where the writing goes on: the line has only what was typed since. */
+    private boolean returned;
     private String font = "";
     private Focus focus;
     private Fetch fetch;
@@ -525,6 +527,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             emptying = true;
             line.setText("");
             emptying = false;
+            returned = true;
             return true;
         });
         return line;
@@ -534,10 +537,16 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     public void typing(String text) {
         runOnUiThread(() -> {
             if (panel != null) return;
+            // The game did not listen after return. Letters typed since then belong to this text.
+            String early = returned ? line.getText().toString() : "";
+            returned = false;
+            String now = text + early;
             // The same text again would only move the caret.
-            if (!line.getText().toString().equals(text)) {
-                line.setText(text);
+            if (!line.getText().toString().equals(now)) {
+                line.setText(now);
                 line.setSelection(line.length());
+            } else if (!early.isEmpty()) {
+                game.write(now, false);
             }
             line.setVisibility(View.VISIBLE);
             line.requestFocus();
@@ -602,6 +611,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     }
 
     private void endLine() {
+        returned = false;
         if (line.getVisibility() != View.VISIBLE) return;
         line.setVisibility(View.GONE);
         // After return the game has the line already and ignores this one.
