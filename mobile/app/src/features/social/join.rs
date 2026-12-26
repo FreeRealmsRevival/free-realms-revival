@@ -273,11 +273,13 @@ impl Join {
     }
 
     fn world(&mut self, world: Known, ui: &mut Ui) -> Step {
-        let mut body = ui.window(&world.login.to_string(), Vec2::new(560.0, 280.0));
+        let mut body = ui.window(&world.login.to_string(), Vec2::new(620.0, 280.0));
         let mut buttons = body.bottom(ROW);
+        // Four of one width, also on the narrowest phone.
+        let wide = (buttons.size().x - 3.0 * GAP) / 4.0;
         ui.text(body.top(26.0), WHITE, &format!("You play {} there.", world.name));
         ui.text(body.top(26.0), FAINT, &format!("Server: {}", worlds::fingerprint(&world.identity)));
-        if ui.button(buttons.right(150.0), "Play") {
+        if ui.button(buttons.right(wide), "Play") {
             return self.realm(world.login, world.broker, world.identity, None).map_or_else(
                 |error| Step::Failed(error, None),
                 |realm| {
@@ -287,19 +289,20 @@ impl Join {
             );
         }
         buttons.right(GAP);
-        if ui.button(buttons.right(170.0), "Other character") {
+        if ui.button(buttons.right(wide), "Other character") {
             let known = Details { login: world.login, broker: world.broker, identity: Some(world.identity) };
             self.handle = book().ok().and_then(|book| book.handle(&world.identity).map(Into::into)).unwrap_or_default();
             return Step::Server(known, world.identity);
         }
         buttons.right(GAP);
-        if ui.button(buttons.right(150.0), "Take off the list") {
+        if ui.button(buttons.right(wide), "Take off the list") {
             // The key stays, so that adding it again leads to the same characters.
             return match book().and_then(|mut book| book.forget(world.login)) {
                 Ok(()) => Step::List,
                 Err(error) => Step::Failed(error, None),
             };
         }
+        buttons.right(GAP);
         if ui.button(buttons, "Back to the list") { Step::List } else { Step::World(world) }
     }
 
