@@ -14,7 +14,7 @@ use osfr_tools::housing::{LotSnapshot, PERMISSION_CAN_VISIT};
 use osfr_tools::housing_service::{HouseBroadcast, Request, decode_request};
 use std::cell::LazyCell;
 
-/// (R) House invitations one player can still answer; an older one goes unanswered.
+/// (R) House invitations one player can still answer; with more, one of them goes unanswered.
 const OPEN_INVITES: usize = 16;
 
 /// None means neither visits nor publication may disclose this owner's lots. A profile
