@@ -5,7 +5,7 @@
  "title_id": 7487410,
  "description_id": 7487411,
  "icon_id": 316,
- "difficulty": 3,
+ "difficulty": 2,
  "entry": {
   "min_combat_level": 8,
   "quest_ids": [
@@ -443,7 +443,7 @@
  ],
  "rewards": {
   "coins": 25,
-  "job_xp": 50,
+  "job_xp": 150,
   "wheel": [],
   "drops": []
  },

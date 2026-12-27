@@ -4085,6 +4085,9 @@ impl Gameplay {
                         return Ok(out);
                     }
                     if self.direct_quests && let Some(window) = self.opening()?.window(guid) {
+                        if let Some(refused) = self.busy_interaction_refusal() {
+                            return Ok(refused);
+                        }
                         out.replies.push(self.opening_window_packet(&window, character.guid)?);
                         return Ok(out);
                     }
@@ -4502,18 +4505,11 @@ impl Gameplay {
         out: &mut Outcome,
     ) -> io::Result<()> {
         if !self.abilities()?.supports_basic(self.profiles()?.active()) {
-            let outfit_before = self
-                .inventory
-                .profile_attachments(self.profiles()?.active())?;
-            let profiles = self.profiles.as_mut().ok_or_else(|| unloaded("profiles"))?;
-            let reply = profiles.select(43, &self.inventory)?;
+            self.restore_job(43, character.guid, out)?;
             out.changed = true;
-            out.replies.push(reply);
-            out.replies.extend(self.ability_activation_for(43)?);
             out.replies
                 .push(chat::system("Switched to Brawler for the opening cave."));
             self.opening_equipment_events(out)?;
-            self.announce_profile_outfit(character.guid, &outfit_before, true, out)?;
         }
         let job = self.profiles()?.active();
         let result = self

@@ -131,6 +131,11 @@ impl Gameplay {
         let Some(window) = window.filter(|_| yes && !self.busy_outside_housing()) else {
             return Ok(true);
         };
+        // The cave refuses a player who is down; the quest must not be taken without it.
+        if !ends && self.encounter()?.player_health().0 == 0 {
+            out.replies.push(chat::system("You're knocked out. Get back up first."));
+            return Ok(true);
+        }
         let result = self.opening_mut()?.on_interaction(window.actor)?;
         self.apply_opening(result, out)?;
         self.opening_equipment_events(out)?;
@@ -143,7 +148,8 @@ impl Gameplay {
 
     /// What follows the journal's own packets: an answered window gives the camera back, and
     /// whoever took a quest back goes straight on with the next, as the regional givers do
-    /// (`npc_quest_end_49_14`).
+    /// (`npc_quest_end_49_14`). The client keeps its bars down after a yes or a closed end screen
+    /// until 26/29, so a refused one sends it too.
     pub(super) fn follow_opening_answer(
         &self,
         inner: &[u8],
@@ -155,21 +161,18 @@ impl Gameplay {
             return Ok(());
         }
         let opening = self.opening()?;
-        let answered = window_answer(inner)?.is_some();
-        if answered {
+        let answer = window_answer(inner)?;
+        if answer.is_some() {
             out.replies.push(END_DIALOG_26_4.to_vec());
         }
         let after = opening.journal_entries();
-        let changed = |new: fn(&OpeningJournalEntry) -> bool| {
-            after.iter().zip(before).find(|(now, then)| new(now) && !new(then)).map(|(now, _)| now.quest_id)
-        };
-        let handed_in = changed(|entry| entry.rewarded);
+        let handed_in = after.iter().zip(before).find(|(now, then)| now.rewarded && !then.rewarded);
         let next = handed_in
-            .and_then(|id| opening.stages().iter().find(|stage| stage.id == id))
+            .and_then(|(now, _)| opening.stages().iter().find(|stage| stage.id == now.quest_id))
             .and_then(|stage| opening.window(stage.turnin_guid));
         if let Some(offer) = next {
             out.replies.push(self.opening_window_packet(&offer, player_guid)?);
-        } else if answered && (handed_in.is_some() || changed(|entry| entry.accepted).is_some()) {
+        } else if answer.is_some_and(|(_, yes, _)| yes) {
             out.replies.push(DISMISS_QUEST_26_29.to_vec());
         }
         Ok(())

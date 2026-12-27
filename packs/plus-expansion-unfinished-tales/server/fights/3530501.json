@@ -5,7 +5,7 @@
  "title_id": 7489014,
  "description_id": 7489015,
  "icon_id": 39979,
- "difficulty": 5,
+ "difficulty": 2,
  "entry": {
   "min_combat_level": 14,
   "quest_ids": [
@@ -14,9 +14,9 @@
   "starter": {
    "definition": "dorn",
    "at": [
-    486,
-    65.5,
-    1743
+    472,
+    65.3,
+    1749
    ],
    "roam": 0
   }
@@ -140,7 +140,7 @@
        },
        {
         "signal": {
-         "name": "again"
+         "name": "once_more"
         }
        }
       ]
@@ -264,10 +264,25 @@
    ]
   },
   {
-   "id": "over",
+   "id": "again",
    "when": {
     "signal": {
      "name": "again"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "memory",
+     "count": 3,
+     "at": "dark"
+    }
+   ]
+  },
+  {
+   "id": "once_more",
+   "when": {
+    "signal": {
+     "name": "once_more"
     }
    },
    "spawn": [
@@ -325,6 +340,30 @@
    "when": {
     "signal": {
      "name": "again"
+    }
+   },
+   "do": [
+    {
+     "say": {
+      "text_id": 7489007,
+      "how": "notice_yellow"
+     }
+    },
+    {
+     "on": "actor:dorn",
+     "say": {
+      "text_id": 7489008,
+      "how": "bubble"
+     },
+     "wait_ms": 2500
+    }
+   ]
+  },
+  {
+   "id": "over_once_more",
+   "when": {
+    "signal": {
+     "name": "once_more"
     }
    },
    "do": [
@@ -412,7 +451,7 @@
  ],
  "rewards": {
   "coins": 25,
-  "job_xp": 50,
+  "job_xp": 325,
   "wheel": [],
   "drops": []
  },

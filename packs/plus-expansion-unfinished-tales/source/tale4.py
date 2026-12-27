@@ -130,7 +130,7 @@ gripped = {
         {"id": "grip", "when": {"health_below": {"pct": 66}}, "once": True, "do": [
             say("It won't let me fall! I can't even fall!"), {"signal": {"name": "grip"}}]},
         {"id": "grip_again", "when": {"health_below": {"pct": 33}}, "once": True, "do": [
-            say("Iliya? Why are you so far away?"), {"signal": {"name": "grip"}}]},
+            say("Iliya? Why are you so far away?"), {"signal": {"name": "grip_again"}}]},
         {"id": "over", "when": {"died": {}}, "once": True, "do": [say("Oh. I'm tired. I'm really tired. How nice."), {"yield": {}}]}]}}
 wraith = {"definition_id": foe(21), "name": "Hungry Wraith", "name_id": label("Hungry Wraith"), "model_id": 751, "rank": "minion",
           "behaviour": {"notice": 40, "chase_limit": 90, "move_speed": 4.5, "stance": {"move": "chase", "attack": "melee"}}}
@@ -140,7 +140,8 @@ attacks["tales_grave"] = {
     "kind": "burst", "at": "target", "range": 18, "radius": 3, "hit": 1.6, "windup_ms": 500, "animation": 1111, "land_effect": 15194,
     "note": "(R) The Unfinished Tales: the thing in the ground reaches for the spot where the player stood. Timing and size chosen by us; "
             "the animation and the effect are the client's."}
-DOOR = [-1882, -20.1, 1322]
+DOOR = [-1880, -19.1, 1325]
+GRIPS = ("grip", "grip_again")
 isle = fight(
     1, "Bring Iliya", "Lukov can't let go of the relic, and it won't let go of him. When it holds him tight, nothing can hurt him. "
     "Click Iliya: her crystals make it let go!", 11413,
@@ -150,13 +151,14 @@ isle = fight(
      "iliya": {"definition": "iliya", "at": [130, 3.73, 177], "heading": 1.571}},
     {"graves": [[138, 3.53, 177], [163, 2.75, 189], [154, 4.37, 154]]},
     [{"id": "first", "when": {"fight_started": {"after_ms": 2500}}, "spawn": [{"definition": "wraith", "count": 2, "at": "graves"}]},
-     {"id": "fed", "when": {"signal": {"name": "grip"}}, "spawn": [{"definition": "wraith", "count": 2, "at": "graves"}]}],
+     *({"id": name, "when": {"signal": {"name": name}}, "spawn": [{"definition": "wraith", "count": 2, "at": "graves"}]} for name in GRIPS)],
     [{"id": "boss", "kind": "defeat", "text_id": battle("Free Lukov from the relic"), "target": {"actor": "boss"}, "primary": True}],
     [{"id": "she_came", "when": {"fight_started": {"after_ms": 4500}}, "once": True, "do": [
         {**HELP, **say("Lukov! It's me. I'm taking you home, and you're not going to argue.")}]},
-     {"id": "held", "when": {"signal": {"name": "grip"}}, "do": [
+     {"id": "held", "when": {"signal": {"name": "grip"}}, "do": (held := [
          {**BOSS, "set": {"invulnerable": True}}, {"phase": {"n": 1}},
-         say("Nothing can hurt him now! Click Iliya!", "notice_yellow"), {"signal": {"name": "late"}, "wait_ms": 14000}]},
+         say("Nothing can hurt him now! Click Iliya!", "notice_yellow"), {"signal": {"name": "late"}, "wait_ms": 14000}])},
+     {"id": "held_again", "when": {"signal": {"name": "grip_again"}}, "do": held},
      {"id": "asked", "when": {"talked": {"tag": "actor:iliya"}}, "cooldown_ms": 1000, "if": GRIP, "do": hum},
      {"id": "by_herself", "when": {"signal": {"name": "late"}}, "if": GRIP, "do": hum}],
     {"definition": "lukov", "at": DOOR, "roam": 0}, 5, level=13, difficulty=5, alone=45, prizes=14105)
@@ -165,7 +167,7 @@ door(20, "Bring Iliya", "Lukov", 404, DOOR, 1.571, isle, "bs_random_encounter_01
 quest(5, "Bring Iliya", ILIYA,
       "Go to the Isle of Tears with Iliya and free Lukov from the relic.",
       "Lukov is on <b>the hill in the north of the island</b>. You swim ahead, and Mucklewhump rows me over with the crystals.<br><br>"
-      "Go in a <b>fighting job</b>. But don't hurt him more than you have to. Please. He's still Lukov.",
+      "Go in a <b>fighting job</b>, and bring your best weapon. But don't hurt him more than you have to. Please. He's still Lukov.",
       [win(3530401, "Free Lukov on the hill of the Isle of Tears"),
        talk(ILIYA, "Go back to Iliya in Blackspore", [
            ("He walked out of there on his own feet. He even complained about my rowing. I almost cried.", "Is he all right?"),

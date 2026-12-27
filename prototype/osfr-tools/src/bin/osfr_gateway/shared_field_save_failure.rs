@@ -93,7 +93,7 @@ pub(super) fn tick_and_step(server: &mut Server, now: u64) {
 }
 
 /// Half a second on. On a slow disk the last step took longer than that, and a session ends when its clock goes back.
-fn later(server: &Server, now: u64) -> u64 {
+pub(super) fn later(server: &Server, now: u64) -> u64 {
     (now + 500).max(server.start.elapsed().as_millis() as u64)
 }
 

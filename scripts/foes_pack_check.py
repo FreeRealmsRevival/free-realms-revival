@@ -8,6 +8,7 @@ Usage: python3 scripts/foes_pack_check.py packs/plus-foes-big-nap [--client DIR]
 """
 import argparse
 import sys
+from collections import Counter
 from pathlib import Path
 
 import story_pack_check as story
@@ -24,6 +25,7 @@ EMPTY = {"quest_nodes.json": {"node_types": [], "pools": [], "spawns": []},
          "jobs.json": {"records": [{"quest_ids": {"$append": []}}]}}
 
 MOST_STEPS = 8  # steps of one behaviour rule (brain/program.rs)
+CARD_LEVEL = {3: 5, 4: 9, 5: 13}  # the level the client's start card asks for, by difficulty (texts 4199 to 4201)
 NO_PICTURE = 189  # "Undefined Image Set" in the client's ImageSets.txt
 
 
@@ -49,6 +51,17 @@ def said(value):
     here = value.get("say") or {}
     found = set(here.get("text_ids", [])) | ({here["text_id"]} if "text_id" in here else set())
     return found | {text for part in value.values() for text in said(part)}
+
+
+def signals(fight):
+    """The name of every signal a fight sends, once per rule that sends it, and twice for a rule that comes back."""
+    rules = [rule for kind in fight["kinds"].values() for rule in kind.get("behaviour", {}).get("rules", [])]
+    for rule in rules + fight.get("script", []):
+        for step in rule["do"]:
+            if "signal" in step:
+                yield step["signal"]["name"]
+                if "every" in rule["when"]:
+                    yield step["signal"]["name"]
 
 
 class Checker(story.Checker):
@@ -108,6 +121,9 @@ class Checker(story.Checker):
         shipped = [story.read(path) for path in (CONTENT / "fights").glob("*.json")]
         most = {kind: {key: max(fight.get("rewards", {}).get(key) or 0 for fight in shipped if fight["kind"] == kind)
                        for key in ("coins", "job_xp", "wheel_coins")} for kind in ("battle", "dungeon")}
+        pay = story.read(CONTENT / "combat_rules.json")["pay"]  # the least the server pays, whatever the file says
+        for kind in most:
+            most[kind]["job_xp"] = max(most[kind]["job_xp"], *pay[f"{kind}_xp"])
         doors = {door["fight"]: door for door in self.doors}
         taken = {*self.npc_ids, *self.bodies}
         for door in self.doors:
@@ -137,6 +153,14 @@ class Checker(story.Checker):
                 for rule in kind.get("behaviour", {}).get("rules", []):
                     if not 1 <= len(rule["do"]) <= MOST_STEPS:
                         self.fail(f"{where} {name}", f"rule {rule['id']} has {len(rule['do'])} steps, the server takes 1 to {MOST_STEPS}")
+            says, level = CARD_LEVEL.get(fight.get("difficulty")), fight["entry"].get("min_combat_level") or 0
+            if says and level > says:
+                self.fail(where, f"is for level {level}, but the start card says \"Requires a level {says} combat job\"")
+            sent = Counter(signals(fight))
+            for wave in fight.get("waves", []):  # the server lets a wave come once, whatever calls it a second time
+                name = wave["when"]["signal"]["name"] if "signal" in wave["when"] else None
+                if sent[name] > 1 and "repeat" not in wave:
+                    self.fail(where, f"calls wave {wave['id']} {sent[name]} times with signal {name}, but a wave comes once")
             for prize in fight["rewards"].get("wheel", []):
                 if prize["item_id"] not in self.items:
                     self.fail(where, f"prize {prize['item_id']} does not exist")

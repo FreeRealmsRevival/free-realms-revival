@@ -5,7 +5,7 @@
  "title_id": 7489813,
  "description_id": 7489814,
  "icon_id": 9555,
- "difficulty": 5,
+ "difficulty": 2,
  "entry": {
   "min_combat_level": 16,
   "quest_ids": [
@@ -135,7 +135,7 @@
        },
        {
         "signal": {
-         "name": "ask"
+         "name": "ask_again"
         }
        }
       ]
@@ -285,10 +285,25 @@
    ]
   },
   {
-   "id": "called",
+   "id": "ask",
    "when": {
     "signal": {
      "name": "ask"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "talon",
+     "count": 2,
+     "at": "shadows"
+    }
+   ]
+  },
+  {
+   "id": "ask_again",
+   "when": {
+    "signal": {
+     "name": "ask_again"
     }
    },
    "spawn": [
@@ -432,7 +447,7 @@
  ],
  "rewards": {
   "coins": 25,
-  "job_xp": 50,
+  "job_xp": 325,
   "wheel": [
    {
     "item_id": 75418,
