@@ -8,9 +8,11 @@ use super::admin::{self, player_name};
 use super::api::Session;
 use super::config::{Access, Config};
 use super::doctor::{self, Level, SERVERS};
-use super::files::{Running, World, fingerprint, random};
+use super::files::{Running, World, fingerprint, hold_saves, random};
 use super::mods;
+use super::terms;
 use super::system::{self, FINISHED, STOP, clean, write_private};
+use osfr_tools::older_world::{Kept, keep};
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::fs::{self, File};
@@ -21,7 +23,10 @@ use std::process::{Child, Command, Stdio};
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant, SystemTime};
 
-const START_LIMIT: Duration = Duration::from_secs(120);
+/// (R) A computer that always needs longer could never host. One that ends by itself is noticed at once.
+const START_LIMIT: Duration = Duration::from_secs(10 * 60);
+/// (R) Meanwhile the host reads this often that it still goes on.
+const STILL_STARTING: Duration = Duration::from_secs(2 * 60);
 /// Saving takes well under a second; a disk that is slow for this long is broken.
 const STOP_LIMIT: Duration = Duration::from_secs(30);
 /// More crashes than this within the window end the run: something is really wrong.
@@ -30,6 +35,8 @@ const CRASH_WINDOW: Duration = Duration::from_secs(600);
 /// A log moves to `<name>.log.1` once it is this large.
 const LOG_LIMIT: u64 = 32 * 1024 * 1024;
 const PLAYERS_EVERY: Duration = Duration::from_secs(5);
+/// (R) Meanwhile nobody hears a stop request or sees a crash, so a game server that hangs gets no more than this.
+const PLAYERS_LIMIT: Duration = Duration::from_secs(2);
 
 const GAME: usize = 0;
 const LOGIN: usize = 1;
@@ -65,6 +72,9 @@ pub fn run(world: &World) -> Result<u8, String> {
     if world.is_running() {
         return Err("This server is already running. See: freerealms-server status".into());
     }
+    if !terms::may_start(world, &config)? {
+        return Ok(0);
+    }
     let problems: Vec<_> =
         doctor::examine(world, &config, false).into_iter().filter(|found| found.level == Level::Bad).collect();
     if !problems.is_empty() {
@@ -77,6 +87,7 @@ pub fn run(world: &World) -> Result<u8, String> {
         let _ = fs::remove_file(old);
     }
     world.clear_old_locks();
+    keep_older_world(world)?;
     let identity = world.identity()?;
     world.secret("listing.key")?;
     world.ensure_accounts()?;
@@ -112,6 +123,17 @@ pub fn run(world: &World) -> Result<u8, String> {
     clean_stop?;
     say("Stopped. Everything is saved.");
     Ok(0)
+}
+
+/// A complete copy, as `backup` makes it, before this version changes a world of an older one. If the installer has just
+/// made its backup, the two share their files.
+pub fn keep_older_world(world: &World) -> Result<(), String> {
+    let _saves = hold_saves(&world.data)?;
+    if let Kept::In(copy) = keep(&world.state(), &world.backups(), "freerealms-from-", |to| world.copy_settings(to))? {
+        say(&format!("An older version ran this world last. A copy of all of it, as it was, is kept in {}", copy.display()));
+        say("To go back to that version, install it and use: freerealms-server restore with that folder. Never put single files back.");
+    }
+    Ok(())
 }
 
 impl Supervisor<'_> {
@@ -251,6 +273,7 @@ impl Supervisor<'_> {
     /// `Ok(false)`: a stop was asked for meanwhile.
     fn wait_ready(&mut self, which: usize) -> Result<bool, String> {
         let begun = Instant::now();
+        let mut told = begun;
         loop {
             self.show(which);
             if self.servers[which].ready {
@@ -274,6 +297,10 @@ impl Supervisor<'_> {
             }
             if begun.elapsed() > START_LIMIT {
                 return Err(format!("The {} server took too long to start.", plain(which)));
+            }
+            if told.elapsed() >= STILL_STARTING {
+                told = Instant::now();
+                say(&format!("The {} server is still starting. This can take a few minutes on a slow or busy computer.", plain(which)));
             }
             std::thread::sleep(Duration::from_millis(100));
         }
@@ -468,6 +495,9 @@ fn login_arguments(world: &World, config: &Config, mods: &[PathBuf], look_packs:
             "--listing-key-file".into(),
             path(world.key("listing.key")),
         ]);
+        if config.listed {
+            arguments.push("--listed".into());
+        }
     }
     network(config, &mut arguments);
     arguments
@@ -497,8 +527,28 @@ fn readable(line: &str, event: &Value) -> Option<String> {
         "new_account_held" => Some(
             "a new player has to wait: too many new accounts from their internet connection (new_accounts_per_address in server.conf)".into(),
         ),
+        "server_busy" => Some(format!(
+            "this computer cannot keep up with {} players: new ones are turned away until it can. Set max_players lower, or use a faster computer", event["players"]
+        )),
+        "server_short_of_memory" => Some(format!(
+            "the memory is nearly used up with {} players: new ones are turned away until there is room. Set max_players lower, or use a computer with more memory", event["players"]
+        )),
+        "server_has_little_memory" => Some(format!(
+            "this computer has almost no memory left with only {} players. Use one with at least 2 GB, or the system may stop the server", event["players"]
+        )),
+        "server_has_memory_again" => Some("there is memory for new players again".into()),
+        "server_busy_over" => Some(format!("the load is ordinary again ({} players): new ones can join", event["players"])),
+        "login_turned_away" if event["busy"] == true => Some("a player was turned away at the login: too much load".into()),
+        "login_turned_away" if event["accounts"].is_u64() => Some(format!(
+            "a new player was turned away at the login: there are {} accounts, and no more are allowed (max_accounts in server.conf)", event["accounts"]
+        )),
+        "login_turned_away" => Some(format!("a player was turned away at the login: all {} places are taken (max_players in server.conf)", event["places"])),
         "admission_refused" => Some(format!("turned away {} connection attempts{reason}", event["count"])),
-        "card_unavailable" => Some("the card game is off, because another program uses its port".into()),
+        "card_unavailable" => Some(format!(
+            "card games are off because Windows or another program is using TCP port {}. They start by themselves once it's free",
+            event["port"].as_u64().unwrap_or(17782)
+        )),
+        "card_listening" => Some("card games are on".into()),
         "player_reports_numbers_unchecked" => Some(format!(
             "the account numbers in the player reports could not be checked{reason}: after an old backup, look at the characters before you ban by number"
         )),
@@ -538,10 +588,12 @@ impl Players {
             return;
         }
         self.next = Some(Instant::now() + PLAYERS_EVERY);
+        let until = Some(Instant::now() + PLAYERS_LIMIT);
         if self.session.as_ref().is_none_or(|(at, _)| *at != address) {
-            self.session = Session::open(world, address).ok().map(|session| (address, session));
+            self.session = Session::open_until(world, address, until).ok().map(|session| (address, session));
         }
-        let Some((_, session)) = &self.session else { return };
+        let Some((_, session)) = &mut self.session else { return };
+        session.until = until;
         let Ok(rows) = session.get("/players/online") else {
             self.session = None;
             return;
@@ -614,6 +666,10 @@ mod tests {
         let accounts = |text: &str| login_arguments(&world, &Config::parse(text).unwrap(), &[], None).join(" ");
         assert!(!accounts("").contains("--new-accounts-per-address"));
         assert!(accounts("new_accounts_per_address = 12").contains("--new-accounts-per-address 12"));
+        assert!(accounts("access = public\naddress = 8.8.4.4\nlisted = yes").contains("--listed"));
+        for quiet in ["access = public\naddress = 8.8.4.4", "listed = yes"] {
+            assert!(!accounts(quiet).contains("--listed"), "{quiet}");
+        }
         let usual = gateway_arguments(&world, &Config::default(), &[]);
         assert!(!usual.iter().any(|a| osfr_tools::server_rules::FLAGS.contains(&a.as_str())));
         let config = Config::parse("cheats = on\nstarting_coins = 500\nxp_rate = 200").unwrap();
@@ -630,6 +686,8 @@ mod tests {
         let removed = line(json!({"event": "field_player_removed", "guid": 7, "character": null, "instance": 0, "reason": "internal_error"}));
         assert_eq!(removed.unwrap(), "character 7 was sent out, because something of theirs broke the shared area 0 (internal_error)");
         assert_eq!(line(json!({"event": "account_enrolled", "account_id": 3, "peer": "203.0.113.9"})).unwrap(), "a new account was made (number 3)");
+        let cards = line(json!({"event": "card_unavailable", "port": 17782, "reason": "in use"})).unwrap();
+        assert!(cards.contains("card games are off") && cards.contains("TCP port 17782"), "{cards}");
         let held = line(json!({"event": "new_account_held", "listed": false}));
         assert_eq!(held.unwrap(), "a new player has to wait: too many new accounts from their internet connection (new_accounts_per_address in server.conf)");
         let hostile = line(json!({"event": "arena_faulted", "reason": "\u{1b}[31mBob\n"})).unwrap();

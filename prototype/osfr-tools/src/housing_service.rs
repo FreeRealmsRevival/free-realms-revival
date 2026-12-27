@@ -48,6 +48,7 @@ use crate::inventory::{
 };
 use crate::startup_world::{self, ActorLook, NpcSpawn};
 use crate::world;
+use crate::staged::Staged;
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -66,6 +67,8 @@ use std::{
 mod wire;
 
 pub mod creative;
+mod farming;
+pub use farming::FarmDone;
 mod surfaces;
 mod teleport;
 pub(crate) use teleport::Teleporters;
@@ -219,6 +222,9 @@ pub struct HousingLotDefinition {
     /// recorded. A deed names at most one lot (`HousingContent::validate`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub deed: Option<LotDeed>,
+    /// The client's own picture of this lot for the housing directory, without `_thumb.dds`.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub picture: String,
     /// P-housing (R): granted beside the starter on the first 127/23, once per character. The
     /// wiki lists the Wilds Farm as free and its tutorial quest ("Click the Wilds Farm option in
     /// your Houses Browser", client text 435268) expects it in the list already. Its deed is
@@ -541,7 +547,9 @@ pub enum Request {
     Invite {
         guest_guid: u64,
     },
-    DeclineInvite,
+    DeclineInvite {
+        house_guid: u64,
+    },
     /// 127/17: the owner's name for the house.
     SetName(String),
     /// 127/23: the client asks once per session whether it has a house to receive.
@@ -606,7 +614,7 @@ pub fn decode_request(inner: &[u8]) -> Result<Request, RequestError> {
         let guest_guid = crate::le::u64(body, 0).ok_or(RequestError::Truncated)?;
         return match count {
             0 if opcode == OP_INVITE => Ok(Request::Invite { guest_guid }),
-            0 => Ok(Request::DeclineInvite),
+            0 => Ok(Request::DeclineInvite { house_guid: guest_guid }),
             count => Err(RequestError::TrailingBytes { count }),
         };
     }
@@ -908,6 +916,8 @@ pub enum StockOperation {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum ServiceError {
+    /// A seed that can't be planted or a piece that can't be placed, in the player's words.
+    Refused(&'static str),
     /// The datagram is not a recovered housing request this build can route.
     MalformedRequest(RequestError),
     /// A recovered request whose remaining fields are not decoded; `missing` names them.
@@ -1016,45 +1026,46 @@ impl ServiceError {
     /// message always fits the codec's string bound.
     pub fn denial_message(&self) -> String {
         let text = match self {
+            Self::Refused(text) => text,
             Self::Housing(
                 HousingError::NotPropertyOwner
                 | HousingError::InvalidOwner
                 | HousingError::NotPermitted,
             ) => "Only the lot owner can edit this lot.",
             Self::Housing(HousingError::LotLocked) => "This lot is locked.",
-            Self::Housing(HousingError::FixtureLimitReached) => "Fixture limit reached.",
+            Self::Housing(HousingError::FixtureLimitReached) => "You've reached the limit for items on this lot.",
             Self::Housing(HousingError::OutsideBuildArea) => {
-                "That position is outside the build area."
+                "That spot is outside the build area."
             }
             Self::Housing(HousingError::InstanceAlreadyPlaced { .. }) => {
-                "That item is already placed."
+                "You've already placed that item."
             }
-            Self::Housing(HousingError::UnknownFixture) => "That fixture is no longer on this lot.",
+            Self::Housing(HousingError::UnknownFixture) => "That item isn't on this lot anymore.",
             Self::Housing(
                 HousingError::InvalidPlacement
                 | HousingError::NonFiniteTransform
                 | HousingError::TransformOutOfBounds
                 | HousingError::NonUnitFacing,
-            ) => "That placement is not valid.",
-            Self::UnknownInstance { .. } => "That item is not in this character's inventory.",
-            Self::UnresolvedSelection { .. } => "That fixture selection is no longer available.",
+            ) => "You can't put that there.",
+            Self::UnknownInstance { .. } => "You don't have that item in your bag.",
+            Self::UnresolvedSelection { .. } => "That item isn't available anymore.",
             Self::FixtureDefinitionUnknown { .. }
             | Self::FixtureDefinitionAmbiguous { .. }
-            | Self::FixtureConfigInvalid(_) => "That item has no placeable fixture definition.",
+            | Self::FixtureConfigInvalid(_) => "You can't place that item in a house.",
             Self::HousingContentInvalid(_)
             | Self::ContentJson(_)
-            | Self::HouseSceneUnavailable { .. } => "That house is unavailable.",
-            Self::EditModeRequired => "Enter edit mode before changing fixtures.",
-            Self::NoSurface => "This lot has no customizable wall or floor.",
+            | Self::HouseSceneUnavailable { .. } => "That house isn't available.",
+            Self::EditModeRequired => "Turn on edit mode before you change anything.",
+            Self::NoSurface => "You can't change the walls or floors on this lot.",
             Self::WrongSurface => "That item doesn't match this wall or floor.",
-            Self::NotInHouse { .. } => "Enter a lot before editing it.",
-            Self::StockRejected { .. } => "The inventory could not apply that change.",
+            Self::NotInHouse { .. } => "Go to a lot before you edit it.",
+            Self::StockRejected { .. } => "Couldn't update your bag with that change.",
             Self::MalformedRequest(RequestError::UnknownOpcode { .. }) => {
-                "This house option does not work yet."
+                "This house option doesn't work yet."
             }
-            Self::MalformedRequest(_) => "The server could not read that house request.",
+            Self::MalformedRequest(_) => "The server didn't understand that. Try again.",
             Self::UnresolvedRequest { .. } | Self::Housing(_) => {
-                "Fixture placement denied."
+                "You can't place that here."
             }
         };
         text.to_string()
@@ -1159,6 +1170,10 @@ pub enum FixtureActor {
     Spawn(Box<NpcSpawn>),
     /// 35/3 RemoveNpc of this actor guid.
     Remove(u64),
+    /// 35/14: this actor's new model.
+    Model(u64, i32),
+    /// A complete farm packet (family 188).
+    Packet(Vec<u8>),
     /// 35/46 or 35/48, targeting only a server-bound house surface.
     Customize {
         guid: u64,
@@ -1172,11 +1187,15 @@ impl FixtureActor {
     pub fn encode_inner(&self) -> io::Result<Vec<u8>> {
         match self {
             Self::Spawn(npc) => world::unframe_tunnel(&startup_world::build_add_npc(npc)),
+            Self::Packet(packet) => Ok(packet.clone()),
             Self::Customize {
                 guid,
                 remove,
                 detail,
             } => detail.actor_packet(*guid, *remove),
+            Self::Model(guid, model) => {
+                Ok(crate::consumable_effects::encode_temporary_appearance(*model, *guid))
+            }
             Self::Remove(guid) => Ok(crate::abilities::effect_packets::encode_remove_gracefully(
                 *guid, 0,
             )),
@@ -1488,7 +1507,7 @@ pub struct HousingService {
     /// instance, keyed by actor. The client guide documents the selection echo; its owning
     /// catalogue is unrecovered, so inventory authorization remains an explicit server binding.
     selections: BTreeMap<(u64, u32), u32>,
-    house_definitions: BTreeMap<i32, HousingLotDefinition>,
+    house_definitions: Staged<BTreeMap<i32, HousingLotDefinition>>,
     starter_property_id: Option<i32>,
     starter_kit: Option<StarterKit>,
     /// T872: other characters' lots copied in for a visit. Served like any lot (edits stay the
@@ -1500,7 +1519,11 @@ pub struct HousingService {
     /// Content, not save state; off until `with_creative_catalog`.
     creative_catalog: bool,
     /// Pictures that are hung upright when they are put on a wall (`creative::upright`). Content.
-    upright_models: BTreeSet<i32>,
+    upright_models: Staged<BTreeSet<i32>>,
+    /// `creative::piece_limit`; content too.
+    piece_limit: usize,
+    /// The farm table; content too. `None` without `farm.json`.
+    farm: Option<Arc<crate::farm::FarmContent>>,
 }
 
 impl HousingService {
@@ -1511,12 +1534,14 @@ impl HousingService {
             entered: BTreeMap::new(),
             edit_mode: BTreeMap::new(),
             selections: BTreeMap::new(),
-            house_definitions: BTreeMap::new(),
+            house_definitions: Staged::default(),
             starter_property_id: None,
             starter_kit: None,
             foreign: BTreeMap::new(),
             creative_catalog: false,
-            upright_models: BTreeSet::new(),
+            upright_models: Staged::default(),
+            piece_limit: creative::PIECE_LIMIT,
+            farm: None,
         }
     }
 
@@ -1540,8 +1565,29 @@ impl HousingService {
 
     /// The models `creative::upright` straightens on a wall. A later turn by hand is kept.
     pub fn with_upright_models(mut self, models: BTreeSet<i32>) -> Self {
-        self.upright_models = models;
+        self.upright_models = models.into();
         self
+    }
+
+    pub fn with_piece_limit(mut self, pieces: usize) -> Self {
+        self.piece_limit = pieces;
+        self
+    }
+
+    /// Refuse a piece above `piece_limit`, or topsoil above the farm's own limit, before anything is
+    /// taken from the bag. Pieces that already stand are never touched.
+    fn room_for(&self, definition: i32) -> Result<(), ServiceError> {
+        let lots = self.state().lots;
+        if lots.iter().map(|lot| lot.fixtures.len()).sum::<usize>() >= self.piece_limit {
+            return Err(ServiceError::Refused("You can't place any more items. Put some away first."));
+        }
+        let farm = self.farm.as_ref().filter(|farm| farm.soil_fixture == definition);
+        let soil = lots.iter().flat_map(|lot| &lot.fixtures);
+        let soil = soil.filter(|piece| piece.fixture_definition_id == definition).count();
+        if farm.is_some_and(|farm| soil >= farm.soil_limit) {
+            return Err(ServiceError::Refused("You can't lay any more topsoil. Take some away first."));
+        }
+        Ok(())
     }
 
     /// The item a catalog selector names, while the catalog is on.
@@ -2021,7 +2067,7 @@ impl HousingService {
                 self.set_permission(actor_guid, house_guid, guest_guid, level)?;
                 Ok(ServiceOutcome { changed: true, ..ServiceOutcome::default() })
             }
-            Request::DeclineInvite => Ok(ServiceOutcome::default()),
+            Request::DeclineInvite { .. } => Ok(ServiceOutcome::default()),
             Request::SetName(name) => {
                 let house_guid = self.house_of(actor_guid)?;
                 // An empty name goes back to the property's own. Visitors' clients would read
@@ -2198,6 +2244,7 @@ impl HousingService {
             actors.push(self.fixture_actor(&placed, saved.fixture_definition_id)?);
         }
         surfaces::replay(&mut actors, &scene.name, &lot, true)?;
+        actors.extend(self.farm_info(&shown));
         let (spawn_position, spawn_rotation) =
             (definition.arrival_position(), definition.spawn_rotation);
         self.entered.insert(actor_guid, house_guid);
@@ -2316,6 +2363,13 @@ impl HousingService {
             actors: Vec::new(),
             changed: false,
         })
+    }
+
+    /// The housing directory's picture of this kind of lot; empty when the content names none.
+    pub fn lot_picture(&self, property_id: i32) -> &str {
+        self.house_definitions
+            .get(&property_id)
+            .map_or("", |lot| &lot.picture)
     }
 
     /// Every lot of one owner this service holds, a visit's foreign copies included (127/14 for
@@ -2465,6 +2519,7 @@ impl HousingService {
         };
         let row = self.config.row_for_item_definition(definition_id)?;
         let fixture_definition_id = row.fixture_definition_id;
+        self.room_for(fixture_definition_id)?;
         let mut transform = transform;
         if self.upright_models.contains(&row.model_id) {
             transform.rotation =
@@ -2514,7 +2569,10 @@ impl HousingService {
                 HousingReply::FixtureUpdate(update),
                 HousingReply::HouseInfo(self.house_info(actor_guid, &saved)),
             ],
-            actors: vec![actor],
+            actors: [Some(actor), self.soil_changed(&saved, fixture_definition_id)]
+                .into_iter()
+                .flatten()
+                .collect(),
             changed: true,
         })
     }
@@ -2538,8 +2596,8 @@ impl HousingService {
         // Mirror of placement: the real inventory gets the unit back before the staged lot commits.
         // Housing keys its ledger on the fixture definition, so the item definition the backpack
         // knows is resolved through the same configuration row the placement used.
-        // A creative piece (T870) was never an item, so nothing comes back.
-        if !creative::is_placed_id(proposal.instance_id) {
+        // A creative piece (T870) was never an item, and used-up topsoil is none any more.
+        if !creative::is_placed_id(proposal.instance_id) && !self.used_up(house_guid, fixture_guid) {
             let item_definition_id = self
                 .config
                 .row_for_fixture_definition(proposal.definition_id)?
@@ -2554,7 +2612,9 @@ impl HousingService {
                 HousingReply::FixtureRemove(FixtureRemove { fixture_guid }),
                 HousingReply::HouseInfo(self.house_info(actor_guid, &saved)),
             ],
-            actors: vec![FixtureActor::Remove(fixture_actor_guid(fixture_guid))],
+            actors: std::iter::once(FixtureActor::Remove(fixture_actor_guid(fixture_guid)))
+                .chain(self.soil_changed(&saved, proposal.definition_id))
+                .collect(),
             changed: true,
         })
     }
@@ -2583,14 +2643,16 @@ impl HousingService {
         let shown = self.shown(&lot);
         let mut returns = Vec::with_capacity(shown.fixtures.len());
         let mut removed = Vec::with_capacity(shown.fixtures.len());
-        let actors = fixture_removals(&shown);
+        let mut actors = fixture_removals(&shown);
         for fixture in &shown.fixtures {
             let outcome =
                 staged.pickup_fixture(actor_guid, house_guid, fixture.fixture_guid, &mut ledger)?;
             let StagedChange::Return(proposal) = outcome.staged else {
                 return Err(ServiceError::Housing(HousingError::UnknownFixture));
             };
-            if !creative::is_placed_id(proposal.instance_id) {
+            if !creative::is_placed_id(proposal.instance_id)
+                && !self.used_up(house_guid, fixture.fixture_guid)
+            {
                 let row = self
                     .config
                     .row_for_fixture_definition(proposal.definition_id)?;
@@ -2608,6 +2670,7 @@ impl HousingService {
         self.selections.retain(|&(actor, _), _| actor != actor_guid);
         let saved = self.housing.saved_fixtures(house_guid)?;
         removed.push(HousingReply::HouseInfo(self.house_info(actor_guid, &saved)));
+        actors.extend(self.farm_info(&saved));
         Ok(ServiceOutcome {
             zone_change: None,
             replies: removed,
@@ -2791,6 +2854,7 @@ impl HousingService {
             unknown22: String::new(),
             unknown23: String::new(),
             unknown24: false,
+            farm: self.farm_record(lot),
         })
     }
 
@@ -2991,7 +3055,7 @@ impl HousingService {
         };
         let mut npc = NpcSpawn {
             actor_id: fixture_actor_guid(placed.fixture_guid),
-            model_id: row.model_id,
+            model_id: self.crop_model(placed).unwrap_or(row.model_id),
             scale: placed.transform.scale,
             position: [x, y, z, 1.0],
             rotation: FixtureTransform::facing(placed.transform.rotation),

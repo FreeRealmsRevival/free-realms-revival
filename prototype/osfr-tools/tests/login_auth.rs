@@ -32,13 +32,14 @@ fn credential_failure_lockout_recovery_success_reset_and_unknown_capacity() {
     assert!(limits.allow(hash, later));
     limits.failed(hash, later);
     assert!(limits.allow(hash, later));
-    for n in 1u32..1024 {
+    // More wrong names than are remembered: the oldest goes, and nobody new is kept out.
+    for n in 1u32..=1024 {
         let mut hash = [0; 32];
         hash[..4].copy_from_slice(&n.to_le_bytes());
         assert!(limits.allow(hash, later));
+        limits.failed(hash, later);
     }
-    assert!(!limits.allow([255; 32], later));
-    assert!(limits.allow([255; 32], later + Duration::from_secs(600)));
+    assert!(limits.allow([255; 32], later));
 }
 
 fn setup() -> (AccountStore, u64, SigningKey, LoginAuth, Instant) {
@@ -256,8 +257,10 @@ fn table_caps_refuse_growth_and_expired_entries_free_capacity() {
         .collect();
     // Player 0 gets in and starts again. The newest token took the first place in the table, and
     // player 1 has the oldest.
-    auth.redeem(&store, tokens[0].as_bytes(), now + ms(300)).unwrap();
-    tokens[0] = enter(&mut auth, 0, now + ms(300)).unwrap();
+    // The clock never runs back: a token from the future would be dropped.
+    let again = now + ms(MAX_TOKENS as u64);
+    auth.redeem(&store, tokens[0].as_bytes(), again).unwrap();
+    tokens[0] = enter(&mut auth, 0, again).unwrap();
     let later = later + ms(1);
     assert_eq!(
         enter(&mut auth, MAX_TOKENS, later - ms(1)),

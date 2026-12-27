@@ -527,7 +527,8 @@ impl Inventory {
 /// or per purchase cost seconds and ~50 MiB each. The key includes each file's
 /// size and modification time, so edited content is parsed again.
 fn shared_content(directory: &Path) -> io::Result<Arc<Content>> {
-    type Key = (PathBuf, Option<[u8; 32]>, Option<[u8; 32]>, [Option<(u64, SystemTime)>; 7]);
+    type Stamp = (u64, SystemTime, Option<[u8; 32]>);
+    type Key = (PathBuf, Option<[u8; 32]>, Option<[u8; 32]>, [Option<Stamp>; 7]);
     static CACHE: OnceLock<Mutex<HashMap<Key, Arc<Content>>>> = OnceLock::new();
     // inventory.json (~2 MB) is keyed by its content: a same-size rewrite inside
     // one timestamp tick must not return the old definitions. The ~50 MB
@@ -546,10 +547,20 @@ fn shared_content(directory: &Path) -> io::Result<Arc<Content>> {
         Err(error) if error.kind() == io::ErrorKind::NotFound => None,
         Err(error) => return Err(error),
     };
-    let stamp = |name| {
-        fs::metadata(directory.join(name))
-            .ok()
-            .and_then(|m| Some((m.len(), m.modified().ok()?)))
+    // Windows moves a file's time in coarse steps: a second write of the same size can keep the
+    // first one's time. So a file that was just written is also keyed by its content.
+    let stamp = |name| -> Option<Stamp> {
+        let path = directory.join(name);
+        let metadata = fs::metadata(&path).ok()?;
+        let time = metadata.modified().ok()?;
+        let digest = if crate::content_cache::just_written(time) {
+            let mut hasher = Sha256::new();
+            io::copy(&mut File::open(&path).ok()?.take(MAX_CATALOGUE_FILE), &mut hasher).ok()?;
+            Some(hasher.finalize().into())
+        } else {
+            None
+        };
+        Some((metadata.len(), time, digest))
     };
     // Standalone item imports must not inherit an unrelated bundled shop.
     let shop_enabled = crate::content::npc_shop_enabled(directory);
@@ -583,7 +594,8 @@ fn shared_content(directory: &Path) -> io::Result<Arc<Content>> {
 
 impl Inventory {
     pub fn load(directory: &Path, state: Option<InventoryState>) -> io::Result<Self> {
-        let content = shared_content(directory)?;
+        // Reading and hashing the item list again for every login held up everybody else.
+        let content = crate::content_cache::cloned(directory, "inventory", || shared_content(directory))?;
         let state = state
             .or_else(|| content.initial_state.clone())
             .unwrap_or_else(|| content.default_state.clone());
@@ -716,6 +728,16 @@ impl Inventory {
                 return Err(invalid("invalid inventory profiles"));
             }
         }
+        // The captured login proves an equipment span for each of its own jobs. An added job has none:
+        // its worn items reach the client in its own row of the self data (`added_rows`).
+        let captured_jobs: Vec<i32> = profiles.keys().copied().collect();
+        // Content without a job list filters nothing by job, and stays so.
+        if !profiles.is_empty() {
+            for (id, allowed_classes) in crate::profiles::added_jobs() {
+                let job = Profile { id, allowed_classes, slots: (1..=5).collect() };
+                profiles.entry(id).or_insert(job);
+            }
+        }
         let initial_state = manifest.initial_state;
         let mut supported_equipment = initial_state
             .as_ref()
@@ -780,10 +802,7 @@ impl Inventory {
         }
         if !kinds.contains(&("coins".into(), 0))
             || !kinds.contains(&("items".into(), 0))
-            || content
-                .profiles
-                .keys()
-                .any(|id| !kinds.contains(&("equipment".into(), *id)))
+            || captured_jobs.iter().any(|id| !kinds.contains(&("equipment".into(), *id)))
         {
             return Err(invalid("missing proven inventory span"));
         }
@@ -939,6 +958,16 @@ impl Inventory {
     /// or a list longer than `MAX_REWARD_BUNDLE`, is `false`, never a panic.
     pub fn accepts_reward_bundle(&self, items: &[(i32, u32)]) -> bool {
         items.len() <= MAX_REWARD_BUNDLE && self.clone().grant_bundle(0, items).is_ok()
+    }
+
+    /// What a player reads when the bag did not take `items`: `full`, unless this world does not know
+    /// one of them. Then no room helps, and the host's log names the item.
+    pub fn gather_refusal(&self, items: impl IntoIterator<Item = i32>, full: &'static str) -> &'static str {
+        let Some(item) = items.into_iter().find(|item| !self.has_definition(*item)) else {
+            return full;
+        };
+        println!("{}", serde_json::json!({"event": "gather_unknown_item", "item": item}));
+        "You can't gather that right now."
     }
 
     /// Whether the login 35/37 catalogue already carried this row to the client.
@@ -1132,6 +1161,12 @@ impl Inventory {
             bytes.extend(entry.category.to_le_bytes());
         }
         bytes
+    }
+
+    /// 35/37 with the definitions of these items, for a window that shows what nobody here owns.
+    pub fn definitions_of(&self, ids: &[i32]) -> Option<Vec<u8>> {
+        let rows: Vec<_> = ids.iter().filter_map(|&id| Some(self.sent(id)?.bytes.clone())).collect();
+        (!rows.is_empty()).then(|| v2_fixes::encode_definition_batch_v2(&rows, &[]).ok())?
     }
 
     pub fn definitions_packet(&self) -> Vec<u8> {
@@ -1991,7 +2026,7 @@ impl Inventory {
                 }
                 let (slot, profile) = (read(inner, 4)?, read(inner, 8)?);
                 if player.is_some_and(|p| !p.profile_ranks.contains_key(&profile)) {
-                    return Ok(refused("That class is not unlocked."));
+                    return Ok(refused("You haven't unlocked that job."));
                 }
                 // The client hides the body under Chest and Legs and draws nothing in its place:
                 // taking either off leaves holes (native 2026-12-23), so they are only swapped.
@@ -2211,7 +2246,7 @@ fn ineligible(
 ) -> Option<String> {
     let need = &definition.requirement;
     let Some(&rank) = player.profile_ranks.get(&profile_id) else {
-        return Some("That class is not unlocked.".into());
+        return Some("You haven't unlocked that job.".into());
     };
     if need.members_only && !player.member {
         return Some("This item is for members only.".into());
@@ -2222,7 +2257,7 @@ fn ineligible(
     }
     let min_rank = need.min_rank.max(slot_min_rank(slot));
     if rank < min_rank {
-        return Some(format!("This item needs class rank {min_rank}."));
+        return Some(format!("You need to be level {min_rank} in this job to use this item."));
     }
     let expired = item
         .rental

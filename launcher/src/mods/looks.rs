@@ -62,9 +62,9 @@ fn find<'a>(row: &[Record<'a>], kind: u8) -> Option<&'a [u8]> {
 
 /// The file with one more name in its list.
 pub(super) fn add(actor: &[u8], new: &New) -> Result<Vec<u8>> {
-    let odd = || "the game's own file is not as expected.".to_owned();
+    let odd = || "the game's own file isn't what the launcher expected.".to_owned();
     let all = records(actor).ok_or_else(odd)?;
-    let old = find(&all, PICTURES).ok_or("this model of the game wears no pictures.")?;
+    let old = find(&all, PICTURES).ok_or("this model from the game doesn't use any pictures.")?;
     let mut rows = Vec::new();
     for (_, row) in records(old).ok_or_else(odd)?.into_iter().filter(|(kind, _)| *kind == ROW) {
         rows.push((records(row).ok_or_else(odd)?, row));

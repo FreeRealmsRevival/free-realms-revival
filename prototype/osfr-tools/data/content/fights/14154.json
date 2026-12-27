@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "id": 14154,
+  "kind": "battle",
+  "title_id": 440132,
+  "description_id": 440036,
+  "icon_id": 660,
+  "difficulty": 2,
+  "entry": {
+    "starter": {
+      "definition": "boss",
+      "at": [
+        498,
+        8.85,
+        2303
+      ],
+      "roam": 0
+    },
+    "quest_ids": [
+      3020039
+    ],
+    "min_combat_level": 7
+  },
+  "place": {
+    "zone": 1292,
+    "arena": "FabledRealms",
+    "arrive": [
+      494,
+      9.3,
+      2338
+    ],
+    "heading": [
+      0,
+      0,
+      -1
+    ],
+    "exit_door": [
+      492,
+      9.05,
+      2347
+    ],
+    "exit_requires_use": true
+  },
+  "rules": {
+    "knockouts": 5,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "boss": {
+      "definition_id": 1415401,
+      "name": "Jarvus",
+      "name_id": 440132,
+      "model_id": 4051,
+      "rank": "boss",
+      "max_health": 45000,
+      "boss": true,
+      "nameplate": "normal",
+      "scale": 1.2,
+      "behaviour": {
+        "notice": 30,
+        "chase_limit": 60,
+        "move_speed": 4,
+        "stance": {
+          "move": "chase",
+          "attack": "melee"
+        },
+        "rules": [
+          {
+            "id": "wrench",
+            "when": {
+              "every": {
+                "ms": 9000,
+                "first_ms": 4000
+              }
+            },
+            "if": [
+              {
+                "target_within": 14
+              }
+            ],
+            "do": [
+              {
+                "attack": {
+                  "id": "skullz_wrench"
+                }
+              }
+            ]
+          },
+          {
+            "id": "haymaker",
+            "when": {
+              "every": {
+                "ms": 15000,
+                "first_ms": 9000
+              }
+            },
+            "if": [
+              {
+                "target_within": 3.5
+              }
+            ],
+            "do": [
+              {
+                "attack": {
+                  "id": "skullz_haymaker"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "thug": {
+      "definition_id": 1415402,
+      "name": "Skullz Thug",
+      "name_id": 439217,
+      "model_id": 4011,
+      "texture_alias": "skullz_mohawkthug",
+      "rank": "normal",
+      "nameplate": "normal",
+      "behaviour": {
+        "notice": 30,
+        "chase_limit": 60,
+        "move_speed": 4.5,
+        "stance": {
+          "move": "chase",
+          "attack": "melee"
+        }
+      }
+    },
+    "hooligan": {
+      "definition_id": 1415403,
+      "name": "Skullz Hooligan",
+      "name_id": 439218,
+      "model_id": 4011,
+      "texture_alias": "skullz_mohawkthug",
+      "rank": "normal",
+      "nameplate": "normal",
+      "behaviour": {
+        "notice": 30,
+        "chase_limit": 60,
+        "move_speed": 4.5,
+        "stance": {
+          "move": "chase",
+          "attack": "melee"
+        }
+      }
+    }
+  },
+  "actors": {
+    "boss": {
+      "definition": "boss",
+      "at": [
+        498,
+        8.85,
+        2303
+      ],
+      "heading": 0,
+      "boss": true
+    },
+    "guard_1": {
+      "definition": "thug",
+      "at": [
+        492,
+        9.25,
+        2311
+      ],
+      "heading": 0
+    },
+    "guard_2": {
+      "definition": "thug",
+      "at": [
+        504,
+        8.95,
+        2311
+      ],
+      "heading": 0
+    }
+  },
+  "points": {
+    "camp": [
+      [
+        488,
+        9.15,
+        2297
+      ],
+      [
+        506,
+        8.65,
+        2299
+      ],
+      [
+        486,
+        9.9,
+        2316
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "help_1",
+      "when": {
+        "health_below": {
+          "tag": "actor:boss",
+          "pct": 75
+        }
+      },
+      "spawn": [
+        {
+          "definition": "hooligan",
+          "count": 2,
+          "at": "camp"
+        }
+      ]
+    },
+    {
+      "id": "help_2",
+      "when": {
+        "health_below": {
+          "tag": "actor:boss",
+          "pct": 50
+        }
+      },
+      "spawn": [
+        {
+          "definition": "thug",
+          "count": 2,
+          "at": "camp"
+        }
+      ]
+    },
+    {
+      "id": "help_3",
+      "when": {
+        "health_below": {
+          "tag": "actor:boss",
+          "pct": 25
+        }
+      },
+      "spawn": [
+        {
+          "definition": "hooligan",
+          "count": 2,
+          "at": "camp"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "jarvus",
+      "kind": "defeat",
+      "text_id": 440046,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    }
+  ],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [],
+    "drops": []
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 439737, 440036, 440046, 440132, 439217, 439218; Models.txt 4011, 4051 dwarf_m_jarvus.adr."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) No footage. The place is a flat spot among the Skullz near the valley's gold veins; the battle uses a copy of it. His attacks are those of the Skullz mechanics. Numbers, order, ranks, level 7 and rewards are chosen, after Jintaka (14150)."
+    }
+  ]
+}

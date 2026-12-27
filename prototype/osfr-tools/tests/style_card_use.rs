@@ -185,7 +185,7 @@ fn a_gateway_without_the_tables_refuses_and_keeps_the_card() {
     assert!(outcome.nearby.is_empty() && !outcome.gameplay_changed && !outcome.state_changed);
     assert!(contains(
         &outcome.replies,
-        b"Style cards are not available on this server."
+        b"Style cards aren't available on this server."
     ));
     assert_eq!(gateway.snapshot(), before);
 }

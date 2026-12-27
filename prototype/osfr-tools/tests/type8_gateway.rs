@@ -425,7 +425,7 @@ fn wrong_or_locked_miner_profile_is_refused() {
     let mut gateway = fixture.gateway(locked, true);
     let outcome = say(&mut gateway, "realm mine", 2_000);
     assert!(
-        chat_text(&outcome).contains("not unlocked"),
+        chat_text(&outcome).contains("haven't unlocked"),
         "an unlocked Miner is required even with dev tools on"
     );
     assert!(active_instance(&gateway).is_none());
@@ -494,7 +494,7 @@ fn the_reachable_gather_strings_are_byte_identical() {
     let mut gateway = fixture.gateway(locked, true);
     assert_eq!(
         chat_text(&say(&mut gateway, "realm mine", 2_000)).trim_end(),
-        "The Miner job is not unlocked in this save."
+        "You haven't unlocked the Miner job."
     );
 
     // Unlocked but not the active job.

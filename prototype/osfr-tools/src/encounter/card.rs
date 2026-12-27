@@ -27,9 +27,14 @@ const BONUS_CATEGORY: i32 = 4;
 /// The opening cave's single row names Darkthorne's defence; natively accepted as sent.
 const CAVE_GOAL_NAME: i32 = 4419610;
 
+/// How many a battle row's goal counts: summoned helpers are none of it (`goal_progress`).
+fn goal_total(completion_only: bool, enemies: &[Actor]) -> usize {
+    if completion_only { 1 } else { enemies.iter().filter(|a| a.summon_below_percent.is_none()).count() }
+}
+
 impl FieldBattle {
     pub(super) fn goal_total(&self) -> usize {
-        if self.completion_only { 1 } else { self.enemies.len() }
+        goal_total(self.completion_only, &self.enemies)
     }
 
     /// The coins its start card names: the wheel's slot, or without a wheel (the client spins
@@ -95,16 +100,11 @@ impl EncounterEngine {
     /// The card of the encounter now running (a zone-ready refresh when `launch`).
     pub(super) fn details(&self, d: &Dungeon, a: &ActiveEncounter, launch: bool) -> Vec<u8> {
         let goals = match d.guide {
-            Some(_) => vec![GoalRow {
-                key: d.objective_id,
-                name: CAVE_GOAL_NAME,
-                category: 0,
-                total: d.enemies.len() as i32,
-            }],
+            Some(_) => vec![own_goal(d, d.enemies.len() as i32)],
             None => self.card_goals(
                 d.id,
                 d.objective_id,
-                if d.completion_only { 1 } else { d.enemies.len() },
+                goal_total(d.completion_only, &d.enemies),
             ),
         };
         details_packet(
@@ -117,6 +117,15 @@ impl EncounterEngine {
             &goals,
         )
     }
+}
+
+/// The one goal of an encounter without a fight file. The opening cave's own id names no text.
+pub(super) fn own_goal(d: &Dungeon, total: i32) -> GoalRow {
+    let mut row = goal_row(d.objective_id, false, total);
+    if d.guide.is_some() {
+        row.name = CAVE_GOAL_NAME;
+    }
+    row
 }
 
 fn client_goal(row: &GoalRow) -> crate::minigame::Goal {

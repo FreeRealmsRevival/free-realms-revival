@@ -338,7 +338,49 @@
       "title_string_id": 94275,
       "giver_npc_id": 9000000467,
       "prerequisite_quest_ids": [],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "interact_actor",
+          "id": 1,
+          "text_string_id": 46329,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 94528 'Click on the Cooking Table in front of Simone ...'; 46329 is the short goal Helena's lesson uses."
+            },
+            {
+              "kind": "client",
+              "evidence": "FabledRealms_4_-32.gcnk object 1254768785 is that table."
+            }
+          ],
+          "actor_guid": 100000095456
+        },
+        {
+          "kind": "craft_recipe",
+          "id": 2,
+          "text_string_id": 21837,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 21837 'Cook up some Spiralmint Steak', 94534 '... to make 2 whole steaks'."
+            }
+          ],
+          "recipe_id": 33,
+          "quantity": 2
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 40322,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 40322 'Give Simone the Spiralmint Steaks'."
+            }
+          ],
+          "npc_id": 9000000467
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
@@ -373,10 +415,6 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
@@ -390,12 +428,64 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Closes with Simone's own 21841; 94277 of this block thanks the player for helping Auguste."
         }
       ],
       "description_string_id": 94276,
       "intro_text_string_id": 94274,
-      "end_text_string_id": 94277,
-      "enabled": false
+      "end_text_string_id": 21841,
+      "enabled": true,
+      "acceptance": {
+        "recipe_ids": [
+          33
+        ],
+        "items": [
+          {
+            "definition_id": 2877,
+            "count": 6,
+            "source": [
+              {
+                "kind": "wiki",
+                "evidence": "Chef recipe list, revision 45318: three Bundles of Spiralmint per steak; Simone supplies two steaks' worth (Global.Text 94534)."
+              }
+            ]
+          },
+          {
+            "definition_id": 2862,
+            "count": 6,
+            "source": [
+              {
+                "kind": "wiki",
+                "evidence": "Chef recipe list, revision 45318: three Bat Meat per steak; Simone supplies two steaks' worth (Global.Text 94534)."
+              }
+            ]
+          },
+          {
+            "definition_id": 2889,
+            "count": 6,
+            "source": [
+              {
+                "kind": "wiki",
+                "evidence": "Chef recipe list, revision 45318: three Bundles of Bumbleberry per steak; Simone supplies two steaks' worth (Global.Text 94534)."
+              }
+            ]
+          },
+          {
+            "definition_id": 2900,
+            "count": 6,
+            "source": [
+              {
+                "kind": "wiki",
+                "evidence": "Chef recipe list, revision 45318: three Spice per steak; Simone supplies two steaks' worth (Global.Text 94534)."
+              }
+            ]
+          }
+        ]
+      },
+      "job": 45
     },
     {
       "id": 3050007,

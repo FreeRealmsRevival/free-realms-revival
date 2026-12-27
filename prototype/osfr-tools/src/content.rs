@@ -270,6 +270,7 @@ pub(crate) enum AnyOfFamily {
     Defeat,
     CompleteDungeon,
     FinishMinigame,
+    PerformPetTrick,
 }
 
 /// One leaf of a [`ContentGoal::AnyOf`]. The leaf names only the id the event carries;
@@ -286,6 +287,7 @@ pub enum AnyOfTarget {
     /// One terminal battle win, under the same id as the plain goal.
     CompleteDungeon { encounter_id: u32 },
     FinishMinigame { minigame_id: u32 },
+    PerformPetTrick { trick_id: u32 },
 }
 
 impl AnyOfTarget {
@@ -297,6 +299,7 @@ impl AnyOfTarget {
             Self::Defeat { .. } => AnyOfFamily::Defeat,
             Self::CompleteDungeon { .. } => AnyOfFamily::CompleteDungeon,
             Self::FinishMinigame { .. } => AnyOfFamily::FinishMinigame,
+            Self::PerformPetTrick { .. } => AnyOfFamily::PerformPetTrick,
         }
     }
 
@@ -308,6 +311,7 @@ impl AnyOfTarget {
             Self::CompleteDungeon { encounter_id } => {
                 (*encounter_id != 0).then_some(u64::from(*encounter_id))
             }
+            Self::PerformPetTrick { trick_id } => (*trick_id != 0).then_some(u64::from(*trick_id)),
             Self::TalkToNpc { npc_id } => (*npc_id != 0).then_some(*npc_id),
             Self::CollectItem { item_id } => u64::try_from(*item_id).ok().filter(|id| *id > 0),
             Self::GatherResource { resource_id } => {
@@ -634,6 +638,17 @@ pub enum ContentGoal {
         count: u32,
         source: Vec<SourceTag>,
     },
+    /// Care for the summoned pet: one kind of it or, without `work`, any. `mood` is the happiness
+    /// (0 to 100) the pet must have after it.
+    PetCare {
+        id: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        work: Option<crate::pets::CareWork>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        mood: Option<u32>,
+        count: u32,
+        source: Vec<SourceTag>,
+    },
     EquipItem {
         id: u32,
         definition_id: i32,
@@ -709,6 +724,15 @@ pub enum ContentGoal {
         count: u32,
         source: Vec<SourceTag>,
     },
+    /// Work on the player's own farm; `seed_item` names the crop, absent for any.
+    FarmWork {
+        id: u32,
+        work: crate::farm::Work,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        seed_item: Option<i32>,
+        count: u32,
+        source: Vec<SourceTag>,
+    },
     /// (R) T790: one counter that accepts any one of 2..=16 same-family targets. Any
     /// matching event counts toward the single `count`; an id outside the alternatives
     /// (or another family) counts nothing. A collect event of quantity 3 counts 3.
@@ -737,6 +761,7 @@ impl ContentGoal {
             | Self::CraftRecipe { id, .. }
             | Self::FinishMinigame { id, .. }
             | Self::PerformPetTrick { id, .. }
+            | Self::PetCare { id, .. }
             | Self::EquipItem { id, .. }
             | Self::VisitPosition { id, .. }
             | Self::TrickOrTreat { id, .. }
@@ -746,6 +771,7 @@ impl ContentGoal {
             | Self::CompleteDungeon { id, .. }
             | Self::UseAbility { id, .. }
             | Self::UseItem { id, .. }
+            | Self::FarmWork { id, .. }
             | Self::AnyOf { id, .. } => *id,
         }
     }
@@ -1477,6 +1503,7 @@ fn check_goal_sources(owner: &str, goal: &ContentGoal) -> Result<(), ContentErro
         | ContentGoal::CraftRecipe { id, source, .. }
         | ContentGoal::FinishMinigame { id, source, .. }
         | ContentGoal::PerformPetTrick { id, source, .. }
+        | ContentGoal::PetCare { id, source, .. }
         | ContentGoal::EquipItem { id, source, .. }
         | ContentGoal::VisitPosition { id, source, .. }
         | ContentGoal::TrickOrTreat { id, source, .. }
@@ -1486,6 +1513,7 @@ fn check_goal_sources(owner: &str, goal: &ContentGoal) -> Result<(), ContentErro
         | ContentGoal::CompleteDungeon { id, source, .. }
         | ContentGoal::UseAbility { id, source, .. }
         | ContentGoal::UseItem { id, source, .. }
+        | ContentGoal::FarmWork { id, source, .. }
         | ContentGoal::AnyOf { id, source, .. } => (id, source),
     };
     check_sources(&format!("{owner} goal {id}"), source)
@@ -1664,6 +1692,12 @@ fn validate_goal(
         }
         // T788: the trick id must be a real row; the enabled-quest reachability gate
         // resolves it in pets.json (the quest engine does not load pet content).
+        ContentGoal::PetCare { mood, count, .. } => {
+            if mood.is_some_and(|mood| !(1..=100).contains(&mood)) {
+                return Err(shape("pet_care mood must be 1..=100"));
+            }
+            use_goal_count(owner, count)
+        }
         ContentGoal::PerformPetTrick {
             trick_id, count, ..
         } => {
@@ -1740,6 +1774,7 @@ fn validate_goal(
                     AnyOfTarget::GatherResource { .. }
                     | AnyOfTarget::Defeat { .. }
                     | AnyOfTarget::FinishMinigame { .. }
+                    | AnyOfTarget::PerformPetTrick { .. }
                     | AnyOfTarget::CompleteDungeon { .. } => {}
                 }
             }
@@ -1779,6 +1814,7 @@ fn validate_goal(
             }
             Ok(())
         }
+        ContentGoal::FarmWork { count, .. } => use_goal_count(owner, count),
         ContentGoal::UseItem { item_id, count, .. } => {
             positive_goal_field(owner, "goal.item_id", u64::try_from(*item_id).unwrap_or(0))?;
             use_goal_count(owner, count)
@@ -1818,7 +1854,8 @@ pub(crate) fn valid_node_type(node_type: &str) -> bool {
         && !node_type.chars().any(char::is_control)
 }
 
-/// (R) Job XP may only name a positive profile id declared by `jobs.json`. The split
+/// (R) Job XP may only name a positive profile id declared by `jobs.json`, or
+/// `rewards::ACTIVE_JOB`. The split
 /// quest loader (`quest_engine::definition_from_content`) shares this rule, so the two
 /// content paths cannot drift; `scripts/content_check.py` audits the authored JSON.
 pub(crate) fn job_xp_profile_unknown(
@@ -1828,7 +1865,9 @@ pub(crate) fn job_xp_profile_unknown(
     job_xp
         .keys()
         .copied()
-        .find(|profile| *profile <= 0 || !profile_known(*profile))
+        .find(|&profile| {
+            profile != crate::rewards::ACTIVE_JOB && (profile <= 0 || !profile_known(profile))
+        })
 }
 
 fn validate_reward(

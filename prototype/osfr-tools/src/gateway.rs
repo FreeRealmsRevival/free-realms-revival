@@ -29,10 +29,10 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 mod admin_move;
 mod application_preload;
 mod companions;
+mod duel;
 mod encounter_join;
 mod group_arena;
 mod staff;
-mod staging;
 mod startup_source;
 mod startup_stream;
 mod trade_bridge;
@@ -108,7 +108,7 @@ pub struct Gateway {
     loaded: bool,
     /// The welcome splash went out this login; reloads skip it (see `startup_for`).
     welcomed: bool,
-    gameplay: Option<staging::StagedGameplay>,
+    gameplay: Option<crate::staged::Staged<Gameplay>>,
     identity: Option<CharacterIdentity>,
     /// Developer-only chat commands; off unless the launcher opts in.
     dev_tools: bool,
@@ -583,6 +583,8 @@ fn application_handler(body: &[u8]) -> &'static str {
         (Some(41), Some(109 | 122 | 124)) => "encounter",
         // T440: the answer to a group encounter invite; the host routes it after the commit.
         (Some(41), Some(103)) => "encounter_invite",
+        // The answer to a duel question; the host routes it after the commit too.
+        (Some(41), Some(105)) => "duel",
         (Some(42), Some(6 | 9)) => "item_bar",
         (Some(42), Some(15 | 16)) => "item_use",
         (Some(35), Some(33)) => "consumable_effects",
@@ -1175,7 +1177,8 @@ impl Gateway {
 
     /// The session's authority for developer commands (Build Plan 1.5).
     pub fn set_role(&mut self, role: crate::account_store::AccountRole) {
-        if let Some(gameplay) = self.gameplay.as_deref_mut() {
+        // Asked for on every message: an unchanged role must not copy the staged gameplay.
+        if let Some(gameplay) = self.gameplay.as_mut().filter(|game| game.role() != role) {
             gameplay.set_role(role);
         }
         self.role = role;
@@ -1195,11 +1198,19 @@ impl Gateway {
         }
     }
 
+    /// A world of one's own, which nobody else can join, makes its player an admin. That is no
+    /// reason to put Referee and Enforcer into a new player's job list.
+    pub fn withhold_staff_jobs(&mut self) {
+        if let Some(game) = self.gameplay.as_deref_mut() {
+            game.set_staff_jobs(false);
+        }
+    }
+
     /// (R) Re-read on use so online demotion takes effect in every session.
     /// An unreadable store, missing account or missing role fails closed.
     pub fn refresh_role(&mut self) {
         if let Some((path, id)) = &self.role_account {
-            let store = crate::account_store::AccountStore::load(path).ok();
+            let store = crate::account_store::AccountStore::load_shared(path).ok();
             // L042: a mute applies from the next message; an unreadable store mutes (R).
             let sanctions = store.as_ref().map(|store| store.sanctions(*id));
             self.sanctions = sanctions.unwrap_or(crate::moderation::Sanctions::FAIL_CLOSED);
@@ -1829,7 +1840,7 @@ impl Gateway {
                                 .is_some()
                         {
                             outcome.replies.push(wrapped(&crate::chat::system(
-                                "Cannot do that: a GM holds you here.",
+                                "Can't do that: a GM is keeping you here.",
                             )));
                             continue;
                         }

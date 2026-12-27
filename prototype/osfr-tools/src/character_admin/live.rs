@@ -373,7 +373,7 @@ impl Gameplay {
         self.npc_inventory_events(&before, out)?;
         let coins = self.inventory.state().coins;
         out.replies
-            .push(chat::system(&format!("A GM set your coins to {coins}.")));
+            .push(chat::system(&format!("A GM changed your coins to {coins}.")));
         Ok(())
     }
 
@@ -409,7 +409,7 @@ impl Gameplay {
         }
         self.teach_job(job, out)?;
         out.replies.push(chat::system(
-            "A GM gave you a new job; it is in your job list.",
+            "A GM gave you a new job. You'll find it in your job list.",
         ));
         Ok(())
     }

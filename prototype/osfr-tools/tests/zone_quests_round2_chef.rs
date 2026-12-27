@@ -35,8 +35,9 @@ const JONELLE: u64 = 9_000_000_120;
 const HELENA: u64 = 9_000_000_103;
 const GAVIN: u64 = 9_000_000_096;
 const DELIVERY_DERAILED: u32 = 3_050_007;
+const COBBLESTONE_CAFE: u32 = 3_050_006;
 const GAVIN_GONE_MISSING: u32 = 3_050_016;
-/// "Become a Chef", the enabled Simone quest that stands in for her disabled first quest.
+/// "Become a Chef", Simone's quest that opens the delivery line.
 const BECOME_A_CHEF: u32 = 3_050_034;
 
 /// Simone's row is in `sanctuary.json`, Jonelle's in `cobblestone_village.json`.
@@ -166,7 +167,10 @@ fn simone_offers_delivery_derailed_after_become_a_chef_and_jonelle_pays_it_once(
         now + 5,
         "a replayed 49/2",
     );
-    assert_no_offer(&mut game, &simone, SIMONE, &mut now, "Simone after");
+    // Her cafe lesson (3050006) is a job quest of its own. It stands behind the delivery, so a
+    // Chef who already played the delivery line gets it next, and no one has to cook first.
+    npc_quest_chain::offer(&mut game, &simone, SIMONE, COBBLESTONE_CAFE, now + 10);
+    now += 20;
     assert_no_offer(&mut game, &jonelle, JONELLE, &mut now, "Jonelle after");
     assert_eq!(
         (coins(&game), profile_xp(&game, CHEF)),
@@ -324,8 +328,10 @@ fn the_other_round_two_rows_stay_off_with_a_blocker() {
     // Stubs with no goal: a mechanic (artifact clicks, a basket and
     // five pickups) or a fact (no source gives the goal) is missing.
     // 3070002 Being a Better Fisherman went live in the round-4 batch (Message Board giver, one talk).
+    // 3050006 Cobblestone Village Cafe went live: the table, Simone's Spiralmint and her steak
+    // recipe are in the data, and enabled_quest_menu_offers/chef.rs cooks it to its end.
     for id in [
-        3_000_012, 3_050_006,
+        3_000_012,
     ] {
         assert!(
             off(id).objectives.is_empty(),

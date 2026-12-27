@@ -28,21 +28,18 @@
 mod npc_quest_chain;
 #[path = "support/quest_records.rs"]
 mod quest_records;
-#[path = "support/quest_target_sets.rs"]
-mod quest_target_sets;
 
 use npc_quest_chain::{
     accept, assert_no_offer, assert_packet_changes_nothing, breadcrumb_start, character_at_for,
     coins, content_dir, counts, finish_quest, objective_complete, offer, pending_offer,
     pending_turnin, quest_end_reply, quest_reply, quest_status, read_json, realm_level,
-    reference_content, release_end_screen, saved, seed_active_profile, select_job, send, talk,
+    release_end_screen, saved, seed_active_profile, select_job, send, talk,
     zone_player, zone_player_with_quests, Fixture, ZoneQuest, ZoneQuests, ADVENTURER, CHARACTER,
 };
 use osfr_tools::{
     chat, gameplay::Gameplay, quest_engine::QuestStatus, quest_journal::BREADCRUMB_REFUSED,
 };
 use quest_records::{as_u32, read_quests, RawQuest};
-use quest_target_sets::Targets;
 use std::sync::OnceLock;
 
 const CHEF: i32 = 45;
@@ -439,16 +436,6 @@ fn the_jobs_window_postman_start_is_refused_and_unlocks_no_job() {
         now + 20,
         "a forged accept for the completed quest",
     );
-}
-
-/// T723: only the Pet Trainer profile is still missing from this group.
-#[test]
-fn the_other_fifteen_still_have_a_blocker() {
-    let quest = record(3_120_010);
-    let targets = Targets::load(&content_dir(), &reference_content()).unwrap();
-    assert!(!quest.enabled);
-    assert_ne!(quest.job, Some(121));
-    assert!(!targets.profiles.contains(&121));
 }
 
 /// Job 120's starter outfit (`profiles.json` `card_duelist_kit`) is what lets the 26/13 switch go

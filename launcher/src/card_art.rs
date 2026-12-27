@@ -116,9 +116,9 @@ pub fn fetch_art(client: &Path, cancel: &AtomicBool) -> Result<()> {
     // `write` compares whole paths, and the launcher's setting is not in Windows' full form.
     let client = &client.canonicalize().map_err(|e| e.to_string())?;
     let body = patch::fetch_optional(&Url::parse(ART_URL)?, ART_SIZE, ART_FETCH_TIME, cancel)?
-        .ok_or("The card art is not on the server.")?;
+        .ok_or("Couldn't find the card art on the server.")?;
     if body.len() as u64 != ART_SIZE || patch::sha256(&body)? != ART_SHA256 {
-        return Err("The card art failed its check.".into());
+        return Err("The card art arrived damaged.".into());
     }
     write(client, ART_PACK, &body)
 }
@@ -143,8 +143,10 @@ pub fn install(client: &Path) -> Result<()> {
         fs::rename(&part, &stock).map_err(|e| e.to_string())?;
     }
     // In place, for a folder where only administrators may replace files. Cut short, the next
-    // launch does it again.
-    fs::copy(&stock, &pack).map_err(|e| e.to_string())?;
+    // launch does it again. 64 MB, so not when every byte is right already.
+    if !same_bytes(&stock, &pack).unwrap_or(false) {
+        fs::copy(&stock, &pack).map_err(|e| e.to_string())?;
+    }
     local_set(client)?;
     let held = pack_rows(&client.join(PACK)).map_err(|e| e.to_string())?;
     if !client.join(STOCK).is_file() {
@@ -166,6 +168,27 @@ pub fn install(client: &Path) -> Result<()> {
         write(client, DLL, &patched)?;
     }
     Ok(())
+}
+
+/// Reads both files to the end, or to the first difference.
+fn same_bytes(one: &Path, other: &Path) -> std::io::Result<bool> {
+    let (mut one, mut other) = (File::open(one)?, File::open(other)?);
+    if one.metadata()?.len() != other.metadata()?.len() {
+        return Ok(false);
+    }
+    let (mut left, mut right) = (Vec::new(), Vec::new());
+    loop {
+        left.clear();
+        right.clear();
+        Read::by_ref(&mut one).take(1 << 20).read_to_end(&mut left)?;
+        Read::by_ref(&mut other).take(1 << 20).read_to_end(&mut right)?;
+        if left != right {
+            return Ok(false);
+        }
+        if left.is_empty() {
+            return Ok(true);
+        }
+    }
 }
 
 /// The card set's manifest row for the empty list, its crc file and the list.
@@ -435,6 +458,30 @@ mod tests {
         fs::remove_file(client.0.join(PACK)).unwrap();
         install(&client.0).unwrap();
         assert_eq!(fs::read(client.0.join(PACK)).unwrap(), shipped);
+    }
+
+    /// Its time tells whether it was written: a copy brings another one.
+    #[test]
+    fn a_right_pack_is_not_written_again() {
+        let client = client("same");
+        let path = client.0.join(PACK);
+        // Longer than one read of the comparison.
+        let shipped = [fs::read(&path).unwrap(), vec![0; 5 << 19]].concat();
+        fs::write(&path, &shipped).unwrap();
+        install(&client.0).unwrap();
+        let old = std::time::UNIX_EPOCH + Duration::from_secs(1_000_000_000);
+        let age = || File::options().write(true).open(&path).unwrap().set_modified(old).unwrap();
+        let time = || fs::metadata(&path).unwrap().modified().unwrap();
+        age();
+        install(&client.0).unwrap();
+        assert_eq!(time(), old);
+        let mut changed = shipped.clone();
+        *changed.last_mut().unwrap() = 1;
+        fs::write(&path, changed).unwrap();
+        age();
+        install(&client.0).unwrap();
+        assert_ne!(time(), old);
+        assert!(fs::read(&path).unwrap() == shipped);
     }
 
     /// The card set gets a real `.z` of the empty list, and a manifest that describes it.

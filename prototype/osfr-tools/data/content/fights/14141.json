@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "id": 14141,
+  "kind": "battle",
+  "title_id": 442625,
+  "description_id": 442637,
+  "icon_id": 11409,
+  "difficulty": 3,
+  "entry": {"starter": {"definition": "tent", "at": [60, 24.7, -439], "roam": 0}, "quest_ids": [3958740], "min_combat_level": 5},
+  "place": {"zone": 1293, "arena": "wc_party_crashers", "arrive": [313, 24.77, 196], "heading": [0, 0, -1], "exit_door": [313, 24.77, 201]},
+  "rules": {
+    "knockouts": 3,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}
+  },
+  "kinds": {
+    "tent": {"definition_id": 1414111, "name": "The Party Tent", "name_id": 2462, "model_id": 3148, "rank": "object", "side": "ally", "nameplate": "normal"},
+    "host": {
+      "definition_id": 1414112,
+      "name": "Sasparilla Brewmaster Wugawump",
+      "name_id": 41237,
+      "model_id": 14,
+      "rank": "object",
+      "side": "ally",
+      "nameplate": "normal"
+    },
+    "rumple_guest": {"definition_id": 1414113, "name": "Rumple", "name_id": 442908, "model_id": 4, "rank": "object", "side": "ally", "nameplate": "normal"},
+    "glugalug_guest": {"definition_id": 1414114, "name": "Glugalug", "name_id": 442909, "model_id": 199, "rank": "object", "side": "ally", "nameplate": "normal"},
+    "sunspotter_guest": {"definition_id": 1414115, "name": "Sunspotter", "name_id": 442910, "model_id": 3922, "rank": "object", "side": "ally", "nameplate": "normal"},
+    "rumple_foe": {
+      "definition_id": 1414116,
+      "name": "Rumple",
+      "name_id": 442908,
+      "model_id": 4,
+      "rank": "tough",
+      "nameplate": "normal",
+      "behaviour": {"notice": 30, "chase_limit": 60, "move_speed": 4.5, "stance": {"move": "chase", "attack": "melee"}},
+      "tags": ["rivals"]
+    },
+    "glugalug_foe": {
+      "definition_id": 1414117,
+      "name": "Glugalug",
+      "name_id": 442909,
+      "model_id": 199,
+      "rank": "tough",
+      "nameplate": "normal",
+      "behaviour": {"notice": 30, "chase_limit": 60, "move_speed": 4.5, "stance": {"move": "chase", "attack": "melee"}},
+      "tags": ["rivals"]
+    },
+    "sunspotter_foe": {
+      "definition_id": 1414118,
+      "name": "Sunspotter",
+      "name_id": 442910,
+      "model_id": 3922,
+      "rank": "tough",
+      "nameplate": "normal",
+      "behaviour": {"notice": 30, "chase_limit": 60, "move_speed": 4.5, "stance": {"move": "chase", "attack": "melee"}},
+      "tags": ["rivals"]
+    },
+    "mug": {
+      "definition_id": 1414119,
+      "name": "Sasparilla Mug",
+      "name_id": 118901,
+      "model_id": 3148,
+      "rank": "object",
+      "side": "ally",
+      "nameplate": "normal",
+      "scale": 1.6,
+      "overhead_effect_id": 15523,
+      "interact": {"cursor": 17, "single_use": true}
+    },
+    "robgoblin_guest": {
+      "definition_id": 1414120,
+      "name": "Robgoblin Spectator",
+      "name_id": 442913,
+      "model_id": 190,
+      "rank": "object",
+      "side": "ally",
+      "nameplate": "normal"
+    },
+    "thugawug_guest": {
+      "definition_id": 1414121,
+      "name": "Thugawug Spectator",
+      "name_id": 442914,
+      "model_id": 200,
+      "rank": "object",
+      "side": "ally",
+      "nameplate": "normal"
+    },
+    "sandscale_guest": {
+      "definition_id": 1414122,
+      "name": "Sandscale Spectator",
+      "name_id": 442915,
+      "model_id": 3993,
+      "rank": "object",
+      "side": "ally",
+      "nameplate": "normal"
+    },
+    "queen": {"definition_id": 1414123, "name": "Queen Raven", "name_id": 442912, "model_id": 4472, "rank": "object", "side": "ally", "nameplate": "normal"}
+  },
+  "actors": {
+    "host": {"definition": "host", "at": [313, 24.76, 170], "heading": 0.0},
+    "rumple": {"definition": "rumple_guest", "at": [308, 24.76, 189], "heading": 2.88},
+    "glugalug": {"definition": "glugalug_guest", "at": [313, 24.76, 190], "heading": 3.14},
+    "sunspotter": {"definition": "sunspotter_guest", "at": [318, 24.76, 189], "heading": -2.88},
+    "rumple_angry": {"definition": "rumple_foe", "at": [308, 24.76, 189], "heading": 2.77, "dormant": true},
+    "glugalug_angry": {"definition": "glugalug_foe", "at": [313, 24.76, 190], "heading": 3.14, "dormant": true},
+    "sunspotter_angry": {"definition": "sunspotter_foe", "at": [318, 24.76, 189], "heading": -2.77, "dormant": true},
+    "mug_1": {"definition": "mug", "at": [305, 24.76, 172], "heading": 0, "dormant": true},
+    "mug_2": {"definition": "mug", "at": [322, 24.81, 171], "heading": 0, "dormant": true},
+    "mug_3": {"definition": "mug", "at": [306, 24.76, 183], "heading": 0, "dormant": true},
+    "mug_4": {"definition": "mug", "at": [321, 24.76, 183], "heading": 0, "dormant": true},
+    "mug_5": {"definition": "mug", "at": [313, 24.76, 167], "heading": 0, "dormant": true},
+    "guest_1": {"definition": "robgoblin_guest", "at": [299, 24.76, 176], "heading": 1.57},
+    "guest_2": {"definition": "thugawug_guest", "at": [328, 24.77, 177], "heading": -1.64},
+    "guest_3": {"definition": "sandscale_guest", "at": [300, 24.76, 187], "heading": 2.27},
+    "queen": {"definition": "queen", "at": [313, 24.76, 194], "heading": 3.14, "dormant": true}
+  },
+  "objectives": [
+    {"id": "drink", "kind": "collect", "text_id": 5101942, "target": {"pickup": "mugs"}, "count": 5, "primary": true},
+    {"id": "rivals", "kind": "defeat", "text_id": 5102248, "target": {"tag": "rivals"}, "count": 3, "delay_ms": 9000, "primary": true}
+  ],
+  "script": [
+    {
+      "id": "hello",
+      "when": {"fight_started": {"after_ms": 1500}},
+      "once": true,
+      "do": [
+        {"on": "actor:host", "say": {"text_id": 5101931, "how": "white"}},
+        {"on": "actor:host", "say": {"text_id": 5101932, "how": "white"}, "wait_ms": 2500},
+        {"on": "actor:host", "say": {"text_id": 5101933, "how": "white"}, "wait_ms": 3000},
+        {"on": "actor:host", "say": {"text_id": 5101934, "how": "white"}, "wait_ms": 2500},
+        {"on": "actor:host", "say": {"text_id": 5101935, "how": "white"}, "wait_ms": 2500},
+        {"on": "actor:host", "say": {"text_id": 5101941, "how": "white"}, "wait_ms": 2500},
+        {"signal": {"name": "round_1"}, "wait_ms": 2000}
+      ]
+    },
+    {
+      "id": "round_1",
+      "when": {"signal": {"name": "round_1"}},
+      "once": true,
+      "do": [
+        {"on": "actor:host", "say": {"text_id": 5101936, "how": "white"}},
+        {"wake": {"tag": "actor:mug_1"}, "wait_ms": 3000},
+        {"on": "actor:rumple", "say": {"text_id": 5101945, "how": "white"}, "wait_ms": 800}
+      ]
+    },
+    {
+      "id": "drunk_1",
+      "when": {"talked": {"tag": "actor:mug_1"}},
+      "once": true,
+      "do": [{"credit": {"id": "drink", "n": 1}}, {"on": "actor:mug_1", "leave": {}}, {"signal": {"name": "round_2"}, "wait_ms": 1200}]
+    },
+    {
+      "id": "round_2",
+      "when": {"signal": {"name": "round_2"}},
+      "once": true,
+      "do": [
+        {"on": "actor:host", "say": {"text_id": 5101937, "how": "white"}},
+        {"wake": {"tag": "actor:mug_2"}, "wait_ms": 3000},
+        {"on": "actor:glugalug", "say": {"text_id": 5101944, "how": "white"}, "wait_ms": 800}
+      ]
+    },
+    {
+      "id": "drunk_2",
+      "when": {"talked": {"tag": "actor:mug_2"}},
+      "once": true,
+      "do": [{"credit": {"id": "drink", "n": 1}}, {"on": "actor:mug_2", "leave": {}}, {"signal": {"name": "round_3"}, "wait_ms": 1200}]
+    },
+    {
+      "id": "round_3",
+      "when": {"signal": {"name": "round_3"}},
+      "once": true,
+      "do": [{"on": "actor:host", "say": {"text_id": 5101938, "how": "white"}}, {"wake": {"tag": "actor:mug_3"}, "wait_ms": 3000}]
+    },
+    {
+      "id": "drunk_3",
+      "when": {"talked": {"tag": "actor:mug_3"}},
+      "once": true,
+      "do": [{"credit": {"id": "drink", "n": 1}}, {"on": "actor:mug_3", "leave": {}}, {"signal": {"name": "round_4"}, "wait_ms": 1200}]
+    },
+    {
+      "id": "round_4",
+      "when": {"signal": {"name": "round_4"}},
+      "once": true,
+      "do": [{"on": "actor:host", "say": {"text_id": 5101939, "how": "white"}}, {"wake": {"tag": "actor:mug_4"}, "wait_ms": 3000}]
+    },
+    {
+      "id": "drunk_4",
+      "when": {"talked": {"tag": "actor:mug_4"}},
+      "once": true,
+      "do": [{"credit": {"id": "drink", "n": 1}}, {"on": "actor:mug_4", "leave": {}}, {"signal": {"name": "round_5"}, "wait_ms": 1200}]
+    },
+    {
+      "id": "round_5",
+      "when": {"signal": {"name": "round_5"}},
+      "once": true,
+      "do": [{"on": "actor:host", "say": {"text_id": 5101940, "how": "white"}}, {"wake": {"tag": "actor:mug_5"}, "wait_ms": 3000}]
+    },
+    {
+      "id": "drunk_5",
+      "when": {"talked": {"tag": "actor:mug_5"}},
+      "once": true,
+      "do": [{"credit": {"id": "drink", "n": 1}}, {"on": "actor:mug_5", "leave": {}}]
+    },
+    {
+      "id": "cheat",
+      "when": {"objective_done": {"id": "drink"}},
+      "once": true,
+      "do": [
+        {"on": "actor:rumple", "say": {"text_id": 5101951, "how": "white"}},
+        {"on": "actor:sunspotter", "say": {"text_id": 5101952, "how": "white"}, "wait_ms": 2000},
+        {"wake": {"tag": "rivals"}, "wait_ms": 1200},
+        {"on": "actor:rumple", "leave": {"ms": 0}},
+        {"on": "actor:glugalug", "leave": {"ms": 0}},
+        {"on": "actor:sunspotter", "leave": {"ms": 0}}
+      ]
+    },
+    {
+      "id": "silence",
+      "when": {"objective_done": {"id": "rivals"}},
+      "once": true,
+      "do": [
+        {"wake": {"tag": "actor:queen"}},
+        {"on": "actor:queen", "say": {"text_id": 5101953, "how": "white"}, "wait_ms": 500},
+        {"on": "actor:host", "say": {"text_id": 5101954, "how": "white"}, "wait_ms": 2000},
+        {"on": "actor:queen", "say": {"text_id": 5101955, "how": "white"}, "wait_ms": 1800},
+        {"on": "actor:queen", "say": {"text_id": 5101956, "how": "white"}, "wait_ms": 2500}
+      ]
+    }
+  ],
+  "rewards": {"coins": 25, "job_xp": 50, "wheel": [], "drops": []},
+  "source": [
+    {"kind": "client", "evidence": "Global.Text 442625, 442637, 442908-442915, 5101866-5101870, 5101931-5101960, 5102248."},
+    {
+      "kind": "client",
+      "evidence": "wc_party_crashers.gzne is in the players' packs: the town with the party tent at [313, 25, 175]. Heights from its terrain."
+    },
+    {"kind": "wiki", "evidence": "At the end of the challenge Queen Raven appears and silences the quarrel."},
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) No footage. One mug a round; the flavours only have their words, not their effects on the drinker. The brawl follows from the quarrel lines and from the rule not to be knocked out three times. The brewmaster as host, places, ranks, level 5 and rewards are chosen."
+    }
+  ]
+}

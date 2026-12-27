@@ -1431,6 +1431,16 @@ pub struct PetWire {
     pub accepted_trick: Option<u32>,
 }
 
+/// What an owner can do for a pet that a quest may ask for.
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CareWork {
+    Summon,
+    Feed,
+    Groom,
+    Fetch,
+}
+
 /// T490: a 53/26 click the server accepted, kept so the client's own interval and minimum
 /// displacement gates (which compare against the click the client sent last) can be applied.
 /// Session only: never saved and never part of the roster.
@@ -1720,7 +1730,7 @@ impl PetService {
         if self.trial.is_some() || self.active.is_some() || self.remembered.is_some() {
             return Err("You already have a pet with you.");
         }
-        let unavailable = "That trial pet is unavailable.";
+        let unavailable = "That trial pet isn't available.";
         let follow = self.content.follow.as_ref().ok_or(unavailable)?;
         let item = self.content.item(item_id).ok_or(unavailable)?;
         let model = self.content.model(item.model_id).ok_or(unavailable)?;
@@ -2293,6 +2303,7 @@ impl PetService {
         match applied {
             Ok(transition) => {
                 *self = next;
+                self.note_care(CareWork::Summon, now);
                 let mut wire = self.wire(transition);
                 wire.private.push(self.list_packet());
                 wire.private.extend(care_end);
@@ -3022,6 +3033,7 @@ impl PetService {
                     wire.notice = Some(FEED_FINISHED);
                     wire.changed = true;
                     self.earn_bump("pet_feed", 1);
+                    self.note_care(CareWork::Feed, now_ms / 1_000);
                     // F778/F820: echo every slot that actually lost the food. (R) The care panel
                     // otherwise keeps showing it from the 53/16 echo; the recovered part is the
                     // client's write into its pet record (`00b5ce60` case 16, `00b5ea69`).
@@ -4136,14 +4148,14 @@ fn pet_header(subtype: u8) -> Vec<u8> {
 
 fn refusal_text(error: &io::Error) -> &'static str {
     match error.to_string().as_str() {
-        "pet is not owned" => "You do not own that pet.",
+        "pet is not owned" => "You don't own that pet.",
         "members-only pet" => "This pet is for members only.",
         "pet adoption item is not owned" | "pet has no adoption item" => {
-            "You do not own that pet item."
+            "You don't own that pet item."
         }
-        "that pet is not summoned" => "That pet is not summoned.",
-        "cannot summon a pet during a minigame" => "You cannot summon a pet right now.",
-        _ => "That pet request is not available.",
+        "that pet is not summoned" => "That pet isn't out right now.",
+        "cannot summon a pet during a minigame" => "You can't summon a pet right now.",
+        _ => "You can't do that with your pet.",
     }
 }
 

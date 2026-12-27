@@ -79,6 +79,7 @@ const SLEEPERS: &[(u32, &[&str])] = &[
     (14127, &["gang_"]),      // So does Brock; his gangs come after 25 and 60 seconds.
     (14128, &["toy"]),
     (14134, &["pest_spawn_"]), // A pest splits only when it swells undisturbed.
+    (14137, &["tide_"]),       // The tide comes in as the King weakens.
     (14136, &["zombie_"]),     // Still inside the portal when it was destroyed.
 ];
 
@@ -206,7 +207,7 @@ fn play(base: &EncounterEngine, file: &Value) -> (u32, BTreeSet<u32>) {
     // An escort walks her route only with the player near: stay with her once all is quiet.
     let mut escort = fight.objectives.iter()
         .find(|g| g.kind == GoalKind::Escort && g.route.is_some())
-        .and_then(|g| fight.roster.iter().position(|s| Some(&s.key) == g.target.actor.as_ref()))
+        .and_then(|g| fight.targets(&g.target).into_iter().next())
         .map(|i| (fight.guid(Some(i)), fight.roster[i].spot));
     for step in 0..MOST_SWINGS {
         let run = engine.fight_run().unwrap();
@@ -457,6 +458,7 @@ fn fights_played() -> &'static BTreeMap<u32, BTreeSet<u32>> {
         base.load_field_battles(&content().join("field_battles.json")).unwrap();
         base.prepare_fights().unwrap();
         let mut played: BTreeMap<u32, BTreeSet<u32>> = BTreeMap::new();
+        let mut broken = Vec::new();
         for file in fight_files() {
             let id = file["id"].as_u64().unwrap() as u32;
             // Only a Medic's Shock Paddles end this lesson (medic_shock_paddles.rs).
@@ -466,7 +468,12 @@ fn fights_played() -> &'static BTreeMap<u32, BTreeSet<u32>> {
                 played.entry(id).or_default().extend(kinds);
                 continue;
             }
-            let (credit, mut kinds) = play(&base, &file);
+            // Go on after a broken fight, so that one run names them all.
+            let run = std::panic::AssertUnwindSafe(|| play(&base, &file));
+            let Ok((credit, mut kinds)) = std::panic::catch_unwind(run) else {
+                broken.push(id);
+                continue;
+            };
             // Only an open quest calls the trainer and Oakheart's four elementals.
             match id {
                 14050 => kinds.extend([1405098]),
@@ -478,6 +485,7 @@ fn fights_played() -> &'static BTreeMap<u32, BTreeSet<u32>> {
             }
             played.entry(id).or_default().extend(kinds);
         }
+        assert!(broken.is_empty(), "fights that did not play through (see the panics above): {broken:?}");
         let battles = read(&content().join("field_battles.json"));
         for battle in battles["battles"].as_array().unwrap() {
             let kinds = battle["enemies"]

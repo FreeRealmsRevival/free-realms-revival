@@ -551,7 +551,7 @@ fn bark_berries_transforms_and_a_live_transform_refuses_the_treat() {
         .expect("a chat refusal");
     assert_eq!(
         String::from_utf8(line[8..line.len() - 1].to_vec()).unwrap(),
-        "You are already transformed."
+        "You're already transformed."
     );
     assert_eq!(snapshot(&game), before);
     // The expiry tick reverts the model, then the same use works.

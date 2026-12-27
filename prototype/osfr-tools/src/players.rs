@@ -7,10 +7,11 @@
 
 use crate::{
     abilities::effect_packets::encode_add_composite_effect,
-    consumable_effects::encode_update_scale, mounts::MountTail,
+    consumable_effects::encode_update_scale, mounts::MountTail, staged::Staged,
 };
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
+use std::sync::Arc;
 
 const MAX_ADD_PC_MESSAGE_BYTES: usize = 64 * 1024; // (R) local snapshot/output bound.
 const ADD_PC_FIXED_INNER_BYTES: usize = 195;
@@ -200,57 +201,59 @@ impl fmt::Display for RegistryError {
 
 impl std::error::Error for RegistryError {}
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 struct VisibleView {
     members: BTreeSet<SessionId>,
     // Exact worst selected (distance squared, session id), including ties (R).
     cutoff: Option<(f64, SessionId)>,
 }
 
+/// Copied with the shared world for every message and tick: each table is shared until it is
+/// written, and a write to one player leaves the other players' rows shared (`staged.rs`).
 #[derive(Clone, Debug)]
 pub struct PlayerRegistry {
     policy: InterestPolicy,
-    sessions: BTreeMap<SessionId, PlayerSession>,
+    sessions: Staged<BTreeMap<SessionId, Arc<PlayerSession>>>,
     // (R) At most one live session may own its account or its character. Account
     // ids and character GUIDs are separate counters that both start at 1, so they
     // need separate maps (W103: one map let account 2 block character 2).
-    account_owners: BTreeMap<u64, SessionId>,
-    character_owners: BTreeMap<u64, SessionId>,
+    account_owners: Staged<BTreeMap<u64, SessionId>>,
+    character_owners: Staged<BTreeMap<u64, SessionId>>,
     // (R) Uniform 3D broad phase; exact distance and directed caps are unchanged.
-    cells: BTreeMap<(ZoneInstance, [i64; 3]), BTreeSet<SessionId>>,
+    cells: Staged<BTreeMap<(ZoneInstance, [i64; 3]), Arc<BTreeSet<SessionId>>>>,
     // Cached directed nearest sets; bounded by the existing per-viewer cap (R).
-    views: BTreeMap<SessionId, VisibleView>,
+    views: Staged<BTreeMap<SessionId, Arc<VisibleView>>>,
     // W167: the ride a seated player shows in later AddPc frames (the native pending-mount
     // block). Absent means `MountTail::NONE`.
-    mounts: BTreeMap<SessionId, MountTail>,
+    mounts: Staged<BTreeMap<SessionId, MountTail>>,
     // T492: the temporary appearance (+0x144) a live boombox transform put on a session, for
     // later AddPc frames. Session-only: never saved, dropped with the session, 0 means none.
     // Separate from `PlayerSession::presentation.temporary_model` (a consumable transform);
     // `build_add_pc` prefers this layer while it is applied and falls back to the consumable.
-    temporary_models: BTreeMap<SessionId, i32>,
+    temporary_models: Staged<BTreeMap<SessionId, i32>>,
     // Guilds: the guild guid later AddPc frames carry for this session (the counted key/pair
     // list the client reader `0091aa10` drains into +328; the name tag asks 129/14 for the
     // name). Session-only: the guild store owns membership, the gateway mirrors it here.
-    guilds: BTreeMap<SessionId, u64>,
+    guilds: Staged<BTreeMap<SessionId, u64>>,
     // G5: staff characters no other viewer may select (`gm_powers` invisible and spectate).
     // Keyed by character, not session, so it survives zoning (leave then join); the host
     // clears it when the session ends.
-    hidden: BTreeSet<u64>,
+    hidden: Staged<BTreeSet<u64>>,
 }
 
 impl PlayerRegistry {
     pub fn new(policy: InterestPolicy) -> Self {
         Self {
             policy,
-            sessions: BTreeMap::new(),
-            account_owners: BTreeMap::new(),
-            character_owners: BTreeMap::new(),
-            cells: BTreeMap::new(),
-            views: BTreeMap::new(),
-            mounts: BTreeMap::new(),
-            temporary_models: BTreeMap::new(),
-            guilds: BTreeMap::new(),
-            hidden: BTreeSet::new(),
+            sessions: Staged::default(),
+            account_owners: Staged::default(),
+            character_owners: Staged::default(),
+            cells: Staged::default(),
+            views: Staged::default(),
+            mounts: Staged::default(),
+            temporary_models: Staged::default(),
+            guilds: Staged::default(),
+            hidden: Staged::default(),
         }
     }
 
@@ -290,7 +293,7 @@ impl PlayerRegistry {
     }
 
     pub fn get(&self, session_id: SessionId) -> Option<&PlayerSession> {
-        self.sessions.get(&session_id)
+        self.sessions.get(&session_id).map(Arc::as_ref)
     }
 
     /// Whether `session_id` is in the live registry; false immediately after `leave`.
@@ -311,6 +314,7 @@ impl PlayerRegistry {
     pub fn sessions_in(&self, zone: ZoneInstance) -> impl Iterator<Item = &PlayerSession> {
         self.sessions
             .values()
+            .map(Arc::as_ref)
             .filter(move |session| session.zone == zone)
     }
 
@@ -328,7 +332,7 @@ impl PlayerRegistry {
         let limit = f64::from(radius).powi(2);
         self.nearby_sessions(zone, position)
             .into_iter()
-            .filter_map(|id| self.sessions.get(&id))
+            .filter_map(|id| self.get(id))
             .filter(|player| !self.hidden.contains(&player.character_guid) && accept(player))
             .map(|player| (distance_squared(position, player.position), player))
             .filter(|(distance, _)| *distance <= limit)
@@ -408,8 +412,8 @@ impl PlayerRegistry {
             return Err(RegistryError::SessionAlreadyActive);
         }
         for (owners, guid) in [
-            (&self.account_owners, account_guid),
-            (&self.character_owners, character_guid),
+            (&*self.account_owners, account_guid),
+            (&*self.character_owners, character_guid),
         ] {
             if owners.get(&guid).is_some_and(|owner| *owner != session_id) {
                 return Err(RegistryError::GuidAlreadyBound);
@@ -421,7 +425,7 @@ impl PlayerRegistry {
         self.insert_cell(session_id, zone, position);
         self.sessions.insert(
             session_id,
-            PlayerSession {
+            Arc::new(PlayerSession {
                 session_id,
                 account_guid,
                 character_guid,
@@ -431,7 +435,7 @@ impl PlayerRegistry {
                 presentation,
                 movement_state: 0,   // (R) no accepted movement report yet.
                 movement_unknown: 0, // (R) no accepted movement report yet.
-            },
+            }),
         );
         self.account_owners.insert(account_guid, session_id);
         self.character_owners.insert(character_guid, session_id);
@@ -451,8 +455,8 @@ impl PlayerRegistry {
         self.temporary_models.remove(&session_id);
         self.guilds.remove(&session_id);
         for (owners, guid) in [
-            (&mut self.account_owners, removed.account_guid),
-            (&mut self.character_owners, removed.character_guid),
+            (&mut *self.account_owners, removed.account_guid),
+            (&mut *self.character_owners, removed.character_guid),
         ] {
             if owners.get(&guid) == Some(&session_id) {
                 owners.remove(&guid);
@@ -464,7 +468,9 @@ impl PlayerRegistry {
     /// W167: set or clear the ride shown in this player's future AddPc frames. Nobody is messaged:
     /// players who already see the rider got the ride actor and 168/2 when it was boarded.
     pub fn set_mount(&mut self, session_id: SessionId, mount: MountTail) {
-        if !self.sessions.contains_key(&session_id) {
+        // Told after every message; an unchanged seat must not copy the table.
+        let seated = self.mounts.get(&session_id).copied().unwrap_or(MountTail::NONE);
+        if seated == mount || !self.sessions.contains_key(&session_id) {
             return;
         }
         if mount == MountTail::NONE {
@@ -531,7 +537,7 @@ impl PlayerRegistry {
             return Err(RegistryError::UnknownSession);
         };
         presentation.validate(player.character_guid)?;
-        self.sessions.get_mut(&session_id).unwrap().presentation = presentation;
+        Arc::make_mut(self.sessions.get_mut(&session_id).unwrap()).presentation = presentation;
         Ok(())
     }
 
@@ -592,7 +598,7 @@ impl PlayerRegistry {
             // the new zone must not see the old model before the next box tick notices.
             self.temporary_models.remove(&session_id);
         }
-        let changed = self.sessions.get_mut(&session_id).unwrap();
+        let changed = Arc::make_mut(self.sessions.get_mut(&session_id).unwrap());
         changed.zone = zone;
         changed.position = position;
         changed.heading = heading;
@@ -613,15 +619,13 @@ impl PlayerRegistry {
     }
 
     fn insert_cell(&mut self, id: SessionId, zone: ZoneInstance, position: [f32; 3]) {
-        self.cells
-            .entry((zone, self.cell(position)))
-            .or_default()
-            .insert(id);
+        let key = (zone, self.cell(position));
+        Arc::make_mut(self.cells.entry(key).or_default()).insert(id);
     }
 
     fn remove_cell(&mut self, id: SessionId, zone: ZoneInstance, position: [f32; 3]) {
         let key = (zone, self.cell(position));
-        if let Some(occupants) = self.cells.get_mut(&key) {
+        if let Some(occupants) = self.cells.get_mut(&key).map(Arc::make_mut) {
             occupants.remove(&id);
             if occupants.is_empty() {
                 self.cells.remove(&key);
@@ -647,7 +651,7 @@ impl PlayerRegistry {
                         continue;
                     };
                     if let Some(occupants) = self.cells.get(&(zone, [x, y, z])) {
-                        nearby.extend(occupants);
+                        nearby.extend(occupants.iter());
                     }
                 }
             }
@@ -701,7 +705,7 @@ impl PlayerRegistry {
             let Some(viewer) = self.sessions.get(&id) else {
                 continue;
             };
-            let mut old = self.views.remove(&id).unwrap_or_default();
+            let old = self.views.get(&id).cloned().unwrap_or_default();
             let selected = old.members.contains(&subject);
             let rank = self
                 .sessions
@@ -741,7 +745,9 @@ impl PlayerRegistry {
                     &current.members,
                     updated.then_some(subject),
                 );
-                self.views.insert(id, current);
+                if *old != current || !self.views.contains_key(&id) {
+                    self.views.insert(id, Arc::new(current));
+                }
             } else {
                 // A retained cutoff subject can move inward. Refresh its exact
                 // cutoff, or a later entrant could displace the wrong subject.
@@ -751,7 +757,7 @@ impl PlayerRegistry {
                             || rank.is_some_and(|rank| rank_cmp(&rank, &cutoff).is_gt())
                     })
                 {
-                    old.cutoff = old
+                    let cutoff = old
                         .members
                         .iter()
                         .map(|&id| {
@@ -761,6 +767,10 @@ impl PlayerRegistry {
                             )
                         })
                         .max_by(rank_cmp);
+                    if cutoff != old.cutoff {
+                        let members = old.members.clone();
+                        self.views.insert(id, Arc::new(VisibleView { members, cutoff }));
+                    }
                 }
                 if updated && selected {
                     messages.push(OutboundMessage {
@@ -769,7 +779,6 @@ impl PlayerRegistry {
                         bytes: build_position_update(&self.sessions[&subject]),
                     });
                 }
-                self.views.insert(id, old);
             }
         }
         messages
@@ -786,8 +795,7 @@ impl PlayerRegistry {
     ) {
         for subject in old_view.difference(current_view) {
             if let Some(player) = self
-                .sessions
-                .get(subject)
+                .get(*subject)
                 .or_else(|| removed.filter(|player| player.session_id == *subject))
             {
                 messages.push(OutboundMessage {

@@ -263,14 +263,14 @@ fn a_season_without_client_areas_gates_by_date_and_switches_nothing() {
             !areas.is_season_active("Halloween", first),
             "{name} overlaps Halloween"
         );
-        // Only the pad is held, in and out of the window.
-        let pad = enables([4173]);
-        assert_eq!(read_all(&areas.world_ready_packets(first)), pad, "{name}");
-        assert_eq!(
-            read_all(&areas.world_ready_packets(last + 60_000)),
-            pad,
-            "{name}"
-        );
+        // Only the pad is held, in and out of the window, besides the areas of another season
+        // that runs then (8-Bit Month ends inside Halloween).
+        for time in [first, last + 60_000] {
+            let others = rows.iter().filter(|row| areas.is_season_active(&row.0, time));
+            let held: Vec<i32> =
+                others.flat_map(|row| &row.3).map(|id| *id as i32).chain([4173]).collect();
+            assert_eq!(read_all(&areas.world_ready_packets(time)), enables(held), "{name}");
+        }
         // Crossing either edge changes no area, so no packet. T775: the boundary is still
         // reported, so seasonal NPCs that are not client areas follow the same clock.
         assert!(areas.season_changes(first - 60_000).is_empty());
@@ -285,6 +285,8 @@ fn a_season_without_client_areas_gates_by_date_and_switches_nothing() {
             !areas.season_changed(),
             "{name}: the same minute reports once"
         );
+        // Another season may have opened meanwhile.
+        areas.season_changes(last);
         assert!(
             areas.season_changes(last + 60_000).is_empty(),
             "{name} closes"

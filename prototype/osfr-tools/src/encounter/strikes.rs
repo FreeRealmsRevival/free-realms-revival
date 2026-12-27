@@ -98,7 +98,7 @@ impl EncounterEngine {
         } else {
             f64::from(damage)
         } as u32;
-        let damage = self.protected_damage(guid, damage);
+        let damage = self.duel_damage(guid, self.protected_damage(guid, damage));
         let dealt = damage.min(health);
         let hp = health - dealt;
         if let (Some(member), true) = (self.arena.acting, dealt > 0) {
@@ -183,9 +183,13 @@ impl EncounterEngine {
                 out.replies.push(boss_display(peer, true));
             }
         }
+        self.took_part(now_ms);
         self.enemy_hit_taken(guid, dealt, hp, max_health, now_ms, &mut out);
-        if hp == 0 {
+        // The server decides a duel when both players' hits are counted.
+        if hp == 0 && !self.is_duel_foe(guid) {
+            let parting = self.knockout_effect(hp, damage);
             self.settle_enemy_death(guid, field_index, now_ms, "you", &mut out);
+            out.replies.extend(parting.map(|effect| composite_effect(guid, effect, [0.0; 3])));
         }
         self.present_results(now_ms, &mut out);
         Ok((out, dealt > 0))

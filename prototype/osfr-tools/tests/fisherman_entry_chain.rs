@@ -339,7 +339,7 @@ impl Rig {
 
     /// Learn Fisherman through Reed's production trainer menu, then activate it with the
     /// real 26/13 switch. The active package dresses 137, so the switch succeeds; F270's
-    /// "outfit is unavailable" refusal was a stale-fixture artefact.
+    /// "outfit isn't available" refusal was a stale-fixture artefact.
     fn learn_fisherman(&mut self) {
         assert_eq!(
             active_job(&self.game),
@@ -356,7 +356,7 @@ impl Rig {
             "Reed must confirm the trainer unlock: {text}"
         );
         assert!(
-            !text.contains("cannot be selected yet"),
+            !text.contains("You can't switch to it yet"),
             "the active package dresses 137, so the trainer must not report a missing outfit: {text}"
         );
         let state = self.game.state();

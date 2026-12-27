@@ -24,7 +24,7 @@ const MISSING: [(i32, &str, &[i32]); 3] = [
 ];
 
 /// What a player reads who tries to wear or buy such a piece.
-pub const MESSAGE: &str = "That item does not fit your character.";
+pub const MESSAGE: &str = "That item doesn't fit your character.";
 
 /// Whether the game has no model of an item for this body. `model` is `None` as long as the item's row
 /// is not known, as in the phone's shop: then its number decides.

@@ -206,6 +206,9 @@ struct RawAbility {
     effect: i32,
     #[serde(default)]
     tier_effects: Option<[i32; 5]>,
+    /// `impact_effect` by weapon power.
+    #[serde(default)]
+    tier_impacts: Option<[i32; 5]>,
     #[serde(default)]
     caster_effect: i32,
     #[serde(default)]
@@ -435,6 +438,7 @@ pub struct Ability {
     pub animation: i32,
     pub effect: i32,
     pub(super) tier_effects: Option<[i32; 5]>,
+    pub(super) tier_impacts: Option<[i32; 5]>,
     pub(super) caster_effect: i32,
     pub(super) projectile_effect: i32,
     pub(super) impact_effect: i32,
@@ -645,7 +649,7 @@ impl KitTable {
                 || !(100..=600_000).contains(&recast_ms)
                 || a.animation < 0
                 || a.effect < 0
-                || a.tier_effects.is_some_and(|fx| fx.iter().any(|&id| id <= 0))
+                || [a.tier_effects, a.tier_impacts].iter().flatten().flatten().any(|&id| id <= 0)
                 || a.caster_effect < 0
                 || a.projectile_effect < 0
                 || (a.projectile_effect > 0 && (a.wire.is_empty() || a.animation == 0 || a.impact_effect == 0))
@@ -658,7 +662,7 @@ impl KitTable {
             {
                 return Err(bad(format!("weapon_kits.json: ability {key} invalid or duplicate id")));
             }
-            let placed = [a.effect, a.caster_effect, a.impact_effect].into_iter().chain(a.tier_effects.into_iter().flatten());
+            let placed = [a.effect, a.caster_effect, a.impact_effect].into_iter().chain([a.tier_effects, a.tier_impacts].into_iter().flatten().flatten());
             crate::endless_effects::warn_placed(&key, placed);
             let mut riders = Vec::new();
             for r in &a.riders {
@@ -782,6 +786,7 @@ impl KitTable {
                     animation: a.animation,
                     effect: a.effect,
                     tier_effects: a.tier_effects,
+                    tier_impacts: a.tier_impacts,
                     caster_effect: a.caster_effect,
                     projectile_effect: a.projectile_effect,
                     impact_effect: a.impact_effect,

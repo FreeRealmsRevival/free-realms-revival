@@ -23,6 +23,8 @@
 //! replay can never report native acceptance; only a transcript captured from the running client
 //! with the same origin can, and even then the lead confirms it.
 
+#[allow(unused_imports)]
+use osfr_tools::farm;
 #[path = "../src/restoration/piece_030.rs"]
 #[allow(dead_code)]
 mod piece_030;

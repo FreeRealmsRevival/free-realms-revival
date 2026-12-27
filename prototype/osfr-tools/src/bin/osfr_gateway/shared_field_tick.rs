@@ -3,6 +3,9 @@ use super::*;
 
 type Fault = Box<dyn std::error::Error>;
 
+/// (R) A view is built at least this often: a picked plant grows back and an event begins by the clock alone.
+const VIEW_EVERY_MS: u64 = 1_000;
+
 /// One staged frame of a field: nothing in it is installed, saved or sent yet.
 #[derive(Default)]
 struct Frame {
@@ -342,11 +345,6 @@ impl Server {
             return Ok(());
         };
         let zone = ZoneInstance::from_world(row.zone_id, instance)?;
-        // Reuse W96's grid for candidates, never the capped PC observer sets.
-        let nearby: BTreeSet<_> = candidates
-            .iter()
-            .flat_map(|npc| self.world.players.nearby_sessions(zone, npc.position))
-            .collect();
         let ambient_from = self.npc_ambient_ms;
         let ambient_world = (&self.world.players, &self.membership, zone, instance);
         let (mut viewers, mut failed) = (0, Vec::new());
@@ -379,11 +377,15 @@ impl Server {
                 if valid && hold_deaths {
                     ambient::queue_due(session, ambient_world, ambient_from, now_ms);
                 }
+                // Only what is in sight, so that an enemy that walks elsewhere in the zone builds no view.
+                let from = session.gateway.state().position;
+                let joined = self.world.players.get(session.id).is_some_and(|player| player.zone == zone);
                 let fields: Vec<_> = candidates
                     .iter()
                     .copied()
                     .filter(|npc| {
-                        nearby.contains(&session.id)
+                        joined
+                            && osfr_tools::world::within_view(from, npc.position)
                             && (field.health(npc.guid) != Some(0)
                                 || session.known_npcs.contains(&npc.guid))
                     })
@@ -397,6 +399,7 @@ impl Server {
                     .gameplay()
                     .map_or(0, |game| game.quest_marker_revision());
                 if valid
+                    && now_ms < session.npc_view_due_ms
                     && session.npc_visibility_revision == Some(revision)
                     && session.quest_marker_revision == quest_revision
                     && session.npc_view_position == Some(session.gateway.state().position)
@@ -438,6 +441,7 @@ impl Server {
                 session.known_npcs = wanted;
                 session.npc_view_position = valid.then_some(session.gateway.state().position);
                 session.npc_view_fields = fields;
+                session.npc_view_due_ms = now_ms.saturating_add(VIEW_EVERY_MS);
                 Ok(())
             });
             if let Some(error) = field_fault {
@@ -511,7 +515,7 @@ pub(super) fn answer_frozen(
         outcome.replies.push(wrap_application(&osfr_tools::abilities::unsupported_cast_failure()));
     }
     if tell {
-        let line = "This area has stopped for a moment. You can leave it by the map.";
+        let line = "This area is paused for a moment. You can use the map to leave.";
         outcome.replies.push(wrap_application(&osfr_tools::chat::system(line)));
     }
     true

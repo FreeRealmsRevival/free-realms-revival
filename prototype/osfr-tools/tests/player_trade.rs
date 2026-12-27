@@ -300,6 +300,7 @@ fn open_menu(
                 .can_invite(&world.players, &world.social, viewer, t),
             gm: false,
             group: false,
+            duel: false,
         }
     })
 }

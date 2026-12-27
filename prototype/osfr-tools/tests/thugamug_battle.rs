@@ -80,7 +80,7 @@ const NAME_THUGAMUG: i32 = 103031;
 const NAME_HANDS: [i32; 2] = [389678, 389699];
 const MODEL: i32 = 199;
 const BRAWLER: i32 = 43;
-const REFUSAL_PRIZE: &str = "one of its rewards cannot be granted";
+const REFUSAL_PRIZE: &str = "a problem with one of its rewards";
 const BATTLE_JOB_XP: u32 = 100;
 
 // ---------------------------------------------------------------------------
@@ -503,7 +503,7 @@ fn a_level_four_or_non_combat_job_is_refused_and_changes_nothing() {
     let refused = send(&mut civilian, &portal_play(THUGAMUG), 700);
     assert!(!refused.began_zoning && !refused.state_changed);
     assert!(
-        chat_text(&refused).contains("Switch to a combat job before starting a battle."),
+        chat_text(&refused).contains("Switch to a combat job before you start a battle."),
         "{}",
         chat_text(&refused)
     );

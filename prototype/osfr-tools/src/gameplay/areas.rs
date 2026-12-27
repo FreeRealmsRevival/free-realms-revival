@@ -9,8 +9,11 @@ use crate::world::OPEN_WORLD_ZONE;
 const WALK_MS: u64 = 250;
 /// (R) How far away a walking creature is still sent.
 const WALK_SEEN_M: f32 = 100.0;
-const NEEDS_PACK: &str =
-    "This place needs a mod that you do not have. You can add it in the launcher.";
+
+fn needs_pack(area: &Area) -> String {
+    let what = area.pack_name.as_ref().map_or_else(|| "a mod".to_owned(), |name| format!("the mod \"{name}\""));
+    format!("You need {what} to go here. You can add it in the launcher.")
+}
 
 #[derive(Clone, Debug)]
 pub(super) struct Visit {
@@ -71,7 +74,7 @@ impl Gameplay {
         };
         // Its scene files are only in that pack: without them the client would load forever.
         if (area.pack.as_ref()).is_some_and(|pack| !self.has_pack(pack)) {
-            out.replies.push(chat::system(NEEDS_PACK));
+            out.replies.push(chat::system(&needs_pack(&area)));
             return true;
         }
         let scene = area.scene();
@@ -159,7 +162,7 @@ impl Gameplay {
         let line = match words {
             [HOME] if self.leave_area(out)? => return Ok(()),
             _ if self.busy_outside_housing() || self.visiting_house().is_some() => {
-                "Finish the active activity first.".to_owned()
+                "Finish what you are doing first.".to_owned()
             }
             [key] if self.area_visit.is_some() || c.zone_id == OPEN_WORLD_ZONE => {
                 if self.enter_area(key, c, out) {
@@ -188,6 +191,7 @@ mod tests {
         let area = r#"{"schema_version":1,"areas":[{"id":3509999,"key":"far","pack":"plus-far","name":"Far",
             "scene":"plus_far","sky":"sky_seaside24.xml","arrive":[0,1,0,0],"bounds":[[-9,0,-9],[9,9,9]],"actors":[]}]}"#;
         std::fs::write(folder.join("areas/far.json"), area).unwrap();
+        std::fs::write(folder.join(crate::mods::NAMES), r#"{"plus-far":"Far & Away"}"#).unwrap();
         let mut game = super::super::t013_objective_events::game();
         game.areas = Arc::new(Areas::load(&folder).unwrap());
         std::fs::remove_dir_all(&folder).unwrap();
@@ -196,7 +200,8 @@ mod tests {
         let mut out = Outcome::default();
         assert!(game.enter_area("far", &home, &mut out));
         assert!(out.scene_zoning.is_none() && game.area_scene().is_none());
-        assert_eq!(chat::system_text(&out.replies[0]).as_deref(), Some(NEEDS_PACK));
+        let wanted = "You need the mod \"Far & Away\" to go here. You can add it in the launcher.";
+        assert_eq!(chat::system_text(&out.replies[0]).as_deref(), Some(wanted));
 
         game.set_packs(["plus-far".to_owned()].into());
         let mut out = Outcome::default();

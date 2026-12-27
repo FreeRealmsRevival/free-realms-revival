@@ -8,11 +8,12 @@ use serde_json::Value;
 const BORDON: u64 = 9_000_000_028;
 const ELDEN: u64 = 9_500_000_425;
 const STILLWATER: u32 = 3_050_015;
+const COBBLESTONE: u32 = 3_050_006;
 const ROAST: u32 = 3_050_022;
 const BROTH: i32 = 2899;
 
 pub(super) fn order(q: &RawQuest) -> bool {
-    matches!(q.id, STILLWATER | 3050019 | ROAST | 3050025 | 3050027 | 3050030 | 3050032 | 3050033
+    matches!(q.id, STILLWATER | COBBLESTONE | 3050019 | ROAST | 3050025 | 3050027 | 3050030 | 3050032 | 3050033
         | 3951809 | 3951987 | 3953323 | 3955364 | 3957935)
 }
 
@@ -119,9 +120,9 @@ pub(super) fn prepare<'a>(
             let Some(id) = recipe_id(step) else { continue };
             let r = forge::recipe(id);
             rank = rank.max(u32::from(r.required_job_rank.unwrap_or(1)));
-            // Helena supplies the whole lesson. Jarvie teaches the roast; only the
+            // Helena and Simone supply the whole lesson. Jarvie teaches the roast; only the
             // fruit from Cloo's preceding harvest should be in the bag.
-            if q.id == STILLWATER {
+            if matches!(q.id, STILLWATER | COBBLESTONE) {
                 continue;
             }
             if let Some(card) = r.recipe_item_definition_id
@@ -229,7 +230,7 @@ impl Client {
         {
             self.buy_supply(BORDON, card, 1, 540);
         }
-        if matches!(q.id, STILLWATER | ROAST) {
+        if matches!(q.id, STILLWATER | COBBLESTONE | ROAST) {
             assert!(self.game.state().learned_recipes.contains(&id), "taught before opening the book");
         }
         let guid = if q.id == ROAST {

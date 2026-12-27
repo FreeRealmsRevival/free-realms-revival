@@ -116,7 +116,8 @@ impl Gateway {
 
     /// This session runs under the shared World: Play joins its Pirate's Plunder line.
     pub fn open_pirates_line(&mut self, stats: (u32, u32)) {
-        if let Some(game) = self.gameplay.as_deref_mut() {
+        // Told before every message and tick: an unchanged line must not copy the staged gameplay.
+        if let Some(game) = self.gameplay.as_mut().filter(|game| game.pirates_line() != Some(stats)) {
             game.open_pirates_line(stats);
         }
     }
@@ -165,6 +166,18 @@ impl Gateway {
     /// Copy this player's live battle run into a new shared arena.
     pub fn open_arena(&self) -> Option<SharedArena> {
         self.gameplay.as_deref()?.open_arena(self.state.guid)
+    }
+
+    pub fn team_run(&self) -> Option<(u32, i32, i32)> {
+        self.gameplay.as_deref()?.team_run()
+    }
+
+    pub fn group_inside(&self) -> Option<u32> {
+        self.gameplay.as_deref()?.group_inside()
+    }
+
+    pub fn asks_in(&self) -> bool {
+        self.gameplay.as_deref().is_some_and(crate::gameplay::Gameplay::asks_in)
     }
 
     /// Lend `arena` to this player's engine for the staged action. `false`: not in that run.

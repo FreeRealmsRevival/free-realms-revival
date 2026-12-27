@@ -8,7 +8,7 @@ use std::sync::LazyLock;
 #[path = "claw.rs"]
 mod claw;
 #[path = "world_hunts.rs"]
-mod world_hunts;
+pub(super) mod world_hunts;
 
 static DOORS: LazyLock<Table> = LazyLock::new(|| Table::load(&content_dir()).unwrap().unwrap());
 static FIGHTS: LazyLock<Vec<Fight>> = LazyLock::new(|| director::load_dir(&content_dir()).unwrap());
@@ -34,6 +34,7 @@ const BOSS_ROUTES: &[(u32, &[u32])] = &[
 ];
 
 const CLEARS: &[(u32, &[u32])] = &[
+    (3_958_739, &[14029]), (3_958_744, &[14037]),
     (3000024, &[14080]), (3000032, &[12340]), (3000041, &[13007]),
     (3030005, &[12400]), (HEWEYS_ESCAPE, &[13074]),
     (3110015, &[14045]), (3110017, &[14037]),
@@ -200,6 +201,7 @@ const SAMPLES: &[(u32, &[u32])] = &[
     (3090032, &[13050, 13050]),
     (3090024, &[13052; 7]), (3958590, &[13052]), (3958591, &[13052]),
     (3958570, &[14023]), (3958571, &[14023]), (3958572, &[14023; 3]),
+    (3958752, &[14047]),
     (3958600, &[14039]), (3958605, &[14039]),
     (3958621, &[13077; 2]), (3958624, &[13077]), (3958625, &[13077]),
     (3958632, &[13077]), (3958652, &[13077]),
@@ -214,11 +216,13 @@ const CAVE: &[(u32, &[u32])] = &[
 ];
 
 const HUNTS: &[(u32, &[u32])] = &[
+    (3957934, &[14086]),
     (3110009, &[13003]), (3110010, &[14025]), (3160025, &[14106, 14047]),
     (3000061, &[13041]),
     (3090014, &[13041, 14029]),
     (3110021, &[14047]),
     (3150006, &[14043, 14022]),
+    (3150017, &[13002, 14101, 14101]),
     (3150023, &[14034, 14034, 14096]),
     (3030025, &[14099]), (3030026, &[14057]), (3090019, &[14057]),
     (3957924, &[14057]), (3958541, &[14057]), (3958562, &[13050]),
@@ -319,6 +323,8 @@ pub(super) fn route(id: u32) -> Option<&'static [u32]> {
         3030040 => return Some(&[14008]),
         3030042 => return Some(&[14008, 14008, 14008, 14052]),
         3010010 => return Some(&[14017, 13003, 13003, 13003]),
+        3010018 => return Some(&[14077, 14001]),
+        3010025 => return Some(&[story_lines::VINEWOLF, 14042, 14042]),
         3010026 => return Some(&[14050]),
         3010027 => return Some(&[14011]),
         3010028 => return Some(&[14012, 14012]),
@@ -435,7 +441,8 @@ pub(super) fn fight_step(goal: &serde_json::Value) -> bool {
             | "quest-injured-bixie-q3090002"
             | "quest-wounded-chugawug-q3090032" | "quest-weapon-crate-q3090032"
             | "quest-vale-strange-artifact" | "quest-vale-thirty-point-buck"
-            | "quest-druid-stone-q3958570" | "quest-rare-flower-q3958571"
+            | "quest-druid-stone-q3958570" | "quest-rare-flower-q3958571" | "quest-lavenders-locker" | "quest-draketongue"
+            | "quest-rokuro-q3958785" | "quest-jade-tiger-scroll-q3958574" | "quest-six-moons-scroll"
             | "quest-eggs-q3957859" | "quest-spirit-container-q3150024"
             | "quest-mineral-water-q3957980"
             | "quest-shadow-clue-q3110011"
@@ -443,7 +450,7 @@ pub(super) fn fight_step(goal: &serde_json::Value) -> bool {
             | "quest-morgulg-wand-q3160015"
             | "quest-dewpetal-leaves-q3090020" | "quest-stolen-paddles-q3090025"
             | "quest-vicki-arrows-q3010013" | "quest-vicki-bow-q3010014"
-            | "quest-ruthenium-q3010032"
+            | "quest-ruthenium-q3010032" | "quest-kazuo-q3958761"
             | "quest-tanglewood-axes"
             | "quest-oasis-razorthorn-cactus" | "quest-oasis-wrecked-bike"
             | "quest-oasis-water" | "quest-oasis-scrap-wood"
@@ -749,13 +756,15 @@ fn ree_contracts_open_during_training_and_count_the_right_enemies_across_visits(
 }
 
 #[test]
-fn eddie_offers_the_club_and_smuggler_contracts_while_training() {
+fn eddie_offers_his_four_contracts_while_training() {
     let fixture = battle_fixture().with_bulk_quests();
     add_battles(&fixture);
     add_combat_kits(&fixture);
     let book = shipped();
     let curves = osfr_tools::profiles::load_curves(fixture.path()).unwrap();
-    for (gate, contract, level) in [(3010009, 3010010, 4), (3010030, 3010031, 15)] {
+    for (gate, contract, level) in [
+        (3010009, 3010010, 4), (3010017, 3010018, 5), (3010024, 3010025, 10), (3010030, 3010031, 15),
+    ] {
         let (mut state, _) = book.eligible(&fixture.game(None).state(), &[gate]);
         seed_active_profile(&mut state, 35, &[]);
         quest_loadout::equip_weapon(&mut state, 35);
@@ -937,7 +946,7 @@ fn lost_student_abandon_restores_the_home_student_and_closes_the_search() {
     let details = card.replies.iter().find(|p| p.starts_with(&[41, 0, 114, 0])).unwrap();
     let go = send(&mut other, &fork, &quest_battle::battle::go(details), 1200);
     assert!(go.zoning.is_none());
-    assert!(npc_quest_chain::said(&go, "not available"));
+    assert!(npc_quest_chain::said(&go, "can't play this battle"));
     assert_eq!(counts(&other, 3160014), [1, 1, 0, 0, 0, 0, 0]);
     seed_quest(&mut state, 3160015, QuestStatus::Active, &[1, 0, 0, 0]);
     let mut game = fixture.game(Some(state));
@@ -952,7 +961,7 @@ fn lost_student_abandon_restores_the_home_student_and_closes_the_search() {
     arena.position = chest.position;
     game.update_npc_visibility(&arena).unwrap();
     let refused = send(&mut game, &arena, &npc_interact(chest.guid), now + 10);
-    assert!(npc_quest_chain::said(&refused, "mission and job"));
+    assert!(npc_quest_chain::said(&refused, "right quest and job"));
     assert_eq!(counts(&game, 3160015), [1, 0, 0, 0]);
     send(&mut game, &arena, &quest_abandon(3160015), now + 20);
     assert_eq!(game.npc_model(chest.guid), None);
@@ -1260,7 +1269,7 @@ fn check_battles(routes: &[(u32, &[u32])], family: &str) {
 
 impl Client {
     // Only a preceding entry goal may advance on Go, never the kill or clear.
-    fn enter_battle(&mut self, quest: &RawQuest, i: usize, selector: u64, credit: u32) -> (CharacterState, Vec<u32>) {
+    pub(super) fn enter_battle(&mut self, quest: &RawQuest, i: usize, selector: u64, credit: u32) -> (CharacterState, Vec<u32>) {
         let (arena, mut expected) = quest_battle::enter_with_progress(
             &mut self.game, &self.at, selector, quest.id, &mut self.now,
         );
@@ -1381,11 +1390,17 @@ impl Client {
         let id = quest.id;
         if story_lines::ROUTES.iter().any(|r| r.0 == id)
             && !matches!(battle, story_lines::HUNTER | story_lines::THUG)
-            && !story_lines::GLOAMED.contains(&battle)
+            && !story_lines::PACKS.contains(&battle)
         {
-            return self.story_battle(quest, i, battle);
+            // The clan's tasks lead to dungeons that were there before; four battles are their own.
+            let older = (3_958_754..=3_958_810).contains(&id) && !(14145..=14152).contains(&battle)
+                && quest.objectives[i]["kind"] != "collect_node";
+            if !older {
+                return self.story_battle(quest, i, battle);
+            }
+            return self.play_waves(quest, i, battle, false);
         }
-        if story_lines::GLOAMED.contains(&battle) {
+        if story_lines::PACKS.contains(&battle) {
             return self.fight_pack(quest, i);
         }
         if world_hunts::ROUTES.iter().chain(story_lines::ROUTES).any(|r| r.0 == id) {
@@ -1685,7 +1700,7 @@ impl Client {
         let clear = !pickup && !drop && !quake && !rescue && !visit && goal["kind"] != "defeat";
         let needed = if clear || visit { 1 } else if drop || pickup { goal["quantity"].as_u64().unwrap() as u32 }
             else { goal["count"].as_u64().unwrap() as u32 };
-        if matches!(battle, 96 | 12301 | 12302) {
+        if matches!(battle, 96 | 12301 | 12302 | 12311) {
             return self.hunt_field(quest, i, battle, needed);
         }
         if matches!(battle, 12303 | 12340 | 12400) {
@@ -1983,6 +1998,7 @@ impl Client {
                     3958591 => (1236, 132, 72015, 1),
                     3958570 => (1222, 683, 91611, 6),
                     3958571 => (1222, 928, 91607, 8),
+                    3958752 => (1228, 151, 384252, 1),
                     3958600 => (1227, 691, 386280, 10),
                     3958624 => (256671, 1633, 408873, 1),
                     3958625 => (256671, 1628, 408872, 1),
@@ -2104,12 +2120,27 @@ impl Client {
             let mut briar_path = ["vortex", "bridge"].into_iter();
             let mut opened = false;
             let mut qualifying = 0;
+            // The Curse of Undeath: most Wraiths of Bone Bog get up once, and only the second fall
+            // is a defeat.
+            let mut cursed: BTreeSet<u64> = if battle == 13072 {
+                let file = read_json(&content_dir().join("fights/13072.json"));
+                fight.roster.iter().enumerate().filter(|(_, actor)| {
+                    let preset = &file["actors"][&actor.key]["behaviour"]["preset"];
+                    ["crypt_wraith", "mausoleum_guard", "paralysis_guard"].iter().any(|name| preset == name)
+                }).map(|(slot, _)| fight.guid(Some(slot))).collect()
+            } else {
+                BTreeSet::new()
+            };
             let mut target = None;
             let chest = (battle == 14091).then(|| fight.roster.iter().position(|a| a.key == "treasure").unwrap());
             // Pixie Hunters ends by releasing four dancers, not killing Macannis.
             let macannis = (battle == 14085).then(|| {
                 fight.guid(Some(fight.roster.iter().position(|a| a.key == "boss").unwrap()))
             });
+            // Unga is the whole task, and his challenge wakes three nests around him. A Ninja who
+            // ignores them falls to their brood, and one who clears the canyon first without a rest
+            // falls five times on the way. So go to him, and break the nests before he is fought.
+            let unga = (id == 3958782).then(|| fight.roster.iter().find(|a| a.boss).unwrap().spot);
             let mut dancers = fight.roster.iter().enumerate()
                 .filter(|(_, actor)| actor.tags.iter().any(|tag| tag == "fairy"));
             if quake {
@@ -2134,7 +2165,8 @@ impl Client {
                 let mut shot = None;
                 // An open route can reach the boss before the required hunt or drop targets.
                 // Clear guards before their protected leader even when the leader is the target.
-                let live = run.enemies.iter().filter(|e| e.health > 0 && !e.dormant && Some(e.guid) != macannis);
+                let live = run.enemies.iter().filter(|e| e.health > 0 && !e.dormant && Some(e.guid) != macannis)
+                    .filter(|e| unga.is_none_or(|[x, _, z]| (e.position[0] - x).hypot(e.position[2] - z) < 30.0));
                 // Wait out Hildegarde's room handoffs rather than attacking her speaker.
                 let speaking = battle == 14041 && live.clone().any(|e| {
                     fight.roster.iter().enumerate().any(|(slot, actor)| {
@@ -2153,7 +2185,8 @@ impl Client {
                         (a.guarded_by.as_deref().is_some_and(guards)
                             || fight.actors.get(&a.key).and_then(|row| row.protection.as_ref())
                                 .is_some_and(|p| guards(&p.tag))
-                            || a.boss && matches!(battle, 13052 | 14008 | 14037 | 14083))
+                            // Hildegarde's medics heal her, and Unga's nests never stop breeding.
+                            || a.boss && (id == 3958782 || matches!(battle, 13052 | 14008 | 14037 | 14041 | 14083)))
                             && fight.guid(Some(i)) == e.guid
                     });
                     let priority = if matches!(battle, 14008 | 14003 | 14037) {
@@ -2223,6 +2256,8 @@ impl Client {
                     14043 => Some("practice"),
                     14096 => Some("yeti_spot"),
                     13003 => Some("speaker"),
+                    // Oceana and Oseidon rise when somebody comes to their pool.
+                    14064 => Some("pool"),
                     _ => None,
                 } {
                     arena.position = fight.points[point][0];
@@ -2234,7 +2269,7 @@ impl Client {
                     let deaths = run.enemies.iter().filter(|enemy| {
                         enemy.health > 0 && !enemy.dormant && targets.contains(&enemy.guid)
                             && shot.iter().chain([&tick]).any(|out| enemy_hp(&out.replies, enemy.guid) == Some(0))
-                    }).count() as u32;
+                    }).filter(|enemy| !cursed.remove(&enemy.guid)).count() as u32;
                     qualifying += deaths;
                     if !wrong_room {
                         earned = (earned + deaths).min(needed);

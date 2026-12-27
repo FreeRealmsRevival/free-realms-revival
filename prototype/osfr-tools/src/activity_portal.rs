@@ -370,15 +370,15 @@ pub enum Refusal {
 impl Refusal {
     pub fn message(self) -> String {
         match self {
-            Self::Unknown => "That activity is not available.".into(),
-            Self::Busy => "Finish what you are doing before starting an activity.".into(),
-            Self::NotCombatJob => "Switch to a combat job before starting a battle.".into(),
+            Self::Unknown => "That activity isn't available.".into(),
+            Self::Busy => "Finish what you are doing before you start an activity.".into(),
+            Self::NotCombatJob => "Switch to a combat job before you start a battle.".into(),
             Self::LevelTooLow(level) => format!("This activity needs level {level}."),
             // Client Global.Text 140987.
             Self::CardGameClosed => "The Free Realms Trading Card Game is currently unavailable. Please try again in a few minutes.".into(),
             // (R) The client has no Treasure War closed line.
-            Self::TreasureWarClosed => "Treasure War is not open yet.".into(),
-            Self::NotOpen => "That activity is not open yet.".into(),
+            Self::TreasureWarClosed => "Treasure War isn't open yet.".into(),
+            Self::NotOpen => "That activity isn't open yet.".into(),
         }
     }
 }

@@ -61,7 +61,7 @@ impl Gameplay {
         let (inventory, gender) = (&self.inventory, self.gender);
         let fits = |item: i32| inventory.has_definition(item) && inventory.reward_fits_gender(item, gender);
         let Some(music) = self.music.as_mut() else {
-            return Ok(refused("Feeling the Beat! is not available."));
+            return Ok(refused("Feeling the Beat! isn't available."));
         };
         Ok(match music.begin_for(game, &fits)? {
             Some(run) => Outcome {

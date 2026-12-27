@@ -1,8 +1,10 @@
 //! (R) Per-server key-pair login, per notes/Research/Key-pair Login Contract.md.
 //! This is reconstructed authentication, not the historical account service.
-//! Brokers are IP literals: loopback, LAN, VPN or, since L075, a public (port-forwarded or hosted) realm.
+//! Brokers are on loopback, a LAN, a VPN or, since L075, a public (port-forwarded or hosted) realm; `address.rs`
+//! looks up the ones with a name.
 
 use crate::SessionToken;
+use crate::address::{self, Address};
 use crate::account_link::{self, Session, Wanted};
 use ed25519_dalek::{Signer, SigningKey};
 use serde::{Deserialize, Serialize};
@@ -25,6 +27,7 @@ const EXCHANGE_TIMEOUT: Duration = Duration::from_secs(3);
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuthError {
     ServerUnreachable,
+    NameNotFound,
     WrongServerIdentity,
     Refused,
     TryLater,
@@ -40,6 +43,11 @@ pub enum AuthError {
     CannotSave,
     /// Too many new accounts from this address: the minutes to wait.
     TooManyNew(u32),
+    /// Players and places.
+    Full(u32, u32),
+    Overloaded,
+    /// The server makes no more accounts.
+    NoMoreAccounts,
 }
 
 impl fmt::Display for AuthError {
@@ -49,24 +57,31 @@ impl fmt::Display for AuthError {
         }
         if let Self::TooManyNew(minutes) = self {
             let s = if *minutes == 1 { "" } else { "s" };
-            return write!(f, "This server lets in only a few new players at a time from one internet connection. Keep your name and press PLAY NOW! again in about {minutes} minute{s}, or ask the person who runs the server.");
+            return write!(f, "This server only lets in a few new players at a time from the same internet connection. Keep your name and press PLAY NOW! again in about {minutes} minute{s}, or ask the person who runs the server.");
+        }
+        if let Self::Full(players, places) = self {
+            return write!(f, "This server is full: {players} of {places} players. Try again in a few minutes.");
         }
         f.write_str(match self {
-            Self::TooManyNew(_) => "This server lets in only a few new players at a time from one internet connection.",
+            Self::Full(..) => "This server is full. Try again in a few minutes.",
+            Self::Overloaded => "This server can't handle any more players right now. Try again in a few minutes.",
+            Self::NoMoreAccounts => "This server can't take new players. It already has as many accounts as the host allows. Ask the person who runs it to allow more.",
+            Self::TooManyNew(_) => "This server only lets in a few new players at a time from the same internet connection.",
             Self::Banned(_) => "This server has banned you.",
-            Self::CannotSave => "This server cannot save anything right now, so the game was not started: nothing you do would be kept. The disk of its computer is probably full. If it is your own world, free some space on this computer, then press PLAY again. Else tell the person who runs the server.",
-            Self::ServerUnreachable => "This server does not answer. It may be offline. Try again later, or ask the person who runs it.",
-            Self::WrongServerIdentity => "This is not the server you joined before. Ask the person who runs it, outside the game.",
+            Self::CannotSave => "This server can't save right now, so the game didn't start: you'd lose anything you did. The server's disk is probably full. If this is your own world, free up some space on this computer, then press PLAY again. If it isn't, tell the person who runs the server.",
+            Self::ServerUnreachable => "This server isn't responding. It may be offline. Try again later, or ask the person who runs it.",
+            Self::NameNotFound => "Couldn't find this server's address. Check the spelling and your internet connection, or ask the person who runs it.",
+            Self::WrongServerIdentity => "This isn't the server you joined before. Check with the person who runs it, outside the game.",
             // AUTH2 deliberately gives no separate unknown/disabled/locked status.
-            Self::Refused => "The server refused the login. Try again later, or ask the person who runs it.",
-            Self::TryLater => "Server closed the login request. Try again later.",
-            Self::Timeout => "The server took too long to answer. Try again in a moment.",
-            Self::InvalidReply => "The server sent an answer that the launcher does not understand. One of the two may need an update.",
-            Self::InvalidProfile => "The saved details of this server cannot be read. Join it again with the details from its host.",
-            Self::KeyStorage => "Cannot access the private profile files. Check their permissions.",
-            Self::RandomUnavailable => "This computer could not make a secure key. Restart it, then try again.",
-            Self::SharedIdNeeded => "This server only takes players with a shared ID, or already knows yours under another name. See Advanced settings.",
-            Self::SharedIdEnded => "This server only takes players with a shared ID, and your sign-in for it has ended. Under Advanced settings press Sign out, sign in again, then join again.",
+            Self::Refused => "The server didn't accept your login. Try again later, or ask the person who runs it.",
+            Self::TryLater => "The server closed the connection before you were logged in. Try again later.",
+            Self::Timeout => "The server took too long to respond. Try again in a moment.",
+            Self::InvalidReply => "The server sent something the launcher doesn't understand. The server or the launcher may need an update.",
+            Self::InvalidProfile => "Can't read this server's saved details. Join it again with the join details from its host.",
+            Self::KeyStorage => "Can't open your login files. Check that you have permission to read and change them.",
+            Self::RandomUnavailable => "This computer couldn't create a secure key. Restart it, then try again.",
+            Self::SharedIdNeeded => "This server only lets in players with a shared ID, or it already knows yours under another name. See Advanced settings.",
+            Self::SharedIdEnded => "This server only lets in players with a shared ID, and your sign-in has expired. In Advanced settings, press Sign out, sign in again, then join again.",
         })
     }
 }
@@ -79,7 +94,7 @@ fn ban_time(until: u64) -> String {
         0..120 => (minutes, "minute"),
         120..2880 => (minutes.div_ceil(60), "hour"),
         2880..5_256_000 => (minutes.div_ceil(1440), "day"),
-        _ => return "for good".into(), // (R) ten years
+        _ => return "permanently".into(), // (R) ten years
     };
     format!("for another {count} {unit}{}", if count == 1 { "" } else { "s" })
 }
@@ -92,6 +107,12 @@ fn trouble(address: SocketAddr, login: &[u8]) -> Option<AuthError> {
         1 => Some(AuthError::Banned(u64::from_le_bytes(reply[2..10].try_into().ok()?))),
         2 => Some(AuthError::CannotSave),
         3 => Some(AuthError::TooManyNew(u32::from_le_bytes(reply[2..6].try_into().ok()?).clamp(1, 1440))),
+        4 => Some(AuthError::Full(
+            u32::from_le_bytes(reply[2..6].try_into().ok()?),
+            u32::from_le_bytes(reply[6..10].try_into().ok()?),
+        )),
+        5 => Some(AuthError::Overloaded),
+        6 => Some(AuthError::NoMoreAccounts),
         _ => None,
     }
 }
@@ -127,7 +148,7 @@ impl Profile {
         Ok(profile)
     }
 
-    fn validate(&self) -> Result<SocketAddr, AuthError> {
+    fn validate(&self) -> Result<Address, AuthError> {
         valid_id(&self.id)?;
         if self.display_name.trim().is_empty()
             || self.display_name.len() > 80
@@ -140,16 +161,7 @@ impl Profile {
         {
             return Err(AuthError::InvalidProfile);
         }
-        crate::validate_endpoint(&self.broker_endpoint).map_err(|_| AuthError::InvalidProfile)?;
-        // Literal addresses avoid an unbounded system DNS resolver and rebinding.
-        let address: SocketAddr = self
-            .broker_endpoint
-            .parse()
-            .map_err(|_| AuthError::InvalidProfile)?;
-        if !broker_ip_allowed(address.ip()) {
-            return Err(AuthError::InvalidProfile);
-        }
-        Ok(address)
+        Address::parse(&self.broker_endpoint).ok_or(AuthError::InvalidProfile)
     }
 }
 
@@ -352,14 +364,12 @@ fn read_key(id: &str) -> Result<Zeroizing<Vec<u8>>, AuthError> {
 }
 
 pub fn print_public_key(id: &str) -> Result<String, AuthError> {
-    let seed = read_key(id)?;
-    let seed: &[u8; 32] = seed
-        .as_slice()
-        .try_into()
-        .map_err(|_| AuthError::KeyStorage)?;
-    Ok(hex(&SigningKey::from_bytes(seed)
-        .verifying_key()
-        .to_bytes()))
+    public_half(&read_key(id)?).map(|key| hex(&key)).ok_or(AuthError::KeyStorage)
+}
+
+/// Of the 32 bytes in a key file. `None`: it is damaged.
+pub(crate) fn public_half(seed: &[u8]) -> Option<[u8; 32]> {
+    Some(SigningKey::from_bytes(seed.try_into().ok()?).verifying_key().to_bytes())
 }
 
 pub(crate) fn hex(bytes: &[u8]) -> String {
@@ -497,12 +507,20 @@ pub(crate) fn exchange(address: SocketAddr, body: &[u8]) -> Result<Zeroizing<[u8
 
 /// Two AUTH2 exchanges, exact W94 transcript; token stays in memory. No retries.
 pub fn login(profile: &Profile) -> Result<SessionToken, AuthError> {
+    login_beside(profile, None)
+}
+
+/// [`login`] for a game that goes to `realm`, which was found at that IP address. A name that both have is not looked
+/// up again: the computer that proves its identity here is the one the game then goes to.
+pub fn login_beside(profile: &Profile, realm: Option<(&Address, IpAddr)>) -> Result<SessionToken, AuthError> {
     let address = profile.validate()?;
+    let beside = realm.filter(|(realm, _)| realm.host == address.host);
     // Bind selection to the persisted trusted endpoint, pin and account, rather
     // than allowing a peer or an accidental UI edit to select another key.
     if load_profile(&profile.id)? != *profile {
         return Err(AuthError::InvalidProfile);
     }
+    let address = beside.map_or_else(|| address.resolve(), |(_, ip)| Ok(SocketAddr::new(ip, address.port)))?;
     login_with(profile, address, account_link::ISSUER_URL)
 }
 
@@ -535,13 +553,7 @@ pub fn login_local(profile_id: &str, broker: SocketAddr) -> Result<SessionToken,
 /// for the player to compare with the host's before a profile pins it. Trust on first use, by
 /// the player's choice; every later login refuses any other identity.
 pub fn fetch_identity(broker: &str) -> Result<[u8; 32], AuthError> {
-    let address: SocketAddr = broker
-        .trim()
-        .parse()
-        .map_err(|_| AuthError::InvalidProfile)?;
-    if !broker_ip_allowed(address.ip()) {
-        return Err(AuthError::InvalidProfile);
-    }
+    let address = address::find(broker)?;
     let mut request = b"AUTH2\x01".to_vec();
     request.extend(10u32.to_le_bytes());
     request.extend(b"join-check");
@@ -561,10 +573,7 @@ pub fn fetch_things(broker: &str) -> Result<Vec<u8>, AuthError> {
 }
 
 fn fetch(broker: &str, kind: u8, most: usize) -> Result<Vec<u8>, AuthError> {
-    let address: SocketAddr = broker.trim().parse().map_err(|_| AuthError::InvalidProfile)?;
-    if !broker_ip_allowed(address.ip()) {
-        return Err(AuthError::InvalidProfile);
-    }
+    let address = address::find(broker)?;
     let mut stream = TcpStream::connect_timeout(&address, CONNECT_TIMEOUT)
         .map_err(|_| AuthError::ServerUnreachable)?;
     let start = Instant::now();

@@ -29,6 +29,7 @@ impl Session {
                     // PB2: only a player the 40/1 path can name (an identity row).
                     group: world.identities.contains_key(&guid)
                         && world.social.can_group_invite(me, guid),
+                    duel: world.duels.questions.tuning.is_some(),
                 })
         } else {
             match self
@@ -54,6 +55,11 @@ impl Session {
                     return (messages.unwrap_or_default().into_iter())
                         .filter_map(|message| world.social_delivery(message))
                         .collect();
+                }
+                Ok(Some(Chosen::Duel(target))) => {
+                    // The post-commit host (duels.rs) asks the other player.
+                    world.duels.wanted = Some((me, target));
+                    Ok(Vec::new())
                 }
                 Ok(Some(Chosen::Inspect(packet))) => Ok(vec![packet]),
                 Ok(Some(Chosen::Gm(target, Step::Open(page)))) if admin => self

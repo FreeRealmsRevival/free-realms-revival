@@ -521,7 +521,7 @@ fn l043_player_builder_and_unaudited_moves_are_refused_without_effect() {
         let absent = rig.realm(first, "move Nobody Here Snowhill");
         assert_eq!(
             real,
-            ["Cannot do that: your account role does not allow this command."],
+            ["Can't do that: your account role doesn't allow this command."],
             "{first}"
         );
         assert_eq!(

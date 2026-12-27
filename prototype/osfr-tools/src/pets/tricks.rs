@@ -17,7 +17,7 @@
 //! (R) and live in the model rows and the `care.trick` block of `pets.json`.
 
 use super::{
-    Inventory, NOTIFY_TRICK, NOTIFY_UNLOCK, Pet, PetBusy, PetModel, PetService, PetWire, SourceTag,
+    CareWork, Inventory, NOTIFY_TRICK, NOTIFY_UNLOCK, Pet, PetBusy, PetModel, PetService, PetWire, SourceTag,
     THROW_TOY_SLOT, pet_trick_notify_packet, pet_utility_notify_packet,
 };
 use crate::world_events::piece_052;
@@ -270,6 +270,19 @@ impl PetService {
         })
     }
 
+    /// Whether the trick just accepted earns Pet Trainer XP: at most one does per full trick time,
+    /// because a 53/8 can end a trick early and make room for the next one.
+    pub(crate) fn trick_earns(&mut self, now_ms: u64) -> bool {
+        let Some(TrickState::Running(trick)) = self.active.map(|active| active.trick) else {
+            return false;
+        };
+        let earns = now_ms >= self.earn.trick_paid_until_ms;
+        if earns {
+            self.earn.trick_paid_until_ms = trick.ends_ms;
+        }
+        earns
+    }
+
     /// 53/8: the client's gesture report. It carries no grade and pays nothing. For the running
     /// trick, once its pet animation has begun, it ends the trick now (R: before that it is the
     /// report `00cc7420` sends right behind 53/7, which must not cut the show short). For the
@@ -336,6 +349,7 @@ impl PetService {
                 if self.throwable(pet_id, inventory) == Some(toy)
                     && let Ok(status) = self.play(pet_id, now_ms / 1_000)
                 {
+                    self.note_care(CareWork::Fetch, now_ms / 1_000);
                     let needs = self.pet(pet_id).map(|pet| pet.needs);
                     if let Some(active) = &mut self.active {
                         active.shown = needs.map(|needs| (needs, now_ms));

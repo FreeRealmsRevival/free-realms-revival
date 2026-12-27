@@ -77,13 +77,14 @@ pub fn admission<K>(
     now: Instant,
 ) -> Admission<K> {
     let held: Vec<_> = held.collect();
-    let same = held.iter().filter(|(_, held, _)| *held == ip).count();
+    let home = one_home(ip);
+    let same = held.iter().filter(|(_, held, _)| one_home(*held) == home).count();
     let crowded = !ip.is_loopback() && same >= per_ip;
     if held.len() < total && !crowded {
         return Admission::Free;
     }
     held.into_iter()
-        .filter(|(_, held, _)| !crowded || *held == ip)
+        .filter(|(_, held, _)| !crowded || one_home(*held) == home)
         .filter_map(|(key, _, since)| Some((since?, key)))
         .filter(|(since, _)| now.saturating_duration_since(*since) >= SLOT_GRACE)
         .min_by_key(|(since, _)| *since)
@@ -193,6 +194,14 @@ impl<K: Ord> KeyedBuckets<K> {
     }
 }
 
+/// What the limits for one address count together: an IPv6 connection has a whole /64 to choose from.
+pub fn one_home(ip: IpAddr) -> IpAddr {
+    match ip.to_canonical() {
+        IpAddr::V6(ip) if !ip.is_loopback() => std::net::Ipv6Addr::from_bits(ip.to_bits() & !u128::from(u64::MAX)).into(),
+        ip => ip,
+    }
+}
+
 /// One bucket per source IP.
 pub type IpLimiter = KeyedBuckets<IpAddr>;
 
@@ -219,6 +228,16 @@ mod tests {
         }
         assert!(allowed(ip("127.0.0.1"), false));
         assert!(allowed(ip("::1"), false));
+    }
+
+    #[test]
+    fn one_ipv6_connection_is_one_address_for_the_limits() {
+        let home = |s: &str| one_home(s.parse().unwrap());
+        assert_eq!(home("2001:db8:1:2:3:4:5:6"), home("2001:db8:1:2::9"));
+        assert_ne!(home("2001:db8:1:2::9"), home("2001:db8:1:3::9"));
+        assert_eq!(home("::ffff:192.0.2.7"), home("192.0.2.7"));
+        assert_ne!(home("192.0.2.8"), home("192.0.2.7"));
+        assert!(home("::1").is_loopback(), "this computer keeps its exemptions");
     }
 
     #[test]

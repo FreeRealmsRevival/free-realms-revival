@@ -181,7 +181,7 @@ mod tests {
         let mut areas = pad_content(&scratch);
         assert!(areas.set_area(4285, true, unix_now_ms() - 30_000).is_some());
         let mut scene = Scene::new(&options, 1);
-        scene.world.client_areas = areas.clone();
+        scene.world.client_areas = areas.clone().into();
         let [ready, loaded] = enter_world(&mut scene, &options);
         assert!(
             ready.is_empty(),
@@ -201,7 +201,7 @@ mod tests {
         );
         // Nothing is saved with the character: a new session recomputes the same areas.
         let mut again = Scene::new(&options, 2);
-        again.world.client_areas = areas;
+        again.world.client_areas = areas.into();
         let [_, reloaded] = enter_world(&mut again, &options);
         assert_eq!(reloaded.len(), 2);
         assert_eq!(reloaded[0], loaded[0]);
@@ -223,7 +223,7 @@ mod tests {
         options.content = Some(test_support::vendor_content(&scratch));
         options.dev_tools = true;
         let mut scene = Scene::new(&options, 3);
-        scene.world.client_areas = pad_content(&scratch);
+        scene.world.client_areas = pad_content(&scratch).into();
         let [_, open_world] = enter_world(&mut scene, &options);
         assert_eq!(open_world.len(), 1, "the open world shows the pad");
         let race = osfr_tools::chat::local_request("realm race");
@@ -267,7 +267,7 @@ mod tests {
         }
         let mut world = SharedWorld::new();
         let shipped = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
-        world.client_areas = ClientAreas::load(&shipped).unwrap();
+        world.client_areas = ClientAreas::load(&shipped).unwrap().into();
         let mut sessions = SessionMap::new();
         let mut keys = Vec::new();
         for id in 11..15 {
@@ -341,7 +341,7 @@ mod tests {
         options.world = Some(live.clone());
         let shipped = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
         let mut scene = Scene::new(&options, 41);
-        scene.world.client_areas = ClientAreas::load(&shipped).unwrap().watching(&live);
+        scene.world.client_areas = ClientAreas::load(&shipped).unwrap().watching(&live).into();
         let _ = enter_world(&mut scene, &options);
         let mut watcher = test_support::enter(&options, 42);
         watcher.gateway.handle(&wrap_application(&[13, 0])).unwrap();
@@ -373,7 +373,7 @@ mod tests {
             scene.session.gateway.set_role(role);
             for text in ["realm halloween on", "realm event season halloween on", "/halloween on"] {
                 let replies = scene.exchange(&options, &typed(text), 300);
-                let refusal = "your account role does not allow this command";
+                let refusal = "your account role doesn't allow this command";
                 assert!(said(&replies, refusal), "{role:?}: {text}");
             }
         }
@@ -414,7 +414,7 @@ mod tests {
             return;
         }
         let mut world = SharedWorld::new();
-        world.client_areas = quiet_season(&scratch);
+        world.client_areas = quiet_season(&scratch).into();
         let mut sessions = SessionMap::new();
         let mut loaded = test_support::enter(&options, 21);
         loaded.gateway.handle(&wrap_application(&[13, 0])).unwrap();

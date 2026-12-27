@@ -132,17 +132,24 @@ pub(super) fn open(session: &mut Session, world: &mut SharedWorld, lobby_type: u
     }
 }
 
-/// Before a seat's message: its game's table, on loan to the staged gateway.
-pub(super) fn lend(gateway: &mut Gateway, world: &SharedWorld) {
+/// Before a seat's message: its game's table, on loan to the staged gateway. Whether it sits at one.
+pub(super) fn lend(gateway: &mut Gateway, world: &SharedWorld) -> bool {
     // Under the World, Play takes the Pirate's Plunder line (`pirates_routing`).
     gateway.open_pirates_line(world.pirate_queue.stats());
     let Some(id) = gateway.hosted_table() else {
-        return;
+        return false;
     };
     match world.tables.get(&(id as u32)).cloned() {
         Some(table) => gateway.lend_table(table),
         None => gateway.orphan_table(),
     }
+    true
+}
+
+/// After it: the table back, from a player who sat at one before or sits at one now. Asking anybody
+/// else would copy their whole game for nothing.
+pub(super) fn reclaim(gateway: &mut Gateway, sat: bool) -> Option<(HostedTable, Vec<ChessMessage>)> {
+    (sat || gateway.hosted_table().is_some()).then(|| gateway.reclaim_table()).flatten()
 }
 
 /// The first arrival creates a private child. Later arrivals join that child, even while

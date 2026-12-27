@@ -46,10 +46,10 @@ pub enum Trouble {
 impl fmt::Display for Trouble {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Stopped => f.write_str("Stopped. What is loaded so far is kept."),
-            Self::Offline => f.write_str("GitHub cannot be reached. Is this computer online?"),
-            Self::NotOurs => f.write_str("The file that came is not the one we made, so it was thrown away."),
-            Self::NoRoom(bytes) => write!(f, "The disk is too full. Make {} MB free first.", bytes.div_ceil(1 << 20)),
+            Self::Stopped => f.write_str("Download paused. Your progress is saved."),
+            Self::Offline => f.write_str("Can't reach GitHub. Check your internet connection, then try again."),
+            Self::NotOurs => f.write_str("The download isn't the file we made, so it was deleted. Try again."),
+            Self::NoRoom(bytes) => write!(f, "Not enough space. Free up {} MB, then try again.", bytes.div_ceil(1 << 20)),
             Self::Other(why) => f.write_str(why),
         }
     }
@@ -166,7 +166,7 @@ impl Ours {
                 return Err(if lacks_room() {
                     Trouble::NoRoom(needed)
                 } else if patch::reachable(&url) {
-                    Trouble::Other("The download did not work. Try again later.".into())
+                    Trouble::Other("Couldn't download this pack. Try again in a few minutes.".into())
                 } else {
                     Trouble::Offline
                 });

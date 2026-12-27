@@ -90,7 +90,7 @@ const PATCH_LIMITS: Limits = Limits {
 
 pub(crate) fn cancelled(cancel: &AtomicBool) -> Result<()> {
     if cancel.load(Ordering::Relaxed) {
-        Err("Patching cancelled. Partial downloads are kept.".into())
+        Err("Download canceled. Your progress is saved.".into())
     } else {
         Ok(())
     }
@@ -128,7 +128,7 @@ pub(crate) fn valid_path(path: &str) -> bool {
 
 fn manifest(bytes: &[u8], pin: &str) -> Result<Manifest> {
     if !valid_hash(pin) || !sha256(bytes)?.eq_ignore_ascii_case(pin) {
-        return Err("Patch manifest does not match the trusted SHA-256 pin.".into());
+        return Err("The file list doesn't match the trusted SHA-256.".into());
     }
     parse(bytes, &PATCH_LIMITS)
 }
@@ -237,7 +237,7 @@ pub fn repair(
 ) -> Result<PatchReport> {
     cancelled(cancel)?;
     if !valid_hash(&source.manifest_sha256) {
-        return Err("Set the trusted manifest SHA-256 pin in Settings.".into());
+        return Err("Enter the trusted SHA-256 of the file list in Settings.".into());
     }
     let urls: Vec<_> = std::iter::once(source.manifest_url.as_str())
         .chain(source.mirror_url.as_deref().filter(|s| !s.is_empty()))
@@ -248,7 +248,7 @@ pub fn repair(
     // hold scripts too, so no useful file type is clearly passive. Game files come only from the
     // launcher's own fixed sources; a realm may install files only from this PC.
     if urls.iter().any(|url| !url.on_this_pc()) {
-        return Err("This realm wants to change your game's files. Only a realm on your own computer may do that. To play here, clear the patch address in Settings.".into());
+        return Err("This realm wants to change your game files. Only a realm on your own computer can do that. To play here, clear the file list address in Settings.".into());
     }
     let root = root(client)?;
     let status = Progress {
@@ -257,7 +257,7 @@ pub fn repair(
     };
     progress(&status);
     let mut parsed = None;
-    let mut error = "Could not fetch the patch manifest.".to_owned();
+    let mut error = "Couldn't download the file list.".to_owned();
     for attempt in 0..3 {
         for url in &urls {
             cancelled(cancel)?;
@@ -292,7 +292,7 @@ fn install(
     mut progress: impl FnMut(&Progress),
 ) -> Result<PatchReport> {
     let root = root.to_path_buf();
-    let mut error = "Could not download a client file.".to_owned();
+    let mut error = "Couldn't download a game file.".to_owned();
     // Validate every target before downloading any file, including unsafe links
     // on entries that would otherwise be skipped as up to date.
     for entry in files {
@@ -372,7 +372,7 @@ pub(crate) fn fetch_bytes(url: &Url, limit: u64, cancel: &AtomicBool) -> Result<
     let mut response = fetch(url, 0)?;
     if response.status != 200 || response.length.is_some_and(|n| n > limit) {
         return Err(format!(
-            "The server answered HTTP {} or sent too much data.",
+            "The download server had a problem (HTTP {}) or sent too much data.",
             response.status
         ));
     }
@@ -404,7 +404,7 @@ pub(crate) fn fetch_optional(
         return Ok(None);
     }
     if response.status != 200 || response.length.is_some_and(|n| n > limit) {
-        return Err(format!("The asset host answered HTTP {}.", response.status));
+        return Err(format!("The download server had a problem (HTTP {}).", response.status));
     }
     read_body(&mut response, limit, time, cancel).map(Some)
 }
@@ -414,7 +414,7 @@ pub(crate) fn open(url: &Url) -> Result<(u64, impl Read + use<>)> {
     let response = fetch(url, 0)?;
     match (response.status, response.length) {
         (200, Some(length)) => Ok((length, response)),
-        (status, _) => Err(format!("The asset host answered HTTP {status}.")),
+        (status, _) => Err(format!("The download server had a problem (HTTP {status}).")),
     }
 }
 
@@ -569,7 +569,7 @@ pub(crate) fn download(
             "SHA-256"
         };
         return Err(format!(
-            "Patch {kind} mismatch. Discarded corrupt partial bytes."
+            "A file arrived damaged ({kind}), so it was deleted. Try again."
         ));
     }
     drop(file);
@@ -671,7 +671,7 @@ pub fn download_client(
     }
     cancelled(cancel)?;
     let manifests = CLIENT_MANIFEST_URLS.map(Url::parse);
-    let mut error = "Could not fetch the client manifest.".to_owned();
+    let mut error = "Couldn't download the list of game files.".to_owned();
     let mut files = None;
     'fetch: for attempt in 0..3 {
         for manifest in &manifests {

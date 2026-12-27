@@ -39,7 +39,7 @@ pub const FOLLOW_MAX_M: f32 = 30.0;
 /// (R) Audit rows kept in memory for the admin panel; the security log keeps every one.
 pub const AUDIT_ROWS: usize = 512;
 /// The refusal for a role that may not use a power.
-pub const NOT_ALLOWED: &str = "your account role does not allow that power";
+pub const NOT_ALLOWED: &str = "your account role doesn't allow that power";
 
 /// Whom a power acts on, as typed: a character GUID or a displayed name (ignoring case).
 #[derive(Clone, Debug, PartialEq)]

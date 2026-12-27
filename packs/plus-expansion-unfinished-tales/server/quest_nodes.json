@@ -1,0 +1,1013 @@
+{
+ "node_types": [
+  {
+   "key": "plus-expansion-unfinished-tales-stamp",
+   "name": "Letter with a Stamp",
+   "name_id": 7480800,
+   "model_id": 585,
+   "scale": 1.0,
+   "composite_effect_id": 5386,
+   "interact_range": 6,
+   "cursor_id": 17,
+   "hide_nameplate": false,
+   "notifications": [
+    {
+     "image_id": 6,
+     "name_id": 7480800,
+     "hide_overhead": true
+    }
+   ],
+   "placement_y_offset": 0.0,
+   "drop_table": [],
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-splinter",
+   "name": "Black Splinter",
+   "name_id": 7481200,
+   "model_id": 4735,
+   "scale": 1.5,
+   "composite_effect_id": 5386,
+   "interact_range": 6,
+   "cursor_id": 17,
+   "hide_nameplate": false,
+   "notifications": [
+    {
+     "image_id": 6,
+     "name_id": 7481200,
+     "hide_overhead": true
+    }
+   ],
+   "placement_y_offset": 0.0,
+   "drop_table": [],
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-letter",
+   "name": "Note in the Ice",
+   "name_id": 7481201,
+   "model_id": 584,
+   "scale": 1.0,
+   "composite_effect_id": 5386,
+   "interact_range": 6,
+   "cursor_id": 17,
+   "hide_nameplate": false,
+   "notifications": [
+    {
+     "image_id": 6,
+     "name_id": 7481201,
+     "hide_overhead": true
+    }
+   ],
+   "placement_y_offset": 0.0,
+   "drop_table": [],
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-crystal",
+   "name": "Piece of Crystal",
+   "name_id": 7481600,
+   "model_id": 3081,
+   "scale": 0.4,
+   "composite_effect_id": 5386,
+   "interact_range": 6,
+   "cursor_id": 17,
+   "hide_nameplate": false,
+   "notifications": [
+    {
+     "image_id": 6,
+     "name_id": 7481600,
+     "hide_overhead": true
+    }
+   ],
+   "placement_y_offset": 0.0,
+   "drop_table": [],
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-part",
+   "name": "Shiny Motorcycle Part",
+   "name_id": 7482000,
+   "model_id": 1628,
+   "scale": 0.6,
+   "composite_effect_id": 5386,
+   "interact_range": 6,
+   "cursor_id": 17,
+   "hide_nameplate": false,
+   "notifications": [
+    {
+     "image_id": 6,
+     "name_id": 7482000,
+     "hide_overhead": true
+    }
+   ],
+   "placement_y_offset": 0.0,
+   "drop_table": [],
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-sword",
+   "name": "Wooden Practice Sword",
+   "name_id": 7482400,
+   "model_id": 2037,
+   "scale": 1.0,
+   "composite_effect_id": 5386,
+   "interact_range": 6,
+   "cursor_id": 17,
+   "hide_nameplate": false,
+   "notifications": [
+    {
+     "image_id": 6,
+     "name_id": 7482400,
+     "hide_overhead": true
+    }
+   ],
+   "placement_y_offset": 0.0,
+   "drop_table": [],
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-lantern",
+   "name": "Dusty Lantern",
+   "name_id": 7482401,
+   "model_id": 1867,
+   "scale": 1.3,
+   "composite_effect_id": 5386,
+   "interact_range": 6,
+   "cursor_id": 17,
+   "hide_nameplate": false,
+   "notifications": [
+    {
+     "image_id": 6,
+     "name_id": 7482401,
+     "hide_overhead": true
+    }
+   ],
+   "placement_y_offset": 0.0,
+   "drop_table": [],
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-note",
+   "name": "Old Folded Note",
+   "name_id": 7482800,
+   "model_id": 584,
+   "scale": 1.0,
+   "composite_effect_id": 5386,
+   "interact_range": 6,
+   "cursor_id": 17,
+   "hide_nameplate": false,
+   "notifications": [
+    {
+     "image_id": 6,
+     "name_id": 7482800,
+     "hide_overhead": true
+    }
+   ],
+   "placement_y_offset": 0.0,
+   "drop_table": [],
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-shoot",
+   "name": "Green Shoot",
+   "name_id": 7482801,
+   "model_id": 3562,
+   "scale": 1.4,
+   "composite_effect_id": 5386,
+   "interact_range": 6,
+   "cursor_id": 17,
+   "hide_nameplate": false,
+   "notifications": [
+    {
+     "image_id": 6,
+     "name_id": 7482801,
+     "hide_overhead": true
+    }
+   ],
+   "placement_y_offset": 0.0,
+   "drop_table": [],
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  }
+ ],
+ "pools": [
+  {
+   "key": "plus-expansion-unfinished-tales-stamp",
+   "node_type": "plus-expansion-unfinished-tales-stamp",
+   "zone_definition_id": 1,
+   "max_active_nodes": 6,
+   "respawn_seconds": 30,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-splinter",
+   "node_type": "plus-expansion-unfinished-tales-splinter",
+   "zone_definition_id": 1,
+   "max_active_nodes": 6,
+   "respawn_seconds": 30,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-letter",
+   "node_type": "plus-expansion-unfinished-tales-letter",
+   "zone_definition_id": 1,
+   "max_active_nodes": 1,
+   "respawn_seconds": 30,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-crystal",
+   "node_type": "plus-expansion-unfinished-tales-crystal",
+   "zone_definition_id": 1,
+   "max_active_nodes": 5,
+   "respawn_seconds": 30,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-part",
+   "node_type": "plus-expansion-unfinished-tales-part",
+   "zone_definition_id": 1,
+   "max_active_nodes": 6,
+   "respawn_seconds": 30,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-sword",
+   "node_type": "plus-expansion-unfinished-tales-sword",
+   "zone_definition_id": 1,
+   "max_active_nodes": 6,
+   "respawn_seconds": 30,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-lantern",
+   "node_type": "plus-expansion-unfinished-tales-lantern",
+   "zone_definition_id": 1,
+   "max_active_nodes": 5,
+   "respawn_seconds": 30,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-note",
+   "node_type": "plus-expansion-unfinished-tales-note",
+   "zone_definition_id": 1,
+   "max_active_nodes": 5,
+   "respawn_seconds": 30,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-shoot",
+   "node_type": "plus-expansion-unfinished-tales-shoot",
+   "zone_definition_id": 1,
+   "max_active_nodes": 6,
+   "respawn_seconds": 30,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  }
+ ],
+ "spawns": [
+  {
+   "id": 3530260,
+   "pool_key": "plus-expansion-unfinished-tales-stamp",
+   "zone_definition_id": 1,
+   "position": [
+    -540,
+    1.2,
+    1300
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530261,
+   "pool_key": "plus-expansion-unfinished-tales-stamp",
+   "zone_definition_id": 1,
+   "position": [
+    -520,
+    0.3,
+    1290
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530262,
+   "pool_key": "plus-expansion-unfinished-tales-stamp",
+   "zone_definition_id": 1,
+   "position": [
+    -530,
+    0.4,
+    1320
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530263,
+   "pool_key": "plus-expansion-unfinished-tales-stamp",
+   "zone_definition_id": 1,
+   "position": [
+    -560,
+    0.4,
+    1310
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530264,
+   "pool_key": "plus-expansion-unfinished-tales-stamp",
+   "zone_definition_id": 1,
+   "position": [
+    -460,
+    0.8,
+    1290
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530265,
+   "pool_key": "plus-expansion-unfinished-tales-stamp",
+   "zone_definition_id": 1,
+   "position": [
+    -470,
+    -0.1,
+    1320
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530360,
+   "pool_key": "plus-expansion-unfinished-tales-splinter",
+   "zone_definition_id": 1,
+   "position": [
+    336,
+    27.0,
+    446
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530361,
+   "pool_key": "plus-expansion-unfinished-tales-splinter",
+   "zone_definition_id": 1,
+   "position": [
+    328,
+    25.95,
+    449
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530362,
+   "pool_key": "plus-expansion-unfinished-tales-splinter",
+   "zone_definition_id": 1,
+   "position": [
+    352,
+    27.7,
+    444
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530363,
+   "pool_key": "plus-expansion-unfinished-tales-splinter",
+   "zone_definition_id": 1,
+   "position": [
+    341.3,
+    27.5,
+    451.3
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530364,
+   "pool_key": "plus-expansion-unfinished-tales-splinter",
+   "zone_definition_id": 1,
+   "position": [
+    402.3,
+    42.1,
+    422.3
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530365,
+   "pool_key": "plus-expansion-unfinished-tales-splinter",
+   "zone_definition_id": 1,
+   "position": [
+    411.5,
+    42.95,
+    431.5
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530370,
+   "pool_key": "plus-expansion-unfinished-tales-letter",
+   "zone_definition_id": 1,
+   "position": [
+    631.4,
+    39.76,
+    438.4
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530460,
+   "pool_key": "plus-expansion-unfinished-tales-crystal",
+   "zone_definition_id": 1,
+   "position": [
+    -1945,
+    -30.35,
+    1352
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530461,
+   "pool_key": "plus-expansion-unfinished-tales-crystal",
+   "zone_definition_id": 1,
+   "position": [
+    -1968,
+    -29.4,
+    1360
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530462,
+   "pool_key": "plus-expansion-unfinished-tales-crystal",
+   "zone_definition_id": 1,
+   "position": [
+    -1910,
+    -28.6,
+    1332
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530463,
+   "pool_key": "plus-expansion-unfinished-tales-crystal",
+   "zone_definition_id": 1,
+   "position": [
+    -1868,
+    -23.4,
+    1318
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530464,
+   "pool_key": "plus-expansion-unfinished-tales-crystal",
+   "zone_definition_id": 1,
+   "position": [
+    -1948,
+    -27.3,
+    1392
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530560,
+   "pool_key": "plus-expansion-unfinished-tales-part",
+   "zone_definition_id": 1,
+   "position": [
+    470,
+    66.6,
+    1762
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530561,
+   "pool_key": "plus-expansion-unfinished-tales-part",
+   "zone_definition_id": 1,
+   "position": [
+    455,
+    65.47,
+    1755
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530562,
+   "pool_key": "plus-expansion-unfinished-tales-part",
+   "zone_definition_id": 1,
+   "position": [
+    440,
+    66.7,
+    1735
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530563,
+   "pool_key": "plus-expansion-unfinished-tales-part",
+   "zone_definition_id": 1,
+   "position": [
+    488,
+    69.35,
+    1795
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530564,
+   "pool_key": "plus-expansion-unfinished-tales-part",
+   "zone_definition_id": 1,
+   "position": [
+    462,
+    69.5,
+    1800
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530565,
+   "pool_key": "plus-expansion-unfinished-tales-part",
+   "zone_definition_id": 1,
+   "position": [
+    500,
+    70.0,
+    1790
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530660,
+   "pool_key": "plus-expansion-unfinished-tales-sword",
+   "zone_definition_id": 1,
+   "position": [
+    -1042,
+    16.65,
+    -1209
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530661,
+   "pool_key": "plus-expansion-unfinished-tales-sword",
+   "zone_definition_id": 1,
+   "position": [
+    -1034,
+    16.6,
+    -1188
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530662,
+   "pool_key": "plus-expansion-unfinished-tales-sword",
+   "zone_definition_id": 1,
+   "position": [
+    -1074,
+    15.95,
+    -1167
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530663,
+   "pool_key": "plus-expansion-unfinished-tales-sword",
+   "zone_definition_id": 1,
+   "position": [
+    -1088,
+    16.7,
+    -1201
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530664,
+   "pool_key": "plus-expansion-unfinished-tales-sword",
+   "zone_definition_id": 1,
+   "position": [
+    -1050,
+    16.6,
+    -1202
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530665,
+   "pool_key": "plus-expansion-unfinished-tales-sword",
+   "zone_definition_id": 1,
+   "position": [
+    -1084,
+    16.35,
+    -1181
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530670,
+   "pool_key": "plus-expansion-unfinished-tales-lantern",
+   "zone_definition_id": 1,
+   "position": [
+    -1050,
+    16.7,
+    -1209
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530671,
+   "pool_key": "plus-expansion-unfinished-tales-lantern",
+   "zone_definition_id": 1,
+   "position": [
+    -1074,
+    17.0,
+    -1216
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530672,
+   "pool_key": "plus-expansion-unfinished-tales-lantern",
+   "zone_definition_id": 1,
+   "position": [
+    -1070,
+    16.05,
+    -1171
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530673,
+   "pool_key": "plus-expansion-unfinished-tales-lantern",
+   "zone_definition_id": 1,
+   "position": [
+    -1061,
+    16.35,
+    -1183
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530674,
+   "pool_key": "plus-expansion-unfinished-tales-lantern",
+   "zone_definition_id": 1,
+   "position": [
+    -1090,
+    16.35,
+    -1181
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530760,
+   "pool_key": "plus-expansion-unfinished-tales-note",
+   "zone_definition_id": 1,
+   "position": [
+    -970.8,
+    -35.26,
+    365.7
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530761,
+   "pool_key": "plus-expansion-unfinished-tales-note",
+   "zone_definition_id": 1,
+   "position": [
+    -1017.1,
+    -34.09,
+    375.2
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530762,
+   "pool_key": "plus-expansion-unfinished-tales-note",
+   "zone_definition_id": 1,
+   "position": [
+    -1059.1,
+    -32.14,
+    357.0
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530763,
+   "pool_key": "plus-expansion-unfinished-tales-note",
+   "zone_definition_id": 1,
+   "position": [
+    -1081.7,
+    -31.86,
+    316.6
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530764,
+   "pool_key": "plus-expansion-unfinished-tales-note",
+   "zone_definition_id": 1,
+   "position": [
+    -1076.4,
+    -30.31,
+    269.5
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530770,
+   "pool_key": "plus-expansion-unfinished-tales-shoot",
+   "zone_definition_id": 1,
+   "position": [
+    70,
+    -30.0,
+    2806
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530771,
+   "pool_key": "plus-expansion-unfinished-tales-shoot",
+   "zone_definition_id": 1,
+   "position": [
+    60,
+    -30.0,
+    2845
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530772,
+   "pool_key": "plus-expansion-unfinished-tales-shoot",
+   "zone_definition_id": 1,
+   "position": [
+    38.8,
+    -30.0,
+    2839.7
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530773,
+   "pool_key": "plus-expansion-unfinished-tales-shoot",
+   "zone_definition_id": 1,
+   "position": [
+    28.5,
+    -30.56,
+    2825
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530774,
+   "pool_key": "plus-expansion-unfinished-tales-shoot",
+   "zone_definition_id": 1,
+   "position": [
+    56.5,
+    -30.65,
+    2804
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530775,
+   "pool_key": "plus-expansion-unfinished-tales-shoot",
+   "zone_definition_id": 1,
+   "position": [
+    35.8,
+    -30.0,
+    2842.7
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  }
+ ]
+}

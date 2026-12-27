@@ -11,8 +11,8 @@
       ],
       "kind": "ambiguous",
       "resolution": {
-        "npc_id": null,
-        "basis": "guide lists Anna Mudskipper (9000000010) or Muggup (9000000157) as variants of one quest; quest-lines q3070005 (not final) leans Anna; choosing one would invent the variant rule"
+        "npc_id": 9000000010,
+        "basis": "Anna Mudskipper: Global.Text 408610 'Anna Mudskipper needs some help finding a good spot', and every goal text of the quest (408615, 408617, 417435) names her; no text of it names Muggup."
       },
       "zone": "Sacred Grove",
       "zone_reason": null,
@@ -4519,8 +4519,8 @@
       "candidate_names": [],
       "kind": "unknown",
       "resolution": {
-        "npc_id": null,
-        "basis": "guide giver column reads unknown and quest-lines q3020042 (final) record no giver name; no offer line is tagged to the quest"
+        "npc_id": 9000000179,
+        "basis": "Global.Text 439731 and 440012: Red Stonehammer asks for the search and takes the report"
       },
       "zone": null,
       "zone_reason": "The guide names a place but does not resolve it to one of the canonical zones.",

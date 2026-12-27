@@ -1,0 +1,456 @@
+{
+ "schema_version": 1,
+ "id": 3530301,
+ "kind": "battle",
+ "title_id": 7487410,
+ "description_id": 7487411,
+ "icon_id": 316,
+ "difficulty": 2,
+ "entry": {
+  "min_combat_level": 8,
+  "quest_ids": [
+   4120303
+  ],
+  "starter": {
+   "definition": "king",
+   "at": [
+    584,
+    44.6,
+    432
+   ],
+   "roam": 0
+  }
+ },
+ "place": {
+  "zone": 1240,
+  "arena": "sh_random_encounter_01",
+  "arrive": [
+   127.55,
+   0.31,
+   142.14
+  ],
+  "exit_door": [
+   131.53,
+   1.63,
+   151.78
+  ]
+ },
+ "rules": {
+  "knockouts": 10,
+  "group_max": 4,
+  "time_limit_s": 0,
+  "retry": true,
+  "score": {
+   "per_enemy": 300,
+   "per_knockout_left": 25000,
+   "knockout_penalty": 5000,
+   "quick_value": 100000,
+   "quick_loss_per_s": 500
+  },
+  "alone_damage_percent": 25
+ },
+ "kinds": {
+  "king": {
+   "definition_id": 3530320,
+   "name": "King of Slush",
+   "name_id": 7481204,
+   "model_id": 1944,
+   "rank": "boss",
+   "boss": true,
+   "max_health": 32000,
+   "behaviour": {
+    "notice": 60,
+    "chase_limit": 90,
+    "move_speed": 4.0,
+    "stance": {
+     "move": "chase",
+     "attack": "melee"
+    },
+    "rules": [
+     {
+      "id": "hello",
+      "when": {
+       "spawned": {
+        "after_ms": 900
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7487400,
+         "how": "bubble"
+        }
+       }
+      ]
+     },
+     {
+      "id": "slush",
+      "when": {
+       "every": {
+        "ms": 11000,
+        "first_ms": 7000
+       }
+      },
+      "if": [
+       {
+        "target_within": 18
+       }
+      ],
+      "do": [
+       {
+        "telegraph": {
+         "say": {
+          "text_id": 7487401,
+          "how": "notice_red"
+         },
+         "ms": 2000,
+         "attack": "tales_slush"
+        }
+       }
+      ]
+     },
+     {
+      "id": "help",
+      "when": {
+       "health_below": {
+        "pct": 50
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7487402,
+         "how": "bubble"
+        }
+       },
+       {
+        "signal": {
+         "name": "help"
+        }
+       }
+      ]
+     },
+     {
+      "id": "over",
+      "when": {
+       "died": {}
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7487403,
+         "how": "bubble"
+        }
+       },
+       {
+        "yield": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "guard": {
+   "definition_id": 3530321,
+   "name": "Royal Snowguard",
+   "name_id": 7481205,
+   "model_id": 140,
+   "rank": "minion",
+   "behaviour": {
+    "notice": 40,
+    "chase_limit": 90,
+    "move_speed": 4.5,
+    "stance": {
+     "move": "chase",
+     "attack": "melee"
+    }
+   }
+  },
+  "pile": {
+   "definition_id": 3530322,
+   "name": "Fresh Snow",
+   "name_id": 7481206,
+   "model_id": 1757,
+   "rank": "object",
+   "side": "ally",
+   "nameplate": "normal",
+   "interact": {
+    "cursor": 17,
+    "single_use": true
+   }
+  }
+ },
+ "actors": {
+  "boss": {
+   "definition": "king",
+   "at": [
+    132.58,
+    -1.22,
+    180.28
+   ],
+   "heading": 3.142,
+   "boss": true
+  },
+  "pile_1": {
+   "definition": "pile",
+   "at": [
+    120.46,
+    -0.73,
+    179.87
+   ]
+  },
+  "pile_2": {
+   "definition": "pile",
+   "at": [
+    142.39,
+    -0.3,
+    173.95
+   ]
+  },
+  "pile_3": {
+   "definition": "pile",
+   "at": [
+    147.49,
+    -0.14,
+    164.54
+   ]
+  }
+ },
+ "points": {
+  "field": [
+   [
+    116.21,
+    0.07,
+    174.44
+   ],
+   [
+    149.51,
+    -0.89,
+    178.75
+   ]
+  ]
+ },
+ "waves": [
+  {
+   "id": "first",
+   "when": {
+    "fight_started": {
+     "after_ms": 2500
+    }
+   },
+   "spawn": [
+    {
+     "definition": "guard",
+     "count": 2,
+     "at": "field"
+    }
+   ]
+  },
+  {
+   "id": "more",
+   "when": {
+    "signal": {
+     "name": "help"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "guard",
+     "count": 2,
+     "at": "field"
+    }
+   ]
+  }
+ ],
+ "objectives": [
+  {
+   "id": "boss",
+   "kind": "defeat",
+   "text_id": 7487404,
+   "target": {
+    "actor": "boss"
+   },
+   "primary": true
+  }
+ ],
+ "script": [
+  {
+   "id": "tip",
+   "when": {
+    "fight_started": {
+     "after_ms": 6000
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "say": {
+      "text_id": 7487405,
+      "how": "notice_yellow"
+     }
+    }
+   ]
+  },
+  {
+   "id": "throw_pile_1",
+   "when": {
+    "talked": {
+     "tag": "actor:pile_1"
+    }
+   },
+   "once": true,
+   "if": [
+    {
+     "tag_alive": {
+      "tag": "actor:boss",
+      "min": 1
+     }
+    }
+   ],
+   "do": [
+    {
+     "on": "actor:boss",
+     "effect": {
+      "id": 5236
+     }
+    },
+    {
+     "on": "actor:boss",
+     "status": {
+      "id": "stun",
+      "to": "self",
+      "ms": 5000
+     }
+    },
+    {
+     "say": {
+      "text_id": 7487406,
+      "how": "notice_green"
+     }
+    },
+    {
+     "on": "actor:pile_1",
+     "leave": {}
+    }
+   ]
+  },
+  {
+   "id": "throw_pile_2",
+   "when": {
+    "talked": {
+     "tag": "actor:pile_2"
+    }
+   },
+   "once": true,
+   "if": [
+    {
+     "tag_alive": {
+      "tag": "actor:boss",
+      "min": 1
+     }
+    }
+   ],
+   "do": [
+    {
+     "on": "actor:boss",
+     "effect": {
+      "id": 5236
+     }
+    },
+    {
+     "on": "actor:boss",
+     "status": {
+      "id": "stun",
+      "to": "self",
+      "ms": 5000
+     }
+    },
+    {
+     "say": {
+      "text_id": 7487407,
+      "how": "notice_green"
+     }
+    },
+    {
+     "on": "actor:pile_2",
+     "leave": {}
+    }
+   ]
+  },
+  {
+   "id": "throw_pile_3",
+   "when": {
+    "talked": {
+     "tag": "actor:pile_3"
+    }
+   },
+   "once": true,
+   "if": [
+    {
+     "tag_alive": {
+      "tag": "actor:boss",
+      "min": 1
+     }
+    }
+   ],
+   "do": [
+    {
+     "on": "actor:boss",
+     "effect": {
+      "id": 5236
+     }
+    },
+    {
+     "on": "actor:boss",
+     "status": {
+      "id": "stun",
+      "to": "self",
+      "ms": 5000
+     }
+    },
+    {
+     "say": {
+      "text_id": 7487408,
+      "how": "notice_green"
+     }
+    },
+    {
+     "on": "actor:pile_3",
+     "leave": {}
+    }
+   ]
+  },
+  {
+   "id": "over",
+   "when": {
+    "objective_done": {
+     "id": "boss"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "say": {
+      "text_id": 7487409,
+      "how": "notice_green"
+     }
+    }
+   ]
+  }
+ ],
+ "rewards": {
+  "coins": 25,
+  "job_xp": 150,
+  "wheel": [],
+  "drops": []
+ },
+ "source": [
+  {
+   "kind": "reconstructed",
+   "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. Waves, boss, texts and rewards are ours; coins and experience stay within the shipped battles' own range."
+  }
+ ]
+}

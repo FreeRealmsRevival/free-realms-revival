@@ -127,12 +127,14 @@ fn reward_item_table() -> &'static str {
                 wanted.extend(prize.as_i64().or_else(|| prize["item"].as_i64()));
             }
         }
-        let mut table =
-            read_json(&Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release/item-table.json"));
-        table["rows"]
-            .as_array_mut()
-            .unwrap()
-            .retain(|row| row[0].as_i64().is_some_and(|id| wanted.contains(&id)));
+        let release = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release");
+        let mut table = read_json(&release.join("item-table.json"));
+        // Our own items (Farmer Chug's topsoil) stand in the supplement, in the same columns.
+        let mut own = read_json(&release.join("item-table-supplement.json"));
+        table["wield_by_class"] = own["wield_by_class"].take();
+        let rows = table["rows"].as_array_mut().unwrap();
+        rows.append(own["rows"].as_array_mut().unwrap());
+        rows.retain(|row| row[0].as_i64().is_some_and(|id| wanted.contains(&id)));
         table.to_string()
     })
 }
@@ -759,12 +761,14 @@ pub fn has_family(packet: &[u8], family: u16, subtype: u16, id: Option<u32>) -> 
 /// `0x008d6830`): after the four-byte header it reads the actor guid as two dwords
 /// (`4..12`), then three i32s: percent, maximum and current hitpoints (`20..24`).
 pub fn enemy_hp(replies: &[Vec<u8>], guid: u64) -> Option<u32> {
-    replies.iter().find_map(|packet| {
+    // The lowest: two hits in one reply send two and only the second tells of the fall, and a
+    // cursed Wraith falls and has its health back in the same reply (`stand_up_later`).
+    replies.iter().filter_map(|packet| {
         (has_family(packet, 35, 5, None)
             && packet.get(4..12) == Some(guid.to_le_bytes().as_slice())
             && packet.len() >= 24)
             .then(|| u32::from_le_bytes(packet[20..24].try_into().unwrap()))
-    })
+    }).min()
 }
 
 /// Full 49/8 `ObjectiveActivated` packet: the 6-byte family/subtype header

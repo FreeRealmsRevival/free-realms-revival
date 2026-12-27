@@ -6,7 +6,7 @@ use std::collections::HashSet;
 /// The files of a zip: stored or deflated, with every size and checksum held to. Folders are left
 /// out. Encrypted, split and 64-bit archives are refused.
 pub(super) fn unzip(zip: &[u8]) -> Result<Vec<(String, Vec<u8>)>> {
-    const BROKEN: &str = "this zip file is damaged or of an unusual kind.";
+    const BROKEN: &str = "this .zip file is damaged or has a format the launcher can't open.";
     let short = |at: usize| Some(usize::from(u16::from_le_bytes(zip.get(at..at + 2)?.try_into().ok()?)));
     let long = |at: usize| Some(le(zip, at)? as usize);
     // The end record is last, before a comment of at most 65,535 bytes.
@@ -17,7 +17,7 @@ pub(super) fn unzip(zip: &[u8]) -> Result<Vec<(String, Vec<u8>)>> {
     let (count, mut at) = (short(end + 10).ok_or(BROKEN)?, long(end + 16).ok_or(BROKEN)?);
     let (mut files, mut names, mut total) = (Vec::new(), HashSet::new(), 0);
     if count > MAX_FILES * 2 {
-        return Err("this zip file holds too many files.".into());
+        return Err("this .zip file has too many files in it.".into());
     }
     for _ in 0..count {
         let entry = (|| {
@@ -39,7 +39,7 @@ pub(super) fn unzip(zip: &[u8]) -> Result<Vec<(String, Vec<u8>)>> {
         }
         total += size as u64;
         if size as u64 > MAX_FILE || total > MAX_TOTAL || files.len() >= MAX_FILES {
-            return Err("this zip file is too large.".into());
+            return Err("this .zip file is too big.".into());
         }
         let bytes = if method == 0 {
             body.to_vec()

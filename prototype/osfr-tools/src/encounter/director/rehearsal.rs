@@ -6,14 +6,16 @@ use super::*;
 #[derive(Clone, Debug)]
 pub(in crate::encounter) struct Rehearsal {
     pub(in crate::encounter) dungeon: Arc<Dungeon>,
-    fights: Arc<BTreeMap<u32, Arc<Fight>>>,
-    behaviours: Arc<BTreeMap<u64, Behaviour>>,
-    brain: Arc<behaviour::BrainData>,
-    held: Option<String>,
-    checkpoint_boss: Option<String>,
-    health: u32,
-    energy: i32,
-    cooldowns: BTreeMap<i32, u64>,
+    pub(in crate::encounter) fights: Arc<BTreeMap<u32, Arc<Fight>>>,
+    pub(in crate::encounter) behaviours: Arc<BTreeMap<u64, Behaviour>>,
+    pub(in crate::encounter) brain: Arc<behaviour::BrainData>,
+    pub(in crate::encounter) held: Option<String>,
+    pub(in crate::encounter) checkpoint_boss: Option<String>,
+    pub(in crate::encounter) health: u32,
+    pub(in crate::encounter) energy: i32,
+    pub(in crate::encounter) cooldowns: BTreeMap<i32, u64>,
+    /// A duel between two players uses the same private run.
+    pub(in crate::encounter) duel: Option<crate::encounter::duel::Duel>,
 }
 
 // No terrain query is available for every private scene. Reject remote coordinates, but
@@ -105,6 +107,7 @@ impl EncounterEngine {
             player_health: saved.health,
             rewarded: state.rewarded.clone(),
             next_instance_id: state.next_instance_id,
+            team_clears: state.team_clears.clone(),
         }
     }
 
@@ -199,6 +202,7 @@ impl EncounterEngine {
             health: self.state.player_health,
             energy: self.energy,
             cooldowns: std::mem::take(&mut self.ability_ready),
+            duel: None,
         });
         Arc::make_mut(&mut self.fight_state.fights).insert(id, Arc::new(fight));
         let mut result = self.begin(id, home, profile)?;
@@ -268,7 +272,7 @@ impl EncounterEngine {
                     // Removing and re-adding the same guid in one update can erase the
                     // replacement. Effect previews need only their own attachment tags.
                     for (tag, before, after) in [
-                        (3, prior.overhead_effect_id, kind.overhead_effect_id),
+                        (wire::OVERHEAD_TAG, prior.overhead_effect_id, kind.overhead_effect_id),
                         (bind::WAKE_TAG, prior.wake_effect_id, kind.wake_effect_id),
                     ] {
                         if before == after { continue; }
@@ -310,7 +314,7 @@ impl EncounterEngine {
                 out.replies.push(wire::boss_display(guid, true));
             }
             if let Some(effect) = actor.overhead_effect_id {
-                out.replies.push(wire::attach(guid, 3, effect, 0));
+                out.replies.push(wire::attach(guid, wire::OVERHEAD_TAG, effect, 0));
             }
             if let Some(effect) = kind.wake_effect_id.filter(|_| kind.wake_effect_id != old.resolved[&slot.kind].wake_effect_id) {
                 out.replies.push(wire::attach(guid, bind::WAKE_TAG, effect, 0));

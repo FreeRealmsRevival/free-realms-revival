@@ -25,8 +25,8 @@ pub const UNTIL_LIFTED: u64 = u64::MAX;
 
 const USAGE: &str =
     "Usage: realm <mute|ban> <First Last> [minutes], or realm <unmute|unban|kick> <First Last>";
-const NOT_ALLOWED: &str = "Cannot do that: your account role does not allow this command.";
-const BUSY: &str = "Cannot do that: account store is busy or unavailable.";
+const NOT_ALLOWED: &str = "Can't do that: your account role doesn't allow this command.";
+const BUSY: &str = "Can't do that: the account store is busy or can't be read. Try again in a moment.";
 
 /// Moderation state of one account. Absent fields mean no sanction.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -119,7 +119,7 @@ enum Target {
 }
 
 const MINUTES_REFUSED: &str =
-    "Cannot do that: minutes must be at least 1 and within the server limit.";
+    "Can't do that: minutes must be at least 1 and within the server's limit.";
 
 impl Command {
     /// The GM panel's form of a command: the target by character id, with the chat bounds.
@@ -140,7 +140,7 @@ impl Command {
             return Err(MINUTES_REFUSED);
         }
         if minutes.is_some() && !matches!(action, Action::Mute | Action::Ban) {
-            return Err("Cannot do that: only a mute or a ban takes minutes.");
+            return Err("Can't do that: you can only set minutes for a mute or a ban.");
         }
         Ok(Self {
             action,
@@ -223,8 +223,8 @@ fn apply(
     let target = command
         .target_account(store)
         .ok_or(match command.target {
-            Target::Account(_) => "Cannot do that: there is no account with that number.",
-            _ => "Cannot do that: no single character has that name.",
+            Target::Account(_) => "Can't do that: there's no account with that number.",
+            _ => "Can't do that: no single character has that name.",
         })?;
     check_target(store, actor_role, actor, target)?;
     let mut sanctions = store.sanctions(target);
@@ -239,8 +239,8 @@ fn apply(
         Action::Ban => sanctions.banned_until = later(sanctions.banned_until),
         Action::Unmute if sanctions.muted(now) => sanctions.muted_until = None,
         Action::Unban if sanctions.banned(now) => sanctions.banned_until = None,
-        Action::Unmute => return Err("Cannot do that: that player is not muted."),
-        Action::Unban => return Err("Cannot do that: that player is not banned."),
+        Action::Unmute => return Err("Can't do that: that player isn't muted."),
+        Action::Unban => return Err("Can't do that: that player isn't banned."),
         Action::Kick => {}
     }
     store.set_sanctions(target, sanctions);
@@ -260,13 +260,13 @@ pub fn check_target(
     target: u64,
 ) -> Result<(), &'static str> {
     if target == actor {
-        return Err("Cannot do that: you cannot moderate your own account.");
+        return Err("Can't do that: you can't moderate your own account.");
     }
     if !store
         .account_role(target)
         .is_some_and(|role| actor_role.outranks(role))
     {
-        return Err("Cannot do that: that player's role is equal to or above yours.");
+        return Err("Can't do that: that player's role is the same as yours or higher.");
     }
     Ok(())
 }
@@ -298,7 +298,7 @@ pub fn run_with_change(
     if writes {
         store
             .save(path)
-            .map_err(|_| "Cannot do that: the moderation action was not saved.")?;
+            .map_err(|_| "Can't do that: the change couldn't be saved.")?;
     }
     Ok((applied, before, store.sanctions(applied.target_account_id)))
 }

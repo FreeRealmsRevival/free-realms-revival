@@ -39,7 +39,7 @@ impl Running {
     pub fn plain(executable: &Path, root: &Path, arguments: &[String]) -> Result<Self> {
         let wine = crate::wine::find()?;
         let game = wine.game(executable, root, arguments).and_then(|game| Self::watched(wine, game));
-        game.map_err(|error| format!("Wine did not start: {error}. Prepared files and backups were preserved."))
+        game.map_err(|error| format!("Wine didn't start: {error}. Your game files and backups are safe."))
     }
 
     /// Start `game` and see for its first two minutes that it does not wait for a stuck server.

@@ -586,7 +586,7 @@ class SignRelease(unittest.TestCase):
         path.write_bytes(path.read_bytes().replace(b"v0.4.0", b"v0.4.1"))
         code, text = verdict()
         self.assertNotEqual(code, 0, "an edited manifest must fail")
-        self.assertIn("not signed by the release key", text)
+        self.assertIn("Couldn't confirm that this download is from us", text)
 
 
 if __name__ == "__main__":

@@ -519,10 +519,10 @@ fn self_guid(message: &[u8], offset: usize) -> Option<u64> {
 }
 
 fn save_json(temp: &TempDir, guid: u64) -> Value {
-    serde_json::from_slice(
-        &fs::read(temp.0.join(format!("characters/{guid}.json")))
-            .expect("the character save exists"),
-    )
+    let path = temp.0.join(format!("characters/{guid}.json"));
+    // Writes a position that still waits for the disk.
+    osfr_tools::game_store::read_snapshot(&path).unwrap();
+    serde_json::from_slice(&fs::read(path).expect("the character save exists"))
     .expect("the character save is JSON")
 }
 
@@ -847,7 +847,8 @@ fn failed_placement_retries_before_relogin_and_shutdown_keeps_newer_inventory() 
     restored.gameplay = game_store::read_snapshot(&fixture).unwrap().gameplay;
     fs::remove_dir(&path).unwrap();
     game_store::save(&path, &restored).unwrap();
-    server.shutdown().unwrap();
+    // The retry writes their place only, so the server still says that a save was lost.
+    assert!(server.shutdown().is_err());
     let recovered = game_store::read_snapshot(&path).unwrap();
     assert_eq!(recovered.character.position, latest);
     assert_eq!(
@@ -987,7 +988,7 @@ fn a_player_role_session_refuses_a_realm_command() {
         replies
             .iter()
             .any(|message| is_family(message, 15, 3)
-                && contains_bytes(message, b"role does not allow")),
+                && contains_bytes(message, b"role doesn't allow")),
         "the live Player session must refuse the developer command"
     );
     assert_eq!(

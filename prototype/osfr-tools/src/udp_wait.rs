@@ -13,10 +13,24 @@ const IDLE_WAIT: Duration = Duration::from_millis(10);
 
 /// Bind a socket for [`receive`].
 pub fn bind(address: SocketAddr) -> io::Result<UdpSocket> {
-    let socket = UdpSocket::bind(address)?;
+    let socket = UdpSocket::bind(address).map_err(|error| in_words(address, error))?;
     #[cfg(not(windows))]
     socket.set_read_timeout(Some(IDLE_WAIT))?;
     Ok(socket)
+}
+
+/// Why a port cannot be opened, for the host. Windows sets ranges of ports aside for itself and for virtual machines,
+/// other ones after most starts of the computer (`netsh int ipv4 show excludedportrange tcp`, and `udp`). A port in
+/// one gives error 10013, whose own words speak of access permissions. The launcher looks for the number.
+pub fn in_words(address: SocketAddr, error: io::Error) -> io::Error {
+    if !(cfg!(windows) && error.raw_os_error() == Some(10013)) {
+        return error;
+    }
+    let port = address.port();
+    io::Error::new(error.kind(), format!(
+        "Windows keeps port {port} for itself or for another program, so this server cannot use it. Restart the computer and \
+         try again; that usually frees it. ({error})"
+    ))
 }
 
 /// The next datagram. With `wait`, up to `IDLE_WAIT` for one to arrive; without, only one that is

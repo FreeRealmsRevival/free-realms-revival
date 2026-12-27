@@ -1,8 +1,8 @@
 {
- "format": 3,
+ "format": 4,
  "id": "plus-area-lost-property-room",
  "name": "The Lost Property Room",
- "version": "0.1.0",
+ "version": "0.1.2",
  "author": "Free Realms Revival",
- "description": "A new place near the waterfall outside Sanctuary: shelves up to the ceiling, jars that giggle, and biscuits, one at a time. Not part of the original game."
+ "description": "A new place near the waterfall outside Sanctuary: shelves up to the ceiling, jars that giggle, and biscuits, one at a time. Not part of the original game. Voices made with AI."
 }

@@ -13,6 +13,24 @@ pub(super) struct Launch {
     pub player_reports: Option<PathBuf>,
 }
 
+/// With the lease on the save, before anything is written. Only the layout that the launcher, the phone and
+/// `freerealms-server` use: a folder `state` with the accounts and the characters. The last of these has made its
+/// copy already, with the server's keys and settings.
+pub(super) fn keep_older_world(options: &Options) -> Result<(), String> {
+    use osfr_tools::older_world::{Kept, keep};
+    let Some(world) = options.state.parent().filter(|folder| folder.file_name().is_some_and(|name| name == "state")) else {
+        return Ok(());
+    };
+    let (Some(beside), Some(accounts)) = (world.parent(), &options.account_store) else { return Ok(()) };
+    if accounts.parent() != Some(world) {
+        return Ok(());
+    }
+    if let Kept::In(copy) = keep(world, beside, "world-from-", |_| Ok(()))? {
+        event(json!({"event": "older_world_kept", "folder": copy}));
+    }
+    Ok(())
+}
+
 impl Launch {
     pub(super) fn parse(mut args: impl Iterator<Item = String>) -> Result<Self, Box<dyn std::error::Error>> {
         let mut max_sessions = MAX_SESSIONS;
@@ -22,7 +40,7 @@ impl Launch {
         let mut player_reports = None;
         let bind: SocketAddr = args
             .next()
-            .ok_or("usage: osfr-gateway 127.0.0.1:PORT --state FILE [--reference DIR] [--content DIR] [--identity FILE] [--account-store FILE] [--seconds N] [--max-sessions 1..1024] [--portrait-uploads] [--trace FILE] [--tick-stats-seconds N] [--terrain DIR [--paged-terrain]] [--security-log FILE] [--player-reports FILE] [--group-invite-ttl-ms N] [--guild-invite-ttl-ms N] [--cheats on|off] [--starting-coins N] [--starting-station-cash N] [--coin-rate 100..1000] [--xp-rate 100..1000] [--stop-with-stdin] [--dev-tools] [--admin-port N | --admin-bind IP:PORT] [--admin-web DIR] [--admin-client DIR]")?
+            .ok_or("usage: osfr-gateway 127.0.0.1:PORT --state FILE [--reference DIR] [--content DIR] [--identity FILE] [--account-store FILE] [--seconds N] [--max-sessions 1..1024] [--portrait-uploads] [--trace FILE] [--tick-stats-seconds N] [--terrain DIR [--paged-terrain]] [--security-log FILE] [--player-reports FILE] [--group-invite-ttl-ms N] [--guild-invite-ttl-ms N] [--cheats on|off] [--starting-coins N] [--starting-station-cash N] [--coin-rate 100..1000] [--xp-rate 100..1000] [--team-dungeons on|off] [--team-size 1..10] [--duels on|off|even] [--leaderboards on|off] [--stop-with-stdin] [--dev-tools] [--admin-port N | --admin-bind IP:PORT] [--admin-web DIR] [--admin-client DIR]")?
             .parse()?;
         let (mut reference, mut state, mut seconds, mut content, mut identity, mut account_store) =
             (None, None, 0, None, None, None);

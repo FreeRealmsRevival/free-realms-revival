@@ -319,7 +319,8 @@ fn a_reward_state_prices_an_activity_from_the_curves_or_falls_back() {
     let curves = osfr_tools::profiles::load_curves(&release).unwrap();
     let rated = plain.with_curves(std::sync::Arc::new(curves));
     assert_eq!(rated.activity_xp(137, 10), 8, "Fisherman: 8 per catch");
-    assert_eq!(rated.activity_xp(121, 25), 25, "Pet Trainer has no rate");
+    assert_eq!(rated.activity_xp(121, 25), 3, "Pet Trainer: 3 per trick");
+    assert_eq!(rated.activity_xp(9_999, 25), 25, "no such job, no rate");
     assert_eq!(rated.kill_xp(32, 5), 2, "Warrior: 2 per kill");
     assert_eq!(
         rated.kill_xp(1, 5),

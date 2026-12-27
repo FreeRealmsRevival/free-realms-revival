@@ -11,6 +11,9 @@ mod accounts;
 mod error;
 pub mod folder;
 pub mod nearby;
+/// The terms a host accepts before other people can join; the Host page asks for them.
+#[path = "../../prototype/osfr-tools/src/operator_terms.rs"]
+pub mod operator_terms;
 mod sealed;
 mod snapshot;
 mod stats;
@@ -23,7 +26,7 @@ pub use sealed::Sealed;
 pub use snapshot::{Character, Header, Id, Snapshot, Version};
 pub use stats::Sheet;
 pub use sync::{Choice, Done, Plan, Transport, carry_out, plan};
-pub use world::{left_locks_go, lock_from_the_future, Backup, Check, Device, Imported, Replace, Times, World};
+pub use world::{by_age, kept_keys, left_locks_go, lock_from_the_future, Backup, Check, Copied, Device, Imported, Replace, Times, World};
 
 use sha2::{Digest, Sha256};
 

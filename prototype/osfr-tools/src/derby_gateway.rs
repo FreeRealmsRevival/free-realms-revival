@@ -32,6 +32,7 @@ use crate::{
     rewards::{RewardDisplay, RewardGrant},
     zone_transition::ZoneTransition,
 };
+use crate::staged::Staged;
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -270,8 +271,8 @@ impl DerbyEntryDenied {
         match self {
             Self::NotAGate => "The derby isn't available here.",
             Self::Unavailable => "The derby isn't open yet.",
-            Self::AlreadyPlaying => "You are already in a derby.",
-            Self::Busy => "Finish the active activity before entering the derby.",
+            Self::AlreadyPlaying => "You're already in a derby.",
+            Self::Busy => "Finish what you are doing before you enter the derby.",
         }
     }
 }
@@ -281,7 +282,7 @@ pub struct DerbyGateway {
     content: Arc<DerbyGatewayContent>,
     gates: Option<Arc<DerbyGates>>,
     /// The default package's row first, then `derby_rows.json` in file order.
-    rows: Vec<DerbyRow>,
+    rows: Staged<Vec<DerbyRow>>,
     service: Option<DerbyService>,
     owner: Option<ParticipantKey>,
     next_instance: u32,
@@ -293,7 +294,7 @@ pub struct DerbyGateway {
     /// L931: the arena visit of the live match.
     arena: Option<ArenaVisit>,
     /// MiniGameData name ids by row, so each offer shows its own game.
-    row_names: BTreeMap<i32, i32>,
+    row_names: Staged<BTreeMap<i32, i32>>,
     /// The player's chosen car for the next match (`vehicle_looks.json`); never saved.
     player_vehicle: Option<Vec<u8>>,
     /// `derby_lobby.json`: the game lobby's rooms; none keeps the derby solo.
@@ -743,7 +744,7 @@ impl DerbyGateway {
         Ok(Self {
             content,
             gates: gates.map(Arc::new),
-            rows: hosted,
+            rows: hosted.into(),
             service: None,
             owner: None,
             next_instance: FIRST_DERBY_INSTANCE,
@@ -1166,9 +1167,18 @@ impl DerbyGateway {
         Some(scene)
     }
 
-    /// L931: the held start records once the arena has loaded; a second load resends nothing.
-    pub fn arena_loaded(&mut self) -> Option<Vec<Vec<u8>>> {
-        Some(std::mem::take(&mut self.arena.as_mut()?.pending))
+    /// L931: the held start records once the arena has loaded; a second load resends nothing. A
+    /// driver whose seat went during the load gets none (`PirateArena`'s `OFFER_MARGIN_MS` says
+    /// why), and a solo offer's time counts from here, not from before the load.
+    pub fn arena_loaded(&mut self, now_ms: u64) -> Option<Vec<Vec<u8>>> {
+        let pending = std::mem::take(&mut self.arena.as_mut()?.pending);
+        if pending.is_empty() || self.start_lost_in_load() {
+            return Some(Vec::new());
+        }
+        if let Some(service) = self.service.as_mut() {
+            service.set_lobby_deadline(now_ms);
+        }
+        Some(pending)
     }
 
     /// L931: the arena scene while a visit lasts.

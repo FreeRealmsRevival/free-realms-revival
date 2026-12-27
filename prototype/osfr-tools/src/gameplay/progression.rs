@@ -18,6 +18,7 @@
 //! * events: `npc_quest_event` is the one funnel every kill, dungeon win, minigame result, pet
 //!   trick and item use already passes through, so `achievement_events_for` turns the same
 //!   event into counter increments there;
+//!   A card match between two players counts the best of its games (`card_match_over`).
 //!   Coins, the store screen, cows and rockets have their own hooks (`achievement_events`);
 //! * `waiting:<event>`: raised by a game or hook that does not exist yet; nothing fires them.
 use super::*;
@@ -57,6 +58,11 @@ fn trophy_effect(trophy: u32) -> Option<i32> {
         4 | 8 | 9 => Some(15898),
         _ => None,
     }
+}
+
+/// Whether a counter asks for so much in a single card game, not in all of them together.
+fn in_one_game(key: &str) -> bool {
+    ["tcg_cards_", "tcg_battle_margin", "tcg_game_turns", "tcg_point_margin"].iter().any(|part| key.starts_with(part))
 }
 
 /// The achievement number inside a key (`wiki:achievement:097:music-student` -> 97).
@@ -106,10 +112,10 @@ impl Gameplay {
         }
         let names: Vec<&str> = owned.iter().map(|(_, name)| *name).collect();
         Ok(Some(Err(if names.is_empty() {
-            "You have no title yet. Some achievements award one, for example level 20 in a job.".into()
+            "You don't have any titles yet. You can earn them from some achievements, like reaching level 20 in a job.".into()
         } else {
             format!(
-                "Your titles: {}. Type realm title and a name to wear it, or realm title none.",
+                "Your titles: {}. Type realm title and a name to wear one, or realm title none to take it off.",
                 names.join(", ")
             )
         })))
@@ -119,8 +125,8 @@ impl Gameplay {
     pub(super) fn worn_title_line(&self) -> String {
         let worn = self.progression_extras.titles().active();
         match worn.and_then(|id| self.achievement_bindings.title_name(id)) {
-            Some(name) => format!("You now wear the title {name}."),
-            None => "You wear no title now.".into(),
+            Some(name) => format!("You're now wearing the title {name}."),
+            None => "You're not wearing a title anymore.".into(),
         }
     }
 
@@ -173,6 +179,11 @@ impl Gameplay {
             "quest_done" => Some(u32::from(
                 self.npc_quests.as_ref()?.state().is_done(arg.parse().ok()?),
             )),
+            // How many of these quests are done.
+            "quests_done_of" => {
+                let state = self.npc_quests.as_ref()?.state();
+                Some(arg.split('|').filter(|id| id.parse().is_ok_and(|id| state.is_done(id))).count() as u32)
+            }
             "quest_repeat_completions" => {
                 let id = arg.parse().ok()?;
                 let quests = self.npc_quests.as_ref()?;
@@ -221,6 +232,12 @@ impl Gameplay {
                 profiles.state().unlocked.iter().map(|&id| profiles.rank(id)).max()
             }
             "opening_complete" => Some(u32::from(self.opening.as_ref()?.complete())),
+            // The pet that is out now came from this item.
+            "pet_out" => {
+                let item: i32 = arg.parse().ok()?;
+                let out = self.pets.active_pet_id().and_then(|id| self.pets.pet(id));
+                Some(u32::from(out.is_some_and(|pet| pet.adoption_item_definition_id == Some(item))))
+            }
             "pets_owned" => Some(u32::try_from(self.pets.pet_count()).unwrap_or(u32::MAX)),
             "mounts_owned" => {
                 let mounts = self.mounts.as_ref()?.catalog();
@@ -421,7 +438,11 @@ impl Gameplay {
         let mut packets = Vec::new();
         let mut completed = Vec::new();
         for (key, amount) in events {
-            let transition = achievements.on_event(&key, amount, &rewards)?;
+            let transition = if in_one_game(&key) {
+                achievements.best(&key, amount, &rewards)?
+            } else {
+                achievements.on_event(&key, amount, &rewards)?
+            };
             packets.extend(transition.packets);
             if !transition.newly_completed.is_empty() {
                 packets.extend(transition.reward_packets);
@@ -811,5 +832,38 @@ mod tests {
         game.sync_achievement_at_login(&mut login).unwrap();
         assert_eq!(game.progression_extras.state(), saved);
         assert!(!login.replies.iter().any(|p| p.starts_with(&[150, 0, 3, 0])));
+    }
+
+    /// The Southern Wilds and Seaside rows opened after the quests: who finished them before gets
+    /// the rows at the next login, once.
+    #[test]
+    fn quests_finished_before_their_achievement_opened_count_at_login() {
+        use crate::quest_engine::{CharacterEligibility, QuestEngine, QuestProgress, QuestStatus};
+
+        let mut game = game();
+        let content = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        let load = |saved| {
+            QuestEngine::from_split_content(&content, 1, CharacterEligibility::default(), saved).unwrap()
+        };
+        let mut saved = load(None).state().clone();
+        let books = [(1005, 3_958_791..=3_958_814), (1042, 3_958_727..=3_958_737)];
+        for id in books.iter().flat_map(|(_, quests)| quests.clone().skip(1)) {
+            saved.quests.insert(id, QuestProgress { status: QuestStatus::Completed, counts: Vec::new() });
+        }
+        game.npc_quests = Some(load(Some(saved.clone())));
+        game.sync_achievement_at_login(&mut Outcome::default()).unwrap();
+        for number in [244, 245, 246, 247, 1004, 1041] {
+            assert!(done(&game, number), "row {number}");
+        }
+        for (book, quests) in books {
+            assert!(!done(&game, book), "book {book} misses one quest");
+            saved.quests.insert(*quests.start(), QuestProgress { status: QuestStatus::Completed, counts: Vec::new() });
+            game.npc_quests = Some(load(Some(saved.clone())));
+            game.sync_achievement_at_login(&mut Outcome::default()).unwrap();
+            assert!(done(&game, book), "book {book}");
+        }
+        let mut again = Outcome::default();
+        game.sync_achievement_at_login(&mut again).unwrap();
+        assert!(!again.replies.iter().any(|p| p.starts_with(&[150, 0, 3, 0])));
     }
 }

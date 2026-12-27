@@ -26,7 +26,7 @@ pub(super) fn run_staged(
             Some(path) if session.selected_character => {
                 run_chat(session, sessions, world, path, &command)
             }
-            _ => "Cannot do that: a verified account binding is required.",
+            _ => "Can't do that: this character isn't linked to a verified account.",
         };
         session
             .sender
@@ -74,7 +74,7 @@ pub(super) fn finish(
     let ended = matches!(applied.action, Action::Kick | Action::Ban)
         && end_bound_sessions(sessions, applied.target_account_id);
     if applied.action == Action::Kick && !ended {
-        return Err("Cannot do that: that player is not online.");
+        return Err("Can't do that: that player isn't online.");
     }
     audit(world, actor, applied);
     Ok(())
@@ -86,6 +86,20 @@ pub(super) fn refuse_banned(store: &AccountStore, account: u64) -> Result<(), &'
         return Err("account is banned");
     }
     Ok(())
+}
+
+/// Once a second: a ban that another program wrote (`osfr-account`, a second server's panel) ends the
+/// session too, not only the next login. An unreadable store bans nobody.
+pub(super) fn tick(server: &mut Server, now_ms: u64) {
+    let Some(path) = server.options.account_store.as_ref().filter(|_| now_ms >= server.next_ban_check_ms) else {
+        return;
+    };
+    server.next_ban_check_ms = now_ms.saturating_add(1_000);
+    let Ok(store) = AccountStore::load_shared(path) else { return };
+    let now = rules::unix_now();
+    for session in server.sessions.values_mut() {
+        session.kicked |= session.selected_character && store.sanctions(session.account_guid).banned(now);
+    }
 }
 
 /// Mark the target's bound sessions; `Server::step` ends them through `end_session`, which
@@ -127,7 +141,7 @@ pub(super) fn muted_chat(session: &Session, inner: &[u8]) -> Option<Vec<Delivery
         vec![Delivery {
             recipient: session.id,
             bytes: wrap_application(&chat::system(
-                "Cannot do that: your account cannot chat right now.",
+                "You can't chat right now. Your account may be muted.",
             )),
         }]
     })

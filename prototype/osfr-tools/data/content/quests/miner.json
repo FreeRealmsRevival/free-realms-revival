@@ -802,7 +802,37 @@
       "prerequisite_quest_ids": [
         3100006
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "gather_resource",
+          "id": 1,
+          "text_string_id": 141007,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 141007 'Mine Turqoise around snowhill. Rare Copper Veins will get you ore faster!'."
+            },
+            {
+              "kind": "video",
+              "evidence": "9NOkMosko1E shows this goal at 0/25."
+            }
+          ],
+          "resource_id": 2752,
+          "quantity": 25
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 76985,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 76985 'Deliver gems to Shimmer', 76986 'Visit Shimmer in Dartmoor ...'."
+            }
+          ],
+          "npc_id": 9000000201
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
@@ -841,10 +871,6 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
@@ -858,12 +884,17 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The request (76970) also names copper ore and the older 76986 malachite; the filmed goal list has turquoise only."
         }
       ],
       "description_string_id": 76972,
       "intro_text_string_id": 76970,
       "end_text_string_id": 76973,
-      "enabled": false
+      "enabled": true,
+      "job": 14
     },
     {
       "id": 3100008,
@@ -872,11 +903,69 @@
       "prerequisite_quest_ids": [
         3100007
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "gather_resource",
+          "id": 1,
+          "text_string_id": 77067,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77067 'Mine some tin ore for Shimmer Shinyaxe at Dartmoor.'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 10 ore: one won Tin Mining board; no source gives the number."
+            }
+          ],
+          "resource_id": 2740,
+          "quantity": 10
+        },
+        {
+          "kind": "gather_resource",
+          "id": 2,
+          "text_string_id": 77073,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77073 'Mine topaz', 77074 'Mine Topaz from the tin deposits ...'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 3 topaz, as Suspicious Eyes asks three stones; no source gives the number."
+            }
+          ],
+          "resource_id": 2750,
+          "quantity": 3
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 77099,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77099 'Hand in the tin ore you collected for Shimmer Shinyaxe.'."
+            }
+          ],
+          "npc_id": 9000000201
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 21257,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Pro Miner Boots (tests/fixtures/quest_wiki_facts.json wiki:fr_quest_miner_simple_surveying_380d4b)."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "14": 500
           },
@@ -884,6 +973,10 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 500 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/miner.json, record 3100008)"
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Pro Miner Boots, the wiki's reward cell."
             }
           ]
         }
@@ -907,19 +1000,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) source explicitly says after row 6; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
           "kind": "reconstructed",
@@ -929,7 +1014,8 @@
       "description_string_id": 77044,
       "intro_text_string_id": 77042,
       "end_text_string_id": 77045,
-      "enabled": false
+      "enabled": true,
+      "job": 14
     },
     {
       "id": 3100009,
@@ -938,11 +1024,73 @@
       "prerequisite_quest_ids": [
         3100008
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 77183,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77183 'Speak with Hunter Surelytree'; 77195 is her request."
+            }
+          ],
+          "npc_id": 9500000910,
+          "dialogue_string_id": 77195
+        },
+        {
+          "kind": "gather_resource",
+          "id": 2,
+          "text_string_id": 77185,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77185 'Mine topaz', 77186 'Topaz can be found on tin veins'."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Three stones: 'Mine 3 garnet by playing the Rich Tin Mining minigame'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Topaz, as her request and both goal texts say; the wiki's garnet is the older 77189."
+            }
+          ],
+          "resource_id": 2750,
+          "quantity": 3
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 77194,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77194 'Collect a reward from Surelytree.'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 77189 'Give Hunter Surelytree the garnet' would name the wrong stone."
+            }
+          ],
+          "npc_id": 9500000910
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 21432,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Pro Miner Gloves (tests/fixtures/quest_wiki_facts.json wiki:fr_quest_miner_suspicious_eyes_2370b2)."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "14": 500
           },
@@ -950,6 +1098,10 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 500 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/miner.json, record 3100009)"
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Pro Miner Gloves, the wiki's reward cell."
             }
           ]
         }
@@ -973,19 +1125,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) source explicitly says after row 7; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
           "kind": "reconstructed",
@@ -995,7 +1139,8 @@
       "description_string_id": 77167,
       "intro_text_string_id": 77165,
       "end_text_string_id": 77168,
-      "enabled": false
+      "enabled": true,
+      "job": 14
     },
     {
       "id": 3100010,
@@ -1004,11 +1149,55 @@
       "prerequisite_quest_ids": [
         3100009
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "finish_minigame",
+          "id": 1,
+          "text_string_id": 77259,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77259 'Mine more tin ore than Derp Axemaker at Dartmoor', 77260 'score well in the Tin Mining minigame'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Derp's score is 72,000, the Tin Mining board's own score goal (Global.Text 92852)."
+            }
+          ],
+          "minigame_id": 93,
+          "count": 1,
+          "require": {
+            "min_score": 72000
+          }
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 77261,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77261 'Return to Derp Axemaker'."
+            }
+          ],
+          "npc_id": 9000000069
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 10863,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Pro Miner Square Shard (tests/fixtures/quest_wiki_facts.json wiki:fr_quest_miner_bigger_challenges_1b2d92)."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "14": 500
           },
@@ -1016,6 +1205,10 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 500 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/miner.json, record 3100010)"
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Pro Miner Square Shard, the wiki's reward cell."
             }
           ]
         }
@@ -1039,19 +1232,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) source explicitly says after row 8; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
           "kind": "reconstructed",
@@ -1061,7 +1246,8 @@
       "description_string_id": 77250,
       "intro_text_string_id": 77248,
       "end_text_string_id": 77251,
-      "enabled": false
+      "enabled": true,
+      "job": 14
     },
     {
       "id": 3100011,
@@ -1070,11 +1256,52 @@
       "prerequisite_quest_ids": [
         3100010
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "craft_recipe",
+          "id": 1,
+          "text_string_id": 77327,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77327 'Successfully smelt five tin bars', 77326 'in a single smelting session'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Recipe 5 (Tin Bar) pays five bars for one won smelting game, so the five always come from a single session."
+            }
+          ],
+          "recipe_id": 5,
+          "quantity": 5
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 77329,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77329 'Return to Derp Axemaker in Dartmoor'."
+            }
+          ],
+          "npc_id": 9000000069
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 21079,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Pro Miner Shirt (tests/fixtures/quest_wiki_facts.json wiki:fr_quest_miner_the_perfect_pour_35ab40)."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "14": 500
           },
@@ -1082,6 +1309,10 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 500 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/miner.json, record 3100011)"
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Pro Miner Shirt, the wiki's reward cell."
             }
           ]
         }
@@ -1105,19 +1336,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) source explicitly says after row 9; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
           "kind": "reconstructed",
@@ -1127,7 +1350,8 @@
       "description_string_id": 77322,
       "intro_text_string_id": 77320,
       "end_text_string_id": 77323,
-      "enabled": false
+      "enabled": true,
+      "job": 14
     },
     {
       "id": 3100012,
@@ -2620,12 +2844,61 @@
     {
       "id": 3100027,
       "title_string_id": 78196,
-      "giver_npc_id": 9000000169,
+      "giver_npc_id": 9500000191,
       "prerequisite_quest_ids": [
-        3100026
+        3100025
       ],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "gather_resource",
+          "id": 1,
+          "text_string_id": 78303,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78303 'Mine moonstone'; 78197 'bring fifteen freshly mined Moonstone to Snorg'."
+            }
+          ],
+          "resource_id": 2747,
+          "quantity": 15
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 78305,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78305 'Give the moonstone to Snorg'."
+            }
+          ],
+          "npc_id": 9000000470
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 21612,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "All-Star Miner Helmet (tests/fixtures/quest_wiki_facts.json wiki:fr_quest_miner_mother_lode_lift_1c8298)."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "All-Star Miner Helmet, the wiki's reward cell; no experience is recorded, as for 3100025."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -2645,10 +2918,6 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
@@ -2657,17 +2926,22 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Follows 3100025: 3100026 has no title or text in the client and stays off."
+        },
+        {
+          "kind": "client",
+          "evidence": "The offer (78195) says 'Pinkelug and I have put in a good word for you', so Pinkelug is not the speaker; the wiki names Plunkawug (tests/fixtures/quest_wiki_facts.json)."
         }
       ],
       "description_string_id": 78197,
       "intro_text_string_id": 78195,
       "end_text_string_id": 78198,
-      "enabled": false
+      "enabled": true,
+      "job": 14
     },
     {
       "id": 3100028,
@@ -2676,8 +2950,109 @@
       "prerequisite_quest_ids": [
         3100027
       ],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "gather_resource",
+          "id": 1,
+          "text_string_id": 78318,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78318 'Mine Turquoise'; 78329 'at least five gems of every type'."
+            }
+          ],
+          "resource_id": 2752,
+          "quantity": 5
+        },
+        {
+          "kind": "gather_resource",
+          "id": 2,
+          "text_string_id": 78320,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78320 'Mine Tourmaline'; 78329 'at least five gems of every type'."
+            }
+          ],
+          "resource_id": 2751,
+          "quantity": 5
+        },
+        {
+          "kind": "gather_resource",
+          "id": 3,
+          "text_string_id": 78323,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78323 'Locate and mine some topaz.'; 78329 'at least five gems of every type'."
+            }
+          ],
+          "resource_id": 2750,
+          "quantity": 5
+        },
+        {
+          "kind": "gather_resource",
+          "id": 4,
+          "text_string_id": 78324,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78324 'Mine onyx'; 78329 'at least five gems of every type'."
+            }
+          ],
+          "resource_id": 2748,
+          "quantity": 5
+        },
+        {
+          "kind": "gather_resource",
+          "id": 5,
+          "text_string_id": 78326,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78326 'Mine moonstone'; 78329 'at least five gems of every type'."
+            }
+          ],
+          "resource_id": 2747,
+          "quantity": 5
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 6,
+          "text_string_id": 78328,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78328 'Give the gems to Snorg'."
+            }
+          ],
+          "npc_id": 9000000470
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 10861,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "All-Star Miner Triangle Shard (tests/fixtures/quest_wiki_facts.json wiki:fr_quest_miner_rare_rock_collection_7db412)."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "All-Star Miner Triangle Shard, the wiki's reward cell; no experience is recorded, as for 3100025."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -2693,10 +3068,6 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in source evidence tags"
         },
         {
@@ -2705,17 +3076,18 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no reward value is given in this row; rewards left empty"
+          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) The five gems are the client's own goal texts; the wiki's list (amethyst, fire agate, garnet, malachite, ruby) is the older one."
         }
       ],
       "description_string_id": 78314,
       "intro_text_string_id": 78312,
       "end_text_string_id": 78315,
-      "enabled": false
+      "enabled": true,
+      "job": 14
     },
     {
       "id": 3100029,
@@ -2724,8 +3096,54 @@
       "prerequisite_quest_ids": [
         3100028
       ],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 78342,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78342 'Talk to Therin', 78343 'Travel back to Snowhill ...'; 78339 is Therin's answer."
+            }
+          ],
+          "npc_id": 9000000217
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 6391,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "All-Star Miner Dynamite (tests/fixtures/quest_wiki_facts.json wiki:fr_quest_miner_part_of_the_guild_8cf6fe)."
+                }
+              ]
+            },
+            {
+              "definition_id": 21098,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "All-Star Miner Coveralls (tests/fixtures/quest_wiki_facts.json wiki:fr_quest_miner_part_of_the_guild_8cf6fe)."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "All-Star Miner Dynamite and Coveralls, the wiki's reward cell; no experience is recorded, as for 3100025."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -2741,19 +3159,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in source evidence tags"
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) explicit guide prerequisite After 27 mapped to batch key 3100028"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no reward value is given in this row; rewards left empty"
         },
         {
           "kind": "reconstructed",
@@ -2763,7 +3173,8 @@
       "description_string_id": 78338,
       "intro_text_string_id": 78336,
       "end_text_string_id": 78339,
-      "enabled": false
+      "enabled": true,
+      "job": 14
     }
   ]
 }

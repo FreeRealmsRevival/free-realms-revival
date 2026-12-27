@@ -5113,10 +5113,194 @@
       "region_pages": ["Lakeshore"],
       "presence": "listed",
       "title_or_role": ["Flying Dragon ninja"],
-      "roles": ["ambient"],
+      "roles": ["ambient", "quest_giver"],
       "location_evidence": ["Kazuo's training post in Lakeshore (416998, 418888); Akari looks after him (417309) and advises the player on the first shard (419125–9)."],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958772,
+          "title": "Not So Sweetwater",
+          "title_string_id": 417333,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417332, 417333: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958773,
+          "title": "This Aggression Will Not Stand",
+          "title_string_id": 417347,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417346, 417347: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958774,
+          "title": "The Tainted Forest",
+          "title_string_id": 417359,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417358, 417359: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958775,
+          "title": "Get the Geomancer!",
+          "title_string_id": 417396,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417395, 417396: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958776,
+          "title": "Wild Worries",
+          "title_string_id": 417427,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417426, 417427: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958777,
+          "title": "Thieving Yetis",
+          "title_string_id": 417447,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417446, 417447: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958778,
+          "title": "Pengy Rescue",
+          "title_string_id": 417463,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417462, 417463: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958779,
+          "title": "Never Know What Hit 'Em",
+          "title_string_id": 417475,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417474, 417475: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958780,
+          "title": "Trouble at the Mine",
+          "title_string_id": 417521,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417520, 417521: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958781,
+          "title": "Bat Infestation",
+          "title_string_id": 417552,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417551, 417552: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958782,
+          "title": "Settle the Conflict",
+          "title_string_id": 417564,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417563, 417564: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958783,
+          "title": "Chillblaine the Deceiver",
+          "title_string_id": 418483,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418482, 418483: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958784,
+          "title": "Repel the Trolls",
+          "title_string_id": 418496,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418495, 418496: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958785,
+          "title": "Finding the Phoenix",
+          "title_string_id": 418516,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418515, 418516: this offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958772,
+        3958773,
+        3958774,
+        3958775,
+        3958776,
+        3958777,
+        3958778,
+        3958779,
+        3958780,
+        3958781,
+        3958782,
+        3958783,
+        3958784,
+        3958785
+      ],
       "quests_accepted": [],
       "vendor_stock": null,
       "services": [],
@@ -5218,9 +5402,101 @@
         {"quest_id": 3958605, "title": "The Fifth Shard", "title_string_id": 419240, "relation": "gives", "source": [{"kind": "reconstructed", "evidence": "(R) Continue Kazuo's series at 419239–42."}]},
         {"quest_id": 3958606, "title": "The Sixth Shard", "title_string_id": 419278, "relation": "gives", "source": [{"kind": "reconstructed", "evidence": "(R) Continue Kazuo's series at 419277–80."}]},
         {"quest_id": 3958607, "title": "The Seventh Shard", "title_string_id": 419290, "relation": "gives", "source": [{"kind": "reconstructed", "evidence": "(R) Continue Kazuo's series at 419289–92."}]},
-        {"quest_id": 3958608, "title": "The Final Shard", "title_string_id": 419304, "relation": "gives", "source": [{"kind": "reconstructed", "evidence": "(R) 419303–6: the master who knows the incantation (419242) reforges Arumune."}]}
+        {"quest_id": 3958608, "title": "The Final Shard", "title_string_id": 419304, "relation": "gives", "source": [{"kind": "reconstructed", "evidence": "(R) 419303–6: the master who knows the incantation (419242) reforges Arumune."}]},
+        {
+          "quest_id": 3958754,
+          "title": "Robgoblin Rampage",
+          "title_string_id": 416895,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 416894, 416895: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958755,
+          "title": "Harassing Hildegarde",
+          "title_string_id": 416908,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 416907, 416908: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958756,
+          "title": "Greenwood Thugs",
+          "title_string_id": 416920,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 416919, 416920: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958757,
+          "title": "Menacing Muggenstomp",
+          "title_string_id": 416932,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 416931, 416932: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958758,
+          "title": "The Shadows Rise",
+          "title_string_id": 416945,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 416944, 416945: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958771,
+          "title": "Tavern Cellar",
+          "title_string_id": 5493,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417306, 5493: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958787,
+          "title": "A Call for Help",
+          "title_string_id": 418739,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418738, 418739: this offer."
+            }
+          ]
+        }
       ],
-      "quest_ids_given": [3958610, 3958601, 3958602, 3958603, 3958604, 3958605, 3958606, 3958607, 3958608],
+      "quest_ids_given": [3958610, 3958601, 3958602, 3958603, 3958604, 3958605, 3958606, 3958607, 3958608,
+        3958754,
+        3958755,
+        3958756,
+        3958757,
+        3958758,
+        3958771,
+        3958787
+      ],
       "quests_given_text": [
         "Search for the Sergeant (418958) and the eight shards of Arumune (419125–419366)."
       ],
@@ -5457,8 +5733,10 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
-        ]
-      }
+        ],
+        "quest_gate": [{"kind": "client", "evidence": "Global.Text 416957 and 418746: Kazuo is taken, and later stays at the camp to recover."}, {"kind": "reconstructed", "evidence": "(R) Away from his capture at Danger Peaks to his rescue from Darvon; an open older task of his keeps him there."}]
+      },
+      "quest_gate": {"away_after": 3958758, "away_goal": 3, "back_after": 3958761, "back_goal": 4, "still_for": [3958617, 3958618, 3958610, 3958601, 3958602, 3958603, 3958604, 3958605, 3958606, 3958607, 3958608]}
     },
     {
       "npc_id": 9500000347,

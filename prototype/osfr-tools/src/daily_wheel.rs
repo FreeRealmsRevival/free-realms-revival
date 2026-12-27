@@ -361,7 +361,7 @@ pub enum Refusal {
 impl Refusal {
     pub fn message(self) -> &'static str {
         match self {
-            Self::Open => "The wheel is already open.",
+            Self::Open => "You already have the wheel open.",
             Self::NoSpin => NO_SPIN,
         }
     }

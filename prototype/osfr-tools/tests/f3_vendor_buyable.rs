@@ -170,8 +170,31 @@ fn farmer_wug_sells_topsoil_through_the_coin_window() {
         send(&mut gateway, &coin_buy_packet(WUG, list.fields[0], SOIL, 1));
         let after = inventory_of(&gateway);
         assert_eq!(after.coins, before.coins - price);
-        assert_eq!(count_definition(&after, SOIL), count_definition(&before, SOIL) + 1);
+        // The bag gets the pieces that are laid one by one, not the pack.
+        let (piece, pieces) = osfr_tools::farm::bought(SOIL);
+        assert_eq!((piece, pieces), (osfr_tools::farm::TOPSOIL, 100));
+        assert_eq!(count_definition(&after, piece), count_definition(&before, piece) + pieces);
+        assert_eq!(count_definition(&after, SOIL), 0);
     }
+}
+
+/// A bag without room for the pieces refuses the pack before any coin goes.
+#[test]
+fn a_full_bag_buys_no_topsoil() {
+    let fixture = VendorFixture::for_vendor(&fixture_root(), "wug-full", WUG, "sanctuary.json");
+    let mut gateway = connect_with(
+        fixture.reference(), fixture.character(), fixture.content(), fixture.state(100, true),
+    );
+    send(&mut gateway, &interact(WUG));
+    let opened = send(&mut gateway, &select(WUG, fixture.option()));
+    let window = opened.iter().find(|p| p.starts_with(&[165, 0, 10, 0])).unwrap();
+    let list = decode_coin_merchant_list_165_10(window).unwrap();
+    send(&mut gateway, &[165, 0, 8, 0]);
+    let before = inventory_of(&gateway);
+    let refused = send(&mut gateway, &coin_buy_packet(WUG, list.fields[0], 78_660, 1));
+    let result = gateway_vendor::completions(&refused)[0].result;
+    assert_eq!(result, osfr_tools::coin_shop::RESULT_SERVICE_UNAVAILABLE);
+    assert_eq!(inventory_of(&gateway), before);
 }
 
 /// Wug sells Rainleaf Seed (category 302, NoSale), not the Chef board's Bundle of Rainleaf.

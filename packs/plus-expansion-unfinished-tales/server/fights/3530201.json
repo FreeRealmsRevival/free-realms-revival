@@ -1,0 +1,361 @@
+{
+ "schema_version": 1,
+ "id": 3530201,
+ "kind": "battle",
+ "title_id": 7486611,
+ "description_id": 7486612,
+ "icon_id": 669,
+ "difficulty": 3,
+ "entry": {
+  "min_combat_level": 5,
+  "quest_ids": [
+   4120204
+  ],
+  "starter": {
+   "definition": "verda",
+   "at": [
+    -440,
+    0.4,
+    1290
+   ],
+   "roam": 0
+  }
+ },
+ "place": {
+  "zone": 1244,
+  "arena": "sg_random_encounter_treefort",
+  "arrive": [
+   139.11,
+   1.17,
+   136.02
+  ],
+  "exit_door": [
+   133.87,
+   1.05,
+   147.05
+  ]
+ },
+ "rules": {
+  "knockouts": 10,
+  "group_max": 4,
+  "time_limit_s": 0,
+  "retry": true,
+  "score": {
+   "per_enemy": 300,
+   "per_knockout_left": 25000,
+   "knockout_penalty": 5000,
+   "quick_value": 100000,
+   "quick_loss_per_s": 500
+  },
+  "alone_damage_percent": 25
+ },
+ "kinds": {
+  "verda": {
+   "definition_id": 3530220,
+   "name": "Queen Verda",
+   "name_id": 7480803,
+   "model_id": 408,
+   "rank": "boss",
+   "boss": true,
+   "max_health": 22000,
+   "tags": [
+    "queen_stands"
+   ],
+   "behaviour": {
+    "notice": 60,
+    "chase_limit": 90,
+    "move_speed": 4.0,
+    "stance": {
+     "move": "chase",
+     "attack": "melee"
+    },
+    "rules": [
+     {
+      "id": "hello",
+      "when": {
+       "spawned": {
+        "after_ms": 900
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7486600,
+         "how": "bubble"
+        }
+       }
+      ]
+     },
+     {
+      "id": "jump",
+      "when": {
+       "every": {
+        "ms": 12000,
+        "first_ms": 8000
+       }
+      },
+      "if": [
+       {
+        "target_within": 9
+       }
+      ],
+      "do": [
+       {
+        "telegraph": {
+         "say": {
+          "text_id": 7486601,
+          "how": "notice_red"
+         },
+         "ms": 2000,
+         "attack": "tales_queen_jump"
+        }
+       }
+      ]
+     },
+     {
+      "id": "help",
+      "when": {
+       "health_below": {
+        "pct": 50
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7486602,
+         "how": "bubble"
+        }
+       },
+       {
+        "signal": {
+         "name": "help"
+        }
+       }
+      ]
+     },
+     {
+      "id": "over",
+      "when": {
+       "died": {}
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7486603,
+         "how": "bubble"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "guard": {
+   "definition_id": 3530221,
+   "name": "Queen's Guard",
+   "name_id": 7480804,
+   "model_id": 77,
+   "rank": "minion",
+   "behaviour": {
+    "notice": 40,
+    "chase_limit": 90,
+    "move_speed": 4.5,
+    "stance": {
+     "move": "chase",
+     "attack": "melee"
+    }
+   }
+  },
+  "listener": {
+   "definition_id": 3530222,
+   "name": "Queen Verda",
+   "name_id": 7480803,
+   "model_id": 408,
+   "rank": "object",
+   "side": "ally",
+   "nameplate": "normal",
+   "interact": {
+    "goal": "ask",
+    "cursor": 5,
+    "single_use": true
+   }
+  }
+ },
+ "actors": {
+  "boss": {
+   "definition": "verda",
+   "at": [
+    136.26,
+    -0.77,
+    169.22
+   ],
+   "heading": 3.142,
+   "boss": true
+  },
+  "listener": {
+   "definition": "listener",
+   "at": [
+    144.41,
+    -0.48,
+    173.58
+   ],
+   "heading": 3.8,
+   "dormant": true
+  }
+ },
+ "points": {
+  "trees": [
+   [
+    119.22,
+    0.04,
+    167.48
+   ],
+   [
+    118.04,
+    0.35,
+    160.06
+   ]
+  ]
+ },
+ "waves": [
+  {
+   "id": "first",
+   "when": {
+    "fight_started": {
+     "after_ms": 2500
+    }
+   },
+   "spawn": [
+    {
+     "definition": "guard",
+     "count": 2,
+     "at": "trees"
+    }
+   ]
+  },
+  {
+   "id": "more",
+   "when": {
+    "signal": {
+     "name": "help"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "guard",
+     "count": 2,
+     "at": "trees"
+    }
+   ]
+  }
+ ],
+ "objectives": [
+  {
+   "id": "boss",
+   "kind": "defeat",
+   "text_id": 7486604,
+   "target": {
+    "actor": "boss"
+   },
+   "primary": true
+  },
+  {
+   "id": "ask",
+   "kind": "collect",
+   "text_id": 7486605,
+   "target": {
+    "pickup": "ask",
+    "actor": "listener"
+   },
+   "count": 1,
+   "primary": true
+  }
+ ],
+ "script": [
+  {
+   "id": "bonk_done",
+   "when": {
+    "objective_done": {
+     "id": "boss"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "wake": {
+      "tag": "actor:listener"
+     },
+     "wait_ms": 1500
+    },
+    {
+     "on": "actor:listener",
+     "say": {
+      "text_id": 7486606,
+      "how": "bubble"
+     }
+    },
+    {
+     "say": {
+      "text_id": 7486607,
+      "how": "notice_green"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ask",
+   "when": {
+    "talked": {
+     "tag": "actor:listener"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "on": "actor:listener",
+     "say": {
+      "text_id": 7486608,
+      "how": "bubble"
+     }
+    },
+    {
+     "on": "actor:listener",
+     "say": {
+      "text_id": 7486609,
+      "how": "bubble"
+     },
+     "wait_ms": 4000
+    },
+    {
+     "on": "actor:listener",
+     "say": {
+      "text_id": 7486610,
+      "how": "bubble"
+     },
+     "wait_ms": 4500
+    },
+    {
+     "credit": {
+      "id": "ask"
+     },
+     "wait_ms": 3500
+    }
+   ]
+  }
+ ],
+ "rewards": {
+  "coins": 25,
+  "job_xp": 50,
+  "wheel": [],
+  "drops": []
+ },
+ "source": [
+  {
+   "kind": "reconstructed",
+   "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. Waves, boss, texts and rewards are ours; coins and experience stay within the shipped battles' own range."
+  }
+ ]
+}

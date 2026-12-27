@@ -1303,9 +1303,151 @@
       "id": 3140014,
       "title_string_id": 407413,
       "giver_npc_id": 9000000053,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "prerequisite_quest_ids": [
+        3140013
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 402800,
+          "node_type": "quest-stack-of-fliers",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 402800, 402799; name 407085."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 406990,
+          "npc_id": 9000000180,
+          "dialogue_string_id": 407082,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 406990, spoken 407082."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) spoken lines 407082 to 407084, 407111, 407113 and 407114 stand beside the six goals; which fan says which is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 406993,
+          "npc_id": 9500000699,
+          "dialogue_string_id": 407083,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 406993, spoken 407083."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) spoken lines 407082 to 407084, 407111, 407113 and 407114 stand beside the six goals; which fan says which is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 406997,
+          "npc_id": 9600000007,
+          "dialogue_string_id": 407084,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 406997, spoken 407084."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) spoken lines 407082 to 407084, 407111, 407113 and 407114 stand beside the six goals; which fan says which is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 407104,
+          "npc_id": 9500006031,
+          "dialogue_string_id": 407111,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 407104, spoken 407111."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) spoken lines 407082 to 407084, 407111, 407113 and 407114 stand beside the six goals; which fan says which is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 6,
+          "text_string_id": 407106,
+          "npc_id": 9000000215,
+          "dialogue_string_id": 407113,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 407106, spoken 407113."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) spoken lines 407082 to 407084, 407111, 407113 and 407114 stand beside the six goals; which fan says which is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 7,
+          "text_string_id": 407108,
+          "npc_id": 9500000773,
+          "dialogue_string_id": 407114,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 407108, spoken 407114."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) spoken lines 407082 to 407084, 407111, 407113 and 407114 stand beside the six goals; which fan says which is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 8,
+          "text_string_id": 402698,
+          "npc_id": 9000000053,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 402698."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's reward; it pays the usual few coins of the live client-only quests."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -1320,23 +1462,19 @@
           "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
+          "kind": "client",
+          "evidence": "Global.Text 402601 to 402604: offer, older title, summary and ending; 406977: some fans in Snowhill."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) After Sidekicks Steal (3140013), whose texts stand directly before these. The husky costume and the timed game (402963, 406977) are not modelled; the fliers are handed out on foot."
         }
       ],
-      "enabled": false
+      "enabled": true,
+      "job": 52,
+      "intro_text_string_id": 402601,
+      "description_string_id": 402603,
+      "end_text_string_id": 402604
     },
     {
       "id": 3140015,
@@ -2443,9 +2581,109 @@
       "id": 3140027,
       "title_string_id": 407416,
       "giver_npc_id": 9000000053,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "prerequisite_quest_ids": [
+        3140024
+      ],
+      "objectives": [
+        {
+          "kind": "visit_position",
+          "id": 1,
+          "text_string_id": 402814,
+          "zone_id": 0,
+          "position": [
+            -1350.0,
+            -36.4,
+            -592.0
+          ],
+          "radius": 15.0,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 402814, 402813."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The camp is where the Cheetahs' goalie and wings stand, as for 3140022."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 403001,
+          "node_type": "quest-prankster-lika",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 403001, name 407381."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Which of the three is where is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 3,
+          "text_string_id": 407369,
+          "node_type": "quest-prankster-kronk",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 407369, name 407383."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Which of the three is where is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 4,
+          "text_string_id": 407371,
+          "node_type": "quest-prankster-grick",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 407371, name 407343."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Which of the three is where is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 402698,
+          "npc_id": 9000000053,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 402698."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's reward; it pays the usual few coins of the live client-only quests."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -2460,31 +2698,112 @@
           "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
+          "kind": "client",
+          "evidence": "Global.Text 402613 to 402616: offer, older title, summary and ending; 408198: the robgoblins were behind the prank."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) After 3140024, whose texts stand directly before these."
         }
       ],
-      "enabled": false
+      "enabled": true,
+      "job": 52,
+      "intro_text_string_id": 402613,
+      "description_string_id": 402615,
+      "end_text_string_id": 402616
     },
     {
       "id": 3140028,
       "title_string_id": 407418,
       "giver_npc_id": 9000000053,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "prerequisite_quest_ids": [
+        3140030,
+        3140027
+      ],
+      "objectives": [
+        {
+          "kind": "emote_at",
+          "id": 1,
+          "text_string_id": 402826,
+          "phrase_id": 177,
+          "zone_id": 0,
+          "position": [
+            -120.0,
+            12.2,
+            446.0
+          ],
+          "radius": 8,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 402826, 402825. Quick chat 177 is the taunt (name 23454)."
+            }
+          ]
+        },
+        {
+          "kind": "emote_at",
+          "id": 2,
+          "text_string_id": 403034,
+          "phrase_id": 177,
+          "zone_id": 0,
+          "position": [
+            -115.5,
+            12.6062,
+            444.5
+          ],
+          "radius": 8,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 403034, 402825. Quick chat 177 is the taunt (name 23454)."
+            }
+          ]
+        },
+        {
+          "kind": "emote_at",
+          "id": 3,
+          "text_string_id": 403036,
+          "phrase_id": 177,
+          "zone_id": 0,
+          "position": [
+            -116.0,
+            12.95,
+            449.0
+          ],
+          "radius": 8,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 403036, 402825. Quick chat 177 is the taunt (name 23454)."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 402698,
+          "npc_id": 9000000053,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 402698."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's reward; it pays the usual few coins of the live client-only quests."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -2499,23 +2818,19 @@
           "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
+          "kind": "client",
+          "evidence": "Global.Text 402621 to 402624: offer, older title, summary and ending; 402621: shoo them away from our camp."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) After the final (3140030), whose texts stand directly before these, and after the ants, where the player meets the three."
         }
       ],
-      "enabled": false
+      "enabled": true,
+      "job": 52,
+      "intro_text_string_id": 402621,
+      "description_string_id": 402623,
+      "end_text_string_id": 402624
     },
     {
       "id": 3140029,

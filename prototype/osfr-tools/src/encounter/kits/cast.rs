@@ -342,6 +342,9 @@ impl EncounterEngine {
             return refuse(288);
         }
         self.skills.kit.position = Some(position);
+        if !targets.is_empty() || ability.heal.is_some() {
+            self.took_part(now_ms);
+        }
         let mut out = EncounterOutcome::default();
         // The primary target's kind for a `use_ability` step, read before any hit lands: a
         // lethal blow on the last enemy ends the run and the actor no longer resolves.
@@ -377,7 +380,7 @@ impl EncounterEngine {
         let launch = if ability.projectile_effect > 0 {
             self.wire_state.data.projectile(
                 &strike.wire, me, targets.iter().map(|b| b.guid), strike.animation,
-                ability.projectile_effect, ability.impact_effect,
+                ability.projectile_effect, strike.impact,
             ).map(|(_, packet)| packet)
         } else {
             self.kit_launch(wire_id, &strike.wire, &targets)
@@ -393,10 +396,10 @@ impl EncounterEngine {
             if ability.caster_effect > 0 {
                 out.replies.push(composite_effect(me, ability.caster_effect, position));
             }
-            if ability.impact_effect > 0 {
+            if strike.impact > 0 {
                 impact = Some(0);
                 for body in &targets {
-                    out.replies.push(composite_effect(body.guid, ability.impact_effect, body.position));
+                    out.replies.push(composite_effect(body.guid, strike.impact, body.position));
                 }
             }
             if strike.effect > 0 {
@@ -461,9 +464,11 @@ impl EncounterEngine {
         if ability.heal_pct > 0 && !landed.is_empty() {
             self.kit_heal_self(self.max_health.saturating_mul(ability.heal_pct) / 100, now_ms, &mut out);
         }
+        self.kit_state.buff_face = Some((ability.icon_id, ability.name_id));
         for (guid, status, ms) in &strike.statuses {
             self.apply_status(*guid, status, *ms, now_ms, &mut out);
         }
+        self.kit_state.buff_face = None;
         for dot in &strike.dots {
             self.apply_dot(
                 &[dot.target],

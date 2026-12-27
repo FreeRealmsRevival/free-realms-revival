@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "id": 14145,
+  "kind": "battle",
+  "title_id": 416945,
+  "description_id": 416946,
+  "icon_id": 665,
+  "difficulty": 2,
+  "entry": {"starter": {"definition": "kazuo", "at": [-1433, -15.5, -900], "roam": 0}, "quest_ids": [3958758], "min_combat_level": 3},
+  "place": {"zone": 1235, "arena": "sg_cliffs_of_insanity", "arrive": [268, 28.9, 204], "heading": [0.79, 0, 0.61], "exit_door": [258, 29.42, 195.6]},
+  "rules": {
+    "knockouts": 5,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}
+  },
+  "kinds": {
+    "kazuo": {"definition_id": 1414501, "name": "Kazuo the Dragon", "name_id": 415195, "model_id": 390, "rank": "object", "side": "ally", "nameplate": "normal"},
+    "stranger": {
+      "definition_id": 1414502,
+      "name": "Mysterious Ninja",
+      "name_id": 417211,
+      "model_id": 393,
+      "rank": "object",
+      "side": "ally",
+      "nameplate": "normal",
+      "wake_effect_id": 46
+    },
+    "thrower": {
+      "definition_id": 1414503,
+      "name": "Shadow Talon Ninja",
+      "name_id": 15568,
+      "model_id": 396,
+      "rank": "normal",
+      "nameplate": "normal",
+      "tags": ["talon"],
+      "behaviour": {"notice": 30, "chase_limit": 60, "move_speed": 4.5, "stance": {"move": "chase", "attack": "peaks_shuriken"}}
+    },
+    "swordsman": {
+      "definition_id": 1414504,
+      "name": "Shadow Talon Ninja",
+      "name_id": 15568,
+      "model_id": 395,
+      "rank": "normal",
+      "nameplate": "normal",
+      "tags": ["talon"],
+      "behaviour": {"notice": 30, "chase_limit": 60, "move_speed": 4.5, "stance": {"move": "chase", "attack": "peaks_ninja_slash"}}
+    },
+    "master": {
+      "definition_id": 1414505,
+      "name": "Shadow Talon Master",
+      "name_id": 39871,
+      "model_id": 393,
+      "rank": "tough",
+      "max_health": 5000,
+      "nameplate": "normal",
+      "tags": ["talon"],
+      "behaviour": {"notice": 30, "chase_limit": 60, "move_speed": 4.5, "stance": {"move": "chase", "attack": "peaks_ninja_slash"}}
+    }
+  },
+  "actors": {
+    "kazuo": {"definition": "kazuo", "at": [282, 28.2, 215], "heading": -2.16},
+    "stranger": {"definition": "stranger", "at": [283.5, 28.2, 216], "heading": -2.16, "dormant": true}
+  },
+  "points": {"path": [[235, 30.8, 178], [241, 31.29, 182.1], [242.2, 30.88, 188.5]]},
+  "waves": [
+    {"id": "first", "spawn": [{"definition": "swordsman", "count": 3, "at": "path"}, {"definition": "thrower", "count": 1, "at": "path"}]},
+    {
+      "id": "second",
+      "when": {"wave_left": {"wave": "first"}},
+      "spawn": [{"definition": "swordsman", "count": 3, "at": "path"}, {"definition": "thrower", "count": 3, "at": "path"}]
+    },
+    {
+      "id": "last",
+      "when": {"wave_left": {"wave": "second"}},
+      "spawn": [{"definition": "master", "count": 1, "at": "path"}, {"definition": "swordsman", "count": 2, "at": "path"}]
+    }
+  ],
+  "objectives": [{"id": "talon", "kind": "defeat", "text_id": 22250, "target": {"waves": ["first", "second", "last"]}, "primary": true}],
+  "script": [
+    {
+      "id": "praise",
+      "when": {"fight_started": {"after_ms": 1500}},
+      "once": true,
+      "do": [
+        {"on": "actor:kazuo", "say": {"text_id": 416954, "how": "white"}},
+        {"wake": {"tag": "actor:stranger"}, "wait_ms": 7000},
+        {"on": "actor:stranger", "say": {"text_id": 417220, "how": "white"}, "wait_ms": 600},
+        {"on": "actor:kazuo", "effect": {"id": 15210}},
+        {"on": "actor:kazuo", "say": {"text_id": 417219, "how": "white"}, "wait_ms": 1200},
+        {"on": "actor:stranger", "say": {"text_id": 417221, "how": "white"}, "wait_ms": 2500},
+        {"on": "actor:stranger", "say": {"text_id": 417380, "how": "white"}, "wait_ms": 3500},
+        {"signal": {"name": "taken"}}
+      ]
+    },
+    {
+      "id": "taken",
+      "when": {"signal": {"name": "taken"}},
+      "once": true,
+      "do": [
+        {"on": "actor:kazuo", "effect": {"id": 46}, "wait_ms": 2500},
+        {"on": "actor:kazuo", "leave": {"ms": 200}},
+        {"on": "actor:stranger", "leave": {"ms": 200}},
+        {"spawn_wave": {"id": "first"}, "wait_ms": 800}
+      ]
+    }
+  ],
+  "rewards": {"coins": 25, "job_xp": 50, "wheel": [], "drops": []},
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 416945-416956, 415195, 417211, 417216-417221, 417380. 417217 notes the scene: the ninja comes up behind Kazuo at Danger Peaks."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) The original showed this as a film inside Danger Peaks. Here Kazuo at its foot opens a short battle in the same scene: he speaks, is struck down and taken, and the player holds off the ninjas who stay behind. Their number, places, ranks, level 3 and the rewards are chosen."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) The unnamed ninja has the body of a Shadow Talon Master; 417000 later names Mari Duskblade, whose body no source shows."
+    }
+  ]
+}

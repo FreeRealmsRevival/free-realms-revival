@@ -20,7 +20,7 @@ use crate::{
 };
 use serde::Deserialize;
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     fs,
     io::{self, Read},
     path::Path,
@@ -98,6 +98,9 @@ impl QuestMarkerContent {
 pub struct MarkerView {
     pub content: Option<Arc<QuestMarkerContent>>,
     pub rendered: u64,
+    /// The opening's actors the client got with its last zone. Its guides are not in the NPC
+    /// table, so the visibility path does not know which of them the client has.
+    pub spawned: BTreeSet<u64>,
     /// The image the client draws over each NPC. Shared with staged clones: it describes the
     /// client's screen, not this player's state. A second 35/10 stacks an icon (`00bf66a0` appends
     /// with no duplicate check) and a 35/11 needs the image, so only changes are sent.

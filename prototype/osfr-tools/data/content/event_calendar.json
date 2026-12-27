@@ -91,6 +91,13 @@
       "season": "World Cup",
       "mode": "calendar",
       "source": "Fanbyte 2010 World Cup soccer shirts and flags. (R) Reissue all 32 country pairs together each year."
+    },
+    {
+      "key": "eight_bit_month",
+      "name": "8-Bit Month",
+      "season": "8-Bit Month",
+      "mode": "calendar",
+      "source": "Global.Text 510259: 'September is 8-bit Month!'. Quest 3959900 (Misplaced Meeps)."
     }
   ]
 }

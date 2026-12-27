@@ -298,7 +298,7 @@ fn each_eligibility_refusal_changes_nothing_explains_itself_and_has_a_canary() {
             13,
             RANK_5,
             1,
-            "This item needs class rank 5.",
+            "You need to be level 5 in this job to use this item.",
             |p| {
                 p.profile_ranks.insert(1, 5);
             },
@@ -318,7 +318,7 @@ fn each_eligibility_refusal_changes_nothing_explains_itself_and_has_a_canary() {
             16,
             BOYS,
             3,
-            "That class is not unlocked.",
+            "You haven't unlocked that job.",
             |p| {
                 p.profile_ranks.insert(3, 1);
             },
@@ -393,7 +393,7 @@ fn star_rune_slot_needs_rank_ten_even_for_unrestricted_gear() {
         .unwrap();
     assert_eq!(
         refused.replies,
-        vec![chat::system("This item needs class rank 10.")]
+        vec![chat::system("You need to be level 10 in this job to use this item.")]
     );
     assert!(!refused.changed);
     assert_eq!(inventory.state(), &before);
@@ -418,7 +418,7 @@ fn unequip_needs_an_unlocked_profile_and_keeps_inactive_outfits() {
     assert!(!refused.changed);
     assert_eq!(
         refused.replies,
-        vec![chat::system("That class is not unlocked.")]
+        vec![chat::system("You haven't unlocked that job.")]
     );
     assert_eq!(inventory.state(), &before);
     // Unlocked, the chest and legs still stay on: without them the client draws a body with holes.
@@ -509,7 +509,7 @@ fn an_item_of_another_job_says_whose_it_is() {
         (75_003, 7, "Only Archers can use this."),
         (2_101, 8, "Only Fishermen can wear this."),
         (10_321, 12, "Only Miners and Chefs can wear this."),
-        (204, 8, "Your job cannot wear this."), // four jobs
+        (204, 8, "Your job can't wear this."), // four jobs
     ];
     let mut state = Gameplay::load(&release, None).unwrap().state();
     state.inventory.items.extend((9_000..).zip(&rows).map(|(id, row)| item(id, row.0)));

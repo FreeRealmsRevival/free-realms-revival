@@ -138,7 +138,8 @@ fn drive(row: u32, speed: f32) -> Race {
     let start = countdown.countdown_started_ms + green.at_ms - countdown.countdown_offset_ms;
     let countdown_poses = kart.tick(start - 1).unwrap();
     let mut sent = kart.tick(start).unwrap();
-    for slot in 1..=7 {
+    let drivers = if row == 277 { 5 } else { 7 };
+    for slot in 1..=drivers {
         let pose = |p: &&Vec<u8>| sub(p) == Some(5) && (p[80] >> 3) & 7 == slot;
         let grid = registered.iter().find(pose).unwrap();
         let mut clock = u32_at(grid, 81);
@@ -618,6 +619,22 @@ fn the_shipped_place_goals_carry_a_placement_requirement() {
     }
 }
 
+/// The video of the Racing Tutorial shows six racers, the player included.
+#[test]
+fn the_racing_tutorial_has_six_racers() {
+    let ai = KartAi::load(&content()).unwrap().unwrap();
+    let tracks = kart_tracks::load(&content()).unwrap();
+    let track = &tracks["sh_kt_track"];
+    let field = |row| ai.field(Some(row), "sh_kt_track", &track.race, track.start_basis()).unwrap();
+    assert_eq!((field(277).count(), field(28).count()), (5, 7));
+    let race = drive(277, 40.0);
+    let counts: Vec<u32> = (race.before_green.iter().chain(&race.after_green))
+        .filter(|f| sub(f) == Some(4))
+        .map(|f| u32_at(f, 4))
+        .collect();
+    assert!(!counts.is_empty() && counts.iter().all(|c| *c == 5), "{counts:?}");
+}
+
 #[test]
 fn every_track_with_a_pace_builds_a_field_and_the_rows_agree_with_the_rival_table() {
     let ai = KartAi::load(&content()).unwrap().expect("kart_ai.json ships");
@@ -640,12 +657,8 @@ fn every_track_with_a_pace_builds_a_field_and_the_rows_agree_with_the_rival_tabl
 }
 
 #[test]
-fn closed_tutorials_and_solo_time_trials_do_not_get_a_wildwood_field() {
+fn solo_time_trials_do_not_get_a_field() {
     let kart = shipped();
-    for row in 277..=282 {
-        assert!(!kart.minigame_ids().contains(&row));
-        assert!(!kart.reports_placement(row));
-    }
     for row in [631, 632, 638, 639, 645, 646, 652, 653] {
         assert!(!kart.reports_placement(row));
     }
@@ -839,4 +852,23 @@ fn a_rival_rows_claim_says_whether_the_rival_was_beaten() {
     assert_eq!(slow.beat_rival, Some(false));
     assert!(fast.result().meets(&any_place));
     assert!(!slow.result().meets(&any_place), "behind Verve McNichols the goal stays open");
+}
+
+/// Every start message of a race names the race's own row: the start screen asks for the High
+/// Scores of that number, and the time is kept under it. The later messages all said 28.
+#[test]
+fn every_start_message_names_the_race_it_starts() {
+    for row in shipped().minigame_ids() {
+        let mut kart = shipped();
+        kart.choose_row(&[], Some(row));
+        let mut sent = kart.begin(&character()).unwrap().0;
+        sent.extend(kart.initialize().unwrap());
+        sent.retain(|frame| frame.starts_with(&[41, 0, 114, 0]));
+        assert_eq!(sent.len(), 3, "row {row}");
+        for (index, frame) in sent.iter().enumerate() {
+            // After MiniGameInfo's five flags, its empty string, the word 1 and the byte 1.
+            assert_eq!(frame[354..368], [1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1], "row {row}, message {index}");
+            assert_eq!(u32_at(frame, 368), row, "message {index}");
+        }
+    }
 }

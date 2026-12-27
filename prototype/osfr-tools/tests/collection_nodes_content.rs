@@ -428,12 +428,14 @@ fn the_gathering_loader_reads_collection_nodes() {
                 (Some(0.5), Some("Copper")),
                 "the vein type's own scale and texture"
             );
-        } else if actor.model_id == 4022 {
-            // Both grades share a model. The visible name and compass marker must
+        } else if [4022, 4023, 4025].contains(&actor.model_id) {
+            // Both copper grades share a model. The visible name and compass marker must
             // distinguish the board the player will actually open.
             let name = match nodes.game_id(actor.guid) {
                 Some(335) => 7555,
                 Some(336) => 7560,
+                Some(341) => 7558,
+                Some(343) => 7559,
                 other => panic!("Sunstone vein opens the wrong board: {other:?}"),
             };
             assert_eq!(presentation.name_id, Some(name));
@@ -470,7 +472,7 @@ fn the_gathering_loader_reads_collection_nodes() {
             );
         }
     }
-    assert_eq!(sunstone, BTreeSet::from([7555, 7560]), "both Sunstone grades must spawn");
+    assert_eq!(sunstone, BTreeSet::from([7555, 7558, 7559, 7560]), "every Sunstone vein must spawn");
     let dir = TempDir::new();
     fs::copy(
         data_file("harvest_nodes.json"),

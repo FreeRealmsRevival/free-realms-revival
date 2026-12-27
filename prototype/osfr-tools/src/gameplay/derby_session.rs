@@ -4,7 +4,7 @@ use super::*;
 const NO_CLASS_CONTENT: &str = "derby entry requires class content";
 /// (R) The results line when a goal row's finished match misses its goal: paid, not credited.
 pub const DERBY_GOAL_MISSED: &str =
-    "You didn't meet this derby's goal. The match still paid; try it again for the quest.";
+    "You didn't reach this derby's goal. You still got the match reward. Try again to finish the quest.";
 
 /// Predecessor saves recorded the job a connection-local match replaced. Current saves keep the
 /// profile itself on that job (`saved_profile_state`), so only an older save carries this marker.
@@ -126,6 +126,7 @@ impl Gameplay {
         now_ms: u64,
         row: Option<i32>,
     ) -> io::Result<Outcome> {
+        self.remember_job_before(crate::derby_gateway::DEMO_DERBY_DRIVER_PROFILE);
         let mut out = self.derby_job(character)?;
         // Both callers stage this call, so a refusal here discards the job switch above.
         let derby = self
@@ -245,7 +246,7 @@ impl Gameplay {
         // soccer route's rule); the derby owns the rest of 42/*.
         if crate::item_bar::use_wire::decode_immediate_activation(inner).is_some() {
             out.replies
-                .push(chat::system("Finish the derby before using equipment."));
+                .push(chat::system("Finish the derby before you use equipment."));
         }
         Ok(out)
     }
@@ -337,12 +338,24 @@ impl Gameplay {
         let Some(derby) = self.derby.as_mut() else {
             return Ok(out);
         };
+        use crate::derby::DerbyPhase;
+        let phase = derby.phase();
+        let waited = phase == Some(DerbyPhase::Lobby);
+        let starting = matches!(
+            phase,
+            Some(DerbyPhase::Starting | DerbyPhase::WaitingForState(_) | DerbyPhase::Countdown)
+        );
         let removals = derby.cancel(inner)?;
         if removals.is_empty() {
             return Ok(out);
         }
-        let previous_job = derby.exit();
+        let previous_job = self.job_before_game.take().filter(|_| waited).or(derby.exit());
         out.replies = removals;
+        if starting {
+            // Started (39/17) but without results, 39/19 alone brought the player back with no
+            // bars and dead keys (native 2026-12-27).
+            out.replies.extend(crate::minigame::world_bars_packet());
+        }
         self.leave_activity_job(previous_job, character.guid, &mut out)?;
         out.replies
             .push(crate::kart_gateway::player_status(character.guid, 1));
@@ -374,7 +387,7 @@ impl Gameplay {
     }
 
     /// L931: the arena's held start records after its Loaded (`initialize_world`).
-    pub(super) fn derby_arena_loaded(&mut self) -> Option<Vec<Vec<u8>>> {
-        self.derby.as_mut()?.arena_loaded()
+    pub(super) fn derby_arena_loaded(&mut self, now_ms: u64) -> Option<Vec<Vec<u8>>> {
+        self.derby.as_mut()?.arena_loaded(now_ms)
     }
 }

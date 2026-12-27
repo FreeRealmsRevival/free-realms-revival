@@ -3,7 +3,7 @@
 //! put back byte for byte at the next start, before anything else looks at it.
 use super::{
     Turn,
-    basics::{self, Image, NEW_IDS, Things},
+    basics::{self, Image, NEW_IDS, Things, Voice},
 };
 use crate::{LOCALE_LIMIT, Result, bounded_read, client_text, io_error, no_link, patch, safe_target};
 use serde::{Deserialize, Serialize};
@@ -18,13 +18,15 @@ use std::{
 const KEPT: &str = "osfr-mods-originals";
 const LEDGER: &str = "changed.json";
 /// The only files this ever writes, with their names in `KEPT`.
-const FILES: [(&str, &str); 6] = [
+const FILES: [(&str, &str); 8] = [
     ("locale/en_us_data.dat", "en_us_data.dat.original"),
     ("locale/en_us_data.dir", "en_us_data.dir.original"),
     (MODELS, "Models.txt.original"),
     (IMAGES, "Images.txt.original"),
     (SETS, "ImageSets.txt.original"),
     (IN_SETS, "ImageSetMappings.txt.original"),
+    (SOUNDS, "ActorSoundEmitterDefinitions.xml.original"),
+    (EFFECTS, "ActorCompositeEffectDefinitions.xml.original"),
 ];
 /// Rows of values with a `^` behind each, by number. What the server calls an icon is a set: a
 /// number with a picture for each size.
@@ -32,6 +34,10 @@ const MODELS: &str = "Resources/Models.txt";
 const IMAGES: &str = "Resources/Images/Images.txt";
 const SETS: &str = "Resources/Images/ImageSets.txt";
 const IN_SETS: &str = "Resources/Images/ImageSetMappings.txt";
+/// The sounds of the game, and the effects that play them. Both end with the line [`END`].
+const SOUNDS: &str = "custom/ActorSoundEmitterDefinitions.xml";
+const EFFECTS: &str = "Resources/ActorCompositeEffectDefinitions.xml";
+const END: &[u8] = b"</Definitions>";
 /// The sizes of a set and their numbers (`ImageSetTypes.txt`: Small, Medium, Large).
 const SIZES: [(u32, u32); 3] = [(5, 32), (6, 64), (7, 128)];
 /// (R) Numbers of the pictures themselves, far above the game's 47,737.
@@ -109,7 +115,7 @@ pub fn undress(client: &Path, _turn: &Turn) -> Result<()> {
     if let Some(file) = lost {
         set_aside(client, &kept)?;
         return Err(format!(
-            "The kept copy of the game's own {file} is damaged, so the changed one stays. Repair downloaded client in the settings brings the game's own back."
+            "The backup of the game's original {file} is damaged, so the changed one is still in use. To get the original back, press Repair downloaded client in Advanced settings."
         ));
     }
     if others { set_aside(client, &kept) } else { fs::remove_dir_all(&kept).map_err(io_error) }
@@ -144,7 +150,7 @@ fn put(client: &Path, turn: &Turn, files: &[(&'static str, Vec<u8>)]) -> Result<
     client_text::replace(&kept.join(LEDGER), &ledger).map_err(io_error)?;
     client_text::swap(&ours).map_err(|error| match undress(client, turn) {
         Ok(()) => io_error(error),
-        Err(back) => format!("{error}. The next start tries again to put the game's own files back: {back}"),
+        Err(back) => format!("{error}. The launcher will try again to restore the game's original files the next time you play: {back}"),
     })
 }
 
@@ -166,15 +172,17 @@ pub(super) fn things(folder: &Path, own: &str) -> Result<Things> {
         images: part(folder, "tables/images.json", basics::MAX_TABLE_FILE, basics::parse_images)?,
         looks,
         wear,
+        voices: part(folder, "tables/voices.json", basics::MAX_TABLE_FILE, basics::parse_voices)?,
     };
+    things.check_spoken()?;
     let pictures = things.images.iter().flat_map(|image| image.file.iter().chain(image.files.values()));
     let worn = things.looks.iter().flat_map(|look| [&look.picture].into_iter().chain(&look.tint_mask));
     let actors = things.models.iter().map(|model| &model.file).chain(things.wear.iter().map(|new| &new.file));
-    let mut names = actors.chain(pictures).chain(worn);
+    let mut names = actors.chain(pictures).chain(worn).chain(things.voices.iter().map(|voice| &voice.file));
     let foreign = names.find(|name| !name.starts_with(own)).cloned();
     drop(names);
     match foreign {
-        Some(name) => Err(format!("{name}: the name of a new file begins with {own}")),
+        Some(name) => Err(format!("{name}: names of new files must start with {own}")),
         None => Ok(things),
     }
 }
@@ -210,6 +218,8 @@ pub(super) fn join(mods: Vec<(String, Things)>, notes: &mut Vec<String>) -> Thin
                 Some(other) => lost += usize::from(*other != look),
             }
         }
+        // A pack and its server say the same; `dress` leaves a pack out that says something else.
+        all.voices.extend(more.voices.into_iter().filter(|new| !had(&all.voices, new)).collect::<Vec<_>>());
         // By the files, since two rows may stand for one. A pack and its server say the same.
         for new in more.wear.into_iter().filter(|new| !all.wear.contains(new)).collect::<Vec<_>>() {
             let files: BTreeSet<String> = basics::bodies(&new.file).into();
@@ -223,10 +233,10 @@ pub(super) fn join(mods: Vec<(String, Things)>, notes: &mut Vec<String>) -> Thin
             }
         }
         if over > 0 {
-            notes.push(format!("{title}: {over} of its new clothes are left out, all mods together have at most {}.", basics::MAX_WORLD_WEAR));
+            notes.push(format!("{title}: {over} of its new clothes weren't loaded. All your mods together can have up to {}.", basics::MAX_WORLD_WEAR));
         }
         if lost > 0 {
-            notes.push(format!("{title}: {lost} of its new things have a number that another mod uses, so they are left out."));
+            notes.push(format!("{title}: {lost} of its new things weren't loaded because another mod uses the same numbers."));
         }
     }
     all
@@ -299,7 +309,7 @@ pub(super) fn add(
             .collect();
         let (made, added) = client_text::with_rows(client, &rows).map_err(io_error)?;
         if added < rows.len() {
-            notes.push(format!("{} texts have a number the game already uses, so they are left out.", rows.len() - added));
+            notes.push(format!("{} texts weren't loaded because the game already uses their numbers.", rows.len() - added));
         }
         if added > 0 {
             files.extend(made);
@@ -361,13 +371,92 @@ pub(super) fn add(
             files.push((IN_SETS, in_sets.bytes()));
         }
     }
+    let spoken: Vec<&Voice> = things.voices.iter().filter(|voice| have.contains(&voice.file)).collect();
+    if !spoken.is_empty() {
+        match speak(client, &spoken) {
+            Ok((made, left)) => {
+                files.extend(made);
+                if left > 0 {
+                    notes.push(format!("{left} spoken lines use numbers the game already has, so you won't hear them."));
+                }
+            }
+            // The lines are there to read, so the rest goes in.
+            Err(error) => notes.push(format!("Couldn't add the spoken lines, so you won't hear them: {error}")),
+        }
+    }
     if let Some(one) = lost.first() {
-        notes.push(format!("{} new things are \"like\" one the game does not have ({one}), so they are left out.", lost.len()));
+        notes.push(format!("{} new things weren't loaded because they're \"like\" one the game doesn't have ({one}).", lost.len()));
     }
     if !files.is_empty() {
         put(client, turn, &files)?;
     }
     Ok(words)
+}
+
+/// Whether one of `voices` is of the same text.
+fn had(voices: &[Voice], new: &Voice) -> bool {
+    voices.iter().any(|old| old.text == new.text)
+}
+
+/// The two lists with a sound and an effect for each of the lines, both with the number of its text,
+/// and how many were left out because the game has the number.
+fn speak(client: &Path, voices: &[&Voice]) -> Result<(Vec<(&'static str, Vec<u8>)>, usize)> {
+    let read = |name: &str| -> Result<(Vec<u8>, usize)> {
+        let bytes = bounded_read(&client.join(name), LOCALE_LIMIT).map_err(|error| format!("{name}: {error}"))?;
+        let bytes = without_ours(bytes);
+        let end = bytes.windows(END.len()).rposition(|part| part == END).ok_or_else(|| format!("{name} is damaged."))?;
+        Ok((bytes, end))
+    };
+    let ((mut sounds, sounds_end), (mut effects, effects_end)) = (read(SOUNDS)?, read(EFFECTS)?);
+    let taken: BTreeSet<i32> = [&sounds, &effects].into_iter().flat_map(|list| numbers(list)).collect();
+    let (mut sound_rows, mut effect_rows, mut left) = (String::new(), String::new(), 0);
+    for voice in voices {
+        let (id, file) = (voice.text, &voice.file);
+        if taken.contains(&id) {
+            left += 1;
+            continue;
+        }
+        // (R) As the game's own talking sounds: once, and heard near the one who speaks.
+        sound_rows += &format!(
+            "    <EffectDefinition name=\"OSFR_VOICE_{id}\" id=\"{id}\" loadType=\"0\" controlType=\"2\" playListType=\"2\" playbackType=\"1\" category=\"5\" subcategory=\"11\" attenuationDistance=\"4.000000\" clipDistance=\"40.000000\" priority=\"1\" loopCount=\"1\">\r\n        <SoundDefinition fileName=\"{file}\" weight=\"1.000000\" />\r\n    </EffectDefinition>\r\n"
+        );
+        effect_rows += &format!(
+            "    <EffectDefinition name=\"OSFR_VOICE_{id}\" id=\"{id}\" loadType=\"0\" effectCount=\"1\">\r\n        <Effect triggerName=\"\" effectType=\"SOUND\" effectId=\"{id}\" isLocalScope=\"false\">\r\n            <Trigger time=\"0.000000\" eventSlot=\"0\" />\r\n        </Effect>\r\n    </EffectDefinition>\r\n"
+        );
+    }
+    if sound_rows.is_empty() {
+        return Ok((Vec::new(), left));
+    }
+    sounds.splice(sounds_end..sounds_end, sound_rows.into_bytes());
+    effects.splice(effects_end..effects_end, effect_rows.into_bytes());
+    Ok((vec![(SOUNDS, sounds), (EFFECTS, effects)], left))
+}
+
+/// A list of sounds or effects without definitions of ours that somebody left there: a launcher from
+/// before 0.8.0 throws the kept copy away and leaves the changed list.
+fn without_ours(mut list: Vec<u8>) -> Vec<u8> {
+    const OURS: &[u8] = b"<EffectDefinition name=\"OSFR_VOICE_";
+    const OVER: &[u8] = b"</EffectDefinition>";
+    let find = |list: &[u8], from: usize, part: &[u8]| Some(from + list.get(from..)?.windows(part.len()).position(|at| at == part)?);
+    let mut from = 0;
+    while let Some(ours) = find(&list, from, OURS)
+        && let Some(over) = find(&list, ours, OVER)
+    {
+        let blank = |byte: &&u8| matches!(byte, b' ' | b'\t');
+        let start = ours - list[..ours].iter().rev().take_while(blank).count();
+        let mut end = over + OVER.len();
+        end += list[end..].iter().take_while(|byte| matches!(byte, b'\r' | b'\n')).count();
+        list.drain(start..end);
+        from = start;
+    }
+    list
+}
+
+/// The numbers of the definitions in a list of sounds or effects.
+fn numbers(list: &[u8]) -> Vec<i32> {
+    let text = String::from_utf8_lossy(list);
+    let rows = text.lines().filter(|line| line.contains("<EffectDefinition"));
+    rows.filter_map(|row| row.split_once(" id=\"")?.1.split_once('"')?.0.parse().ok()).collect()
 }
 
 /// For each size: its number, the number of the picture and its file. A size without a picture of its

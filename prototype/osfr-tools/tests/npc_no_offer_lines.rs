@@ -251,6 +251,7 @@ fn every_quest_npc_says_a_stock_line_when_it_offers_nothing() {
     let pass = sweep(&shipped, &mut gateway);
     let gated: BTreeSet<u32> = (calendar.gated_quests().into_iter())
         .chain(shipped.engine.live_events().keys().copied())
+        .chain(shipped.engine.event_quests().map(|(id, _)| id))
         .collect();
     let event_only: Vec<u64> = (shipped.npcs.iter().copied())
         .filter(|npc| !pass.skipped.contains(npc))

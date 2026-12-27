@@ -132,7 +132,7 @@ pub(super) fn move_character(
     let mut reply = format!("Moved character {guid} to x {x:.1}, y {y:.2}, z {z:.1}.");
     if !matches!(audited, Some(Ok(()))) {
         eprintln!("security log: admin move of {guid} was not recorded");
-        reply.push_str(" The security log row was NOT written.");
+        reply.push_str(" It was NOT recorded in the security log.");
     }
     Ok(reply)
 }

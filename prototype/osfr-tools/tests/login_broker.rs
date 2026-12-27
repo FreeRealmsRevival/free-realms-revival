@@ -752,7 +752,7 @@ fn account_lockout_unknown_lockout_ip_budget_and_malformed_replies_are_generic()
         }
         assert_eq!(challenge(server.auth, handle), [0; 69]);
         // Exhaust the shared IP's budget using malformed requests; none reveal state.
-        for _ in 0..10 {
+        for _ in 0..220 {
             assert_eq!(exchange(server.auth, b"AUTH2\x03xxxx"), [0; 69]);
         }
         assert_eq!(challenge(server.auth, "acct_002"), [0; 69]);
@@ -767,20 +767,34 @@ fn account_lockout_unknown_lockout_ip_budget_and_malformed_replies_are_generic()
 fn questions_about_mods_have_a_limit_of_their_own() {
     let server = Server::open(&["--mod", concat!(env!("CARGO_MANIFEST_DIR"), "/../../examples/mods/story-hat")]);
     let things = || exchange(server.auth, b"AUTH2\x09\0\0\0\0")[0];
-    let first: Vec<u8> = (0..20).map(|_| things()).collect();
-    assert_eq!(first, [1; 20]);
+    let started = Instant::now();
+    let first: Vec<u8> = (0..80).map(|_| things()).collect();
+    assert_eq!(first, [1; 80]);
     assert_eq!(challenge(server.auth, HANDLE)[0], 1, "the logins are untouched");
     // More of them are refused, and do count: a flood ends as any other.
-    let more = (0..60).filter(|_| things() == 1).count();
-    assert!(more < 10, "{more} more were answered");
+    let more = (0..300).filter(|_| things() == 1).count();
+    // Two a second come back (`MOD_PER_ADDRESS`), and a busy computer needs seconds for all of these.
+    let back = 2.0 * started.elapsed().as_secs_f64();
+    assert!(more as f64 <= back + 1.0, "{more} more were answered, {back:.0} came back");
     assert_eq!(challenge(server.auth, HANDLE), [0; 69]);
 }
 
 /// Forged or abandoned handshakes take every slot; a real player still gets in seconds later.
 #[test]
 fn silent_connections_cannot_hold_every_login_slot() {
+    // Its 256 sockets do not fit in the usual limit of a Mac shell, and would starve the other tests.
+    #[cfg(unix)]
+    {
+        let allowed = Command::new("sh").args(["-c", "ulimit -n"]).output().unwrap().stdout;
+        if String::from_utf8_lossy(&allowed).trim().parse().is_ok_and(|files: u32| files < 512) {
+            eprintln!("SKIPPED: this shell allows fewer than 512 open files. Type first: ulimit -n 1024");
+            return;
+        }
+    }
     let server = Server::start(true);
-    let idle: Vec<_> = (0..32u32)
+    let started = Instant::now();
+    // All of them (`SLOTS` in osfr-login). It takes 32 new connections at once, then 20 a second; clients send again.
+    let idle: Vec<_> = (0..256u32)
         .map(|id| {
             let socket = UdpSocket::bind("127.0.0.1:0").unwrap();
             let mut hello = vec![0, 1];
@@ -788,18 +802,86 @@ fn silent_connections_cannot_hold_every_login_slot() {
                 hello.extend(value.to_be_bytes());
             }
             hello.extend(b"LoginUdp_6\0");
-            socket.send_to(&hello, server.udp).unwrap();
-            socket.set_read_timeout(Some(PATIENCE)).unwrap();
-            assert_eq!(socket.recv(&mut [0; 64]).unwrap(), 21);
+            socket.set_read_timeout(Some(Duration::from_millis(60))).unwrap();
+            let answer = (0..100).find_map(|_| {
+                socket.send_to(&hello, server.udp).unwrap();
+                socket.recv(&mut [0; 64]).ok()
+            });
+            assert_eq!(answer, Some(21));
             socket
         })
         .collect();
-    let started = Instant::now();
+    // The player has the same address here, whose new connections were just used up; `connect` needs two at once.
+    std::thread::sleep(Duration::from_millis(500));
     let token = token(&server, HANDLE, 7);
     let mut player = NativeClient::connect(server.udp);
     assert_eq!(player.login(&token), accepted(2));
-    assert!(started.elapsed() < Duration::from_secs(20), "before the 30 s deadline frees one");
+    assert!(started.elapsed() < Duration::from_secs(29), "before the 30 s deadline frees one");
     drop(idle);
+}
+
+/// Whether the server still has this client's session, with another player to tell the time.
+/// No clock decides this, since a busy PC stalls the server for longer than any short wait. The server takes
+/// datagrams in the order they arrive: the player's first answer means what came before the ping is behind it, the
+/// second that the ping was handled, so its reply is here already or never comes.
+fn alive(client: &NativeClient, player: &mut NativeClient) -> bool {
+    assert_eq!(player.request(&[11])[0], 12);
+    let mut buffer = [0; 2048];
+    client.socket.set_nonblocking(true).unwrap();
+    while client.socket.recv(&mut buffer).is_ok() {}
+    client.socket.set_nonblocking(false).unwrap();
+    client.socket.send(&[0, 6]).unwrap();
+    assert_eq!(player.request(&[11])[0], 12);
+    client.socket.set_read_timeout(Some(Duration::from_millis(300))).unwrap();
+    let mut answers = std::iter::from_fn(|| client.socket.recv(&mut buffer).ok());
+    answers.any(|n| n == 2) // the only two-byte datagram; resends may come first
+}
+
+/// A character that is already in the account file.
+fn give_character(server: &Server, account: u64, guid: u64) {
+    let path = server.directory.join("accounts.json");
+    let mut file: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    file["store"]["accounts"][account.to_string()]["character_guids"] = serde_json::json!([guid]);
+    file["store"]["characters"][guid.to_string()] = serde_json::json!({
+        "guid": guid, "owner_account_id": account, "world_state": null,
+        "identity": {
+            "guid": 1, "first_name": "Ann", "last_name": "Test", "model": 1, "head": "head.adr", "hair": "hair.adr",
+            "model_customization": "beard.adr", "face_paint": "none", "skin_tone": "skin.adr", "eye_color": 1,
+            "hair_color": 1, "gender": 1, "attachments": [],
+            "creation": {"first_name": "Ann", "last_name": "Test", "temporary_first_name": "Ann",
+                "temporary_last_name": "Test", "choices": vec![0; 21]},
+        },
+    });
+    file["store"]["next_character_guid"] = (guid + 1).into();
+    fs::write(&path, serde_json::to_vec(&file).unwrap()).unwrap();
+    AccountStore::load(&path).unwrap();
+}
+
+/// An account is on the character screen once.
+#[test]
+fn a_new_login_ends_the_older_one_of_its_account_only() {
+    let server = Server::start(true);
+    give_character(&server, 1, 7001);
+    let mut other = NativeClient::connect(server.udp);
+    assert_eq!(other.login(&token(&server, "acct_002", 8)), accepted(3));
+    let mut first = NativeClient::connect(server.udp);
+    assert_eq!(first.login(&token(&server, HANDLE, 7)), accepted(2));
+    assert!(alive(&first, &mut other));
+    // A try that is refused ends nobody's.
+    let mut wrong = NativeClient::connect(server.udp);
+    assert_eq!(wrong.login(HANDLE.as_bytes()), login::login_reply(false));
+    assert!(alive(&first, &mut other));
+    let mut second = NativeClient::connect(server.udp);
+    assert_eq!(second.login(&token(&server, HANDLE, 7)), accepted(2));
+    assert!(!alive(&first, &mut other));
+    assert!(alive(&second, &mut other));
+    // One that has picked a character stays: its answer may have been lost and is sent again.
+    let picked = second.request(&[&[7][..], &7001u64.to_le_bytes(), &1i32.to_le_bytes(), &18u32.to_le_bytes(), &[0; 18]].concat());
+    assert_eq!((picked[0], &picked[13..17]), (8, &1i32.to_le_bytes()[..]));
+    let mut third = NativeClient::connect(server.udp);
+    assert_eq!(third.login(&token(&server, HANDLE, 7)), accepted(2));
+    assert!(alive(&second, &mut other));
+    assert!(alive(&third, &mut other));
 }
 
 /// Every request reads the account store and writes a log line, so one player's flood is cut off.
@@ -811,21 +893,6 @@ fn a_flood_of_login_requests_ends_only_that_session() {
     assert_eq!(flooder.login(&first), accepted(2));
     let mut player = NativeClient::connect(server.udp);
     assert_eq!(player.login(&second), accepted(3));
-    // No clock decides this, since a busy PC stalls the server for longer than any short wait. The server takes
-    // datagrams in the order they arrive: the player's first answer means the flood before the ping is behind it, the
-    // second that the ping was handled, so its reply is here already or never comes.
-    let alive = |client: &NativeClient, player: &mut NativeClient| {
-        assert_eq!(player.request(&[11])[0], 12);
-        let mut buffer = [0; 2048];
-        client.socket.set_nonblocking(true).unwrap();
-        while client.socket.recv(&mut buffer).is_ok() {}
-        client.socket.set_nonblocking(false).unwrap();
-        client.socket.send(&[0, 6]).unwrap();
-        assert_eq!(player.request(&[11])[0], 12);
-        client.socket.set_read_timeout(Some(Duration::from_millis(300))).unwrap();
-        let mut answers = std::iter::from_fn(|| client.socket.recv(&mut buffer).ok());
-        answers.any(|n| n == 2) // the only two-byte datagram; resends may come first
-    };
     assert!(alive(&flooder, &mut player));
     for _ in 0..200 {
         let mut body = vec![11];

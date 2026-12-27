@@ -253,7 +253,7 @@ them with properties.
 | 4 | `icon_hsg_mkt_briarfalls_emptylot_64.dds` | `hsg_emptylot_briarfalls_01` | enabled (R) |
 | 5 | `icon_hsg_mkt_briarwood_emptylot_64.dds` | `hsg_emptylot_briarwood_01` | enabled (R) |
 | 6 | `icon_hsg_mkt_briarwoodtowers_emptylot_64.dds` | `hsg_emptylot_bw_towers_01` | enabled (R) |
-| 7 | `icon_hsg_mkt_generic_emptylot_64.dds` | — | disabled: generic icon has no unique region scene |
+| 7 | `icon_hsg_mkt_generic_emptylot_64.dds` | — | disabled: its scene is `hsg_emptylot_castle_01`, but the client packs have none of its `.gck2` chunks or castle models |
 | 8 | `icon_hsg_mkt_gl_staircase_emptylot_64.dds` | `hsg_emptylot_gl_staircase_01` | enabled (R) |
 | 9 | `icon_hsg_mkt_shrouded_glade_emptylot_64.dds` | `hsg_emptylot_gl_valley_01` | enabled (R, Lxzxrus zone file; T516 replaced the duplicated gloam scene) |
 | 10 | `icon_hsg_mkt_island_emptylot_64.dds` | `hsg_emptylot_island_01` | enabled (R) |
@@ -266,18 +266,25 @@ them with properties.
 | 20 | `icon_hsg_mkt_vale_stream_emptylot_64.dds` | `hsg_emptylot_vale_steam_01` | enabled (R, icon/scene spelling differs) |
 | 21 | `icon_hsg_mkt_wugachug_emptylot_64.dds` | `hsg_emptylot_wugachug_01` | enabled (R) |
 | 22 | `icon_hsg_mkt_blackspore_emptylot_64.dds` | `hsg_hum_blackspore_01` | enabled (R, Lxzxrus zone file; T516 replaced the empty Blackspore lot) |
-| 23 | `icon_hsg_mkt_generic_emptylot_64.dds` | — | disabled: generic icon has no unique region scene |
-| 24 | `icon_house_apartment_64.dds` | — | disabled: `hsg_hum_condo.gzne` is a 67-byte, two-entry header-only stub, probably interior only (T516) |
+| 23 | `icon_hsg_mkt_generic_emptylot_64.dds` | `hsg_hum_chromakey_01` | enabled (R, 2026-12-27): one green room; its floor and walls are this spawn height and build box |
+| 24 | `icon_house_apartment_64.dds` | `hsg_hum_condo` | enabled (R, 2026-12-27): area 4185 of the scene covers the spawn, floor y 4.68 against spawn 4.79; the room is made of models, so the `.gzne` is small |
 | 25 | `icon_hsg_mkt_hsg_hum_condo_w_lot_64.dds` | `hsg_hum_condo_w_lot` | enabled, starter (R, `client-manifest`: the icon is named after the scene; keeps the `sky_test.xml` transition placeholder pending L030/native evidence; scout sky `sky_sunstone_valley24`, R) |
 | 26 | `icon_house_deluxe_64.dds` | `hsg_hum_deluxe_01` | enabled (R, `client-manifest:72611`; T516) |
 | 27 | `icon_house_economy_64.dds` | `hsg_hum_economy_01` | enabled (R, `client-manifest:72694`; T516) |
 | 28 | `icon_house_viphouse_64.dds` | `hsg_hum_sg_night_club_01` | enabled (R, `client-manifest:73003`; T516) |
 | 29 | `icon_hsg_mkt_snowhill_lodge_64.dds` | `hsg_hum_snowhill_01` | enabled (R, scout table; zone unverified; T516) |
-| 30 | `icon_hsg_mkt_rumbledome_emptylot_128.dds` | — | disabled: no matching Rumbledome scene |
-| 31 | `icon_hsg_mkt_sunstonevalley_emptylot_64.dds` | — | disabled: no matching Sunstone Valley scene |
-| 32 | `icon_hsg_mkt_dwarfdam_emptylot_64.dds` | — | disabled: no matching Dwarf Dam scene |
-| 33 | `icon_farming_briarwood_lot_01_64.dds` | — | disabled: farm plot, not a house zone (Lxzxrus scout:144-145) (R) |
-| 34 | `icon_farming_wilds_lot_64.dds` | — | disabled: farm plot, not a house zone (Lxzxrus scout:144-145) (R) |
+| 30 | `icon_hsg_mkt_rumbledome_emptylot_128.dds` | `ssv_rumbledome_lot_01` | enabled (R, 2026-12-27): ground y 61.4 against spawn 61.6, level over the build box |
+| 31 | `icon_hsg_mkt_sunstonevalley_emptylot_64.dds` | `ssv_emptylot_wilds_01` | enabled (R, 2026-12-27): ground y 61.4 against spawn 61.6, level exactly over the build box |
+| 32 | `icon_hsg_mkt_dwarfdam_emptylot_64.dds` | `ssv_dwarf_dam_01` | enabled (R, 2026-12-27): same name, ground y 4.7 against spawn 4.8 |
+| 33 | `icon_farming_briarwood_lot_01_64.dds` | `farming_briarwood_farmstead_01` | enabled (R, 2026-12-27): area 4312 "Briarwood Farm" covers the spawn and build box |
+| 34 | `icon_farming_wilds_lot_64.dds` | `farming_wilds_farmstead_02` | enabled (R, L1350) |
+
+The rows of 2026-12-27 were found by looking for the scene whose ground, baked with `osfr-terrain`, has the
+height of the spawn and is level over the build box. The earlier search looked only at `hsg_` names, and the
+Sunstone Valley scenes begin with `ssv_`. The later paragraphs of this section describe the state before that.
+
+Every open lot can be had: the Condo and the Wilds Farm are free, all others have a deed in the Marketplace
+(`tests/lot_deeds.rs`). Before 2026-12-27 twelve open lots had none.
 
 For an enabled row with a Lxzxrus zone file, the bounds are that file's `BuildAreas` (which match
 the Legacy six-float box), so its `bounds_source` is `lxzxrus-zone (R)`. Property 2 is the

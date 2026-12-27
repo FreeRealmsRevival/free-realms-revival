@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "jobs": [
+    {
+      "id": 121,
+      "name_id": 17419,
+      "description_id": 415142,
+      "type": 0,
+      "icon": 9158,
+      "ability_bg_image_set": 4,
+      "badge_image_set": 1785,
+      "button_image_set": 1784,
+      "members_only": false,
+      "item_classes": {
+        "1": 3,
+        "69": 1,
+        "144": 0,
+        "145": 0,
+        "146": 0,
+        "147": 0,
+        "148": 0,
+        "149": 0,
+        "150": 0,
+        "153": 0,
+        "154": 0,
+        "155": 0,
+        "156": 0,
+        "157": 0,
+        "158": 0,
+        "160": 0,
+        "161": 0,
+        "162": 3,
+        "168": 0,
+        "173": 0,
+        "999": 0
+      },
+      "default_items": [
+        34108,
+        34073,
+        34114,
+        266
+      ],
+      "source": "Client: id 121 (ItemFilterOptions.txt, option Pet Trainer), name 17419, icon Images.txt 9158 icon_job_pettrainer_64, ImageSets.txt 1784 'Pet Trainer Badge Buttons for Job Browser' and 1785 'Badge for Pet Trainer Job Category'; outfit: Pet Trainer Cap, Apron, Pants and Boots of the client's item table (class 1, rank 1). (R) No capture holds this row: type 0 and the background set 4 as the Postman's, the item classes as the Card Duelist's without the card ones, and the description is the job's quest line 415142, because the client has no other."
+    }
+  ]
+}

@@ -146,7 +146,7 @@ pub struct Saved {
 
 /// Absent until clicked. A delivered follower stays with its destination, with no leader.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
-pub(super) struct Follower {
+pub(in crate::encounter) struct Follower {
     pub leader: Option<u64>,
     pub at: [f32; 3],
     #[serde(skip)]
@@ -194,6 +194,8 @@ pub(in crate::encounter) struct Bind {
     pub(super) held_lines: Vec<Vec<u8>>,
     /// That tick is running, so a line goes out with it.
     pub(super) shared_tick: bool,
+    /// `rules.team` and `holds` (`team.rs`).
+    pub(in crate::encounter) team: team::TeamRun,
     /// One-shot props whose visible response has finished, not just whose click was accepted.
     pub(super) spent: BTreeSet<usize>,
     pub(super) assist_due: BTreeMap<usize, u64>,
@@ -206,7 +208,7 @@ pub(in crate::encounter) struct Bind {
     pub(super) walking: BTreeSet<usize>,
     /// Derived from elapsed time; never restore these as escort route legs.
     pub(super) rolling: BTreeMap<usize, ([f32; 3], u64)>,
-    pub(super) followers: BTreeMap<usize, Follower>,
+    pub(in crate::encounter) followers: BTreeMap<usize, Follower>,
     /// Exact remaining HP. Rounding through the director's percent on every bite loses health.
     pub(super) wounded_allies: BTreeMap<usize, u32>,
     /// A player has stood clear of the place's own exit since it opened (walking back in then leaves).
@@ -438,6 +440,19 @@ impl Run {
             run.rules[r].held = run.holds(&rule.when);
         }
         Some(run)
+    }
+
+    /// Named points whose waves and rules still wait for a player to come near.
+    pub(in crate::encounter) fn places_ahead(&self) -> Vec<&str> {
+        let waves = self.def.waves.iter().zip(&self.waves).filter(|(_, run)| run.fired == 0).map(|(wave, _)| &wave.when);
+        let rules = self.def.script.iter().zip(&self.rules)
+            .filter(|(rule, run)| run.fired == 0 && rule.conditions.iter().all(|c| !matches!(c, Cond::Phase(n) if *n != self.phase)))
+            .map(|(rule, _)| &rule.when);
+        let point = |when| match when {
+            &Trigger::PlayerWithin { ref point, .. } => Some(point.as_str()),
+            _ => None,
+        };
+        waves.chain(rules).filter_map(point).collect()
     }
 
     pub fn definition(&self) -> &Fight {
@@ -691,6 +706,17 @@ impl Run {
                     false,
                 )
             }
+            GoalKind::Hold => {
+                let place = goal.target.point.as_deref().unwrap_or_default();
+                let of = self.def.holds.get(place).map_or(1, |hold| self.hold_need(hold));
+                if self.inside.contains(&format!("held:{}", goal.id)) {
+                    (of, of, false)
+                } else {
+                    // Standing there counts on the list; only the time makes it done.
+                    let held = self.bind.team.holding.get(place).map_or(0, |state| state.held);
+                    (held.min(of.saturating_sub(1)), of, false)
+                }
+            }
             GoalKind::Survive => (
                 u32::from(state.state == GoalState::Active && active_for >= goal.ms),
                 1,
@@ -745,6 +771,11 @@ impl Run {
 
     fn end(&mut self, won: bool, out: &mut Vec<DirectorAct>) {
         // Once the door is open the fight is won: no late knockout or timer takes it back.
+        if !won && !self.exit_open && self.def.rules.team.is_some() && !self.bind.team.last {
+            // The room starts again (`team_step`); only the last failed try loses the dungeon.
+            self.bind.team.failed = true;
+            return;
+        }
         if self.ended.is_none() && (won || !self.exit_open) {
             self.ended = Some(won);
             self.ended_at = self.now;
@@ -754,6 +785,11 @@ impl Run {
                 DirectorAct::Lose
             });
         }
+    }
+
+    /// A team dungeon used up its tries. Every member's own step tells its client.
+    pub(super) fn lose(&mut self) {
+        self.end(false, &mut Vec::new());
     }
 
     /// Latch the stop without consuming the event that starts the ally's dialogue.
@@ -956,6 +992,21 @@ impl Run {
         }
     }
 
+    /// Whether a rule of the script would answer the signal `name` now, chance and a player's own state aside.
+    pub(super) fn hears(&self, name: &str) -> bool {
+        self.def.script.iter().zip(&self.rules).any(|(rule, memory)| {
+            matches!(&rule.when, Trigger::Signal { name: on } if on == name)
+                && !(rule.once && memory.fired > 0)
+                && !(rule.max > 0 && memory.fired >= rule.max)
+                && rule.conditions.iter().all(|cond| match cond {
+                    Cond::TagAlive { tag, min, max } => (*min..=*max).contains(&self.alive(tag)),
+                    Cond::Phase(n) => self.phase == *n,
+                    Cond::Players { min, max } => (*min..=*max).contains(&u32::from(self.group)),
+                    _ => true,
+                })
+        })
+    }
+
     fn rules_step(&mut self) {
         let def = self.def.clone();
         for (r, rule) in def.script.iter().enumerate() {
@@ -994,6 +1045,7 @@ impl Run {
             let passes = rule.conditions.iter().all(|cond| match cond {
                 Cond::TagAlive { tag, min, max } => (*min..=*max).contains(&self.alive(tag)),
                 Cond::Phase(n) => self.phase == *n,
+                Cond::Players { min, max } => (*min..=*max).contains(&u32::from(self.group)),
                 Cond::Chance(p) => self.roll() < *p,
                 Cond::PlayerHealthBelow(pct) => self.player.is_some_and(|(hp, _)| hp < *pct),
                 Cond::FullEnergy(want) => self.player.is_some_and(|(_, full)| full == *want),
@@ -1138,6 +1190,8 @@ impl Run {
                                     Life::Alive => true,
                                     Life::Used => says || retire,
                                     Life::Gone => says,
+                                    // Beaten, but it gave up and still stands there.
+                                    Life::Dead => says && self.def.gives_up(i),
                                     _ => false,
                                 };
                                 if !can_act || !slot.tags.contains(&tag) {
@@ -1205,6 +1259,15 @@ impl Run {
                 if let Some(place) = name.strip_prefix("arrived:") {
                     self.inside.insert(format!("escort:{place}"));
                 }
+                if let Some(place) = name.strip_prefix("held:") {
+                    for (goal, state) in def.objectives.iter().zip(&self.goals) {
+                        if goal.kind == GoalKind::Hold && state.state == GoalState::Active
+                            && goal.target.point.as_deref() == Some(place)
+                        {
+                            self.inside.insert(format!("held:{}", goal.id));
+                        }
+                    }
+                }
                 self.signal(name);
             }
             Signal::Died { guid, .. } => {
@@ -1255,7 +1318,7 @@ impl Run {
             }
             Signal::PlayerDown { .. } => {
                 self.knockouts += 1;
-                if self.knockouts > def.knockouts() {
+                if def.rules.team.is_none() && self.knockouts > def.knockouts() {
                     self.end(false, &mut out);
                 }
             }

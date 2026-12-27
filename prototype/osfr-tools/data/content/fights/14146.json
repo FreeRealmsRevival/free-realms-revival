@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "id": 14146,
+  "kind": "battle",
+  "title_id": 75451,
+  "description_id": 418531,
+  "icon_id": 665,
+  "difficulty": 2,
+  "entry": {"starter": {"definition": "niobe", "at": [-111, 21.9, 802], "roam": 0}, "quest_ids": [3958785], "min_combat_level": 3},
+  "place": {
+    "zone": 9600,
+    "arena": "sg_random_encounter_clearing",
+    "sky": "sky_wilds24.xml",
+    "geometry_id": 214,
+    "arrive": [116.5, -0.298, 201.5],
+    "heading": [0.313, 0, -0.95],
+    "exit_door": [117.45, 0.036, 203.8]
+  },
+  "rules": {
+    "knockouts": 5,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}
+  },
+  "kinds": {
+    "niobe": {
+      "definition_id": 1414602,
+      "name": "Niobe",
+      "name_id": 76013,
+      "model_id": 354,
+      "rank": "boss",
+      "max_health": 5000,
+      "boss": true,
+      "boss_bar_on_hit": true,
+      "nameplate": "normal",
+      "wake_effect_id": 46,
+      "behaviour": {
+        "notice": 40,
+        "leash": 55,
+        "stance": {"move": "chase", "attack": "melee"},
+        "rules": [
+          {
+            "id": "close_distance",
+            "when": {"engaged": {}},
+            "once": true,
+            "if": [{"target_beyond": 4}],
+            "do": [{"relocate": {"to": "target", "effect": "flash"}}]
+          }
+        ]
+      }
+    },
+    "ninja": {
+      "definition_id": 1414601,
+      "name": "Fleetfoot Ninja",
+      "name_id": 76024,
+      "model_id": 161,
+      "rank": "normal",
+      "max_health": 1300,
+      "nameplate": "normal",
+      "wake_effect_id": 46,
+      "behaviour": {
+        "notice": 40,
+        "leash": 55,
+        "stance": {"move": "chase", "attack": "melee"},
+        "rules": [
+          {
+            "id": "close_distance",
+            "when": {"engaged": {}},
+            "once": true,
+            "if": [{"target_beyond": 4}],
+            "do": [{"relocate": {"to": "target", "effect": "flash"}}]
+          }
+        ]
+      },
+      "tags": ["fleetfoot"]
+    },
+    "tent": {"definition_id": 1414603, "name": "Tent", "name_id": 16108, "model_id": 678, "rank": "object", "side": "ally", "nameplate": "hidden"}
+  },
+  "actors": {
+    "tent": {"definition": "tent", "at": [126.9, -0.709, 170], "heading": 1.309},
+    "boss": {"definition": "niobe", "at": [124.1, -0.242, 188.4], "heading": 0.4}
+  },
+  "points": {"ring": [[121.3, -0.519, 185.5], [124.4, -0.342, 186], [121.6, -0.33, 188.9]]},
+  "waves": [
+    {"id": "first", "when": {"fight_started": {"after_ms": 6500}}, "spawn": [{"definition": "ninja", "count": 3, "at": "ring"}]},
+    {"id": "second", "when": {"wave_left": {"wave": "first"}}, "spawn": [{"definition": "ninja", "count": 3, "at": "ring"}]}
+  ],
+  "objectives": [{"id": "boss", "kind": "defeat", "text_id": 76347, "target": {"actor": "boss"}, "primary": true},
+    {"id": "ninjas", "kind": "defeat", "text_id": 418533, "target": {"waves": ["first", "second"]}, "primary": true}],
+  "script": [
+    {
+      "id": "taunt",
+      "when": {"fight_started": {"after_ms": 1500}},
+      "once": true,
+      "do": [
+        {"on": "actor:boss", "say": {"text_id": 417415, "how": "white"}},
+        {"on": "actor:boss", "say": {"text_id": 417417, "how": "white"}, "wait_ms": 3500}
+      ]
+    }
+  ],
+  "rewards": {"coins": 25, "job_xp": 50, "wheel": [], "drops": []},
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 417415, 417417: she names Mugwort's Hollow and the friend who came before. 418533, 76024 Fleetfoot Ninja, 76013 Niobe."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) The ambush at the mouth of Mugwort's Hollow, in the clearing and with the bodies of the battle 14083. Numbers, health, level 3 and rewards are chosen."
+    }
+  ]
+}

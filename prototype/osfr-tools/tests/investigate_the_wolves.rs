@@ -1112,7 +1112,7 @@ fn a_mining_movie_refuses_the_talk_until_it_closes() {
     now += 10;
     assert!(!refused.changed, "the busy Talk changed gameplay");
     assert!(
-        chat_text(&refused).contains("Finish the active activity before interacting."),
+        chat_text(&refused).contains("Finish what you are doing first."),
         "{}",
         chat_text(&refused)
     );

@@ -449,20 +449,27 @@ fn register() -> Vec<u8> {
 /// there, the Wildwood row keeps the Sprint, and with no gate named the open objective leads.
 #[test]
 fn a_quest_row_stands_in_for_a_gate_only_on_its_own_track() {
-    for (wanted, entered, row, scene) in [
-        (&[631][..], Some(37), 37, "sh_kt_track"),
-        (&[631, 635][..], Some(37), 635, "sh_kt_track"),
-        (&[631][..], Some(28), 631, "sg_kt_track"),
-        (&[635][..], None, 635, "sh_kt_track"),
-        (&[631][..], Some(63), 631, "sg_kt_track"),
+    // `own`: the rows of the gate person's own quests; empty from the Games window.
+    for (wanted, own, entered, row, scene) in [
+        (&[631][..], &[][..], Some(37), 37, "sh_kt_track"),
+        (&[631, 635][..], &[][..], Some(37), 635, "sh_kt_track"),
+        (&[631][..], &[][..], Some(28), 631, "sg_kt_track"),
+        (&[635][..], &[][..], None, 635, "sh_kt_track"),
+        (&[631][..], &[][..], Some(63), 631, "sg_kt_track"),
+        // Mustang Alli's lessons; then the Tangletrack gate and the Games window.
+        (&[631, 278][..], &[278][..], Some(37), 278, "bw_kt_track"),
+        (&[277][..], &[277][..], Some(37), 277, "sh_kt_track"),
+        (&[278][..], &[][..], Some(38), 278, "bw_kt_track"),
+        (&[278][..], &[][..], Some(278), 278, "bw_kt_track"),
+        (&[278][..], &[][..], Some(37), 37, "sh_kt_track"),
     ] {
         let mut kart = shipped();
-        kart.choose_row(wanted, entered);
+        kart.choose_gate_row(wanted, own, entered);
         let (_, zoning) = kart.begin(&character()).unwrap();
         assert_eq!(
             (kart.row(), zoning.scene.as_str()),
             (Some(row), scene),
-            "wanted {wanted:?} entered {entered:?}"
+            "wanted {wanted:?} own {own:?} entered {entered:?}"
         );
     }
 }

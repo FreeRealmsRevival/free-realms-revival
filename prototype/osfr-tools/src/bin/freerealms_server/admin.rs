@@ -5,10 +5,11 @@ use super::config::{Access, Config, PORTS};
 use super::files::{World, fingerprint};
 use super::run::stamp;
 use super::system::{clean, quoted, write_private};
+use super::terms;
 use osfr_tools::account_store::{AccountRole, AccountStore};
 use osfr_tools::admin::{Staff, audit};
 use osfr_tools::login_auth::login_handle_hash;
-use osfr_tools::{player_reports, server_rules};
+use osfr_tools::{operator_terms, player_reports, server_rules};
 use serde_json::{Value, json};
 use std::fs;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -38,6 +39,9 @@ pub fn status(world: &World) -> Result<u8, String> {
     let config = world.load_config()?;
     if !world.is_running() {
         println!("{} is not running. Start it with: freerealms-server run", config.name);
+        if !terms::settled(world, &config)? {
+            println!("{}", terms::what_to_do(world));
+        }
         return Ok(3);
     }
     let Some(running) = world.running() else {
@@ -58,6 +62,11 @@ pub fn status(world: &World) -> Result<u8, String> {
         println!("  Cheats        have been used in this world");
     }
     println!("  Playing now   {} of {}", status["online"], config.max_players);
+    match (status["busy"] == true, status["load_percent"].as_f64()) {
+        (true, _) => println!("  Load          too much! New players are turned away until it is less. Set max_players lower, or use a faster computer."),
+        (false, Some(percent)) => println!("  Load          {percent:.0} %"),
+        _ => {}
+    }
     println!("  Running for   {} h {} min", minutes / 60, minutes % 60);
     println!("  Restarts      {}", running.restarts);
     println!("  Saves         {}", if status["saves_ok"] == true { "fine" } else { "cannot be read! Run: freerealms-server doctor" });
@@ -448,8 +457,6 @@ pub fn allow_key(world: &World, args: &Arguments) -> Result<u8, String> {
     Ok(0)
 }
 
-/// The version of docs/Server-operator-terms.md that a listing accepts (`scripts/servers.py` `TERMS`).
-const OPERATOR_TERMS: &str = "2026-12-23";
 
 /// A file for `servers/` in the project's repository (`servers/README.md`).
 pub fn registry_entry(world: &World, args: &Arguments) -> Result<u8, String> {
@@ -466,6 +473,9 @@ pub fn registry_entry(world: &World, args: &Arguments) -> Result<u8, String> {
     // The file goes to standard output alone, so `> servers/name.json` works.
     eprintln!("Save this as servers/{}.json. Listing makes your internet address public for good.", slug.join("-"));
     eprintln!("Keep the server running: the list asks it to prove that it is yours.\n");
+    if !config.listed {
+        eprintln!("To show in the list how many players are on, set listed = yes in server.conf and start the server again.\n");
+    }
     println!("{entry}");
     Ok(0)
 }
@@ -512,7 +522,7 @@ fn entry(config: &Config, identity: &str, listing_key: &str, cheats_used: bool, 
         }
         lines.push(("website", website.to_owned()));
     }
-    lines.push(("terms", OPERATOR_TERMS.to_owned()));
+    lines.push(("terms", operator_terms::VERSION.to_owned()));
     let mut lines: Vec<_> = lines.iter().map(|(key, value)| format!("  {}: {}", json!(key), json!(value))).collect();
     lines.push(format!("  \"rules\": {}", config.rules.listing(cheats_used)));
     Ok(format!("{{\n{}\n}}", lines.join(",\n")))
@@ -535,7 +545,7 @@ mod tests {
         assert_eq!(value, json!({
             "name": "Housing Party", "description": "Come decorate", "address": "8.8.4.4:20042",
             "broker": "8.8.4.4:20043", "identity": "ab".repeat(32), "listing_key": "cd".repeat(32),
-            "owner": "some-body", "region": "EU", "terms": OPERATOR_TERMS,
+            "owner": "some-body", "region": "EU", "terms": operator_terms::VERSION,
             "rules": {"cheats": false, "cheats_used": false, "starting_coins": 0, "coin_rate": 100, "xp_rate": 100},
         }));
         assert!(entry(&Config::default(), "", "", false, &flags).is_err());

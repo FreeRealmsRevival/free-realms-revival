@@ -91,10 +91,10 @@ impl Gameplay {
         }
         match reward {
             Reward::Timed(spec) => self.apply_consumable_effect(guid, at, spec, now_ms)
-                .map_err(|_| "That effect is unavailable."),
+                .map_err(|_| "That effect isn't available."),
             Reward::PetTrial { item_id, duration_ms } => {
                 if self.blocks(|g| g.pets) || !self.game_rules.policy.pet_trials_enabled {
-                    return Err("Pet trials are unavailable here.");
+                    return Err("You can't try out pets here.");
                 }
                 let spawn = self.pets.start_trial(guid, at, item_id, now_ms.saturating_add(duration_ms))?;
                 Ok(Outcome {
@@ -108,7 +108,7 @@ impl Gameplay {
                 if !self.inventory.has_definition(item_id)
                     || !self.item_bar.effect(item_id).is_some_and(|row| row.single_use)
                 {
-                    return Err("That item is unavailable.");
+                    return Err("That item isn't available.");
                 }
                 let room = self.inventory.state().bag_stacks();
                 let full = "Make room in your bag first.";
@@ -153,7 +153,7 @@ impl Gameplay {
             return None;
         }
         crate::fishing_service::FishingService::lure_key_for_item(definition)?;
-        let mut replies = vec![crate::chat::system("Use a lure while you are fishing.")];
+        let mut replies = vec![crate::chat::system("You can only use a lure while you're fishing.")];
         if pressed {
             replies.insert(0, crate::abilities::unsupported_cast_failure());
         }
@@ -305,6 +305,9 @@ impl Gameplay {
             None => use_wire::decode_immediate_activation(inner).map(|(_, id)| id),
         };
         let definition = instance.and_then(|id| self.bound_definition(id));
+        if definition.is_some() && let Some(refused) = self.refuse_items_in_duel() {
+            return Ok(Some(refused));
+        }
         // Text 3021: a recipe ingredient, despite the activation word and the identically
         // named drink (2265). Never charge it, start a cooldown or open a use confirmation.
         if definition == Some(2894) {
@@ -331,7 +334,7 @@ impl Gameplay {
                 let denial = if press.is_some() {
                     crate::abilities::unsupported_cast_failure()
                 } else {
-                    crate::chat::system("Movement boosts are unavailable here.")
+                    crate::chat::system("You can't use movement boosts here.")
                 };
                 return Ok(Some(Outcome { replies: vec![denial], ..Outcome::default() }));
             }
@@ -698,7 +701,7 @@ mod tests {
         let said = |out: &Outcome| {
             out.replies
                 .iter()
-                .any(|p| String::from_utf8_lossy(p).contains("Use a lure while you are fishing."))
+                .any(|p| String::from_utf8_lossy(p).contains("You can only use a lure while you're fishing."))
         };
         assert!(said(&refused), "not fishing: the reason");
         let held = |game: &Gameplay| {

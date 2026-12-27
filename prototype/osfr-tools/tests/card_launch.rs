@@ -214,6 +214,7 @@ fn a_launch_block_names_the_lobby_within_bounds() {
             role: 1,
             collection: Vec::new(),
             matches: Default::default(),
+            events: None,
         })
     );
     assert_eq!(with_launch(120_000).unwrap().launch().unwrap().lobby, None);
@@ -398,11 +399,11 @@ fn the_type_16_handshake_sends_a_one_time_ticket_in_39_28() {
         Some(Err("expired"))
     );
 
-    // Leaving the card window ends the run (39/19); later requests are ignored.
+    // Leaving the card window ends the run (a row for the results page, then 39/19); later requests are ignored.
     let left = launches
         .route(&client(6, instance), CHARACTER, 4_000)
         .unwrap();
-    assert_eq!(subs(&left.replies), vec![(39, 19)]);
+    assert_eq!(subs(&left.replies), vec![(39, 47), (39, 19)]);
     assert!(!launches.is_active());
     let after = launches
         .route(&client(37, instance), CHARACTER, 4_100)
@@ -601,6 +602,13 @@ fn the_card_start_order_runs_end_to_end_through_the_gateway() {
     let mut gateway = player(&fixture, 5_064);
     gateway.set_trace_enabled(true);
 
+    // Another program has the card service's port: a plain line, no window that waits forever.
+    gateway.gameplay_mut().unwrap().card_games_are(true);
+    let shut = send(&mut gateway, &portal_play(TCG_ROW), 900);
+    assert!(field_battle_fixture::chat_text(&shut).contains("Card games are closed right now"));
+    assert!(!bodies(&shut).iter().any(|p| p.starts_with(&[39, 0, 16])));
+    gateway.gameplay_mut().unwrap().card_games_are(false);
+
     let offered = bodies(&send(&mut gateway, &portal_play(TCG_ROW), 1_000));
     let offer = offered
         .iter()
@@ -646,9 +654,9 @@ fn the_card_start_order_runs_end_to_end_through_the_gateway() {
         None
     );
 
-    // Closing the card window: 39/6 -> 39/19, then the client's 39/7 ack.
+    // Closing the card window: 39/6 -> 39/47 and 39/19, then the client's 39/7 ack.
     let left = bodies(&send(&mut gateway, &client(6, instance), 4_000));
-    assert_eq!(subs(&left), vec![(39, 19)]);
+    assert_eq!(subs(&left), vec![(39, 47), (39, 19)]);
     let ack = send(&mut gateway, &client(7, instance), 4_010);
     assert!(ack.replies.is_empty());
 }
@@ -915,7 +923,7 @@ fn only_the_cancel_ends_a_card_run_and_only_by_its_own_instance() {
     let cancelled = launches
         .route(&client(6, instance), CHARACTER, 2_000)
         .unwrap();
-    assert_eq!(subs(&cancelled.replies), vec![(39, 19)]);
+    assert_eq!(subs(&cancelled.replies), vec![(39, 47), (39, 19)]);
     assert!(!launches.is_active());
     // The ack of the ended run is still the run's; a second cancel retires nothing.
     assert!(launches.owns(&client(7, instance)));

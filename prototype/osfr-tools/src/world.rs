@@ -30,6 +30,10 @@ const MAX_RUNTIME_ZONES: usize = 4096;
 /// one, and an empty one stays for `empty_instance_grace_ms`.
 const MAX_PRIVATE_INSTANCES: usize = 4096;
 const NPC_VISIBILITY_RADIUS: f64 = 100.0; // (R) Reuses the local player-interest radius.
+/// Whether a viewer at `from` may see an NPC at `at`; never one whose place is not a number.
+pub fn within_view(from: [f32; 3], at: [f32; 3]) -> bool {
+    distance_squared(from, at) <= NPC_VISIBILITY_RADIUS.powi(2)
+}
 const NPC_VISIBILITY_LIMIT: usize = 64; // (R) Reuses the local player-interest cap.
 const MAX_NPC_DATA_BYTES: u64 = 16 * 1024 * 1024;
 /// (R) Regional `zone_id`s are content package labels (NPC Placement note), not
@@ -303,10 +307,15 @@ pub enum QuestGate {
     After { after_completed: u32, until_completed: Option<u32> },
     /// Drawn only between the completions of two quests.
     Between { appears_after: u32, leaves_after: u32 },
-    /// The other half of `Between`: elsewhere from one completion to the next.
+    /// The other half of `Between`: elsewhere from one completion to the next. A goal lets the
+    /// person leave, or be back, as soon as the quest has come to that goal.
     Away {
         away_after: u32,
+        #[serde(default)]
+        away_goal: Option<u32>,
         back_after: u32,
+        #[serde(default)]
+        back_goal: Option<u32>,
         #[serde(default)]
         still_for: Vec<u32>,
     },
@@ -342,18 +351,20 @@ impl QuestGate {
         let wanted = |quests: &[u32]| {
             journal.is_some_and(|q| quests.iter().any(|quest| q.is_ahead(*quest)))
         };
+        // Goals are met in order, so `first` is reached once no earlier one is open.
+        let reached = |quest: &u32, first: Option<u32>| {
+            completed(quest) || first.is_some_and(|first| {
+                let open = journal.map(|q| q.current_objectives(*quest)).unwrap_or_default();
+                !open.is_empty() && open.iter().all(|o| o.id >= first)
+            })
+        };
         match self {
             Self::All(gates) => gates.iter().all(|gate| gate.open(journal)),
-            Self::Away { away_after, back_after, still_for } => {
-                !completed(away_after) || completed(back_after) || wanted(still_for)
+            Self::Away { away_after, away_goal, back_after, back_goal, still_for } => {
+                !reached(away_after, *away_goal) || reached(back_after, *back_goal) || wanted(still_for)
             }
             Self::Until { until_completed, until_goal, still_for } => {
-                // Goals are met in order, so the goal is behind the player once only later ones are open.
-                let passed = until_goal.is_some_and(|goal| {
-                    let open = journal.map(|q| q.current_objectives(*until_completed)).unwrap_or_default();
-                    !open.is_empty() && open.iter().all(|o| o.id > goal)
-                });
-                !completed(until_completed) && !passed || wanted(still_for)
+                !reached(until_completed, until_goal.map(|goal| goal + 1)) || wanted(still_for)
             }
             Self::After { after_completed, until_completed } => {
                 completed(after_completed) && !until_completed.as_ref().is_some_and(completed)
@@ -637,11 +648,11 @@ impl NpcVisibility {
             return Err(invalid("NPC visibility position is not finite"));
         }
         let now_ms = self.season_now_ms();
-        let passive = self.by_zone.get(&zone).into_iter().flatten().filter(|npc| {
-            self.passive_shown(npc, now_ms)
-        });
-        let mut candidates: Vec<_> = passive
-            .clone()
+        let rows = || self.by_zone.get(&zone).into_iter().flatten();
+        // A zone has thousands of rows and this runs for every viewer at every tick: the distance, which rules out
+        // nearly all of them, comes before the look into the tables.
+        let mut candidates: Vec<_> = rows()
+            .filter(|npc| within_view(position, npc.position) && self.passive_shown(npc, now_ms))
             .map(|npc| NpcInterest {
                 guid: npc.spawn.actor_id,
                 position: npc.position,
@@ -655,7 +666,7 @@ impl NpcVisibility {
                 npc.engaged = npc.engaged && known.contains(&npc.guid);
                 (npc, distance_squared(position, npc.position))
             })
-            .filter(|(_, d)| *d <= NPC_VISIBILITY_RADIUS.powi(2))
+            .filter(|(npc, _)| within_view(position, npc.position))
             .collect();
         candidates.sort_by(|(a, da), (b, db)| {
             b.engaged
@@ -674,8 +685,12 @@ impl NpcVisibility {
         for guid in known.difference(&next) {
             packets.push(crate::encounter::SharedFieldState::removal(*guid));
         }
-        for npc in passive {
-            if next.contains(&npc.spawn.actor_id) && !known.contains(&npc.spawn.actor_id) {
+        if next.is_subset(known) {
+            return Ok((next, packets));
+        }
+        for npc in rows() {
+            let guid = npc.spawn.actor_id;
+            if next.contains(&guid) && !known.contains(&guid) && self.passive_shown(npc, now_ms) {
                 packets.extend(npc.draw_packets()?);
             }
         }
@@ -1355,6 +1370,9 @@ impl NpcVisibility {
         {
             if engine.entrance(guid).is_none() || !self.content_keys.contains_key(&guid) {
                 self.add_static_actor(guid, &name, name_id, model_id, position, icon);
+                // As the shared view sends it. For an NPC only 35/12 sets actor `+0x145` bit 0x20
+                // (`00962f30`), and the X key passes over whoever lacks it (`00baf6e0`, `0095ffa0`).
+                self.set_cursor(guid, Some(npc_presentation::BATTLE));
             }
         }
         for (guid, marker) in engine.battle_markers() {
@@ -2704,6 +2722,7 @@ impl World {
                 .filter(|instance| {
                     instance.kind != InstanceKind::Public
                         && instance.members.is_empty()
+                        && !self.arenas.get(&instance.id).is_some_and(|arena| arena.is_kept())
                         && instance.empty_since_ms.is_some_and(|since| {
                             now_ms.saturating_sub(since) >= self.empty_instance_grace_ms
                         })
@@ -2727,13 +2746,10 @@ impl World {
             }
         }
         // T440: an invite lives while both players are placed and the inviter is still in its run.
-        self.invites.retain(|invitee, row| {
-            now_ms < row.deadline_ms
-                && self.players.contains_key(&invitee)
-                && self
-                    .players
-                    .get(&row.inviter)
-                    .is_some_and(|at| at.instance_id == row.run)
+        // Who lost the connection there is asked back in by the run itself.
+        self.invites.sweep(now_ms, |invitee| self.players.contains_key(&invitee), |invitee, row| {
+            self.players.get(&row.inviter).is_some_and(|at| at.instance_id == row.run)
+                || self.arenas.get(&row.run).is_some_and(|arena| arena.back.contains(&invitee))
         });
         removed.sort_unstable();
         removed

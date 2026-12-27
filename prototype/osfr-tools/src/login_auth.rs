@@ -19,8 +19,9 @@ use std::{
 use subtle::ConstantTimeEq;
 
 // (R) Fixed local budgets and lifetimes; not original server limits.
-pub const MAX_CHALLENGES: usize = 256;
-pub const MAX_TOKENS: usize = 256;
+/// More than `osfr-login` admits from all addresses together within `AUTH_LIFETIME`, so they never run out.
+pub const MAX_CHALLENGES: usize = 1280;
+pub const MAX_TOKENS: usize = 1280;
 /// A challenge, which a launcher answers at once, and the pause after too many failures.
 pub const AUTH_LIFETIME: Duration = Duration::from_secs(60);
 /// A Session token: from PLAY until the client has loaded and opens its login connection. That took
@@ -378,7 +379,7 @@ impl LoginAuth {
         }
         let digest: [u8; 32] = Sha256::digest(token).into();
         let mut matched = None;
-        // ponytail: scan at most 256 records. Constant-time digest comparison
+        // ponytail: scan every pending record, a bounded number. Constant-time digest comparison
         // and a full scan avoid secret-dependent hash-map or prefix lookups.
         for (index, pending) in self.tokens.iter().enumerate() {
             if bool::from(pending.digest.ct_eq(&digest)) {
@@ -435,6 +436,9 @@ pub fn failure_key(login_hash: &[u8; 32], peer: std::net::IpAddr) -> [u8; 32] {
     .into()
 }
 
+/// (R) Names, each from one address, whose failures are remembered.
+const MAX_FAILURES: usize = 1024;
+
 struct AccountFailures {
     bucket: crate::net_policy::Bucket,
     since: Instant,
@@ -457,18 +461,7 @@ impl LoginFailures {
         self.accounts.retain(|_, failure| {
             now.saturating_duration_since(failure.last) < Duration::from_secs(600)
         });
-        if !self.accounts.contains_key(&hash) && self.accounts.len() >= 1024 {
-            return false;
-        }
-        let failure = self
-            .accounts
-            .entry(hash)
-            .or_insert_with(|| AccountFailures {
-                bucket: crate::net_policy::Bucket::full(5.0, now),
-                since: now,
-                last: now,
-                locked_until: None,
-            });
+        let Some(failure) = self.accounts.get_mut(&hash) else { return true };
         // Locked attempts never extend the deadline or the retention timer.
         if let Some(until) = failure.locked_until {
             if now < until {
@@ -487,12 +480,21 @@ impl LoginFailures {
     }
 
     pub fn failed(&mut self, hash: [u8; 32], now: Instant) {
-        if let Some(failure) = self.accounts.get_mut(&hash) {
-            failure.bucket.take(1.0, 0.0, 5.0, now);
-            let mut probe = failure.bucket;
-            if !probe.take(1.0, 0.0, 5.0, now) {
-                failure.locked_until = Some(now + AUTH_LIFETIME);
-            }
+        if !self.accounts.contains_key(&hash) && self.accounts.len() >= MAX_FAILURES {
+            // Whoever fills this with made-up names keeps nobody out: the oldest goes, one that is locked last.
+            let oldest = self.accounts.iter().min_by_key(|(_, failure)| (failure.locked_until, failure.last)).map(|(key, _)| *key);
+            oldest.map(|key| self.accounts.remove(&key));
+        }
+        let failure = self.accounts.entry(hash).or_insert_with(|| AccountFailures {
+            bucket: crate::net_policy::Bucket::full(5.0, now),
+            since: now,
+            last: now,
+            locked_until: None,
+        });
+        failure.bucket.take(1.0, 0.0, 5.0, now);
+        let mut probe = failure.bucket;
+        if !probe.take(1.0, 0.0, 5.0, now) {
+            failure.locked_until = Some(now + AUTH_LIFETIME);
         }
     }
 
@@ -517,5 +519,16 @@ mod tests {
         }
         assert!(!limits.allow(stranger, now));
         assert!(limits.allow(player, now));
+        // Nor by filling the memory with names, and tries that were not wrong leave nothing behind.
+        for n in 0..2 * MAX_FAILURES as u32 {
+            let made_up = failure_key(&hash, std::net::Ipv4Addr::from_bits(n).into());
+            assert!(limits.allow(made_up, now));
+            limits.failed(made_up, now);
+        }
+        assert!(limits.allow(player, now) && !limits.allow(stranger, now));
+        assert_eq!(limits.accounts.len(), MAX_FAILURES);
+        // Ten minutes after the last wrong try they are forgotten.
+        assert!(limits.allow(stranger, now + Duration::from_secs(600)));
+        assert!(limits.accounts.is_empty());
     }
 }

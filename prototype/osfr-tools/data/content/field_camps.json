@@ -1484,6 +1484,220 @@
         }
       ],
       "attacks_in_overworld": false
+    },
+    {
+      "id": "bandit-patrolmen-greenwood",
+      "definition": "bandit_patrolman",
+      "level": 5,
+      "respawn_seconds": 60,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "power_up_table": "standard",
+      "members": [
+        100000003460,
+        100000003487,
+        100000003488,
+        100000003492,
+        100000003516,
+        100000003517,
+        100000003518,
+        100000003524,
+        100000003527,
+        100000004193,
+        100000004331,
+        100000004332,
+        100000004333,
+        100000004334,
+        100000004335,
+        100000004336,
+        100000004338,
+        100000004342,
+        100000004343,
+        100000004350,
+        100000004351
+      ],
+      "source": [
+        {
+          "kind": "reference",
+          "evidence": "npc_spawns_extra.json: 21 drawn bodies on model 199 (spawn_guid 100000003460..100000004351). They stood there as friendly NPC actors."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Stats and kill-credit definition id come from enemies.json bandit_patrolman; level 5, respawn 60 s, aggro 8 m and leash 12 m are local balance as in the neighbouring camps, no 2014 overworld spawn table was recovered."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) They leave a player who walks past alone and fight back when hit."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441808: Defeat Bandit Patrolmen near the Greenwood Archer camp."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) 100000004341 stays a friendly actor."
+        }
+      ],
+      "attacks_in_overworld": false
+    },
+    {
+      "id": "bandit-patrolmen-hideout",
+      "definition": "bandit_patrolman",
+      "level": 7,
+      "respawn_seconds": 90,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "power_up_table": "standard",
+      "members": [
+        100000003489,
+        100000003490,
+        100000003493
+      ],
+      "source": [
+        {
+          "kind": "reference",
+          "evidence": "npc_spawns_extra.json: 3 drawn bodies on model 199 (spawn_guid 100000003489..100000003493). They stood there as friendly NPC actors."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Stats and kill-credit definition id come from enemies.json bandit_patrolman; level 7, respawn 90 s, aggro 8 m and leash 12 m are local balance as in the neighbouring camps, no 2014 overworld spawn table was recovered."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) They leave a player who walks past alone and fight back when hit."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level 7: the level-9 Thugawug Bumbler of quest 3150012 roams beside these three, and bands more than two levels apart keep their distance."
+        }
+      ],
+      "attacks_in_overworld": false
+    },
+    {
+      "id": "thugawug-stompers-greenwood",
+      "definition": "thugawug_stomper",
+      "level": 5,
+      "respawn_seconds": 60,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "power_up_table": "standard",
+      "members": [
+        100000003519,
+        100000003520,
+        100000003521,
+        100000003522,
+        100000003523,
+        100000003525,
+        100000003526,
+        100000003529,
+        100000003530,
+        100000003531
+      ],
+      "source": [
+        {
+          "kind": "reference",
+          "evidence": "npc_spawns_extra.json: 10 drawn bodies on model 200 (spawn_guid 100000003519..100000003531). They stood there as friendly NPC actors."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Stats and kill-credit definition id come from enemies.json thugawug_stomper; level 5, respawn 60 s, aggro 8 m and leash 12 m are local balance as in the neighbouring camps, no 2014 overworld spawn table was recovered."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) They leave a player who walks past alone and fight back when hit."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) 100000003491 stays a friendly actor: the Bumbler of quest 3150012 stands on that spot."
+        }
+      ],
+      "attacks_in_overworld": false
+    },
+    {
+      "id": "ninja-apprentices-danger-peaks",
+      "definition": "ninja_apprentice",
+      "level": 8,
+      "respawn_seconds": 90,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "power_up_table": "standard",
+      "members": [
+        100000003499,
+        100000003500,
+        100000003501,
+        100000003502,
+        100000003503,
+        100000003504,
+        100000003505,
+        100000003506,
+        100000003507
+      ],
+      "source": [
+        {
+          "kind": "reference",
+          "evidence": "npc_spawns_extra.json: 9 drawn bodies on model 395 (spawn_guid 100000003499..100000003507). They stood there as friendly NPC actors."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Stats and kill-credit definition id come from enemies.json ninja_apprentice; level 8, respawn 90 s, aggro 8 m and leash 12 m are local balance as in the neighbouring camps, no 2014 overworld spawn table was recovered."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) They leave a player who walks past alone and fight back when hit."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441842: Defeat several Ninja Apprentices to collect mojo for Jojo."
+        }
+      ],
+      "attacks_in_overworld": false
+    },
+    {
+      "id": "ninja-deceivers-jintaka",
+      "definition": "ninja_deceiver",
+      "level": 8,
+      "respawn_seconds": 90,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "power_up_table": "standard",
+      "members": [
+        100000004118,
+        100000004119,
+        100000004120,
+        100000004121,
+        100000004122,
+        100000004123,
+        100000004124,
+        100000004125
+      ],
+      "source": [
+        {
+          "kind": "reference",
+          "evidence": "npc_spawns_extra.json: 8 drawn bodies on model 394 (spawn_guid 100000004118..100000004125). They stood there as friendly NPC actors."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Stats and kill-credit definition id come from enemies.json ninja_deceiver; level 8, respawn 90 s, aggro 8 m and leash 12 m are local balance as in the neighbouring camps, no 2014 overworld spawn table was recovered."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) They leave a player who walks past alone and fight back when hit."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441860, 441861: the southern ninja camp and its Ninja Deceivers."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Jintaka himself stays as he is."
+        }
+      ],
+      "attacks_in_overworld": false
     }
   ]
 }

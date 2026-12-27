@@ -1,0 +1,328 @@
+{
+ "schema_version": 1,
+ "records": [
+  {
+   "id": 3190001,
+   "title_string_id": 435264,
+   "intro_text_string_id": 434688,
+   "description_string_id": 435268,
+   "end_text_string_id": 435283,
+   "giver_npc_id": 9500000475,
+   "prerequisite_quest_ids": [],
+   "objectives": [
+    {
+     "kind": "talk_to_npc",
+     "id": 1,
+     "npc_id": 9500004355,
+     "text_string_id": 435269,
+     "source": [
+      {
+       "kind": "client",
+       "evidence": "Global.Text 435269 'Talk to Farmer Chug' (lab/reports/locale-id-to-text.json)."
+      }
+     ]
+    }
+   ],
+   "rewards": [
+    {
+     "coins": 5,
+     "items": [],
+     "job_xp": {},
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) Five coins; the original paid 20 farm stars, which no quest reward of ours can hold yet."
+      }
+     ]
+    }
+   ],
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Texts 435264, 434688, 435268 and 435283 are this lesson's title, offer, description and thanks (lab/reports/locale-id-to-text.json)."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Farming: Meet Farmer Chug!: a lesson of Farmer Chug on the Wilds Farm."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The quest number and the order after the lesson before it. Farmer Wug offers it: in 434688 he speaks of his cousin Chug."
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": 3190002,
+   "title_string_id": 434717,
+   "intro_text_string_id": 434716,
+   "description_string_id": 434718,
+   "end_text_string_id": 434719,
+   "giver_npc_id": 9500004355,
+   "prerequisite_quest_ids": [
+    3190001
+   ],
+   "acceptance": {
+    "items": [
+     {
+      "definition_id": 911400,
+      "count": 5,
+      "source": [
+       {
+        "kind": "reconstructed",
+        "evidence": "(R) Five pieces, enough for the first lessons; the original gave the first topsoil here too, the number is not known."
+       }
+      ]
+     }
+    ]
+   },
+   "objectives": [
+    {
+     "kind": "farm_work",
+     "id": 1,
+     "work": "place_soil",
+     "count": 1,
+     "text_string_id": 434736,
+     "source": [
+      {
+       "kind": "client",
+       "evidence": "Global.Text 434736 'Place Basic Topsoil' (lab/reports/locale-id-to-text.json)."
+      }
+     ]
+    }
+   ],
+   "rewards": [
+    {
+     "coins": 5,
+     "items": [],
+     "job_xp": {},
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) Five coins; the original paid 20 farm stars, which no quest reward of ours can hold yet."
+      }
+     ]
+    }
+   ],
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Texts 434717, 434716, 434718 and 434719 are this lesson's title, offer, description and thanks (lab/reports/locale-id-to-text.json)."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Farming: Toil Over Soil: a lesson of Farmer Chug on the Wilds Farm."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The quest number and the order after the lesson before it. The lesson Away with Weeds stands before it in the original and is left out until weeds grow."
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": 3190003,
+   "title_string_id": 434721,
+   "intro_text_string_id": 434720,
+   "description_string_id": 434722,
+   "end_text_string_id": 434723,
+   "giver_npc_id": 9500004355,
+   "prerequisite_quest_ids": [
+    3190002
+   ],
+   "acceptance": {
+    "items": [
+     {
+      "definition_id": 38715,
+      "count": 1,
+      "source": [
+       {
+        "kind": "client",
+        "evidence": "Text 434720: 'I happen to have an extra seed right here!'"
+       }
+      ]
+     }
+    ]
+   },
+   "objectives": [
+    {
+     "kind": "farm_work",
+     "id": 1,
+     "work": "plant",
+     "seed_item": 38715,
+     "count": 1,
+     "text_string_id": 434744,
+     "source": [
+      {
+       "kind": "client",
+       "evidence": "Global.Text 434744 'Plant a Bumbleberry Seed' (lab/reports/locale-id-to-text.json)."
+      }
+     ]
+    }
+   ],
+   "rewards": [
+    {
+     "coins": 5,
+     "items": [],
+     "job_xp": {},
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) Five coins; the original paid 20 farm stars, which no quest reward of ours can hold yet."
+      }
+     ]
+    }
+   ],
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Texts 434721, 434720, 434722 and 434723 are this lesson's title, offer, description and thanks (lab/reports/locale-id-to-text.json)."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Farming: Planting a Seed: a lesson of Farmer Chug on the Wilds Farm."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The quest number and the order after the lesson before it."
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": 3190004,
+   "title_string_id": 434725,
+   "intro_text_string_id": 434724,
+   "description_string_id": 434726,
+   "end_text_string_id": 434727,
+   "giver_npc_id": 9500004355,
+   "prerequisite_quest_ids": [
+    3190003
+   ],
+   "acceptance": {
+    "items": [
+     {
+      "definition_id": 38715,
+      "count": 1,
+      "source": [
+       {
+        "kind": "reconstructed",
+        "evidence": "(R) One more seed, so nobody who watered before this lesson is stuck."
+       }
+      ]
+     }
+    ]
+   },
+   "objectives": [
+    {
+     "kind": "farm_work",
+     "id": 1,
+     "work": "water",
+     "count": 1,
+     "text_string_id": 434752,
+     "source": [
+      {
+       "kind": "client",
+       "evidence": "Global.Text 434752 'Water your Bumbleberry crop' (lab/reports/locale-id-to-text.json)."
+      }
+     ]
+    }
+   ],
+   "rewards": [
+    {
+     "coins": 5,
+     "items": [],
+     "job_xp": {},
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) Five coins; the original paid 20 farm stars, which no quest reward of ours can hold yet."
+      }
+     ]
+    }
+   ],
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Texts 434725, 434724, 434726 and 434727 are this lesson's title, offer, description and thanks (lab/reports/locale-id-to-text.json)."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Farming: It's What Plants Crave: a lesson of Farmer Chug on the Wilds Farm."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The quest number and the order after the lesson before it."
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": 3190005,
+   "title_string_id": 434729,
+   "intro_text_string_id": 434728,
+   "description_string_id": 434730,
+   "end_text_string_id": 434731,
+   "giver_npc_id": 9500004355,
+   "prerequisite_quest_ids": [
+    3190004
+   ],
+   "objectives": [
+    {
+     "kind": "farm_work",
+     "id": 1,
+     "work": "harvest",
+     "count": 1,
+     "text_string_id": 434762,
+     "source": [
+      {
+       "kind": "client",
+       "evidence": "Global.Text 434762 'Harvest your Bumbleberry crop' (lab/reports/locale-id-to-text.json)."
+      }
+     ]
+    },
+    {
+     "kind": "farm_work",
+     "id": 2,
+     "work": "clear_soil",
+     "count": 1,
+     "text_string_id": 436191,
+     "source": [
+      {
+       "kind": "client",
+       "evidence": "Global.Text 436191 'Remove fallow topsoil' (lab/reports/locale-id-to-text.json)."
+      }
+     ]
+    }
+   ],
+   "rewards": [
+    {
+     "coins": 5,
+     "items": [],
+     "job_xp": {},
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) Five coins; the original paid 20 farm stars, which no quest reward of ours can hold yet."
+      }
+     ]
+    }
+   ],
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Texts 434729, 434728, 434730 and 434731 are this lesson's title, offer, description and thanks (lab/reports/locale-id-to-text.json)."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Farming: The First Harvest: a lesson of Farmer Chug on the Wilds Farm."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The quest number and the order after the lesson before it."
+    }
+   ],
+   "enabled": true
+  }
+ ]
+}

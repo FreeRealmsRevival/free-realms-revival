@@ -657,6 +657,8 @@ fn check_duplicate_snapshot(shutdown: bool) {
     // The survivor advances after the other connection could have loaded its snapshot.
     move_player(&mut survivor, &mut server, 2, 4.0);
     let path = temp.0.join("characters/2.json");
+    // A position is written in the background; this waits until it is in the file.
+    osfr_tools::game_store::read_snapshot(&path).unwrap();
     let progress = fs::read(&path).unwrap();
     let saved: serde_json::Value = serde_json::from_slice(&progress).unwrap();
     assert_eq!(saved["character"]["position"][0], 4.0);

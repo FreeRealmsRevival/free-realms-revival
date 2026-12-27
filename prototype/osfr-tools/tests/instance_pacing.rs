@@ -272,7 +272,7 @@ fn every_overworld_instance_fight_takes_one_to_two_and_a_half_minutes_solo() {
             assert_eq!(sim.dealt, 0, "{name}: ordinary attacks hurt the volunteers");
             continue;
         }
-        if matches!(id, 14125 | 14128 | 14131) {
+        if matches!(id, 14125 | 14128 | 14131 | 14138) {
             // Escorts: the simulator fights but neither walks with its charge nor races.
             continue;
         }
@@ -285,7 +285,13 @@ fn every_overworld_instance_fight_takes_one_to_two_and_a_half_minutes_solo() {
             }
             Ok(sim) => {
                 // The Club's packs come one after another as filmed, and the simulator walks to none.
-                let least = if id == 14017 { 45.0 } else { BAND.0 };
+                // Three are one short scene of a quest, a leader with a few helpers: the mouth of
+                // Mugwort's Hollow (14146), Yuriah's trick (14147) and the pengu bowler (14148).
+                let least = match id {
+                    14017 => 45.0,
+                    14146..=14148 => 25.0,
+                    _ => BAND.0,
+                };
                 let paced = sim.end == SimEnd::Won && (least..=BAND.1).contains(&sim.seconds);
                 if !paced {
                     bad.push(format!("{id} {name}: {:?} in {:.0} s", sim.end, sim.seconds));
@@ -312,6 +318,84 @@ fn every_overworld_instance_fight_takes_one_to_two_and_a_half_minutes_solo() {
         BAND.1,
         bad.join("\n")
     );
+}
+
+/// Every fight the Seaside and Wugachug lines ask for, and the bixies of Queensfields, at the
+/// level a player can meet it, with no gear at all: each combat job wins it. Escort 14138 is left
+/// out as below. A field enemy's private pack has its battle id from its kind and level.
+#[test]
+fn every_combat_job_wins_the_fights_of_the_two_story_lines_at_their_level() {
+    let engine = engine();
+    let mut abilities = OpeningAbilities::load(&content()).unwrap();
+    abilities.load_job_abilities(&content().join("job_abilities.json")).unwrap();
+    let pack = |kind: u32, level: u32| 50_000_000 + kind * 32 + level;
+    let mut bad = Vec::new();
+    for (id, level) in [(pack(930038, 3), 3), (pack(930008, 5), 3), (14137, 3), (pack(1414011, 4), 3), (pack(1414010, 4), 4),
+        (14139, 4), (14140, 5), (14029, 10), (14141, 10), (pack(930058, 5), 10), (14037, 10),
+        (pack(1414201, 6), 10), (pack(1414202, 6), 10), (pack(1414203, 6), 10), (14142, 10), (14143, 10),
+        (pack(1415901, 1), 1), (pack(1415902, 2), 2), (pack(1415903, 3), 2), (pack(3460, 5), 5), (14149, 5),
+        (pack(3499, 8), 9), (pack(4118, 8), 9), (14150, 8),
+        // The drakes of the Drake Boneyard are fought where they stand, like every foe of the valley.
+        (12311, 9), (14151, 8), (14152, 9), (14154, 7)]
+    {
+        for job in [2, 11, 12, 32, 35, BRAWLER] {
+            match engine.simulate_clear(id, level, job, &bar(&abilities, job, level), home()) {
+                Ok(sim) => {
+                    println!("{id} level {level} job {job}: {:?} {} s, {}/{}, {} knockouts, {} hearts",
+                        sim.end, sim.seconds, sim.health, sim.max_health, sim.knockouts, sim.hearts);
+                    if sim.end != SimEnd::Won {
+                        bad.push((id, job));
+                    }
+                }
+                Err(why) => { println!("{id}: {why}"); bad.push((id, job)) }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "lost: {bad:?}");
+}
+
+/// The four longest dungeons at the level their doors ask for, alone, with the necklace and the shard
+/// the job shops sell at level 12 and no potion: each combat job wins within the allowed knockouts.
+#[test]
+fn every_combat_job_wins_the_four_long_dungeons_alone_at_their_doors_level() {
+    const LIMIT_MS: u64 = 900_000;
+    let engine = engine();
+    let mut abilities = OpeningAbilities::load(&content()).unwrap();
+    abilities.load_job_abilities(&content().join("job_abilities.json")).unwrap();
+    let mut bad = Vec::new();
+    for id in [14003, 14008, 14024, 14034] {
+        let level = level(&json(&format!("fights/{id}.json"))["entry"]["min_combat_level"]);
+        for job in [2, 11, 12, 32, 35, BRAWLER] {
+            let sim = engine
+                .simulate_clear_worn(id, level, job, &bar(&abilities, job, level), &[(8, 4544), (12, 4532)], LIMIT_MS, home())
+                .unwrap();
+            println!("{id} level {level} job {job}: {:?} {} s, {} knockouts", sim.end, sim.seconds, sim.knockouts);
+            if sim.end != SimEnd::Won {
+                bad.push((id, job, sim.seconds, sim.knockouts));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "not won: {bad:?}");
+}
+
+/// Ten more allowed knockouts give no points: what a player used up counts, not what is left.
+#[test]
+fn more_allowed_knockouts_leave_the_score_of_the_four_long_dungeons_as_it_was() {
+    use osfr_tools::encounter::director::{fight::Fight, run::ScoreCard};
+    for id in [14003, 14008, 14024, 14034] {
+        let fight: Fight = serde_json::from_value(json(&format!("fights/{id}.json"))).unwrap();
+        assert_eq!(fight.knockouts(), 15, "{id}");
+        let points = |allowed: u32, used: u32| {
+            let card = ScoreCard { knockouts_allowed: allowed, knockouts_left: allowed - used, ..ScoreCard::default() };
+            card.scored(&fight.rules.score, true).knockout_points
+        };
+        for used in 0..=5 {
+            assert_eq!(points(15, used), points(5, used), "{id}: {used} used");
+        }
+        for used in 6..=15 {
+            assert_eq!(points(15, used), points(5, 5), "{id}: {used} used");
+        }
+    }
 }
 
 /// The owner: pacing is for the fights entered from the overworld; dungeons keep their pace.

@@ -16,7 +16,7 @@ use crate::{
     zone_transition::ZoneTransition,
 };
 use serde::Deserialize;
-use std::{collections::BTreeSet, io, path::Path};
+use std::{collections::{BTreeMap, BTreeSet}, io, path::Path};
 
 /// `to` of the door that leads back to where the player came from.
 pub const HOME: &str = "home";
@@ -41,6 +41,9 @@ pub struct Area {
     /// installed it stays outside. Without it the client's own files are enough for everybody.
     #[serde(default)]
     pub pack: Option<String>,
+    /// What that pack is called, from its own mod.json (`mods::NAMES`).
+    #[serde(skip)]
+    pub pack_name: Option<String>,
     /// Shown on screen on arrival.
     pub name: String,
     pub scene: String,
@@ -257,6 +260,8 @@ impl Areas {
         }
         files.retain(|path| path.extension().is_some_and(|e| e == "json"));
         files.sort();
+        let names = std::fs::read(content_dir.join(crate::mods::NAMES)).unwrap_or_default();
+        let names: BTreeMap<String, String> = serde_json::from_slice(&names).unwrap_or_default();
         let mut areas: Vec<Area> = Vec::new();
         for path in files {
             let refuse = |reason: String| {
@@ -268,13 +273,14 @@ impl Areas {
             if file.schema_version != 1 {
                 return Err(refuse("unknown schema_version".into()));
             }
-            for area in file.areas {
+            for mut area in file.areas {
                 if let Some(reason) = area.problem() {
                     return Err(refuse(format!("area {}: {reason}", area.key)));
                 }
                 if areas.iter().any(|a| a.id == area.id || a.key == area.key) {
                     return Err(refuse(format!("area {} exists twice", area.key)));
                 }
+                area.pack_name = area.pack.as_ref().and_then(|pack| names.get(pack).cloned());
                 areas.push(area);
             }
         }

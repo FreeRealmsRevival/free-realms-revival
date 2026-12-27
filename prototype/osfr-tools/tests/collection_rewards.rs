@@ -46,8 +46,8 @@ const MEDIC: i32 = 11;
 const ELITE_SETS: [i32; 8] = [284, 285, 286, 287, 288, 289, 290, 291];
 const ELITE_EXPLORER: i32 = 309;
 const ELITE_BACKPACK: i32 = 70349;
-const FULL_BAG: &str = "Your bag is full. Make room before collecting that.";
-const CANNOT: &str = "You cannot collect that right now.";
+const FULL_BAG: &str = "Your bag is full. Make room before you collect that.";
+const CANNOT: &str = "You can't collect that right now.";
 static NEXT: AtomicU64 = AtomicU64::new(0);
 
 fn bundled() -> PathBuf {

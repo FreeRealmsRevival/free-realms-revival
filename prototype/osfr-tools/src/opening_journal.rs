@@ -3,8 +3,11 @@
 //! Full records: FUN_00940c60 / FUN_0093c840 / FUN_008fd770.
 //! Incremental opcode 49: FUN_00c7cc80, FUN_00c7aeb0, FUN_00c7af60,
 //! FUN_00c7b070 and their dispatch/mutation functions. The native runtime quest
-//! constructor (00BAF380 / 00BAB950) rekeys objectives by definition ID, so
-//! incremental packet keys differ from the full record's keyed-list ordinal.
+//! constructor (00BAF380 / 00BAB950) rekeys objectives by definition ID, so that
+//! ID is the goal's number in its quest, never the content's own long one: the quest
+//! panel draws a goal line at depth "1000" + ID, joined as text (`quest_helper.gfx`
+//! `addObjective`), and a depth past 32 bits is refused (GFxWrap.dll 100CB4A0), so
+//! seven digits leave the panel without its goal lines.
 //!
 //! Unknown presentation flags and reward fields are zero for reconstructed
 //! opening entries. Rewards are granted by the authoritative opening engine;
@@ -358,13 +361,11 @@ impl OpeningJournal {
                 packets.push(packet);
                 continue;
             };
-            for (old_goal, goal) in prior.objectives.iter().zip(&entry.objectives) {
+            for (key, (old_goal, goal)) in (1i32..).zip(prior.objectives.iter().zip(&entry.objectives)) {
                 if old_goal.count == goal.count {
                     continue;
                 }
-                // 00BAF380 copies ObjectiveData using its definition ID as
-                // the runtime key; 00C7A990 / 00C7AA10 look up that key.
-                let key = goal.id as i32;
+                // 00C7A990 / 00C7AA10 look up the ID `quest_record` gave the goal.
                 let mut update = packet(9);
                 integer(&mut update, entry.quest_id as i32);
                 integer(&mut update, key);
@@ -492,9 +493,9 @@ fn quest_record(
     bytes.extend(progress(entry).to_le_bytes()); // Unknown9 is f32, proven native.
     empty_reward(bytes);
     integer(bytes, entry.objectives.len() as i32);
-    for (index, goal) in entry.objectives.iter().enumerate() {
-        integer(bytes, index as i32 + 1); // Wire tuple key; native runtime rekeys by ID.
-        integer(bytes, goal.id as i32); // Definition ID, independent from key.
+    for (key, goal) in (1i32..).zip(&entry.objectives) {
+        integer(bytes, key); // Wire tuple key; native runtime rekeys by ID.
+        integer(bytes, key); // Definition ID: short, see the module text.
         let labels = presentation.get(&(entry.quest_id, goal.id));
         integer(
             bytes,

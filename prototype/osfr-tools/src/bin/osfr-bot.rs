@@ -8,6 +8,15 @@
 //!   move <x> <y> <z> [dx dy dz] 125 position update (direction defaults to 0 0 1)
 //!   attack                      36/10 basic ability: bar 1, slot 0, target 0, guid 1
 //!   ability <slot> [guid]       36/10 on bar 1 with target type 0 (guid defaults to 1)
+//!   group-invite <First Last>   40/1 ask a character into the group
+//!   group-join [ms]             wait for such an invitation and accept it (40/4)
+//!   battle <guid>               click a battle's starter or door (26/8), press Go on its card (41/108)
+//!   battle-join [ms]            wait for a battle invitation (41/102) and accept it (41/103)
+//!   fight <x> <y> <z> <m> <ms> [text] [guid]  keep a post: go for the enemies that move within <m> of it and hit
+//!                               them, for <ms> or until a message holds the number of that text; <guid> comes last
+//!   use <guid> <x> <y> <z>      walk there and click it (after a zone change, `move` first says where it stands)
+//!   load-time <ms>              how long this player looks at a loading screen (0 at the start)
+//!   loaded                      a new zone is loaded: 13 ready, 10 loaded
 //!   raw <hex>                   send an arbitrary tunnelled (outer 5) inner message
 //!   expect <family> [sub] [ms]  wait for a server message; fails after the timeout
 //!   expect-text <text>          wait for a server message whose bytes contain <text>
@@ -16,7 +25,9 @@
 use ed25519_dalek::{Signer, SigningKey};
 use osfr_tools::{
     account_store::AccountStore,
-    chat, login,
+    chat,
+    encounter_invite::{Reply, encode_reply},
+    login,
     login_auth::{login_handle_hash, signing_message},
     session::decode_controls,
     soe::{
@@ -25,7 +36,7 @@ use osfr_tools::{
     soe_send::{ReliableSender, SenderConfig},
 };
 use std::{
-    collections::VecDeque,
+    collections::{BTreeMap, VecDeque},
     fs,
     io::{Read, Write},
     net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, TcpStream, UdpSocket},
@@ -36,6 +47,9 @@ use std::{
 const MAX_MESSAGE: usize = 16 * 1024 * 1024;
 const DEFAULT_VERSION: &str = "1.910.1.530630";
 const KEEPALIVE: Duration = Duration::from_secs(10);
+/// A bot's walk: this far in every turn, eight metres a second.
+const TURN: Duration = Duration::from_millis(200);
+const WALK_M: f32 = 1.6;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Step {
@@ -46,6 +60,14 @@ pub enum Step {
         slot: i32,
         guid: u64,
     },
+    GroupInvite(String),
+    GroupJoin(Option<u64>),
+    Battle(u64),
+    BattleJoin(Option<u64>),
+    Fight { post: [f32; 3], radius: f32, ms: u64, text: Option<i32>, last: u64 },
+    Use(u64, [f32; 3]),
+    LoadTime(u64),
+    Loaded,
     Raw(Vec<u8>),
     Expect {
         family: u16,
@@ -93,6 +115,29 @@ pub fn parse_step(line: &str) -> Result<Option<Step>, String> {
                 .map_err(|_| format!("`{line}`: bad guid"))?
                 .unwrap_or(1),
         },
+        "group-invite" if args.len() == 2 => Step::GroupInvite(rest.to_owned()),
+        "battle" if args.len() == 1 => {
+            Step::Battle(args[0].parse().map_err(|_| format!("`{line}`: bad guid"))?)
+        }
+        "battle-join" if args.len() <= 1 => {
+            Step::BattleJoin(args.first().map(|a| num(a).map(|v| v as u64)).transpose()?)
+        }
+        "fight" if (5..=7).contains(&args.len()) => Step::Fight {
+            post: [num(args[0])? as f32, num(args[1])? as f32, num(args[2])? as f32],
+            radius: num(args[3])? as f32,
+            ms: num(args[4])? as u64,
+            text: args.get(5).map(|a| num(a).map(|v| v as i32)).transpose()?,
+            last: args.get(6).map_or(Ok(0), |g| g.parse().map_err(|_| format!("`{line}`: bad guid")))?,
+        },
+        "use" if args.len() == 4 => Step::Use(
+            args[0].parse().map_err(|_| format!("`{line}`: bad guid"))?,
+            [num(args[1])? as f32, num(args[2])? as f32, num(args[3])? as f32],
+        ),
+        "load-time" if args.len() == 1 => Step::LoadTime(num(args[0])? as u64),
+        "loaded" if args.is_empty() => Step::Loaded,
+        "group-join" if args.len() <= 1 => {
+            Step::GroupJoin(args.first().map(|a| num(a).map(|v| v as u64)).transpose()?)
+        }
         "raw" if !rest.is_empty() => {
             let hex: String = rest.chars().filter(|c| !c.is_whitespace()).collect();
             Step::Raw(
@@ -162,6 +207,65 @@ pub fn ability_request(slot: i32, guid: u64) -> Vec<u8> {
     out.extend(0i32.to_le_bytes()); // target type: entity
     out.extend(guid.to_le_bytes());
     out
+}
+
+/// The actors of a battle's file: their numbers begin like this.
+const FIGHT_ACTORS: u64 = 0x4647;
+
+/// What a message says of where a battle's enemies are: one moved (125), or is gone (35/3) or beaten (35/35).
+fn enemy_news(message: &[u8]) -> Option<(u64, Option<[f32; 3]>)> {
+    let guid = |at: usize| Some(u64::from_le_bytes(message.get(at..at + 8)?.try_into().ok()?));
+    let word = |at: usize| Some(<[u8; 4]>::try_from(message.get(at..at + 4)?).ok()?);
+    let news = match message {
+        [125, 0, ..] => {
+            let axis = |i: usize| word(10 + 4 * i).map(f32::from_le_bytes);
+            (guid(2)?, Some([axis(0)?, axis(1)?, axis(2)?]))
+        }
+        [35, 0, 3, 0, ..] => (guid(6)?, None),
+        [35, 0, 35, 0, ..] if i32::from_le_bytes(word(25)?) <= 0 => (guid(12)?, None),
+        _ => return None,
+    };
+    (news.0 >> 48 == FIGHT_ACTORS).then_some(news)
+}
+
+fn apart(a: [f32; 3], b: [f32; 3]) -> f32 {
+    (a[0] - b[0]).hypot(a[2] - b[2])
+}
+
+/// The client's click on somebody or something (26/8).
+fn click(guid: u64) -> Vec<u8> {
+    [&[26, 0, 8, 0][..], &guid.to_le_bytes(), &[0]].concat()
+}
+
+/// The client's 40/1 from its social window: an empty inviter, the other's first and last name, six dwords.
+pub fn group_invite(name: &str) -> Vec<u8> {
+    let (first, last) = name.split_once(' ').unwrap_or((name, ""));
+    let mut out = vec![40, 0, 1, 0];
+    for (first, last) in [("", ""), (first, last)] {
+        out.extend([0; 20]);
+        put_string(&mut out, first);
+        put_string(&mut out, last);
+    }
+    out.extend([0; 24]);
+    out
+}
+
+/// The client's 41/108 (Go) to a delivered battle card (41/114): the card's two numbers, then zero.
+fn battle_go(card: &[u8]) -> Option<Vec<u8>> {
+    let numbers = card.get(4..12)?;
+    Some([&[41, 0, 108, 0][..], numbers, &[0; 8]].concat())
+}
+
+/// The client's 40/4 to a delivered 40/1: the same record, then the answer before the last five dwords.
+pub fn group_accept(invite: &[u8]) -> Option<Vec<u8>> {
+    let tail = invite.len().checked_sub(20)?;
+    if !invite.starts_with(&[40, 0, 1, 0]) {
+        return None;
+    }
+    let mut out = invite.to_vec();
+    out[2] = 4;
+    out.insert(tail, 1);
+    Some(out)
 }
 
 pub fn move_request(guid: u64, position: [f32; 3], direction: [f32; 3]) -> Vec<u8> {
@@ -296,6 +400,8 @@ pub struct Bot {
     /// the session for silence does not say so; it only stops answering.
     pub heard: u64,
     pub answers: u64,
+    /// UDP payload bytes received and sent, and datagrams sent, for a load test.
+    pub traffic: [u64; 3],
     inbox: VecDeque<Vec<u8>>,
     pub received: Vec<(u16, Option<u16>, usize)>,
     /// Every message the server sends, for a client that shows the world ([`Bot::take_messages`]).
@@ -306,8 +412,15 @@ pub struct Bot {
     /// Print nothing.
     pub silent: bool,
     /// Set by ClientBeginZoning (31); the gateway waits for ready/loaded again.
-    rezone: bool,
+    /// When the loading screen of a zone change is over.
+    rezone: Option<Instant>,
+    pub load_time: Duration,
     in_world: bool,
+    at: [f32; 3],
+    /// Where the enemies of the battle were last seen.
+    enemies: BTreeMap<u64, [f32; 3]>,
+    /// Lying on the ground, and when the window there lets this player get up.
+    down: Option<Instant>,
     login_crypto: Option<(login::Rc4, login::Rc4)>,
     #[cfg(test)]
     drop_marker: Option<Vec<u8>>,
@@ -422,12 +535,17 @@ impl Bot {
             last_sent: Instant::now(),
             heard: 0,
             answers: 0,
+            traffic: [0; 3],
             inbox: VecDeque::new(),
             received: Vec::new(),
             tap: None,
             tapped_bytes: 0,
             silent,
-            rezone: false,
+            rezone: None,
+            load_time: Duration::ZERO,
+            at: [0.0; 3],
+            enemies: BTreeMap::new(),
+            down: None,
             in_world: false,
             login_crypto: key
                 .map(|key| {
@@ -457,6 +575,12 @@ impl Bot {
         );
     }
 
+    fn count_sent(&mut self, bytes: usize) {
+        self.traffic[1] += bytes as u64;
+        self.traffic[2] += 1;
+        self.last_sent = Instant::now();
+    }
+
     fn send_raw(&mut self, opcode: u16, payload: &[u8]) -> Result<(), String> {
         let wire = self
             .codec
@@ -465,7 +589,7 @@ impl Bot {
         self.socket
             .send_to(&wire, self.config.gateway)
             .map_err(|e| format!("send: {e}"))?;
-        self.last_sent = Instant::now();
+        self.count_sent(wire.len());
         Ok(())
     }
 
@@ -487,7 +611,7 @@ impl Bot {
             self.socket
                 .send_to(&wire, self.config.gateway)
                 .map_err(|e| format!("send: {e}"))?;
-            self.last_sent = Instant::now();
+            self.count_sent(wire.len());
         }
         if self.last_sent.elapsed() > KEEPALIVE {
             self.keep_alive()?;
@@ -535,6 +659,14 @@ impl Bot {
     /// (a cumulative ACK plus selective ACKs beyond it), see [`Acks`]. Acking each packet
     /// separately costs the gateway one event-loop step per ACK.
     fn service(&mut self) -> Result<(), String> {
+        if !self.turn()? {
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        Ok(())
+    }
+
+    /// `service` without the pause, for one thread that serves many bots; whether anything came.
+    pub fn turn(&mut self) -> Result<bool, String> {
         self.flush()?;
         let mut buffer = [0u8; 65_535];
         let mut received_any = false;
@@ -568,6 +700,7 @@ impl Bot {
                 continue; // bad CRC or foreign datagram
             };
             self.heard += 1;
+            self.traffic[0] += length as u64;
             for packet in packets {
                 match packet.opcode {
                     CUMULATIVE_ACK | SELECTIVE_ACK => {
@@ -608,8 +741,24 @@ impl Bot {
                                     _ => format!("/{} ({s:#06x})", s & 0xff),
                                 });
                                 self.log(&format!("<- {family}{label} len={}", inner.len()));
+                                if let Some(text) = chat::system_text(&inner) {
+                                    self.log(&format!("server: {text}"));
+                                }
                             }
-                            self.rezone |= family == 31 && self.in_world;
+                            if family == 31 && self.in_world {
+                                self.rezone = Some(Instant::now() + self.load_time);
+                                self.enemies.clear();
+                            }
+                            self.own_news(&inner);
+                            match enemy_news(&inner) {
+                                Some((guid, Some(at))) => { self.enemies.insert(guid, at); }
+                                Some((guid, None)) => {
+                                    if self.enemies.remove(&guid).is_some() {
+                                        self.log(&format!("fight: {} is gone", guid & 0xff));
+                                    }
+                                }
+                                None => {}
+                            }
                             if let Some(tap) = &mut self.tap {
                                 self.tapped_bytes += inner.len();
                                 if tap.len() >= MAX_TAP.0 || self.tapped_bytes > MAX_TAP.1 {
@@ -630,7 +779,7 @@ impl Bot {
         for (opcode, sequence) in self.acks.take(Instant::now()) {
             self.send_raw(opcode, &sequence.to_be_bytes())?;
         }
-        if std::mem::take(&mut self.rezone) {
+        if self.rezone.take_if(|due| Instant::now() >= *due).is_some() {
             // Re-enter the world like the native client after a zone change.
             // Queued directly: send_message would clear the inbox mid-wait.
             for (opcode, what) in [(13u16, "ready (13)"), (10, "loaded (10)")] {
@@ -641,10 +790,7 @@ impl Bot {
             }
             self.flush()?;
         }
-        if !received_any {
-            std::thread::sleep(Duration::from_millis(2));
-        }
-        Ok(())
+        Ok(received_any)
     }
 
     /// What the tap holds, oldest first. The scripted flow's own lists are dropped with it, so a
@@ -760,6 +906,7 @@ impl Bot {
             }
             Step::Wait(ms) => self.pump(Duration::from_millis(*ms))?,
             Step::Move(position, direction) => {
+                self.at = *position;
                 let message = wrap(&move_request(self.config.guid, *position, *direction));
                 self.send_message(&message, &format!("move {position:?}"))?;
             }
@@ -768,6 +915,49 @@ impl Bot {
                     &wrap(&ability_request(*slot, *guid)),
                     &format!("ability 36/10 slot={slot} guid={guid}"),
                 )?;
+            }
+            Step::GroupInvite(name) => self.send_message(
+                &wrap(&group_invite(name)),
+                &format!("group invite {name}"),
+            )?,
+            Step::GroupJoin(timeout_ms) => {
+                let timeout =
+                    Duration::from_millis(timeout_ms.unwrap_or(self.config.expect_timeout_ms));
+                let invite = self
+                    .wait_for(timeout, |m| m.starts_with(&[40, 0, 1, 0]))
+                    .map_err(|e| format!("group-join: {e}"))?;
+                let answer = group_accept(&invite).ok_or("group-join: a short invitation")?;
+                self.send_message(&wrap(&answer), "group accept")?;
+            }
+            Step::Battle(guid) => {
+                self.send_message(&wrap(&click(*guid)), &format!("click {guid}"))?;
+                let timeout = Duration::from_millis(self.config.expect_timeout_ms);
+                let card = self
+                    .wait_for(timeout, |m| matches_family(m, 41, Some(114)))
+                    .map_err(|e| format!("battle: no card: {e}"))?;
+                let go = battle_go(&card).ok_or("battle: a short card")?;
+                self.send_message(&wrap(&go), "go")?;
+            }
+            Step::BattleJoin(timeout_ms) => {
+                let timeout =
+                    Duration::from_millis(timeout_ms.unwrap_or(self.config.expect_timeout_ms));
+                self.wait_for(timeout, |m| matches_family(m, 41, Some(102)))
+                    .map_err(|e| format!("battle-join: {e}"))?;
+                let answer = Reply { encounter: 0, run: 0, character: self.config.guid, accept: true };
+                self.send_message(&wrap(&encode_reply(&answer)), "battle accept")?;
+            }
+            Step::Fight { post, radius, ms, text, last } => self.fight(*post, *radius, *ms, *text, *last)?,
+            Step::Use(guid, at) => {
+                while self.walk(*at, 1.5)? {
+                    self.pump(TURN)?;
+                }
+                self.send_message(&wrap(&click(*guid)), &format!("click {guid}"))?;
+            }
+            Step::LoadTime(ms) => self.load_time = Duration::from_millis(*ms),
+            Step::Loaded => {
+                self.send_message(&wrap(&13u16.to_le_bytes()), "ready (13)")?;
+                self.pump(Duration::from_millis(200))?;
+                self.send_message(&wrap(&10u16.to_le_bytes()), "loaded (10)")?;
             }
             Step::Raw(inner) => self.send_message(&wrap(inner), "raw")?,
             Step::Expect {
@@ -793,6 +983,84 @@ impl Bot {
             Step::Quit => return Ok(false),
         }
         Ok(true)
+    }
+
+    /// Whether this player fell or stands again, and where the server puts them.
+    fn own_news(&mut self, message: &[u8]) {
+        let word = |at: usize| Some(<[u8; 4]>::try_from(message.get(at..at + 4)?).ok()?);
+        match message {
+            [41, 0, 125, 0, ..] => {
+                let ms = word(12).map_or(0, i32::from_le_bytes).max(0) as u64;
+                self.down = Some(Instant::now() + Duration::from_millis(ms));
+                self.log(&format!("fight: down, may get up after {ms} ms"));
+            }
+            [38, 0, 1, 0, ..] if self.down.is_some() && word(4).is_some_and(|hp| i32::from_le_bytes(hp) > 0) => {
+                self.down = None;
+                self.log("fight: on their feet again");
+            }
+            [38, 0, 12, 0, ..] if self.in_world => {
+                let axis = |i: usize| word(4 + 4 * i).map(f32::from_le_bytes);
+                if let (Some(x), Some(y), Some(z)) = (axis(0), axis(1), axis(2)) {
+                    self.at = [x, y, z];
+                    self.log(&format!("fight: put at {x:.1} {y:.1} {z:.1}"));
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// One step towards `to`, until it is `reach` away. Whether there is more to go.
+    fn walk(&mut self, to: [f32; 3], reach: f32) -> Result<bool, String> {
+        let left = apart(self.at, to);
+        if left <= reach {
+            return Ok(false);
+        }
+        let part = (WALK_M / left).min(1.0);
+        let turn = [(to[0] - self.at[0]) / left, 0.0, (to[2] - self.at[2]) / left];
+        self.at = std::array::from_fn(|i| self.at[i] + (to[i] - self.at[i]) * part);
+        self.send_message(&wrap(&move_request(self.config.guid, self.at, turn)), "step")?;
+        Ok(left - WALK_M > reach)
+    }
+
+    fn fight(&mut self, post: [f32; 3], radius: f32, ms: u64, text: Option<i32>, last: u64) -> Result<(), String> {
+        let (end, mut turn) = (Instant::now() + Duration::from_millis(ms), 0_i32);
+        let mut goal = None;
+        while Instant::now() < end {
+            let heard = |m: &Vec<u8>| text.is_some_and(|id| m.windows(4).any(|w| w == id.to_le_bytes()));
+            if self.inbox.iter().any(heard) {
+                self.log(&format!("ok fight: heard {}", text.unwrap_or_default()));
+                return Ok(());
+            }
+            let near = self.enemies.iter().filter(|(_, at)| apart(post, **at) <= radius)
+                .map(|(guid, at)| (*guid, *at))
+                .min_by(|a, b| (a.0 == last).cmp(&(b.0 == last)).then(apart(self.at, a.1).total_cmp(&apart(self.at, b.1))));
+            self.inbox.clear();
+            if let Some(from) = self.down {
+                // The window's button (41/122), once its countdown is over; asked again every other second.
+                if Instant::now() >= from {
+                    self.send_message(&wrap(&[&[41, 0, 122, 0][..], &[0; 9]].concat()), "get up")?;
+                    self.down = Some(Instant::now() + Duration::from_secs(2));
+                }
+                self.pump(TURN)?;
+                continue;
+            }
+            match near {
+                Some((guid, at)) => {
+                    if goal.replace(guid) != Some(guid) {
+                        self.log(&format!("fight: goes for {} at {:.0} {:.0}", guid & 0xff, at[0], at[2]));
+                    }
+                    self.walk(at, 2.0)?;
+                    if apart(self.at, at) < 3.5 && turn % 3 == 0 {
+                        self.send_message(&wrap(&ability_request((turn / 3) % 4, guid)), "hit")?;
+                    }
+                }
+                None => { self.walk(post, 0.5)?; }
+            }
+            turn += 1;
+            self.pump(TURN)?;
+        }
+        self.log("fight: the time is up");
+        Ok(())
     }
 
     pub fn disconnect(&mut self) {
@@ -861,7 +1129,7 @@ fn os_error(error: &std::io::Error) -> String {
 }
 
 /// One question to the broker; `what` names it in errors, with the step and the system's code.
-fn auth_exchange(address: SocketAddr, what: &str, body: &[u8]) -> Result<[u8; 69], String> {
+pub fn auth_exchange(address: SocketAddr, what: &str, body: &[u8]) -> Result<[u8; 69], String> {
     let began = Instant::now();
     let failed = |step: &str, why: String| {
         format!("broker {what}: {step} failed after {} ms: {why}", began.elapsed().as_millis())
@@ -1195,12 +1463,18 @@ impl NativeLogin {
     }
 }
 
+/// (R) What a character of `--create` looks like and wears, by the numbers of the client's creator.
+const BOT_LOOK: [i32; 21] = [
+    1, 2, 3, 3, 3, 4, 0, 29017, 189, 76487, 0, 0, 1, 233, 253, 241, 1, 1, 44, 81, 1,
+];
+
 /// The command line's login: everything from one profile file.
 fn broker_handoff(
     path: &Path,
     selected: Option<u64>,
     connection_id: u32,
     allow_lan: bool,
+    create: Option<&str>,
 ) -> Result<(SocketAddr, u64, String), String> {
     let profile: BrokerProfile =
         serde_json::from_slice(&read_bounded(path, 4096)?).map_err(|_| "invalid broker profile")?;
@@ -1244,8 +1518,19 @@ fn broker_handoff(
     println!("broker authenticated");
     // No native UDP socket exists until the proof and identity have passed.
     let mut client = NativeLogin::open(profile.login, &transport_key, token, connection_id, false)?;
-    let choice = client
-        .characters()?
+    let mut characters = client.characters()?;
+    if let (true, Some(name)) = (characters.is_empty(), create) {
+        let (first, last) = name.split_once(' ').ok_or("--create needs a first and a last name")?;
+        client.create(&osfr_tools::identity::NativeCreation {
+            first_name: first.into(),
+            last_name: last.into(),
+            temporary_first_name: first.into(),
+            temporary_last_name: last.into(),
+            choices: BOT_LOOK,
+        })?;
+        characters = client.characters()?;
+    }
+    let choice = characters
         .into_iter()
         .find(|row| row.status == 1 && selected.is_none_or(|id| id == row.guid))
         .ok_or("selected character unavailable")?;
@@ -1261,6 +1546,7 @@ const USAGE: &str = "usage: osfr-bot --gateway 127.0.0.1:PORT [--script FILE] [-
   [--guid N] [--ticket T] [--version V] [--reference DIR]
   [--account-store FILE --handoff-key-file FILE [--account N | --guid N]]
   [--broker-profile FILE] (instead of direct gateway credentials; --guid selects a listed character)
+  [--create \"First Last\"] (with --broker-profile: makes a character if the account has none)
   [--allow-lan] (the broker profile and its gateway may use a private-network or VPN address)
   [--name NAME] [--connection-id N] [--expect-timeout MS] [--quiet]";
 
@@ -1274,6 +1560,7 @@ fn config_from_args() -> Result<(BotConfig, Vec<Step>), String> {
     let mut steps = Vec::new();
     let mut broker_profile = None::<PathBuf>;
     let mut allow_lan = false;
+    let mut create = None::<String>;
     while let Some(key) = args.next() {
         if key == "--quiet" {
             quiet = true;
@@ -1301,6 +1588,7 @@ fn config_from_args() -> Result<(BotConfig, Vec<Step>), String> {
                         .map_err(|e| format!("--gateway: {e}"))?,
                 )
             }
+            "--create" => create = Some(value),
             "--broker-profile" => broker_profile = Some(value.into()),
             "--script" => {
                 let text = fs::read_to_string(&value).map_err(|e| format!("{value}: {e}"))?;
@@ -1337,6 +1625,7 @@ fn config_from_args() -> Result<(BotConfig, Vec<Step>), String> {
             guid,
             connection_id.unwrap_or(std::process::id()),
             allow_lan,
+            create.as_deref(),
         )?;
         gateway = Some(handoff.0);
         guid = Some(handoff.1);
@@ -1422,6 +1711,26 @@ mod handshake_tests {
     use osfr_tools::session::SessionRequest;
 
     /// A hostile realm's groups: 300 KB of them inside each other once overflowed the stack.
+    #[test]
+    fn group_battle_steps_parse_and_go_carries_the_cards_numbers() {
+        assert_eq!(parse_step("group-invite Bo Tester"), Ok(Some(Step::GroupInvite("Bo Tester".into()))));
+        assert_eq!(parse_step("battle 77"), Ok(Some(Step::Battle(77))));
+        assert_eq!(parse_step("battle-join 500"), Ok(Some(Step::BattleJoin(Some(500)))));
+        assert!(parse_step("group-invite 2").is_err() && parse_step("battle Bo").is_err());
+        let fight = Step::Fight { post: [1.0, 2.0, 3.0], radius: 9.0, ms: 500, text: Some(7), last: 0 };
+        assert_eq!(parse_step("fight 1 2 3 9 500 7"), Ok(Some(fight)));
+        assert_eq!(parse_step("use 5 1 2 3"), Ok(Some(Step::Use(5, [1.0, 2.0, 3.0]))));
+        assert!(parse_step("fight 1 2 3").is_err());
+        let enemy = FIGHT_ACTORS << 48 | 3;
+        let step = move_request(enemy, [1.0, 2.0, 3.0], [0.0; 3]);
+        assert_eq!(enemy_news(&step), Some((enemy, Some([1.0, 2.0, 3.0]))));
+        assert_eq!(enemy_news(&move_request(7, [1.0; 3], [0.0; 3])), None, "a player");
+        assert!(enemy_news(&step[..12]).is_none());
+        let card = [41, 0, 114, 0, 1, 2, 3, 4, 5, 6, 7, 8, 99];
+        assert_eq!(battle_go(&card).unwrap(), [41, 0, 108, 0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 0, 0, 0, 0, 0]);
+        assert!(battle_go(&card[..9]).is_none());
+    }
+
     #[test]
     fn groups_have_a_depth_and_a_count() {
         let group = |children: &[Vec<u8>]| {

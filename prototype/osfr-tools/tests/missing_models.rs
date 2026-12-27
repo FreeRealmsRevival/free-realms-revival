@@ -21,7 +21,7 @@ const DANCE_FLOOR: i32 = 11_037;
 const HUMAN_BOY: i32 = 1;
 const PIXIE_BOY: i32 = 2;
 const HEAD: i32 = 1;
-const LINE: &str = "That item does not fit your character.";
+const LINE: &str = "That item doesn't fit your character.";
 
 fn data(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("data").join(name)

@@ -142,7 +142,10 @@ fn ports(config: &Config, found: &mut Vec<Finding>) {
                 "{kind} port {} is taken. Is the launcher playing or hosting, or is another server running? Close that first.",
                 address.port()
             ))),
-            Err((_, error)) => found.push(bad(format!("{kind} port {} cannot be opened: {error}", address.port()))),
+            Err((_, error)) => {
+                let error = osfr_tools::udp_wait::in_words(address, error);
+                found.push(bad(format!("{kind} port {} can't be opened: {error}", address.port())));
+            }
         }
     }
     if found.len() == before {

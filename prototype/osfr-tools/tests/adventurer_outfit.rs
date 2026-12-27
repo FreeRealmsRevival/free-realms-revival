@@ -1,7 +1,7 @@
 //! The Adventurer has no starter kit in `profiles.json`: it wears the creation clothes
 //! `apply_identity` gives it once. A save whose Adventurer lost them could never switch back,
 //! since the client's `ProcessProfileSwap` (`00bfb620`) needs Chest and Legs on every job (native
-//! run 2026-11-07: the HUD job arrow stuck on "missing a required Chest or Legs item").
+//! run 2026-11-07: the HUD job arrow stuck on "needs a chest item and a legs item").
 use osfr_tools::gameplay::Gameplay;
 use std::path::PathBuf;
 
@@ -41,7 +41,7 @@ fn a_bare_adventurer_is_dressed_in_its_creation_clothes_on_the_way_back() {
 
     let replies = select(&mut game, 1);
     assert!(
-        !says(&replies, "missing a required Chest or Legs"),
+        !says(&replies, "needs a chest item and a legs item"),
         "the switch back was refused"
     );
     assert_eq!(game.active_profile(), Some(1), "back in the Adventurer");

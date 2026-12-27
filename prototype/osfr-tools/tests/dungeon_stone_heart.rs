@@ -629,7 +629,7 @@ fn stone_heart_hideaway_is_singular_level_gated_and_pays_through_gateway_once() 
 
 /// 2026-07-01 12:00 UTC: outside Festival of Hearts (FRX-7).
 const SUMMER_MS: u64 = 1_782_907_200_000;
-const CLOSED: &str = "Stone Heart's Hideaway only stands during Festival of Hearts.";
+const CLOSED: &str = "Stone Heart's Hideaway is only here during Festival of Hearts.";
 
 /// FRX-7: outside Festival of Hearts every start route refuses the hideaway with the event's
 /// name and starts nothing: Go on a screen opened during the event, portal Play and

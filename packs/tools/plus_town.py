@@ -1,6 +1,6 @@
 """Paint Sanctuary in high detail: python3 packs/tools/plus_town.py [--only NAME ...] [--out DIR]
 
-Needs numpy, scipy and Pillow 12. Writes packs/plus-town-sanctuary/client/*.dds: the ground 2048
+Needs numpy, scipy and Pillow 13. Writes packs/plus-town-sanctuary/client/*.dds: the ground 2048
 pixels wide, all else two to four times the size of the game's own. The plain drawing comes from
 plus_looks.py; here it gets its small detail. Where a leaf or a board sits in a picture of an object
 is a fact about the game's shape; all paint is ours.

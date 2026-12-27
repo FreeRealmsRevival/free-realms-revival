@@ -318,7 +318,7 @@ impl Gameplay {
         };
         if !unlocked {
             out.replies.push(chat::system(&format!(
-                "The {} job is not unlocked in this save.",
+                "You haven't unlocked the {} job.",
                 gather.word()
             )));
             return Ok(());
@@ -380,7 +380,7 @@ impl Gameplay {
             // Don't offer a board whose completion would fail the payout job check.
             if self.profiles.as_ref().map(Profiles::active) != Some(gather.job()) {
                 out.replies.push(chat::system(&format!(
-                    "Equip your {} outfit before starting this game.", gather.word()
+                    "Put on your {} outfit before you start this game.", gather.word()
                 )));
                 return Ok(());
             }
@@ -450,19 +450,19 @@ impl Gameplay {
         }
         let spec = match job {
             CraftingJob::Chef => Spec {
-                switch: "Switch to Chef before cooking.",
-                pending: "Accept the cooking objective and finish its earlier steps first.",
-                shortage: "StrongArm Stew requires 4 Bat Meat, 4 Gummyfruit, 4 Rainleaf and 4 Spice.",
+                switch: "Switch to Chef before you cook.",
+                pending: "Take the cooking quest and finish its earlier steps first.",
+                shortage: "You need 4 Bat Meat, 4 Gummyfruit, 4 Rainleaf and 4 Spice to make StrongArm Stew.",
             },
             CraftingJob::Blacksmith => Spec {
-                switch: "Switch to Blacksmith before forging.",
-                pending: "Accept the forging objective and finish its earlier steps first.",
-                shortage: "Forging requires 10 Copper Bars, 5 Turquoise, 2 Wooden Planks and 4 Thorny Fasteners.",
+                switch: "Switch to Blacksmith before you forge.",
+                pending: "Take the forging quest and finish its earlier steps first.",
+                shortage: "You need 10 Copper Bars, 5 Turquoise, 2 Wooden Planks and 4 Thorny Fasteners to forge this.",
             },
             CraftingJob::Miner => Spec {
-                switch: "Switch to Miner before smelting.",
-                pending: "Accept the smelting objective and finish its earlier steps first.",
-                shortage: "Smelting requires 5 Copper Ore and 3 Singing Coal. Mine the accepted nearby ore objective first.",
+                switch: "Switch to Miner before you smelt.",
+                pending: "Take the smelting quest and finish its earlier steps first.",
+                shortage: "You need 5 Copper Ore and 3 Singing Coal to smelt this. Mine the ore for your quest first.",
             },
         };
         let profile = job.profile_id();
@@ -886,6 +886,10 @@ impl Gameplay {
             let opening_recipe = job.opening_recipe_id();
             // Only the opening's own recipe counts for its objective.
             let own = self.craft_recipe_keys(job).is_some_and(|(last, own)| last == own);
+            if own && self.opening.is_some() {
+                // The Games window switches into the job itself, which can be the goal before.
+                self.opening_equipment_events(out)?;
+            }
             if own && self.opening_craft_pending(opening_recipe) {
                 let quantity = if job == CraftingJob::Miner {
                     transaction.grants.iter().filter(|(id, _)| *id == 21785).map(|(_, n)| *n).sum()

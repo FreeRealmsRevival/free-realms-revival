@@ -17,11 +17,11 @@ use crate::{
     world_challenge::{self, Challenge, Challenges, End, Session, Setup, Step},
 };
 
-const UNAVAILABLE: &str = "That challenge is not available right now.";
+const UNAVAILABLE: &str = "That challenge isn't available right now.";
 const BUSY: &str = "Finish what you are doing before you start a challenge.";
 const FAR: &str = "Move closer to the challenge giver, then try again.";
-const NO_ROOM: &str = "Not enough open ground. Try starting this challenge again.";
-const UNPAID: &str = "Your reward could not be paid.";
+const NO_ROOM: &str = "There isn't enough open ground here. Try starting this challenge again.";
+const UNPAID: &str = "Couldn't give you your reward.";
 
 /// The offer on the start screen, or the run after it.
 #[derive(Clone, Copy)]
@@ -105,12 +105,15 @@ impl State {
     /// Drop an unstarted or just-refused run, telling the client to close its start screen.
     fn cancel(&mut self, out: &mut Outcome, text: &str) {
         if let Some(offered) = self.offered.take() {
+            let started = self.runs.state(offered.instance) == Some(RunState::Playing);
             let _ = self.runs.disconnect();
             out.replies.push(chat::system(text));
-            out.replies.push(minigame::state_remove_packet(
-                offered.instance,
-                offered.id as i32,
-            ));
+            let (instance, game) = (offered.instance, offered.id as i32);
+            if started {
+                out.replies.push(minigame::state_remove_packet(instance, game));
+            } else {
+                out.replies.extend(minigame::unstarted_end_packets(instance, game));
+            }
         }
     }
 }

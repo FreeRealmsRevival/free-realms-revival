@@ -343,7 +343,7 @@ impl Gather {
     /// The refusal for a game above the player's rank: which job, and at which level.
     pub fn rank_refusal(self, game: i32) -> String {
         let (job, floor) = (self.word(), self.rank_floor(game));
-        format!("Your {job} rank is too low for that game. You need {job} level {floor}.")
+        format!("You need to be a level {floor} {job} to play that game.")
     }
 
     /// Capitalised job word used by the NPC refusal messages.
@@ -503,7 +503,7 @@ pub enum Denied {
 impl Denied {
     pub fn message(self) -> String {
         match self {
-            Self::Gone => "That has already been gathered. It will grow back soon.".into(),
+            Self::Gone => "Someone already gathered that. It'll grow back soon.".into(),
             Self::Busy => "Finish what you are doing first.".into(),
             Self::TooFar => "Move closer to use that.".into(),
             // (R) T503 wording; the client has no reader for this refusal.

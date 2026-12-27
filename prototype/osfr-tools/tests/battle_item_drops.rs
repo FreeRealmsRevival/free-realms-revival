@@ -291,7 +291,7 @@ fn a_bag_with_no_slot_loses_only_the_drop() {
 
 /// (R) The refusal line `encounter_rewards.rs` owns; no recovered locale row
 /// names it, and T658 review item 8 added the chance drop to its wording.
-const REWARD_REFUSED: &str = "This reward, any prize item and any chance drop it carried were not granted: your coin balance or active job is at its limit.";
+const REWARD_REFUSED: &str = "You didn't get this reward or its items because you can't hold more coins or your current job can't earn more XP.";
 
 /// T658 review item 1/2: `realm win` is the developer shortcut, so it pays the
 /// deterministic prize, coins and XP but never mints the chance drop. A test

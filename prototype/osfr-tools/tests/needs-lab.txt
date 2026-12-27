@@ -110,7 +110,6 @@ progression_extras::source_content_ids_are_unique_and_locale_backed | No such fi
 progression_extras_content::every_achievement_sent_to_the_client_has_a_client_icon_and_category | No such file or directory (tests/progression_extras_content.rs:183)
 progression_extras_content::every_achievement_sent_to_the_client_names_a_client_trophy | No such file or directory (tests/progression_extras_content.rs:160)
 progression_extras_content::title_and_collection_ids_resolve_to_client_data | No such file or directory (tests/progression_extras_content.rs:30)
-quest_drops::a_full_bag_loses_the_drop_and_says_so_without_crediting | the original inventory.json of the opening content: the stand-in has no item that the character lacks (tests/quest_drops.rs:264)
 quest_engine::enabled_split_quests_send_their_goal_text_and_live_keys | No such file or directory (tests/quest_engine.rs:978)
 quest_engine::split_quest_locale_ids_resolve_to_exported_rows | No such file or directory (tests/quest_engine.rs:978)
 quest_prop_spawn_placements::every_placed_prop_is_drawn_at_its_cited_spawn_and_clickable | lab/reports/locale-id-to-text.json: No such file or directory (tests/common/npc_greetings.rs:77)

@@ -27,10 +27,16 @@
 
 use std::collections::BTreeMap;
 
-/// (R) How long an invite stays answerable. The client countdown below is the same number.
-pub const TTL_MS: u64 = 30_000;
-/// (R) Unit unverified (the swf `SetEncounterStartTimer`); the server deadline is authoritative.
-pub const COUNTDOWN: i32 = (TTL_MS / 1000) as i32;
+/// (R) Seconds the client counts down. Unit unverified (the swf `SetEncounterStartTimer`); the
+/// server deadline is authoritative.
+pub const COUNTDOWN: i32 = 30;
+/// (R) The answer to the end of that countdown still has to travel: the server waits so much longer.
+pub const LATE_MS: u64 = 3_000;
+/// (R) How long an invite stays answerable.
+pub const TTL_MS: u64 = COUNTDOWN as u64 * 1_000 + LATE_MS;
+/// (R) Who says yes even later is told that it is too late: a client that loads an area keeps the question
+/// on the screen, and it then tells the player "You accepted" (seen 39 s after the question).
+pub const TOLD_MS: u64 = 5 * 60_000;
 const INVITE_LEN: usize = 28;
 const REPLY_LEN: usize = 21;
 
@@ -119,6 +125,9 @@ pub struct Pending {
 #[derive(Clone, Debug, Default)]
 pub struct Invites {
     rows: BTreeMap<u64, Pending>,
+    /// Invites whose inviter left or whose time is up: the client may still show the question, and
+    /// who says yes to it within `TOLD_MS` is told why nothing happens.
+    called_off: BTreeMap<u64, Pending>,
 }
 
 impl Invites {
@@ -129,6 +138,7 @@ impl Invites {
         if self.rows.contains_key(&invitee) || self.rows.len() >= cap {
             return false;
         }
+        self.called_off.remove(&invitee);
         self.rows.insert(invitee, row);
         true
     }
@@ -165,10 +175,25 @@ impl Invites {
         self.rows.is_empty()
     }
 
-    /// Keep only the rows `keep` accepts (World's per-step sweep: expired, a player gone, or
-    /// the inviter no longer in its run).
+    /// Keep only the rows `keep` accepts.
     pub fn retain(&mut self, mut keep: impl FnMut(u64, &Pending) -> bool) {
         self.rows.retain(|invitee, row| keep(*invitee, row));
+        self.called_off.retain(|invitee, row| keep(*invitee, row));
+    }
+
+    /// World's per-step sweep: drop what is long over or whose invitee is not `placed`, and call off
+    /// what is expired or no longer `stands` because the inviter left the run.
+    pub fn sweep(&mut self, now_ms: u64, placed: impl Fn(u64) -> bool, stands: impl Fn(u64, &Pending) -> bool) {
+        self.retain(|invitee, row| now_ms < row.deadline_ms + TOLD_MS && placed(invitee));
+        let (rows, off): (BTreeMap<_, _>, BTreeMap<_, _>) =
+            std::mem::take(&mut self.rows).into_iter().partition(|(invitee, row)| now_ms < row.deadline_ms && stands(*invitee, row));
+        self.rows = rows;
+        self.called_off.extend(off);
+    }
+
+    /// The invite this player answers too late: its inviter has left, or its time is up. One answer each.
+    pub fn take_called_off(&mut self, invitee: u64, now_ms: u64) -> Option<Pending> {
+        self.called_off.remove(&invitee).filter(|row| now_ms < row.deadline_ms + TOLD_MS)
     }
 }
 
@@ -290,5 +315,15 @@ mod tests {
         assert_eq!(table.rows.len(), 1);
         table.retain(|_, _| false);
         assert!(table.rows.is_empty());
+        // Its time is up: no longer answerable, but who says yes can be told, for a while and once.
+        let told = |now_ms: u64| {
+            let mut table = Invites::default();
+            table.offer(202, pending(101, 5), 0, 8);
+            table.sweep(now_ms, |_| true, |_, _| true);
+            assert!(table.live(202, now_ms).is_none() && table.is_empty());
+            (table.take_called_off(202, now_ms).is_some(), table.take_called_off(202, now_ms).is_some())
+        };
+        assert_eq!(told(1_000), (true, false));
+        assert_eq!(told(1_000 + TOLD_MS), (false, false));
     }
 }

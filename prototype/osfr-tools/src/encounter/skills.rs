@@ -562,6 +562,10 @@ impl EncounterEngine {
         out: &mut EncounterOutcome,
     ) {
         for &guid in targets {
+            if self.is_duel_foe(guid) {
+                self.send_to_duel_foe("stun", duration_ms.min(60_000) as u32);
+                continue;
+            }
             if self.enemy(guid).is_some_and(|(_, s)| s.health > 0) && !self.shielded(guid) {
                 let until = now_ms.saturating_add(duration_ms);
                 self.skills

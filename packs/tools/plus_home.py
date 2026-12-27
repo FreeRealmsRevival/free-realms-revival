@@ -78,17 +78,17 @@ PIECES = [
     Piece("supper", "picture_wide", 240, "The Fish Who Stayed for Supper",
           "It only came to ask the way. That was four soups ago.", OAK),
     Piece("lighthouse", "picture_wide", 240, "Goodnight, Lighthouse",
-          "The lighthouse says goodnight to every boat. It is a long evening.", SEA),
+          "The lighthouse says goodnight to every boat. It's a long evening.", SEA),
     Piece("hen", "picture_tall", 260, "Portrait of a Very Good Hen",
-          "She sat still for nine days. The painter did not ask her to.", GOLD),
+          "She sat still for nine days. The painter didn't ask her to.", GOLD),
     Piece("teacup", "picture_tall", 210, "Moon in a Teacup",
-          "Best served warm, just before bed. Do not add milk. The moon is ticklish.", PLUM),
+          "Best served warm, just before bed. Don't add milk. The moon is ticklish.", PLUM),
     Piece("balloon", "picture_tall", 210, "Two Friends, Going Up",
           "One of them has the map. The other one ate it.", PINE),
     Piece("open_door", "picture_tall", 0, "The Open Door",
-          "Dot painted this for people who know what a door is for. It cannot be bought.", GOLD),
+          "Dot painted this for people who know what a door is for. You can't buy it.", GOLD),
     Piece("house_rug", "rug", 280, "Come-In Rug",
-          "The first thing a guest sees, right before the biscuits."),
+          "The first thing a guest sees, right before the cookies."),
     Piece("patch_rug", "rug", 260, "Rug of Leftovers",
           "Twenty-four pieces of other rugs. They have become good friends."),
     Piece("pond_rug", "rug_round", 250, "Indoor Pond Rug",
@@ -98,7 +98,7 @@ PIECES = [
     Piece("boats", "panel", 45, "Paper Boats Wallpaper",
           "One square of wall, three big steps wide. The squares fit together on every side."),
     Piece("lemons", "panel", 45, "Lemon Tree Wallpaper",
-          "One square of wall, three big steps wide. Please do not lick the wall."),
+          "One square of wall, three big steps wide. Please don't lick the wall."),
     Piece("stars", "panel", 45, "Sleepy Stars Wallpaper",
           "One square of wall, three big steps wide. The stars are already in their nightcaps."),
     Piece("planks", "panel", 40, "Honey Plank Floor",
@@ -110,13 +110,13 @@ PIECES = [
     Piece("story_chair", "36157", 160, "Chair for a Long Story",
           "Soft enough for the listener. The teller has to stand and do the voices."),
     Piece("lamp", "36142", 190, "Lamp That Waits Up",
-          "It stays on until the last guest is home. Then it pretends that it was asleep."),
+          "It stays on until the last guest is home. Then it pretends it was asleep."),
     Piece("borrowed_books", "36111", 230, "Shelf for Borrowed Books",
-          "Hang it on a wall. It is empty, because all the books are out visiting. They will be back."),
+          "Hang it on a wall. It's empty, because all the books are out visiting. They'll be back."),
     Piece("goodbye_bench", "36165", 140, "Bench for Long Goodbyes",
           "For guests who say 'well, I should go' and then stay another hour."),
     Piece("welcome_clock", "welcome_clock", 0, "The Welcome Clock",
-          "All eight parts, home again. It is always just the right time to come in."),
+          "All eight parts, home again. It's always just the right time to come in."),
 ]  # fmt: skip
 # Another dye than the game's own piece has, of the ones the game mixes for furniture.
 # The shelf is dyed all over, so its dye is the colour of wood: 250 (midnight) made it one dark blue block.
@@ -192,27 +192,27 @@ def quests(say: Texts, items: dict[str, int]) -> list[dict[str, object]]:
 
     first = quest(
         QUEST, "Somebody at the Door",
-        "Dot Hearthwick has made far too many biscuits. She needs guests. Invite two people who stand close by in Sanctuary: Poe Tatters, who plays cards, and Bordon Cloo, the chef.",
-        "Oh! A visitor! Come in, come in. Well, almost in. I sell things for homes, you see, and I sell them on the doorstep. But I baked for twelve and nobody has come. Would you ask Poe Tatters and Bordon Cloo to tea? Bordon is by the cooking table, and Poe is near the banker. I will find you something nice for your floor.",
-        "They are both coming! I must find more chairs. Here, this rug is for your own house. Put it by the door, and somebody will step on it sooner or later. That is how friends begin.",
+        "Dot Hearthwick has made far too many cookies. She needs guests. Invite two people who stand close by in Sanctuary: Poe Tatters, who plays cards, and Bordon Cloo, the chef.",
+        "Oh! A visitor! Come in, come in. Well, almost in. I sell things for homes, you see, and I sell them on the doorstep. But I baked for twelve and nobody has come. Would you ask Poe Tatters and Bordon Cloo to tea? Bordon is by the cooking table, and Poe is near the banker. I'll find you something nice for your floor.",
+        "They're both coming! I must find more chairs. Here, this rug is for your own house. Put it by the door, and somebody will step on it sooner or later. That's how friends begin.",
         25, "house_rug")
     first["objectives"] = [
         talk(say, 1, POE, "Invite Poe Tatters, near the banker, to tea", [
             ("Tea at Dot's? I would love to. I can show my card trick. You pick a card, and I find it in my hat.", "Bring the cards!"),
-            ("And the hat. Tell her that I will come. Tell her too that her clock is late. It has not chimed all week.", "I will tell her."),
+            ("And the hat. Tell her I'll come. And tell her that her clock is late. It hasn't chimed all week.", "I'll tell her."),
         ]),
         talk(say, 2, BORDON, "Invite Bordon Cloo, by the cooking table, to tea", [
-            ("Dot has biscuits? How many? No, do not tell me. I will bring a very small soup, to be polite.", "How small is small?"),
+            ("Dot has cookies? How many? No, don't tell me. I'll bring a very small soup, to be polite.", "How small is small?"),
             ("One bathtub.", "See you at tea!"),
         ]),
-        talk(say, 3, DOT, "Go back to Dot and tell her that they are coming", []),
+        talk(say, 3, DOT, "Go back to Dot and tell her they're coming", []),
     ]  # fmt: skip
 
     second = quest(
         QUEST + 1, "The Clock That Went Out",
-        "Dot's Welcome Clock got tired of waiting for guests. Its eight parts travelled by warpstone to look for some. Each part is close to a different warpstone. Bring them all home.",
-        "Poe is right. The clock is late, because the clock is gone! It used to chime whenever somebody came in. Nobody came for so long that its eight parts went out to look for guests. They travelled by warpstone. The Big Hand got no further than our own. It loves to point at the others. Would you follow them? None of them went far from a warpstone. They have very short legs.",
-        "Listen! It is chiming! That means somebody came in, and that is you. Take the clock home with you. No, really. It wants to see guests, and I think that your house will have more of them.",
+        "Dot's Welcome Clock got tired of waiting for guests. Its eight parts traveled by warpstone to look for some. Each part is close to a different warpstone. Bring them all home.",
+        "Poe is right. The clock is late, because the clock is gone! It used to chime whenever somebody came in. Nobody came for so long that its eight parts went out to look for guests. They traveled by warpstone. The Big Hand didn't get any farther than ours. It loves to point at the others. Would you follow them? None of them went far from a warpstone. They have very short legs.",
+        "Listen! It's chiming! That means somebody came in, and that's you. Take the clock home with you. No, really. It wants to see guests, and I think your house will have more of them.",
         60, "welcome_clock")
     second["objectives"] = [
         {"kind": "collect_node", "id": n, "text_string_id": say(find.goal), "node_type": node_key(find), "quantity": 1, "source": source("Made for this quest.")}
@@ -226,21 +226,21 @@ def quests(say: Texts, items: dict[str, int]) -> list[dict[str, object]]:
 
     third = quest(
         QUEST + 2, "Open Door Day",
-        "Dot wants every house in Sanctuary to have guests. Cheer for the people who arrive at the warpstone. Then ask Tiger the Party Animal how to give a good party.",
-        "Now we do it properly. An Open Door Day! Everybody opens the house, everybody visits somebody. First, go to the warpstone and type /cheer for whoever steps out. People who are cheered at come back. Then ask Tiger the Party Animal about parties. He stands by the Spot the Difference game, and he has never been to a boring one.",
-        "You are ready. This picture is not for sale. I painted it for people who know what a door is for. Hang it up, open your house, and then go and see what the others have made.",
+        "Dot wants every house in Sanctuary to have guests. Cheer for the people who arrive at the warpstone. Then ask Tiger the Party Animal how to throw a good party.",
+        "Now let's do it properly. An Open Door Day! Everybody opens their house, and everybody visits somebody. First, go to the warpstone and type /cheer for whoever steps out. People who get a cheer come back. Then ask Tiger the Party Animal about parties. He stands by the Spot the Difference game, and he's never been to a boring one.",
+        "You're ready. This picture isn't for sale. I painted it for people who know what a door is for. Hang it up, open your house, and then go and see what the others have made.",
         40, "open_door")
     third["objectives"] = [
         {"kind": "emote_at", "id": 1, "text_string_id": say("Type /cheer beside the warpstone of Sanctuary"), "phrase_id": CHEER, "zone_id": 0,
          "position": [-1406.0, -27.8, 356.0], "radius": 20, "source": source("Quick chat Cheer.")},
         talk(say, 2, TIGER, "Ask Tiger the Party Animal in Sanctuary about parties", [
-            ("A good party needs three things. A door, somebody to come through it, and music. The door is the part that people forget.", "What do I do first?"),
-            ("Put out your best pieces, so that there is something to look at. Then tell your friends. Friends can visit you even when a house is new.", "And then?"),
+            ("A good party needs three things. A door, somebody to come through it, and music. The door is the part people forget.", "What do I do first?"),
+            ("Put out your best pieces, so there's something to look at. Then tell your friends. Friends can visit you even when a house is new.", "And then?"),
             ("Then dance, badly, so that everybody else feels brave.", "I can do that!"),
         ]),
         talk(say, 3, DOT, "Go back to Dot and tell her what Tiger said", [
             ("Quite right. Now, your house. Go home and press Submit. That puts your home in the Housing Directory. Then everybody can find your door, and leave you a vote.", "What if nobody comes?"),
-            ("Then you go first! Pick a house from the Housing Directory, walk in, look at everything and leave a kind vote. The one you visit may well visit you back.", "I will go visiting."),
+            ("Then you go first! Pick a house from the Housing Directory, walk in, look at everything and leave a kind vote. The one you visit may well visit you back.", "I'll go visiting."),
         ]),
     ]  # fmt: skip
     return [first, second, third]
@@ -321,14 +321,14 @@ def rows() -> dict[str, object]:
         "roles": ["quest_giver", "vendor"], "model_id": 24, "position": [-1265.2, -15.0, 374.5], "heading": 1.57, "scale": 1.0,
         "placement": "reference_data", "placement_source": "plus-home", "placement_confidence": "low",
         "position_reason": "(R) Chosen by us, at the houses of Sunrise Street; on the ground, clear of walls and people by the server's own terrain files.",
-        "greeting_string_id": say("Come in, come in! It is only a doorstep, but everybody is welcome on it. Would you like something for your wall, your floor, or for somebody to sit on?"),
+        "greeting_string_id": say("Come in, come in! It's only a doorstep, but everybody's welcome on it. Would you like something for your wall, your floor, or for somebody to sit on?"),
         "quest_ids_given": [q["id"] for q in story], "quests_given": [], "quests_accepted": [],
         "vendor_stock": "Pictures, rugs, wallpaper, floors and furniture", "services": [], "source": source(),
     }  # fmt: skip
     return {
         "mod.json": {
-            "format": 2, "id": PACK.name, "name": "Open Door Days", "version": "0.1.0", "author": "Free Realms Revival",
-            "description": "Twenty-two new things for your home, drawn for the revival, and a clock that ran away in eight parts. Three small quests. Not part of the original game.",
+            "format": 4, "id": PACK.name, "name": "Open Door Days", "version": "0.1.2", "author": "Free Realms Revival",
+            "description": "Twenty-two new things for your home, drawn for the revival, and a clock that ran away in eight parts. Three small quests. Not part of the original game. Voices made with AI.",
         },
         "tables/models.json": {"models": models},
         "tables/images.json": {"images": icons},

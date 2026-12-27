@@ -65,7 +65,7 @@ pub fn played(file: PathBuf) {
 fn send(base: &str, asset: &str) -> Sent {
     let url = match Url::release(&format!("{base}/{asset}")) {
         Ok(url) if reachable(&url) => url,
-        Ok(_) => return Sent::Not("GitHub cannot be reached.".into()),
+        Ok(_) => return Sent::Not("Can't reach GitHub.".into()),
         Err(error) => return Sent::Not(error),
     };
     match status(&url) {

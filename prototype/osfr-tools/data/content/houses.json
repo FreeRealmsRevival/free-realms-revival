@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "provenance": "Legacy Houses.json (AGPL-3.0 reference only; SHA256 854b2d3f009b916a928f66d57a42e2bf685dcc853e898d149580eefd26196d3c) supplies the provisional spawn and six-float bounds only for a row whose scene has no Lxzxrus zone file. Scenes, skies, spawns and build boxes come from Lxzxrus-Free-Realms-Server@37ef175 src/Resources/Zones/hsg_*.json Housing zone records (AlchemyDevelopment/Sanctuary housing data, generated in commit 03c251e) wherever that scene has one, except property 2's build box, which is the in-game !whereami readings in Lxzxrus commits 7ef1743 and e1dbdae; the skies of properties 18 and 26-29 come from Lxzxrus-Free-Realms-Server@37ef175 docs/research/housing-scout.md:113-145, property 25's starter row keeps the sky_test.xml placeholder (its scout sky is sky_sunstone_valley24, R), property 29's scene is the scout table's unverified hsg_hum_snowhill_01 (R), and properties 26-28's scenes are named by the client's Assets_manifest.txt lines 72611, 72694 and 73003; the closed farms 33-34 are the scout table's rows 144-145. Property 25 (Wilds Condo) is the starter; its icon names the client-manifest scene hsg_hum_condo_w_lot. Scene transition defaults (zone_type 2, geometry 214) remain reconstructed. No client property-to-scene map exists. No Legacy source code copied.",
+  "provenance": "Legacy Houses.json (AGPL-3.0 reference only; SHA256 854b2d3f009b916a928f66d57a42e2bf685dcc853e898d149580eefd26196d3c) supplies the provisional spawn and six-float bounds only for a row whose scene has no Lxzxrus zone file. Scenes, skies, spawns and build boxes come from Lxzxrus-Free-Realms-Server@37ef175 src/Resources/Zones/hsg_*.json Housing zone records (AlchemyDevelopment/Sanctuary housing data, generated in commit 03c251e) wherever that scene has one, except property 2's build box, which is the in-game !whereami readings in Lxzxrus commits 7ef1743 and e1dbdae; the skies of properties 18 and 26-29 come from Lxzxrus-Free-Realms-Server@37ef175 docs/research/housing-scout.md:113-145, property 25's starter row keeps the sky_test.xml placeholder (its scout sky is sky_sunstone_valley24, R), property 29's scene is the scout table's unverified hsg_hum_snowhill_01 (R), and properties 26-28's scenes are named by the client's Assets_manifest.txt lines 72611, 72694 and 73003; the farms 33-34 are the scout table's rows 144-145, and the scenes of 23, 24 and 30-33 were matched by comparing the spawn and build box with the ground of the client's scenes (see each source_tag). Property 25 (Wilds Condo) is the starter; its icon names the client-manifest scene hsg_hum_condo_w_lot. Scene transition defaults (zone_type 2, geometry 214) remain reconstructed. No client property-to-scene map exists. No Legacy source code copied.",
   "starter_property_id": 25,
   "starter_kit": {
     "item_id": 70429,
@@ -29,6 +29,7 @@
     ]
   },
   "client_evidence": [
+    "client: picture is the name before `_thumb.dds` in Images.txt; HousingBrowser.gfx loads `<name>_thumb.dds` for a directory row. Pairing by the lot's icon name; lot 18 (snowdays) shares the Snowhill picture and the Wilds Farm 34 the half lot (R). The client has none for 23, 30 and 33: the green room borrows the apartment (both are one room), the Rumbledome lot Sunstone Valley and the Briarwood farm Briarwood, where they lie (R).",
     "client: notes/Build Guides/Gameplay/Housing.md#Data-and-formats lists housing UI/placement resources; no client lot/zone/build-box table.",
     "client: working OSFR Client Resources/Images/Images.txt resolves each Legacy IconId to a named icon; the client does not link those icons to scenes.",
     "community-manifest: lab/references/osfr-asset-manifest/Assets_manifest.txt lists 24 hsg_emptylot scene names; it supplies no property association.",
@@ -44,6 +45,7 @@
       "zone_id": 1,
       "name_id": 6514,
       "icon_id": 33439,
+      "picture": "blackspore_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -98,6 +100,7 @@
       "zone_id": 2,
       "name_id": 5103265,
       "icon_id": 47733,
+      "picture": "yacht_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -150,6 +153,7 @@
       "zone_id": 3,
       "name_id": 69974,
       "icon_id": 33593,
+      "picture": "bogshore_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -204,6 +208,7 @@
       "zone_id": 4,
       "name_id": 69975,
       "icon_id": 33596,
+      "picture": "briarfalls_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -258,6 +263,7 @@
       "zone_id": 5,
       "name_id": 5184,
       "icon_id": 31260,
+      "picture": "briarwood_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -312,6 +318,7 @@
       "zone_id": 6,
       "name_id": 69971,
       "icon_id": 37055,
+      "picture": "briarwoodtowers_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -395,13 +402,14 @@
       "enabled": false,
       "bounds_source": "legacy (R)",
       "scene_source": null,
-      "disabled_reason": "generic empty-lot icon has no unique region scene"
+      "disabled_reason": "a developers' test lot: its scene is hsg_emptylot_castle_01, but the client packs have none of its 16 .gck2 drawing chunks and none of its castle models (hsg_princess_tower_corner_01.adr and four more)"
     },
     {
       "property_id": 8,
       "zone_id": 8,
       "name_id": 69965,
       "icon_id": 33638,
+      "picture": "shroudedgladestairs_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -454,6 +462,7 @@
       "zone_id": 9,
       "name_id": 69964,
       "icon_id": 33445,
+      "picture": "shroudedglade_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -508,6 +517,7 @@
       "zone_id": 10,
       "name_id": 8322,
       "icon_id": 33121,
+      "picture": "lonelyisland_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -562,6 +572,7 @@
       "zone_id": 14,
       "name_id": 8320,
       "icon_id": 32638,
+      "picture": "seaside_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -616,6 +627,7 @@
       "zone_id": 15,
       "name_id": 69977,
       "icon_id": 33969,
+      "picture": "snowhillbatcave_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -668,6 +680,7 @@
       "zone_id": 16,
       "name_id": 69973,
       "icon_id": 33599,
+      "picture": "crystalmines_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -722,6 +735,7 @@
       "zone_id": 17,
       "name_id": 17432,
       "icon_id": 39401,
+      "picture": "shroudedgloam_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -776,6 +790,7 @@
       "zone_id": 18,
       "name_id": 441205,
       "icon_id": 41068,
+      "picture": "snowhill_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -816,13 +831,19 @@
       "enabled": true,
       "bounds_source": "legacy (R)",
       "scene_source": "community-manifest (R)",
-      "disabled_reason": null
+      "disabled_reason": null,
+      "deed": {
+        "item_id": 910300,
+        "store_bundle_ids": [],
+        "source": "(R) our own deed item, because no original deed was recovered; Type 16, NameId = name_id"
+      }
     },
     {
       "property_id": 19,
       "zone_id": 19,
       "name_id": 5185,
       "icon_id": 31266,
+      "picture": "snowhill_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -877,6 +898,7 @@
       "zone_id": 20,
       "name_id": 69976,
       "icon_id": 33617,
+      "picture": "valestream_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -931,6 +953,7 @@
       "zone_id": 21,
       "name_id": 69967,
       "icon_id": 33454,
+      "picture": "wugachug_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -985,6 +1008,7 @@
       "zone_id": 22,
       "name_id": 69966,
       "icon_id": 33439,
+      "picture": "blacksporeswamphouse_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -1034,6 +1058,7 @@
     },
     {
       "property_id": 23,
+      "picture": "apartment_home",
       "zone_id": 23,
       "name_id": 426811,
       "icon_id": 31263,
@@ -1061,18 +1086,35 @@
         0,
         0
       ],
-      "scene": null,
-      "source_tag": "legacy-reference:FreeRealms-Legacy@AGPL-3.0:Houses.json:Id=23;R:cap=9999;R:landmark-cap=0;R:scene-unavailable",
-      "enabled": false,
+      "scene": {
+        "name": "hsg_hum_chromakey_01",
+        "zone_type": 2,
+        "sky": "sky_housing_wilds.xml",
+        "tutorial": false,
+        "unknown": 1,
+        "zone_id": 23,
+        "update_radius": 0.0,
+        "geometry_id": 214,
+        "override_update_radius": true,
+        "wait_for_zone_ready": false
+      },
+      "source_tag": "legacy-reference:FreeRealms-Legacy@AGPL-3.0:Houses.json:Id=23;R:cap=9999;R:landmark-cap=0;client:hsg_hum_chromakey_01: the scene is one green room (hsg_chromakey_01.adr); its floor is y 8.0 as this spawn, and its walls x 231.7..276.7, z ..301.4 are the build box;R:sky sky_housing_wilds.xml;R:transition-defaults zone_type 2, geometry 214",
+      "enabled": true,
       "bounds_source": "legacy (R)",
-      "scene_source": null,
-      "disabled_reason": "generic empty-lot icon has no unique region scene"
+      "scene_source": "client-manifest (R)",
+      "disabled_reason": null,
+      "deed": {
+        "item_id": 910301,
+        "store_bundle_ids": [],
+        "source": "(R) our own deed item, because no original deed was recovered; Type 16, NameId = name_id"
+      }
     },
     {
       "property_id": 24,
       "zone_id": 24,
       "name_id": 420151,
       "icon_id": 27226,
+      "picture": "apartment_home",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -1097,12 +1139,23 @@
         0,
         0
       ],
-      "scene": null,
-      "source_tag": "legacy-reference:FreeRealms-Legacy@AGPL-3.0:Houses.json:Id=24;R:cap=9999;R:landmark-cap=0;R:scene-unavailable;client-manifest:Assets_manifest.txt:72337 hsg_hum_condo.gzne 67 bytes, two entries (R)",
-      "enabled": false,
+      "scene": {
+        "name": "hsg_hum_condo",
+        "zone_type": 2,
+        "sky": "sky_housing_wilds.xml",
+        "tutorial": false,
+        "unknown": 1,
+        "zone_id": 24,
+        "update_radius": 0.0,
+        "geometry_id": 214,
+        "override_update_radius": true,
+        "wait_for_zone_ready": false
+      },
+      "source_tag": "legacy-reference:FreeRealms-Legacy@AGPL-3.0:Houses.json:Id=24;R:cap=9999;R:landmark-cap=0;client:hsg_hum_condo: hsg_hum_condoAreas.xml area 4185 (centre 60, 4, 62, radius 20) covers this spawn and box; the room floor is y 4.68 at the spawn; all 20 chunks ship. The 67-byte .gzne only names one black ground texture: the room is made of models;R:sky sky_housing_wilds.xml;R:transition-defaults zone_type 2, geometry 214",
+      "enabled": true,
       "bounds_source": "legacy (R)",
-      "scene_source": null,
-      "disabled_reason": "hsg_hum_condo.gzne is a 67-byte, two-entry manifest stub (Assets_manifest.txt:72337; 84 raw bytes), probably interior only: the Apartment icon has no named community lot scene",
+      "scene_source": "client-manifest (R)",
+      "disabled_reason": null,
       "deed": {
         "item_id": 10337,
         "store_bundle_ids": [],
@@ -1114,6 +1167,7 @@
       "zone_id": 25,
       "name_id": 296,
       "icon_id": 38460,
+      "picture": "condo_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -1169,6 +1223,7 @@
       "zone_id": 26,
       "name_id": 6290,
       "icon_id": 27229,
+      "picture": "largewilds_home",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -1224,6 +1279,7 @@
       "zone_id": 27,
       "name_id": 6289,
       "icon_id": 27232,
+      "picture": "smallwilds_home",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -1278,6 +1334,7 @@
       "zone_id": 28,
       "name_id": 6775,
       "icon_id": 34759,
+      "picture": "vipclub_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -1332,6 +1389,7 @@
       "zone_id": 29,
       "name_id": 404,
       "icon_id": 38416,
+      "picture": "snowhilllodge_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -1372,10 +1430,16 @@
       "enabled": true,
       "bounds_source": "legacy (R)",
       "scene_source": "lxzxrus-scout (R)",
-      "disabled_reason": null
+      "disabled_reason": null,
+      "deed": {
+        "item_id": 910302,
+        "store_bundle_ids": [],
+        "source": "(R) our own deed item, because no original deed was recovered; Type 16, NameId = name_id"
+      }
     },
     {
       "property_id": 30,
+      "picture": "sunstonevalley_lot",
       "zone_id": 30,
       "name_id": 442333,
       "icon_id": 44468,
@@ -1403,12 +1467,23 @@
         0,
         0
       ],
-      "scene": null,
-      "source_tag": "legacy-reference:FreeRealms-Legacy@AGPL-3.0:Houses.json:Id=30;R:cap=9999;R:landmark-cap=0;R:scene-unavailable;R:inverted-legacy-box-components-normalized",
-      "enabled": false,
+      "scene": {
+        "name": "ssv_rumbledome_lot_01",
+        "zone_type": 2,
+        "sky": "sky_sunstone_valley24.xml",
+        "tutorial": false,
+        "unknown": 1,
+        "zone_id": 30,
+        "update_radius": 0.0,
+        "geometry_id": 214,
+        "override_update_radius": true,
+        "wait_for_zone_ready": false
+      },
+      "source_tag": "legacy-reference:FreeRealms-Legacy@AGPL-3.0:Houses.json:Id=30;R:cap=9999;R:landmark-cap=0;R:inverted-legacy-box-components-normalized;client:ssv_rumbledome_lot_01: the scene has the cage arena outside (gw_cage_fighter_arena_01_ext.adr), its ground is y 61.4 at this spawn (61.6) and level over the build box; all 16 chunks ship;R:sky sky_sunstone_valley24.xml;R:transition-defaults zone_type 2, geometry 214",
+      "enabled": true,
       "bounds_source": "legacy (R)",
-      "scene_source": null,
-      "disabled_reason": "Rumbledome icon has no matching community lot scene",
+      "scene_source": "client-manifest (R)",
+      "disabled_reason": null,
       "deed": {
         "item_id": 15955,
         "store_bundle_ids": [],
@@ -1420,6 +1495,7 @@
       "zone_id": 31,
       "name_id": 394,
       "icon_id": 38153,
+      "picture": "sunstonevalley_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -1444,18 +1520,35 @@
         0,
         0
       ],
-      "scene": null,
-      "source_tag": "legacy-reference:FreeRealms-Legacy@AGPL-3.0:Houses.json:Id=31;R:cap=9999;R:landmark-cap=0;R:scene-unavailable;R:inverted-legacy-box-components-normalized",
-      "enabled": false,
+      "scene": {
+        "name": "ssv_emptylot_wilds_01",
+        "zone_type": 2,
+        "sky": "sky_sunstone_valley24.xml",
+        "tutorial": false,
+        "unknown": 1,
+        "zone_id": 31,
+        "update_radius": 0.0,
+        "geometry_id": 214,
+        "override_update_radius": true,
+        "wait_for_zone_ready": false
+      },
+      "source_tag": "legacy-reference:FreeRealms-Legacy@AGPL-3.0:Houses.json:Id=31;R:cap=9999;R:landmark-cap=0;R:inverted-legacy-box-components-normalized;client:ssv_emptylot_wilds_01: the only other empty lot of the ssv (Sunstone Valley) family, with the sunstone rocks; its ground is y 61.4 at this spawn (61.6) and level exactly over the build box; all 16 chunks ship;R:sky sky_sunstone_valley24.xml;R:transition-defaults zone_type 2, geometry 214",
+      "enabled": true,
       "bounds_source": "legacy (R)",
-      "scene_source": null,
-      "disabled_reason": "Sunstone Valley icon has no matching community lot scene"
+      "scene_source": "client-manifest (R)",
+      "disabled_reason": null,
+      "deed": {
+        "item_id": 910303,
+        "store_bundle_ids": [],
+        "source": "(R) our own deed item, because no original deed was recovered; Type 16, NameId = name_id"
+      }
     },
     {
       "property_id": 32,
       "zone_id": 32,
       "name_id": 33944,
       "icon_id": 39773,
+      "picture": "dwarfdam_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -1480,15 +1573,32 @@
         0,
         0
       ],
-      "scene": null,
-      "source_tag": "legacy-reference:FreeRealms-Legacy@AGPL-3.0:Houses.json:Id=32;R:cap=9999;R:landmark-cap=0;R:scene-unavailable;R:inverted-legacy-box-components-normalized",
-      "enabled": false,
+      "scene": {
+        "name": "ssv_dwarf_dam_01",
+        "zone_type": 2,
+        "sky": "sky_sunstone_valley24.xml",
+        "tutorial": false,
+        "unknown": 1,
+        "zone_id": 32,
+        "update_radius": 0.0,
+        "geometry_id": 214,
+        "override_update_radius": true,
+        "wait_for_zone_ready": false
+      },
+      "source_tag": "legacy-reference:FreeRealms-Legacy@AGPL-3.0:Houses.json:Id=32;R:cap=9999;R:landmark-cap=0;R:inverted-legacy-box-components-normalized;client:ssv_dwarf_dam_01: icon hsg_mkt_dwarfdam and the scene have the same name; the scene has the river dam (sv_river_dam_01.adr); its ground is y 4.7 at this spawn (4.8); all 36 chunks ship;R:sky sky_sunstone_valley24.xml;R:transition-defaults zone_type 2, geometry 214",
+      "enabled": true,
       "bounds_source": "legacy (R)",
-      "scene_source": null,
-      "disabled_reason": "Dwarf Dam icon has no matching community lot scene"
+      "scene_source": "client-manifest (R)",
+      "disabled_reason": null,
+      "deed": {
+        "item_id": 910304,
+        "store_bundle_ids": [],
+        "source": "(R) our own deed item, because no original deed was recovered; Type 16, NameId = name_id"
+      }
     },
     {
       "property_id": 33,
+      "picture": "briarwood_lot",
       "zone_id": 33,
       "name_id": 435461,
       "icon_id": 36591,
@@ -1516,12 +1626,23 @@
         0,
         0
       ],
-      "scene": null,
-      "source_tag": "legacy-reference:FreeRealms-Legacy@AGPL-3.0:Houses.json:Id=33;R:cap=9999;R:landmark-cap=0;R:inverted-legacy-box-components-normalized;lxzxrus-scout:Lxzxrus-Free-Realms-Server@37ef175 docs/research/housing-scout.md:144 Farm plot, no house scene (R)",
-      "enabled": false,
+      "scene": {
+        "name": "farming_briarwood_farmstead_01",
+        "zone_type": 2,
+        "sky": "sky_briarwood24.xml",
+        "tutorial": false,
+        "unknown": 1,
+        "zone_id": 33,
+        "update_radius": 0.0,
+        "geometry_id": 214,
+        "override_update_radius": true,
+        "wait_for_zone_ready": false
+      },
+      "source_tag": "legacy-reference:FreeRealms-Legacy@AGPL-3.0:Houses.json:Id=33;R:cap=9999;R:landmark-cap=0;R:inverted-legacy-box-components-normalized;lxzxrus-scout:Lxzxrus-Free-Realms-Server@37ef175 docs/research/housing-scout.md:144 Farm plot (R);client:farming_briarwood_farmstead_01: farming_briarwood_farmstead_01Areas.xml area 4312 names Briarwood Farm and covers this spawn and box; the ground is y 0.1 there; the 12 chunks that do not ship are far from the farm, as in the open Wilds Farm (34);R:sky sky_briarwood24.xml;R:transition-defaults zone_type 2, geometry 214",
+      "enabled": true,
       "bounds_source": "legacy (R)",
-      "scene_source": null,
-      "disabled_reason": "farm plot, not a house zone (Lxzxrus housing-scout.md:144-145) (R)",
+      "scene_source": "client-manifest (R)",
+      "disabled_reason": null,
       "deed": {
         "item_id": 2215,
         "store_bundle_ids": [],
@@ -1533,6 +1654,7 @@
       "zone_id": 34,
       "name_id": 5409,
       "icon_id": 35450,
+      "picture": "wilds_halflot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [

@@ -829,7 +829,7 @@ mod tests {
         let giant = "Freestyle_<race>_<gender>_Head_GiantEars.adr";
         items.definitions.get_mut(&500).unwrap().model = giant.into();
         assert!(items.lacks_model(500) && items.lacks_model(22928) && !items.lacks_model(501));
-        assert!(items.cannot_wear(500).is_some_and(|why| why.contains("does not fit")));
+        assert!(items.cannot_wear(500).is_some_and(|why| why.contains("doesn't fit")));
         items.body = 1;
         assert!(!items.lacks_model(500) && !items.lacks_model(22928) && items.cannot_wear(500).is_none());
         assert!(items.read(&Writer::new(38, 4).i32(41).done()) && !items.is_worn(41));

@@ -15,14 +15,14 @@
 use super::*;
 
 /// (R) Local copy: no recovered client locale row exists for this refusal.
-const REWARD_UNREPRESENTABLE: &str = "This reward, any prize item and any chance drop it carried were not granted: your coin balance or active job is at its limit.";
+const REWARD_UNREPRESENTABLE: &str = "You didn't get this reward or its items because you can't hold more coins or your current job can't earn more XP.";
 
 /// (R) The same for a developer route that needs an encounter engine and has none.
 const NO_ACTIVE_ENCOUNTER: &str = "No encounter is active.";
 
 /// (R) The same refusal for a finished derby's flat completion payout (`derby_session.rs`). No
 /// recovered client locale row names it either, so it uses one bounded local line.
-pub(super) const DERBY_PAYOUT_REFUSED: &str = "Your demolition derby completion reward was not granted: your coin balance or Demo Derby Driver progress is at its limit.";
+pub(super) const DERBY_PAYOUT_REFUSED: &str = "You didn't get the demolition derby reward because you can't hold more coins or your Demo Derby Driver job can't earn more XP.";
 
 impl Gameplay {
     /// The active encounter engine, or one bounded refusal. Every developer

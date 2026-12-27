@@ -59,8 +59,8 @@ pub fn rank_floor(game: i32) -> u32 {
     match game {
         93 | 94 => 5,
         95 | 96 => 9,
-        97 | 98 => 13,
-        99 | 100 => 17,
+        97 | 98 | SUNSTONE_SILVER_GAME_ID => 13,
+        99 | 100 | SUNSTONE_GOLD_GAME_ID => 17,
         _ => 0,
     }
 }
@@ -73,10 +73,17 @@ pub fn is_sunstone_copper(game: i32) -> bool {
     matches!(game, 335 | 336)
 }
 
+/// MiniGameData 341, the valley silver vein.
+pub const SUNSTONE_SILVER_GAME_ID: i32 = 341;
+/// MiniGameData 343, the valley gold vein.
+pub const SUNSTONE_GOLD_GAME_ID: i32 = 343;
+
 /// Only the ordinary ore rows have Games-window entries. Rich and Valley rows
 /// are node starts; the loaded mining table must also offer the requested board.
 pub fn is_ore_row(game: i32) -> bool {
-    (COPPER_MINING_GAME_ID..=RICH_GOLD_MINING_GAME_ID).contains(&game) || is_sunstone_copper(game)
+    (COPPER_MINING_GAME_ID..=RICH_GOLD_MINING_GAME_ID).contains(&game)
+        || is_sunstone_copper(game)
+        || matches!(game, SUNSTONE_SILVER_GAME_ID | SUNSTONE_GOLD_GAME_ID)
 }
 
 /// Gateway content file name for the reconstructed Mining18 board.
@@ -1308,6 +1315,8 @@ impl Type8Engine {
                                 // GameLevel.OnVerifyMsg calls StopGame on a mismatched grid.
                                 // A desync is not a timed loss and cannot settle any progress.
                                 message(&mut out, id, self.game_id, "OnGameStoppedMsg")?;
+                                // The client did not quit, so 39/19 opens the results page.
+                                out.replies.push(score_packet(run, self.game_id));
                                 out.replies.extend(self.cancel().replies);
                                 out.changed = true;
                                 return Ok(out);
@@ -3215,7 +3224,8 @@ fn game_over(id: i32, game_id: i32, won: bool, elapsed: u32, score: u32) -> Vec<
     b
 }
 
-fn results(run: &Type8Run, won: bool, elapsed: u32, game_id: i32) -> Vec<Vec<u8>> {
+/// 39/47: the row of the results page. Without one the page is empty.
+fn score_packet(run: &Type8Run, game_id: i32) -> Vec<u8> {
     let mut scores = header(47, run.instance_id, game_id);
     scores.extend(1_i32.to_le_bytes());
     let name = b"scoreTotalScore";
@@ -3224,9 +3234,13 @@ fn results(run: &Type8Run, won: bool, elapsed: u32, game_id: i32) -> Vec<Vec<u8>
     for n in [-1_i32, 4, -1, -1, run.score as i32] {
         scores.extend(n.to_le_bytes());
     }
+    scores
+}
+
+fn results(run: &Type8Run, won: bool, elapsed: u32, game_id: i32) -> Vec<Vec<u8>> {
     vec![
         game_over(run.instance_id, game_id, won, elapsed, run.score),
-        scores,
+        score_packet(run, game_id),
         header(19, run.instance_id, game_id),
     ]
 }

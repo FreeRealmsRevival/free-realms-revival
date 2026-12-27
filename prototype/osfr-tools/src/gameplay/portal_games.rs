@@ -158,7 +158,7 @@ impl Gameplay {
             return Ok(out);
         }
         if out.replies.is_empty() {
-            out.replies.push(chat::system("You cannot start that activity here."));
+            out.replies.push(chat::system("You can't start that activity here."));
         }
         out.replies.extend(hud_back()?);
         Ok(out)
@@ -235,7 +235,7 @@ impl Gameplay {
         match kind {
             Kind::Kart => match self.kart_entry.as_ref().map(|kart| kart.admit_play(busy)) {
                 Some(Ok(())) => {
-                    self.commit_if_changed(|staged| staged.begin_kart_row(character, Some(id)))
+                    self.commit_if_changed(|staged| staged.begin_kart_row(character, Some(id), None))
                 }
                 Some(Err(denied)) => Ok(refused(denied.message())),
                 None => Ok(refused(EntryDenied::NoRace.message())),
@@ -276,10 +276,11 @@ impl Gameplay {
                     return Ok(refused(&gather.rank_refusal(game)));
                 }
                 let Some(spec) = self.type8(gather).and_then(|e| e.spec_for(Some(game))) else {
-                    return Ok(refused("Gathering is not available in this campaign."));
+                    return Ok(refused("You can't gather here."));
                 };
                 if !payout_fits(&self.inventory, spec) {
-                    return Ok(refused("Your bag is full. Make room before gathering."));
+                    let items = spec.outputs.iter().map(|output| output.definition_id);
+                    return Ok(refused(self.inventory.gather_refusal(items, "Your bag is full. Make room before you gather.")));
                 }
                 self.commit_if_changed(|staged| {
                     let mut out = Outcome::default();

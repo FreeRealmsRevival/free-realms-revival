@@ -196,7 +196,7 @@
    "key": "plus-story-lamp-part",
    "name": "Lamp Part",
    "name_id": 7320108,
-   "model_id": 3102,
+   "model_id": 1897,
    "scale": 1.0,
    "composite_effect_id": 5386,
    "interact_range": 6,
@@ -244,7 +244,7 @@
    "key": "plus-story-cake-ingredient",
    "name": "Cake Ingredient",
    "name_id": 7320110,
-   "model_id": 1573,
+   "model_id": 4203,
    "scale": 1.0,
    "composite_effect_id": 5386,
    "interact_range": 6,
@@ -268,8 +268,8 @@
    "key": "plus-story-lost-hat",
    "name": "Hat Box",
    "name_id": 7320111,
-   "model_id": 17,
-   "scale": 1.0,
+   "model_id": 1910,
+   "scale": 0.5,
    "composite_effect_id": 5386,
    "interact_range": 6,
    "cursor_id": 17,
@@ -1199,9 +1199,9 @@
    "pool_key": "plus-story-lamp-part",
    "zone_definition_id": 1,
    "position": [
-    -1290.0,
-    -15.0,
-    298.0
+    -1294.0,
+    -14.95,
+    301.0
    ],
    "heading": 0,
    "source_tag": "reconstructed",
@@ -1274,9 +1274,9 @@
    "pool_key": "plus-story-cake-ingredient",
    "zone_definition_id": 1,
    "position": [
-    -1498.6,
-    -34.9,
-    383.4
+    -1498.0,
+    -34.7,
+    369.0
    ],
    "heading": 0,
    "source_tag": "reconstructed",
@@ -1289,9 +1289,9 @@
    "pool_key": "plus-story-cake-ingredient",
    "zone_definition_id": 1,
    "position": [
-    -1492.0,
-    -35.1,
-    402.1
+    -1475.0,
+    -35.32,
+    411.0
    ],
    "heading": 0,
    "source_tag": "reconstructed",
@@ -1304,9 +1304,9 @@
    "pool_key": "plus-story-cake-ingredient",
    "zone_definition_id": 1,
    "position": [
-    -1486.4,
-    -35.2,
-    409.8
+    -1467.0,
+    -35.75,
+    406.0
    ],
    "heading": 0,
    "source_tag": "reconstructed",
@@ -1319,9 +1319,9 @@
    "pool_key": "plus-story-cake-ingredient",
    "zone_definition_id": 1,
    "position": [
-    -1504.4,
-    -34.61,
-    380.2
+    -1503.0,
+    -34.2,
+    368.0
    ],
    "heading": 0,
    "source_tag": "reconstructed",
@@ -1334,9 +1334,9 @@
    "pool_key": "plus-story-cake-ingredient",
    "zone_definition_id": 1,
    "position": [
-    -1489.2,
-    -35.0,
-    416.9
+    -1468.0,
+    -35.25,
+    423.0
    ],
    "heading": 0,
    "source_tag": "reconstructed",
@@ -1349,9 +1349,9 @@
    "pool_key": "plus-story-cake-ingredient",
    "zone_definition_id": 1,
    "position": [
-    -1491.0,
-    -35.1,
-    394.0
+    -1488.0,
+    -33.9,
+    369.0
    ],
    "heading": 0,
    "source_tag": "reconstructed",
@@ -1379,9 +1379,9 @@
    "pool_key": "plus-story-lost-hat",
    "zone_definition_id": 1,
    "position": [
-    -2085.2,
-    -31.3,
-    1131.0
+    -2089.0,
+    -32.35,
+    1135.0
    ],
    "heading": 0,
    "source_tag": "reconstructed",

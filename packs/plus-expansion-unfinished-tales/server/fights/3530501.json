@@ -1,0 +1,464 @@
+{
+ "schema_version": 1,
+ "id": 3530501,
+ "kind": "battle",
+ "title_id": 7489014,
+ "description_id": 7489015,
+ "icon_id": 39979,
+ "difficulty": 2,
+ "entry": {
+  "min_combat_level": 14,
+  "quest_ids": [
+   4120505
+  ],
+  "starter": {
+   "definition": "dorn",
+   "at": [
+    472,
+    65.3,
+    1749
+   ],
+   "roam": 0
+  }
+ },
+ "place": {
+  "zone": 1290,
+  "arena": "gl_gloam_invasion",
+  "arrive": [
+   618,
+   69.25,
+   481
+  ],
+  "exit_door": [
+   624,
+   69.05,
+   484
+  ],
+  "heading": [
+   -0.53,
+   0,
+   -0.85
+  ]
+ },
+ "rules": {
+  "knockouts": 10,
+  "group_max": 4,
+  "time_limit_s": 0,
+  "retry": true,
+  "score": {
+   "per_enemy": 300,
+   "per_knockout_left": 25000,
+   "knockout_penalty": 5000,
+   "quick_value": 100000,
+   "quick_loss_per_s": 500
+  },
+  "alone_damage_percent": 60
+ },
+ "kinds": {
+  "general": {
+   "definition_id": 3530520,
+   "name": "Nightmare Drahk",
+   "name_id": 7482005,
+   "model_id": 3956,
+   "rank": "dungeon_boss",
+   "boss": true,
+   "max_health": 60000,
+   "tags": [
+    "general"
+   ],
+   "behaviour": {
+    "notice": 60,
+    "chase_limit": 90,
+    "move_speed": 4.5,
+    "stance": {
+     "move": "chase",
+     "attack": "melee"
+    },
+    "rules": [
+     {
+      "id": "crack",
+      "when": {
+       "every": {
+        "ms": 12000,
+        "first_ms": 9000
+       }
+      },
+      "if": [
+       {
+        "target_within": 9
+       }
+      ],
+      "do": [
+       {
+        "telegraph": {
+         "say": {
+          "text_id": 7489000,
+          "how": "notice_red"
+         },
+         "ms": 2000,
+         "attack": "tales_crack"
+        }
+       }
+      ]
+     },
+     {
+      "id": "again",
+      "when": {
+       "health_below": {
+        "pct": 66
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7489001,
+         "how": "bubble"
+        }
+       },
+       {
+        "signal": {
+         "name": "again"
+        }
+       }
+      ]
+     },
+     {
+      "id": "once_more",
+      "when": {
+       "health_below": {
+        "pct": 33
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7489002,
+         "how": "bubble"
+        }
+       },
+       {
+        "signal": {
+         "name": "once_more"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "memory": {
+   "definition_id": 3530521,
+   "name": "Bad Memory",
+   "name_id": 7482006,
+   "model_id": 177,
+   "rank": "minion",
+   "tags": [
+    "memories"
+   ],
+   "behaviour": {
+    "notice": 40,
+    "chase_limit": 90,
+    "move_speed": 5.2,
+    "stance": {
+     "move": "chase",
+     "attack": "melee"
+    }
+   }
+  },
+  "gus": {
+   "definition_id": 3530522,
+   "name": "Gus Geargrinder",
+   "name_id": 7482007,
+   "model_id": 1639,
+   "rank": "object",
+   "side": "ally",
+   "nameplate": "normal",
+   "interact": {
+    "goal": "goodbye",
+    "cursor": 5,
+    "single_use": true
+   }
+  },
+  "dorn": {
+   "definition_id": 3530523,
+   "name": "Dorn Geargrinder",
+   "name_id": 7482001,
+   "model_id": 1640,
+   "rank": "object",
+   "side": "ally",
+   "nameplate": "normal"
+  }
+ },
+ "actors": {
+  "boss": {
+   "definition": "general",
+   "at": [
+    606,
+    69.05,
+    462
+   ],
+   "heading": 0.56,
+   "boss": true,
+   "protection": {
+    "tag": "memories",
+    "damage_percent": 0,
+    "effect": 15523
+   }
+  },
+  "gus": {
+   "definition": "gus",
+   "at": [
+    612,
+    69.05,
+    454
+   ],
+   "heading": 0.3,
+   "guarded_by": "general",
+   "guarded_text_id": 7489003
+  },
+  "dorn": {
+   "definition": "dorn",
+   "at": [
+    612,
+    69.05,
+    486
+   ],
+   "heading": 3.142
+  }
+ },
+ "points": {
+  "dark": [
+   [
+    598,
+    69.05,
+    458
+   ],
+   [
+    596,
+    69.05,
+    470
+   ],
+   [
+    622,
+    69.05,
+    458
+   ]
+  ]
+ },
+ "waves": [
+  {
+   "id": "first",
+   "when": {
+    "fight_started": {
+     "after_ms": 2500
+    }
+   },
+   "spawn": [
+    {
+     "definition": "memory",
+     "count": 2,
+     "at": "dark"
+    }
+   ]
+  },
+  {
+   "id": "again",
+   "when": {
+    "signal": {
+     "name": "again"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "memory",
+     "count": 3,
+     "at": "dark"
+    }
+   ]
+  },
+  {
+   "id": "once_more",
+   "when": {
+    "signal": {
+     "name": "once_more"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "memory",
+     "count": 3,
+     "at": "dark"
+    }
+   ]
+  }
+ ],
+ "objectives": [
+  {
+   "id": "boss",
+   "kind": "defeat",
+   "text_id": 7489004,
+   "target": {
+    "actor": "boss"
+   },
+   "primary": true
+  },
+  {
+   "id": "goodbye",
+   "kind": "collect",
+   "text_id": 7489005,
+   "target": {
+    "pickup": "goodbye",
+    "actor": "gus"
+   },
+   "count": 1,
+   "primary": true
+  }
+ ],
+ "script": [
+  {
+   "id": "running",
+   "when": {
+    "fight_started": {
+     "after_ms": 3500
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "on": "actor:dorn",
+     "say": {
+      "text_id": 7489006,
+      "how": "bubble"
+     }
+    }
+   ]
+  },
+  {
+   "id": "over_again",
+   "when": {
+    "signal": {
+     "name": "again"
+    }
+   },
+   "do": [
+    {
+     "say": {
+      "text_id": 7489007,
+      "how": "notice_yellow"
+     }
+    },
+    {
+     "on": "actor:dorn",
+     "say": {
+      "text_id": 7489008,
+      "how": "bubble"
+     },
+     "wait_ms": 2500
+    }
+   ]
+  },
+  {
+   "id": "over_once_more",
+   "when": {
+    "signal": {
+     "name": "once_more"
+    }
+   },
+   "do": [
+    {
+     "say": {
+      "text_id": 7489007,
+      "how": "notice_yellow"
+     }
+    },
+    {
+     "on": "actor:dorn",
+     "say": {
+      "text_id": 7489008,
+      "how": "bubble"
+     },
+     "wait_ms": 2500
+    }
+   ]
+  },
+  {
+   "id": "enough",
+   "when": {
+    "objective_done": {
+     "id": "boss"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "on": "actor:gus",
+     "say": {
+      "text_id": 7489009,
+      "how": "bubble"
+     }
+    },
+    {
+     "say": {
+      "text_id": 7489010,
+      "how": "notice_green"
+     },
+     "wait_ms": 1500
+    }
+   ]
+  },
+  {
+   "id": "goodbye",
+   "when": {
+    "talked": {
+     "tag": "actor:gus"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "on": "actor:dorn",
+     "say": {
+      "text_id": 7489011,
+      "how": "bubble"
+     }
+    },
+    {
+     "on": "actor:gus",
+     "say": {
+      "text_id": 7489012,
+      "how": "bubble"
+     },
+     "wait_ms": 3500
+    },
+    {
+     "on": "actor:gus",
+     "say": {
+      "text_id": 7489013,
+      "how": "bubble"
+     },
+     "wait_ms": 3500
+    },
+    {
+     "credit": {
+      "id": "goodbye"
+     },
+     "wait_ms": 3500
+    }
+   ]
+  }
+ ],
+ "rewards": {
+  "coins": 25,
+  "job_xp": 325,
+  "wheel": [],
+  "drops": []
+ },
+ "source": [
+  {
+   "kind": "reconstructed",
+   "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. Waves, boss, texts and rewards are ours; coins and experience stay within the shipped battles' own range."
+  }
+ ]
+}

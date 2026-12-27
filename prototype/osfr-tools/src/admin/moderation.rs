@@ -93,11 +93,11 @@ pub fn may_act(
     let actor_role = store
         .account_role(actor)
         .filter(|role| roles::allowed(*role, action))
-        .ok_or("Cannot do that: your account role does not allow this command.")?;
+        .ok_or("Can't do that: your account role doesn't allow this command.")?;
     let target = store
         .character(character)
         .map(|record| record.owner_account_id)
-        .ok_or("Cannot do that: no single character has that name.")?;
+        .ok_or("Can't do that: no single character has that name.")?;
     check_target(store, actor_role, actor, target)?;
     Ok(target)
 }

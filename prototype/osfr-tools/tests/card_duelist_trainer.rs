@@ -187,7 +187,7 @@ fn learning_card_duelist_unlocks_profile_120_once() {
 
     let learned = learn_card_duelist(&mut game, &sam, 1_000);
     assert!(learned.changed && said(&learned, "You learned the Card Duelist job"));
-    assert!(said(&learned, "starter outfit is unavailable"));
+    assert!(said(&learned, "starter outfit isn't available"));
     let mut expected = before.profiles.clone().unwrap().unlocked;
     expected.insert(CARD_DUELIST);
     assert_eq!(unlocked(&game), expected, "only Card Duelist is unlocked");

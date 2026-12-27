@@ -855,6 +855,11 @@ fn the_chest_that_ends_a_battle_gets_its_dot_when_it_can_be_claimed() {
         let standing = engine.standing_enemies();
         let shaman_left = standing.iter().any(|e| shamans.contains(&e.0));
         assert_eq!(notices(&packets, 1887), usize::from(!shaman_left), "once, after the last shaman");
+        // The list asks for the trolls until the last wave is down, and only then for the chest.
+        let run = engine.fight_run().unwrap();
+        let state = |id: &str| run.goal(id).unwrap().0;
+        assert!(state("trolls") != GoalState::Done || run.kills == foes, "a ticked goal with a wave to come");
+        assert!(state("treasure") != GoalState::Active || run.kills == foes, "the chest before its time");
         if let Some(foe) = standing.iter().min_by_key(|e| !shamans.contains(&e.0)) {
             (at, quiet) = (foe.1, 0);
             packets.extend(engine.attack(foe.0, at, BRAWLER, 0, now + 100).unwrap().replies);

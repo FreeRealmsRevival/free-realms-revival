@@ -89,6 +89,12 @@ pub(super) fn board(quest: &RawQuest, step: &Value) -> Option<i32> {
     if quest.id == 3_020_033 {
         return Some(if target == 2739 { 335 } else { 336 });
     }
+    if quest.id == 3_020_042 {
+        return Some(mining::SUNSTONE_SILVER_GAME_ID);
+    }
+    if quest.id == 3_020_039 {
+        return Some(mining::SUNSTONE_GOLD_GAME_ID);
+    }
     // Stay on the farm that grows the whole order, not the first one selling a shared crop.
     let offers = |b: &Board, id| b.spec.outputs.iter().any(|o| o.definition_id == id);
     BOARDS
@@ -103,6 +109,8 @@ pub(super) fn board(quest: &RawQuest, step: &Value) -> Option<i32> {
                 .count()
         })
         .map(|(&id, _)| id)
+        // Sunstones come from the valley veins only, which have no Games row.
+        .or_else(|| (step["kind"] == "gather_resource").then(|| BOARDS.iter().find(|(_, b)| offers(b, target)).map(|(&id, _)| id))?)
 }
 
 pub(super) fn smelt_recipe(goal: &Value) -> Option<u32> {
@@ -190,7 +198,7 @@ fn two_smelts_supply_each_ten_bar_order() {
 fn miner_records_require_the_iron_score_gold_ore_and_plunkawugs_grade() {
     let fixture = fixture();
     fixture.copy_content("recipes.json");
-    check_records(fixture, "Miner records", |q| matches!(q.id, 3100017 | 3100025 | 3956080));
+    check_records(fixture, "Miner records", |q| matches!(q.id, 3100010 | 3100011 | 3100017 | 3100025 | 3956080));
 }
 
 #[test]
@@ -224,7 +232,7 @@ fn gathering_boards_pay_their_quests_from_real_chains_and_falls() {
     fixture.copy_content("mining_nodes.json");
     check_records(fixture, "gathering", |q| {
         // The record challenges and Rucks have their own boundary runs above.
-        !matches!(q.id, 3100017 | 3100025 | 3953285 | 3953168 | 3953373)
+        !matches!(q.id, 3100010 | 3100017 | 3100025 | 3953285 | 3953168 | 3953373)
             && !sorts_mail(q)
             && q.objectives.iter().any(|o| board(q, o).is_some())
             && q.objectives.iter().all(|o| {
@@ -232,6 +240,63 @@ fn gathering_boards_pay_their_quests_from_real_chains_and_falls() {
                     || board(q, o).is_some()
             })
     });
+}
+
+/// Berry Delicious has no job, level or quest before it, and the bushes stand near its giver. Whoever
+/// is no Chef picks them: each counts once until it has grown back, and not when the bag is full.
+#[test]
+fn berries_picked_from_the_bushes_count_without_the_chef_job() {
+    const QUEST: u32 = 3_954_803;
+    const BERRIES: i32 = 2887;
+    let fixture = fixture().with_bulk_quests();
+    let book = shipped();
+    assert!(book.engine.is_enabled(QUEST));
+    let quest = &book.records[&QUEST];
+    assert!(quest.prerequisite_quest_ids.is_empty());
+    let (state, _) = book.eligible(&fixture.game(None).state(), &[QUEST]);
+    assert!(!state.profiles.as_ref().unwrap().unlocked.contains(&harvesting::CHEF_PROFILE_ID));
+    let (at, giver) = book.giver(CHARACTER, quest.giver_npc_id).unwrap();
+    let mut client = Client::new(fixture.game(Some(state)), at);
+    client.walk(giver, Some(QUEST)).unwrap();
+    client.send(quest_reply(QUEST, true)).unwrap();
+
+    let extras: Value =
+        serde_json::from_slice(&std::fs::read(content_dir().join("npc_spawns_extra.json")).unwrap()).unwrap();
+    let bushes: Vec<(u64, [f32; 3])> = extras["records"].as_array().unwrap().iter()
+        .filter(|row| row["name"] == "Stainberry Plant")
+        .map(|row| (row["spawn_guid"].as_u64().unwrap(), serde_json::from_value(row["position"].clone()).unwrap()))
+        .take(4)
+        .collect();
+    assert_eq!(bushes.len(), 4);
+    // What the goal counts and what the bag holds after a click on that bush.
+    let pick = |client: &mut Client, (bush, position): (u64, [f32; 3])| {
+        client.at = character_at_for(CHARACTER, 0, position);
+        client.game.update_npc_visibility(&client.at).unwrap();
+        client.send(npc_interact(bush)).unwrap();
+        let state = client.game.state();
+        (state.npc_quests.unwrap().quests[&QUEST].counts[0], count_definition(&state.inventory, BERRIES))
+    };
+
+    let own = client.game.state();
+    let mut full = own.clone();
+    let bag = &mut full.inventory;
+    let filler = bag.items.iter().find(|item| item.definition_id != BERRIES).unwrap().clone();
+    let mut id = bag.items.iter().map(|item| item.id).max().unwrap();
+    while bag.items.len() < osfr_tools::inventory::MAX_ITEMS {
+        id += 1;
+        let mut item = filler.clone();
+        item.id = id;
+        bag.items.push(item);
+    }
+    bag.next_instance_id = Some(i64::from(id) + 1);
+    client.game = fixture.game(Some(full));
+    assert_eq!(pick(&mut client, bushes[0]), (0, 0), "a full bag takes no berries");
+
+    client.game = fixture.game(Some(own));
+    for (n, bush) in (1..).zip(bushes) {
+        assert_eq!(pick(&mut client, bush), (n, n));
+        assert_eq!(pick(&mut client, bush), (n, n), "the bush is empty until it has grown back");
+    }
 }
 
 #[test]
@@ -557,6 +622,7 @@ impl Client {
             .unwrap() as u32;
         if quest.id == 3100025 { assert_eq!((id, total), (99, 40)); }
         let minimum = match quest.id {
+            3100010 => 72_000,
             3100017 => 100_000,
             3953285 => 50_000,
             3953168 => 65_000,

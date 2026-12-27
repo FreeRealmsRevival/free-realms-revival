@@ -97,14 +97,14 @@ pub(super) fn command(world: &SharedWorld, command: &WorldEventCommand) -> Optio
     let title = realm.content.event(key)?.title.clone();
     let answer = match (command, realm.runs.is_live(key)) {
         (WorldEventCommand::Start(_), true) => return Some(format!("{title} is already running.")),
-        (WorldEventCommand::Stop(_), false) => return Some(format!("{title} is not running.")),
+        (WorldEventCommand::Stop(_), false) => return Some(format!("{title} isn't running.")),
         (WorldEventCommand::Start(_), false) => {
             match realm.content.event(key).and_then(|event| realm.runs.crowded_out(&realm.content, event)) {
-                Some(other) => return Some(format!("{title} has no room while {other} is running there.")),
-                None => format!("{title} begins."),
+                Some(other) => return Some(format!("{title} can't start while {other} is running there.")),
+                None => format!("{title} has started."),
             }
         }
-        (WorldEventCommand::Stop(_), true) => format!("{title} stops."),
+        (WorldEventCommand::Stop(_), true) => format!("{title} has stopped."),
     };
     realm.asked.push(command.clone());
     Some(answer)
@@ -142,7 +142,7 @@ pub(super) fn click(world: &SharedWorld, session: &Session, target: u64) -> Opti
         let answer = if realm.runs.is_live(key) {
             Some(format!("{} is already running.", event.title))
         } else if let Some(other) = realm.runs.beside(&realm.content, event, place) {
-            Some(format!("{other} is running here. Ring again when it is over!"))
+            Some(format!("{other} is running here. Ring again when it's over!"))
         } else {
             event.bell_waits(realm.ledger.slots(), local_ms(world, osfr_tools::client_areas::unix_now_ms()))
         };

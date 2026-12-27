@@ -89,6 +89,8 @@ impl Gameplay {
             }
         };
         *self = tried;
+        // A room's match has no start window to close.
+        self.job_before_game = None;
         let Some(derby) = self.derby.as_mut() else {
             return Ok(Some(out));
         };
@@ -108,7 +110,11 @@ impl Gameplay {
             return Ok(out);
         };
         // None for a driver who was never offered the match: nothing on their client to take away.
-        out.replies.extend(derby.lost_packet());
+        if let Some(removal) = derby.lost_packet() {
+            // The match had started (39/17) and has no results: see `cancel_derby`.
+            out.replies.push(removal);
+            out.replies.extend(crate::minigame::world_bars_packet());
+        }
         out.replies.push(chat::system(line));
         let previous_job = derby.exit();
         self.leave_activity_job(previous_job, character.guid, &mut out)?;

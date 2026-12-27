@@ -9,6 +9,8 @@ use osfr_tools::encounter::{EncounterPhase, FieldParticipant, SharedArena, is_pi
 /// PB2 group play (shared credit, field parties, member jobs), ticked with the arenas.
 #[path = "group_play.rs"]
 pub(crate) mod group_play;
+#[path = "team_doors.rs"]
+mod team_doors;
 
 /// One staged action's loan of the World's arena. `enter` before the gateway runs, `leave` after
 /// it, `publish` once the commit succeeded; a refused or failed action drops the copy, so the
@@ -17,6 +19,39 @@ pub(super) struct Held {
     arena: Option<(i32, SharedArena)>,
     /// What the enemies did that the other members' clients must also see.
     public: Vec<Vec<u8>>,
+}
+
+/// What a member did, which decides how much of the answer the others see.
+#[derive(Clone, Copy, PartialEq)]
+pub(super) enum Deed {
+    /// A hit, or the member's own tick.
+    Hit,
+    /// A click on somebody or something (26/8): it can end a goal, send a wave and take actors away.
+    Click,
+    /// Anything else, a scene load above all, answers only its sender.
+    Other,
+}
+
+impl Deed {
+    pub(super) fn of(combat: bool, messages: &[Vec<u8>]) -> Self {
+        let click = |m: &Vec<u8>| m.get(7..).is_some_and(|inner| inner.starts_with(&[26, 0, 8, 0]));
+        if combat { Self::Hit } else if messages.iter().any(click) { Self::Click } else { Self::Other }
+    }
+
+    /// A click's answer about the run's own actors is everybody's: the wave it sent stood unseen
+    /// before nine of ten test players. What an actor says to a click stays with who clicked, and
+    /// the goals reach each member by their own tick.
+    fn shares(self, inner: &[u8], arena: &SharedArena) -> bool {
+        self.may_share(inner, |actor| arena.run().is_some_and(|run| run.definition().is_actor(actor)))
+    }
+
+    fn may_share(self, inner: &[u8], ours: impl Fn(u64) -> bool) -> bool {
+        match self {
+            Self::Hit => public_reply(inner) || actor_look(inner).is_some_and(ours),
+            Self::Click => !inner.starts_with(&[15, 0]) && public_actor(inner).or(actor_look(inner)).is_some_and(ours),
+            Self::Other => false,
+        }
+    }
 }
 
 impl Held {
@@ -32,8 +67,7 @@ impl Held {
         }
     }
 
-    /// `combat` is true for a hit: other messages (a scene load) answer only their sender.
-    pub(super) fn leave(&mut self, gateway: &mut Gateway, outcome: &GatewayOutcome, combat: bool) {
+    pub(super) fn leave(&mut self, gateway: &mut Gateway, outcome: &GatewayOutcome, deed: Deed) {
         let Some((_, arena)) = &mut self.arena else {
             return;
         };
@@ -41,7 +75,7 @@ impl Held {
         self.public = outcome
             .replies
             .iter()
-            .filter(|reply| combat && reply.get(7..).is_some_and(public_reply))
+            .filter(|reply| reply.get(7..).is_some_and(|inner| deed.shares(inner, arena)))
             .cloned()
             .collect();
     }
@@ -53,13 +87,14 @@ impl Held {
         sessions: &mut SessionMap,
         world: &SharedWorld,
         membership: &mut World,
+        now_ms: u64,
     ) {
         let Some((instance, mut arena)) = self.arena else {
             return;
         };
-        retain_present(&mut arena, membership, instance);
+        retain_present(&mut arena, membership, world, instance);
         if arena.members.is_empty() {
-            membership.remove_arena(instance);
+            close_or_keep(arena, membership, instance, now_ms);
             return;
         }
         let others = arena
@@ -70,7 +105,10 @@ impl Held {
             .collect::<Vec<_>>();
         membership.install_arena(instance, arena);
         for guid in others {
-            if let Some(member) = encounter_invites::session_of(world, sessions, guid) {
+            // As in `tick`: who still loads gets the battle as it is with the scene.
+            if let Some(member) = encounter_invites::session_of(world, sessions, guid)
+                .filter(|member| member.gateway.is_world_loaded())
+            {
                 queue_all(member, &self.public);
             }
         }
@@ -79,24 +117,40 @@ impl Held {
 
 /// An enemy-side packet every member's client needs, and no packet about the acting player
 /// (the arena names the player's own actor 1, which is a different character on each client):
-/// enemy health, spawn, removal, effects, motion, animation and the boss bar, and the objective
-/// count. Window dressing for one member (damage popups, results, wheel) is not.
+/// enemy health, spawn, removal, effects, motion, animation and the boss bar, what an actor says,
+/// an enemy that gives up (35/28, and 35/11 for its map dot), and the objective count. Window dressing for one member (damage popups, results, wheel) is not.
 fn public_reply(inner: &[u8]) -> bool {
-    let (offset, listed) = match inner.get(..4) {
-        Some([125, 0, ..]) => (2, true),
-        Some([35, 0, 3, 0]) => (6, true),
-        Some([35, 0, 12, 0]) => (8, true), // after the i32 count
-        Some([35, 0, 2 | 5 | 8 | 16, 0] | [32, 0, 9, 0]) => (4, true),
-        Some([45, 0, 1 | 2, _]) => return true,
-        _ => (0, false),
+    matches!(inner, [45, 0, 1 | 2, _, ..])
+        || public_actor(inner).is_some_and(|actor| actor != 1 && !is_pickup_guid(actor)
+            && !osfr_tools::gameplay::Gameplay::personal_quest_actor(actor))
+}
+
+/// The actor such a packet is about.
+fn public_actor(inner: &[u8]) -> Option<u64> {
+    let at = match inner.get(..4)? {
+        [125, 0, ..] => 2,
+        [35, 0, 3, 0] => 6,
+        [35, 0, 11 | 12, 0] => 8, // after the i32 count
+        [35, 0, 2 | 5 | 8 | 16 | 28, 0] | [32, 0, 9, 0] | [15, 0, 4, 0] => 4,
+        _ => return None,
     };
-    listed
-        && inner
-            .get(offset..offset + 8)
-            .and_then(|bytes| bytes.try_into().ok())
-            .map(u64::from_le_bytes)
-            .is_some_and(|actor| actor != 1 && !is_pickup_guid(actor)
-                && !osfr_tools::gameplay::Gameplay::personal_quest_actor(actor))
+    guid_at(inner, at)
+}
+
+fn guid_at(inner: &[u8], at: usize) -> Option<u64> {
+    Some(u64::from_le_bytes(inner.get(at..at + 8)?.try_into().ok()?))
+}
+
+/// Whose look a packet changes: map dot (35/10), state bits (20), speed (23), attached effect
+/// (41, 42). A member's hit that wakes a ring or stuns a guard changes it for the group; the same
+/// packets about a player or their own pickup do not, so the run must own the actor.
+fn actor_look(inner: &[u8]) -> Option<u64> {
+    let at = match inner.get(..4)? {
+        [35, 0, 10, 0] => 8, // after the i32 count
+        [35, 0, 20 | 23 | 41 | 42, 0] => 4,
+        _ => return None,
+    };
+    guid_at(inner, at)
 }
 
 /// A member's own hit feedback is private. A wolf biting a shared NPC is not.
@@ -130,34 +184,63 @@ fn queue_all(session: &mut Session, replies: &[Vec<u8>]) {
 }
 
 /// Members who no longer stand in the run's instance (closed, disconnected, moved) leave it.
-fn retain_present(arena: &mut SharedArena, membership: &World, instance: i32) {
-    arena.members.retain(|guid| {
-        membership
+/// A member of a team dungeon who is gone with their connection, not by leaving, is remembered.
+fn retain_present(arena: &mut SharedArena, membership: &World, world: &SharedWorld, instance: i32) {
+    let team = arena.is_team();
+    let SharedArena { members, sessions, away, .. } = arena;
+    members.retain(|guid| {
+        let here = membership
             .player_location(*guid)
-            .is_some_and(|at| at.instance_id == instance)
+            .is_some_and(|at| at.instance_id == instance);
+        let session = world.active_sessions.get(guid).map(|id| id.0);
+        if here {
+            away.remove(guid);
+            sessions.extend(session.map(|id| (*guid, id)));
+        } else if sessions.remove(guid).is_some_and(|played| team && session != Some(played)) {
+            away.insert(*guid);
+        }
+        here
     });
 }
 
+/// Nobody is in the run any more: it ends, or waits for a team that lost its connection.
+fn close_or_keep(mut arena: SharedArena, membership: &mut World, instance: i32, now_ms: u64) {
+    let kept = |id: &i32| *id != instance && membership.arena(*id).is_some_and(SharedArena::is_kept);
+    let others = membership.arena_instances().iter().filter(|id| kept(id)).count();
+    if arena.keep(now_ms, others) {
+        membership.install_arena(instance, arena);
+    } else {
+        membership.remove_arena(instance);
+    }
+}
+
 /// The arena `row.run` would put this joiner in: the live one when it still admits, else a new
-/// one copied from the inviter's own run. `None`: the run takes no member, so the joiner plays
-/// their own (over, frozen or full); the join itself is T440's.
+/// one copied from the inviter's own run. `Ok(None)`: the run takes no member, so the joiner plays
+/// their own (over, frozen or full); the join itself is T440's. `Err`: a team dungeon that takes
+/// no member; the player is told why and stays where they are.
 pub(super) fn prepare(
     world: &SharedWorld,
     sessions: &mut SessionMap,
     membership: &World,
     inviter: u64,
     run: i32,
-) -> Option<SharedArena> {
-    match membership.arena(run) {
-        Some(arena) => arena.admits().then(|| arena.clone()),
-        None => encounter_invites::session_of(world, sessions, inviter)?
-            .gateway
-            .open_arena(),
+) -> Result<Option<SharedArena>, String> {
+    let arena = match membership.arena(run) {
+        Some(arena) => Some(arena.clone()),
+        None => encounter_invites::session_of(world, sessions, inviter)
+            .and_then(|session| session.gateway.open_arena()),
+    };
+    match arena.as_ref().and_then(SharedArena::refusal) {
+        Some(line) => Err(line),
+        None => Ok(arena.filter(SharedArena::admits)),
     }
 }
 
 /// The joiner's Accept committed: they are a member from their next action on.
-pub(super) fn attach(membership: &mut World, mut arena: SharedArena, run: i32, joiner: u64) {
+pub(super) fn attach(membership: &mut World, mut arena: SharedArena, run: i32, joiner: u64, now_ms: u64) {
+    arena.wake(now_ms);
+    arena.back.remove(&joiner);
+    arena.missed.remove(&joiner);
     arena.members.insert(joiner);
     membership.install_arena(run, arena);
 }
@@ -182,6 +265,7 @@ pub(super) fn tick(server: &mut Server, now_ms: u64) {
         }
     }
     group_play::tick(server, now_ms);
+    team_doors::tick(server, now_ms);
 }
 
 pub(super) fn key_of(server: &Server, guid: u64) -> Option<SessionKey> {
@@ -233,9 +317,9 @@ fn tick_arena(
     let Some(mut arena) = server.membership.arena(instance).cloned() else {
         return Ok(());
     };
-    retain_present(&mut arena, &server.membership, instance);
+    retain_present(&mut arena, &server.membership, &server.world, instance);
     if arena.members.is_empty() {
-        server.membership.remove_arena(instance);
+        close_or_keep(arena, &mut server.membership, instance, now_ms);
         return Ok(());
     }
     // Members who can be acted on: placed and ready here, scene loaded.
@@ -372,6 +456,11 @@ impl Server {
             .map(|row| (row.position, row.health))
     }
 
+    /// Who is in the shared run of this instance, if there is one (tests only).
+    pub fn test_arena_members(&self, instance: i32) -> Option<BTreeSet<u64>> {
+        self.membership.arena(instance).map(|arena| arena.members.clone())
+    }
+
     /// How many shared runs the World holds (tests only).
     pub fn test_arena_count(&self) -> usize {
         self.membership.arena_instances().len()
@@ -467,6 +556,50 @@ mod public_reply_tests {
         let step = osfr_tools::world_events::piece_052::movement_packet;
         assert!(!public_reply(&step(acade, [0.; 3], [0., 0., 1.])));
         assert!(public_reply(&step(0x4f50_454e_0000_0007, [0.; 3], [0., 0., 1.])));
+    }
+
+    /// Ten bots freed Lukov on a real server: only the one with the last hit heard him.
+    #[test]
+    fn last_words_and_giving_up_reach_the_whole_group() {
+        let enemy = 0x4f50_454e_0000_0007;
+        for (head, pad) in [([15, 0, 4, 0], 0), ([35, 0, 28, 0], 0), ([35, 0, 11, 0], 4)] {
+            assert!(public_reply(&packet(head, pad, enemy)), "enemy {head:?}");
+            assert!(!public_reply(&packet(head, pad, 1)), "the acting player {head:?}");
+        }
+    }
+
+    #[test]
+    fn a_look_names_its_actor_and_other_packets_none() {
+        let ring = 0x4647_0000_0000_0007;
+        for (sub, pad) in [(10, 4), (20, 0), (23, 0), (41, 0), (42, 0)] {
+            assert_eq!(actor_look(&packet([35, 0, sub, 0], pad, ring)), Some(ring), "35/{sub}");
+        }
+        assert_eq!(actor_look(&packet([32, 0, 7, 0], 0, ring)), None);
+        assert_eq!(actor_look(&[35, 0, 41, 0, 1]), None, "too short");
+    }
+
+    /// Talk, goals, health, loot, windows and quest rows are the clicker's own, and so is
+    /// everything about somebody who does not belong to the battle.
+    #[test]
+    fn a_click_shares_the_battles_own_actors_and_nothing_personal() {
+        let (ours, theirs) = (0x4647_0000_0000_0007, 9_500_000_546);
+        let shared = |deed: Deed, packet: &[u8]| deed.may_share(packet, |actor| actor == ours);
+        for (sub, pad) in [(2, 0), (3, 2), (5, 0), (8, 0), (10, 4), (12, 4), (16, 0), (28, 0), (41, 0)] {
+            assert!(shared(Deed::Click, &packet([35, 0, sub, 0], pad, ours)), "35/{sub}");
+            assert!(!shared(Deed::Click, &packet([35, 0, sub, 0], pad, theirs)), "35/{sub}, a stranger");
+            assert!(!shared(Deed::Other, &packet([35, 0, sub, 0], pad, ours)), "35/{sub}, a scene load");
+        }
+        for head in [[15, 0, 4, 0], [45, 0, 1, 26], [45, 0, 2, 26], [47, 0, 2, 26], [38, 0, 1, 0], [42, 0, 1, 0], [26, 0, 9, 0], [41, 0, 118, 0]] {
+            assert!(!shared(Deed::Click, &packet(head, 0, ours)), "{head:?}");
+        }
+    }
+
+    #[test]
+    fn a_deed_is_a_hit_a_click_or_neither() {
+        let wrapped = |inner: &[u8]| vec![[&[0; 7][..], inner].concat()];
+        assert!(Deed::of(true, &wrapped(&[36, 0, 10, 0])) == Deed::Hit);
+        assert!(Deed::of(false, &wrapped(&[26, 0, 8, 0, 1])) == Deed::Click);
+        assert!(Deed::of(false, &wrapped(&[41, 0, 109, 0])) == Deed::Other);
     }
 
     #[test]

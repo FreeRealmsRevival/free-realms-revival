@@ -58,7 +58,8 @@ const WRITABLE: [(&str, &str); 5] = [
 ];
 
 /// Its logs and the photos the camera button takes. These are kept. The video button saves in
-/// the player's own Videos folder, which stays closed: it reports an error.
+/// the player's own Videos folder, which stays closed: its error names the keys
+/// that record instead (`client_fixes.rs`).
 const WRITABLE_FOLDERS: [&str; 2] = ["Logs", "ImageCaptureOutput"];
 
 /// Where the game keeps the pictures it takes of characters' faces; it makes them again itself.

@@ -118,9 +118,10 @@ fn a_grouped_start_invites_the_member_and_only_accept_enters_the_run() {
     rig.leaves_battle(A, run);
     let before = rig.place(B);
     rig.answers(B, reply(0, STALE_RUN, B, true));
+    rig.reads(B, "The player who invited you has left the battle");
     rig.assert_inert("accept after the starter left", &before);
 
-    // Round 3: an expired reply (clock moved past the 30 s deadline) is inert.
+    // Round 3: an expired reply (clock moved past the 30 s deadline) is told so and else inert.
     let run = rig.starts_battle(A);
     rig.pump(Duration::from_millis(600));
     assert_eq!(
@@ -131,6 +132,7 @@ fn a_grouped_start_invites_the_member_and_only_accept_enters_the_run() {
     rig.host(|s| s.test_advance_clock(invite::TTL_MS + 1_000));
     let before = rig.place(B);
     rig.answers(B, reply(0, 0, B, true));
+    rig.reads(B, "You can't join this battle anymore");
     rig.assert_inert("expired", &before);
 
     // Round 4: Accept enters A's instance through exactly one transfer. The reply carries the
@@ -183,7 +185,7 @@ fn an_accept_rechecks_the_party_and_the_go_gates_after_the_invite() {
     let mut rig = Rig::at_level_floor();
     // Each round: A starts the battle and B holds one live invite; then B's standing changes
     // and B accepts. The invite is still outstanding, so only Accept's own rechecks refuse.
-    let round = |rig: &mut Rig, what: &str, change: fn(&mut Rig)| {
+    let round = |rig: &mut Rig, what: &str, reason: &str, change: fn(&mut Rig)| {
         let run = rig.starts_battle(A);
         rig.pump(Duration::from_millis(600));
         assert_eq!(invites_in(&rig.take(1)).len(), 1, "{what}: one invite");
@@ -191,21 +193,22 @@ fn an_accept_rechecks_the_party_and_the_go_gates_after_the_invite() {
         rig.pump(Duration::from_millis(600));
         let before = rig.place(B);
         rig.answers(B, reply(0, STALE_RUN, B, true));
+        rig.reads(B, reason);
         rig.assert_inert(what, &before);
         let at = rig.host(|s| s.test_location(B).unwrap());
         assert_ne!(at.1, run, "{what}: B is not in A's run");
         rig.leaves_battle(A, run);
     };
     // B leaves the party after the invite: no longer grouped with A, so Accept enters nothing.
-    round(&mut rig, "B left the party", |rig| rig.leave_party(B));
+    round(&mut rig, "B left the party", "are no longer in the same group", |rig| rig.leave_party(B));
     assert!(rig.group(A).is_none() && rig.group(B).is_none());
     rig.form_party();
     // A leaves the party after the invite (A stays in its run).
-    round(&mut rig, "A left the party", |rig| rig.leave_party(A));
+    round(&mut rig, "A left the party", "are no longer in the same group", |rig| rig.leave_party(A));
     assert!(rig.group(A).is_none() && rig.group(B).is_none());
     rig.form_party();
     // B takes a job below the battle's level after the invite: Accept's Go gates refuse it.
-    round(&mut rig, "B's level is too low", |rig| rig.b_switches_to(ARCHER));
+    round(&mut rig, "B's level is too low", "You can't join this battle right now", |rig| rig.b_switches_to(ARCHER));
     assert!(rig.group(A).is_some() && rig.group(A) == rig.group(B));
 }
 
@@ -251,12 +254,13 @@ fn a_refused_accept_leaves_the_invite_answerable() {
     let run = rig.starts_battle(A);
     rig.pump(Duration::from_millis(600));
     assert_eq!(invites_in(&rig.take(1)).len(), 1);
-    // B's Archer is below the battle's level, so Accept's Go gates refuse it: nothing moves and
-    // no message goes.
+    // B's Archer is below the battle's level, so Accept's Go gates refuse it: B reads why, and
+    // nothing moves.
     rig.b_switches_to(ARCHER);
     rig.pump(Duration::from_millis(600));
     let before = rig.place(B);
     rig.answers(B, reply(0, STALE_RUN, B, true));
+    rig.reads(B, "You can't join this battle right now");
     rig.assert_inert("accept below the level", &before);
     assert_eq!(rig.host(|s| s.test_joinable_run(B)), None);
     assert!(rig.has_invite(B), "a refused accept keeps the invite");
@@ -326,6 +330,8 @@ fn the_world_sweep_voids_an_invite_when_a_player_or_the_run_goes_away() {
     place(&mut world, A, 0, None);
     world.collect_empty_instances(1_000);
     assert!(world.invites_mut().is_empty(), "inviter left the run");
+    assert!(world.invites_mut().take_called_off(B, 1_000).is_some(), "and the invitee can be told");
+    assert!(world.invites_mut().take_called_off(B, 1_000).is_none(), "once");
     // The invitee disconnects (the server's `end_session` calls `leave`).
     offered(&mut world);
     world.leave(B, 2_000);

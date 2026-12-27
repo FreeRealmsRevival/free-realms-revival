@@ -200,7 +200,7 @@
         {"on": "actor:camellia", "leave": {"ms": 1500}},
         {"wake": {"tag": "actor:drahk"}, "wait_ms": 1500},
         {"on": "actor:drahk", "say": {"text_id": 437210, "how": "red"}, "wait_ms": 800},
-        {"on": "actor:breinne", "effect": {"id": 16854}},
+        {"on": "actor:breinne", "effect": {"id": 16854, "attach": true}},
         {"on": "actor:drahk", "say": {"text_id": 438295, "how": "red"}, "wait_ms": 3000},
         {"on": "actor:breinne", "say": {"text_id": 438296, "how": "white"}, "wait_ms": 1500}
       ]

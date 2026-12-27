@@ -805,11 +805,11 @@ impl Refusal {
     fn text(&self) -> String {
         match self {
             Self::NotUsable => "You can't use that item.".into(),
-            Self::Empty => "You have none of that item left.".into(),
-            Self::KnockedOut => "You can't use items while knocked out.".into(),
-            Self::Cooldown(ms) => format!("That item is not ready yet ({} s).", ms.div_ceil(1000)),
+            Self::Empty => "You don't have any of that item left.".into(),
+            Self::KnockedOut => "You can't use items while you're knocked out.".into(),
+            Self::Cooldown(ms) => format!("That item isn't ready yet ({} s).", ms.div_ceil(1000)),
             // (R) OSFR's transform-food refusal text.
-            Self::Transformed => "You are already transformed.".into(),
+            Self::Transformed => "You're already transformed.".into(),
         }
     }
 }
@@ -994,8 +994,8 @@ impl ItemBar {
         if let Some(why) = outcome.rejection {
             replies.push(chat::system(match why {
                 AssignRejection::UnknownItem => "That item can't go on the item bar.",
-                AssignRejection::Unavailable => "You have none of that item left.",
-                AssignRejection::SlotOutOfRange => "There is no such item bar slot.",
+                AssignRejection::Unavailable => "You don't have any of that item left.",
+                AssignRejection::SlotOutOfRange => "That item bar slot doesn't exist.",
                 AssignRejection::ByRecordUnrecovered => "That item can't go on the item bar.",
             }));
         }
@@ -1053,7 +1053,7 @@ impl ItemBar {
     ) -> io::Result<Reply> {
         if self.pending != Some(id) {
             return Ok(Reply {
-                replies: vec![chat::system("Confirm the item before using it.")],
+                replies: vec![chat::system("Confirm that you want to use the item first.")],
                 ..Reply::default()
             });
         }

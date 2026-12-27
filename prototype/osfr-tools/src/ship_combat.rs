@@ -807,6 +807,13 @@ impl Match {
         self.since_ms.filter(|_| self.state == PLAYING)
     }
 
+    /// How long a player still has to come aboard; `None` before the match's clock runs.
+    pub fn boarding_left(&self, now_ms: u64) -> Option<u64> {
+        let since = self.since_ms?;
+        let open = if self.state == WAITING_FOR_CLIENTS { self.timeout_ms } else { 0 };
+        Some(since.saturating_add(open).saturating_sub(now_ms))
+    }
+
     pub fn state(&self) -> u32 {
         self.state
     }
@@ -2081,7 +2088,7 @@ impl Plunder {
         now_ms: u64,
         place: &Arena,
         content: &Content,
-    ) -> Option<Vec<u8>> {
+    ) -> Option<[Vec<u8>; 2]> {
         let helm = self.helm_mut(guid)?;
         if !helm.hull.sunk || helm.held_until.is_some_and(|until| now_ms < until) {
             return None;
@@ -2093,7 +2100,7 @@ impl Plunder {
         helm.position = Some(home);
         helm.motion = None;
         helm.held_until = Some(now_ms.saturating_add(WHIRLPOOL_HOLD_MS));
-        Some(reset_ship(guid, home, 0.0))
+        Some(battle::respawn(guid, helm.hull.health(&helm.ship), home))
     }
 
     /// The whirlpool's hold ending: the state that lets the ship go, as Playing's did.
@@ -3086,7 +3093,7 @@ mod tests {
         assert_eq!(round.refloat(7, 9_000, &place, &content), None, "still going down");
         let home = place.docks[0].bank;
         assert_eq!(round.release(7, 9_100), None, "a sunk ship must refloat first");
-        assert_eq!(round.refloat(7, 9_100, &place, &content), Some(reset_ship(7, home, 0.0)));
+        assert_eq!(round.refloat(7, 9_100, &place, &content), Some(battle::respawn(7, ship.health, home)));
         assert_eq!(round.me().position, Some(home));
         let free = round.release(7, 9_100 + WHIRLPOOL_HOLD_MS);
         assert_eq!(free, Some(player_state(7, ship.health, 0)));

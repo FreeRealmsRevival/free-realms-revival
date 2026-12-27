@@ -60,6 +60,10 @@ fn format_3(id: &str) -> Vec<u8> {
     String::from_utf8(manifest(id)).unwrap().replace("\"format\":1", "\"format\":3").into_bytes()
 }
 
+fn format_4(id: &str) -> Vec<u8> {
+    String::from_utf8(manifest(id)).unwrap().replace("\"format\":1", "\"format\":4").into_bytes()
+}
+
 fn png(side: u32) -> Vec<u8> {
     let mut out = Vec::new();
     image::RgbaImage::from_pixel(side, side, image::Rgba([10, 20, 30, 255]))
@@ -198,6 +202,14 @@ fn a_zip_adds_one_mod_and_nothing_outside_it() {
     }
     assert!(add(&[("client/bell.mp3", b"ID3xx")]).unwrap_err().contains("no mod.json"));
     assert_eq!(fs::read_dir(scratch.mods()).unwrap().count(), 1, "nothing half added");
+    // As the Finder packs a folder that was open in it.
+    let mac = manifest("mac");
+    add(&[("mac/.DS_Store", b"x"), ("mac/mod.json", &mac), ("mac/client/.DS_Store", b"x"), ("mac/client/bell.mp3", b"ID3xx"), ("__MACOSX/mac/._mod.json", b"x")]).unwrap();
+    assert!(!scratch.mods().join("mac/.DS_Store").exists() && !scratch.mods().join("mac/client/.DS_Store").exists());
+    // As it packs a mod.json and a client folder that were selected themselves.
+    let bare = manifest("mac-bare");
+    add(&[("mod.json", &bare), ("__MACOSX/._mod.json", b"x"), ("client/bell.mp3", b"ID3xx"), ("__MACOSX/client/._bell.mp3", b"x")]).unwrap();
+    assert!(scratch.mods().join("mac-bare/client/bell.mp3").is_file() && !scratch.mods().join("mac-bare/__MACOSX").exists());
     assert!(!scratch.0.join("evil.mp3").exists());
 }
 
@@ -212,7 +224,7 @@ fn a_model_goes_with_the_part_it_needs() {
     let mut notes = Vec::new();
     drop_unfinished(&scratch.0, &known, needs.into(), &mut put, &mut notes);
     assert!(put.keys().eq(["c.dds", "whole.adr"]));
-    assert!(notes.len() == 2 && notes[0].contains("needs gone.dds") && notes[1].contains("needs b.dme"), "{notes:?}");
+    assert!(notes.len() == 2 && notes[0].contains("gone.dds is missing") && notes[1].contains("b.dme is missing"), "{notes:?}");
 }
 
 #[test]
@@ -317,6 +329,46 @@ fn a_pack_with_anything_else_in_it_is_not_unpacked() {
         assert!(unpack(&files(bad, b"ID3xx"), &to).is_err(), "{bad}");
     }
     assert!(unpack(&files("client/bell.mp3", b"MZ"), &to).is_err());
+}
+
+/// Everything in the repository that a finished pack is made of goes through the zip check a player's
+/// copy goes through. The voices themselves are not in the repository, only their list.
+#[test]
+fn every_finished_pack_of_ours_can_be_added_and_offered() {
+    fn walk(folder: &Path, start: &str, out: &mut Vec<(String, Vec<u8>)>) {
+        for entry in fs::read_dir(folder).unwrap().map(|entry| entry.unwrap()) {
+            let name = format!("{start}{}", entry.file_name().to_string_lossy());
+            if entry.path().is_dir() {
+                walk(&entry.path(), &format!("{name}/"), out);
+            } else {
+                out.push((name, fs::read(entry.path()).unwrap()));
+            }
+        }
+    }
+    let packs = Path::new(env!("CARGO_MANIFEST_DIR")).join("../packs");
+    let scratch = Scratch::new("finished");
+    let mut added = 0;
+    for id in fs::read_to_string(packs.join("finished.txt")).unwrap().lines().filter(|line| !line.is_empty() && !line.starts_with('#')) {
+        let mut files = Vec::new();
+        walk(&packs.join(id), "", &mut files);
+        let borrowed: Vec<(&str, &[u8])> = files.iter().map(|(name, bytes)| (name.as_str(), bytes.as_slice())).collect();
+        let manifest = add(&zip(&borrowed), &scratch.mods(), None).unwrap_or_else(|error| panic!("{id}: {error}"));
+        assert_eq!(manifest.id, id);
+        // What a host offers its players is the same pack without its world.
+        let looks: Vec<_> = files.iter().filter(|(name, _)| ["client/", "tables/", "text/"].iter().any(|at| name.starts_with(at)) || name == MANIFEST).cloned().collect();
+        let to = scratch.0.join("offered").join(id);
+        fs::create_dir_all(&to).unwrap();
+        unpack(&looks, &to).unwrap_or_else(|error| panic!("{id}, offered: {error}"));
+        for folder in [scratch.mods().join(id), to] {
+            assert_eq!(folder.join("tables/voices.json").is_file(), files.iter().any(|(name, _)| name == "tables/voices.json"), "{id}");
+        }
+        added += 1;
+    }
+    assert!(added > 0);
+    let good = zip(&[(MANIFEST, &format_4("pip")), ("tables/voices.json", br#"{"voices": [{"text": 7300102, "file": "pip_7300102.mp3", "ms": 900}]}"#)]);
+    add(&good, &scratch.mods(), None).unwrap();
+    let bad = zip(&[(MANIFEST, &manifest("sky")), ("tables/voices.json", br#"{"voices": [{"text": 1}]}"#)]);
+    assert!(add(&bad, &scratch.mods(), None).unwrap_err().contains("tables/voices.json"));
 }
 
 #[test]
@@ -774,4 +826,109 @@ fn a_friend_is_told_which_of_our_packs_a_server_uses() {
     let offer = Offer { packs, ..Offer::default() };
     assert_eq!(offer.without_own(&scratch).packs, others, "a changed pack is asked about again");
     fs::remove_dir_all(&scratch).unwrap();
+}
+
+/// A mod with two spoken lines, of which one has its sound.
+#[test]
+fn spoken_lines_go_into_the_lists_of_sounds_and_effects() {
+    let scratch = Scratch::new("voices");
+    let client = scratch.client();
+    let sounds = client.join("custom/ActorSoundEmitterDefinitions.xml");
+    let effects = client.join("Resources/ActorCompositeEffectDefinitions.xml");
+    fs::create_dir_all(client.join("Resources")).unwrap();
+    let own = "<Definitions>\n    <EffectDefinition name=\"Fire\" id=\"2\" loadType=\"0\">\n    </EffectDefinition>\n</Definitions>\r\n";
+    let reset = || [&sounds, &effects].map(|file| fs::write(file, own).unwrap());
+    reset();
+    let read = |file: &Path| fs::read_to_string(file).unwrap();
+    let words = br#"{"7300102": "Hello", "7300103": "Bye"}"#;
+    let list = |mod_id: &str| {
+        let row = |text: u32| format!(r#"{{"text": {text}, "file": "{mod_id}_{text}.mp3", "ms": 900}}"#);
+        format!(r#"{{"voices": [{}, {}]}}"#, row(7300102), row(7300103))
+    };
+    let make = |id: &str| {
+        let sound = format!("client/{id}_7300102.mp3");
+        let folder = scratch.make(id, &[("text/en_us.json", words), ("tables/voices.json", list(id).as_bytes()), (&sound, b"\xff\xfb\x90xx")]);
+        fs::write(folder.join(MANIFEST), String::from_utf8(manifest(id)).unwrap().replace("\"format\":1", "\"format\":4")).unwrap();
+        folder
+    };
+    let (pip, pop) = (make("pip"), make("pop"));
+    let first = std::slice::from_ref(&pip);
+    // Without the text file of a client the words cannot go in, so the lists are looked at by themselves.
+    let voices = |folder: &Path| basics::Things { text: Default::default(), ..tables::things(folder, "pip_").unwrap() };
+    let have: BTreeSet<String> = ["pip_7300102.mp3".to_owned()].into();
+    let mut notes = Vec::new();
+    let add = |things: &basics::Things, notes: &mut Vec<String>| {
+        let turn = Turn::take(&client).unwrap();
+        tables::undress(&client, &turn).unwrap();
+        tables::add(&client, &turn, things, &have, notes).unwrap();
+    };
+    add(&voices(&pip), &mut notes);
+    assert_eq!(notes, [] as [&str; 0]);
+    let made = read(&sounds);
+    assert!(made.contains("id=\"7300102\"") && made.contains("fileName=\"pip_7300102.mp3\"") && made.ends_with("</EffectDefinition>\r\n</Definitions>\r\n"));
+    assert!(!made.contains("7300103"), "a line without its sound is silent");
+    assert!(read(&effects).contains("effectType=\"SOUND\" effectId=\"7300102\""));
+    // A launcher from before 0.8.0 leaves our rows there and throws the game's own lists away.
+    let ours = (made.clone(), read(&effects));
+    fs::write(&sounds, made.replace("pip_7300102", "old_7300102")).unwrap();
+    fs::remove_dir_all(client.join("osfr-mods-originals")).unwrap();
+    add(&voices(&pip), &mut notes);
+    assert_eq!((read(&sounds), read(&effects)), ours);
+    assert_eq!(notes, [] as [&str; 0]);
+    reset();
+    fs::remove_dir_all(client.join("osfr-mods-originals")).unwrap();
+    add(&voices(&pip), &mut notes);
+    undress(&client).unwrap();
+    assert_eq!((read(&sounds), read(&effects)), (own.to_owned(), own.to_owned()));
+    // A number of the game, a list that is damaged and one that is not there: silent, and said.
+    fs::write(&effects, own.replace("\"2\"", "\"7300102\"")).unwrap();
+    add(&voices(&pip), &mut notes);
+    assert!(notes[0].contains("1 spoken lines use numbers the game already has"), "{notes:?}");
+    fs::write(&effects, "<Definitions>").unwrap();
+    add(&voices(&pip), &mut notes);
+    fs::remove_file(&effects).unwrap();
+    add(&voices(&pip), &mut notes);
+    assert!(notes.len() == 3 && notes[1..].iter().all(|note| note.contains("you won't hear them")), "{notes:?}");
+    assert_eq!(read(&sounds), own);
+    reset();
+    // Two voices for one text: the second mod is left out, and both are named.
+    let both = [pip.clone(), pop];
+    let said = dress(&client, &both, Default::default()).unwrap().notes.join(" ");
+    assert!(said.contains("Mod pop wasn't loaded: Mod pip has another voice for the text number 7300102"), "{said}");
+    // The server has the same row as the pack.
+    let mut server = tables::things(&pip, "pip_").unwrap();
+    assert!(!dress(&client, first, server.clone()).unwrap().notes.join(" ").contains("wasn't loaded: "));
+    // Or that of a newer version: its row counts, and the pack's files go in all the same.
+    server.voices[0].ms += 100;
+    let done = dress(&client, first, server).unwrap();
+    assert!(done.files == 1 && !done.notes.join(" ").contains("wasn't loaded: "), "{:?}", done.notes);
+    // What a mod may not say.
+    let problem = || list_of(&scratch).problem.unwrap_or_default();
+    fs::remove_dir_all(&both[1]).unwrap();
+    assert_eq!(problem(), "");
+    let table = pip.join("tables/voices.json");
+    let good = list("pip");
+    for (from, to, wanted) in [
+        ("7300103,", "7300102,", "twice"),
+        ("7300103,", "7300104,", "not in the mod's own"),
+        ("pip_7300103.mp3", "pip_7300102.mp3", "used twice"),
+        ("pip_7300103.mp3", "../pip_7300103.mp3", ".mp3 name"),
+        ("pip_7300103.mp3", "pip_7300103.wav", ".mp3 name"),
+        ("pip_7300103.mp3", "pop_7300103.mp3", "must start with pip_"),
+        ("900", "90001", "\"ms\""),
+        ("900", "0", "\"ms\""),
+        ("\"ms\"", "\"loud\": 1, \"ms\"", "unknown field"),
+    ] {
+        fs::write(&table, good.replace(from, to)).unwrap();
+        assert!(problem().contains(wanted), "{to}: {}", problem());
+    }
+    fs::write(&table, &good).unwrap();
+    fs::write(pip.join("client/pip_7300102.mp3"), vec![0xff; basics::MAX_VOICE_FILE as usize + 1]).unwrap();
+    assert!(problem().contains("at most 2 MB"), "{}", problem());
+    fs::write(pip.join(MANIFEST), format_3("pip")).unwrap();
+    assert!(problem().contains("needs \"format\": 4"), "{}", problem());
+}
+
+fn list_of(scratch: &Scratch) -> Found {
+    list(&scratch.mods()).remove(0)
 }

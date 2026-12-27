@@ -54,7 +54,7 @@ impl Gameplay {
                 self.adopt_reward_state(next, out)?;
                 Ok(Ok(()))
             }
-            Err(error) => Ok(Err(format!("Cannot give Station Cash: {error}"))),
+            Err(error) => Ok(Err(format!("Can't give Station Cash: {error}"))),
         }
     }
 
@@ -181,7 +181,7 @@ impl Gameplay {
         let earned = table.earned(&mut wallet, source, day, offer);
         if earned.bag_full {
             out.replies.push(chat::system(
-                "Make room in your bag to earn the ride from this dungeon: clear it again.",
+                "Your bag was too full for this dungeon's ride. Make room, then clear the dungeon again to earn it.",
             ));
         }
         if earned.sc == 0 && earned.ride.is_none() {

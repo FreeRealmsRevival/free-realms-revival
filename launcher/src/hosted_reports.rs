@@ -5,7 +5,7 @@ use osfr_launcher::player_reports::{Found, LIMITS, Owned, Report, characters, pl
 
 /// Rows drawn at first, and with each press of [`OLDER`].
 const STEP: usize = 30;
-const OLDER: &str = "Show older ones";
+const OLDER: &str = "Show older";
 const CLOSE: &str = "Close";
 const SOFT: Color32 = Color32::from_rgb(214, 210, 250);
 const GOLD: Color32 = Color32::from_rgb(255, 236, 160);
@@ -71,14 +71,14 @@ fn row(ui: &mut egui::Ui, report: &Report, today: &str, now: u64) {
     say(ui, today, Color32::WHITE);
     say(ui, &format!("Reported by {}  #{}  ·  account {}", plain(&from.name), from.character, report.account), SOFT);
     if !report.words.is_empty() {
-        say(ui, "In their words:", SOFT);
+        say(ui, "What they said:", SOFT);
         quoted(ui, &report.words);
     }
     if report.lines.is_empty() {
-        say(ui, &format!("The server remembers no lines from {name}."), SOFT);
+        say(ui, &format!("The server has no chat from {name}."), SOFT);
     }
     for line in &report.lines {
-        say(ui, &format!("{} min before  [{}]", report.time.saturating_sub(line.time) / 60, plain(&line.channel)), SOFT);
+        say(ui, &format!("{} min earlier  [{}]", report.time.saturating_sub(line.time) / 60, plain(&line.channel)), SOFT);
         quoted(ui, &line.text);
     }
 }
@@ -115,23 +115,22 @@ impl Launcher {
             ui.set_min_width(ui.available_width());
             let HostedReports { found, now: owned, problem, .. } = &self.hosted_reports;
             say(ui, &format!(
-                "Only you see this list, on this computer. It is in no backup and is sent to nobody. A report is deleted after {} days, \
-                 when your realm runs.",
+                "Only you can see this list, and only on this computer. It isn't in any backup or sent to anyone. Reports are deleted after {} days, the next time your realm runs.",
                 LIMITS.keep_days
             ), Color32::WHITE);
             if running.is_none() && owned.is_some() && !found.reports.is_empty() {
-                say(ui, "To ban somebody, start your realm first.", Color32::WHITE);
+                say(ui, "To ban someone, start your realm first.", Color32::WHITE);
             }
             if let Some(line) = found.unreadable_line(&LIMITS) {
                 say(ui, &line, GOLD);
             }
             ui.separator();
             if let Some(error) = problem {
-                say(ui, &format!("The reports cannot be read: {error}"), GOLD);
+                say(ui, &format!("Can't read the reports: {error}"), GOLD);
                 return;
             }
             if found.reports.is_empty() && found.unreadable == 0 {
-                say(ui, "Nobody has reported anything.", Color32::WHITE);
+                say(ui, "No reports.", Color32::WHITE);
             }
             let now = book::now();
             for report in found.reports.iter().take(shown) {
@@ -193,6 +192,7 @@ mod tests {
         std::fs::write(LocalSettings::packaged(&root).account_store(), accounts.to_string()).unwrap();
         app.launcher_dir = Some(root.clone());
         (app.host_page, app.host) = (true, true);
+        app.operator_terms = Some(Ok(true)); // or they push the count below the edge
         let size = Vec2::new(940.0, 790.0);
         let page = frame_at(&ctx, &mut app, vec![], size);
         let at = caption(&page, "2 player reports").expect("the count").center();
@@ -204,17 +204,17 @@ mod tests {
         let list = frame_at(&ctx, &mut app, vec![], size);
         let top = |text: &str| caption(&list, text).unwrap_or_else(|| panic!("{text}")).top();
         assert!(top("second Theo Ash") < top("[first](http://x)"), "the newest first");
-        assert!(top("2 min before  [say]") < top("<b>go away</b>"));
-        top("That character is deleted. Account 5 has now: Tim Ash (number 4).");
+        assert!(top("2 min earlier  [say]") < top("<b>go away</b>"));
+        top("That character was deleted. Account 5 now has: Tim Ash (number 4).");
         top("Ban account 5");
-        top("1 report cannot be read. It is still in the file.");
+        top("1 report can't be read. It's still in the file.");
         // Without the accounts the reports are still there, and nobody is called deleted.
         std::fs::remove_file(LocalSettings::packaged(&root).account_store()).unwrap();
         app.hosted_reports.looked = None;
         frame_at(&ctx, &mut app, vec![], size);
         let list = frame_at(&ctx, &mut app, vec![], size);
         assert!(caption(&list, "[first](http://x)").is_some() && caption(&list, "Ban account 5").is_none());
-        assert!(caption(&list, "Account 5. The accounts of this world cannot be read, so its characters are not known.").is_some());
+        assert!(caption(&list, "Account 5. Can't read this world's accounts, so its characters aren't known.").is_some());
         std::fs::remove_dir_all(root).unwrap();
     }
 }

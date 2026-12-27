@@ -66,7 +66,15 @@ fn a_failing_tick_save_ends_alone_and_the_server_keeps_running() {
     victim.position_saved_ms = None;
     server.next_tick_ms = 0;
 
-    test_support::step(&mut server).unwrap();
+    // The pose is written behind the loop, so a later tick hears that it failed.
+    for _ in 0..500 {
+        server.next_tick_ms = 0;
+        test_support::step(&mut server).unwrap();
+        if !server.sessions.contains_key(&keys[0]) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
 
     assert!(!server.sessions.contains_key(&keys[0]));
     assert!(

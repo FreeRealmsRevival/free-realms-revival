@@ -2,7 +2,7 @@
 mod common;
 use common::*;
 use osfr_tools::{account_store::AccountStoreLock, game_store, profiles};
-use savesync::{Device, Error, Replace, Snapshot, Version, World};
+use savesync::{Device, Error, Replace, Sealed, Snapshot, Version, World};
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -65,6 +65,32 @@ fn a_world_goes_to_the_phone_and_back() {
     assert_eq!(coins_in(&done.backup.unwrap()) + 50, coins(&pc_root));
 }
 
+/// They name the other players of a server. A damaged one, which the server sets aside, stops nothing either.
+#[test]
+fn leaderboards_stay_on_their_device_also_after_a_restore() {
+    let scratch = Scratch::new();
+    let (pc, phone) = pc_and_phone(&scratch);
+    let (pc_root, phone_root, folder) = (scratch.join("pc"), scratch.join("phone"), scratch.join("backup"));
+    let boards = pc_root.join("state/leaderboards");
+    fs::create_dir_all(&boards).unwrap();
+    fs::create_dir_all(&folder).unwrap();
+    fs::write(boards.join("91.json"), r#"{"1":{"name":"Ann","score":400}}"#).unwrap();
+    fs::write(boards.join("93.damaged"), "{").unwrap();
+    let before = everything(&boards);
+
+    Sealed::new(&folder).put(&pc.look().unwrap().unwrap()).unwrap();
+    let sent = snapshot(&pc);
+    assert!(!serde_json::to_string(sent.header()).unwrap().contains("leaderboards"));
+    phone.import(&sent, Replace::IfNewer).unwrap();
+    assert!(!phone_root.join("state/leaderboards").exists());
+
+    play(&phone_root, 50);
+    let backup = pc.import(&snapshot(&phone), Replace::IfNewer).unwrap().backup.unwrap();
+    assert!(everything(&boards) == before && everything(&backup).iter().all(|(path, _)| !path.starts_with(backup.join("leaderboards"))));
+    pc.restore(backup.file_name().unwrap().to_str().unwrap()).unwrap();
+    assert!(everything(&boards) == before);
+}
+
 #[test]
 fn no_login_key_of_the_player_leaves_the_device() {
     let scratch = Scratch::new();
@@ -76,6 +102,27 @@ fn no_login_key_of_the_player_leaves_the_device() {
         everything(root).iter().any(|(_, bytes)| text(bytes).contains(&key.join(",")))
     };
     assert!(holds_it(&scratch.join("pc")) && !holds_it(&scratch.join("phone")));
+}
+
+#[test]
+fn an_update_of_the_server_on_both_devices_asks_nothing() {
+    let scratch = Scratch::new();
+    let (pc, phone) = pc_and_phone(&scratch);
+    let (pc_root, phone_root) = (scratch.join("pc"), scratch.join("phone"));
+    phone.import(&snapshot(&pc), Replace::IfNewer).unwrap();
+    // What the first start of the new server does, on each device by itself.
+    let keep = |root: &Path| osfr_tools::older_world::keep(&root.join("state"), &root.join("older"), "before-", |_| Ok(())).unwrap();
+    assert!(matches!(keep(&pc_root), osfr_tools::older_world::Kept::In(_)));
+    play(&phone_root, 5);
+    keep(&phone_root);
+    for (root, inside) in [(&pc_root, 0), (&phone_root, 1)] {
+        fs::write(root.join("state/identity.accounts.places.json"), format!("{{\"here\":{inside}}}")).unwrap();
+    }
+    let played = snapshot(&phone);
+    assert!(played.header().replaces(snapshot(&pc).header()));
+    pc.import(&played, Replace::IfNewer).unwrap();
+    assert_eq!(coins(&pc_root), coins(&phone_root));
+    assert_eq!(keep(&pc_root), osfr_tools::older_world::Kept::Nothing, "no copy after each sync");
 }
 
 #[test]
@@ -289,4 +336,52 @@ fn a_real_world_goes_there_and_back() {
     play(&scratch.join("phone"), 1);
     pc.import(&snapshot(&phone), Replace::IfNewer).unwrap();
     assert_eq!(coins(&from), coins(&scratch.join("phone")));
+}
+
+/// The copy before an update, and the one that a newer server keeps, come back like any earlier world.
+#[test]
+fn whole_copies_are_listed_restored_and_deleted_by_name() {
+    let scratch = Scratch::new();
+    let root = scratch.join("pc");
+    new_world(&root, key(1));
+    let keep = || World::keep_copy(&root, "v0.7.3", &[], 3, |_| None).unwrap().unwrap();
+    let before = coins(&root);
+    let first = keep();
+    // As the server names and fills its own: with everything but the locks.
+    let theirs = root.join("world-from-0.7-or-older-2026-12-27-061500");
+    fs::create_dir_all(theirs.join("state/characters")).unwrap();
+    for (path, bytes) in everything(&root.join("state")) {
+        fs::write(theirs.join("state").join(path.strip_prefix(root.join("state")).unwrap()), bytes).unwrap();
+    }
+    play(&root, 100);
+    fs::write(root.join("state/world-format.json"), r#"{"format":1,"server":"0.8.0"}"#).unwrap();
+    let pc = open(&root, "PC", 1);
+    let copies = pc.copies().unwrap();
+    let mut told: Vec<_> = copies.iter().map(|one| (one.backup.name.clone(), one.server.clone().unwrap(), one.backup.header.is_some())).collect();
+    told.sort();
+    let own = first.file_name().unwrap().to_str().unwrap().to_owned();
+    let server = theirs.file_name().unwrap().to_str().unwrap().to_owned();
+    assert_eq!(told, [(own.clone(), "v0.7.3".into(), true), (server.clone(), "0.7 or older".into(), true)]);
+    assert!(pc.backups().unwrap().is_empty(), "they are no earlier worlds");
+    for (name, folder) in [(&own, &first), (&server, &theirs)] {
+        let kept = everything(folder);
+        let done = pc.restore(name).unwrap();
+        assert_eq!((coins(&root), done.account, everything(folder) == kept), (before, Some(1), true));
+        assert!(!root.join("state/world-format.json").exists(), "nothing of the newer world is left");
+        assert_eq!(coins_in(&done.backup.unwrap()), before + 100, "the present one is kept");
+        accounts(&root); // the server's own loader
+        play(&root, 100);
+    }
+    // A copy of a world that the new server had already used keeps the note, so it is not taken for an older one.
+    let note = |to: &str| fs::write(root.join("state/world-format.json"), to).unwrap();
+    note("the first");
+    let used = keep();
+    play(&root, 100);
+    note("the second");
+    pc.restore(used.file_name().unwrap().to_str().unwrap()).unwrap();
+    assert_eq!(fs::read_to_string(root.join("state/world-format.json")).unwrap(), "the first");
+    accounts(&root);
+    pc.forget(&own).unwrap();
+    assert!(!first.exists() && theirs.exists());
+    assert!(pc.forget("auto-backup-../state").is_err() && pc.forget("state").is_err() && root.join("state").exists());
 }

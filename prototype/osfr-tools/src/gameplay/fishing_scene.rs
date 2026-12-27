@@ -54,10 +54,10 @@ impl Gameplay {
 
     /// After a hole or (L931) the derby arena loads (`initialize_world`, like `housing_loaded`):
     /// the held start packets. A second load resends nothing.
-    pub(super) fn minigame_scene_loaded(&mut self) -> Option<Vec<Vec<u8>>> {
+    pub(super) fn minigame_scene_loaded(&mut self, now_ms: u64) -> Option<Vec<Vec<u8>>> {
         let hole = (self.fishing_hole.as_mut()).map(|hole| std::mem::take(&mut hole.pending));
-        hole.or_else(|| self.derby_arena_loaded())
-            .or_else(|| self.pirates_arena_loaded())
+        hole.or_else(|| self.derby_arena_loaded(now_ms))
+            .or_else(|| self.pirates_arena_loaded(now_ms))
             .or_else(|| self.garage_loaded())
             .or_else(|| self.area_loaded())
     }
@@ -194,7 +194,7 @@ mod tests {
             .map(|entry| (entry.id, entry.name_id as u32)).collect();
         let mut land = |collection_id, name_id, item_id| {
             let mut out = Outcome::default();
-            game.record_catch(Caught { collection_id, name_id, item_id }, 77, &mut out).unwrap();
+            game.record_catch(Caught { collection_id, name_id, item_id, perfect: false }, 77, &mut out).unwrap();
             let found = game.progression_extras.collections().clone();
             (out, found)
         };

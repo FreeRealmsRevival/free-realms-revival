@@ -24,6 +24,8 @@ pub(crate) struct Modding {
     asking: Option<(String, mpsc::Receiver<Answer>)>,
     /// On screen: the server's packs, waiting for yes or no.
     pub offer: Option<(String, Offer)>,
+    /// On screen: the question before this mod is deleted.
+    pub removing: Option<Found>,
     /// Words of a picture's name, and the search for it.
     search: String,
     taking: Option<mpsc::Receiver<Result<usize, String>>>,
@@ -70,7 +72,7 @@ impl Start {
         self.folders.retain(|folder| faulty.iter().all(|(other, _)| other != folder));
         self.left_out.extend(faulty.iter().map(|(folder, error)| {
             let name = folder.file_name().unwrap_or_default().to_string_lossy();
-            format!("{name} was left out, because your world does not start with it. What your world has of it waits. {error}")
+            format!("{name} was skipped this time because your world wouldn't start with it. Anything you have from it is saved. {error}")
         }));
         match mods::Turn::take(client) {
             Ok(turn) => self.dress(client, &turn),
@@ -95,6 +97,18 @@ impl Modding {
             ask(broker.to_owned(), sender);
         }
         None
+    }
+
+    /// For the Play page: that the last start had something to say. The Mods page has it in full.
+    pub fn told(&self) -> &'static str {
+        match self.notes.lock() {
+            Ok(notes) if !notes.is_empty() => " Something's wrong with your mods. Open the Mods page to see what.",
+            _ => "",
+        }
+    }
+
+    pub fn asks(&self) -> bool {
+        self.offer.is_some() || self.removing.is_some()
     }
 
     pub fn busy(&self) -> bool {
@@ -202,7 +216,8 @@ impl Launcher {
         }
         let since = |release| osfr_launcher::local::server_release_at_least(root, release);
         let format = match () {
-            () if since(osfr_launcher::local::FORMAT_3_SINCE) => mods::FORMAT,
+            () if since(osfr_launcher::local::FORMAT_4_SINCE) => mods::FORMAT,
+            () if since(osfr_launcher::local::FORMAT_3_SINCE) => 3,
             () if since(osfr_launcher::local::NEW_THINGS_SINCE) => 2,
             () => 1,
         };
@@ -220,7 +235,7 @@ impl Launcher {
         if self.modding.hear() {
             self.play_on();
         } else if self.modding.offer.is_some() {
-            self.message = "This server has its own look. Choose whether to use it.".into();
+            self.message = "This server has its own look. Do you want to use it?".into();
         }
     }
 
@@ -235,8 +250,8 @@ impl Launcher {
         };
         for file in dropped.into_iter().filter_map(|file| file.path) {
             self.message = match mods::add_zip(&file, &root.join("mods")) {
-                Ok(added) => format!("{} is added. It works from the next time you press Play.", added.name),
-                Err(error) => format!("That mod was not added: {error}"),
+                Ok(added) => format!("{} was added. You'll see it the next time you play.", added.name),
+                Err(error) => format!("Couldn't add that mod: {error}"),
             };
         }
         self.open_mods();
@@ -249,7 +264,7 @@ impl Launcher {
         ui.painter().add(theme::panel_shape(&self.art, rect));
         ui.scope_builder(egui::UiBuilder::new().max_rect(rect.shrink(PANEL_PAD)), |ui| {
             panel_title(ui, "Mods");
-            ui.label(RichText::new("Mods change how the game looks and sounds, or how your own world works. Drop a mod's .zip on this window to add it.").color(Color32::WHITE));
+            ui.label(RichText::new("Mods change how the game looks and sounds, or how your own world works. To add one, drop its .zip on this window.").color(Color32::WHITE));
             ui.add_space(6.0);
             ui.horizontal(|ui| {
                 let standard = theme::ButtonSkin::Standard;
@@ -277,15 +292,31 @@ impl Launcher {
     fn mods_rows(&mut self, ui: &mut egui::Ui) {
         let soft = Color32::from_rgb(214, 210, 250);
         let warn = Color32::from_rgb(255, 236, 160);
+        let notes = self.modding.notes.lock().map(|notes| notes.clone()).unwrap_or_default();
+        if !notes.is_empty() {
+            ui.label(RichText::new("The last time you played").strong().color(Color32::WHITE));
+            for note in notes {
+                ui.label(RichText::new(note).size(14.0).color(warn));
+            }
+            ui.add_space(8.0);
+        }
         if self.modding.found.is_empty() {
             ui.label(RichText::new("You have no mods yet.").color(Color32::WHITE));
         }
-        let mut turned = None;
+        let (mut turned, mut unwanted) = (None, None);
         for (at, found) in self.modding.found.iter().enumerate() {
             let name = found.manifest.as_ref().map_or(found.title.as_str(), |m| m.name.as_str());
-            if ui.add_enabled_ui(self.child.is_none(), |ui| on_off(ui, name, found.on)).inner {
-                turned = Some((at, !found.on));
-            }
+            ui.horizontal(|ui| {
+                if ui.add_enabled_ui(self.child.is_none(), |ui| on_off(ui, name, found.on)).inner {
+                    turned = Some((at, !found.on));
+                }
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    ui.add_space(14.0);
+                    if self.remove_button(ui, found) {
+                        unwanted = Some(found.clone());
+                    }
+                });
+            });
             ui.indent(("mod", at), |ui| {
                 if let Some(manifest) = &found.manifest {
                     let mut about = format!("Version {}", manifest.version);
@@ -302,7 +333,7 @@ impl Launcher {
                         about += &format!(" - {} new models, icons and clothes", found.things);
                     }
                     if found.world {
-                        about += " - changes your own world, also when you host it";
+                        about += " - changes your own world, including when you host it";
                     }
                     ui.label(RichText::new(about).size(14.0).color(soft));
                     ui.label(RichText::new(&manifest.description).size(14.0).color(Color32::WHITE));
@@ -311,11 +342,14 @@ impl Launcher {
                     ui.label(RichText::new(problem).size(14.0).color(warn));
                 }
                 if let Some((winner, all)) = &found.beaten {
-                    let what = if *all { "the same things, so you see that one" } else { "some of the same things, and wins there" };
+                    let what = if *all { "the same things, so that's the one you see" } else { "some of the same things and takes priority" };
                     ui.label(RichText::new(format!("{winner} changes {what}. Turn it off to see this one.")).size(14.0).color(warn));
                 }
             });
             ui.add_space(8.0);
+        }
+        if let Some(found) = unwanted {
+            self.ask_to_remove(found);
         }
         if let Some((at, on)) = turned {
             if let Err(error) = mods::turn(&self.modding.found[at], on) {
@@ -323,21 +357,13 @@ impl Launcher {
             }
             self.open_mods();
         }
-        let notes = self.modding.notes.lock().map(|notes| notes.clone()).unwrap_or_default();
-        if !notes.is_empty() {
-            ui.label(RichText::new("When you last pressed Play").strong().color(Color32::WHITE));
-            for note in notes {
-                ui.label(RichText::new(note).size(14.0).color(warn));
-            }
-            ui.add_space(8.0);
-        }
         let found = std::mem::take(&mut self.modding.found);
         self.packs_rows(ui, &found);
         self.modding.found = found;
         self.pictures_row(ui);
         let answers = self.modding.yes.len() + self.modding.no.len();
         if answers > 0 {
-            ui.label(RichText::new(format!("You said yes to {} and no to {} mods from servers.", self.modding.yes.len(), self.modding.no.len())).color(Color32::WHITE));
+            ui.label(RichText::new(format!("Your answers for mods from servers: {} yes, {} no.", self.modding.yes.len(), self.modding.no.len())).color(Color32::WHITE));
             if ui.button("Forget my answers and ask me again").clicked() {
                 self.modding.yes.clear();
                 self.modding.no.clear();
@@ -351,7 +377,7 @@ impl Launcher {
             return;
         };
         ui.add_space(6.0);
-        ui.label(RichText::new("Making a mod? Copy pictures out of your game to draw over. Type a part of the name, such as sg_grass.").color(Color32::WHITE));
+        ui.label(RichText::new("Making a mod? Copy pictures out of the game and draw over them. Type part of a name, such as sg_grass.").color(Color32::WHITE));
         ui.horizontal(|ui| {
             theme::text_field(ui, &self.art, &mut self.modding.search, "Part of a picture's name", Vec2::new(300.0, 40.0), 60);
             let ready = self.modding.taking.is_none() && !self.modding.search.trim().is_empty() && !self.needs_client();
@@ -369,11 +395,11 @@ impl Launcher {
         });
         if let Some(taken) = take_reply(&mut self.modding.taking) {
             self.message = match taken {
-                Ok(0) => "The game has no picture with that in its name.".into(),
+                Ok(0) => "No pictures match that name.".into(),
                 Ok(count) => {
-                    let more = if count == mods::MOST_PICTURES { " There are more; type more of the name." } else { "" };
+                    let more = if count == mods::MOST_PICTURES { " There are more. Type more of the name to narrow it down." } else { "" };
                     let _ = open_folder(&to);
-                    format!("{count} pictures are in {}.{more}", to.display())
+                    format!("Saved {count} pictures in {}.{more}", to.display())
                 }
                 Err(error) => error,
             };
@@ -387,10 +413,7 @@ impl Launcher {
             return;
         };
         let mut body = String::from(
-            "This server has its own pictures, sounds, models or clothes. A pack never holds programs, and the launcher checks every file. The people who made this launcher have not looked at them, so they may show things you do not like.\n\
-             - They are used only when you play on a server that offers them.\n\
-             - The download comes from the website named below, which then sees your internet address.\n\
-             - You can play without them. You then see the game's own things in their place, and new places of this server may stay closed.\n",
+            "This server has its own pictures, sounds, models or clothes. Packs never contain programs, and the launcher checks every file. We haven't looked at them, though, so they may show things you don't like.\n- They're only used when you play on a server that offers them.\n- They download from the website named below, which sees your internet address.\n- You can play without them. You'll see the game's own things instead, and new places on this server may stay closed.\n",
         );
         for pack in &offer.packs {
             let by = if pack.author.is_empty() { String::new() } else { format!(" by {}", pack.author) };
@@ -428,7 +451,7 @@ impl Launcher {
         if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
             self.modding.offer = None;
             self.waits_unprotected = None;
-            self.message = "The game was not started.".into();
+            self.message = "The game didn't start.".into();
         } else if choice.is_some_and(|yes| self.modding.answer(yes)) {
             self.play_on();
         }
@@ -454,7 +477,7 @@ impl Launcher {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     fn pack(hash: char) -> Pack {
@@ -492,6 +515,14 @@ mod tests {
     }
 
     #[test]
+    fn the_play_page_says_that_there_is_something_to_read() {
+        let modding = Modding::default();
+        assert_eq!(modding.told(), "");
+        modding.notes.lock().unwrap().push("Hats was left out: ...".into());
+        assert!(modding.told().contains("Mods page"));
+    }
+
+    #[test]
     fn a_server_that_does_not_answer_still_lets_you_play() {
         let mut modding = Modding::default();
         assert!(ask(&mut modding, "a:1", Err("old server".into())));
@@ -502,7 +533,7 @@ mod tests {
     use osfr_launcher::Protection::{Off, Required};
 
     /// Two realms of other people, with the first one selected.
-    fn launcher(ctx: &egui::Context, client: &Path) -> Launcher {
+    pub(crate) fn launcher(ctx: &egui::Context, client: &Path) -> Launcher {
         std::fs::create_dir_all(client).unwrap();
         for file in ["FreeRealms.exe", "d3dx9_31.dll"] {
             std::fs::write(client.join(file), "").unwrap();
@@ -524,7 +555,7 @@ mod tests {
         app
     }
 
-    fn press(ctx: &egui::Context, app: &mut Launcher, label: &str) {
+    pub(crate) fn press(ctx: &egui::Context, app: &mut Launcher, label: &str) {
         frame(ctx, app, vec![]); // Let egui center its newly measured modal.
         let at = caption(&frame(ctx, app, vec![]), label).unwrap_or_else(|| panic!("{label} is not on screen"));
         click(ctx, app, at.center());

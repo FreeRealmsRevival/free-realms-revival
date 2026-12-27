@@ -383,8 +383,8 @@ fn six_elite_camps_load_with_levels_fifteen_to_twenty() {
 
     assert_eq!(
         groups.len(),
-        14,
-        "10 pre-T332 + 3 elite groups + the T889 tent group"
+        15,
+        "10 pre-T332 + 3 elite groups + the T889 tent group + the ninjawug group"
     );
     assert_eq!(
         engine.field_guids().len(),
@@ -529,8 +529,8 @@ fn the_elite_camps_spawn_in_on_zone_ready() {
     let spawned = spawned(&out);
     assert_eq!(
         spawned.len(),
-        32,
-        "24 pre-T332 always-on + 6 elite actors + 2 T889 tent bodies"
+        38,
+        "24 pre-T332 always-on + 6 elite actors + 2 T889 tent bodies + 6 ninjawugs"
     );
     let mut scaled = Vec::new();
     for elite in ELITE {
@@ -883,7 +883,7 @@ fn the_existing_camps_and_wolf_quest_are_unchanged() {
     let field = shipped_field();
     let enemies = field["enemies"].as_array().unwrap();
     let groups = field["spawn_groups"].as_array().unwrap();
-    assert_eq!(groups.len(), EXISTING_GROUPS.len() + CAMPS.len() + 1);
+    assert_eq!(groups.len(), EXISTING_GROUPS.len() + CAMPS.len() + 2);
     assert_eq!(
         enemies[..EXISTING_ACTORS.len()]
             .iter()
@@ -921,8 +921,8 @@ fn the_existing_camps_and_wolf_quest_are_unchanged() {
             .iter()
             .map(|row| row["id"].as_str().unwrap())
             .collect::<Vec<_>>(),
-        ["mid_highroad_tent_hooligans"],
-        "T889 appended the tent group after the elite three"
+        ["mid_highroad_tent_hooligans", "mid_wugachug_ninjawugs"],
+        "T889 appended the tent group after the elite three, the Wugachug line its ninjawugs after that"
     );
 
     // Seven always-on definition-3156 wolves are live: three starter, two

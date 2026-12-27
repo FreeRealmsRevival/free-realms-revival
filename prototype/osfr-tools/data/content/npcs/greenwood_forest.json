@@ -5681,9 +5681,9 @@
         }
       ],
       "name_string_id_reason": "The guide lists multiple locale-table name IDs; see name_string_ids.",
-      "zone": null,
-      "zone_id": null,
-      "zone_reason": "The guide explicitly leaves the standing place unproven or gives no place.",
+      "zone": "Greenwood Forest",
+      "zone_id": 6,
+      "zone_reason": null,
       "region_pages": [
         "Greenwood Forest"
       ],
@@ -5737,7 +5737,28 @@
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
         }
       ],
+      "heading": -0.216850,
+      "model_id": 3021,
+      "model_file_name": "human_f_freestyle_Tyra2.agr",
       "field_sources": {
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Yaw of the rotation already recorded here."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No source shows her body. The second outfit of the Summer Camp counselors' own models, used by nobody else; the text calls her she (4420161)."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 3021."
+          }
+        ],
         "npc_id": [
           {
             "kind": "client",
@@ -10893,7 +10914,9 @@
         "Southvale Quarry: \"Gerald Gemcutter in Southvale Quarry needs help finding Turquoise. Mine some from Copper Veins and return to Gerald.\" (809310732)."
       ],
       "quests_given": [],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        2569
+      ],
       "quests_given_text": [
         "\"Help Gerald Gemcutter mine Turquoise from Copper Veins.\" (4249604752); \"Return to Gerald\" (1370300735). A Miner note, not a numbered Miner quest. Title not found."
       ],
@@ -10904,16 +10927,16 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -1577.266122,
-        -45.37643,
-        -544.744517
+        -1976.3,
+        -34.06,
+        -417.2
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.1082126844707508,
+        -0.1790787653866561,
         0.0,
-        0.9941277658931138
+        0.9838347400796492
       ],
       "placement": "unanchored",
       "placement_source": "reconstructed_zone_center",
@@ -10926,7 +10949,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 6. This is not a recovered NPC transform.",
+      "position_reason": "(R) In Southvale Quarry (5100761) beside its road, near Mili Ironcall; the exact spot and the body, a miner's, are ours.",
       "source": [
         {
           "kind": "client",
@@ -10938,6 +10961,24 @@
         }
       ],
       "field_sources": {
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) faces the road; not recorded"
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 4598 = human_m_merchant_miner_cauasian.agr"
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 4598 = human_m_merchant_miner_cauasian.agr"
+          }
+        ],
         "npc_id": [
           {
             "kind": "client",
@@ -11188,7 +11229,10 @@
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
         ]
-      }
+      },
+      "heading": -0.3601,
+      "model_id": 4598,
+      "model_file_name": "human_m_merchant_miner_cauasian.agr"
     },
     {
       "npc_id": 9500000307,
@@ -11800,16 +11844,106 @@
               "evidence": "Greenwood Situation Report (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_greenwood_situation_report_7f5bbd)."
             }
           ]
+        },
+        {
+          "quest_id": 3958796,
+          "title": "Military Intelligence",
+          "title_string_id": 441690,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441689, 441690: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958797,
+          "title": "Thugawhomp",
+          "title_string_id": 441694,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441693, 441694: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958798,
+          "title": "Scouting the Stompers",
+          "title_string_id": 441698,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441697, 441698: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958799,
+          "title": "Searching the Hideout",
+          "title_string_id": 441702,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441701, 441702: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958800,
+          "title": "Stompenmugg",
+          "title_string_id": 441706,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441705, 441706: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958801,
+          "title": "Jojo A-go-go",
+          "title_string_id": 441710,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441709, 441710: this offer."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3954604
+        3954604,
+        3958796,
+        3958797,
+        3958798,
+        3958799,
+        3958800,
+        3958801
       ],
       "quests_given_text": [
         "The bandit book chapter: Military Intelligence, Scouting the Stompers, Searching the Hideout, Stompenmugg and likely Thugawhomp (dev titles 2-1 to 2-5); A Bandit's Life (the first title in the wiki's Greenwood Camp list; giver not stated). Receives the letters and reports in the Larkspur, Henry/Wompugg, Wugawump and Archers-on-Patrol quests (see cross-reference). Sends the player to Wompugg's mask hand-in (\"Ask Glugmort at the Greenwood Camp how to handle Wompugg\", 163346496). Food receiver in Glugmort's Palate and A Fancy Meal for Glugmort. After the negotiation step: \"Glugmort owes [player] a favor for clearing up his ninja problem\" (2798390498). Also asks for bandit work: \"Defeat Bandit Patrolmen near the Greenwood Archer camp\" (370784815)."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3958811,
+          "title": "Meet the Greenwood Archers",
+          "title_string_id": 4420124,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 4420126, 4420129: Glugmort's welcome ends the errand."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": "None found.",
       "vendor_stock_reason": null,
       "services": [
@@ -15698,14 +15832,92 @@
               "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part A. The Summer Camp: Camp Chatty and Camp Robbie, row 50; source cell: [client][wiki]"
             }
           ]
+        },
+        {
+          "quest_id": 3958802,
+          "title": "Jojo's Mojo",
+          "title_string_id": 441714,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441713, 441714: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958803,
+          "title": "Jojo's Dojo",
+          "title_string_id": 441718,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441717, 441718: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958804,
+          "title": "Jojo's Ninjato",
+          "title_string_id": 441722,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441721, 441722: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958805,
+          "title": "Dojo Mojo",
+          "title_string_id": 441726,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441725, 441726: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958812,
+          "title": "Merry Vale Mysteries",
+          "title_string_id": 4420174,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 4420173, 4420174: this offer."
+            }
+          ]
         }
       ],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3958802,
+        3958803,
+        3958804,
+        3958805,
+        3958812
+      ],
       "quests_given_text": [
         "The ninja book quests Jojo A-go-go, Jojo's Mojo, Jojo's Dojo, Jojo's Ninjato, Dojo Mojo (dev chapter 3, titles 2494369850, 1518704907, 3640780368, 2858199764, 3409500121); see the quest table. The Ninja page already lists these as Wilds South side quests. Glugmort's package for him: \"Speak to the camp counselors at Summer Camp and deliver Glugmort's package to Jojo.\" (1332817235)."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3958801,
+          "title": "Jojo A-go-go",
+          "title_string_id": 441710,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441712, 441839: Jojo unpacks his father's package."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -18329,7 +18541,8 @@
         3100014,
         3100015,
         3100016,
-        3100001
+        3100001,
+        2570
       ],
       "quests_given_text": [
         "Miner: Finding Southvale (hand-in), Miner: Gems For Good Luck, Miner: Marriage Proposal, Miner: Checking the Chug; Blacksmith: Bolstering the Bows, Blacksmith: Chivalrous Carlos, Blacksmith: Local Bonesaw Shortage, Blacksmith: Breaking Bank, Blacksmith: Reach Level 15; receiver of Scalpel for Mili (client title 541505727; no description matched)."

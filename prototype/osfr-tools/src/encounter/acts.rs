@@ -111,7 +111,12 @@ impl EncounterEngine {
             }
             Act::Drop(table) => {
                 if let Some(at) = self.enemy(guid).map(|(_, s)| s.position) {
-                    self.drop_power_ups(table, (guid, now_ms), at, now_ms, 1, true, out);
+                    let mut run = if field { None } else { self.run.run.take() };
+                    let pays = run.as_mut().is_none_or(|run| self.drop_pays(run, guid, table, out));
+                    if !field {
+                        self.run.run = run;
+                    }
+                    self.drop_power_ups(table, (guid, now_ms), at, now_ms, 1, pays, out);
                 }
             }
             // The rest needs a roster to draw from: battles only.
@@ -189,7 +194,7 @@ impl EncounterEngine {
             };
             if let Some(effect) = actor.overhead_effect_id {
                 // The actor owns the marker, including on rejoin. Removal ends its loop.
-                out.replies.push(wire::attach(actor.guid, 3, effect, 0));
+                out.replies.push(wire::attach(actor.guid, wire::OVERHEAD_TAG, effect, 0));
             }
             // A repeated zone-ready redraws live actors. It is not another spawn:
             // keep their one-shot rules and the next release time of each spawner.

@@ -14,13 +14,31 @@ use std::{
 /// L052: the staff jobs, Referee (58) and Enforcer (20), with provenance per row in
 /// `data/content/staff_jobs.json`. A file that does not load leaves no staff jobs (fails
 /// closed, never panics); `bundled_staff_jobs_load` keeps the shipped file usable.
-static STAFF_JOBS: LazyLock<Vec<StaffJob>> = LazyLock::new(|| {
-    serde_json::from_str::<StaffJobFile>(include_str!("../data/content/staff_jobs.json"))
+static STAFF_JOBS: LazyLock<Vec<StaffJob>> =
+    LazyLock::new(|| job_rows(include_str!("../data/content/staff_jobs.json")));
+
+/// Player jobs of the client that no capture holds: the Pet Trainer. They stand beside the
+/// captured rows of `profiles.json` and reach only a player who has learned the job.
+static ADDED_JOBS: LazyLock<Vec<StaffJob>> =
+    LazyLock::new(|| job_rows(include_str!("../data/content/added_jobs.json")));
+
+fn job_rows(text: &str) -> Vec<StaffJob> {
+    serde_json::from_str::<StaffJobFile>(text)
         .ok()
         .filter(StaffJobFile::is_valid)
         .map(|file| file.jobs)
         .unwrap_or_default()
-});
+}
+
+/// The added jobs' ids with the item classes they may wear.
+pub(crate) fn added_jobs() -> impl Iterator<Item = (i32, Vec<i32>)> {
+    ADDED_JOBS.iter().map(|job| (job.id, job.item_classes.keys().copied().collect()))
+}
+
+/// The added jobs' self-data rows (opcode 12); the caller keeps the learned ones.
+pub fn added_rows() -> impl Iterator<Item = JobProfile> {
+    ADDED_JOBS.iter().map(StaffJob::row)
+}
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -248,6 +266,22 @@ impl StaffJob {
         bytes
     }
 
+    /// The same record in the form of a captured `profiles.json` row.
+    fn captured(&self) -> Profile {
+        let (bytes, equipment) = (self.record(), self.prefix().len());
+        Profile {
+            id: self.id,
+            offset: 0,
+            length: bytes.len(),
+            sha256: digest(&bytes),
+            serialized_hex: String::new(),
+            rank_offset: equipment - 20,
+            equipment_offset: equipment,
+            equipment_length: 4,
+            added: Some(bytes),
+        }
+    }
+
     /// The same record as a typed self-data row (opcode 12), with no equipment rows.
     fn row(&self) -> JobProfile {
         let empty = ProfileAbility {
@@ -294,6 +328,15 @@ struct Profile {
     rank_offset: usize,
     equipment_offset: usize,
     equipment_length: usize,
+    /// The record of an added job, which no captured login holds.
+    #[serde(skip)]
+    added: Option<Vec<u8>>,
+}
+
+impl Profile {
+    fn record(&self) -> io::Result<Vec<u8>> {
+        self.added.clone().map_or_else(|| decode(&self.serialized_hex), Ok)
+    }
 }
 
 #[derive(Deserialize)]
@@ -393,10 +436,10 @@ impl LearnDenied {
     pub fn message(&self) -> String {
         match self {
             Self::Busy => "Finish what you are doing first.".into(),
-            Self::Unavailable => "Job training is not available here.".into(),
+            Self::Unavailable => "You can't train for a job here.".into(),
             Self::AlreadyKnown => "You already know that job.".into(),
             Self::NeedsRank { job, rank } => {
-                format!("Come back when you are a level {rank} {job}.")
+                format!("Come back when you're a level {rank} {job}.")
             }
         }
     }
@@ -443,6 +486,7 @@ pub(crate) fn job_name(profile: i32) -> Option<&'static str> {
         52 => "Soccer Star",
         58 => "Referee",
         120 => "Card Duelist",
+        121 => "Pet Trainer",
         137 => "Fisherman",
         _ => return None,
     })
@@ -460,7 +504,7 @@ pub(crate) fn wrong_job(slot: i32, jobs: &[i32]) -> String {
         Some([one]) => format!("Only {one} can {verb} this."),
         Some([one, two]) => format!("Only {one} and {two} can {verb} this."),
         Some([one, two, three]) => format!("Only {one}, {two} and {three} can {verb} this."),
-        _ => format!("Your job cannot {verb} this."),
+        _ => format!("Your job can't {verb} this."),
     }
 }
 
@@ -483,13 +527,17 @@ impl Profiles {
         if bytes.len() > 1_048_576 {
             return Err(invalid("profile content exceeds bounds"));
         }
-        let content: Content = serde_json::from_slice(&bytes).map_err(invalid)?;
+        let mut content: Content = serde_json::from_slice(&bytes).map_err(invalid)?;
+        for job in ADDED_JOBS.iter() {
+            content.profiles.push(job.captured());
+            content.starter_items.insert(job.id, job.default_items.clone());
+        }
         if content.schema_version != 1 || content.profiles.len() > 32 {
             return Err(invalid("unsupported profile content"));
         }
         let mut ids = BTreeSet::new();
         for profile in &content.profiles {
-            let bytes = decode(&profile.serialized_hex)?;
+            let bytes = profile.record()?;
             if profile.length != bytes.len()
                 || digest(&bytes) != profile.sha256
                 || profile
@@ -819,10 +867,12 @@ impl Profiles {
         )
     }
 
-    /// Apply before inventory splices, while original profile offsets are valid.
+    /// Apply before inventory splices, while original profile offsets are valid. The template is a
+    /// captured login, so it has no place for an added job; the live login writes that one's row
+    /// itself (`added_rows`).
     pub fn patch_self(&self, template: &[u8]) -> io::Result<Vec<u8>> {
         let mut bytes = template.to_vec();
-        for profile in &self.content.profiles {
+        for profile in self.content.profiles.iter().filter(|profile| profile.added.is_none()) {
             let end = profile
                 .offset
                 .checked_add(profile.length)
@@ -855,7 +905,7 @@ impl Profiles {
     /// Every real job change also takes a worn staff job off (L052).
     pub fn activate(&mut self, id: i32) -> io::Result<()> {
         if !self.state.unlocked.contains(&id) {
-            return Err(invalid("that class has not been unlocked"));
+            return Err(invalid("you haven't unlocked that job"));
         }
         self.state.active = id;
         self.staff.worn = None;
@@ -902,7 +952,7 @@ impl Profiles {
                     .iter()
                     .find(|p| p.id == id)
                     .ok_or_else(|| invalid("unknown active class"))?;
-                let mut payload = decode(&profile.serialized_hex)?;
+                let mut payload = profile.record()?;
                 payload[profile.rank_offset..profile.rank_offset + 12]
                     .copy_from_slice(&self.progression_bytes(id));
                 payload.splice(
@@ -1002,13 +1052,13 @@ mod tests {
                 (49, 78),
                 (52, 99),
                 (120, 466),
+                (121, 3),
                 (137, 8)
-            ],
-            "Pet Trainer (121) has none"
+            ]
         );
         let profiles = super::Profiles::load(&release, None).unwrap();
         assert_eq!(profiles.activity_xp(137), Some(8));
-        assert_eq!(profiles.activity_xp(121), None);
+        assert_eq!(profiles.activity_xp(121), Some(3));
         assert_eq!(profiles.activity_xp(9_999), None, "an unknown job");
         assert_eq!(
             profiles.kill_xp(32),

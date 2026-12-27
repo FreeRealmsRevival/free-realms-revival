@@ -160,7 +160,7 @@ impl Launcher {
             return true;
         }
         (*title, *text) = clean;
-        self.problem.note = "The launcher changed something in your text. Please read it again, then press the button once more.".into();
+        self.problem.note = "The launcher changed something in your text. Read it again, then press the button once more.".into();
         false
     }
 
@@ -215,7 +215,7 @@ impl Launcher {
     }
 
     fn report_form(&mut self, ui: &mut egui::Ui) {
-        say(ui, "Tell us what went wrong. Everyone can read reports, so leave out names (your character's too), your age, where you live, passwords and ways to contact you.", Color32::WHITE);
+        say(ui, "Tell us what went wrong. Everyone can read reports, so don't include names (not even your character's), your age, where you live, passwords or ways to contact you.", Color32::WHITE);
         ui.horizontal_wrapped(|ui| {
             for kind in Kind::ALL {
                 ui.radio_value(&mut self.problem.kind, kind, RichText::new(kind.label()).size(15.0).color(Color32::WHITE));
@@ -223,17 +223,17 @@ impl Launcher {
         });
         editor(ui, &mut self.problem.words, "What did you do? What happened? What did you expect?", 7, MOST_WORDS);
         ui.checkbox(&mut self.problem.details, RichText::new("Add technical details").size(15.0).color(Color32::WHITE));
-        say(ui, "Versions of the launcher, server and system, the graphics card, how the last game ended, and a few log lines without names or chat.", SOFT);
+        say(ui, "This adds your launcher, server and system versions, your graphics card, how the last game ended, and a few log lines without names or chat.", SOFT);
         let ready = self.problem.words.trim().chars().count() >= 10;
         if self.report_button(ui, "See what will be public", 270.0, ready) {
             self.prepare_report();
         }
-        say(ui, "Nothing is sent yet: you read it first.", SOFT);
-        say(ui, "Found a way to harm players or hosts? Do not report it here. On our GitHub page, choose Security, then Report a vulnerability.", SOFT);
+        say(ui, "Nothing is sent yet. You get to read it first.", SOFT);
+        say(ui, "Found a way to harm players or hosts? Don't report it here. On our GitHub page, choose Security, then Report a vulnerability.", SOFT);
     }
 
     fn report_preview(&mut self, ui: &mut egui::Ui) {
-        say(ui, "This is exactly what everyone on the internet will be able to read, for ever. The launcher took out private details it recognised, but it can miss some. Read it and change what you like.", WARN);
+        say(ui, "This is exactly what everyone on the internet will be able to read, forever. The launcher removed the private details it recognized, but it can miss some. Read it and change anything you like.", WARN);
         let sending = self.problem.sending.is_some();
         if let Some((title, text)) = &mut self.problem.ready {
             ui.add_enabled_ui(!sending, |ui| {
@@ -268,7 +268,7 @@ impl Launcher {
                 self.problem.note = "Copied.".into();
             }
         });
-        say(ui, "Open on GitHub needs a GitHub account, and shows its name. The report is public once you send it there.", SOFT);
+        say(ui, "To use Open on GitHub, you need a GitHub account, and the report will show its name. The report is public once you send it there.", SOFT);
     }
 
     fn send_report(&mut self, ctx: &egui::Context) {
@@ -294,9 +294,9 @@ impl Launcher {
             ctx.copy_text(text.trim().to_owned());
         }
         self.problem.note = if whole {
-            "Your browser opens GitHub with the report filled in."
+            "Opening GitHub in your browser with the report filled in."
         } else {
-            "The report is too long for a link, so it is copied. Paste it into the big box on GitHub."
+            "The report is too long for a link, so we copied it. Paste it into the big box on GitHub."
         }
         .into();
         ctx.open_url(egui::OpenUrl::new_tab(link));
@@ -305,7 +305,7 @@ impl Launcher {
     fn report_sent(&mut self, ui: &mut egui::Ui, link: &str) {
         say(ui, "Thank you! Your report is public now. You can follow it here:", Color32::WHITE);
         ui.hyperlink_to(RichText::new(link).size(15.0).color(WARN), link);
-        if self.report_button(ui, "Report something else", 260.0, true) {
+        if self.report_button(ui, "Report another problem", 260.0, true) {
             self.problem.sent = None;
         }
     }

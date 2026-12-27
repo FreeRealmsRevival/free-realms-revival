@@ -1,6 +1,6 @@
 """python3 packaging/test_packs.py
 
-A pack whose pictures are painted, not committed (packs/SHA256SUMS)."""
+A pack whose pictures are painted, not committed (packs/SHA256SUMS), and one whose voices are not (packs/VOICES-SHA256SUMS)."""
 import hashlib
 import json
 import sys
@@ -23,7 +23,7 @@ class PaintedPack(unittest.TestCase):
         files = {"mod.json": WORDS, "client/hat.dds": b"red"}
         lines = "".join(f"{hashlib.sha256(data).hexdigest()}  plus-hat/{path}\n" for path, data in files.items())
         self.git = {packs.FINISHED: b"plus-hat\n", packs.SUMS: lines.encode(), "packs/plus-hat/mod.json": WORDS}
-        for name, value in (("ROOT", Path(temp.name)), ("BUILD", self.build), ("tracked", lambda commit, run: dict(self.git))):
+        for name, value in (("ROOT", Path(temp.name)), ("BUILD", self.build), ("SPOKEN", self.build / "voices"), ("tracked", lambda commit, run: dict(self.git))):
             patch = mock.patch.object(packs, name, value)
             patch.start()
             self.addCleanup(patch.stop)
@@ -70,6 +70,31 @@ class PaintedPack(unittest.TestCase):
         where.write_text(packs.listed(made).replace("A hat.", "A cap."), "utf-8", newline="\n")
         with self.assertRaises(packs.Wrong):
             check()
+
+    def test_voices_are_the_listed_ones_and_say_the_text_of_today(self):
+        def sha(data):
+            return hashlib.sha256(data).hexdigest()
+        inside, name = "packs/plus-hat/", "client/plus_hat_1.mp3"
+        table = json.dumps({"voices": [{"text": 1, "file": "plus_hat_1.mp3", "ms": 900, "speaker": "Pip"}]}).encode()
+        self.git = {packs.FINISHED: b"plus-hat\n", packs.VOICES: f"{sha(b'hello')}  plus-hat/{name}\n".encode(), inside + "mod.json": WORDS,
+                    inside + "tables/voices.json": table, inside + "text/en_us.json": b'{"1": "Hello"}',
+                    inside + "source/voice_texts.json": json.dumps({"1": sha(b"Hello")}).encode()}
+        with self.assertRaisesRegex(packs.Wrong, "is missing"):
+            packs.make()
+        packs.make(unpainted=(away := []))
+        self.assertEqual(away, ["plus-hat"])
+        sound = self.build / "voices/plus-hat" / name
+        sound.parent.mkdir(parents=True)
+        for data, fine in ((b"hullo", False), (b"hello", True)):
+            sound.write_bytes(data)
+            if fine:
+                self.assertIn(b"hello", packs.make()[0][1])
+            else:
+                with self.assertRaisesRegex(packs.Wrong, "is not the one"):
+                    packs.make()
+        for path, data in ((inside + "text/en_us.json", b'{"1": "Goodbye"}'), (packs.VOICES, b"")):
+            with mock.patch.dict(self.git, {path: data}), self.assertRaises(packs.Wrong):
+                packs.make(unpainted=[])
 
     def test_windows_writes_the_same_tables(self):
         """Seven tables of the outfit pack had other line ends on Windows, so signing 0.6.0 stopped there."""

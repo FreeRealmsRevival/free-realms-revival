@@ -53,25 +53,25 @@ impl Movie {
     pub(super) fn blocked_message(self) -> &'static str {
         match self {
             Movie::Forging => {
-                "Close the forging game before changing jobs, equipment or interacting."
+                "Close the forging game first."
             }
             Movie::Cooking => {
-                "Close the cooking game before changing jobs, equipment or interacting."
+                "Close the cooking game first."
             }
             Movie::Smelting => {
-                "Close the smelting game before changing jobs, equipment or interacting."
+                "Close the smelting game first."
             }
             Movie::Mining => {
-                "Close the mining game before changing jobs, equipment or interacting."
+                "Close the mining game first."
             }
             Movie::Harvesting => {
-                "Close the harvesting game before changing jobs, equipment or interacting."
+                "Close the harvesting game first."
             }
             Movie::Mail => {
-                "Close the mail sorting game before changing jobs, equipment or interacting."
+                "Close the mail sorting game first."
             }
             Movie::Artifact => {
-                "Close the artifact hunt before changing jobs, equipment or interacting."
+                "Close the artifact hunt first."
             }
         }
     }
@@ -79,13 +79,13 @@ impl Movie {
     /// The other-`realm` reply, byte-identical to the five old blocks.
     pub(super) fn realm_message(self) -> &'static str {
         match self {
-            Movie::Forging => "Close the forging game before other opening actions.",
-            Movie::Cooking => "Close the cooking game before other opening actions.",
-            Movie::Smelting => "Close the smelting game before other opening actions.",
-            Movie::Mining => "Close the mining game before other opening actions.",
-            Movie::Harvesting => "Close the harvesting game before other opening actions.",
-            Movie::Mail => "Close the mail sorting game before other opening actions.",
-            Movie::Artifact => "Close the artifact hunt before other opening actions.",
+            Movie::Forging => "Close the forging game first.",
+            Movie::Cooking => "Close the cooking game first.",
+            Movie::Smelting => "Close the smelting game first.",
+            Movie::Mining => "Close the mining game first.",
+            Movie::Harvesting => "Close the harvesting game first.",
+            Movie::Mail => "Close the mail sorting game first.",
+            Movie::Artifact => "Close the artifact hunt first.",
         }
     }
 
@@ -196,38 +196,38 @@ mod tests {
         for movie in Movie::ALL {
             let (blocked, realm, leave) = match movie {
                 Movie::Forging => (
-                    "Close the forging game before changing jobs, equipment or interacting.",
-                    "Close the forging game before other opening actions.",
+                    "Close the forging game first.",
+                    "Close the forging game first.",
                     "invalid forging leave request",
                 ),
                 Movie::Cooking => (
-                    "Close the cooking game before changing jobs, equipment or interacting.",
-                    "Close the cooking game before other opening actions.",
+                    "Close the cooking game first.",
+                    "Close the cooking game first.",
                     "invalid cooking leave request",
                 ),
                 Movie::Smelting => (
-                    "Close the smelting game before changing jobs, equipment or interacting.",
-                    "Close the smelting game before other opening actions.",
+                    "Close the smelting game first.",
+                    "Close the smelting game first.",
                     "invalid smelting leave request",
                 ),
                 Movie::Artifact => (
-                    "Close the artifact hunt before changing jobs, equipment or interacting.",
-                    "Close the artifact hunt before other opening actions.",
+                    "Close the artifact hunt first.",
+                    "Close the artifact hunt first.",
                     "invalid artifact hunt leave request",
                 ),
                 Movie::Mining => (
-                    "Close the mining game before changing jobs, equipment or interacting.",
-                    "Close the mining game before other opening actions.",
+                    "Close the mining game first.",
+                    "Close the mining game first.",
                     "invalid mining leave request",
                 ),
                 Movie::Harvesting => (
-                    "Close the harvesting game before changing jobs, equipment or interacting.",
-                    "Close the harvesting game before other opening actions.",
+                    "Close the harvesting game first.",
+                    "Close the harvesting game first.",
                     "invalid harvesting leave request",
                 ),
                 Movie::Mail => (
-                    "Close the mail sorting game before changing jobs, equipment or interacting.",
-                    "Close the mail sorting game before other opening actions.",
+                    "Close the mail sorting game first.",
+                    "Close the mail sorting game first.",
                     "invalid mail sorting leave request",
                 ),
             };

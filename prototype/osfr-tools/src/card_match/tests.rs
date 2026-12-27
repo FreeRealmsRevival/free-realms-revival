@@ -27,10 +27,11 @@ impl ToyGame {
         [self.turn == 0, self.turn == 1]
     }
 
-    /// The first card of each deck stands for a hidden hand.
+    /// The first card of each deck stands for a hidden hand; a watcher is told of none.
     fn hand(&self, seat: usize) -> Vec<u8> {
-        let mut body = wire::game_command(68, 2, self.accounts[seat], self.id);
-        put_int(&mut body, self.decks[seat][0]);
+        let account = self.accounts.get(seat).copied().unwrap_or(0);
+        let mut body = wire::game_command(68, 2, account, self.id);
+        put_int(&mut body, self.decks.get(seat).map_or(0, |deck| deck[0]));
         body
     }
 }
@@ -49,7 +50,7 @@ impl Rules for Toy {
 
 impl Game for ToyGame {
     fn open(&mut self) -> Step {
-        let to = [vec![self.hand(0)], vec![self.hand(1)]];
+        let to = [vec![self.hand(0)], vec![self.hand(1)], vec![self.hand(WATCHER)]];
         Step { to, waiting: self.waiting(), ..Step::default() }
     }
 
@@ -93,11 +94,15 @@ fn lobby() -> Matches {
 
 /// The client's 94, as `1043dda0` fills it.
 fn new_match(deck: &str, friends_only: bool) -> Vec<u8> {
+    new_match_with(deck, if friends_only { &[1, 3] } else { &[3] })
+}
+
+/// `restrictions`: 1 for friends only, 3 for "Allow Observers".
+fn new_match_with(deck: &str, restrictions: &[i32]) -> Vec<u8> {
     let mut body = sync_command(ADD_GROUPS, 1, [0, 1, 104, 3, 104, 3, 0, 23, 1, 3]);
     for value in [0xFB1, 22, 4, 1, 1, 1, 0xFA5, 22, 4, 6, 1] {
         put_int(&mut body, value);
     }
-    let restrictions: &[i32] = if friends_only { &[1, 3] } else { &[3] };
     put_int(&mut body, restrictions.len() as i32);
     for value in restrictions {
         put_int(&mut body, *value);
@@ -190,6 +195,97 @@ fn two_players_meet_play_and_never_see_the_others_cards() {
     assert_eq!((finished[0].winner, finished[0].loss), (Some(first), None));
 }
 
+/// "Watch" in the list of matches: who may, what they are told, and that they change nothing.
+#[test]
+fn a_running_match_can_be_watched_without_a_hidden_card() {
+    let watch = |id| member_join(0, id, wire::WATCHER_ROLE, "");
+    let mut matches = lobby();
+    matches.enter(0, duelist(KIM, "Kim", 503));
+    matches.enter(0, Duelist { ignores: vec![ANNA], ..duelist(44, "Lee", 504) });
+    let (id, [first, second], said) = started(&mut matches);
+    assert!(classes(&said, KIM).ends_with(&[94, 124]), "the entry says Watch");
+    assert!(!classes(&said, 44).ends_with(&[94, 124]), "not to one who ignores a player");
+    matches.command(0, 44, &watch(id), SEED);
+    assert_eq!(refusals(&matches.drain().0, 44), NO_WATCHING);
+
+    matches.command(0, KIM, &watch(id), SEED);
+    let said = matches.drain().0;
+    assert_eq!(classes(&said, KIM), [92, 124, 90008, 90007, 65, 364, 68, 364]);
+    assert_eq!((classes(&said, ANNA), classes(&said, BEN)), (vec![92], vec![92]));
+    for card in [501, 502] {
+        let mut hidden = Vec::new();
+        put_int(&mut hidden, card);
+        let mut to_kim = said.iter().filter(|said| said.to == KIM);
+        assert!(!to_kim.any(|said| said.body.windows(hidden.len()).any(|part| part == hidden)));
+    }
+    // Who is ignored from now on has to go, without a word to them about why.
+    matches.enter(0, Duelist { ignores: vec![KIM], ..duelist(ANNA, "Anna", 501) });
+    let said = matches.drain().0;
+    assert_eq!(refusals(&said, KIM), NO_LONGER_WATCHING);
+    assert!(classes(&said, KIM).contains(&wire::LEAVE) && matches.tables[&id].watchers.is_empty());
+    matches.enter(0, duelist(ANNA, "Anna", 501));
+    matches.command(0, KIM, &watch(id), SEED);
+    matches.drain();
+    // A watcher's moves and giving up are nobody's.
+    let play = |player| wire::game_command(MOVE, 3, player, id);
+    matches.command(1, KIM, &play(first), SEED);
+    matches.command(1, KIM, &wire::game_command(wire::CONCEDE_GAME, 1, first, id), SEED);
+    assert!(matches.tables[&id].game.is_some());
+    // The players have left the end of the match before the watcher does.
+    for player in [first, second, first] {
+        matches.command(1, player, &play(player), SEED);
+    }
+    for player in [first, second] {
+        matches.command(1, player, &wire::left(player, id), SEED);
+    }
+    assert!(matches.tables.contains_key(&id));
+    matches.command(1, KIM, &wire::left(KIM, id), SEED);
+    assert!(matches.tables.is_empty());
+}
+
+#[test]
+fn a_match_between_friends_is_watched_by_friends_and_only_so_many() {
+    let watch = |id| member_join(0, id, wire::WATCHER_ROLE, "");
+    let mut matches = lobby();
+    matches.limits.watchers = 1;
+    let (id, _, _) = started(&mut matches);
+    matches.tables.get_mut(&id).unwrap().friends_only = true;
+    for (account, friends) in [(KIM, vec![ANNA]), (44, vec![ANNA]), (55, vec![])] {
+        matches.enter(0, Duelist { friends, ..duelist(account, "One", 503) });
+    }
+    let anna = duelist(ANNA, "Anna", 501);
+    matches.enter(0, Duelist { friends: vec![KIM, 44], ..anna });
+    matches.drain();
+    for account in [KIM, 44, 55] {
+        matches.command(0, account, &watch(id), SEED);
+    }
+    let said = matches.drain().0;
+    assert_eq!(refusals(&said, KIM), "");
+    assert_eq!(refusals(&said, 44), ENOUGH_WATCHERS);
+    assert_eq!(refusals(&said, 55), NO_WATCHING);
+    // A closed window frees the place.
+    matches.leave(0, KIM);
+    matches.command(0, 44, &watch(id), SEED);
+    assert_eq!(refusals(&matches.drain().0, 44), "");
+}
+
+#[test]
+fn a_match_made_without_allow_observers_is_watched_by_nobody() {
+    let lists: [(&[i32], bool); 4] = [(&[3], true), (&[1, 3], true), (&[1], false), (&[], false)];
+    for (restrictions, watchable) in lists {
+        let asked = wire::new_match(&new_match_with("Good", restrictions)).unwrap();
+        assert_eq!(asked.watchable, watchable, "{restrictions:?}");
+    }
+
+    let mut matches = lobby();
+    let (id, _, _) = started(&mut matches);
+    matches.tables.get_mut(&id).unwrap().watchable = false;
+    matches.enter(0, duelist(KIM, "Kim", 503));
+    assert!(!classes(&matches.drain().0, KIM).contains(&94), "it is not in the list");
+    matches.command(0, KIM, &member_join(0, id, wire::WATCHER_ROLE, ""), SEED);
+    assert_eq!(refusals(&matches.drain().0, KIM), NO_WATCHING);
+}
+
 #[test]
 fn a_silent_player_is_warned_then_loses_and_a_lost_line_waits_first() {
     let mut matches = lobby();
@@ -215,6 +311,48 @@ fn a_silent_player_is_warned_then_loses_and_a_lost_line_waits_first() {
     wait(&mut matches, now, 80);
     let finished = matches.drain().1;
     assert_eq!((finished[0].winner, finished[0].loss), (Some(first), Some(Loss::OutOfTime)));
+}
+
+/// "Leave", giving up and a closed window do the same while the other player's line is gone.
+#[test]
+fn who_stops_waiting_for_a_lost_line_has_not_lost() {
+    for (event, waited, wins) in [(false, 100, false), (true, 59, false), (true, 60, true)] {
+        for way in ["leave", "give up", "close"] {
+            let mut matches = lobby();
+            let (id, [first, second], _) = started(&mut matches);
+            if event {
+                matches.tables.get_mut(&id).unwrap().event = Some(0);
+            }
+            matches.tick(0);
+            matches.leave(0, first);
+            for passed in 1..=waited {
+                matches.tick(passed * 1_000);
+            }
+            assert!(matches.drain().1.is_empty(), "a lost line waits");
+            let now = waited * 1_000;
+            match way {
+                "leave" => matches.command(now, second, &wire::left(0, id), SEED),
+                "give up" => {
+                    matches.command(now, second, &wire::game_command(wire::CONCEDE_GAME, 1, second, id), SEED);
+                }
+                _ => matches.left(now, second),
+            }
+            let finished = matches.drain().1;
+            assert_eq!(finished.len(), 1);
+            assert_eq!(finished[0].winner, wins.then_some(second), "event {event}, {waited} s, {way}");
+            assert!(!finished[0].broken);
+            assert_eq!((finished[0].event.is_some(), matches.table_of(first)), (event, None));
+        }
+    }
+    // Back in time: from then on leaving loses again.
+    let mut matches = lobby();
+    let (id, [first, second], _) = started(&mut matches);
+    matches.leave(1, first);
+    let name = if first == ANNA { ("Anna", 501) } else { ("Ben", 502) };
+    matches.enter(2, duelist(first, name.0, name.1));
+    matches.command(3, second, &wire::left(0, id), SEED);
+    let finished = matches.drain().1;
+    assert_eq!((finished[0].winner, finished[0].loss), (Some(first), Some(Loss::GaveUp)));
 }
 
 #[test]
@@ -257,7 +395,11 @@ fn a_fault_in_one_match_ends_that_match_only() {
     for account in [first, second] {
         assert_eq!((refusals(&said, account), classes(&said, account)), (BROKEN.to_owned(), vec![107, 161]));
     }
-    assert!(classes(&said, KIM).is_empty() && classes(&said, LEO).is_empty());
+    // The others only lose the match they could have watched from their list.
+    for account in [KIM, LEO] {
+        let heard: Vec<_> = said.iter().filter(|said| said.to == account).map(|said| &said.body).collect();
+        assert_eq!(heard, [&wire::unlist(account, id)]);
+    }
     let turn = matches.tables[&other].accounts()[0];
     matches.command(2, turn, &wire::game_command(MOVE, 3, turn, other), SEED);
     assert_eq!(matches.tables[&other].game.as_ref().unwrap().waiting, [false, true]);
@@ -321,6 +463,23 @@ fn a_player_who_leaves_loses() {
 }
 
 #[test]
+fn closing_the_card_game_is_giving_up_also_after_the_line_went() {
+    for line_first in [false, true] {
+        let mut matches = lobby();
+        let (_, [first, second], _) = started(&mut matches);
+        if line_first {
+            matches.leave(1, first);
+            assert!(matches.drain().1.is_empty(), "a lost line waits");
+        }
+        matches.left(2, first);
+        let (said, finished) = matches.drain();
+        assert_eq!((finished[0].winner, finished[0].loss), (Some(second), Some(Loss::GaveUp)));
+        assert!(classes(&said, second).contains(&267));
+        assert_eq!(matches.table_of(first), None);
+    }
+}
+
+#[test]
 fn who_may_not_play_is_refused() {
     let mut matches = lobby();
     matches.enter(0, Duelist { underage: true, ..duelist(KIM, "Kim", 503) });
@@ -377,4 +536,80 @@ fn damaged_commands_change_nothing() {
     }
     // Whatever a damaged byte still meant, each player holds at most one seat.
     assert!(matches.tables.len() <= 2);
+}
+
+fn paired(matches: &mut Matches) -> i32 {
+    matches.enter(0, duelist(KIM, "Kim", 503));
+    matches.pair(0, [ANNA, BEN], 60).unwrap()
+}
+
+#[test]
+fn an_events_match_starts_as_soon_as_both_have_a_deck() {
+    let mut matches = lobby();
+    let id = paired(&mut matches);
+    let (said, _) = matches.drain();
+    for account in [ANNA, BEN] {
+        let classes = classes(&said, account);
+        assert_eq!((classes[0], classes.last()), (94, Some(&521)), "the match, then the question for a deck");
+        assert!(classes.contains(&JOIN));
+    }
+    assert!(classes(&said, KIM).is_empty(), "nobody else sees it");
+    assert!(matches.pair(0, [ANNA, KIM], 60).is_none(), "Anna is taken");
+
+    matches.command(1, ANNA, &choose(id, "Odd"), SEED);
+    assert_eq!(classes(&matches.drain().0, ANNA).last(), Some(&521), "asked again after a bad deck");
+    for account in [ANNA, BEN] {
+        matches.command(2, account, &choose(id, "Good"), SEED);
+    }
+    assert!(classes(&matches.drain().0, KIM).is_empty());
+    let [first, second]: [i32; 2] = matches.tables[&id].accounts().try_into().unwrap();
+    // The time for the deck is over and does not matter any more.
+    matches.tick(61_000);
+    for player in [first, second, first] {
+        matches.command(61_000, player, &wire::game_command(MOVE, 3, player, id), SEED);
+    }
+    let finished = matches.drain().1;
+    assert_eq!((finished[0].winner, finished[0].event), (Some(first), Some([0, 0])));
+    assert!(matches.absent().is_empty());
+    assert!(!matches.is_free(first), "still looking at the end of the game");
+    matches.command(61_001, first, &wire::left(0, id), SEED);
+    assert!(matches.is_free(first));
+}
+
+#[test]
+fn who_brings_no_deck_to_an_events_match_has_lost_it() {
+    // Too late, "Cancel", and a closed window.
+    let ways: [fn(&mut Matches); 3] = [
+        |matches| matches.tick(60_000),
+        |matches| matches.command(1, ANNA, &events::does_not_play(0), SEED),
+        |matches| matches.leave(1, ANNA),
+    ];
+    for (way, quit) in ways.into_iter().enumerate() {
+        let mut matches = lobby();
+        let id = paired(&mut matches);
+        matches.command(1, BEN, &choose(id, "Good"), SEED);
+        matches.tick(59_999);
+        assert!(matches.drain().1.is_empty(), "{way}");
+        quit(&mut matches);
+        let (said, finished) = matches.drain();
+        assert_eq!((finished.len(), finished[0].winner), (1, Some(BEN)), "{way}");
+        assert_eq!(matches.absent(), [ANNA], "{way}");
+        assert!(classes(&said, BEN).contains(&events::DONT_PLAY), "{way}");
+        assert!(matches.is_free(BEN) && matches.tables.is_empty(), "{way}");
+    }
+    // Neither has one: nobody wins.
+    let mut matches = lobby();
+    paired(&mut matches);
+    matches.tick(60_000);
+    assert_eq!((matches.drain().1[0].winner, matches.absent()), (None, vec![ANNA, BEN]));
+}
+
+#[test]
+fn an_event_pairs_only_those_who_may_play_together() {
+    let mut matches = lobby();
+    matches.enter(0, Duelist { underage: true, ..duelist(KIM, "Kim", 503) });
+    matches.enter(0, Duelist { ignores: vec![ANNA], ..duelist(44, "Lee", 504) });
+    assert_eq!((matches.keeps_out(KIM), matches.keeps_out(ANNA)), (Some(NOT_ALLOWED), None));
+    assert!(!matches.is_free(KIM) && !matches.may_meet(ANNA, 44) && matches.may_meet(BEN, 44));
+    assert!(matches.pair(0, [ANNA, 44], 60).is_none());
 }

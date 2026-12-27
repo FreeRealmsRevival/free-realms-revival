@@ -186,7 +186,7 @@ impl Gameplay {
             || self.encounter.as_ref().is_some_and(|e| e.state().player_health == 0
                 || e.has_status(c.guid, "quackers", now_ms))
         {
-            out.replies.push(chat::system("Return to Mitch on foot and without another transformation."));
+            out.replies.push(chat::system("Come back to Mitch on foot and without another transformation."));
             return Ok(());
         }
         let Some(m) = &mut self.mitch else { return Ok(()) };

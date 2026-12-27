@@ -1,6 +1,6 @@
 //! A rule that breaks in a shared field: for one player it ends that player only; for all of them
 //! the field freezes and starts anew once it is empty.
-use super::shared_field_save_failure::{ENEMY, attack, table, tick_and_step};
+use super::shared_field_save_failure::{ENEMY, attack, later, table, tick_and_step};
 use super::super::shared_field_tick::{FRAME_PANICS, PANIC_IN_FRAME, PANIC_IN_VIEW};
 use super::*;
 
@@ -52,7 +52,10 @@ fn a_broken_player_leaves_alone_and_a_broken_field_starts_anew_when_empty() {
     tick_and_step(server, 4_500);
     assert!(server.sessions.contains_key(&fourth));
     let mut field = server.membership.field(0).unwrap().clone();
-    assert_eq!(u64::MAX - field.due(u64::MAX).unwrap(), 4_500, "and runs for the next player");
+    // Later than 4,500 when the step's own tick fell due as well.
+    // A field that never ran answers with a time near `u64::MAX`.
+    let ran = u64::MAX - field.due(u64::MAX).unwrap();
+    assert!((4_500..1_000_000).contains(&ran), "and runs for the next player: {ran}");
 }
 
 #[test]
@@ -80,16 +83,24 @@ fn a_field_frozen_by_a_lone_broken_player_runs_again_when_a_healthy_one_arrives(
     let full = table.field().health(ENEMY);
     table.send(0, &attack(), 2_100);
     assert_eq!(table.field().health(ENEMY), full);
+    assert_eq!(FRAME_PANICS.get(), 1, "and not tried again for it");
 
     // A whole server step also brings the second player in.
     let server = &mut table.server;
-    for now in [2_500, 3_000, 3_500] {
+    let mut now = 2_000;
+    for _ in 0..3 {
+        now = later(server, now);
         tick_and_step(server, now);
     }
     assert!(!server.sessions.contains_key(&first), "now the broken one is found and leaves");
     assert!(server.sessions.contains_key(&second), "the healthy one stays");
     assert!(server.membership.frozen_field(0).is_none(), "and the field runs");
-    assert_eq!(FRAME_PANICS.get(), 2);
+    // On a slow disk the step's own tick falls due before the broken player has left, and tries again.
+    let tried = FRAME_PANICS.get();
+    assert!((2..=3).contains(&tried), "tried {tried} times");
+    now = later(server, now);
+    tick_and_step(server, now);
+    assert_eq!(FRAME_PANICS.get(), tried, "and never again");
 }
 
 #[test]
@@ -184,14 +195,19 @@ fn a_view_broken_for_everybody_blames_the_field_though_only_one_is_built() {
     let Some(mut table) = table() else { return };
     let newcomer = table.keys[3];
     let server = &mut table.server;
-    for now in [1_000, 1_500, 2_000] {
+    let mut now = 1_000;
+    for _ in 0..3 {
         tick_and_step(server, now);
+        now = later(server, now);
     }
+    // A settled view is built again after a second; on a slow disk that is over too soon.
+    server.sessions.values_mut().for_each(|session| session.npc_view_due_ms = u64::MAX);
     PANIC_IN_VIEW.set([1, 2, 3, 4].into());
-    tick_and_step(server, 2_500);
+    tick_and_step(server, now);
     assert!(server.membership.frozen_field(0).is_none(), "settled views are not built");
     server.sessions.get_mut(&newcomer).unwrap().npc_view_position = None;
-    tick_and_step(server, 3_000);
+    now = later(server, now);
+    tick_and_step(server, now);
     PANIC_IN_VIEW.set(Default::default());
     assert_eq!(server.sessions.len(), 4, "nobody is sent away");
     assert!(server.membership.frozen_field(0).is_some(), "the field freezes");

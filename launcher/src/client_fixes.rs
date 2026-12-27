@@ -4,7 +4,7 @@
 //! opening the credit card pages, the shop's sort menu gets its options, the way to the membership
 //! sales page says that everyone is a member, the help buttons say where help is instead of opening
 //! a dead web page, and early chat messages keep their text. `locale/en_us_data.dat`: the shop line
-//! about credit cards says so.
+//! about credit cards says so, and what the video button says when it fails names the keys that work.
 //! `LoadingScreen.xml`: no loading screen sells membership or Station Cash cards.
 //! `custom/marketplace.gfx`: the shop's prices are gold instead of red.
 //!
@@ -25,8 +25,12 @@ use std::{fs, path::Path};
 const SCRIPTS: Fix = Fix {
     path: "UI/ScriptsBase.bin",
     original: "d301f2c4206db9c2a5714d79b703914763383edd5918dd2087fcb6e1c661956d",
-    fixed: "8bf61c8c221716fa03a6c24f6dbae6f9ca686cf5c35316182f2de1ff1dfdba04",
+    fixed: "309a1cec742973fe8e4e833ea7928fb2f180531e678b775aaa4473a4eb54038d",
     previous: &[
+        "9426de1c56470bc2811d331588f7367660f1df21c82b89d72c81bd2e3441e7d7",
+        "e724668cdaed30054c7fc27711847b43b8bfb56125bdb6833a8832999a3fc899",
+        "696cf773b43fee63e18c3bfacba7a543bdf56538a695ad69c1c4533140d22903",
+        "8bf61c8c221716fa03a6c24f6dbae6f9ca686cf5c35316182f2de1ff1dfdba04",
         "ed88e89c6c90732503d6f1425566db2b256c1c2e8b5c0a06e7f27ff1922d8c35",
         "e99f07b37989efba0d72a85ae4087dc9e983c2cf790739904396aec0c3712708",
         "4413c0b8a6caea97bff9c7bf79d5488ccd01191a9f3b6901cc118fc88798de44",
@@ -60,6 +64,28 @@ const SHOP_ORIGINAL: &str = "92703504d1e8d946466b6462527e6a538979144e2159bb7d604
 const SHOP_TEXT: &[u8] =
     b"\tStation Cash is free here! Press Add Station Cash to get 5,000 more.";
 
+/// What the game says when its video button cannot record, after "Error capturing video". On Windows
+/// that is always: the Videos folder is closed to the game (`sandbox.rs`). (R) Which of them it shows
+/// is not known, so all have the hint, but not those that name a full disk or a limit.
+const VIDEO_ROWS: [(u32, &str); 8] = [
+    (62_473_024, ". Please try again later."),
+    (944_147_428, " [No Buffers]"),
+    (1_495_890_572, " [Bad File Open]"),
+    (1_617_660_266, " [No Encode Jobs]"),
+    (2_636_295_718, " [No Write Jobs]"),
+    (2_846_363_636, " [Bad File Data]"),
+    (2_967_303_395, " [Bad File]"),
+    (3_057_887_797, " [Bad File Write]"),
+];
+/// The system's own way to record. No longer than the shortest of those lines.
+const VIDEO_TEXT: &str = if cfg!(windows) {
+    "Press Windows+Alt+R to record."
+} else if cfg!(target_os = "macos") {
+    "Press Shift+Command+5 to record."
+} else {
+    "Use your PC's screen recorder."
+};
+
 /// The shop's movie, in the client's packs; a copy in `custom/` wins over them.
 const SHOP_MOVIE: &str = "marketplace.gfx";
 const SHOP_MOVIE_COPY: &str = "custom/marketplace.gfx";
@@ -90,9 +116,8 @@ impl Choice {
 /// program, whose size the player chooses, the answer is what to tell them.
 pub fn apply(client: &Path, choice: Choice) -> Option<&'static str> {
     let original = choice.original;
-    let interface = if original { InterfaceSize::ORIGINAL } else { choice.interface };
     let done = if original { "restored" } else { "fixed" };
-    let size = interface_size::apply(client, interface);
+    let size = interface_size::apply(client, choice.interface, original);
     let trouble = size.as_ref().err().map(|error| size_trouble(error));
     for (what, result) in [
         (
@@ -104,6 +129,7 @@ pub fn apply(client: &Path, choice: Choice) -> Option<&'static str> {
             whole_file(client, &LOADING_SCREENS, original),
         ),
         ("shop text", shop_text(client, original)),
+        ("video text", video_text(client, original)),
         ("shop prices", shop_prices(client, original)),
         ("interface size", size),
     ] {
@@ -120,14 +146,14 @@ const UNKNOWN: &str = "this is not a version the fixes know";
 const NO_BACKUP: &str = "the backup of the original is missing or damaged; repair the client";
 
 pub const UNKNOWN_PROGRAM: &str =
-    "The interface size stays as it is, because this FreeRealms.exe is not the one the launcher knows.";
+    "Can't change the interface size or add the crash repairs. This FreeRealms.exe isn't a version the launcher knows.";
 
 /// Why the interface has not the size the player chose, for them to read.
 fn size_trouble(error: &str) -> &'static str {
     match error {
         UNKNOWN => UNKNOWN_PROGRAM,
-        NO_BACKUP => "The interface size stays as it is, because the launcher's copy of the original FreeRealms.exe is missing or damaged. \"Repair downloaded client\" in the advanced settings helps.",
-        _ => "The interface size stays as it is, because FreeRealms.exe could not be changed; is another game still running?",
+        NO_BACKUP => "Can't change the interface size. The launcher's copy of the original FreeRealms.exe is missing or damaged. In Advanced settings, press \"Repair downloaded client\".",
+        _ => "Can't change the interface size. FreeRealms.exe is in use or can't be changed. Close any other copy of the game, then try again.",
     }
 }
 
@@ -182,15 +208,42 @@ pub(crate) fn whole_file(client: &Path, file: &Fix, original: bool) -> Result<bo
     Ok(true)
 }
 
-/// The new line has the old one's length, so every offset in the index stays right.
-fn shop_text(client: &Path, original: bool) -> Result<bool> {
-    let root = patch::root(client)?;
+/// Whether the game's text is here, each of its files a plain one inside `root`.
+fn has_text(root: &Path) -> Result<bool> {
     if fs::symlink_metadata(root.join("locale/en_us_data.dat")).is_err() {
         return Ok(false); // not downloaded yet
     }
     no_link(&root.join("locale"))?;
     for name in crate::LOCALE {
-        safe_target(&root, &format!("locale/{name}"))?;
+        safe_target(root, &format!("locale/{name}"))?;
+    }
+    Ok(true)
+}
+
+/// Like `shop_text`, but the original lines are known, so there is nothing to keep.
+fn video_text(client: &Path, original: bool) -> Result<bool> {
+    let root = patch::root(client)?;
+    if !has_text(&root)? {
+        return Ok(false);
+    }
+    let mut changed = false;
+    for (row, rest) in VIDEO_ROWS {
+        let stock = format!("\tError capturing video{rest}");
+        let ours = format!("{:<1$}", format!("\t{VIDEO_TEXT}"), stock.len());
+        let (from, to) = if original { (ours, stock) } else { (stock, ours) };
+        if client_text::row(&root, row).map_err(io_error)?.is_some_and(|line| line == from.as_bytes()) {
+            client_text::set_row(&root, row, to.as_bytes()).map_err(io_error)?;
+            changed = true;
+        }
+    }
+    Ok(changed)
+}
+
+/// The new line has the old one's length, so every offset in the index stays right.
+fn shop_text(client: &Path, original: bool) -> Result<bool> {
+    let root = patch::root(client)?;
+    if !has_text(&root)? {
+        return Ok(false);
     }
     let is_original = |line: &[u8]| patch::sha256(line).is_ok_and(|hash| hash == SHOP_ORIGINAL);
     let row = client_text::row(&root, SHOP_ROW).map_err(io_error)?;
@@ -863,6 +916,15 @@ mod tests {
         assert!(!folder.0.join(SHOP_BACKUP).exists());
     }
 
+    /// Players update from the public 0.7.4. A script file that is not on the list is left alone, so
+    /// they would keep the old one.
+    #[test]
+    fn the_scripts_of_the_public_release_are_known() {
+        let public = "8bf61c8c221716fa03a6c24f6dbae6f9ca686cf5c35316182f2de1ff1dfdba04";
+        assert!(SCRIPTS.fixed == public || SCRIPTS.previous.contains(&public));
+        assert!(!SCRIPTS.previous.contains(&SCRIPTS.fixed) && !SCRIPTS.previous.contains(&SCRIPTS.original));
+    }
+
     #[test]
     fn the_loading_screens_sell_nothing() {
         let list = (LOADING_SCREENS.make)(b"").unwrap();
@@ -986,6 +1048,28 @@ mod tests {
     }
 
     #[test]
+    fn the_video_button_names_the_keys_that_record_and_the_original_comes_back() {
+        let folder = Folder::new("video");
+        let (mut dat, mut dir) = ("\u{feff}".to_owned(), String::new());
+        let full = (3_549_370_953, " [Disk Limit Exceeded]");
+        for (row, rest) in VIDEO_ROWS.into_iter().chain([full]) {
+            let line = format!("{row}\tucdt\tError capturing video{rest}");
+            dir += &format!("{row}\t{}\t{}\td\r\n", dat.len(), line.len());
+            dat += &format!("{line}\r\n");
+        }
+        folder.write("locale/en_us_data.dat", dat.as_bytes());
+        folder.write("locale/en_us_data.dir", dir.as_bytes());
+        assert_eq!(video_text(&folder.0, false), Ok(true));
+        assert_eq!(video_text(&folder.0, false), Ok(false));
+        let new = String::from_utf8(folder.read("locale/en_us_data.dat")).unwrap();
+        assert_eq!((new.len(), new.matches(VIDEO_TEXT).count()), (dat.len(), VIDEO_ROWS.len()));
+        assert_eq!(new.matches("Error capturing").count(), 1);
+        assert_eq!(video_text(&folder.0, true), Ok(true));
+        assert_eq!(folder.read("locale/en_us_data.dat"), dat.as_bytes());
+        assert_eq!(folder.read("locale/en_us_data.dir"), dir.as_bytes());
+    }
+
+    #[test]
     fn a_hard_linked_file_is_refused_and_a_stale_temporary_file_is_not_in_the_way() {
         let folder = Folder::new("links");
         folder.write("UI/other", b"kept");
@@ -993,7 +1077,7 @@ mod tests {
         assert!(
             scripts(&folder.0, false)
                 .unwrap_err()
-                .contains("hard-linked")
+                .contains("hard link")
         );
         let root = folder.0.canonicalize().unwrap();
         // Of an older launcher, of an interrupted one, and of one that is writing at this moment.
@@ -1031,7 +1115,7 @@ mod tests {
             }
         }
         // Whatever state the install is in, start from the original.
-        if let Err(error) = scripts(&folder.0, true).and(shop_text(&folder.0, true)) {
+        if let Err(error) = scripts(&folder.0, true).and(shop_text(&folder.0, true)).and(video_text(&folder.0, true)) {
             eprintln!("skipped: the installed game is one the fixes leave alone: {error}");
             return;
         }

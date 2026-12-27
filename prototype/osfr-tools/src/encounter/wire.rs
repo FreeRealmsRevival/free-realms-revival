@@ -476,11 +476,22 @@ impl EncounterEngine {
         if hit.dealt > 0 && (hit.effect.is_none() || telling && hit.effect == Some(0)) {
             hit.effect = Some(self.wire_state.data.hit_effects.pick(hit.critical, hit.health == 0));
         }
+        if self.knockout_effect(hit.health, hit.dealt).is_some() {
+            hit.effect = Some(0);
+        }
         if self.rules.player_hit_wire {
             self.wire_state.data.player_hit_live(&hit)
         } else {
             player_hit(&hit)
         }
+    }
+
+    /// The cast's own effect on an enemy this hit defeats. The removal (35/3) clears what still
+    /// waits on the body (`0096b520`), so the caller sends it behind the removal, as
+    /// `enemy_death_packets` does with a death burst, and the 32/7 names none.
+    pub(super) fn knockout_effect(&self, health: u32, dealt: u32) -> Option<i32> {
+        let effect = self.kit_state.cast.as_ref()?.effect?;
+        (health == 0 && dealt > 0 && effect > 0).then_some(effect)
     }
 
     pub(super) fn enemy_death_packets(&self, guid: u64, delay_ms: u32, replies: &mut Vec<Vec<u8>>) {
@@ -802,6 +813,9 @@ pub fn tag_remove(id: i32) -> Vec<u8> {
     b.extend(id.to_le_bytes());
     b
 }
+
+/// The effect tag of the light over an actor (`overhead_effect_id`).
+pub const OVERHEAD_TAG: i32 = 3;
 
 /// 35/41 AddEffectTagCompositeEffect, 36 bytes (reader `0x008d7ad0`; the parse is strict, a
 /// shorter body is dropped): the actor, the tag, the effect, the source and eight bytes all

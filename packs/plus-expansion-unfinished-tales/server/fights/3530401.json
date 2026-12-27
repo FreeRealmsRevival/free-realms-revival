@@ -1,0 +1,751 @@
+{
+ "schema_version": 1,
+ "id": 3530401,
+ "kind": "battle",
+ "title_id": 7488210,
+ "description_id": 7488211,
+ "icon_id": 11413,
+ "difficulty": 5,
+ "entry": {
+  "min_combat_level": 13,
+  "quest_ids": [
+   4120405
+  ],
+  "starter": {
+   "definition": "lukov",
+   "at": [
+    -1880,
+    -19.1,
+    1325
+   ],
+   "roam": 0
+  }
+ },
+ "place": {
+  "zone": 1249,
+  "arena": "bs_random_encounter_01",
+  "arrive": [
+   105,
+   4.2,
+   160
+  ],
+  "exit_door": [
+   140,
+   3.62,
+   153
+  ],
+  "heading": [
+   1,
+   0,
+   0
+  ]
+ },
+ "rules": {
+  "knockouts": 10,
+  "group_max": 4,
+  "time_limit_s": 0,
+  "retry": true,
+  "score": {
+   "per_enemy": 300,
+   "per_knockout_left": 25000,
+   "knockout_penalty": 5000,
+   "quick_value": 100000,
+   "quick_loss_per_s": 500
+  },
+  "alone_damage_percent": 45
+ },
+ "kinds": {
+  "lukov": {
+   "definition_id": 3530420,
+   "name": "Lukov",
+   "name_id": 7481606,
+   "model_id": 404,
+   "rank": "boss",
+   "boss": true,
+   "max_health": 60000,
+   "behaviour": {
+    "notice": 60,
+    "chase_limit": 90,
+    "move_speed": 4.0,
+    "stance": {
+     "move": "chase",
+     "attack": "melee"
+    },
+    "rules": [
+     {
+      "id": "hello",
+      "when": {
+       "spawned": {
+        "after_ms": 900
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7488202,
+         "how": "bubble"
+        }
+       }
+      ]
+     },
+     {
+      "id": "reach",
+      "when": {
+       "every": {
+        "ms": 11000,
+        "first_ms": 8000
+       }
+      },
+      "if": [
+       {
+        "target_within": 16
+       }
+      ],
+      "do": [
+       {
+        "telegraph": {
+         "say": {
+          "text_id": 7488203,
+          "how": "notice_red"
+         },
+         "ms": 1800,
+         "attack": "tales_grave"
+        }
+       }
+      ]
+     },
+     {
+      "id": "grip",
+      "when": {
+       "health_below": {
+        "pct": 66
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7488204,
+         "how": "bubble"
+        }
+       },
+       {
+        "signal": {
+         "name": "grip"
+        }
+       }
+      ]
+     },
+     {
+      "id": "grip_again",
+      "when": {
+       "health_below": {
+        "pct": 33
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7488205,
+         "how": "bubble"
+        }
+       },
+       {
+        "signal": {
+         "name": "grip_again"
+        }
+       }
+      ]
+     },
+     {
+      "id": "over",
+      "when": {
+       "died": {}
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7488206,
+         "how": "bubble"
+        }
+       },
+       {
+        "yield": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "wraith": {
+   "definition_id": 3530421,
+   "name": "Hungry Wraith",
+   "name_id": 7481610,
+   "model_id": 751,
+   "rank": "minion",
+   "behaviour": {
+    "notice": 40,
+    "chase_limit": 90,
+    "move_speed": 4.5,
+    "stance": {
+     "move": "chase",
+     "attack": "melee"
+    }
+   }
+  },
+  "iliya": {
+   "definition_id": 3530422,
+   "name": "Iliya",
+   "name_id": 7481611,
+   "model_id": 662,
+   "rank": "object",
+   "side": "ally",
+   "nameplate": "normal",
+   "interact": {
+    "cursor": 5
+   }
+  }
+ },
+ "actors": {
+  "boss": {
+   "definition": "lukov",
+   "at": [
+    150,
+    3.12,
+    166
+   ],
+   "heading": -1.571,
+   "boss": true
+  },
+  "iliya": {
+   "definition": "iliya",
+   "at": [
+    130,
+    3.73,
+    177
+   ],
+   "heading": 1.571
+  }
+ },
+ "points": {
+  "graves": [
+   [
+    138,
+    3.53,
+    177
+   ],
+   [
+    163,
+    2.75,
+    189
+   ],
+   [
+    154,
+    4.37,
+    154
+   ]
+  ]
+ },
+ "waves": [
+  {
+   "id": "first",
+   "when": {
+    "fight_started": {
+     "after_ms": 2500
+    }
+   },
+   "spawn": [
+    {
+     "definition": "wraith",
+     "count": 2,
+     "at": "graves"
+    }
+   ]
+  },
+  {
+   "id": "grip",
+   "when": {
+    "signal": {
+     "name": "grip"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "wraith",
+     "count": 2,
+     "at": "graves"
+    }
+   ]
+  },
+  {
+   "id": "grip_again",
+   "when": {
+    "signal": {
+     "name": "grip_again"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "wraith",
+     "count": 2,
+     "at": "graves"
+    }
+   ]
+  }
+ ],
+ "objectives": [
+  {
+   "id": "boss",
+   "kind": "defeat",
+   "text_id": 7488207,
+   "target": {
+    "actor": "boss"
+   },
+   "primary": true
+  }
+ ],
+ "script": [
+  {
+   "id": "she_came",
+   "when": {
+    "fight_started": {
+     "after_ms": 4500
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "on": "actor:iliya",
+     "say": {
+      "text_id": 7488208,
+      "how": "bubble"
+     }
+    }
+   ]
+  },
+  {
+   "id": "held",
+   "when": {
+    "signal": {
+     "name": "grip"
+    }
+   },
+   "do": [
+    {
+     "on": "actor:boss",
+     "set": {
+      "invulnerable": true
+     }
+    },
+    {
+     "phase": {
+      "n": 1
+     }
+    },
+    {
+     "say": {
+      "text_id": 7488209,
+      "how": "notice_yellow"
+     }
+    },
+    {
+     "signal": {
+      "name": "late"
+     },
+     "wait_ms": 14000
+    }
+   ]
+  },
+  {
+   "id": "held_again",
+   "when": {
+    "signal": {
+     "name": "grip_again"
+    }
+   },
+   "do": [
+    {
+     "on": "actor:boss",
+     "set": {
+      "invulnerable": true
+     }
+    },
+    {
+     "phase": {
+      "n": 1
+     }
+    },
+    {
+     "say": {
+      "text_id": 7488209,
+      "how": "notice_yellow"
+     }
+    },
+    {
+     "signal": {
+      "name": "late"
+     },
+     "wait_ms": 14000
+    }
+   ]
+  },
+  {
+   "id": "asked",
+   "when": {
+    "talked": {
+     "tag": "actor:iliya"
+    }
+   },
+   "cooldown_ms": 1000,
+   "if": [
+    {
+     "phase": 1
+    },
+    {
+     "tag_alive": {
+      "tag": "actor:boss",
+      "min": 1
+     }
+    }
+   ],
+   "do": [
+    {
+     "phase": {
+      "n": 0
+     }
+    },
+    {
+     "on": "actor:iliya",
+     "say": {
+      "text_id": 7488200,
+      "how": "bubble"
+     }
+    },
+    {
+     "on": "actor:iliya",
+     "effect": {
+      "id": 15972
+     },
+     "wait_ms": 700
+    },
+    {
+     "on": "actor:boss",
+     "set": {
+      "invulnerable": false
+     }
+    },
+    {
+     "on": "actor:boss",
+     "status": {
+      "id": "stun",
+      "to": "self",
+      "ms": 6000
+     }
+    },
+    {
+     "say": {
+      "text_id": 7488201,
+      "how": "notice_green"
+     }
+    }
+   ]
+  },
+  {
+   "id": "by_herself",
+   "when": {
+    "signal": {
+     "name": "late"
+    }
+   },
+   "if": [
+    {
+     "phase": 1
+    },
+    {
+     "tag_alive": {
+      "tag": "actor:boss",
+      "min": 1
+     }
+    }
+   ],
+   "do": [
+    {
+     "phase": {
+      "n": 0
+     }
+    },
+    {
+     "on": "actor:iliya",
+     "say": {
+      "text_id": 7488200,
+      "how": "bubble"
+     }
+    },
+    {
+     "on": "actor:iliya",
+     "effect": {
+      "id": 15972
+     },
+     "wait_ms": 700
+    },
+    {
+     "on": "actor:boss",
+     "set": {
+      "invulnerable": false
+     }
+    },
+    {
+     "on": "actor:boss",
+     "status": {
+      "id": "stun",
+      "to": "self",
+      "ms": 6000
+     }
+    },
+    {
+     "say": {
+      "text_id": 7488201,
+      "how": "notice_green"
+     }
+    }
+   ]
+  }
+ ],
+ "rewards": {
+  "coins": 25,
+  "job_xp": 50,
+  "wheel": [
+   {
+    "item_id": 75418,
+    "name_id": 131162,
+    "icon_id": 3720,
+    "job": 2
+   },
+   {
+    "item_id": 75111,
+    "name_id": 131995,
+    "icon_id": 3152,
+    "job": 2
+   },
+   {
+    "item_id": 76251,
+    "name_id": 133259,
+    "icon_id": 2486,
+    "job": 2
+   },
+   {
+    "item_id": 75412,
+    "name_id": 131156,
+    "icon_id": 3717,
+    "job": 2
+   },
+   {
+    "item_id": 75394,
+    "name_id": 131138,
+    "icon_id": 556,
+    "job": 2
+   },
+   {
+    "item_id": 11005,
+    "name_id": 422906,
+    "icon_id": 726,
+    "job": 2
+   },
+   {
+    "item_id": 75353,
+    "name_id": 131097,
+    "icon_id": 3720,
+    "job": 11
+   },
+   {
+    "item_id": 75081,
+    "name_id": 131965,
+    "icon_id": 3122,
+    "job": 11
+   },
+   {
+    "item_id": 76121,
+    "name_id": 133129,
+    "icon_id": 2352,
+    "job": 11
+   },
+   {
+    "item_id": 75347,
+    "name_id": 131091,
+    "icon_id": 3717,
+    "job": 11
+   },
+   {
+    "item_id": 75329,
+    "name_id": 131073,
+    "icon_id": 556,
+    "job": 11
+   },
+   {
+    "item_id": 11005,
+    "name_id": 422906,
+    "icon_id": 726,
+    "job": 11
+   },
+   {
+    "item_id": 75548,
+    "name_id": 131292,
+    "icon_id": 3720,
+    "job": 12
+   },
+   {
+    "item_id": 75171,
+    "name_id": 132055,
+    "icon_id": 3160,
+    "job": 12
+   },
+   {
+    "item_id": 76443,
+    "name_id": 133451,
+    "icon_id": 2449,
+    "job": 12
+   },
+   {
+    "item_id": 75542,
+    "name_id": 131286,
+    "icon_id": 3717,
+    "job": 12
+   },
+   {
+    "item_id": 75524,
+    "name_id": 131268,
+    "icon_id": 556,
+    "job": 12
+   },
+   {
+    "item_id": 11005,
+    "name_id": 422906,
+    "icon_id": 726,
+    "job": 12
+   },
+   {
+    "item_id": 75483,
+    "name_id": 131227,
+    "icon_id": 3720,
+    "job": 32
+   },
+   {
+    "item_id": 75141,
+    "name_id": 132025,
+    "icon_id": 3219,
+    "job": 32
+   },
+   {
+    "item_id": 76361,
+    "name_id": 133369,
+    "icon_id": 2515,
+    "job": 32
+   },
+   {
+    "item_id": 75477,
+    "name_id": 131221,
+    "icon_id": 3717,
+    "job": 32
+   },
+   {
+    "item_id": 75459,
+    "name_id": 131203,
+    "icon_id": 556,
+    "job": 32
+   },
+   {
+    "item_id": 11005,
+    "name_id": 422906,
+    "icon_id": 726,
+    "job": 32
+   },
+   {
+    "item_id": 75223,
+    "name_id": 130967,
+    "icon_id": 3720,
+    "job": 35
+   },
+   {
+    "item_id": 75021,
+    "name_id": 131905,
+    "icon_id": 3106,
+    "job": 35
+   },
+   {
+    "item_id": 75775,
+    "name_id": 132783,
+    "icon_id": 2382,
+    "job": 35
+   },
+   {
+    "item_id": 75217,
+    "name_id": 130961,
+    "icon_id": 3717,
+    "job": 35
+   },
+   {
+    "item_id": 75199,
+    "name_id": 130943,
+    "icon_id": 556,
+    "job": 35
+   },
+   {
+    "item_id": 11005,
+    "name_id": 422906,
+    "icon_id": 726,
+    "job": 35
+   },
+   {
+    "item_id": 75288,
+    "name_id": 131032,
+    "icon_id": 3720,
+    "job": 43
+   },
+   {
+    "item_id": 75051,
+    "name_id": 131935,
+    "icon_id": 3126,
+    "job": 43
+   },
+   {
+    "item_id": 75896,
+    "name_id": 132904,
+    "icon_id": 4972,
+    "job": 43
+   },
+   {
+    "item_id": 75282,
+    "name_id": 131026,
+    "icon_id": 3717,
+    "job": 43
+   },
+   {
+    "item_id": 75264,
+    "name_id": 131008,
+    "icon_id": 556,
+    "job": 43
+   },
+   {
+    "item_id": 11005,
+    "name_id": 422906,
+    "icon_id": 726,
+    "job": 43
+   },
+   {
+    "item_id": 11005,
+    "name_id": 422906,
+    "icon_id": 726
+   }
+  ],
+  "drops": []
+ },
+ "source": [
+  {
+   "kind": "reconstructed",
+   "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. Waves, boss, texts and rewards are ours; coins and experience stay within the shipped battles' own range."
+  }
+ ]
+}

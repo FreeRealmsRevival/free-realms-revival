@@ -32,9 +32,10 @@ type Tracks = BTreeMap<String, Arc<TrackPackage>>;
 
 /// Bytes of a start pose in the captured bodies: a 3 x 3 row-major basis then the translation.
 const POSE_BYTES: usize = 48;
-/// Where the captured 41/114 details carry the MiniGameData row id, counted from the end (R: the
-/// word before the Games window row 62 and its `62/14` pair; `initialize` clears a later word).
-const DETAILS_ROW_FROM_END: usize = 43;
+/// Where both captured 41/114 details carry the MiniGameData row id (MiniGameInfo +0x25c, reader
+/// `009bdd70`), counted from the start: their tails differ by 20 bytes. The start screen asks for
+/// the High Scores of this number (`00c468c0` column 16).
+const DETAILS_ROW_AT: usize = 368;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -107,9 +108,9 @@ impl EntryDenied {
         match self {
             Self::NotAGate => "You can't start a race here.",
             Self::NoRace => "Racing isn't open yet.",
-            Self::AlreadyRacing => "You are already in a race.",
-            Self::Busy => "Finish the active activity before racing.",
-            Self::Cooldown => "The track is being reset. Come back for another race soon.",
+            Self::AlreadyRacing => "You're already in a race.",
+            Self::Busy => "Finish what you are doing before you race.",
+            Self::Cooldown => "The track is being reset. Come back in a moment for another race.",
         }
     }
 }
@@ -886,6 +887,11 @@ impl KartGateway {
     /// quest objectives) that can run, else `entered` (the Games window row played), else the
     /// default row. Call it just before `begin`, on the same staged copy.
     pub fn choose_row(&mut self, wanted: &[u32], entered: Option<u32>) {
+        self.choose_gate_row(wanted, &[], entered);
+    }
+    /// [`Self::choose_row`] at a gate person: `own` are the open rows of the quests this person
+    /// gives. They run on any track, so Mustang Alli starts her advanced lesson at Tangletrack.
+    pub fn choose_gate_row(&mut self, wanted: &[u32], own: &[u32], entered: Option<u32>) {
         let runs = |id: &u32| self.rows.as_ref().is_some_and(|rows| rows.is_playable(*id));
         // P-kart-racing: a gate or Games row names a speedway; a quest row may stand in for it
         // only on that speedway's track, so Mustang Alli never zones a Wildwood Sprint to Wildwood.
@@ -894,7 +900,9 @@ impl KartGateway {
         self.next_row = wanted
             .iter()
             .copied()
-            .filter(|id| entered_track.is_none_or(|scene| track(*id) == Some(scene)))
+            .filter(|id| {
+                own.contains(id) || entered_track.is_none_or(|scene| track(*id) == Some(scene))
+            })
             .find(runs)
             .or_else(|| entered.filter(runs));
     }
@@ -1036,14 +1044,33 @@ impl KartGateway {
     /// main menu stays grey. `None` once the race has started, for another race's 41/124 (its last
     /// word is the 41/107 instance, as in the quit) and for anything else.
     pub fn close_offer(&self, inner: &[u8]) -> Option<Vec<u8>> {
-        use crate::kart_service::RacePhase::{Idle, Preparing};
         let context = &self.state.active.as_ref()?.context;
-        let waiting = (self.race.as_ref()).is_none_or(|r| matches!(r.phase(), Idle | Preparing));
         let closes = inner == [26, 0, 42, 0]
             || (inner.len() == 12
                 && inner.starts_with(&[41, 0, 124, 0])
                 && le::u32(inner, 8) == Some(context.instance_id));
-        (waiting && closes).then(|| terminate(context))
+        (self.waits_for_go() && closes).then(|| terminate(context))
+    }
+    /// The 41/121 for a race that ends without the client's own 41/109: the time limit,
+    /// `realm exit` or a stray 26/42. It must go before the way back. Only its handler (`00aa36c0`
+    /// case 0x79) drops the client's race and brings the bars back (`00938fe0`, then `008d2730`).
+    /// A flag other than 0 first shows "TookTooLong", text 4799 ("You took too long to respond, so
+    /// you were removed from the minigame."), so the time limit carries it. `None` after the
+    /// finish, whose results window the client closes itself.
+    pub fn break_off(&self) -> Option<Vec<u8>> {
+        use crate::kart_service::RacePhase::{Aborted, Finished};
+        let phase = self.race.as_ref().map(|race| race.phase());
+        let active = self.state.active.as_ref().filter(|_| phase != Some(Finished))?;
+        let mut end = terminate(&active.context);
+        if phase == Some(Aborted) {
+            *end.last_mut()? = 1;
+        }
+        Some(end)
+    }
+    /// The start window is up, or still to come: the race itself has not begun.
+    pub fn waits_for_go(&self) -> bool {
+        use crate::kart_service::RacePhase::{Idle, Preparing};
+        self.race.as_ref().is_none_or(|race| matches!(race.phase(), Idle | Preparing))
     }
     pub fn scene(&self) -> Option<&zone_transition::ZoneTransition> {
         self.state.active.as_ref().map(|a| &a.context.scene)
@@ -1172,9 +1199,10 @@ impl KartGateway {
                     slot.copy_from_slice(&value.to_le_bytes());
                 }
             }
-            let id_at = bytes.len().saturating_sub(DETAILS_ROW_FROM_END);
-            if le::u32(&bytes, id_at) == self.default_row() {
-                bytes[id_at..id_at + 4].copy_from_slice(&row.to_le_bytes());
+            if le::u32(&bytes, DETAILS_ROW_AT) == self.default_row()
+                && let Some(slot) = bytes.get_mut(DETAILS_ROW_AT..DETAILS_ROW_AT + 4)
+            {
+                slot.copy_from_slice(&row.to_le_bytes());
             }
         }
         Ok(bytes)
@@ -1323,7 +1351,10 @@ impl KartGateway {
             for word in [id as i32, -1, -1] {
                 started.extend(word.to_le_bytes());
             }
-            return Ok(vec![started]);
+            let row = self.row();
+            let lesson = row.and_then(|row| self.rows.as_ref()?.lesson(row));
+            let lesson = lesson.map(|script| crate::base_ui::execute_script(script, &[]));
+            return Ok([Some(started), lesson.transpose()?].into_iter().flatten().collect());
         }
         let (subtype, _) = crate::kart_entry::decode_inner(inner).map_err(invalid)?;
         let replies = if matches!(subtype, 9 | 2) {

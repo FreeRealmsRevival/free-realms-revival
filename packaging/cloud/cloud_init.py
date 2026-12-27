@@ -20,7 +20,8 @@ TEXT = """\
 #cloud-config
 # Sets up a Free Realms Revival server (unofficial fan project) on a new Ubuntu 24.04 computer at any
 # provider. Paste all of it into the box called "user data", "cloud-init" or "custom data".
-# You may change the name on the last line. Never put a password or key in here: programs on the server can read it.
+# You may change the name on the last line. The server starts when you have read and accepted its terms:
+# docs/Server-operator-terms.md. It asks you in the last step of the guide. Never put a password or key in here: programs on the server can read it.
 #
 # The long block is packaging/cloud/install.sh, packed. Made by packaging/cloud/cloud_init.py: do not edit it by hand.
 write_files:

@@ -271,6 +271,10 @@
       "pace_scale": 0.95
     },
     {
+      "game_id": 277,
+      "drivers": 5
+    },
+    {
       "game_id": 283,
       "pace_scale": 1.0
     },
@@ -461,6 +465,15 @@
     {
       "game_id": 1081,
       "pace_scale": 1.1
+    },
+    {
+      "game_id": 1103,
+      "rival": {
+        "slot": 4,
+        "name_string_id": 5100898,
+        "model_id": 888,
+        "pace": 0.91
+      }
     },
     {
       "game_id": 1105,

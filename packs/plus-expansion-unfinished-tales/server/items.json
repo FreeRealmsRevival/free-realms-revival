@@ -1,0 +1,52 @@
+{
+ "items": [
+  {
+   "id": 3530190,
+   "like": 34052,
+   "name": 7480406,
+   "description": 7480407
+  },
+  {
+   "id": 3530290,
+   "like": 56412,
+   "name": 7480801,
+   "description": 7480802
+  },
+  {
+   "id": 3530390,
+   "like": 76592,
+   "name": 7481202,
+   "description": 7481203,
+   "model": "freestyle_<race>_<gender>_head_knitcap.adr",
+   "texture": "freestyle-snowflake-M",
+   "icon": 8140,
+   "icon_tint": 228,
+   "tint": "dyetint",
+   "gender": 0
+  },
+  {
+   "id": 3530490,
+   "like": 55198,
+   "name": 7481608,
+   "description": 7481609
+  },
+  {
+   "id": 3530590,
+   "like": 79346,
+   "name": 7482003,
+   "description": 7482004
+  },
+  {
+   "id": 3530690,
+   "like": 19522,
+   "name": 7482404,
+   "description": 7482405
+  },
+  {
+   "id": 3530790,
+   "like": 2610,
+   "name": 7482802,
+   "description": 7482803
+  }
+ ]
+}
