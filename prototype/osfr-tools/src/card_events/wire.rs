@@ -17,11 +17,12 @@ const BOARD: i32 = 518;
 const SESSION: i32 = 519;
 const TOTAL_PLAYERS: i32 = 520;
 const REQUEST_DECK: i32 = 521;
-/// "Cancel" instead of a deck; from the server, that the opponent did.
+/// "Cancel" instead of a deck. The window ignores it from the server.
 pub const DONT_PLAY: i32 = 522;
 const REQUEST_DUELIST: i32 = 527;
 const DUELIST: i32 = 528;
 const READY_STATUS: i32 = 529;
+pub const MATCH_ENDED: i32 = 531;
 const REQUEST_CURRENT: i32 = 532;
 const CURRENT: i32 = 533;
 const REQUEST_DAY: i32 = 534;
@@ -75,7 +76,7 @@ pub fn request(body: &[u8]) -> io::Result<Request> {
     })
 }
 
-pub(super) fn event_command(id: i32, version: i32, values: impl IntoIterator<Item = i32>) -> Vec<u8> {
+pub(crate) fn event_command(id: i32, version: i32, values: impl IntoIterator<Item = i32>) -> Vec<u8> {
     let mut body = Vec::new();
     put_levels(&mut body, LEVELS, id, version);
     for value in values {
@@ -149,10 +150,10 @@ pub fn request_deck(account: i32, seconds: i32, match_id: i32, opponent: &str) -
     body
 }
 
-/// 522: the opponent of `winner` did not play. The window says so, and stops waiting, only if the
-/// account is its own (`1031abe0`).
-pub fn does_not_play(winner: i32) -> Vec<u8> {
-    event_command(DONT_PLAY, 1, [winner])
+/// 531 v2 (reader `100c6d40`): this match is over before it began, as `loser` did not play. Each
+/// window closes its deck dialog and "Waiting For Opponent"; only `winner` reads why (`1031abe0`).
+pub fn match_ended(account: i32, match_id: i32, winner: i32, loser: i32) -> Vec<u8> {
+    event_command(MATCH_ENDED, 2, [account, match_id, winner, loser])
 }
 
 /// 528 v1 (handler `1031bfb0`): the second number is the screen's "Games Remaining". (R) The others

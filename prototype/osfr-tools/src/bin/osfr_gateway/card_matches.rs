@@ -36,7 +36,6 @@ const PEOPLE_EVERY_MS: u64 = 60_000;
 const PRIZES_AT_ONCE: usize = 3;
 /// The events' book, beside the character save.
 const BOOK: &str = "card_events.json";
-const NO_ROOM: &str = "You won a card pack at a card event, but your collection doesn't have room for it. The pack waits for you.";
 /// (R) A window's line and the player's own word that they closed the game (39/6) take different ways.
 /// The word counts this long after the line; a player who closes a dead window later may come back.
 const CLOSING_MS: u64 = 5_000;
@@ -58,6 +57,8 @@ pub(super) struct CardMatches {
     last_prize: i32,
     /// Whose collection had no room for a pack. It is tried again when they open their cards anew.
     no_room: BTreeSet<i32>,
+    /// Whose event coins were refused; they wait like those packs.
+    refused: BTreeSet<i32>,
 }
 
 impl CardMatches {
@@ -237,6 +238,7 @@ impl Server {
             } else {
                 card.matches.matches.leave(now_ms, account);
                 card.matches.no_room.remove(&account);
+                card.matches.refused.remove(&account);
                 if let Some((events, _)) = &mut card.matches.events {
                     events.leave(account);
                 }
@@ -348,7 +350,8 @@ impl Server {
             return;
         }
         let turn = next_owed(&matches.here, matches.last_prize, |account| {
-            events.owed(account, matches.no_room.contains(&account)).is_some()
+            !matches.refused.contains(&account)
+                && events.owed(account, matches.no_room.contains(&account)).is_some()
         });
         if turn.len() == PRIZES_AT_ONCE {
             matches.next_prizes = now + 1;
@@ -361,23 +364,27 @@ impl Server {
             match self.pay_card_event(window, &prize) {
                 Some(true) => events.paid(account, &prize),
                 Some(false) => {
-                    matches.no_room.insert(account);
+                    let waiting = if prize.coins > 0 { &mut matches.refused } else { &mut matches.no_room };
+                    waiting.insert(account);
                 }
                 None => {}
             }
         }
     }
 
-    /// Pays one prize, staged like a duel's: whether there was room for it. `None` when it could not be
+    /// Pays one prize, staged like a duel's: whether the player could take it. `None` when it could not be
     /// saved; it is tried again.
     fn pay_card_event(&mut self, window: CardWindow, prize: &card_events::Prize) -> Option<bool> {
         let character = window.character;
         let session = self.card_session(window)?;
         let mut staged = session.gateway.clone();
-        let Some(out) = staged.gameplay_mut()?.pay_card_event(character, prize).ok()? else {
-            // The pack stays owed, whether or not this line arrives.
-            let _ = session.queue_shared_message(&wrap_application(&chat::system(NO_ROOM)));
-            return Some(false);
+        let out = match staged.gameplay_mut()?.pay_card_event(character, prize).ok()? {
+            Ok(out) => out,
+            Err(why) => {
+                // The prize stays owed, whether or not this line arrives.
+                let _ = session.queue_shared_message(&wrap_application(&chat::system(why)));
+                return Some(false);
+            }
         };
         if out.changed && save(&session.state_path, &staged.snapshot()).is_err() {
             println!("{}", json!({"event":"card_event_prize_save_failed","character":character}));

@@ -356,11 +356,29 @@ fn a_tournaments_pack_waits_for_room_and_its_coins_do_not() {
     assert_eq!(coins(&game) - before, 500);
     assert!(game.earned_cards().is_empty(), "the pack comes by itself");
     assert!(!game.pay_card_event(CHARACTER, &prize(1, 500)).unwrap().unwrap().changed, "once");
-    let full = (1..10_000).find(|session| game.pay_card_event(CHARACTER, &prize(*session, 0)).unwrap().is_none());
+    let full = (1..10_000).find(|session| game.pay_card_event(CHARACTER, &prize(*session, 0)).unwrap().is_err());
     let full = full.expect("a collection has an end");
     assert!(full > 1, "the first pack has room");
     let kept = game.state().earned_cards;
     assert!(!kept.is_empty());
     assert!(game.pay_card_event(CHARACTER, &prize(full + 1, 500)).unwrap().unwrap().changed, "coins still come");
     assert_eq!(game.state().earned_cards.copies, kept.copies);
+}
+
+#[test]
+fn a_tournaments_refused_coins_stay_owed() {
+    let (fixture, game) = launched(POES_TRICK_ROW);
+    let prize = osfr_tools::card_events::Prize { session: 1, place: 1, coins: 500, pack: 0 };
+    let mut state = game.state();
+    let before = state.inventory.coins;
+    state.inventory.coins = i32::MAX as _;
+    let mut rich = fixture.game_as(CHARACTER, Some(state));
+    let kept = rich.state().earned_cards;
+    assert!(rich.pay_card_event(CHARACTER, &prize).unwrap().is_err(), "no more coins fit");
+    assert_eq!(rich.state().earned_cards, kept, "not noted as paid");
+    let mut state = rich.state();
+    state.inventory.coins = before;
+    let mut game = fixture.game_as(CHARACTER, Some(state));
+    assert!(game.pay_card_event(CHARACTER, &prize).unwrap().unwrap().changed);
+    assert_eq!(game.state().inventory.coins, before + 500);
 }

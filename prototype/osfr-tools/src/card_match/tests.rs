@@ -584,7 +584,7 @@ fn who_brings_no_deck_to_an_events_match_has_lost_it() {
     // Too late, "Cancel", and a closed window.
     let ways: [fn(&mut Matches); 3] = [
         |matches| matches.tick(60_000),
-        |matches| matches.command(1, ANNA, &events::does_not_play(0), SEED),
+        |matches| matches.command(1, ANNA, &events::event_command(events::DONT_PLAY, 1, [0]), SEED),
         |matches| matches.leave(1, ANNA),
     ];
     for (way, quit) in ways.into_iter().enumerate() {
@@ -597,9 +597,8 @@ fn who_brings_no_deck_to_an_events_match_has_lost_it() {
         let (said, finished) = matches.drain();
         assert_eq!((finished.len(), finished[0].winner), (1, Some(BEN)), "{way}");
         assert_eq!(matches.absent(), [ANNA], "{way}");
-        // Each window takes the account in it for the winner's.
-        assert!(said.iter().any(|said| said.to == BEN && said.body == events::does_not_play(BEN)), "{way}");
-        assert!(!classes(&said, ANNA).contains(&events::DONT_PLAY), "{way}");
+        let told = events::match_ended(BEN, id, BEN, ANNA);
+        assert!(said.iter().any(|said| said.to == BEN && said.body == told), "{way}");
         assert!(matches.is_free(BEN) && matches.tables.is_empty(), "{way}");
     }
     // Neither has one: nobody wins.
@@ -607,6 +606,29 @@ fn who_brings_no_deck_to_an_events_match_has_lost_it() {
     paired(&mut matches);
     matches.tick(60_000);
     assert_eq!((matches.drain().1[0].winner, matches.absent()), (None, vec![ANNA, BEN]));
+}
+
+#[test]
+fn a_deck_for_a_match_that_is_gone_gets_an_answer() {
+    // An event's match whose other player never brought a deck: told at once, and again at the deck.
+    let mut matches = lobby();
+    let id = paired(&mut matches);
+    matches.command(1, ANNA, &events::event_command(events::DONT_PLAY, 1, [0]), SEED);
+    assert!(classes(&matches.drain().0, BEN).contains(&events::MATCH_ENDED));
+    matches.command(2, BEN, &choose(id, "Good"), SEED);
+    let over = |matches: &mut Matches| {
+        let said = matches.drain().0;
+        said.iter().any(|said| said.to == BEN && said.body == wire::error(0, GONE))
+    };
+    assert!(over(&mut matches));
+    // Any other match, whose maker left while the deck was chosen.
+    matches.command(3, ANNA, &new_match("Good", false), SEED);
+    let id = matches.last_id;
+    matches.command(3, BEN, &join(id), SEED);
+    matches.leave(3, ANNA);
+    assert!(!over(&mut matches) && matches.tables.is_empty());
+    matches.command(4, BEN, &choose(id, "Good"), SEED);
+    assert!(over(&mut matches) && matches.is_free(BEN));
 }
 
 #[test]

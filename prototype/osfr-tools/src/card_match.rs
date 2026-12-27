@@ -612,17 +612,16 @@ impl Matches {
         };
         let players = table.accounts();
         self.absent.extend(missing);
+        let mut present = players.iter().copied().filter(|account| !missing.contains(account));
+        let winner = present.next().filter(|_| present.next().is_none());
         for to in &players {
-            if !missing.contains(to) {
-                self.say(*to, events::does_not_play(*to));
-            }
+            let loser = missing.first().copied().unwrap_or(0);
+            self.say(*to, events::match_ended(*to, id, winner.unwrap_or(0), loser));
             for account in &players {
                 self.say(*to, wire::left(*account, id));
             }
         }
         if let Ok(players) = <[i32; 2]>::try_from(players) {
-            let mut present = players.into_iter().filter(|account| !missing.contains(account));
-            let winner = present.next().filter(|_| present.next().is_none());
             let event = self.event_spheres(id);
             let loss = Some(Loss::GaveUp);
             // Both had a deck and it still did not start: a fault, not a lost game.
@@ -817,8 +816,11 @@ impl Matches {
     }
 
     fn choose(&mut self, id: i32, account: i32, name: &str) {
-        let waiting = |table: &Table| !table.started() && table.seat(account).is_some();
-        if !self.tables.get(&id).is_some_and(waiting) {
+        let Some(table) = self.tables.get(&id).filter(|table| table.seat(account).is_some()) else {
+            // The other player left while this one still chose.
+            return self.refuse(account, GONE);
+        };
+        if table.started() {
             return;
         }
         let good = self.deck(account, name).is_some();

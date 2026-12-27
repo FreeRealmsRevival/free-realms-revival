@@ -341,7 +341,7 @@ fn the_answers_have_the_bytes_the_original_window_takes() {
         (wire::ready_status(6, true), "21 21 01 21 21 01 06 01"),
         (wire::state(6, &state), "25 21 00 25 21 00 06 45 92 23 02 00 01 01"),
         (wire::duelist(6, 3), "20 21 01 20 21 01 06 00 03 00 00 00"),
-        (wire::does_not_play(6), "2a 20 01 2a 20 01 06"),
+        (wire::match_ended(2, 0, 2, 5), "23 21 02 23 21 02 02 00 02 05"),
         (wire::sessions_on(6, [2026, 12, 27], &[145_701]), "27 21 00 27 21 00 06 2a 7e 0c 2b 01 01 45 92 23"),
         (wire::request_deck(2, 60, 995, "Kim"), "29 20 01 29 20 01 02 2c 03 23 3e 03 4b 69 6d 00"),
     ] {

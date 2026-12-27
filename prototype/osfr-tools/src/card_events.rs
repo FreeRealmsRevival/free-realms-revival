@@ -534,16 +534,20 @@ impl Events {
                 self.say(account, wire::sessions_on(account, date, &ids));
             }
             wire::Request::Duelist => {
-                let day = self.settings.at(now).day;
-                let rating = self.book.ratings.get(&account).filter(|rating| rating.day == day);
-                let left = RATED_GAMES.saturating_sub(rating.map_or(0, |rating| rating.today));
-                self.say(account, wire::duelist(account, left));
+                self.tell_games_left(now, account);
             }
         }
     }
 
     fn players(&self) -> usize {
         self.here.len()
+    }
+
+    fn tell_games_left(&mut self, now: i64, account: i32) {
+        let day = self.settings.at(now).day;
+        let rating = self.book.ratings.get(&account).filter(|rating| rating.day == day);
+        let left = RATED_GAMES.saturating_sub(rating.map_or(0, |rating| rating.today));
+        self.say(account, wire::duelist(account, left));
     }
 
     fn tell_state(&mut self, now: i64, account: i32) {
@@ -762,6 +766,7 @@ impl Events {
         for (account, board) in boards {
             self.say(account, board);
             self.tell_state(now, account);
+            self.tell_games_left(now, account);
         }
     }
 
