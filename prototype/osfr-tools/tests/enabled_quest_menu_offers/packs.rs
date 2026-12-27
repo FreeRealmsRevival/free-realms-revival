@@ -5,7 +5,7 @@ use super::*;
 use std::{path::{Path, PathBuf}, process::Command};
 
 /// The packs whose every goal has a driver here, and the level each of the three players has.
-const PACKS: &[(&str, [&str; 3])] = &[("plus-expansion-unfinished-tales", ["13", "16", "20"])];
+const PACKS: &[(&str, [&str; 3])] = &[(TALES, ["13", "16", "20"])];
 const PLAY: &str = "packs::play_the_pack_of_this_world";
 const PACK: &str = "OSFR_TEST_PACK";
 /// Quests of mods (docs/Modding.md, Numbers).
@@ -73,6 +73,9 @@ fn story_packs_play_from_the_first_offer_to_the_last_payment() {
         start(FIGHTS, true, &[]);
         start(HELPERS, true, &[]);
         start(LEVEL, true, &[]);
+        if *pack == TALES {
+            start(HOLDS, true, &[]);
+        }
         for (level, (chapter, answer)) in levels.iter().zip([(BEFORE, "0"), (DURING, "1"), (AFTER, "2")]) {
             start(PLAY, true, &[("OSFR_TEST_LEVEL", level), ("OSFR_TEST_CHAPTER", chapter), ("OSFR_TEST_ANSWER", answer)]);
         }
@@ -173,6 +176,62 @@ fn the_helpers_come_every_time_a_boss_calls() {
         }
     }
     assert!(missing.is_empty(), "called, but not there: {missing:?}");
+}
+
+const HOLDS: &str = "packs::the_second_hold_on_lukov_lasts_its_full_time";
+const TALES: &str = "plus-expansion-unfinished-tales";
+
+/// Bring Iliya: the relic holds Lukov at 66 % and at 33 %, and nothing hurts him until Iliya hums, asked or by
+/// herself after a while. Players who ask at once and hit like a group begin the second hold while the wait of
+/// the first is still running, and that old wait must not end it.
+#[test]
+#[ignore = "started by the test above, on a world with a pack"]
+fn the_second_hold_on_lukov_lasts_its_full_time() {
+    const FIGHT: u32 = 3_530_401;
+    const STEP: u64 = 100;
+    let fight = fights_of_the_pack().into_iter().find(|fight| fight["id"] == FIGHT).unwrap();
+    let full = fight["kinds"]["lukov"]["max_health"].as_u64().unwrap();
+    let hum = |name: &str| {
+        let rule = fight["script"].as_array().unwrap().iter().find(|rule| rule["id"] == name).unwrap();
+        rule["do"].as_array().unwrap().iter().find_map(|step| step["wait_ms"].as_u64()).unwrap()
+    };
+    let mut engine = battle_engine();
+    engine.set_player_guid(CHARACTER);
+    engine.set_player_job(43, 20);
+    engine.toggle_god();
+    engine.begin(FIGHT, character_at_for(CHARACTER, 0, [-1300.0, -14.9, 337.0]), 43).unwrap();
+    engine.on_zone_ready(43, 1_000).unwrap();
+    engine.set_consumable_buff(1_000, 0, u64::MAX);
+    let run = engine.fight_run().unwrap().definition().clone();
+    let actor = |key: &str| {
+        let index = run.roster.iter().position(|slot| slot.key == key).unwrap();
+        (run.guid(Some(index)), run.roster[index].spot)
+    };
+    let ((boss, _), (iliya, beside_her)) = (actor("boss"), actor("iliya"));
+    let mut now = 1_000;
+    // One step: the time and what is left of him after a strike at him.
+    let mut strike = |engine: &mut osfr_tools::encounter::EncounterEngine, ask: bool| {
+        now += STEP;
+        let at = engine.standing_enemies().into_iter().find(|foe| foe.0 == boss).unwrap().1;
+        engine.tick(at, 43, now).unwrap();
+        if ask {
+            engine.handle(&npc_interact(iliya), CHARACTER, beside_her, 43, now).unwrap();
+        }
+        engine.attack(boss, at, 43, 0, now).unwrap();
+        let foes = &engine.state().active.as_ref().unwrap().enemies;
+        (now, u64::from(foes.iter().find(|foe| foe.guid == boss).unwrap().health))
+    };
+    // Down to this share of his health: when the blow fell that brought him there, and what it left.
+    let mut down_to = |engine: &mut osfr_tools::encounter::EncounterEngine, pct: u64, ask: bool| {
+        (0..3_000).map(|_| strike(engine, ask)).find(|(_, left)| *left <= full * pct / 100).expect("he falls that far")
+    };
+    let (first, _) = down_to(&mut engine, 66, false);
+    let (second, left) = down_to(&mut engine, 33, true);
+    assert!(left > 0 && second < first + hum("held_grip"), "the first wait still runs: {first} to {second}");
+    let (freed, _) = (0..3_000).map(|_| strike(&mut engine, false)).find(|now| now.1 < left).expect("she hums by herself");
+    println!("battle {FIGHT}: held at {first} and {second}, hurt again at {freed}");
+    let lasted = freed - second;
+    assert!((hum("held_grip_again")..hum("held_grip_again") + 3_000).contains(&lasted), "the second hold lasted {lasted} ms");
 }
 
 /// One Brawler alone, with the real abilities of the level (`EncounterEngine::simulate_clear`).
