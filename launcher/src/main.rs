@@ -509,7 +509,7 @@ impl LoginProvider for RealmLogin {
 pub(crate) fn auth_error_message(error: AuthError) -> String {
     match error {
         AuthError::Refused => {
-            "The server refused the login. Another player may have that name, or the host only lets in people on a list. Join again with another name, or ask the host to add yours.".into()
+            "The server refused the login. Another player may have that name, the host may only let in people on a list, or the server may want a shared ID (sign in under Advanced settings). Try another name, or ask the host.".into()
         }
         AuthError::WrongServerIdentity => {
             "Stopped: this server shows a different identity than the one you joined. Someone else may be pretending to be it. Ask the person who runs it, outside the game, before you join it again.".into()
@@ -2749,17 +2749,17 @@ impl eframe::App for Launcher {
             match child.try_wait() {
                 Ok(Some(ending)) => {
                     self.problem.last_exit = child.exit_code();
+                    let parting = child.parting().map(|why| format!("The game has closed. {why}"));
                     self.stop_announcer();
                     self.child = None;
                     self.staff = admin::Panel::default();
                     self.stop_local(ctx);
                     self.message = match ending {
-                        Ending::Closed => "The game has closed.",
+                        Ending::Closed => parting.unwrap_or_else(|| "The game has closed.".into()),
                         Ending::NeverStarted => {
-                            "Free Realms closed while starting. Please press Play again."
+                            "Free Realms closed while starting. Please press Play again.".into()
                         }
-                    }
-                    .into();
+                    };
                 }
                 // Keep the client and its responder: it may still be running.
                 Err(_) => self.message = "The launcher cannot tell whether the game still runs.".into(),
@@ -3499,7 +3499,7 @@ mod tests {
             ),
             (
                 AuthError::Refused,
-                "The server refused the login. Another player may have that name, or the host only lets in people on a list. Join again with another name, or ask the host to add yours.",
+                "The server refused the login. Another player may have that name, the host may only let in people on a list, or the server may want a shared ID (sign in under Advanced settings). Try another name, or ask the host.",
             ),
             (
                 AuthError::TryLater,
