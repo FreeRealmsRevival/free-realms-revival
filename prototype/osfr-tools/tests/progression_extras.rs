@@ -823,7 +823,6 @@ const WAITING: &[(&str, &str)] = &[
     ("love_arrows_hit_stone_heart", "the Stone Heart arrow game is not built"),
     // A68: live 2014 rows with no counter yet.
     ("quest_book", "quest records carry no quest-book membership, so a whole book cannot be counted"),
-    ("sticker_quests", "no quest record is marked a Sticker Quest"),
     ("lost_treasure_chest_opened", "no Lost Treasure Chest exists in the world"),
 ];
 
@@ -958,6 +957,12 @@ fn every_achievement_has_a_trigger_or_a_stated_reason() {
             "quest_done" => {
                 if quests_by_id.get(&arg.parse::<u64>().unwrap_or(0)) != Some(&true) {
                     problems.push(format!("{name}: quest {arg} is not an enabled record"));
+                }
+            }
+            "quests_done_of" => {
+                let live = arg.split('|').filter(|id| id.parse().is_ok_and(|id: u64| quests_by_id.get(&id) == Some(&true)));
+                if (live.count() as u64) < row["threshold"].as_u64().unwrap() {
+                    problems.push(format!("{name}: too few enabled quests in {arg}"));
                 }
             }
             "quest_repeat_completions" => {

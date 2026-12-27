@@ -8239,7 +8239,7 @@
       "name": "Sticker Fever I",
       "description": "Complete 10 Sticker Quests.",
       "threshold": 10,
-      "counter_key": "waiting:sticker_quests",
+      "counter_key": "quests_done_of:3000015|3000016|3000017|2568|2569|2570|2571|2572|2573|2574|2575",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": null,
@@ -10858,8 +10858,8 @@
     "provenance": "(R) Mapping of wiki text onto the server events and saved state that already exist. Counter keys are data bindings, not recovered original server bindings.",
     "retired_rows": 5,
     "retired_reason": "Pet Trainer was removed 2009-12-14 (fandom Pet_Trainer; fanbyte Obsolete Jobs); its five rank rows have no trigger on purpose (A-V check).",
-    "live_rows": 277,
-    "waiting_rows": 49,
+    "live_rows": 278,
+    "waiting_rows": 48,
     "counter_classes": {
       "coins_rewarded": 3,
       "completed_of": 11,
@@ -10874,6 +10874,7 @@
       "house_items_max": 4,
       "house_visited": 1,
       "pet_out": 1,
+      "quests_done_of": 1,
       "item_equipped": 1,
       "job_rank": 80,
       "job_rank_max": 1,
