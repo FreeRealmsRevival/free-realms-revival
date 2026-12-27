@@ -51,6 +51,8 @@ elif [ -n "${FR_TEAM_ID:-}" ]; then
 else
     set -- "$@" CODE_SIGNING_ALLOWED=NO
 fi
+# Info.plist says ITSAppUsesNonExemptEncryption = false: only standard encryption, and not distributed in France. Look
+# at that answer again before any distribution in France or a release in a public store.
 if [ "$made" = archive ]; then
     archive="$target/FreeRealms.xcarchive"
     xcodebuild -quiet -project "$here/FreeRealms.xcodeproj" -scheme FreeRealms -configuration Release \
