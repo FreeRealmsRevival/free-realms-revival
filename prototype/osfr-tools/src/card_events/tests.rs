@@ -339,6 +339,29 @@ fn the_answers_have_the_bytes_the_original_window_takes() {
     }
 }
 
+/// The screen's "Games Remaining", and the "Losses" of its other board.
+#[test]
+fn a_player_sees_the_rated_games_left_today_and_the_losses() {
+    let mut events = lobby(MORNING, &[(ANNA, "Anna"), (BEN, "Ben")]);
+    let left = |events: &mut Events, now| {
+        events.command(now, ANNA, &ask(527, &[]));
+        let said = events.drain();
+        let mut reader = Reader::new(&said[0].1);
+        reader.levels(wire::LEVELS, 528).unwrap();
+        [(); 3].map(|()| reader.int().unwrap())[2]
+    };
+    let mut seen = vec![left(&mut events, MORNING)];
+    for (at, winner) in [ANNA, BEN, ANNA, ANNA].into_iter().enumerate() {
+        play(&mut events, MORNING, 1_000 + at as i32, [ANNA, BEN], winner, [0; 2]);
+        events.drain();
+        seen.push(left(&mut events, MORNING));
+    }
+    assert_eq!(seen, [3, 2, 1, 0, 0]);
+    assert_eq!(left(&mut events, MORNING + 24 * HOUR), 3, "a new day");
+    // Rating, wins, losses.
+    assert_eq!(events.duelists().iter().map(|row| row.values).collect::<Vec<_>>(), [[7, 3, 1], [5, 1, 3]]);
+}
+
 /// 518 as the client's reader takes it: the kind, a list, the names, ten empty fields, and for each
 /// name a table of numbers.
 #[test]

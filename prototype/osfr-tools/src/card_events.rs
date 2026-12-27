@@ -443,8 +443,10 @@ impl Events {
                 self.say(account, wire::sessions_on(account, date, &ids));
             }
             wire::Request::Duelist => {
-                let rating = self.book.ratings.get(&account).map_or(0, |rating| rating.points);
-                self.say(account, wire::duelist(account, rating));
+                let day = self.settings.at(now).day;
+                let rating = self.book.ratings.get(&account).filter(|rating| rating.day == day);
+                let left = RATED_GAMES.saturating_sub(rating.map_or(0, |rating| rating.today));
+                self.say(account, wire::duelist(account, left));
             }
         }
     }
@@ -656,7 +658,7 @@ impl Events {
         let shown = self.book.ratings.iter().filter(|(account, _)| !self.hidden.contains(account));
         let mut order: Vec<&Rating> = shown.map(|(_, rating)| rating).collect();
         order.sort_by_key(|rating| Reverse((rating.points, rating.extra, rating.wins)));
-        let row = |rating: &'_ Rating| [rating.points, rating.wins, rating.games];
+        let row = |rating: &'_ Rating| [rating.points, rating.wins, rating.games.saturating_sub(rating.wins)];
         order.into_iter().take(MAX_ROWS).map(|rating| wire::Row { name: &rating.name, values: row(rating) }).collect()
     }
 

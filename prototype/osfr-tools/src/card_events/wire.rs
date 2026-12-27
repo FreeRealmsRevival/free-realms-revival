@@ -88,7 +88,7 @@ fn number(value: impl TryInto<i32>) -> i32 {
     value.try_into().unwrap_or(i32::MAX)
 }
 
-/// One line of a board: points or rating, games won, games played.
+/// One line of a board: points, games won, games played; of the Top Duelists: rating, wins, losses.
 pub struct Row<'a> {
     pub name: &'a str,
     pub values: [u32; 3],
@@ -107,7 +107,7 @@ pub fn board(account: i32, kind: i32, rows: &[Row<'_>]) -> Vec<u8> {
         put_int(&mut body, 0);
     }
     put_int(&mut body, number(rows.len()));
-    // Position, points, games won, games played.
+    // Position, then the values of a row.
     let keys = if kind == TOP_DUELISTS { [1, 15, 18, 20] } else { [1, 10, 4, 3] };
     for (at, row) in rows.iter().enumerate() {
         put_int(&mut body, number(keys.len()));
@@ -154,10 +154,10 @@ pub fn does_not_play(quitter: i32) -> Vec<u8> {
     event_command(DONT_PLAY, 1, [quitter])
 }
 
-/// 528 v1 (handler `1031bfb0`): the screen shows the second number as the player's rating. (R) The
-/// others and the list of numbers are left empty.
-pub fn duelist(account: i32, rating: u32) -> Vec<u8> {
-    event_command(DUELIST, 1, [account, 0, number(rating), 0, 0, 0])
+/// 528 v1 (handler `1031bfb0`): the second number is the screen's "Games Remaining". (R) The others
+/// and the list of numbers are left empty.
+pub fn duelist(account: i32, games_left: u32) -> Vec<u8> {
+    event_command(DUELIST, 1, [account, 0, number(games_left), 0, 0, 0])
 }
 
 pub fn ready_status(account: i32, ready: bool) -> Vec<u8> {
