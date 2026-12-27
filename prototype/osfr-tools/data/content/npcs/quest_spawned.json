@@ -42724,6 +42724,658 @@
         ]
       },
       "composite_effect_id": 5033
+    },
+    {
+      "npc_id": 9500006029,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Advance Scout Herbert",
+      "name_reason": null,
+      "name_string_id": 441910,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 441910
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Greenwood Forest",
+      "zone_id": 6,
+      "zone_reason": null,
+      "region_pages": [
+        "Greenwood Forest"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Scout of the Greenwood Archers"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -1888,
+        -28.4,
+        -456
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.564642,
+        0.0,
+        0.825336
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) On grass beside a big boulder, away from the camp. Spot, body and facing are chosen; drawn only while his friends look for him.",
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) On grass beside a big boulder, away from the camp. Spot, body and facing are chosen; drawn only while his friends look for him."
+        }
+      ],
+      "heading": 0.6,
+      "model_id": 214,
+      "model_file_name": "chugawug_m_greenwood_archer_01.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "quest": 3958796,
+        "objectives": [
+          1,
+          2
+        ]
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "name": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "services": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "position": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On grass beside a big boulder, away from the camp. Spot, body and facing are chosen; drawn only while his friends look for him."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On grass beside a big boulder, away from the camp. Spot, body and facing are chosen; drawn only while his friends look for him."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On grass beside a big boulder, away from the camp. Spot, body and facing are chosen; drawn only while his friends look for him."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006030,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Advance Scout Hilda",
+      "name_reason": null,
+      "name_string_id": 441911,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 441911
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Greenwood Forest",
+      "zone_id": 6,
+      "zone_reason": null,
+      "region_pages": [
+        "Greenwood Forest"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Scout of the Greenwood Archers"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -1790,
+        -34.9,
+        -640
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.675463,
+        0.0,
+        -0.737394
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) On grass among the trees, near the bandits' roads. Spot, body and facing are chosen; drawn only while her friends look for her.",
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) On grass among the trees, near the bandits' roads. Spot, body and facing are chosen; drawn only while her friends look for her."
+        }
+      ],
+      "heading": 2.4,
+      "model_id": 215,
+      "model_file_name": "chugawug_f_greenwood_archer_01.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "quest": 3958796,
+        "objectives": [
+          1,
+          2
+        ]
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "name": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "services": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "position": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On grass among the trees, near the bandits' roads. Spot, body and facing are chosen; drawn only while her friends look for her."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On grass among the trees, near the bandits' roads. Spot, body and facing are chosen; drawn only while her friends look for her."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On grass among the trees, near the bandits' roads. Spot, body and facing are chosen; drawn only while her friends look for her."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ]
+      }
     }
   ]
 }

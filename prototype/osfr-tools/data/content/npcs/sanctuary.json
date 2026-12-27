@@ -54852,6 +54852,18 @@
               "evidence": "Global.Text 441685, 441686: this offer."
             }
           ]
+        },
+        {
+          "quest_id": 3958811,
+          "title": "Meet the Greenwood Archers",
+          "title_string_id": 4420124,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 4420123, 4420124: this offer."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
@@ -54859,7 +54871,8 @@
         3958792,
         3958793,
         3958794,
-        3958795
+        3958795,
+        3958811
       ],
       "quests_given_text": [
         "Bixie-B-Gone (client 3272766846; spray caravan job); further Southern Wilds Heroes Journal quests with unknown titles: delve into the Bixie Hive (2925884091), find the missing caravan (3050504235), defeat Bixie Soldiers (3939074800), disrupt the Bixie Outpost (3940458382)"

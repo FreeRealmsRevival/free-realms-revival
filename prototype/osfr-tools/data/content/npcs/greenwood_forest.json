@@ -11800,16 +11800,93 @@
               "evidence": "Greenwood Situation Report (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_greenwood_situation_report_7f5bbd)."
             }
           ]
+        },
+        {
+          "quest_id": 3958796,
+          "title": "Military Intelligence",
+          "title_string_id": 441690,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441689, 441690: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958797,
+          "title": "Thugawhomp",
+          "title_string_id": 441694,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441693, 441694: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958798,
+          "title": "Scouting the Stompers",
+          "title_string_id": 441698,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441697, 441698: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958799,
+          "title": "Searching the Hideout",
+          "title_string_id": 441702,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441701, 441702: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958800,
+          "title": "Stompenmugg",
+          "title_string_id": 441706,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441705, 441706: this offer."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3954604
+        3954604,
+        3958796,
+        3958797,
+        3958798,
+        3958799,
+        3958800
       ],
       "quests_given_text": [
         "The bandit book chapter: Military Intelligence, Scouting the Stompers, Searching the Hideout, Stompenmugg and likely Thugawhomp (dev titles 2-1 to 2-5); A Bandit's Life (the first title in the wiki's Greenwood Camp list; giver not stated). Receives the letters and reports in the Larkspur, Henry/Wompugg, Wugawump and Archers-on-Patrol quests (see cross-reference). Sends the player to Wompugg's mask hand-in (\"Ask Glugmort at the Greenwood Camp how to handle Wompugg\", 163346496). Food receiver in Glugmort's Palate and A Fancy Meal for Glugmort. After the negotiation step: \"Glugmort owes [player] a favor for clearing up his ninja problem\" (2798390498). Also asks for bandit work: \"Defeat Bandit Patrolmen near the Greenwood Archer camp\" (370784815)."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3958811,
+          "title": "Meet the Greenwood Archers",
+          "title_string_id": 4420124,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 4420126, 4420129: Glugmort's welcome ends the errand."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": "None found.",
       "vendor_stock_reason": null,
       "services": [

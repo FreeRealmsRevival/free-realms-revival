@@ -329,7 +329,43 @@
     {"id": "shadows_rise", "kind": "starter", "title": "The Shadows Rise", "guid": 100003100051, "encounter_id": 13155, "name": "Kazuo the Dragon", "name_id": 415195, "model_id": 390, "scale": 1.0, "at": [-1433, -15.5, -900], "heading": 0.4, "roam": 0.0, "fight": 14145, "scene": "sg_cliffs_of_insanity", "quest_gate": {"quest": 3958758, "objectives": [2]}, "source": [{"kind": "client", "evidence": "Global.Text 416952, 416954."}, {"kind": "reconstructed", "evidence": "(R) Kazuo waits at the foot of Danger Peaks only while this goal is current; spot chosen on free ground beside the way in."}]},
     {"id": "niobe_ambush", "kind": "starter", "title": "Finding the Phoenix", "guid": 100003100052, "encounter_id": 13156, "name": "Niobe", "name_id": 76013, "model_id": 354, "scale": 1.0, "at": [-111, 21.9, 802], "heading": -1.3, "roam": 0.0, "fight": 14146, "scene": "sg_random_encounter_clearing", "quest_gate": {"quest": 3958785, "objectives": [2, 3]}, "source": [{"kind": "client", "evidence": "Global.Text 418531, 417415."}, {"kind": "reconstructed", "evidence": "(R) Stands there until Rokuro is free, so whoever leaves without him can go back in; spot chosen beside the way into Mugwort's Hollow."}]},
     {"id": "pengubowler", "kind": "starter", "title": "Pengy Rescue", "guid": 100003100054, "encounter_id": 13158, "name": "Champion Pengubowler", "name_id": 41652, "model_id": 146, "scale": 1.4, "at": [256, 51.8, 176], "heading": -1.2, "roam": 0.0, "fight": 14148, "scene": "sh_yeti_cave", "quest_gate": {"quest": 3958778, "objectives": [1]}, "source": [{"kind": "client", "evidence": "Global.Text 417467, 41652."}, {"kind": "reconstructed", "evidence": "(R) Stands there only while its goal is current; spot chosen before the door of Hot Springs Haven."}]},
-    {"id": "wugachug_geomancer", "kind": "starter", "title": "Robgoblin Geomancer!", "guid": 100003100053, "encounter_id": 13157, "name": "Robgoblin Geomancer", "name_id": 71841, "model_id": 191, "scale": 1.3, "at": [-22, 0.3, -554], "heading": 0.0, "roam": 0.0, "fight": 14147, "scene": "sg_random_encounter_02", "quest_gate": {"quest": 3958775, "objectives": [1]}, "source": [{"kind": "client", "evidence": "Global.Text 417400, 71841."}, {"kind": "reconstructed", "evidence": "(R) Stands there only while its goal is current; spot chosen on the flat bank south of Wugachug, height from zone_0.hgt."}]}
+    {"id": "wugachug_geomancer", "kind": "starter", "title": "Robgoblin Geomancer!", "guid": 100003100053, "encounter_id": 13157, "name": "Robgoblin Geomancer", "name_id": 71841, "model_id": 191, "scale": 1.3, "at": [-22, 0.3, -554], "heading": 0.0, "roam": 0.0, "fight": 14147, "scene": "sg_random_encounter_02", "quest_gate": {"quest": 3958775, "objectives": [1]}, "source": [{"kind": "client", "evidence": "Global.Text 417400, 71841."}, {"kind": "reconstructed", "evidence": "(R) Stands there only while its goal is current; spot chosen on the flat bank south of Wugachug, height from zone_0.hgt."}]},
+    {
+      "id": "wilds_stompenmugg",
+      "kind": "starter",
+      "title": "Stompenmugg",
+      "guid": 9500000321,
+      "encounter_id": 13159,
+      "name": "Stompenmugg",
+      "name_id": 441706,
+      "model_id": 200,
+      "scale": 1.0,
+      "at": [
+        -2164.069,
+        -39.33209,
+        -89.84216
+      ],
+      "heading": 0.341838,
+      "roam": 0.0,
+      "fight": 14149,
+      "scene": "FabledRealms",
+      "quest_gate": {
+        "quest": 3958800,
+        "objectives": [
+          1
+        ]
+      },
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441827, 4420155."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Opens only while its goal is current; her own body opens it."
+        }
+      ]
+    }
   ],
   "held": [
     {"id": "king_of_the_ring", "title": "King of the Ring", "kind": "dungeon", "reason": "proven, held: field battle 12400 (field_battles.json) is this battle; its Brawling Ring stands in Cobblestone Village and opens it (tests/brawler_mongo_chain.rs), so an entrance would stand a second ring"},

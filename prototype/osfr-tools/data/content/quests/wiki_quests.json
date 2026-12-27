@@ -52923,6 +52923,374 @@
         }
       ],
       "enabled": true
+    },
+    {
+      "id": 3958811,
+      "title_string_id": 4420124,
+      "intro_text_string_id": 4420123,
+      "description_string_id": 4420125,
+      "end_text_string_id": 4420126,
+      "giver_npc_id": 9500000532,
+      "prerequisite_quest_ids": [
+        3958795
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 4420129,
+          "npc_id": 9000000334,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 4420129; 4420141: in a camp west of the Lavender Coast Pass warpstone."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 4420123 to 4420126: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958796,
+      "title_string_id": 441690,
+      "intro_text_string_id": 441689,
+      "description_string_id": 441691,
+      "end_text_string_id": 441692,
+      "giver_npc_id": 9000000334,
+      "prerequisite_quest_ids": [
+        3958811
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 441801,
+          "npc_id": 9500006029,
+          "dialogue_string_id": 4420145,
+          "lines": [
+            {
+              "text_id": 4420145,
+              "response_text_id": 4420146
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441801, 4420143, spoken 4420145, answer 4420146."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441803,
+          "npc_id": 9500006030,
+          "dialogue_string_id": 4420147,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441803, spoken 4420147."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 441805,
+          "npc_id": 9000000334,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441805."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 15,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 15 coins, a little more than an errand. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441689 to 441692: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958797,
+      "title_string_id": 441694,
+      "intro_text_string_id": 441693,
+      "description_string_id": 441695,
+      "end_text_string_id": 441696,
+      "giver_npc_id": 9000000334,
+      "prerequisite_quest_ids": [
+        3958796
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 441809,
+          "kinds": [
+            3460
+          ],
+          "count": 8,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441809, 441808: near the Greenwood Archer camp."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Eight."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441811,
+          "npc_id": 9000000334,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441811."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 56,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 8 x 7 coins, as the Cray hunt of Seaside. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441693 to 441696: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958798,
+      "title_string_id": 441698,
+      "intro_text_string_id": 441697,
+      "description_string_id": 441699,
+      "end_text_string_id": 441700,
+      "giver_npc_id": 9000000334,
+      "prerequisite_quest_ids": [
+        3958797
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 441815,
+          "node_type": "quest-scouting-notes",
+          "quantity": 4,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441815, 441814; name 441912."
+            },
+            {
+              "kind": "video",
+              "evidence": "r3jxLZdlBWI (May 2013) 0:20-2:00: at least four papers on the forest floor, none at a tent, with thugawugs standing around."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Four."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441817,
+          "npc_id": 9000000334,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441817."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 30,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 30 coins, as the caravan. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441697 to 441700: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958799,
+      "title_string_id": 441702,
+      "intro_text_string_id": 441701,
+      "description_string_id": 441703,
+      "end_text_string_id": 441704,
+      "giver_npc_id": 9000000334,
+      "prerequisite_quest_ids": [
+        3958798
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 441821,
+          "model_id": 1300219,
+          "count": 1,
+          "in_fight": 12360,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441821, 441820: enter the Bandit Hideout."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441823,
+          "npc_id": 9000000334,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441823."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention; the battle pays its own prizes. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441701 to 441704: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958800,
+      "title_string_id": 441706,
+      "intro_text_string_id": 441705,
+      "description_string_id": 441707,
+      "end_text_string_id": 441708,
+      "giver_npc_id": 9000000334,
+      "prerequisite_quest_ids": [
+        3958799
+      ],
+      "objectives": [
+        {
+          "kind": "complete_dungeon",
+          "id": 1,
+          "text_string_id": 441827,
+          "encounter_id": 14149,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441827, 441826, 4420155: in the bandit camp west of here."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441829,
+          "npc_id": 9000000334,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441829."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention; the battle pays its own prizes. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441705 to 441708: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
     }
   ]
 }

@@ -1,0 +1,286 @@
+{
+  "schema_version": 1,
+  "id": 14149,
+  "kind": "battle",
+  "title_id": 441706,
+  "description_id": 441826,
+  "icon_id": 660,
+  "difficulty": 2,
+  "entry": {
+    "starter": {
+      "definition": "boss",
+      "at": [
+        -2164.069,
+        -39.33209,
+        -89.84216
+      ],
+      "roam": 0
+    },
+    "quest_ids": [
+      3958800
+    ],
+    "min_combat_level": 5
+  },
+  "place": {
+    "zone": 1292,
+    "arena": "FabledRealms",
+    "arrive": [
+      -2140,
+      -39.35,
+      -85
+    ],
+    "heading": [
+      -1,
+      0,
+      0
+    ],
+    "exit_door": [
+      -2130,
+      -39.4,
+      -92
+    ],
+    "exit_requires_use": true
+  },
+  "rules": {
+    "knockouts": 5,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "boss": {
+      "definition_id": 1414901,
+      "name": "Stompenmugg",
+      "name_id": 441706,
+      "model_id": 200,
+      "rank": "boss",
+      "boss": true,
+      "nameplate": "normal",
+      "scale": 1.4,
+      "behaviour": {
+        "notice": 30,
+        "chase_limit": 60,
+        "move_speed": 4,
+        "stance": {
+          "move": "chase",
+          "attack": "melee"
+        },
+        "rules": [
+          {
+            "id": "bomb",
+            "when": {
+              "every": {
+                "ms": 11000,
+                "first_ms": 5000
+              }
+            },
+            "if": [
+              {
+                "target_within": 18
+              }
+            ],
+            "do": [
+              {
+                "attack": {
+                  "id": "skullz_bomb"
+                }
+              }
+            ]
+          },
+          {
+            "id": "stomp",
+            "when": {
+              "every": {
+                "ms": 17000,
+                "first_ms": 10000
+              }
+            },
+            "if": [
+              {
+                "target_within": 5
+              }
+            ],
+            "do": [
+              {
+                "attack": {
+                  "id": "rumble_stomp"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "stomper": {
+      "definition_id": 1414902,
+      "name": "Thugawug Stomper",
+      "name_id": 440717,
+      "model_id": 200,
+      "rank": "normal",
+      "nameplate": "normal",
+      "behaviour": {
+        "notice": 30,
+        "chase_limit": 60,
+        "move_speed": 4.5,
+        "stance": {
+          "move": "chase",
+          "attack": "melee"
+        }
+      }
+    },
+    "patrolman": {
+      "definition_id": 1414903,
+      "name": "Bandit Patrolman",
+      "name_id": 440716,
+      "model_id": 199,
+      "rank": "normal",
+      "nameplate": "normal",
+      "behaviour": {
+        "notice": 30,
+        "chase_limit": 60,
+        "move_speed": 4.5,
+        "stance": {
+          "move": "chase",
+          "attack": "melee"
+        }
+      }
+    }
+  },
+  "actors": {
+    "boss": {
+      "definition": "boss",
+      "at": [
+        -2160,
+        -39.4,
+        -90
+      ],
+      "heading": 1.57,
+      "boss": true
+    },
+    "guard_1": {
+      "definition": "stomper",
+      "at": [
+        -2154,
+        -39.4,
+        -85
+      ],
+      "heading": 1.57
+    },
+    "guard_2": {
+      "definition": "stomper",
+      "at": [
+        -2154,
+        -39.4,
+        -97
+      ],
+      "heading": 1.57
+    }
+  },
+  "points": {
+    "camp": [
+      [
+        -2158,
+        -39.4,
+        -98
+      ],
+      [
+        -2150,
+        -39.4,
+        -104
+      ],
+      [
+        -2158,
+        -39.4,
+        -82
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "help_1",
+      "when": {
+        "health_below": {
+          "tag": "actor:boss",
+          "pct": 75
+        }
+      },
+      "spawn": [
+        {
+          "definition": "patrolman",
+          "count": 2,
+          "at": "camp"
+        }
+      ]
+    },
+    {
+      "id": "help_2",
+      "when": {
+        "health_below": {
+          "tag": "actor:boss",
+          "pct": 50
+        }
+      },
+      "spawn": [
+        {
+          "definition": "stomper",
+          "count": 2,
+          "at": "camp"
+        }
+      ]
+    },
+    {
+      "id": "help_3",
+      "when": {
+        "health_below": {
+          "tag": "actor:boss",
+          "pct": 25
+        }
+      },
+      "spawn": [
+        {
+          "definition": "patrolman",
+          "count": 2,
+          "at": "camp"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "stompenmugg",
+      "kind": "defeat",
+      "text_id": 441827,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    }
+  ],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [],
+    "drops": []
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 441706, 441826, 441827, 440716, 440717; Models.txt 199, 200."
+    },
+    {
+      "kind": "legacy-data",
+      "evidence": "Her body and her Stompers stand in this camp of the client's world; the battle uses a copy of it."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) No footage. She throws a bomb because the texts call her a saboteur. Numbers, order, ranks, level 5 and rewards are chosen, after the King of Low Tide (14137)."
+    }
+  ]
+}

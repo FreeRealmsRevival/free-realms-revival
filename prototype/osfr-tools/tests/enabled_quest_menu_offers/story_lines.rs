@@ -95,18 +95,22 @@ pub(super) const ROUTES: &[(u32, &[u32])] = &[
     (3_958_791, &[SOUTH_SOLDIER]),
     (3_958_794, &[1_415_902, 1_415_903]),
     (3_958_795, &[13003, 13003]),
+    (3_958_797, &[PATROLMAN]),
+    (3_958_799, &[13002]),
+    (3_958_800, &[14149]),
 ];
 /// Enemies that open a fight of their own where they stand: the quest-gated ones of the invaded
 /// Glade, the unmasked one of Seaside, the ninjawugs, and the camps two lines hunt.
 pub(super) const PACKS: &[u32] = &[1_414_001, 1_414_002, 1_414_003, 1_414_004, 1_414_005, 1_414_006,
     1_414_007, 1_414_008, 1_414_009, 1_414_010, 1_414_011, 1_414_201, 1_414_202, 1_414_203,
-    CRAY, FLOREN, VINEWOLF, SOUTH_SOLDIER, 1_415_902, 1_415_903];
+    CRAY, FLOREN, VINEWOLF, SOUTH_SOLDIER, 1_415_902, 1_415_903, PATROLMAN];
 const SEASIDE: std::ops::RangeInclusive<u32> = 3_958_727..=3_958_737;
 const WUGACHUG: std::ops::RangeInclusive<u32> = 3_958_738..=3_958_749;
 const CRAY: u32 = 930_008;
 const FLOREN: u32 = 930_058;
 /// The bixies Sergeant Larkspur's first task is about.
 const SOUTH_SOLDIER: u32 = 1_415_901;
+const PATROLMAN: u32 = 3460;
 /// Eddie's wolves of Thistlerow.
 pub(super) const VINEWOLF: u32 = 2872;
 pub(super) const HUNTER: u32 = 930_017;
@@ -116,6 +120,7 @@ pub(super) const THUG: u32 = 1_307_660;
 pub(super) fn camp_member(kind: u32) -> u64 {
     let name = match kind {
         CRAY => "w58_cray_snapper_l5_enemy",
+        PATROLMAN => "bandit_patrolman",
         _ => "floren",
     };
     let camps = read_json(&content_dir().join("field_camps.json"));
@@ -602,5 +607,18 @@ fn the_southern_wilds_begin_with_the_bixies_of_queensfields() {
     let mut client = hero(&fixture, 3_958_791, 20);
     for id in 3_958_791..=3_958_795 {
         assert_eq!(play(&fixture, &mut client, id, &[STRANGER, WRECK]), [false; 2], "after {id}");
+    }
+}
+
+/// Larkspur sends the player to the Greenwood Archers; Glugmort's scouts are only there for the
+/// first of his five tasks.
+#[test]
+fn the_greenwood_archers_ask_for_help_against_the_thugawugs() {
+    const HERBERT: u64 = 9_500_006_029;
+    const HILDA: u64 = 9_500_006_030;
+    let fixture = world(battles::battle_fixture());
+    let mut client = hero(&fixture, 3_958_811, 20);
+    for id in [3_958_811].into_iter().chain(3_958_796..=3_958_800) {
+        assert_eq!(play(&fixture, &mut client, id, &[HERBERT, HILDA]), [false; 2], "after {id}");
     }
 }

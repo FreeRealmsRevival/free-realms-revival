@@ -9283,6 +9283,33 @@
         "name_id": "Global.Text 440712.",
         "drop_table": "(R) Personal quest interaction; no inventory drop."
       }
+    },
+    {
+      "key": "quest-scouting-notes",
+      "name": "Scouting Note",
+      "name_id": 441912,
+      "model_id": 584,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "model_id": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "scale": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "composite_effect_id": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "interact_range": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "cursor_id": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "hide_nameplate": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "placement_y_offset": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "name": "Global.Text 441912.",
+        "name_id": "Global.Text 441912.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
     }
   ],
   "pools": [
@@ -14554,6 +14581,21 @@
         "zone_definition_id": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
         "node_type": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
         "max_active_nodes": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-scouting-notes",
+      "node_type": "quest-scouting-notes",
+      "zone_definition_id": 1,
+      "max_active_nodes": 4,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "zone_definition_id": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "node_type": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "max_active_nodes": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
         "respawn_seconds": "(R) As the other personal quest nodes."
       }
     }
@@ -34913,6 +34955,74 @@
         "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33162.",
         "heading": "(R) Chosen.",
         "zone_definition_id": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray."
+      }
+    },
+    {
+      "id": 101366,
+      "pool_key": "quest-scouting-notes",
+      "zone_definition_id": 1,
+      "position": [
+        -1868,
+        -29.5,
+        -651
+      ],
+      "heading": 0.3,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) By a tree stump in the bandits' patrol region.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it."
+      }
+    },
+    {
+      "id": 101367,
+      "pool_key": "quest-scouting-notes",
+      "zone_definition_id": 1,
+      "position": [
+        -1853,
+        -30.3,
+        -686
+      ],
+      "heading": 1.1,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) By a hollow log, as in r3jxLZdlBWI 1:35; which log is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it."
+      }
+    },
+    {
+      "id": 101368,
+      "pool_key": "quest-scouting-notes",
+      "zone_definition_id": 1,
+      "position": [
+        -1800,
+        -34.7,
+        -690
+      ],
+      "heading": 2.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) On open grass, as in r3jxLZdlBWI 2:00; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it."
+      }
+    },
+    {
+      "id": 101369,
+      "pool_key": "quest-scouting-notes",
+      "zone_definition_id": 1,
+      "position": [
+        -1768,
+        -31.5,
+        -738
+      ],
+      "heading": 2.8,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) By the roots of a very big tree, as in r3jxLZdlBWI 0:55; which tree is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it."
       }
     }
   ]
