@@ -9469,6 +9469,230 @@
         "name_id": "Global.Text 440011.",
         "drop_table": "(R) Personal quest interaction; no inventory drop."
       }
+    },
+    {
+      "key": "quest-stack-of-fliers",
+      "name": "Stack of Fliers",
+      "name_id": 407085,
+      "model_id": 585,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "model_id": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "scale": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "composite_effect_id": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "interact_range": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "cursor_id": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "hide_nameplate": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "placement_y_offset": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "name": "Global.Text 407085.",
+        "name_id": "Global.Text 407085.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-prankster-lika",
+      "name": "Lika",
+      "name_id": 407381,
+      "model_id": 190,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "model_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "scale": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "composite_effect_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "interact_range": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "cursor_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "hide_nameplate": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "placement_y_offset": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "name": "Global.Text 407381.",
+        "name_id": "Global.Text 407381.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-prankster-kronk",
+      "name": "Kronk",
+      "name_id": 407383,
+      "model_id": 189,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "model_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "scale": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "composite_effect_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "interact_range": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "cursor_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "hide_nameplate": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "placement_y_offset": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "name": "Global.Text 407383.",
+        "name_id": "Global.Text 407383.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-prankster-grick",
+      "name": "Grick",
+      "name_id": 407343,
+      "model_id": 4,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "model_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "scale": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "composite_effect_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "interact_range": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "cursor_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "hide_nameplate": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "placement_y_offset": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "name": "Global.Text 407343.",
+        "name_id": "Global.Text 407343.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-lucky-gold-pot-1",
+      "name": "Lucky's Golden Pot O' Coins",
+      "name_id": 5100518,
+      "model_id": 4212,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "texture_alias": "gold",
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "model_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "scale": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "composite_effect_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "interact_range": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "cursor_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "hide_nameplate": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "placement_y_offset": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "texture_alias": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "name": "Global.Text 5100518.",
+        "name_id": "Global.Text 5100518.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-lucky-gold-pot-2",
+      "name": "Lucky's Golden Pot O' Coins",
+      "name_id": 5100518,
+      "model_id": 4212,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "texture_alias": "gold",
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "model_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "scale": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "composite_effect_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "interact_range": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "cursor_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "hide_nameplate": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "placement_y_offset": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "texture_alias": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "name": "Global.Text 5100518.",
+        "name_id": "Global.Text 5100518.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-lucky-gold-pot-3",
+      "name": "Lucky's Golden Pot O' Coins",
+      "name_id": 5100518,
+      "model_id": 4212,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "texture_alias": "gold",
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "model_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "scale": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "composite_effect_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "interact_range": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "cursor_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "hide_nameplate": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "placement_y_offset": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "texture_alias": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "name": "Global.Text 5100518.",
+        "name_id": "Global.Text 5100518.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-lucky-gold-pot-4",
+      "name": "Lucky's Golden Pot O' Coins",
+      "name_id": 5100518,
+      "model_id": 4212,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "texture_alias": "gold",
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "model_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "scale": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "composite_effect_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "interact_range": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "cursor_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "hide_nameplate": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "placement_y_offset": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "texture_alias": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "name": "Global.Text 5100518.",
+        "name_id": "Global.Text 5100518.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
     }
   ],
   "pools": [
@@ -14845,6 +15069,126 @@
         "zone_definition_id": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
         "node_type": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
         "max_active_nodes": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-stack-of-fliers",
+      "node_type": "quest-stack-of-fliers",
+      "zone_definition_id": 1,
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "zone_definition_id": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "node_type": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "max_active_nodes": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-prankster-lika",
+      "node_type": "quest-prankster-lika",
+      "zone_definition_id": 1,
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "zone_definition_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "node_type": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "max_active_nodes": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-prankster-kronk",
+      "node_type": "quest-prankster-kronk",
+      "zone_definition_id": 1,
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "zone_definition_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "node_type": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "max_active_nodes": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-prankster-grick",
+      "node_type": "quest-prankster-grick",
+      "zone_definition_id": 1,
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "zone_definition_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "node_type": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "max_active_nodes": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-lucky-gold-pot-1",
+      "node_type": "quest-lucky-gold-pot-1",
+      "zone_definition_id": 1,
+      "max_active_nodes": 4,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "zone_definition_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "node_type": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "max_active_nodes": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-lucky-gold-pot-2",
+      "node_type": "quest-lucky-gold-pot-2",
+      "zone_definition_id": 1,
+      "max_active_nodes": 4,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "zone_definition_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "node_type": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "max_active_nodes": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-lucky-gold-pot-3",
+      "node_type": "quest-lucky-gold-pot-3",
+      "zone_definition_id": 1,
+      "max_active_nodes": 4,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "zone_definition_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "node_type": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "max_active_nodes": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-lucky-gold-pot-4",
+      "node_type": "quest-lucky-gold-pot-4",
+      "zone_definition_id": 1,
+      "max_active_nodes": 4,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "zone_definition_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "node_type": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "max_active_nodes": "(R) Quest 3000058: one of Lucky's golden pots.",
         "respawn_seconds": "(R) As the other personal quest nodes."
       }
     }
@@ -34400,7 +34744,7 @@
       }
     },
     {
-      "id": 101383,
+      "id": 101403,
       "live_event": "eight_bit_month",
       "pool_key": "quest-lost-meep",
       "zone_definition_id": 1,
@@ -34418,7 +34762,7 @@
       }
     },
     {
-      "id": 101384,
+      "id": 101404,
       "live_event": "eight_bit_month",
       "pool_key": "quest-lost-meep",
       "zone_definition_id": 1,
@@ -34436,7 +34780,7 @@
       }
     },
     {
-      "id": 101385,
+      "id": 101405,
       "live_event": "eight_bit_month",
       "pool_key": "quest-lost-meep",
       "zone_definition_id": 1,
@@ -34454,7 +34798,7 @@
       }
     },
     {
-      "id": 101386,
+      "id": 101406,
       "live_event": "eight_bit_month",
       "pool_key": "quest-lost-meep",
       "zone_definition_id": 1,
@@ -34472,7 +34816,7 @@
       }
     },
     {
-      "id": 101387,
+      "id": 101407,
       "live_event": "eight_bit_month",
       "pool_key": "quest-lost-meep",
       "zone_definition_id": 1,
@@ -34490,7 +34834,7 @@
       }
     },
     {
-      "id": 101388,
+      "id": 101408,
       "live_event": "eight_bit_month",
       "pool_key": "quest-lost-meep",
       "zone_definition_id": 1,
@@ -34508,7 +34852,7 @@
       }
     },
     {
-      "id": 101389,
+      "id": 101409,
       "live_event": "eight_bit_month",
       "pool_key": "quest-lost-meep",
       "zone_definition_id": 1,
@@ -34526,7 +34870,7 @@
       }
     },
     {
-      "id": 101390,
+      "id": 101410,
       "live_event": "eight_bit_month",
       "pool_key": "quest-lost-meep",
       "zone_definition_id": 1,
@@ -34544,7 +34888,7 @@
       }
     },
     {
-      "id": 101391,
+      "id": 101411,
       "pool_key": "quest-adventurers-coin",
       "zone_definition_id": 1,
       "position": [
@@ -35654,6 +35998,378 @@
         "heading": "(R) Chosen.",
         "zone_definition_id": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging."
       }
+    },
+    {
+      "id": 101383,
+      "pool_key": "quest-stack-of-fliers",
+      "zone_definition_id": 1,
+      "position": [
+        -124,
+        11.8,
+        447.8
+      ],
+      "heading": 0.4,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Beside the bench at Coach Eddie's; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3140014: the fliers beside the coach's bench."
+      }
+    },
+    {
+      "id": 101384,
+      "pool_key": "quest-prankster-lika",
+      "zone_definition_id": 1,
+      "position": [
+        -1348,
+        -36.6,
+        -596
+      ],
+      "heading": 2.6,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Among the Cheetahs' training cones; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only."
+      }
+    },
+    {
+      "id": 101385,
+      "pool_key": "quest-prankster-kronk",
+      "zone_definition_id": 1,
+      "position": [
+        -1356,
+        -36.7,
+        -593
+      ],
+      "heading": 1.6,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Among the Cheetahs' training cones; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only."
+      }
+    },
+    {
+      "id": 101386,
+      "pool_key": "quest-prankster-grick",
+      "zone_definition_id": 1,
+      "position": [
+        -1347,
+        -36.35,
+        -586
+      ],
+      "heading": 3.6,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Among the Cheetahs' training cones; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only."
+      }
+    },
+    {
+      "id": 101387,
+      "pool_key": "quest-lucky-gold-pot-1",
+      "zone_definition_id": 1,
+      "position": [
+        -1202.7,
+        -36.89,
+        -451.8
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Merry Vale, behind a tree; the page says behind the tree in the field where players trade. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101388,
+      "pool_key": "quest-lucky-gold-pot-1",
+      "zone_definition_id": 1,
+      "position": [
+        -1202,
+        -14.27,
+        150
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Sanctuary, by the clothes shop on the Pixiewood Hills side; the page says right of the costume shop. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101389,
+      "pool_key": "quest-lucky-gold-pot-1",
+      "zone_definition_id": 1,
+      "position": [
+        15.5,
+        39.08,
+        1006
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Shrouded Glade, behind the tree in front of the pet center, next to Twiggi. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101390,
+      "pool_key": "quest-lucky-gold-pot-1",
+      "zone_definition_id": 1,
+      "position": [
+        -732.6,
+        4.08,
+        -1205.4
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Seaside, west end of Bacala's house. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101391,
+      "pool_key": "quest-lucky-gold-pot-2",
+      "zone_definition_id": 1,
+      "position": [
+        -2128.3,
+        -32.29,
+        1022
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Blackspore Swamp, west of the warpstone against the mountain wall. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101392,
+      "pool_key": "quest-lucky-gold-pot-2",
+      "zone_definition_id": 1,
+      "position": [
+        318,
+        27.2,
+        508
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Snowhill, the small hill east of the stage. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101393,
+      "pool_key": "quest-lucky-gold-pot-2",
+      "zone_definition_id": 1,
+      "position": [
+        -68.3,
+        40.48,
+        -455.3
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Wugachug, a nook in the hill near the warpstone. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101394,
+      "pool_key": "quest-lucky-gold-pot-2",
+      "zone_definition_id": 1,
+      "position": [
+        58,
+        -30.3,
+        2816
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Briarheart, between the tunnel and the fort. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101395,
+      "pool_key": "quest-lucky-gold-pot-3",
+      "zone_definition_id": 1,
+      "position": [
+        109,
+        34.0,
+        -370
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Wugachug, behind Shifty the Shuffler. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101396,
+      "pool_key": "quest-lucky-gold-pot-3",
+      "zone_definition_id": 1,
+      "position": [
+        -233.7,
+        -25.11,
+        -1153.8
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Seaside, north end of the fishermen's shanties behind Heddy Heathcliff's house. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101397,
+      "pool_key": "quest-lucky-gold-pot-3",
+      "zone_definition_id": 1,
+      "position": [
+        -1080,
+        4.3,
+        300
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Sanctuary, around the side of the Royal Palace. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101398,
+      "pool_key": "quest-lucky-gold-pot-3",
+      "zone_definition_id": 1,
+      "position": [
+        -400,
+        -53.0,
+        2098
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Bristlewood, in the vines around the Briar Patch gate. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101399,
+      "pool_key": "quest-lucky-gold-pot-4",
+      "zone_definition_id": 1,
+      "position": [
+        -2106.6,
+        -31.9,
+        1139
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Blackspore Swamp, by the ghost pet cemetery. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101400,
+      "pool_key": "quest-lucky-gold-pot-4",
+      "zone_definition_id": 1,
+      "position": [
+        -181.3,
+        -5.21,
+        252
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Snowhill, left of the soccer field behind a root of the tree. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101401,
+      "pool_key": "quest-lucky-gold-pot-4",
+      "zone_definition_id": 1,
+      "position": [
+        -1036,
+        -30.3,
+        -577
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Merry Vale, far behind the cooking table, under a root of a large tree. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101402,
+      "pool_key": "quest-lucky-gold-pot-4",
+      "zone_definition_id": 1,
+      "position": [
+        103,
+        69.05,
+        1226
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Shrouded Glade, at the left side of the Druid Academy. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
     }
   ]
 }

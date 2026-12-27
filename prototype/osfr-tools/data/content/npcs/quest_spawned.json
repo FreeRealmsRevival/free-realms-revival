@@ -43382,6 +43382,1309 @@
           }
         ]
       }
+    },
+    {
+      "npc_id": 9500006031,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Holly Singsong",
+      "name_reason": null,
+      "name_string_id": 46947,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 46947
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Snowhill",
+      "zone_id": 13,
+      "zone_reason": null,
+      "region_pages": [
+        "Snowhill"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Resident of Snowhill"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        259.4171,
+        26.91,
+        437.4771
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.798797,
+        0.0,
+        -0.601601
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Drawn only while a flier is meant for her.",
+      "source": [
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Drawn only while a flier is meant for her."
+        }
+      ],
+      "heading": -2.2163,
+      "model_id": 41,
+      "model_file_name": "fairy_f_01.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "quest": 3140014,
+        "objectives": [
+          5
+        ]
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "name": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Drawn only while a flier is meant for her."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Drawn only while a flier is meant for her."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Drawn only while a flier is meant for her."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reference",
+            "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006032,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Lika",
+      "name_reason": null,
+      "name_string_id": 407381,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 407381
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Wilds",
+      "zone_id": 16,
+      "zone_reason": null,
+      "region_pages": [
+        "Wilds"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Robgoblin Troublemaker"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 407381, 402826, 402621."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -122,
+        11.8,
+        442
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.9463,
+        0.0,
+        -0.32329
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) By the Sidekicks' camp, from which the coach wants them shooed. Spot and body are chosen; gone once taunted.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 407381, 402826, 402621."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) By the Sidekicks' camp, from which the coach wants them shooed. Spot and body are chosen; gone once taunted."
+        }
+      ],
+      "heading": -1.9,
+      "model_id": 190,
+      "model_file_name": "robgoblin_f_basic.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "quest": 3140028,
+        "objectives": [
+          1
+        ]
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) By the Sidekicks' camp, from which the coach wants them shooed. Spot and body are chosen; gone once taunted."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) By the Sidekicks' camp, from which the coach wants them shooed. Spot and body are chosen; gone once taunted."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) By the Sidekicks' camp, from which the coach wants them shooed. Spot and body are chosen; gone once taunted."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407381, 402826, 402621."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006033,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Kronk",
+      "name_reason": null,
+      "name_string_id": 407383,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 407383
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Wilds",
+      "zone_id": 16,
+      "zone_reason": null,
+      "region_pages": [
+        "Wilds"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Robgoblin Troublemaker"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 407383, 403034, 402621."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -118,
+        12.3,
+        444
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.9463,
+        0.0,
+        -0.32329
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) By the Sidekicks' camp, from which the coach wants them shooed. Spot and body are chosen; gone once taunted.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 407383, 403034, 402621."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) By the Sidekicks' camp, from which the coach wants them shooed. Spot and body are chosen; gone once taunted."
+        }
+      ],
+      "heading": -1.9,
+      "model_id": 189,
+      "model_file_name": "robgoblin_m_bruiser.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "quest": 3140028,
+        "objectives": [
+          1,
+          2
+        ]
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) By the Sidekicks' camp, from which the coach wants them shooed. Spot and body are chosen; gone once taunted."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) By the Sidekicks' camp, from which the coach wants them shooed. Spot and body are chosen; gone once taunted."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) By the Sidekicks' camp, from which the coach wants them shooed. Spot and body are chosen; gone once taunted."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407383, 403034, 402621."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006034,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Grick",
+      "name_reason": null,
+      "name_string_id": 407343,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 407343
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Wilds",
+      "zone_id": 16,
+      "zone_reason": null,
+      "region_pages": [
+        "Wilds"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Robgoblin Troublemaker"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 407343, 403036, 402621."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -116,
+        12.8,
+        448
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.9463,
+        0.0,
+        -0.32329
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) By the Sidekicks' camp, from which the coach wants them shooed. Spot and body are chosen; gone once taunted.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 407343, 403036, 402621."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) By the Sidekicks' camp, from which the coach wants them shooed. Spot and body are chosen; gone once taunted."
+        }
+      ],
+      "heading": -1.9,
+      "model_id": 4,
+      "model_file_name": "robgoblin_m_basic.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "quest": 3140028,
+        "objectives": [
+          1,
+          2,
+          3
+        ]
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) By the Sidekicks' camp, from which the coach wants them shooed. Spot and body are chosen; gone once taunted."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) By the Sidekicks' camp, from which the coach wants them shooed. Spot and body are chosen; gone once taunted."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) By the Sidekicks' camp, from which the coach wants them shooed. Spot and body are chosen; gone once taunted."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 407343, 403036, 402621."
+          }
+        ]
+      }
     }
   ]
 }

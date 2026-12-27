@@ -6732,6 +6732,162 @@
           "evidence": "(R) Level and fighting values as the Skullz of the valley. Seen only by the player on this quest."
         }
       ]
+    },
+    {
+      "guid": 100003200088,
+      "definition_id": 1415906,
+      "model_id": 4011,
+      "name_id": 439217,
+      "name": "Skullz Thug",
+      "texture_alias": "skullz_mohawkthug",
+      "position": [
+        520.1389,
+        12.83,
+        2287.6304
+      ],
+      "heading": -1.8062,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3020039
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439217, 440044."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36254."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the other Skullz of the valley. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200089,
+      "definition_id": 1415906,
+      "model_id": 4011,
+      "name_id": 439217,
+      "name": "Skullz Thug",
+      "texture_alias": "skullz_mohawkthug",
+      "position": [
+        512.1252,
+        11.95,
+        2331.867
+      ],
+      "heading": 2.332,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3020039
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439217, 440044."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36255."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the other Skullz of the valley. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200090,
+      "definition_id": 1415906,
+      "model_id": 4011,
+      "name_id": 439217,
+      "name": "Skullz Thug",
+      "texture_alias": "skullz_mohawkthug",
+      "position": [
+        498.1375,
+        9.87,
+        2321.1982
+      ],
+      "heading": 2.744,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3020039
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439217, 440044."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36267."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the other Skullz of the valley. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200091,
+      "definition_id": 1415907,
+      "model_id": 4031,
+      "name_id": 439299,
+      "name": "Skullz Roughrider",
+      "texture_alias": "",
+      "position": [
+        503.4445,
+        5.47,
+        2266.7751
+      ],
+      "heading": -0.1561,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3020039
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439299, 440044."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36269."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the other Skullz of the valley. Seen only by the player on this quest."
+        }
+      ]
     }
   ]
 }

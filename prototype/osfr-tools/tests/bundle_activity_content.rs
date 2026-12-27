@@ -90,8 +90,9 @@ const FROZEN_SHA256: &[(&str, &str)] = &[
         // bonus gem (malachite, garnet, amethyst, ruby, fire agate).
         // MG (C5): the four clickable powerups and a 5% powerup share on every board (R).
         // Grave Discovery: one board more, 341, the silver vein with Sunstones of the Drake
-        // Boneyard. Nothing else in the file changed.
-        "83f55e0b7ceaacca6a677fd4e8913eec000d6c7744edb4afc87c51d04aa61868",
+        // Boneyard. Hammering It Out: board 343, the valley's gold vein with Sunstones. Nothing
+        // else in the file changed.
+        "07dbec42f3cfbea5ebda4fad5015da05439a668089fd66e830810be6b636986b",
     ),
     (
         "harvesting.json",

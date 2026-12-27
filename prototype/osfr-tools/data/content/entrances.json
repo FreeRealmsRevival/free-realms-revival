@@ -475,6 +475,42 @@
           "evidence": "(R) The stranger of the caravan waits in the passage only while this goal is current; the spot is chosen."
         }
       ]
+    },
+    {
+      "id": "skullz_jarvus",
+      "kind": "starter",
+      "title": "Jarvus",
+      "guid": 100003100057,
+      "encounter_id": 13163,
+      "name": "Jarvus",
+      "name_id": 440132,
+      "model_id": 4051,
+      "scale": 1.0,
+      "at": [
+        498,
+        8.85,
+        2303
+      ],
+      "heading": 0,
+      "roam": 0.0,
+      "fight": 14154,
+      "scene": "FabledRealms",
+      "quest_gate": {
+        "quest": 3020039,
+        "objectives": [
+          4
+        ]
+      },
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439737: track Jarvus down in Skullz territory."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Opens only while its goal is current; his own body opens it."
+        }
+      ]
     }
   ],
   "held": [

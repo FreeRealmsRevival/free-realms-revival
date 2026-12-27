@@ -307,6 +307,33 @@
         "model_id": "Models.txt 4025 sg_mining_node_sunstonesilver_01.adr, at the ordinary vein scale.",
         "cursor_id": "Cursors.txt 20 mining; (R) standard vein notification and reach."
       }
+    },
+    {
+      "key": "sunstone-gold",
+      "name": "Sunstone Gold Vein",
+      "name_id": 7559,
+      "model_id": 4023,
+      "scale": 0.5,
+      "composite_effect_id": 0,
+      "interact_range": 12,
+      "cursor_id": 20,
+      "placement_y_offset": 0.0,
+      "notifications": [
+        {
+          "kind": 6,
+          "image_id": 161,
+          "state": 161,
+          "name_id": 7559,
+          "subtext_id": -1
+        }
+      ],
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "name": "PC 7559",
+        "model_id": "Models.txt 4023 sg_mining_node_sunstonegold_01.adr, at the ordinary vein scale.",
+        "cursor_id": "Cursors.txt 20 mining; (R) standard vein notification and reach."
+      }
     }
   ],
   "pools": [
@@ -440,6 +467,18 @@
       "source_tag": "reconstructed",
       "source_tags": {
         "game_id": "MiniGameData 341: Sunstone Silver Vein (7224), Type 8. Client 440004 and 440006: both from the silver veins of the Drake Boneyard. (R) All five stand at once; respawn as the other mines."
+      }
+    },
+    {
+      "key": "skullz-sunstone-gold",
+      "zone_definition_id": 15,
+      "node_type": "sunstone-gold",
+      "game_id": 343,
+      "max_active_nodes": 3,
+      "respawn_seconds": 60,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "game_id": "MiniGameData 343: Sunstone Gold Vein (7226), Type 8. (R) All three stand at once; respawn as the other mines."
       }
     }
   ],
@@ -1102,6 +1141,51 @@
       "source_tag": "reference",
       "source_tags": {
         "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36185."
+      }
+    },
+    {
+      "id": 36309,
+      "pool_key": "skullz-sunstone-gold",
+      "zone_definition_id": 15,
+      "position": [
+        540.6466,
+        10.3118,
+        2371.448
+      ],
+      "heading": -1.5349,
+      "source_tag": "reference",
+      "source_tags": {
+        "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36217."
+      }
+    },
+    {
+      "id": 36310,
+      "pool_key": "skullz-sunstone-gold",
+      "zone_definition_id": 15,
+      "position": [
+        542.9384,
+        16.7157,
+        2305.488
+      ],
+      "heading": 2.808,
+      "source_tag": "reference",
+      "source_tags": {
+        "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36218."
+      }
+    },
+    {
+      "id": 36311,
+      "pool_key": "skullz-sunstone-gold",
+      "zone_definition_id": 15,
+      "position": [
+        505.1903,
+        3.2278,
+        2395.3108
+      ],
+      "heading": 1.7667,
+      "source_tag": "reference",
+      "source_tags": {
+        "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36262."
       }
     }
   ]

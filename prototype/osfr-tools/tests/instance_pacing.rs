@@ -336,7 +336,7 @@ fn every_combat_job_wins_the_fights_of_the_two_story_lines_at_their_level() {
         (pack(1415901, 1), 1), (pack(1415902, 2), 2), (pack(1415903, 3), 2), (pack(3460, 5), 5), (14149, 5),
         (pack(3499, 8), 9), (pack(4118, 8), 9), (14150, 8),
         // The drakes of the Drake Boneyard are fought where they stand, like every foe of the valley.
-        (12311, 9), (14151, 8), (14152, 9)]
+        (12311, 9), (14151, 8), (14152, 9), (14154, 7)]
     {
         for job in [2, 11, 12, 32, 35, BRAWLER] {
             match engine.simulate_clear(id, level, job, &bar(&abilities, job, level), home()) {

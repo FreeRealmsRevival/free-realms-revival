@@ -6,8 +6,33 @@
       "title_string_id": 46167,
       "giver_npc_id": 9000000207,
       "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 46174,
+          "npc_id": 9000000206,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 46174, 46166: Smitty in Snowhill."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's reward; it pays the usual few coins of the live client-only quests."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -26,23 +51,18 @@
           "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
+          "kind": "client",
+          "evidence": "Global.Text 46166, 46167 and 46174: Steelbloom's offer, title and summary."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) No closing line: stock client line 416261 'Thanks for helping us!'."
         }
       ],
-      "enabled": false
+      "enabled": true,
+      "intro_text_string_id": 46166,
+      "description_string_id": 46174,
+      "end_text_string_id": 416261
     },
     {
       "id": 3020002,
@@ -4242,9 +4262,87 @@
       "id": 3020039,
       "title_string_id": 439738,
       "giver_npc_id": 9000000179,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "prerequisite_quest_ids": [
+        3020040
+      ],
+      "objectives": [
+        {
+          "kind": "gather_resource",
+          "id": 1,
+          "text_string_id": 440037,
+          "resource_id": 2743,
+          "quantity": 10,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 440037."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The client gives no amount. Ten ores as in Grunt Work, five of each kind of drop as in Crackin' Skullz."
+            }
+          ]
+        },
+        {
+          "kind": "gather_resource",
+          "id": 2,
+          "text_string_id": 440042,
+          "resource_id": 910227,
+          "quantity": 10,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 440042."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The client gives no amount. Ten ores as in Grunt Work, five of each kind of drop as in Crackin' Skullz."
+            }
+          ]
+        },
+        {
+          "kind": "collect_item",
+          "id": 3,
+          "text_string_id": 440044,
+          "item_id": 96000014,
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 440044, 439739: search the Skullz camp for supplies."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The client gives no amount. Ten ores as in Grunt Work, five of each kind of drop as in Crackin' Skullz."
+            }
+          ]
+        },
+        {
+          "kind": "complete_dungeon",
+          "id": 4,
+          "text_string_id": 440046,
+          "encounter_id": 14154,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 440046, 440036: defeat Jarvus."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's reward; it pays the usual few coins of the live client-only quests."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -4260,29 +4358,22 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439737 to 439740: offer, title, summary and ending."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) After the quest 3020040, whose texts stand directly before these."
         }
       ],
       "description_string_id": 439739,
       "intro_text_string_id": 439737,
       "end_text_string_id": 439740,
-      "enabled": false
+      "enabled": true,
+      "job": 16
     },
     {
       "id": 3020040,
