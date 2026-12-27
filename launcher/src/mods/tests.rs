@@ -870,7 +870,7 @@ fn spoken_lines_go_into_the_lists_of_sounds_and_effects() {
         ("pip_7300103.mp3", "pip_7300102.mp3", "used twice"),
         ("pip_7300103.mp3", "../pip_7300103.mp3", ".mp3 name"),
         ("pip_7300103.mp3", "pip_7300103.wav", ".mp3 name"),
-        ("pip_7300103.mp3", "pop_7300103.mp3", "begins with pip_"),
+        ("pip_7300103.mp3", "pop_7300103.mp3", "must start with pip_"),
         ("900", "90001", "\"ms\""),
         ("900", "0", "\"ms\""),
         ("\"ms\"", "\"loud\": 1, \"ms\"", "unknown field"),
