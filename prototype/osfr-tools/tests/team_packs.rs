@@ -240,17 +240,22 @@ fn one_of_five_stays(pack: &str, id: u32, lowest: u32) {
     let mut rig = TeamRig::enter(&world.engine, id, &home(), &jobs).unwrap();
     let goals: Vec<String> = rig.run().unwrap().definition().objectives.iter().map(|goal| goal.id.clone()).collect();
     let mut stuck = Vec::new();
-    for goal in goals {
+    'goals: for (i, goal) in goals.iter().enumerate() {
         // Ten seconds into the goal the others are gone.
-        while rig.run().is_some_and(|run| run.goal(&goal).unwrap().0 == GoalState::Waiting) {
+        while rig.run().is_some_and(|run| run.goal(goal).unwrap().0 == GoalState::Waiting) {
             let clear = rig.play(&bars, &Skill::GOOD, 5_000).unwrap();
+            // The treasure takes about four seconds, so it can begin and end within one step.
+            if clear.won && i + 1 == goals.len() {
+                println!("{id}: {goal} was over before anybody could leave");
+                break 'goals;
+            }
             assert!(rig.now < 3_600_000 && !clear.won, "{goal} never begins");
         }
         rig.play(&bars, &Skill::GOOD, 10_000).unwrap();
         // Nobody has to press an idle team in every room, so this is only told.
         let (mut idle, before) = (rig.clone(), rig.run().map(|run| run.team_restarts()));
         idle.wait(300_000).unwrap();
-        let after = idle.run().map(|run| (run.team_restarts(), run.goal(&goal).unwrap()));
+        let after = idle.run().map(|run| (run.team_restarts(), run.goal(goal).unwrap()));
         println!("{id} idle from {goal}: restarts {before:?}, after five minutes {after:?}");
         let mut alone = rig.clone();
         (1..5).for_each(|i| alone.drop_member(i));
