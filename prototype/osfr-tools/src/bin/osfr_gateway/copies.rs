@@ -59,9 +59,7 @@ pub(super) fn borrow(options: &Options, world: &SharedWorld, guid: u64) -> io::R
 /// starts. The others do not start again, so it is finished before anybody uses the character.
 fn settle(options: &Options, guid: u64) -> io::Result<()> {
     if let Some(accounts) = &options.account_store {
-        osfr_tools::gifts::claim::recover(accounts, |guid| character_state_path(&options.state, guid))
-            // It is one file for everybody: nobody gets into any world until the host has done something.
-            .inspect_err(|error| event(json!({"event":"claim_journal_unreadable","reason":error.to_string()})))?;
+        osfr_tools::gifts::claim::recover(accounts, |guid| character_state_path(&options.state, guid)).inspect_err(claim_unreadable)?;
     }
     let saves = character_state_path(&options.state, guid);
     let Some(directory) = saves.parent() else { return Ok(()) };
@@ -75,6 +73,17 @@ fn settle(options: &Options, guid: u64) -> io::Result<()> {
         event(json!({"event":"trade_journal_recovered","sides":2}));
     }
     Ok(())
+}
+
+/// It is one file for everybody: nobody gets into any world, and no world starts, until the host has done something. Told
+/// once a minute at most, however many try to join.
+pub(super) fn claim_unreadable(error: &io::Error) {
+    static TOLD: Mutex<Option<Instant>> = Mutex::new(None);
+    let mut told = TOLD.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    if told.is_none_or(|at| at.elapsed() >= Duration::from_secs(60)) {
+        *told = Some(Instant::now());
+        event(json!({"event":"claim_journal_unreadable","reason":error.to_string()}));
+    }
 }
 
 /// The two characters in the name of a trade's journal.

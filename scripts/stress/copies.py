@@ -11,10 +11,11 @@ About three minutes, on this computer only. Two worlds side by side, each with s
     characters stay out of the second until then, and get in afterwards.
   - waits, crashes: the second world hangs with the lock for gifts. It is ended, and not the first one, which only waits.
   - loops: the second world crashes again and again, and the first one once meanwhile.
+  - damaged: the note of a claim cannot be read.   - invited: the list of invited names changes, and the login server fails.
   - stops: one world that hangs, and how long Ctrl+C takes then.
   - meets: who sees and hears whom, and a club.   - writes: a letter, what only the first world may change, files both write.
   - tables: card tournaments and the boards.   - falls: the first world crashes, then both start again.
-    None from "hangs" on is for Windows. These four come after the others, so that no more than twelve game servers run at once.
+    None from "hangs" on is for Windows. These four come after the others, so that no more than sixteen game servers run at once.
 At the end a game server without copies takes over the same world, `--alone` too: one of an older version, whose folder has
 `bin/osfr-gateway` and that version's own `content/`, as for `way_back.py`.
 SPDX-License-Identifier: AGPL-3.0-or-later
@@ -27,6 +28,7 @@ import json
 import os
 import signal
 import re
+import shutil
 import socket
 import struct
 import subprocess
@@ -257,7 +259,7 @@ def locks(tools: Path, folder: Path, older: Path | None) -> list:
 class Hosted(World):
     """`freerealms-server` with one or two worlds, as a host runs it."""
 
-    def __init__(self, tools: Path, folder: Path, players: int, worlds: int = 2):
+    def __init__(self, tools: Path, folder: Path, players: int, *setup: object, worlds: int = 2):
         super().__init__(tools, folder, standing(players))
         self.data, self.log, self.swarms = folder / "host", folder / "run.log", []
         self.data.mkdir()
@@ -274,7 +276,7 @@ class Hosted(World):
         rules["launch"]["port"] = self.cards = cards
         (self.content / "card_game.json").write_text(json.dumps(rules), "utf-8")
         made = self.host("setup", "--yes", "--name", "Test Realm", "--private", "--game-port", game, "--login-port", login,
-                         "--account-port", accounts, "--content", self.content)
+                         "--account-port", accounts, "--content", self.content, *setup)
         if made.returncode:
             raise SystemExit(f"setup: {made.stdout}{made.stderr}")
         if worlds > 1:
@@ -463,6 +465,57 @@ def loops(tools: Path, folder: Path) -> list:
         world.check("the other one starts when its time has come", world.wait_for(lambda: world.pid(2) not in (0, last) and world.playing(2) == set()))
     finally:
         code = world.end()
+    world.check("everything stops cleanly", code == 0, code)
+    return world.checks
+
+
+def damaged(tools: Path, folder: Path) -> list:
+    """The note of a claim that was cut short cannot be read: nobody gets in, and the host reads which file it is."""
+    world = Hosted(tools, folder, 2)
+    note = world.accounts.with_name("gifts") / "claim-undo.json"
+    advice = lambda: world.log.read_text("utf-8").count("move this file to another place")
+    try:
+        note.parent.mkdir(exist_ok=True)
+        note.write_text("{ damaged")
+        tries = [world.result(world.swarm(0, 1, world.one, 0.1, "--patience", 4)) for _ in range(2)]
+        world.check("with a damaged claim note nobody gets in", not any(one["in_at_end"] for one in tries), [one["refused"] for one in tries])
+        world.check("the host reads which file it is and what to do, once for two tries", advice() == 1 and world.said(str(note)), advice())
+        world.end()
+        world.run = subprocess.Popen(world.command("run"), stdin=subprocess.DEVNULL, stdout=world.log.open("w"), stderr=subprocess.STDOUT)
+        world.wait_for(lambda: world.run.poll() is not None, 30)
+        world.check("the next start fails and says the same", world.run.poll() not in (None, 0) and advice() >= 1 and world.said(str(note)),
+                    world.log.read_text("utf-8")[-500:])
+        note.rename(folder / "claim-undo.json")
+        world.begin()
+        came = world.result(world.swarm(0, 1, world.one, 0.1))
+        world.check("without the file everything starts and lets players in", came["in_at_end"] == 1, came["refused"])
+    finally:
+        code = world.end()
+    world.check("everything stops cleanly", code == 0, code)
+    return world.checks
+
+
+def invited(tools: Path, folder: Path) -> list:
+    """The list of invited names changes and the login server does not come back at once. A world crashes meanwhile."""
+    own = folder.parent / "invited-bin"
+    shutil.copytree(tools, own)
+    login, away = own / "osfr-login", own / "osfr-login-away"
+    world = Hosted(own, folder, 1, "--invited-only", worlds=1)
+    try:
+        login.rename(away)
+        world.host("invite", "somebody")
+        failed = world.wait_for(lambda: world.said("The login server did not start"), 15)
+        first, began = world.pid(1), time.time()
+        os.kill(first, signal.SIGKILL)
+        back = world.wait_for(lambda: world.pid(1) not in (0, first), 5)
+        away.rename(login)
+        world.check("a changed list whose login server does not start stops nothing", failed and world.run.poll() is None)
+        world.check("and a world that crashes meanwhile starts again", back, {"after_s": round(time.time() - began, 1)})
+        listens = lambda: "osfr-login" in subprocess.run(["ps", "-axwwo", "ppid=,command="], capture_output=True, text=True).stdout.split(f"{world.run.pid} ", 1)[-1]
+        world.check("the login server comes back by itself", world.wait_for(listens, 40))
+    finally:
+        code = world.end()
+        shutil.rmtree(own)
     world.check("everything stops cleanly", code == 0, code)
     return world.checks
 
@@ -787,7 +840,7 @@ def main() -> int:
     parser.add_argument("--bin", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--alone", type=Path, help="the folder of an older version")
-    parser.add_argument("--only", action="append", choices=("doors", "locks", "hangs", "waits", "crashes", "loops", "stops", "meets", "writes", "tables", "falls"), help="this part; may be repeated")
+    parser.add_argument("--only", action="append", choices=("doors", "locks", "hangs", "waits", "crashes", "loops", "stops", "damaged", "invited", "meets", "writes", "tables", "falls"), help="this part; may be repeated")
     args = parser.parse_args()
     tools, out, results, began = args.bin.resolve(), args.out.resolve(), [], time.time()
 
@@ -799,7 +852,7 @@ def main() -> int:
             print(f"WRONG {run.__name__}: {error!r}", flush=True)
 
     posix = os.name == "posix"
-    turns = [[(doors,), (locks, args.alone)] + ([(hangs,), (waits,), (crashes,), (loops,), (stops,)] if posix else []),
+    turns = [[(doors,), (locks, args.alone)] + ([(hangs,), (waits,), (crashes,), (loops,), (stops,), (damaged,), (invited,)] if posix else []),
              [(meets,), (writes,), (tables,), (falls,)] if posix else []]
     for turn in turns:
         parts = [threading.Thread(target=part, args=row) for row in turn if not args.only or row[0].__name__ in args.only]

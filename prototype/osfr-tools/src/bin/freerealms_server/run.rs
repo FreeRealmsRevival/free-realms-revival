@@ -185,6 +185,7 @@ impl Supervisor<'_> {
                 let Ok(Some(status)) = child.try_wait() else { continue };
                 self.world.clear_locks_of(child.id());
                 self.servers[which].child = None;
+                self.show(which); // Its last words, before the next start passes them over.
                 let how = if self.servers[which].starting.is_some() { "did not start" } else { "stopped by itself" };
                 self.crashed(which, &format!("{how} ({status})"))?;
             }
@@ -194,11 +195,11 @@ impl Supervisor<'_> {
                 if now != listed {
                     listed = now;
                     say("The list of invited players changed.");
-                    self.end(LOGIN)?;
-                    (self.servers[LOGIN].again, self.servers[LOGIN].starting) = (None, None);
-                    self.start(LOGIN)?;
-                    self.wait_ready(LOGIN)?;
-                    self.note()?;
+                    if let Err(error) = self.end(LOGIN) {
+                        say(&error);
+                    }
+                    // At the next turn, like one that has crashed, so that nobody else waits for it.
+                    (self.servers[LOGIN].again, self.servers[LOGIN].starting) = (Some(Instant::now()), None);
                 }
             }
             // Not one that hangs: each question would wait half a minute, and nobody would look after the other worlds.
@@ -285,15 +286,15 @@ impl Supervisor<'_> {
         let wait = Duration::from_secs(1 << (count - 1));
         say(&format!("Starting it again in {} s ({count} of {CRASHES}).", wait.as_secs()));
         server.again = Some(Instant::now() + wait);
+        self.restarts += 1;
         Ok(())
     }
 
-    /// A crashed server whose time has come, or one that was started again and is ready or takes too long.
+    /// A crashed or ended server whose time has come, or one that was started again and is ready or takes too long.
     fn start_again(&mut self, which: usize) -> Result<(), String> {
         let server = &mut self.servers[which];
         if server.again.is_some_and(|at| at <= Instant::now()) {
             server.again = None;
-            self.restarts += 1;
             return match self.start(which) {
                 Ok(()) => {
                     self.servers[which].starting = Some(Instant::now());

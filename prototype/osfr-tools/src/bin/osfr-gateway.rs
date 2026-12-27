@@ -3136,7 +3136,7 @@ impl Server {
             if account_store.exists() {
                 AccountStore::load(account_store)?;
             }
-            osfr_tools::gifts::claim::recover(account_store, |guid| character_state_path(&options.state, guid))?;
+            osfr_tools::gifts::claim::recover(account_store, |guid| character_state_path(&options.state, guid)).inspect_err(copies::claim_unreadable)?;
             // Placing the shared content on the terrain now keeps it out of the first login.
             load_gateway_template(&options)?.set_terrain(options.terrain.clone());
         } else {

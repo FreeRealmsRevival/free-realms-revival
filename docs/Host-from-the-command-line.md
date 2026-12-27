@@ -292,7 +292,7 @@ other world. If your players found clubs often, run one world for a while.
 
 **Gifts and letters reach a player in any world, but the message about them doesn't.** It appears at once only if the player is in the world that sent
 them. That is world 1 for everything from the admin panel. Otherwise they see it the next time they press PLAY. A new letter is in their mailbox at once, but a new gift
-may show up in the Claim window only then, too. Letters to everyone online go to the players of every world. Letters to everyone in one area go only to the sender's world.
+may show up in the Claim window only then, too. Letters to everyone online go to the players of every world; who is online in another world can be up to 30 seconds old. Letters to everyone in one area go only to the sender's world.
 
 If one world crashes, the others keep running, and its players can press PLAY to join one of them right away. They lose no more than in a crash with one world.
 The crashed world starts again by itself, up to five times in ten minutes. After the sixth crash in ten minutes, world 2 or higher stays off and the
