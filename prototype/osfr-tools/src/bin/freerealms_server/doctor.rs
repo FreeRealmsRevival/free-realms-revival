@@ -203,7 +203,11 @@ fn clock(world: &World, found: &mut Vec<Finding>) {
 fn reach(config: &Config, found: &mut Vec<Finding>) {
     if config.access != Access::Private && config.worlds > 1 {
         let ports: Vec<_> = config.further_ports().map(|port| port.to_string()).collect();
-        found.push(note(format!("With {} worlds, also let in UDP {}.", config.worlds, ports.join(", "))));
+        found.push(note(format!(
+            "With {} worlds, also let in UDP {}, and for the card game one TCP port more for each: 17783 and so on.",
+            config.worlds,
+            ports.join(", ")
+        )));
     }
     let [game, login, accounts] = config.ports;
     match config.access {
