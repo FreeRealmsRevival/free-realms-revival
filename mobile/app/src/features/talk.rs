@@ -26,7 +26,7 @@ use freerealms_net::{
     },
 };
 use glam::Vec2;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// (R) The server answers a click from up to 12 m.
 pub(super) const REACH: f32 = 11.0;
@@ -53,6 +53,8 @@ const NOT_YET: &str = "(not on the phone yet)";
 const MOST_LINES: usize = 32;
 /// (R) More than any place has.
 const MOST_PEOPLE: usize = 4096;
+/// The row of `NotificationImages.txt` with the bag of coins, which every shop has.
+const SHOP: i32 = 12;
 
 #[derive(Debug, Clone, PartialEq)]
 enum Answer {
@@ -117,6 +119,8 @@ pub struct Talk {
     names: Option<Names>,
     /// The cursor that the original shows over somebody, which tells what one does with them.
     cursors: HashMap<u64, u8>,
+    /// Over whose heads the server puts the sign of a shop.
+    shops: HashSet<u64>,
     /// Whom the button was about in the last frame.
     held: Option<u64>,
 }
@@ -250,7 +254,7 @@ impl Feature for Talk {
     }
 
     fn wants(&self) -> &'static [Op] {
-        &[combat::CURSORS, talk::MENU, talk::DIALOGUE, talk::CLOSE, quests::QUESTS, quests::GAINED, quests::COUNTED, quests::FULL, portal::REFUSED]
+        &[combat::CURSORS, talk::MENU, talk::DIALOGUE, talk::CLOSE, quests::SIGNS, quests::NO_SIGNS, quests::QUESTS, quests::GAINED, quests::COUNTED, quests::FULL, portal::REFUSED]
     }
 
     fn packet(&mut self, game: &mut Game, packet: &[u8]) {
@@ -267,6 +271,21 @@ impl Feature for Talk {
                     self.cursors.insert(guid, cursor);
                 }
             }
+            return;
+        }
+        if let Some(signs) = quests::signs(packet) {
+            for sign in signs {
+                // Who also has something to say about a quest has the sign for that.
+                if sign.image != SHOP {
+                    self.shops.remove(&sign.guid);
+                } else if self.shops.len() < MOST_PEOPLE {
+                    self.shops.insert(sign.guid);
+                }
+            }
+            return;
+        }
+        if let Some(gone) = quests::no_signs(packet) {
+            gone.iter().for_each(|guid| _ = self.shops.remove(guid));
             return;
         }
         if quests::FULL.matches(packet) || portal::REFUSED.matches(packet) {
@@ -304,6 +323,7 @@ impl Feature for Talk {
             Event::Zone(_) => {
                 self.reset();
                 self.cursors.clear();
+                self.shops.clear();
             }
             Event::Chat { speaker, .. } => {
                 if let Some(asked) = self.asked.as_mut().filter(|asked| asked.guid == *speaker) {
@@ -313,6 +333,7 @@ impl Feature for Talk {
             // It was picked up, or it brought the player somewhere.
             Event::Removed { guid } => {
                 self.cursors.remove(guid);
+                self.shops.remove(guid);
                 if let Some(asked) = self.asked.as_mut().filter(|asked| asked.guid == *guid) {
                     asked.enough = true;
                 }
@@ -373,7 +394,8 @@ impl Feature for Talk {
     fn action(&self, game: &Game) -> Option<Action> {
         let person = game.person(self.meant(game)?)?;
         let (guid, name) = (person.actor.guid, person.actor.shown());
-        let (word, icon) = deed(self.cursors.get(&guid).copied(), &name);
+        let shop = self.shops.contains(&guid);
+        let (word, icon) = if shop { ("Shop", "merchant01") } else { deed(self.cursors.get(&guid).copied(), &name) };
         Some(Action { word: word.into(), icon: Some(Icon::file(&format!("icon_UI_context_{icon}_64.dds"))), name, who: Some(guid) })
     }
 
