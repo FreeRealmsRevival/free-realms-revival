@@ -55,6 +55,9 @@ pub fn plain(line: &str) -> String {
     if let Some((from, to)) = HERE.iter().find(|(from, _)| line.contains(from)) {
         return line.replace(from, to);
     }
+    if let Some((earned, _)) = line.split_once(" Type realm title ").filter(|(earned, _)| earned.starts_with("You earned the title ")) {
+        return format!("{earned} Wear it under Rewards, Titles.");
+    }
     let Some(inside) = line.strip_prefix("Attached: ") else {
         return line.strip_prefix("You claimed ").map_or_else(|| line.into(), |got| format!("You claimed {}", things(got)));
     };
@@ -113,5 +116,6 @@ mod tests {
         assert_eq!(plain(&format!("You claimed {inside}.")), format!("You claimed {told}."));
         assert!(!plain(READ_HINT).contains("realm"));
         assert_eq!(plain("Hello (you)."), "Hello (you).");
+        assert_eq!(plain("You earned the title Star. Type realm title Star to wear it."), "You earned the title Star. Wear it under Rewards, Titles.");
     }
 }
