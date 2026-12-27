@@ -167,7 +167,7 @@ door(20, "Bring Iliya", "Lukov", 404, DOOR, 1.571, isle, "bs_random_encounter_01
 quest(5, "Bring Iliya", ILIYA,
       "Go to the Isle of Tears with Iliya and free Lukov from the relic.",
       "Lukov is on <b>the hill in the north of the island</b>. You swim ahead, and Mucklewhump rows me over with the crystals.<br><br>"
-      "Go in a <b>fighting job</b>. But don't hurt him more than you have to. Please. He's still Lukov.",
+      "Go in a <b>fighting job</b>, and bring your best weapon. But don't hurt him more than you have to. Please. He's still Lukov.",
       [win(3530401, "Free Lukov on the hill of the Isle of Tears"),
        talk(ILIYA, "Go back to Iliya in Blackspore", [
            ("He walked out of there on his own feet. He even complained about my rowing. I almost cried.", "Is he all right?"),

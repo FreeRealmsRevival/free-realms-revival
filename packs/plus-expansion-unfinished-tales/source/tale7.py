@@ -140,7 +140,7 @@ quest(5, "What Grows in the Dark", DARKTHORNE,
            ("The Overlord put it in the dark and thought that it was his. But it's a seed. He gave it earth, and it did what seeds do.",
             [("It's growing!", [("Right under his nose! I wish I could see his face.", "Look, this one's bitten.")]),
              ("He planted it himself?", [("The greatest villain of Sacred Grove, and he's a gardener. I'll never let him forget that.", "Look, this one's bitten.")])]),
-           ("You're right. Something's eating them. It must've slipped through while I read the letter. It's right behind you, by the way.", "WHAT?")]),
+           ("You're right. Something's eating them. It must've slipped through while I read the letter. I hope you brought your best weapon. It's right behind you, by the way.", "WHAT?")]),
        win(3530701, "Defeat Rootfang near the castle"),
        talk(DARKTHORNE, "Go back to Darkthorne", [
            ("That was loud. The guards want to know if you do birthdays. Now listen to the roots!", "They all lean one way."),
@@ -267,7 +267,7 @@ door(21, "Where the Roots Meet", "Where the Roots Meet", 3562, MIDDLE, 0.0, meet
 
 quest(8, "The Other Half", SPINNERETTE,
       "Go to the place where the roots meet. Help the two sisters call the other half of the Heartseed.",
-      "Go to <b>the great green shoot beside my tree</b> and touch it. That's where the roots meet, and that's where they are. Go in a <b>fighting job</b>.<br><br>"
+      "Go to <b>the great green shoot beside my tree</b> and touch it. That's where the roots meet, and that's where they are. Go in a <b>fighting job</b>, and bring your best weapon.<br><br>"
       "Whatever's down there wants them to keep quiet. Don't let it! <b>Make them talk to each other.</b>",
       [win(3530702, "Touch the great green shoot beside Spinnerette's tree"),
        talk(SPINNERETTE, "Tell Spinnerette how it went", [

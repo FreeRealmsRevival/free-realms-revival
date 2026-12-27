@@ -166,7 +166,7 @@ door(20, "Wake Up, Dorn", "Camellia's Flower", 670, BEFORE_THE_HOUSE, 0.0, dream
 
 quest(5, "Wake Up, Dorn", MERK,
       "Walk into Dorn's dream, put an end to it, and let the brothers say goodbye.",
-      "The flower is <b>in front of the house, near Golmie</b>. Touch it, and you'll walk straight into his dream. Go in a <b>fighting job</b>.<br><br>"
+      "The flower is <b>in front of the house, near Golmie</b>. Touch it, and you'll walk straight into his dream. Go in a <b>fighting job</b>, and bring your best weapon.<br><br>"
       "And listen. You can't change how that battle ended. Nobody can. But this time, Dorn won't be alone in there.",
       [win(3530501, "Touch the flower in front of the house and end the dream"),
        talk(dorn, "Talk to Dorn", [

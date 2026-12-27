@@ -140,7 +140,7 @@ door(20, "Lights Out", "Mari Duskblade", 354, AT_THE_GATE, 3.142, lights, SHORE,
 quest(4, "The Dojo Opens", KAI,
       "Mari Duskblade has come to put out the lanterns. Make her listen, and open the Flying Dragon Dojo again.",
       "She's standing <b>in front of the dojo</b> and looking at the lanterns. She hasn't touched one of them yet. That's a good sign. I think.<br><br>"
-      "Go in a <b>fighting job</b>. I'll be right behind you.",
+      "Go in a <b>fighting job</b>, and bring your best weapon. I'll be right behind you.",
       [win(3530601, "Face Mari Duskblade in front of the old dojo"),
        talk(pim, "See how Pim is", [
            ("She just walked away! She put her hand on the door first. Only for a moment, like when you say hello to a dog.", "Did she say anything?"),
