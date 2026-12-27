@@ -9,7 +9,10 @@ use osfr_tools::{
     startup_world::{NpcAttachment, parse_add_npc},
     world_text::locale_text,
 };
-use std::ops::Range;
+use std::{
+    ops::Range,
+    sync::{PoisonError, RwLock},
+};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Event {
@@ -84,14 +87,52 @@ impl Event {
 /// and the notes on a name's grammar.
 /// `None` when there are none or no locale is loaded (`load_names`).
 pub fn text(id: i32) -> Option<String> {
-    locale_text(id).map(|text| plain(&text)).filter(|text| !text.is_empty())
+    own_text(id).map(|text| plain(&text)).filter(|text| !text.is_empty())
 }
 
 /// The same, with the words that the game writes in a colour of their own, such as a name to ask for: ranges of
 /// its letters, without the spaces.
 pub fn marked(id: i32) -> Option<(String, Vec<Range<usize>>)> {
-    let (words, marks) = marks(&locale_text(id)?);
+    let (words, marks) = marks(&own_text(id)?);
     (!words.is_empty()).then_some((words, marks))
+}
+
+/// Who plays: the name, and whether she is a woman. About a thousand texts of the game speak of them.
+static PLAYER: RwLock<Option<(String, bool)>> = RwLock::new(None);
+
+/// The texts speak of this player from now on.
+pub(crate) fn play_as(name: String, female: bool) {
+    *PLAYER.write().unwrap_or_else(PoisonError::into_inner) = Some((name, female));
+}
+
+fn own_text(id: i32) -> Option<String> {
+    let text = locale_text(id)?;
+    if !text.contains("[*") {
+        return Some(text);
+    }
+    let player = PLAYER.read().unwrap_or_else(PoisonError::into_inner);
+    Some(player.as_ref().map_or_else(|| text.clone(), |(name, female)| named(&text, name, *female)))
+}
+
+/// A text with the player's own name (R: the whole one) in place of the client's mark, and "he" or "she" where it
+/// asks for that: `#Cap([*player*]) lost #his([*player*]) hat`.
+fn named(text: &str, name: &str, female: bool) -> String {
+    /// A sign that no name and no text of the game has.
+    const WHO: &str = "\u{3}";
+    let mut out = ["[*player*]", "[*Player*]", "[*player_name*]"].iter().fold(text.to_owned(), |text, mark| text.replace(mark, WHO));
+    let words = [("he", "he", "she"), ("him", "him", "her"), ("his", "his", "her"), ("himself", "himself", "herself")];
+    for (word, he, she) in words {
+        let word = format!("#{word}({WHO})");
+        let one = if female { she } else { he };
+        out = out.replace(&format!("#Cap({word})"), &capital(one)).replace(&word, one);
+        out = out.replace(&word.replacen(&word[1..2], &word[1..2].to_uppercase(), 1), &capital(one));
+    }
+    out.replace(&format!("#Cap({WHO})"), &capital(name)).replace(WHO, name)
+}
+
+fn capital(word: &str) -> String {
+    let mut letters = word.chars();
+    letters.next().map_or_else(String::new, |first| first.to_uppercase().chain(letters).collect())
 }
 
 fn marks(text: &str) -> (String, Vec<Range<usize>>) {
@@ -625,6 +666,13 @@ mod tests {
         assert_eq!(plain("&quot;Iron Foot&quot; Ronnie &amp;lt;"), "\"Iron Foot\" Ronnie &lt;");
         assert_eq!(plain("{n}Long Boots{pl=\"Long Boots\"}"), "Long Boots");
         assert_eq!(plain("{n1}Coins{pl=&quot;Coins&quot;} for {you} {pl="), "Coins for {you}");
+    }
+
+    #[test]
+    fn texts_name_the_player() {
+        let said = "[*player*], hi! #Cap(#he([*player*])) lost #his([*player*]) hat. #He([*player*]) saw [*target*].";
+        assert_eq!(named(said, "Ann Lee", true), "Ann Lee, hi! She lost her hat. She saw [*target*].");
+        assert_eq!(named("#Cap([*Player*]) hurt #himself([*player*]).", "Bob", false), "Bob hurt himself.");
     }
 
     #[test]

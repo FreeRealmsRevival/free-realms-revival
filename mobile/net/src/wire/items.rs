@@ -11,6 +11,7 @@
 //! game.send(&items::wear(stack.id, self.items.job, slot));
 //! ```
 use super::{Op, Reader, Writer};
+use crate::packets::play_as;
 use osfr_tools::{
     inventory::{InventoryItem, missing_models},
     item_bar::use_wire::{self, ImmediateActivation, Target},
@@ -446,6 +447,7 @@ impl Items {
         (self.coins, self.gender) = (me.inventory.coins, me.gender as i32);
         self.body = me.identity.model as i32;
         self.member = me.account.membership_status != 0;
+        play_as(format!("{} {}", me.name.first, me.name.last).trim().into(), me.gender == 2);
         Some(())
     }
 
