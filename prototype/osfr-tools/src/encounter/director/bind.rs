@@ -33,7 +33,7 @@ const FLEE_MS: u64 = 3_000;
 const GUARDED_ANSWER_MS: u64 = 1_500;
 /// The effect tag (35/41) an ally's pose effect hangs on; live put its one tag on 2.
 const POSE_TAG: i32 = 2;
-/// A one-shot emergence must not replace the enemy's overhead marker (tag 3).
+/// A one-shot emergence must not replace the enemy's overhead marker (`wire::OVERHEAD_TAG`).
 pub(super) const WAKE_TAG: i32 = 4;
 
 /// A repeated cast replaces only its own visual, never a pose, marker or emergence.
@@ -1694,6 +1694,10 @@ impl EncounterEngine {
                             && action.gather_at.is_none())
                 }) {
                     out.replies.push(wire::hover(guid, interact.cursor));
+                }
+                // The light over a mark or a thing to use. It ends when the actor is removed.
+                if let Some(effect) = ally.overhead_effect_id {
+                    out.replies.push(wire::attach(guid, wire::OVERHEAD_TAG, effect, 0));
                 }
                 if animation > 0 {
                     out.replies.push(wire::animation(guid, animation, true));

@@ -153,7 +153,8 @@ for n in (1, 2):
 
 fight = {
     "schema_version": 1, "id": FIGHT, "kind": "dungeon", "title_id": t("Soup for Everyone"),
-    "description_id": t("For one to five players, best with three or more. Three kettles of soup stand in three tunnels, and the "
+    "description_id": t("Level 4 combat job needed. "
+                        "For one to five players, best with three or more. Three kettles of soup stand in three tunnels, and the "
                         "whole cellar is hungry. Split up, keep every kettle safe, and blow on the fires together. If a kettle "
                         "is emptied or everyone falls, only that course starts over."),
     "icon_id": 674, "difficulty": 2,
