@@ -16,7 +16,9 @@
 //! The plan is a list of `{"at":[x,y,z],"radius":m,"target":guid or 0}`; bot n takes row n modulo
 //! its length. A bot walks two thirds of the time and reports its pose ten times a second while it
 //! does (R: the phone's rate), says something about once a minute, and with a `target` it hits that
-//! enemy and asks for its free revive when it falls.
+//! enemy and asks for its free revive when it falls. With `"tours":[ids]` it travels by the Atlas to those places in
+//! turn, and with `"battle":marker,"enemies":[guids]` it opens the battle at that marker, fights for a while and
+//! leaves; a bot with both does one after the other.
 #[allow(dead_code)]
 #[path = "osfr-bot.rs"]
 mod bot;
@@ -54,6 +56,8 @@ const HIT_EVERY: Duration = Duration::from_millis(1200);
 const CHAT_EVERY: Duration = Duration::from_secs(60);
 /// (R) A run of the game; the server's speed check allows far more.
 const SPEED: f32 = 7.0;
+/// How long an errand waits for the server.
+const ANSWERS: Duration = Duration::from_secs(10);
 /// Threads that log bots in, and threads that play the ones that are in.
 const DOORS: usize = 24;
 const PLAYERS: usize = 4;
@@ -67,6 +71,29 @@ struct Place {
     /// This many coins to begin with, and trades with the row before or after it (rows 0 and 1, 2 and 3...).
     #[serde(default)]
     coins: u32,
+    /// Points of `travel.json`.
+    #[serde(default)]
+    tours: Vec<i32>,
+    /// The marker of a battle of its own, where the bot stands at first, and whom it meets there.
+    #[serde(default)]
+    battle: u64,
+    #[serde(default)]
+    enemies: Vec<u64>,
+    /// Where the first of them stands.
+    #[serde(default)]
+    enemy_at: [f32; 3],
+}
+
+/// What a bot with tours or a battle is doing, and until when it waits for the server.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Errand {
+    Rest,
+    Travel,
+    /// Has pressed X at the marker.
+    Card,
+    Go,
+    Fight,
+    Leave,
 }
 
 /// Letters only, as a character's name must be.
@@ -139,7 +166,10 @@ fn make_saves(folder: &Path, content: &Path, count: usize, plan: &[Place]) -> Re
         game.initialize_world(&character, 0)?;
         let mut state = game.state();
         let jobs = state.profiles.as_mut().ok_or("the content has no jobs")?;
-        if place.target != 0 {
+        if !place.tours.is_empty() {
+            state.warpstones.get_or_insert_default().attuned.extend(&place.tours);
+        }
+        if place.target != 0 || place.battle != 0 {
             // The class change is the client's own message, so that the job's first outfit is put on.
             jobs.unlocked.extend([BRAWLER]);
             game = Gameplay::load(content, Some(state))?;
@@ -217,6 +247,13 @@ struct Player {
     said: Option<(Instant, String)>,
     random: Random,
     trade: Trade,
+    errand: Errand,
+    errand_until: Instant,
+    /// Errands begun, and the number and instance of the battle.
+    errands: usize,
+    run: [u8; 8],
+    /// A new area loads until then.
+    loads: Option<Instant>,
     /// The coins the server last told of (38/19).
     told_coins: Option<u32>,
     /// Unix milliseconds and place of the last poses sent, for `--diary`.
@@ -242,6 +279,7 @@ struct Felt {
     families: BTreeMap<[u8; 4], u64>,
     lost: BTreeMap<String, usize>,
     knockouts: usize,
+    errands: BTreeMap<String, usize>,
     messages: u64,
     diaries: Vec<Value>,
 }
@@ -260,6 +298,8 @@ impl Player {
             pose: now, ping, waiting: None, hit, talk, said: None, random,
             trade: Trade { due: now + Duration::from_secs(2), session: 0, counter: 0, offers: 0, accept: None },
             told_coins: None, path: VecDeque::new(),
+            errand: Errand::Rest, errand_until: now + Duration::from_secs(3 + n as u64 % 8), errands: 0,
+            run: [0; 8], loads: None,
         }
     }
 
@@ -297,6 +337,25 @@ impl Player {
             if message.starts_with(&[38, 0, 19, 0]) && let Some(coins) = word(&message, 4) {
                 self.told_coins = Some(coins);
             }
+            if message.starts_with(&[41, 0, 114, 0]) && self.errand == Errand::Card && let Some(card) = message.get(4..12) {
+                self.run.copy_from_slice(card);
+                self.bot.send_message(&wrap(&[&[41, 0, 108, 0][..], card, &[0; 8]].concat()), "go")?;
+                (self.errand, self.errand_until) = (Errand::Go, now + ANSWERS);
+            }
+            // The arena may have another instance than the card had.
+            if message.starts_with(&[41, 0]) && self.errand == Errand::Fight && message.get(4..8) == Some(&self.run[..4]) {
+                self.run[4..].copy_from_slice(message.get(8..12).ok_or("short battle message")?);
+            }
+            if message.starts_with(&[31, 0]) {
+                let name = word(&message, 2).unwrap_or(0) as usize;
+                self.arrived(message.get(10usize.saturating_add(name)..), now, felt);
+                self.loads = Some(now + Duration::from_millis(1500));
+                self.bot.send_message(&wrap(&13u16.to_le_bytes()), "ready")?;
+            }
+            // A journey by the Atlas within the overworld loads nothing.
+            if message.starts_with(&[38, 0, 12, 0]) {
+                self.arrived(message.get(4..), now, felt);
+            }
             if message.starts_with(&[59, 0]) {
                 self.traded(&message, now)?;
             }
@@ -324,6 +383,16 @@ impl Player {
             self.ping = now + PING_EVERY;
             self.bot.keep_alive()?;
             busy = true;
+        }
+        if let Some(at) = self.loads {
+            if now < at {
+                return Ok(busy);
+            }
+            self.loads = None;
+            self.bot.send_message(&wrap(&10u16.to_le_bytes()), "loaded")?;
+        }
+        if now >= self.errand_until && (self.place.battle != 0 || !self.place.tours.is_empty()) {
+            self.next_errand(now, felt)?;
         }
         if now >= self.pose && now >= self.rest_until {
             self.pose = now + POSE_EVERY;
@@ -364,6 +433,53 @@ impl Player {
             self.said = Some((now, words));
         }
         Ok(busy)
+    }
+
+    fn next_errand(&mut self, now: Instant, felt: &mut Felt) -> Result<(), String> {
+        let mut note = |what: String| *felt.errands.entry(what).or_default() += 1;
+        let request = match self.errand {
+            Errand::Rest => {
+                let stop = self.errands % (self.place.tours.len() + usize::from(self.place.battle != 0));
+                self.errands += 1;
+                if let Some(to) = self.place.tours.get(stop.wrapping_sub(usize::from(self.place.battle != 0))) {
+                    self.errand = Errand::Travel;
+                    [&[90, 0][..], &to.to_le_bytes()].concat()
+                } else {
+                    self.errand = Errand::Card;
+                    [&[26, 0, 8, 0][..], &self.place.battle.to_le_bytes(), &[0]].concat()
+                }
+            }
+            Errand::Fight => {
+                self.errand = Errand::Leave;
+                [&[41, 0, 109, 0, 0, 0, 0, 0][..], &self.run[4..]].concat()
+            }
+            stuck => {
+                note(format!("no answer: {stuck:?}"));
+                self.errand = Errand::Rest;
+                // After a victory the results are closed.
+                if stuck == Errand::Leave { vec![26, 0, 42, 0] } else { return Ok(()) }
+            }
+        };
+        self.errand_until = now + ANSWERS;
+        self.bot.send_message(&wrap(&request), "errand")
+    }
+
+    /// The server puts the bot at another place, and it goes on there.
+    fn arrived(&mut self, place: Option<&[u8]>, now: Instant, felt: &mut Felt) {
+        let axis = |n: usize| word(place?, 4 * n).map(f32::from_bits);
+        if let (Some(x), Some(y), Some(z)) = (axis(0), axis(1), axis(2)) {
+            self.at = [x, y, z];
+            (self.goal, self.place.at) = (self.at, self.at);
+        }
+        *felt.errands.entry(format!("arrived after {:?}", self.errand)).or_default() += 1;
+        let fights = self.errand == Errand::Go;
+        self.place.target = if fights { self.place.enemies.first().copied().unwrap_or(0) } else { 0 };
+        if fights {
+            self.place.at = self.place.enemy_at;
+        }
+        self.errand = if fights { Errand::Fight } else { Errand::Rest };
+        self.errand_until = now + Duration::from_secs(if fights { 20 } else { 8 });
+        self.said = None;
     }
 
     fn partner(&self) -> u64 {
@@ -632,6 +748,9 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
                 *all.families.entry(family).or_default() += times;
             }
             all.messages += felt.messages;
+            for (what, times) in felt.errands {
+                *all.errands.entry(what).or_default() += times;
+            }
             all.diaries.extend(felt.diaries);
             for (why, times) in felt.lost {
                 *all.lost.entry(why).or_default() += times;
@@ -655,7 +774,7 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
             "login_ms": spread(std::mem::take(&mut *joined_us.lock().unwrap_or_else(PoisonError::into_inner))),
             "refused": *refused.lock().unwrap_or_else(PoisonError::into_inner), "lost": all.lost,
             "tried_again": *retries.lock().unwrap_or_else(PoisonError::into_inner),
-            "ping_ms": spread(all.ping_us), "chat_ms": spread(all.chat_us), "knockouts": all.knockouts,
+            "ping_ms": spread(all.ping_us), "chat_ms": spread(all.chat_us), "knockouts": all.knockouts, "errands": all.errands,
             "pings_lost": all.pings_lost, "kinds": kinds,
             // Payload; each datagram also has 28 bytes of IP and UDP.
             "player_down_bytes_s": each(traffic[0] + 28 * traffic[2]),

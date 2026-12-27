@@ -5,7 +5,8 @@
     python3 scripts/stress/scale.py --bin TARGET/release --out DIR --mode mixed --steps 50,100,200
 
 Modes: spread (all over the overworld), crowd (all within 40 m in Sanctuary), fight (groups of four on the
-overworld's camps, following their enemy), mixed (half spread, a quarter each of the others).
+overworld's camps, following their enemy), mixed (half spread, a quarter each of the others), errands (of ten bots two
+travel from area to area, two open battles of their own, fight and leave, one does both, the rest as in mixed).
 Never points at another computer: the swarm refuses that."""
 from __future__ import annotations
 
@@ -38,9 +39,28 @@ def plan(mode: str, count: int) -> list[dict]:
     enemies = [(guid, bodies[guid]) for camp in json.loads((CONTENT / "field_camps.json").read_text("utf-8"))["camps"]
                if camp["level"] <= 8 and not camp.get("instance_enemy") and camp.get("attacks_in_overworld", True)
                for guid in camp["members"]]
+    points = [row["id"] for row in json.loads((CONTENT / "travel.json").read_text("utf-8"))["points"]]
+    battles = [row for row in json.loads((CONTENT / "field_battles.json").read_text("utf-8"))["battles"]
+               if row["id"] in (12301, 12302, 12310, 12311, 12350)]
     rows = []
     for n in range(count):
-        kind = mode if mode != "mixed" else ("spread", "crowd", "spread", "fight")[n % 4]
+        errand = n % 10 if mode == "errands" else 9 if mode == "both" else 5
+        if errand in (0, 1):
+            first = rng.choice(spots)
+            rows.append({"at": first, "radius": 8, "tours": rng.sample(points[:15], 6)})
+            continue
+        if errand in (2, 3):
+            battle = battles[n // 5 % len(battles)]
+            rows.append({"at": battle["spawner"]["position"], "radius": 1, "battle": battle["spawner"]["guid"],
+                         "enemies": [enemy["guid"] for enemy in battle["enemies"]],
+                         "enemy_at": battle["enemies"][0]["position"]})
+            continue
+        if errand == 9:
+            # This battle begins beside a place of the Atlas: to Sanctuary, back, and in again.
+            rows.append({"at": [-1908.9, -39.4, 410.7], "radius": 1, "battle": 100000124000, "enemies": [100000124001],
+                         "enemy_at": [136.0, -0.6, 175.0], "tours": [5, 7]})
+            continue
+        kind = mode if mode not in ("mixed", "errands") else ("spread", "crowd", "spread", "fight")[n % 4]
         if kind == "spread":
             rows.append({"at": rng.choice(spots), "radius": 30})
         elif kind == "crowd":
@@ -48,7 +68,7 @@ def plan(mode: str, count: int) -> list[dict]:
             at = [SANCTUARY[0] + far * math.cos(angle), SANCTUARY[1], SANCTUARY[2] + far * math.sin(angle)]
             rows.append({"at": at, "radius": 10})
         else:
-            enemy, (x, y, z) = enemies[n // (16 if mode == "mixed" else 4) % len(enemies)]
+            enemy, (x, y, z) = enemies[n // (4 if mode == "fight" else 16) % len(enemies)]
             rows.append({"at": [x + rng.uniform(-3, 3), y, z + rng.uniform(-3, 3)], "radius": 2, "target": enemy})
     return rows
 
@@ -177,7 +197,7 @@ def step(args, count: int) -> dict:
         "save_share": round(sum(row.get("save_total_us", 0) for row in ticks) / 1e6 / seconds, 3),
         "position_saves_per_s": round(sum(row.get("position_saves", 0) for row in ticks) / seconds, 1),
         "positions_waiting": max((row.get("positions_waiting", 0) for row in ticks), default=0),
-        "slow_saves": len(events("slow_save")), "knockouts": felt["knockouts"],
+        "slow_saves": len(events("slow_save")), "knockouts": felt["knockouts"], "errands": felt["errands"],
         "enemies_beaten": len(events("gameplay_saved")), "pings_lost": felt["pings_lost"], "kinds": felt["kinds"],
         "stop_s": round(leaving, 1), "stopped_clean": gateway.returncode == 0,
         "saves": len(saves), "unreadable_saves": unread,
@@ -197,7 +217,7 @@ def main() -> int:
     parser.add_argument("--bin", type=Path, required=True, help="folder with osfr-gateway and osfr-swarm")
     parser.add_argument("--gateway", type=Path, help="another osfr-gateway, to compare two builds")
     parser.add_argument("--out", type=Path, required=True, help="a new folder for logs, saves and results")
-    parser.add_argument("--mode", choices=("mixed", "spread", "crowd", "fight"), default="mixed")
+    parser.add_argument("--mode", choices=("mixed", "spread", "crowd", "fight", "errands", "both"), default="mixed")
     parser.add_argument("--steps", default="50,100,200,400,800")
     parser.add_argument("--seconds", type=int, default=60)
     parser.add_argument("--join-per-second", type=float, default=8)
