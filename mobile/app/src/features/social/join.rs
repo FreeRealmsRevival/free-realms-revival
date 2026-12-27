@@ -214,9 +214,11 @@ impl Join {
                 }
             }
         }
-        ui.entry("social.year", body.top(ROW).left(200.0), &mut self.year, "Year", 4, (Entry::Number, TEXT));
-        body.top(4.0);
-        ui.paragraph(body, FAINT, "We don't save the month and year or send them to anyone.");
+        // Beside the year: under it there is no room on the smallest phone.
+        let mut line = body.top(ROW);
+        ui.entry("social.year", line.left(180.0), &mut self.year, "Year", 4, (Entry::Number, TEXT));
+        line.left(GAP);
+        ui.paragraph(line, FAINT, "We don't save the month and year or send them to anyone.");
         let year = age::birth_year(self.month, &self.year, age::today());
         let next = ui.main_if(year.is_some(), buttons.right(160.0), "Next");
         buttons.right(GAP);
