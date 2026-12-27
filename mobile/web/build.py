@@ -13,7 +13,7 @@ target = Path(os.environ.get("CARGO_TARGET_DIR", here / "target"))
 attic = root / "packs/plus-creatures-attic/client"
 run = lambda *words, **more: subprocess.run([str(w) for w in words], check=True, **more)
 # The clips of the attic's creatures that the demo plays.
-CLIPS = dict(bunny="stand run com_stand bump recoil_01 death spawn", hush="stand talk hush count bow", jar="drift")
+CLIPS = dict(bunny="stand run com_stand bump recoil_01 death spawn", jar="drift")
 SOUNDS = "eep poof".split()
 
 
@@ -41,7 +41,7 @@ def art():
     for name, clips in CLIPS.items():
         for file in [f"{name}.{kind}" for kind in ("adr", "dma", "dme", "dsk")] + [f"{name}_{clip}.gr2" for clip in clips.split()]:
             files[f"plus_creatures_attic_{file}"] = (attic / f"plus_creatures_attic_{file}").read_bytes()
-    for name in ("bunny.png", "hush.png", "jar.png", "jar_amber.png", *(f"{sound}.wav" for sound in SOUNDS)):
+    for name in ("bunny.png", "jar.png", "jar_amber.png", *(f"{sound}.wav" for sound in SOUNDS)):
         files[f"plus_creatures_attic_{name}"] = (attic / f"plus_creatures_attic_{name}").read_bytes()
     pack = b"".join(struct.pack("<I", len(part)) + part for name, data in sorted(files.items()) for part in (name.encode(), data))
     packed(out / "files/demo.pack.gz", pack)

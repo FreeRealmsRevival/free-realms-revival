@@ -39,8 +39,8 @@ body > #demo { position: fixed; inset: 0; }
 .fr-curl:last-child { margin: -2px 0 0 -7px; transform: scaleX(-1); }
 .fr-swords { width: 50px; height: 50px; margin: -7px -2px; position: relative; }
 .fr-bar { height: 25px; border-radius: 7px; background: #141c33; overflow: hidden; position: relative; border: 2px solid #22314c; box-shadow: 0 1px 0 #fff9, inset 0 2px 3px #000; }
-.fr-bar i { position: absolute; inset: 1px; border-radius: 4px; transform-origin: left; transition: transform .18s; background: linear-gradient(#d3f58a, var(--green) 46%, #37951a); }
-.fr-bar.fr-health i { transform-origin: right; background: linear-gradient(#ff9a86, #d92f24 46%, #96150f); }
+.fr-bar i { position: absolute; inset: 1px; border-radius: 4px; transform-origin: left; transition: transform .18s; background: linear-gradient(#ff9a86, #d92f24 46%, #96150f); }
+.fr-bar.fr-health i { transform-origin: right; }
 .fr-bar.fr-energy i { background: linear-gradient(#a8dcff, #2c7fe0 46%, #164fa3); }
 .fr-bar b { position: absolute; inset: 0; text-align: center; font-size: 13px; line-height: 21px; color: #fff; text-shadow: 0 1px 2px #000; }
 .fr-tracker { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); max-width: min(290px, 44vw); padding: .5em .9em .6em; font-size: 14px; }

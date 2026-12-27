@@ -15,7 +15,7 @@ const LOADING = `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" 
 <path fill="#e6cf94" d="M43 73c-3-8 1-14 13-14s16 6 13 14z"/><path fill="#1f7f8d" d="M52.500 73v-6a3.500 3.500 0 0 1 7 0v6z"/><circle cx="47.500" cy="67" r="1.800" fill="#ffd36a"/><circle cx="64.500" cy="67" r="1.800" fill="#ffd36a"/>
 <path fill="#58b336" d="M56 55c-9 0-17 5-19 11 4-1 6-2 8-1 2-2 4-2 6-1 2-2 8-2 10 0 2-1 4-1 6 1 2-1 4 0 8 1-2-6-10-11-19-11z"/><path fill="none" stroke="#7a4a2c" stroke-width="1.200" d="M52.500 55a3.500 3.500 0 1 1 7 0"/></svg>`;
 const ABOUT = `A small demo with our own art, running the revival's own code for drawing, quests, abilities and rewards. The full game is bigger and uses the original world.<br>
-No account, nothing to install, nothing is saved. An unofficial, free fan project. <a href="SOURCE.md">Source</a> and <a href="THIRD-PARTY.txt">licences</a>.`;
+No account, nothing to install, nothing is saved. An unofficial, free fan project. Chatty is a character from Free Realms; this drawing of him is ours. <a href="SOURCE.md">Source</a> and <a href="THIRD-PARTY.txt">licences</a>.`;
 const ICONS = [
   '<path d="M20 4L11 13M11 13l-3-2-5 6 4 4 6-5-2-3M5.500 15.500l3 3"/>',
   '<path d="M12 12a2.500 2.500 0 1 1 2.500 2.500A5 5 0 1 1 19.500 9.500M12 12a5 5 0 1 1-5-5M4 18c4 4 12 4 16-1"/>',

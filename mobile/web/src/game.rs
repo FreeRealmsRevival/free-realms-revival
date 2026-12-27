@@ -16,7 +16,7 @@ use crate::{
 };
 use fr_assets::{Packs, terrain::Lamp};
 use freerealms_net::{Event, wire::combat};
-use glam::{Mat4, Quat, Vec2, Vec3, Vec4};
+use glam::{Mat4, Quat, Vec2, Vec3, Vec3Swizzles, Vec4};
 use serde::Serialize;
 use std::{collections::VecDeque, f32::consts::PI, sync::Arc};
 use wasm_bindgen::prelude::*;
@@ -156,6 +156,8 @@ pub struct Demo {
     look: Vec2,
     /// Seconds for which the camera turns to the warpstone by itself.
     gaze: f32,
+    /// From 0 to 1: how far the camera has come nearer to show the player and Chatty as they talk.
+    close: f32,
     distance: f32,
     reach: f32,
     focus: Vec3,
@@ -323,14 +325,14 @@ impl Demo {
         let hero = load(&library, "adventurer", HERO)?;
         let guide = Body {
             guid: world::GUIDE,
-            character: load(&library, "plus_creatures_attic_hush", GUIDE)?,
+            character: load(&library, "chatty", GUIDE)?,
             once: None,
             runs: false,
             feet: guide_at,
             yaw: PI * 0.5,
             goal: guide_at,
             goal_yaw: PI * 0.5,
-            scale: 1.0,
+            scale: 1.3,
             name: "Chatty".into(),
             health: (0, 0),
             gone: None,
@@ -362,6 +364,7 @@ impl Demo {
             stepped: 0.0,
             look: Vec2::new(-PI * 0.5 + 0.25, -0.22),
             gaze: 0.0,
+            close: 0.0,
             distance,
             reach: distance,
             focus: start + Vec3::Y * 1.45,
@@ -418,9 +421,19 @@ impl Demo {
             let near = 1.0 - (-2.2 * dt).exp();
             let there = way.z.atan2(way.x);
             // A little past it, or the player's hat stands before it.
-            self.look.x += actor::turn_between(self.look.x, there + 0.30) * near;
+            self.look.x += actor::turn_between(self.look.x, there + if self.aspect() < 1.0 { 0.13 } else { 0.30 }) * near;
             self.me.yaw += actor::turn_between(self.me.yaw, there) * near;
             self.look.y += (0.02 - self.look.y) * near;
+        }
+        let near = 1.0 - (-4.0 * dt).exp();
+        self.close += (if talks { 1.0 } else { 0.0 } - self.close) * near;
+        if talks && turn_x == 0.0 && turn_y == 0.0 {
+            // Over the player's shoulder, with Chatty's face in the picture.
+            let way = Vec2::from(island::GUIDE) - self.me.feet.xz();
+            let aside = if self.aspect() < 1.0 { 0.42 } else { 0.62 };
+            self.look.x += actor::turn_between(self.look.x, way.to_angle() + aside) * near;
+            self.me.yaw += actor::turn_between(self.me.yaw, way.to_angle()) * near;
+            self.look.y += (-0.12 - self.look.y) * near;
         }
         self.distance = (self.distance * zoom.clamp(0.5, 2.0)).clamp(3.0, 14.0);
         let stick = if talks || self.down { Vec2::ZERO } else { Vec2::new(walk_x, walk_y).clamp_length_max(1.0) };
@@ -845,11 +858,15 @@ impl Demo {
     }
 
     fn see(&mut self, dt: f32) {
-        let focus = self.me.feet + Vec3::Y * 1.45;
+        let [x, z] = island::GUIDE;
+        // Between the two who talk, and low, for their words cover the lower part of the picture.
+        let between = self.me.feet.lerp(Vec3::new(x, self.me.feet.y, z), 0.55) + Vec3::Y * 0.55;
+        let focus = (self.me.feet + Vec3::Y * 1.45).lerp(between, self.close);
+        let distance = self.distance + (self.distance.min(if self.aspect() < 1.0 { 6.2 } else { 4.6 }) - self.distance) * self.close;
         self.focus = if self.focus.distance(focus) > 6.0 { focus } else { self.focus.lerp(focus, 1.0 - (-16.0 * dt).exp()) };
         let away = -self.camera().forward;
-        let free = ground::clear([&self.ground].into_iter(), self.focus, away, self.distance + 0.3) - 0.3;
-        let free = free.clamp(0.8, self.distance);
+        let free = ground::clear([&self.ground].into_iter(), self.focus, away, distance + 0.3) - 0.3;
+        let free = free.clamp(0.8, distance);
         // In at once, out again slowly.
         self.reach = if free < self.reach { free } else { self.reach + (free - self.reach) * (1.0 - (-4.0 * dt).exp()) };
         let camera = self.camera();

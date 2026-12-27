@@ -13,6 +13,7 @@ Plain files for any static host. They need no server of ours, set no cookies, sa
 Everything here is the project's own or a free library, under AGPL-3.0-or-later as the rest of the repository:
 
 - the player, the island, the houses, the warpstone and the sounds: `mobile/web/art`;
+- Chatty: drawn for the website's island, `mobile/web/art/chatty`;
 - the dust bunnies and the light in a jar: `packs/plus-creatures-attic`;
 - the ground, the sea, the sky, the tune, the quest, its words and all numbers of the fight: `mobile/web/src` and `mobile/web/page`.
 

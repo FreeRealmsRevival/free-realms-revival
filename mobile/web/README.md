@@ -10,11 +10,11 @@ It is one WebAssembly program that holds both sides:
 - **The server's side** (`src/world.rs`) is the server's own rules from `prototype/osfr-tools`: `quest_engine`, `abilities`, `rewards` and `enemies`. They get small tables that are written in `world.rs`, and answer with the server's packets, which `mobile/net` reads as it does in the app.
 - **Not in it:** the gateway, the login and the start messages, which need sockets, threads and tables with the original game's data. `enemies.rs` is an older engine that the live gateway does not use: its fights come from `encounter`, whose tables are partly built into the program. The interface is the page's own (`page/demo.js`), because the client's is made of the game's pictures.
 
-`src/island.rs` is the place itself, as arithmetic; `src/paint.rs` makes the ground, sea and sky from it when the page loads; `src/game.rs` joins it all; `art/*.py` are the models and sounds.
+`src/island.rs` is the place itself, as arithmetic; `src/paint.rs` makes the ground, sea and sky from it when the page loads; `src/game.rs` joins it all; `art/*.py` are the models and sounds. Chatty is the figure of the website's island: `art/chatty/chatty.js` and `shapes.js` are its files (`site/assets/island`) unchanged, `parts.js` paints his colours into a picture, and `art/chatty.py` gives him joints and movements.
 
 ## Build
 
-Needed: Python 3.11 or later, Rust with the target `wasm32-unknown-unknown`, `wasm-bindgen` of the version in `Cargo.lock`, and `wasm-opt` from Binaryen.
+Needed: Python 3.11 or later, Node 18 or later, Rust with the target `wasm32-unknown-unknown`, `wasm-bindgen` of the version in `Cargo.lock`, and `wasm-opt` from Binaryen.
 
     python build.py              # everything, into site/play
     python build.py --page-only  # only the page
