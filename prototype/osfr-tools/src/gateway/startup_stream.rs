@@ -134,6 +134,7 @@ impl Gateway {
             let current = game.state();
             data.inventory = game.shown_inventory();
             collections = current.progression_extras.unwrap_or_default().collections;
+            data.jobs.profiles.extend(crate::profiles::added_rows());
             self.apply_profile_state(&mut data, current.profiles.as_ref(), game)?;
             data.jobs.profiles.extend(game.staff_job_rows());
             game.write_self_vehicles(&mut data);
