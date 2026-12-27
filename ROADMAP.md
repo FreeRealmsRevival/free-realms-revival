@@ -32,7 +32,7 @@ There are no dates here, because we don't want to promise something we can't kee
 | Racing Tutorial and Advanced Racing Tutorial | Closed. | Planned. We thought their tracks were lost, but two old videos show them: Frost Ridge and Tangletrack. |
 | Pet Trainer job | Not there. The original game removed it on December 14, 2009. | Planned: we're bringing it back. Its quests and tricks are still in the game's files. How many points and coins you earn will be (R). |
 | Tower Defense | It has 44 games. We've recorded a win in only 10 of them, and 17 quests need one of the others. | Being built. |
-| Achievements | You can't earn about 50 of the 331 yet, so the game doesn't show them. | Being built. |
+| Achievements | You can't earn 61 of the 331 yet, so the game doesn't show them. 30 are about the card game, and our server can't count what they ask for. Five belong to the Pet Trainer job. The other 26 wait for quests, battles and other things that aren't in the game yet. | Being built. |
 | Quests | 1,195 of 1,296 are switched on. See [the quests that are off](#the-quests-that-are-off). | Being built. |
 | "Tides of Change" (Seaside) and "A Brewing Darkness" (Wugachug) | Off. | Built, and tested by a program. We still have to see them in the game. |
 | Pet items | You can't find 143 of them anywhere. | Being built. |
