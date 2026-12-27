@@ -1,0 +1,40 @@
+{
+  "voices": [
+    {
+      "text": 7030002,
+      "file": "plus_area_lost_property_room_voice_7030002.mp3",
+      "ms": 9293,
+      "speaker": "Tick, Stocktaker"
+    },
+    {
+      "text": 7030004,
+      "file": "plus_area_lost_property_room_voice_7030004.mp3",
+      "ms": 11164,
+      "speaker": "Tick, Stocktaker"
+    },
+    {
+      "text": 7030006,
+      "file": "plus_area_lost_property_room_voice_7030006.mp3",
+      "ms": 10324,
+      "speaker": "Tick, Stocktaker"
+    },
+    {
+      "text": 7030008,
+      "file": "plus_area_lost_property_room_voice_7030008.mp3",
+      "ms": 7817,
+      "speaker": "Tick, Stocktaker"
+    },
+    {
+      "text": 7030010,
+      "file": "plus_area_lost_property_room_voice_7030010.mp3",
+      "ms": 6856,
+      "speaker": "Wilhelmina Oddsock"
+    },
+    {
+      "text": 7030012,
+      "file": "plus_area_lost_property_room_voice_7030012.mp3",
+      "ms": 4592,
+      "speaker": "Wilhelmina Oddsock"
+    }
+  ]
+}
