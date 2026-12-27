@@ -316,7 +316,8 @@ fn voices_fit(things: &basics::Things, files: &[PathBuf]) -> Result<()> {
     Ok(())
 }
 
-/// Whether no other mod, or the server, has another voice for the same text.
+/// Whether no other mod has another voice for the same text. The server's row, which may be of a newer
+/// version of the same mod, goes before a mod's without a word (`tables::join`).
 fn voices_free(things: &basics::Things, others: &[(String, basics::Things)]) -> Result<()> {
     for voice in &things.voices {
         let other = |(_, other): &&(String, basics::Things)| other.voices.iter().any(|old| old.text == voice.text && old != voice);
@@ -511,7 +512,7 @@ pub fn dress(client: &Path, turn: &Turn, folders: &[PathBuf], server: basics::Th
             .and_then(|manifest| Ok((manifest.things(folder)?, manifest)))
             .and_then(|(things, manifest)| Ok((manifest, things, files(&folder.join("client"))?)))
             .and_then(|read| voices_fit(&read.1, &read.2).map(|()| read))
-            .and_then(|read| voices_free(&read.1, &new).map(|()| read))
+            .and_then(|read| voices_free(&read.1, &new[1..]).map(|()| read))
         {
             Ok(read) => read,
             Err(error) => {

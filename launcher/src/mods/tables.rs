@@ -403,6 +403,7 @@ fn had(voices: &[Voice], new: &Voice) -> bool {
 fn speak(client: &Path, voices: &[&Voice]) -> Result<(Vec<(&'static str, Vec<u8>)>, usize)> {
     let read = |name: &str| -> Result<(Vec<u8>, usize)> {
         let bytes = bounded_read(&client.join(name), LOCALE_LIMIT).map_err(|error| format!("{name}: {error}"))?;
+        let bytes = without_ours(bytes);
         let end = bytes.windows(END.len()).rposition(|part| part == END).ok_or_else(|| format!("{name} is damaged."))?;
         Ok((bytes, end))
     };
@@ -429,6 +430,26 @@ fn speak(client: &Path, voices: &[&Voice]) -> Result<(Vec<(&'static str, Vec<u8>
     sounds.splice(sounds_end..sounds_end, sound_rows.into_bytes());
     effects.splice(effects_end..effects_end, effect_rows.into_bytes());
     Ok((vec![(SOUNDS, sounds), (EFFECTS, effects)], left))
+}
+
+/// A list of sounds or effects without definitions of ours that somebody left there: a launcher from
+/// before 0.8.0 throws the kept copy away and leaves the changed list.
+fn without_ours(mut list: Vec<u8>) -> Vec<u8> {
+    const OURS: &[u8] = b"<EffectDefinition name=\"OSFR_VOICE_";
+    const OVER: &[u8] = b"</EffectDefinition>";
+    let find = |list: &[u8], from: usize, part: &[u8]| Some(from + list.get(from..)?.windows(part.len()).position(|at| at == part)?);
+    let mut from = 0;
+    while let Some(ours) = find(&list, from, OURS)
+        && let Some(over) = find(&list, ours, OVER)
+    {
+        let blank = |byte: &&u8| matches!(byte, b' ' | b'\t');
+        let start = ours - list[..ours].iter().rev().take_while(blank).count();
+        let mut end = over + OVER.len();
+        end += list[end..].iter().take_while(|byte| matches!(byte, b'\r' | b'\n')).count();
+        list.drain(start..end);
+        from = start;
+    }
+    list
 }
 
 /// The numbers of the definitions in a list of sounds or effects.

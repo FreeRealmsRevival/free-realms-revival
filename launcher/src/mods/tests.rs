@@ -824,6 +824,16 @@ fn spoken_lines_go_into_the_lists_of_sounds_and_effects() {
     assert!(made.contains("id=\"7300102\"") && made.contains("fileName=\"pip_7300102.mp3\"") && made.ends_with("</EffectDefinition>\r\n</Definitions>\r\n"));
     assert!(!made.contains("7300103"), "a line without its sound is silent");
     assert!(read(&effects).contains("effectType=\"SOUND\" effectId=\"7300102\""));
+    // A launcher from before 0.8.0 leaves our rows there and throws the game's own lists away.
+    let ours = (made.clone(), read(&effects));
+    fs::write(&sounds, made.replace("pip_7300102", "old_7300102")).unwrap();
+    fs::remove_dir_all(client.join("osfr-mods-originals")).unwrap();
+    add(&voices(&pip), &mut notes);
+    assert_eq!((read(&sounds), read(&effects)), ours);
+    assert_eq!(notes, [] as [&str; 0]);
+    reset();
+    fs::remove_dir_all(client.join("osfr-mods-originals")).unwrap();
+    add(&voices(&pip), &mut notes);
     undress(&client).unwrap();
     assert_eq!((read(&sounds), read(&effects)), (own.to_owned(), own.to_owned()));
     // A number of the game, a list that is damaged and one that is not there: silent, and said.
@@ -842,8 +852,12 @@ fn spoken_lines_go_into_the_lists_of_sounds_and_effects() {
     let said = dress(&client, &both, Default::default()).unwrap().notes.join(" ");
     assert!(said.contains("Mod pop was left out: Mod pip has another voice for the text number 7300102"), "{said}");
     // The server has the same row as the pack.
-    let server = tables::things(&pip, "pip_").unwrap();
-    assert!(!dress(&client, first, server).unwrap().notes.join(" ").contains("left out: "));
+    let mut server = tables::things(&pip, "pip_").unwrap();
+    assert!(!dress(&client, first, server.clone()).unwrap().notes.join(" ").contains("left out: "));
+    // Or that of a newer version: its row counts, and the pack's files go in all the same.
+    server.voices[0].ms += 100;
+    let done = dress(&client, first, server).unwrap();
+    assert!(done.files == 1 && !done.notes.join(" ").contains("left out: "), "{:?}", done.notes);
     // What a mod may not say.
     let problem = || list_of(&scratch).problem.unwrap_or_default();
     fs::remove_dir_all(&both[1]).unwrap();

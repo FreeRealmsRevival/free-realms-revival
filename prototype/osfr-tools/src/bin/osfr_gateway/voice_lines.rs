@@ -23,6 +23,11 @@ const ECHO: Duration = Duration::from_secs(2);
 #[derive(Default)]
 pub(super) struct VoiceLine {
     playing: Option<Playing>,
+    /// The last window sent is a page of a talk (26/3) that nobody has closed.
+    page: bool,
+    /// When we closed such a page. The client's answer to that counts only if a next page follows.
+    replaced: Option<Instant>,
+    /// The same, and the next page is there: the client's answer is still to come.
     closed: Option<Instant>,
 }
 
@@ -88,12 +93,14 @@ impl VoiceLine {
         match window(inner) {
             None => [self.check(here, now), None],
             Some(Window::Closes) => {
-                if inner[2] == 4 {
-                    self.closed = Some(now);
-                }
+                self.replaced = (inner[2] == 4 && self.page).then_some(now);
+                self.page = false;
+                self.closed = None;
                 [self.stop(), None]
             }
             Some(Window::Opens { actor, text }) => {
+                self.page = inner[0] == 26;
+                self.closed = self.replaced.take().filter(|_| self.page);
                 let actor = if actor == 0 { me } else { actor };
                 if self.playing.as_ref().is_some_and(|line| (line.actor, line.text) == (actor, text)) {
                     return [None, None]; // The same window, sent again.
@@ -113,10 +120,19 @@ impl VoiceLine {
     fn heard(&mut self, inner: &[u8], now: Instant) -> Option<Vec<u8>> {
         match inner.get(..4)? {
             [26, 0, 6, 0] | [49, 0, 2 | 14, 0] => self.stop(),
-            [26, 0, 4, 0] => match self.closed.take() {
-                Some(closed) if now.duration_since(closed) < ECHO => None,
-                _ => self.stop(),
-            },
+            // A new talk is no next page.
+            [26, 0, 8 | 10, 0] => {
+                self.replaced = None;
+                None
+            }
+            [26, 0, 4, 0] => {
+                self.replaced = None;
+                if self.closed.take().is_some_and(|closed| now.duration_since(closed) < ECHO) {
+                    return None;
+                }
+                self.page = false;
+                self.stop()
+            }
             _ => None,
         }
     }
@@ -220,12 +236,25 @@ mod tests {
     #[test]
     fn the_clients_answer_to_our_own_close_does_not_stop_the_next_page() {
         let (mut line, now) = (VoiceLine::default(), Instant::now());
-        send(&mut line, &[26, 0, 4, 0], HERE, now);
-        send(&mut line, &talk(7_000_001), HERE, now);
+        let next = |line: &mut VoiceLine| {
+            send(line, &talk(500), HERE, now);
+            line.heard(&[26, 0, 6, 0], now);
+            send(line, &[26, 0, 4, 0], HERE, now);
+            send(line, &talk(7_000_001), HERE, now);
+        };
+        next(&mut line);
         assert_eq!(line.heard(&[26, 0, 4, 0], now), None);
         assert_eq!(line.heard(&[26, 0, 4, 0], now), off(), "the player closes it");
-        send(&mut line, &[26, 0, 4, 0], HERE, now);
-        send(&mut line, &talk(7_000_001), HERE, now);
+        // After a hand-in our close has no page to hide, and a new talk is no next page.
+        let end = [&[49, 0, 13, 0, 0, 0][..], &NPC.to_le_bytes(), &[0; 80]].concat();
+        for before in [end, talk(500)] {
+            send(&mut line, &before, HERE, now);
+            send(&mut line, &[26, 0, 4, 0], HERE, now);
+            line.heard(&[26, 0, 8, 0], now);
+            send(&mut line, &talk(7_000_001), HERE, now);
+            assert_eq!(line.heard(&[26, 0, 4, 0], now), off());
+        }
+        next(&mut line);
         assert_eq!(line.heard(&[26, 0, 4, 0], now + ECHO), off(), "too late for an answer to ours");
     }
 
