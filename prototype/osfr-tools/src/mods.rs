@@ -36,6 +36,9 @@ const ROOM: &str = "mods-room.json";
 /// files, and which clothes of the game a player without them is sent.
 pub(crate) const STAND_INS: &str = "mods-stand-ins.json";
 
+/// What the packs with files for the client are called, by id, for the door that needs one (`areas`).
+pub(crate) const NAMES: &str = "mods-names.json";
+
 #[derive(Deserialize, Serialize)]
 pub(crate) struct StandIn {
     pub pack: String,
@@ -215,7 +218,7 @@ pub fn build(content: &Path, mods: &[PathBuf], out: &Path) -> io::Result<Vec<App
             {
                 return Err(bad(format!("{}: {} cannot be changed by a mod", manifest.id, name.display())));
             }
-            if [ROOM, STAND_INS].contains(&plain.as_str()) {
+            if [ROOM, STAND_INS, NAMES].contains(&plain.as_str()) {
                 let why = "is written by the server itself, so a mod cannot bring it";
                 return Err(bad(format!("{}: {} {why}", manifest.id, name.display())));
             }
@@ -294,6 +297,11 @@ pub fn build(content: &Path, mods: &[PathBuf], out: &Path) -> io::Result<Vec<App
     items::check_clothes(out, &new_items, &new.wear)?;
     if !stand_ins.is_empty() {
         replace_bytes(&out.join(STAND_INS), &serde_json::to_vec(&stand_ins)?)?;
+    }
+    let with_files = mods.iter().zip(&applied).filter(|(folder, _)| folder.join("client").is_dir());
+    let names: std::collections::BTreeMap<_, _> = with_files.map(|(_, one)| (&one.manifest.id, &one.manifest.name)).collect();
+    if !names.is_empty() {
+        replace_bytes(&out.join(NAMES), &serde_json::to_vec(&names)?)?;
     }
     replace_bytes(&out.join(ROOM), stories.to_string().as_bytes())?;
     Ok(applied)
