@@ -109,7 +109,9 @@
     },
     {
       "game_id": 277,
-      "track": null,
+      "track": "sh_kt_track",
+      "laps": 2,
+      "lesson": "RacingTutorial.StartRacingBasics",
       "name_id": 117323,
       "description_id": 139383,
       "icon_id": 18420,
@@ -120,12 +122,16 @@
           "evidence": "Resources/MiniGameData.txt row 277 '277^10^117323^139383^18420^1^...' is TYPE 10, NAME_ID 117323 (Racing Tutorial), description id 139383. The Racing Tutorial quest goal text (139383) is this row's description, and Games window row 1048 has ContentId 277."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) track: the tutorial's track is not recovered (the quest places the lesson at Frost Ridge), so the row stays listed and closed."
-        },
-        {
           "kind": "client",
           "evidence": "Resources/MiniGameData.txt row 277: NAME_ID 117323, DESCRIPTION_ID 139383, ICON_ID 18420, DIFFICULTY 1: the offer window's title, picture, text and dots when the race runs as this row."
+        },
+        {
+          "kind": "video",
+          "evidence": "Player video fktAs_GRrjM (2011-02-22): the Racing Tutorial card at 3:00, the race on the Frost Ridge speedway from 3:20 to 4:20 with two laps and six racers, and the board '1st Place, Racing Tutorial' at 4:30."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The race opens the client's own lesson pages with the script call RacingTutorial.StartRacingBasics (ScriptsBase) as it starts, like the Soccer Tutorial."
         }
       ]
     },
@@ -773,7 +779,9 @@
     },
     {
       "game_id": 278,
-      "track": null,
+      "track": "bw_kt_track",
+      "laps": 1,
+      "lesson": "RacingTutorial.StartRacingAdvanced",
       "name_id": 117324,
       "description_id": 139419,
       "icon_id": 18420,
@@ -784,8 +792,12 @@
           "evidence": "Resources/MiniGameData.txt row 278 '278^10^117324^139419^18420^1^...' is TYPE 10, Advanced Racing Tutorial (icon 18420). NAME_ID 117324, DESCRIPTION_ID 139419, ICON_ID 18420, DIFFICULTY 1."
         },
         {
+          "kind": "video",
+          "evidence": "Player video 7ylHA_Bc3ps (2009-05-09): the Advanced Racing Tutorial on the Tangletrack speedway with six racers. The video ends half way round the first lap, so one lap is (R)."
+        },
+        {
           "kind": "reconstructed",
-          "evidence": "(R) track: like the Racing Tutorial 277, its track is not recovered, so the row stays listed and closed."
+          "evidence": "(R) The race opens the client's own lesson pages with the script call RacingTutorial.StartRacingAdvanced (ScriptsBase) as it starts, like the Soccer Tutorial."
         }
       ]
     },
@@ -1241,7 +1253,9 @@
     },
     {
       "game_id": 279,
-      "track": null,
+      "track": "sh_kt_track",
+      "laps": 2,
+      "lesson": "RacingTutorial.StartRacingBasics",
       "name_id": 117323,
       "description_id": 139383,
       "icon_id": 18420,
@@ -1252,14 +1266,20 @@
           "evidence": "Resources/MiniGameData.txt row 279 '279^10^117323^139383^18420^1^...' is TYPE 10, a second client copy of the Racing Tutorial rows 277/278 (name 117323, description 139383, tutorial icon 18420)."
         },
         {
+          "kind": "video",
+          "evidence": "Player video fktAs_GRrjM (2011-02-22): the Racing Tutorial card at 3:00, the race on the Frost Ridge speedway from 3:20 to 4:20 with two laps and six racers, and the board '1st Place, Racing Tutorial' at 4:30."
+        },
+        {
           "kind": "reconstructed",
-          "evidence": "(R) track: closed with the tutorials 277/278. The tutorial lesson is the RacingTutorial popup flow (client Lua RacingTutorial: StartRacingBasics, StartRacingAdvanced) that no server frame opens yet, and the client names no track for it, so the row stays listed and closed rather than racing without its lesson."
+          "evidence": "(R) The race opens the client's own lesson pages with the script call RacingTutorial.StartRacingBasics (ScriptsBase) as it starts, like the Soccer Tutorial."
         }
       ]
     },
     {
       "game_id": 280,
-      "track": null,
+      "track": "bw_kt_track",
+      "laps": 1,
+      "lesson": "RacingTutorial.StartRacingAdvanced",
       "name_id": 117324,
       "description_id": 139419,
       "icon_id": 18420,
@@ -1270,14 +1290,20 @@
           "evidence": "Resources/MiniGameData.txt row 280 '280^10^117324^139419^18420^1^...' is TYPE 10, a second client copy of the Racing Tutorial rows 277/278 (name 117324, description 139419, tutorial icon 18420)."
         },
         {
+          "kind": "video",
+          "evidence": "Player video 7ylHA_Bc3ps (2009-05-09): the Advanced Racing Tutorial on the Tangletrack speedway with six racers. The video ends half way round the first lap, so one lap is (R)."
+        },
+        {
           "kind": "reconstructed",
-          "evidence": "(R) track: closed with the tutorials 277/278. The tutorial lesson is the RacingTutorial popup flow (client Lua RacingTutorial: StartRacingBasics, StartRacingAdvanced) that no server frame opens yet, and the client names no track for it, so the row stays listed and closed rather than racing without its lesson."
+          "evidence": "(R) The race opens the client's own lesson pages with the script call RacingTutorial.StartRacingAdvanced (ScriptsBase) as it starts, like the Soccer Tutorial."
         }
       ]
     },
     {
       "game_id": 281,
-      "track": null,
+      "track": "sh_kt_track",
+      "laps": 2,
+      "lesson": "RacingTutorial.StartRacingBasics",
       "name_id": 117323,
       "description_id": 139383,
       "icon_id": 18420,
@@ -1288,14 +1314,20 @@
           "evidence": "Resources/MiniGameData.txt row 281 '281^10^117323^139383^18420^1^...' is TYPE 10, a second client copy of the Racing Tutorial rows 277/278 (name 117323, description 139383, tutorial icon 18420)."
         },
         {
+          "kind": "video",
+          "evidence": "Player video fktAs_GRrjM (2011-02-22): the Racing Tutorial card at 3:00, the race on the Frost Ridge speedway from 3:20 to 4:20 with two laps and six racers, and the board '1st Place, Racing Tutorial' at 4:30."
+        },
+        {
           "kind": "reconstructed",
-          "evidence": "(R) track: closed with the tutorials 277/278. The tutorial lesson is the RacingTutorial popup flow (client Lua RacingTutorial: StartRacingBasics, StartRacingAdvanced) that no server frame opens yet, and the client names no track for it, so the row stays listed and closed rather than racing without its lesson."
+          "evidence": "(R) The race opens the client's own lesson pages with the script call RacingTutorial.StartRacingBasics (ScriptsBase) as it starts, like the Soccer Tutorial."
         }
       ]
     },
     {
       "game_id": 282,
-      "track": null,
+      "track": "bw_kt_track",
+      "laps": 1,
+      "lesson": "RacingTutorial.StartRacingAdvanced",
       "name_id": 117324,
       "description_id": 139419,
       "icon_id": 18420,
@@ -1306,8 +1338,12 @@
           "evidence": "Resources/MiniGameData.txt row 282 '282^10^117324^139419^18420^1^...' is TYPE 10, a second client copy of the Racing Tutorial rows 277/278 (name 117324, description 139419, tutorial icon 18420)."
         },
         {
+          "kind": "video",
+          "evidence": "Player video 7ylHA_Bc3ps (2009-05-09): the Advanced Racing Tutorial on the Tangletrack speedway with six racers. The video ends half way round the first lap, so one lap is (R)."
+        },
+        {
           "kind": "reconstructed",
-          "evidence": "(R) track: closed with the tutorials 277/278. The tutorial lesson is the RacingTutorial popup flow (client Lua RacingTutorial: StartRacingBasics, StartRacingAdvanced) that no server frame opens yet, and the client names no track for it, so the row stays listed and closed rather than racing without its lesson."
+          "evidence": "(R) The race opens the client's own lesson pages with the script call RacingTutorial.StartRacingAdvanced (ScriptsBase) as it starts, like the Soccer Tutorial."
         }
       ]
     }

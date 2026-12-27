@@ -640,12 +640,8 @@ fn every_track_with_a_pace_builds_a_field_and_the_rows_agree_with_the_rival_tabl
 }
 
 #[test]
-fn closed_tutorials_and_solo_time_trials_do_not_get_a_wildwood_field() {
+fn solo_time_trials_do_not_get_a_field() {
     let kart = shipped();
-    for row in 277..=282 {
-        assert!(!kart.minigame_ids().contains(&row));
-        assert!(!kart.reports_placement(row));
-    }
     for row in [631, 632, 638, 639, 645, 646, 652, 653] {
         assert!(!kart.reports_placement(row));
     }

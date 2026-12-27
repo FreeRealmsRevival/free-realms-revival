@@ -5,12 +5,12 @@
 //! Tutorial, 628-655 the speedway challenges, 1103 Margin of Victory, 579/580 the Sandstorm
 //! circuits). The shipped Wildwood package (`kart_entry.json`) and the four track packages
 //! (`kart_tracks/*.json`, P-kart-racing) serve every speedway, so every row with a track runs;
-//! the tutorials 277/278 stay listed and closed. Rules are reconstructed (R). The tests load the real
+//! the tutorials 277-282 open their lesson. Rules are reconstructed (R). The tests load the real
 //! files and drive the real Wildwood course; the other tracks are driven in `tests/kart_tracks.rs`,
 //! and the per-row bookkeeping (choice, credit, save) with synthetic packages in
 //! `tests/kart_npc_entry.rs` and `src/gameplay/t013_objective_events.rs`.
 use osfr_tools::{
-    activity_portal::{self, Catalogue, Kind, Refusal, Viewer, game_row},
+    activity_portal::{self, Catalogue, Kind, Viewer, game_row},
     character_store::CharacterState,
     kart_gateway::{KartGateway, KartGatewayContent},
     kart_service::RacePhase,
@@ -26,11 +26,9 @@ const WILDWOOD: [u32; 22] = [
 ];
 /// The other speedways' free rows and the Sandstorm circuits (their quest rows are 635-655), and the
 /// C6 difficulty variants the client's icons put on them.
-const OTHER_TRACKS: [u32; 16] = [
-    37, 38, 567, 578, 579, 580, 285, 286, 287, 288, 1105, 1106, 1107, 1108, 1110, 1112,
+const OTHER_TRACKS: [u32; 22] = [
+    277, 278, 279, 280, 281, 282, 37, 38, 567, 578, 579, 580, 285, 286, 287, 288, 1105, 1106, 1107, 1108, 1110, 1112,
 ];
-/// The tutorials and their copies: listed, no track recovered, closed.
-const CLOSED: [u32; 6] = [277, 278, 279, 280, 281, 282];
 
 fn content() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content")
@@ -64,7 +62,6 @@ fn the_table_lists_every_client_kart_row_and_only_wildwood_runs() {
     let expected: BTreeSet<u64> = WILDWOOD
         .iter()
         .chain(&OTHER_TRACKS)
-        .chain(&CLOSED)
         .copied()
         .chain(635..=655)
         .map(u64::from)
@@ -82,7 +79,7 @@ fn the_table_lists_every_client_kart_row_and_only_wildwood_runs() {
             row["game_id"]
         );
     }
-    // Every row with a served track can run (the tutorials have none); the gates' row is one of them.
+    // Every row with a served track can run; the gates' row is one of them.
     let kart = shipped();
     let mut runs: Vec<u32> = WILDWOOD
         .into_iter()
@@ -104,8 +101,8 @@ fn the_table_lists_every_client_kart_row_and_only_wildwood_runs() {
     );
 }
 
-/// Every speedway's Games window row (62, 63, 64, 228, 231) opens its own track; the Racing
-/// Tutorial (1048) stays closed: it is not listed, and a forged Play is refused.
+/// Every speedway's Games window row (62, 63, 64, 228, 231) opens its own track, and row
+/// 1048 the Racing Tutorial.
 #[test]
 fn games_window_rows_open_only_for_tracks_that_run() {
     let live = activity_portal::load_live(&content()).unwrap();
@@ -126,15 +123,10 @@ fn games_window_rows_open_only_for_tracks_that_run() {
         jobs: &std::collections::BTreeSet::new(),
         learned: &std::collections::BTreeSet::new(),
     };
-    for (games_row, row) in [(62, 28), (63, 37), (64, 38), (228, 567), (231, 578)] {
+    for (games_row, row) in [(62, 28), (63, 37), (64, 38), (228, 567), (231, 578), (1048, 277)] {
         let opened = catalogue.admit(games_row, viewer, false).unwrap();
         assert_eq!((opened.id, opened.kind), (row, Kind::Kart));
     }
-    assert_eq!(
-        catalogue.admit(1048, viewer, false),
-        Err(Refusal::NotOpen),
-        "the Racing Tutorial has no track to run on"
-    );
 }
 
 fn gate_hit(position: [f32; 3]) -> Vec<u8> {
@@ -146,12 +138,8 @@ fn gate_hit(position: [f32; 3]) -> Vec<u8> {
     packet
 }
 
-/// Enters `row` on the real course and drives the gates in order at `speed` m/s, ticking the
-/// clock as the gateway does, until the race ends. Returns the phase it ended in.
-fn drive(row: u32, speed: f32) -> RacePhase {
-    let cfg: KartGatewayContent =
-        serde_json::from_slice(&fs::read(content().join("kart_entry.json")).unwrap()).unwrap();
-    let race = cfg.race.unwrap();
+/// Enters `row` and presses Go: the race, and what the server answers.
+fn start(row: u32) -> (KartGateway, Vec<Vec<u8>>) {
     let mut kart = shipped();
     kart.choose_row(&[row], None);
     kart.begin(&character()).unwrap();
@@ -165,7 +153,26 @@ fn drive(row: u32, speed: f32) -> RacePhase {
     go.extend(active.context.encounter_id.to_le_bytes());
     go.extend(active.context.instance_id.to_le_bytes());
     go.extend(PLAYER.to_le_bytes());
-    kart.handle(&go, 2_000).unwrap();
+    let started = kart.handle(&go, 2_000).unwrap();
+    (kart, started)
+}
+
+/// The tutorials open the client's own lesson pages; an ordinary race opens nothing.
+#[test]
+fn a_tutorial_opens_its_lesson_as_it_starts() {
+    let script = |name| osfr_tools::base_ui::execute_script(name, &[]).unwrap();
+    assert_eq!(start(277).1[1..], [script("RacingTutorial.StartRacingBasics")]);
+    assert_eq!(start(278).1[1..], [script("RacingTutorial.StartRacingAdvanced")]);
+    assert_eq!(start(37).1.len(), 1);
+}
+
+/// Enters `row` on the real course and drives the gates in order at `speed` m/s, ticking the
+/// clock as the gateway does, until the race ends. Returns the phase it ended in.
+fn drive(row: u32, speed: f32) -> RacePhase {
+    let cfg: KartGatewayContent =
+        serde_json::from_slice(&fs::read(content().join("kart_entry.json")).unwrap()).unwrap();
+    let race = cfg.race.unwrap();
+    let (mut kart, _) = start(row);
     let mut now = 2_000 + race.schedule.last().unwrap().at_ms;
     kart.tick(now).unwrap();
     let phase = |kart: &KartGateway| kart.state().race.as_ref().unwrap().phase;
