@@ -189,8 +189,9 @@ of positions and crash. In tests on a Mac with 200 effects a second the program 
 runs, after 14 to 38 seconds; with only this change it kept running in both runs of 201 seconds. That the compare's result is lost
 on the way is a guess; it was not seen directly.
 It also lets only one thread at a time load letters. The loading screen draws from a thread of its own while windows already
-open, both read `FreeRealms.ttf` through the same font, and the original has nothing that keeps them apart; now and then the game
-ended at `GFxWrap.dll+0x23b0a8` while a world loaded. The lock (`../tools/client-fixes/font_lock.h`) is put in only when every
+open, both read `FreeRealms.ttf` through the same font, and the original has nothing that keeps them apart. The game was seen to
+end there once (`GFxWrap.dll+0x23b0a8`) while a world loaded; a test program that loads letters from two threads crashed in the
+same font code in all ten runs, and in none of ten with the lock. The lock (`../tools/client-fixes/font_lock.h`) is put in only when every
 place in the library is the expected one.
 
 *Original* is the untouched program and has neither this nor any other repair of the program.

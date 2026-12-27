@@ -170,7 +170,7 @@ mod tests {
     }
 
     #[test]
-    fn every_way_to_a_letter_is_locked() {
+    fn the_patch_names_the_twelve_font_methods() {
         // Place in the font's tables and the method the original GFxWrap.dll has there, as in font_lock.h.
         let methods: [(u32, u32); 12] = [
             (0x2b_0e84, 0x06_88d0),

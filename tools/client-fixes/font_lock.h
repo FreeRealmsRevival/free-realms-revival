@@ -6,8 +6,9 @@
 // method of GFxWrap's font (table at 2b0e90) that uses the face or the table, and the one that makes a font (table at 2b0e80),
 // waits for the others. One lock for all fonts, as FreeType shares its working memory between them, and for the whole method, as
 // the letter is copied out of the face at its end. Inside, only memory and the font's file are used, never another lock of the game.
-// The picture of a letter (2b0eac, only for Chinese, Japanese and Korean ones) stays in the font after the method returns. Only
-// drawing asks for it, and drawing has the render lock.
+// The picture of a letter (2b0eac, only for Chinese, Japanese and Korean ones) stays in the font after the method returns, so this
+// lock does not cover its use. Only drawing asks for it. Two of the four places that draw movies (00cabbb4, 00a6a62a) take the
+// render lock; for the other two (0083daaa, 00d55ba3) that is not proven.
 //
 // Whoever includes this names the Windows functions: LOCK_INIT, LOCK_ENTER, LOCK_LEAVE and PROTECT.
 #ifndef FONT_TAKE
