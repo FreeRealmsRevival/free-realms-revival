@@ -9,9 +9,10 @@
   "entry": {"starter": {"definition": "general", "at": [-78.52924, 69.5702, -322.4223], "roam": 0}, "quest_ids": [3958747], "min_combat_level": 5},
   "place": {"zone": 1294, "arena": "wc_invasion", "arrive": [424, 70.66, 612], "heading": [0.4, 0, 1], "exit_door": [418, 71.35, 606]},
   "rules": {
-    "knockouts": 3,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
+    "alone_damage_percent": 75,
     "retry": true,
     "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}
   },
@@ -91,6 +92,7 @@
       "at": [436, 69.59, 640],
       "heading": -2.74,
       "boss": true,
+      "guarded_by": "guards",
       "tags": ["army"],
       "behaviour": {
         "notice": 30,
@@ -192,7 +194,7 @@
     {"kind": "wiki", "evidence": "The general falls, his riders come back until the second blast breaks the obelisk, then he turns friend."},
     {
       "kind": "reconstructed",
-      "evidence": "(R) Two waves stand for the endless riders. The goal rows reuse the nearest client goals; places, numbers, ranks, level 5 (as the start card says) and rewards are chosen."
+      "evidence": "(R) Two waves stand for the endless riders. The goal rows reuse the nearest client goals; places, numbers, ranks, level 5 (as the start card says) and rewards are chosen. guarded_by: the general waits as in the film until his four guards fall. knockouts 5 and alone_damage_percent 75: at 3 and 100, with the general in the fight from the start, a level 5 Brawler alone lost to it in the client after 92 s and two guards; as now the same Brawler won in 240 s with four knockouts."
     }
   ]
 }
