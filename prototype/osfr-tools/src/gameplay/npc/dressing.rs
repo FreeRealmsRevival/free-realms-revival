@@ -129,6 +129,15 @@ impl Gameplay {
                 ..Outcome::default()
             }));
         }
+        // A picked bundle is gathered as much as one from a farm game, which asks for the Chef job.
+        staged.npc_quest_event(
+            crate::quest_engine::QuestEvent::GatherResource {
+                resource_id: item.unsigned_abs(),
+                quantity: 1,
+                game_id: None,
+            },
+            &mut out,
+        )?;
         staged.plant_picked(character.guid, target, now_ms, Some(click.regrow_seconds), &mut out)?;
         out.replies
             .push(chat::system(&format!("You gathered from the {name}.")));
