@@ -33,6 +33,39 @@
   "asset": "pack-plus-creatures-attic-95183c9e.zip"
  },
  {
+  "id": "plus-dungeon-remembers",
+  "name": "The Seal Under Briarheart",
+  "version": "0.1.0",
+  "author": "Free Realms Revival",
+  "description": "A team dungeon for one to ten players in Briarwood, from level 18: five rooms, tasks that need several players at once, and Latchwick, who picks the locks of a seal. If everyone falls, only the room starts over. Needs server version 0.8.0 or newer. Not part of the original game.",
+  "world": true,
+  "size": 59334,
+  "sha256": "d66ac62754b3925721916d2e651cb3d16a589cab1e43491b1ff5d31c0b2cc893",
+  "asset": "pack-plus-dungeon-remembers-d66ac627.zip"
+ },
+ {
+  "id": "plus-dungeon-soup",
+  "name": "Soup for Everyone",
+  "version": "0.1.0",
+  "author": "Free Realms Revival",
+  "description": "A short team dungeon for one to five players by the tavern: keep three soup kettles safe from ducks, goats and The Appetite. Needs server version 0.8.0 or newer. Not part of the original game.",
+  "world": true,
+  "size": 29411,
+  "sha256": "eed612d95530d29542b7e3339a77c9f9ffadd1e8ea56761e456969c049d4dbd0",
+  "asset": "pack-plus-dungeon-soup-eed612d9.zip"
+ },
+ {
+  "id": "plus-dungeon-tears",
+  "name": "Under the Isle of Tears",
+  "version": "0.1.0",
+  "author": "Free Realms Revival",
+  "description": "A team dungeon for one to ten players, level 13 and up. It has five rooms under the old ruins, tasks to do together, and Lukov, who has to be freed, not beaten. If everyone falls, only that room starts over. Needs server version 0.8.0 or newer. Not part of the original game.",
+  "world": true,
+  "size": 51348,
+  "sha256": "bebe59d39a21dcabcbf30000fb322c2f6e0fe7af5d44cd394e3c9c6c8d6ba159",
+  "asset": "pack-plus-dungeon-tears-bebe59d3.zip"
+ },
+ {
   "id": "plus-events-lively-days",
   "name": "Lively Days",
   "version": "0.3.1",
@@ -42,6 +75,17 @@
   "size": 31641,
   "sha256": "298ab45bbf4aea9374c8aa54e4ad1580df0ed7fc94e1e576a21cc203bb24b765",
   "asset": "pack-plus-events-lively-days-298ab45b.zip"
+ },
+ {
+  "id": "plus-expansion-unfinished-tales",
+  "name": "The Unfinished Tales",
+  "version": "0.8.0",
+  "author": "Free Realms Revival",
+  "description": "Made by fans, not by the makers of Free Realms: new quests and battles that carry on stories the original game left open.",
+  "world": true,
+  "size": 317877,
+  "sha256": "7f46717e534d0c2c855cb07728cddaefbc1af96d58b6c2968768a9ac92f066ff",
+  "asset": "pack-plus-expansion-unfinished-tales-7f46717e.zip"
  },
  {
   "id": "plus-foes-big-nap",
@@ -138,9 +182,9 @@
   "author": "Free Realms Revival",
   "description": "A new story for everyone, starting at level 1. Something in Sanctuary's Lost Property Office is humming. Thirty quests in five chapters, and ten side quests. Not part of the original game.",
   "world": true,
-  "size": 223142,
-  "sha256": "a4558a6597c1804284a3a92948a3e833a92ef7b88f6d3b3d2c824767d57613cd",
-  "asset": "pack-plus-story-littlest-seed-a4558a65.zip"
+  "size": 223148,
+  "sha256": "3299bfb27cffec4ea3d3b702b9f294da448c918c6096ff112627ba2e59465b21",
+  "asset": "pack-plus-story-littlest-seed-3299bfb2.zip"
  },
  {
   "id": "plus-town-sanctuary",
