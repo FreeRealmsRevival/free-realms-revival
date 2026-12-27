@@ -18,7 +18,14 @@ use fr_assets::{Packs, terrain::Lamp};
 use freerealms_net::{Event, wire::combat};
 use glam::{Mat4, Quat, Vec2, Vec3, Vec3Swizzles, Vec4};
 use serde::Serialize;
-use std::{collections::VecDeque, f32::consts::PI, sync::Arc};
+use std::{
+    collections::VecDeque,
+    f32::consts::PI,
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering::Relaxed},
+    },
+};
 use wasm_bindgen::prelude::*;
 
 const SWEEP: [&str; 2] = ["com_h2h_attack_01", "com_h2h_attack_02"];
@@ -158,6 +165,10 @@ pub struct Demo {
     look: Vec2,
     /// Seconds for which the camera turns to the warpstone by itself.
     gaze: f32,
+    /// The camera is turned by the player only (`prefers-reduced-motion`).
+    calm: bool,
+    /// The graphics are gone, and will not come back.
+    lost: Arc<AtomicBool>,
     /// From 0 to 1: how far the camera has come nearer to show the player and Chatty as they talk.
     close: f32,
     distance: f32,
@@ -266,6 +277,9 @@ impl Demo {
         let mut config = surface.get_default_config(&gpu.adapter, size.0, size.1).ok_or_else(|| text("this screen cannot be drawn on"))?;
         (config.format, config.present_mode) = (format, wgpu::PresentMode::Fifo);
         surface.configure(&gpu.device, &config);
+        let lost = Arc::new(AtomicBool::new(false));
+        let told = lost.clone();
+        gpu.device.set_device_lost_callback(move |_, _| told.store(true, Relaxed));
 
         let scene = Scene::new(gpu.clone(), format);
         let layouts = scene.layouts.clone();
@@ -366,6 +380,8 @@ impl Demo {
             stepped: 0.0,
             look: Vec2::new(-PI * 0.5 + 0.25, -0.22),
             gaze: 0.0,
+            calm: false,
+            lost,
             close: 0.0,
             distance,
             reach: distance,
@@ -385,6 +401,15 @@ impl Demo {
         let info = self.gpu.adapter.get_info();
         let kind = if info.backend == wgpu::Backend::BrowserWebGpu { "WebGPU" } else { "WebGL 2" };
         format!("{kind} {}", info.name).trim().to_owned()
+    }
+
+    pub fn lost(&self) -> bool {
+        self.lost.load(Relaxed)
+    }
+
+    /// Whether the camera leaves all turning to the player.
+    pub fn calm(&mut self, calm: bool) {
+        self.calm = calm;
     }
 
     pub fn resize(&mut self, width: u32, height: u32) {
@@ -423,13 +448,15 @@ impl Demo {
             let near = 1.0 - (-2.2 * dt).exp();
             let there = way.z.atan2(way.x);
             // A little past it, or the player's hat stands before it.
-            self.look.x += actor::turn_between(self.look.x, there + if self.aspect() < 1.0 { 0.13 } else { 0.30 }) * near;
+            if !self.calm {
+                self.look.x += actor::turn_between(self.look.x, there + if self.aspect() < 1.0 { 0.13 } else { 0.30 }) * near;
+                self.look.y += (0.02 - self.look.y) * near;
+            }
             self.me.yaw += actor::turn_between(self.me.yaw, there) * near;
-            self.look.y += (0.02 - self.look.y) * near;
         }
         let near = 1.0 - (-4.0 * dt).exp();
         // Not behind the last card: there the warpstone is to be seen.
-        let closer = talks && !self.lit;
+        let closer = talks && !self.lit && !self.calm;
         self.close += (if closer { 1.0 } else { 0.0 } - self.close) * near;
         if closer && turn_x == 0.0 && turn_y == 0.0 {
             // Over the player's shoulder, with Chatty's face in the picture.
@@ -724,7 +751,9 @@ impl Demo {
 
     fn walk(&mut self, stick: Vec2, jump: bool, dt: f32) {
         // A camera that nobody turns comes round by itself when one walks sideways.
-        self.look.x += stick.x * 0.55 * dt;
+        if !self.calm {
+            self.look.x += stick.x * 0.55 * dt;
+        }
         let ahead = Vec2::from_angle(self.look.x);
         let mut wish = Wish { walk: ahead * stick.y + ahead.perp() * stick.x, jump, act: false };
         self.busy = (self.busy - dt).max(0.0);

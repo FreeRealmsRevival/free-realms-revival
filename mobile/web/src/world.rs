@@ -148,7 +148,7 @@ fn quest() -> QuestDefinition {
         ordered: true,
         objectives: vec![
             goal(1, BUNNIES, "Sweep up dust bunnies in the meadow", ObjectiveKind::KillActorKind { actor_kind_id: BUNNY as u32 }),
-            goal(2, 1, "Wake Grandmother Fluff in the hollow", ObjectiveKind::KillActorKind { actor_kind_id: GRANDMOTHER as u32 }),
+            goal(2, 1, "Defeat Grandmother Fluff in the hollow", ObjectiveKind::KillActorKind { actor_kind_id: GRANDMOTHER as u32 }),
             goal(3, 1, "Tell Chatty the good news", ObjectiveKind::TalkToNpc { npc_id: GUIDE }),
         ],
         reward: RewardGrant {

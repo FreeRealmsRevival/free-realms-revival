@@ -46,12 +46,17 @@ def main(out):
         for path in licenses.shipped(crate, "notice", "copyright"):
             text = licenses.read(path)
             texts.setdefault(" ".join(text.split()), (text.strip("\n"), set()))[1].add(name)
-    parts = ["The browser demo of Free Realms Revival contains the Rust libraries below, each under its own licence; the texts follow the list.\n"
+    parts = ["The browser demo of Free Realms Revival contains the Rust libraries below and code ported from other projects, each under its own licence; the texts follow the list.\n"
+             "Ported: the reader of animations (mobile/assets/src/gr2) from nwn2mdk by Arbos (https://github.com/Arbos/nwn2mdk), Apache-2.0, rewritten in Rust and changed;\n"
+             "its decompressor (gr2/oodle1.rs) from the granny decoder of berenm's xoreos-tools, Boost Software License 1.0. Their terms are at the end.\n"
              "Our own code and art: AGPL-3.0-or-later. Source and build recipe: SOURCE.md.\n"
              "Written by mobile/web/licences.py. Do not edit.\n", "\n".join(listed) + "\n"]
     for text, users in sorted(texts.values(), key=lambda entry: (sorted(entry[1]), entry[0])):
         parts.append(f"{licenses.LINE}\n{', '.join(sorted(users))}\n{licenses.LINE}\n\n{text}\n")
     parts.append(f"{licenses.LINE}\n{licenses.read(licenses.HERE / 'rust-std.txt')}")
+    # What is in our own crates from others. These files are for the whole project, so they name more than the demo holds.
+    for title, path in (("Ported code: mobile/THIRD-PARTY.txt of the repository (Ruffle and Noto Sans are not in the demo)", "mobile/THIRD-PARTY.txt"), ("The project's NOTICE", "NOTICE"), ("Apache License 2.0, for nwn2mdk", "LICENSE-Apache-2.0.txt")):
+        parts.append(f"{licenses.LINE}\n{title}\n{licenses.LINE}\n\n{licenses.read(licenses.ROOT / path)}")
     Path(out).write_text("\n".join(parts), encoding="utf-8", newline="\n")
     print(f"{Path(out).name}: {len(listed)} libraries")
 

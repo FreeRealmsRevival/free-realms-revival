@@ -1,7 +1,7 @@
 """Make the browser demo: python build.py [--art-only | --page-only] [--dev]
 
 Needs Python 3.11, cargo with the target wasm32-unknown-unknown, `wasm-bindgen` of the version in Cargo.lock, and
-`wasm-opt` (Binaryen; without it the download is larger). What comes out is `site/play`, plain files for any static host."""
+`wasm-opt` (Binaryen); README.md names the versions. What comes out is `site/play`, plain files for any static host."""
 import gzip, os, re, shutil, struct, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -76,7 +76,7 @@ def code():
         made = Path(made)
         run("wasm-bindgen", wasm, "--target", "web", "--no-typescript", "--out-dir", made, "--out-name", "demo_wasm")
         small = made / "demo_wasm_bg.wasm"
-        if profile and shutil.which("wasm-opt"):
+        if profile:
             # What browsers of 2023 know, and nothing newer.
             known = "bulk-memory bulk-memory-opt mutable-globals nontrapping-float-to-int sign-ext reference-types multivalue".split()
             run("wasm-opt", "-Os", "--mvp-features", *(f"--enable-{one}" for one in known), "--strip-debug", "--strip-producers", small, "-o", small)
@@ -85,15 +85,28 @@ def code():
     run(sys.executable, "-B", here / "licences.py", out / "THIRD-PARTY.txt")
 
 
+def source():
+    """The commit that all this is made from: the last one that changed anything but what is made."""
+    git = lambda *words: run("git", *words, cwd=root, capture_output=True, text=True).stdout.strip()
+    made = ("--", ".", ":!site/play")
+    if git("status", "--porcelain", *made):
+        print("NOT FOR THE WEBSITE: SOURCE.md names a commit, but some files here are changed since.")
+    return git("log", "-1", "--format=%H", *made)
+
+
 def page():
-    for name in ("index.html", "main.js", "demo.css", "SOURCE.md"):
+    for name in ("index.html", "main.js", "demo.css"):
         shutil.copy(here / "page" / name, out)
+    text = (here / "page/SOURCE.md").read_text(encoding="utf-8")
+    (out / "SOURCE.md").write_text(text.replace("COMMIT", source()), encoding="utf-8")
     weight = sum(path.stat().st_size for path in (out / "files").glob("*.gz"))
     text = (here / "page/demo.js").read_text(encoding="utf-8")
     (out / "demo.js").write_text(re.sub(r"const WEIGHT = \d+;", f"const WEIGHT = {weight};", text), encoding="utf-8")
     print(f"download before the first step: {sum(path.stat().st_size for path in out.rglob('*') if path.is_file() and path.suffix not in ('.txt', '.md')):,} bytes")
 
 
+if "--dev" not in sys.argv and not shutil.which("wasm-opt"):
+    sys.exit("wasm-opt is missing (Binaryen, see README.md). Without it the program would be another one.")
 (out / "files").mkdir(parents=True, exist_ok=True)
 if "--page-only" not in sys.argv:
     art()

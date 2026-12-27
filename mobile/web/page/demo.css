@@ -2,6 +2,7 @@
 html:has(> body > #demo), body:has(> #demo) { margin: 0; height: 100%; background: #173447; }
 body > #demo { position: fixed; inset: 0; }
 .fr-plain { color: #fff; font: 18px/1.5 system-ui, sans-serif; padding: 2rem; }
+.fr-plain a { color: #ffe58a; }
 .fr-demo {
   --ink: #3b2203; --gold: #ffc531; --rim: #f7c64a; --blue: #1f6fc4; --deep: #0c2f63; --night: #071d40; --green: #59c22c;
   position: relative; width: 100%; height: 100%; min-height: 320px; overflow: hidden; isolation: isolate;
@@ -99,6 +100,8 @@ body > #demo { position: fixed; inset: 0; }
 .fr-load { position: absolute; inset: 0; display: grid; align-content: end; justify-items: center; padding: 0 20px 9%; text-align: center; color: #fff; text-shadow: 0 1px 3px #06183a, 0 1px 10px #06183a; }
 .fr-load > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .fr-load > * { position: relative; }
+.fr-load .fr-home { position: absolute; top: max(14px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); color: #fff; font-size: 15px; text-decoration: none; }
+.fr-load .fr-home:hover { text-decoration: underline; }
 .fr-load h1 { color: #ffdc5e; -webkit-text-stroke: 1px #8a4f08; paint-order: stroke fill; text-shadow: 0 3px 0 #0c2f63, 0 5px 14px #0007; font-size: clamp(34px, 7vw, 64px); margin: 0; line-height: 1; letter-spacing: -.01em; }
 .fr-load p { margin: .5em 0 1.1em; max-width: 34em; }
 .fr-load button { font-size: 21px; }

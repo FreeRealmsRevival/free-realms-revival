@@ -14,7 +14,7 @@ It is one WebAssembly program that holds both sides:
 
 ## Build
 
-Needed: Python 3.11 or later, Node 22 or later, Rust with the target `wasm32-unknown-unknown`, `wasm-bindgen` of the version in `Cargo.lock`, and `wasm-opt` from Binaryen.
+Needed: Python 3.11 or later, Node 22 or later, Rust with the target `wasm32-unknown-unknown`, `wasm-bindgen` of the version in `Cargo.lock`, and `wasm-opt` from Binaryen. The files in `site/play` were made with Rust 1.100.1, wasm-bindgen 0.2.131, wasm-opt 134, Python 3.13.15 and Node 24.19.0; other versions may give other bytes. Without `wasm-opt` the build stops. It writes the commit it was made from into `SOURCE.md`, so commit the sources first and the built files after.
 
     python build.py              # everything, into site/play
     python build.py --page-only  # only the page
