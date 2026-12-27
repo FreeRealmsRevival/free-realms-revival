@@ -753,3 +753,27 @@ fn briarheart_palace_gets_its_vitamins_its_frogs_and_a_food_tester() {
         assert_eq!(play(&fixture, &mut client, id, &[IN_WUGACHUG, IN_THE_PALACE]), [!hired, hired], "after {id}");
     }
 }
+
+/// Pony Vale: thirteen tasks from Peppermint's welcome to Xeydia's flowers. Sadie spies on the
+/// druids while the player helps her, and Xeydia comes to Green Watch only for the end.
+#[test]
+fn pony_vale_cures_its_unicorns_and_xeydia_grows_flowers() {
+    const SADIE: u64 = 9_500_000_849;
+    const SADIE_SPIES: u64 = 9_500_006_060;
+    const XEYDIA: u64 = 9_500_000_863;
+    const RAZZLE: u64 = 9_500_000_845;
+    let fixture = world(gathering::fixture());
+    fixture.copy_content("vendors.json");
+    let mut client = hero(&fixture, 3_958_840, 5);
+    for id in 3_958_840..=3_958_852 {
+        if id == 3_958_848 {
+            for flavor in [2895, 2896] {
+                client.buy_supply(RAZZLE, flavor, 1, 12);
+            }
+        }
+        let spying = (3_958_842..3_958_845).contains(&id);
+        let gone = (3_958_842..3_958_850).contains(&id);
+        assert_eq!(play(&fixture, &mut client, id, &[SADIE, SADIE_SPIES, XEYDIA]),
+            [!spying, spying, !gone], "after {id}");
+    }
+}

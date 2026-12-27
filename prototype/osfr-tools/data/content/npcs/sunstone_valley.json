@@ -11943,9 +11943,49 @@
               "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part I. Pony Vale (through the Mystical Barrier), row 146; source cell: [client][wiki]"
             }
           ]
+        },
+        {
+          "quest_id": 3958841,
+          "title": "Helping Honeydew",
+          "title_string_id": 413084,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413083, 413084: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958842,
+          "title": "Meeting the Princess",
+          "title_string_id": 413088,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413087, 413088: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958843,
+          "title": "Distracting Druids",
+          "title_string_id": 413092,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413091, 413092: this offer."
+            }
+          ]
         }
       ],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3958841,
+        3958842,
+        3958843
+      ],
       "quests_given_text": [
         "Helping Honeydew (4087056571; 1905476990), Meeting the Princess (1458404763) and Distracting Druids (2725293763) per the wiki's Honeydew list. She sends the player on to Sadie (453574182)."
       ],
@@ -21181,9 +21221,23 @@
               "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part I. Pony Vale (through the Mystical Barrier), row 145; source cell: [client][wiki]"
             }
           ]
+        },
+        {
+          "quest_id": 3958840,
+          "title": "Warm Welcome",
+          "title_string_id": 413080,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413079, 413080: this offer."
+            }
+          ]
         }
       ],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3958840
+      ],
       "quests_given_text": [
         "Warm Welcome (title ucdt 2407274093; \"A talking horse named Peppermint wants you to meet her friend Honeydew near Skysong Ledge.\", 300322100)."
       ],
@@ -21965,9 +22019,36 @@
               "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part I. Pony Vale (through the Mystical Barrier), row 147; source cell: [client][wiki]"
             }
           ]
+        },
+        {
+          "quest_id": 3958846,
+          "title": "Investigating the Cause",
+          "title_string_id": 413104,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413103, 413104: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958847,
+          "title": "Gathering Evidence",
+          "title_string_id": 413108,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413107, 413108: this offer."
+            }
+          ]
         }
       ],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3958846,
+        3958847
+      ],
       "quests_given_text": [
         "Investigating the Cause (2078923075) and Gathering Evidence (110873814) per the wiki; she also comes to Green Watch to help reason with Xeydia (1496747253)."
       ],
@@ -22345,11 +22426,25 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2696; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4029 (ModelId=4759, ModelFileName=horse_f_nosaddle.adr, NameId=413057)."
           }
+        ],
+        "quest_gate": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: she has come to Green Watch; 413503: she went back afterwards."
+          }
         ]
       },
       "heading": -2.304958,
       "model_id": 4759,
-      "model_file_name": "horse_f_nosaddle.adr"
+      "model_file_name": "horse_f_nosaddle.adr",
+      "quest_gate": {
+        "unless_quest": 3958851,
+        "objectives": [
+          2,
+          3,
+          4
+        ]
+      }
     },
     {
       "npc_id": 9500000844,
@@ -27211,11 +27306,21 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2694; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4027 (ModelId=4759, ModelFileName=horse_f_nosaddle.adr, NameId=3431)."
           }
+        ],
+        "quest_gate": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413091, 413224, 413234: she is outside Green Watch and spies on the druids."
+          }
         ]
       },
       "heading": -0.376041,
       "model_id": 4759,
-      "model_file_name": "horse_f_nosaddle.adr"
+      "model_file_name": "horse_f_nosaddle.adr",
+      "quest_gate": {
+        "away_after": 3958842,
+        "back_after": 3958845
+      }
     },
     {
       "npc_id": 9500000850,
@@ -30579,9 +30684,49 @@
               "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part I. Pony Vale (through the Mystical Barrier), row 149; source cell: [client][wiki]"
             }
           ]
+        },
+        {
+          "quest_id": 3958845,
+          "title": "Unicorn's Plight",
+          "title_string_id": 413100,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413099, 413100: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958849,
+          "title": "Nature's Cure",
+          "title_string_id": 413116,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413115, 413116: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958850,
+          "title": "Stopping the Spread",
+          "title_string_id": 413120,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413119, 413120: this offer."
+            }
+          ]
         }
       ],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3958845,
+        3958849,
+        3958850
+      ],
       "quests_given_text": [
         "Unicorn's Plight (1601265710), Nature's Cure (1099712997) and Stopping the Spread (1595202748) per the wiki."
       ],
@@ -33879,11 +34024,21 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2691; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4024 (ModelId=456, ModelFileName=fairy_druid_f.adr, NameId=413066)."
           }
+        ],
+        "quest_gate": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413365: Yarith has seen nobody but the horses and Lorel; 413446, 413256: she comes to Green Watch."
+          }
         ]
       },
       "heading": 1.186213,
       "model_id": 456,
-      "model_file_name": "fairy_druid_f.adr"
+      "model_file_name": "fairy_druid_f.adr",
+      "quest_gate": {
+        "away_after": 3958842,
+        "back_after": 3958850
+      }
     },
     {
       "npc_id": 9500000864,
@@ -33932,9 +34087,49 @@
               "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part I. Pony Vale (through the Mystical Barrier), row 151; source cell: [client][wiki]"
             }
           ]
+        },
+        {
+          "quest_id": 3958848,
+          "title": "Sweets for Sniffles",
+          "title_string_id": 413112,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413111, 413112: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958851,
+          "title": "Truth be Told",
+          "title_string_id": 413124,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413123, 413124: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958852,
+          "title": "Flowers for Xeydia",
+          "title_string_id": 413128,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413127, 413128: this offer."
+            }
+          ]
         }
       ],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3958848,
+        3958851,
+        3958852
+      ],
       "quests_given_text": [
         "Sweets for Sniffles (2752052808) per the wiki; gives the remedy and the cleansing potion (3900292272)."
       ],

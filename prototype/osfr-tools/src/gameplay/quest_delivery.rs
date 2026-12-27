@@ -116,6 +116,8 @@ impl Gameplay {
             _ if feeding => Some(390036),
             (9_000_000_181, 68074) => Some(409352), // Reed extracted the ink.
             (9_500_005_645, 68003) => Some(410532), // Ernest sends the player to blast the ice.
+            (9_500_000_834, 2895) => Some(413422), // Marzipan: vanilla does not work.
+            (9_500_000_834, 2896) => Some(413426), // Marzipan: chocolate does.
             _ => None,
         })
     }

@@ -55974,6 +55974,1220 @@
       ],
       "enabled": true,
       "job": 45
+    },
+    {
+      "id": 3958840,
+      "title_string_id": 413080,
+      "intro_text_string_id": 413079,
+      "description_string_id": 413081,
+      "end_text_string_id": 413082,
+      "giver_npc_id": 9500000841,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 413214,
+          "npc_id": 9500000824,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413214."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 413079, 413080, 413081, 413082: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958841,
+      "title_string_id": 413084,
+      "intro_text_string_id": 413083,
+      "description_string_id": 413085,
+      "end_text_string_id": 413086,
+      "giver_npc_id": 9500000824,
+      "prerequisite_quest_ids": [
+        3958840
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 413217,
+          "node_type": "quest-baby-horse",
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413217, 413218: the baby horses near Skysong Ledge."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five of the seven that hide there."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 413539,
+          "npc_id": 9500000824,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413539."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 413083, 413084, 413085, 413086: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958842,
+      "title_string_id": 413088,
+      "intro_text_string_id": 413087,
+      "description_string_id": 413089,
+      "end_text_string_id": 413090,
+      "giver_npc_id": 9500000824,
+      "prerequisite_quest_ids": [
+        3958841
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 413221,
+          "npc_id": 9500000843,
+          "dialogue_string_id": 413352,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 413352
+            },
+            {
+              "text_id": 413354
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413221, spoken 413352 and 413354."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 413539,
+          "npc_id": 9500000824,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413539."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 413087, 413088, 413089, 413090: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958843,
+      "title_string_id": 413092,
+      "intro_text_string_id": 413091,
+      "description_string_id": 413093,
+      "end_text_string_id": 413094,
+      "giver_npc_id": 9500000824,
+      "prerequisite_quest_ids": [
+        3958842
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 413225,
+          "npc_id": 9500006060,
+          "dialogue_string_id": 413359,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 413359
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413225, spoken 413359."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 413543,
+          "npc_id": 9500000864,
+          "dialogue_string_id": 413365,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 413365,
+              "choices": [
+                {
+                  "response_text_id": 413366,
+                  "then": [
+                    {
+                      "text_id": 413371,
+                      "response_text_id": 413367
+                    }
+                  ]
+                },
+                {
+                  "response_text_id": 413368,
+                  "then": [
+                    {
+                      "text_id": 413385,
+                      "response_text_id": 413367
+                    }
+                  ]
+                },
+                {
+                  "response_text_id": 413367
+                }
+              ]
+            },
+            {
+              "text_id": 413372,
+              "choices": [
+                {
+                  "response_text_id": 413381,
+                  "then": [
+                    {
+                      "text_id": 413382,
+                      "response_text_id": 413373
+                    }
+                  ]
+                },
+                {
+                  "response_text_id": 413383,
+                  "then": [
+                    {
+                      "text_id": 413384,
+                      "response_text_id": 413373
+                    }
+                  ]
+                },
+                {
+                  "response_text_id": 413373
+                }
+              ]
+            },
+            {
+              "text_id": 413374,
+              "choices": [
+                {
+                  "response_text_id": 413375,
+                  "then": [
+                    {
+                      "text_id": 413376,
+                      "response_text_id": 413379
+                    }
+                  ]
+                },
+                {
+                  "response_text_id": 413377,
+                  "then": [
+                    {
+                      "text_id": 413378,
+                      "response_text_id": 413379
+                    }
+                  ]
+                },
+                {
+                  "response_text_id": 413379
+                }
+              ]
+            },
+            {
+              "text_id": 413380
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413543, 413544; the talk 413365 to 413385."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Every answer leads on: after a silly one the button asks the right question."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 413545,
+          "npc_id": 9500006060,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413545."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 413091, 413092, 413093, 413094: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958844,
+      "title_string_id": 413096,
+      "intro_text_string_id": 413095,
+      "description_string_id": 413097,
+      "end_text_string_id": 413098,
+      "giver_npc_id": 9500006060,
+      "prerequisite_quest_ids": [
+        3958843
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 413229,
+          "npc_id": 9500000856,
+          "dialogue_string_id": 413392,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 413392
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413229, spoken 413392."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 413547,
+          "node_type": "quest-sniffle-plant",
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413547, 413548, 413394: to the west of Silverspark."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five of the six that grow there."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 413549,
+          "npc_id": 9500000856,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413549."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 12,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Twelve coins, a little more than an errand; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 413095, 413096, 413097, 413098: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958845,
+      "title_string_id": 413100,
+      "intro_text_string_id": 413099,
+      "description_string_id": 413101,
+      "end_text_string_id": 413102,
+      "giver_npc_id": 9500000856,
+      "prerequisite_quest_ids": [
+        3958844
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 413233,
+          "npc_id": 9500006060,
+          "dialogue_string_id": 413398,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 413398
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413233, spoken 413398."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 413551,
+          "npc_id": 9500000843,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413551."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 413099, 413100, 413101, 413102: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958846,
+      "title_string_id": 413104,
+      "intro_text_string_id": 413103,
+      "description_string_id": 413105,
+      "end_text_string_id": 413106,
+      "giver_npc_id": 9500000843,
+      "prerequisite_quest_ids": [
+        3958845
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 413237,
+          "npc_id": 9500000864,
+          "dialogue_string_id": 413404,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 413404
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413237, spoken 413404."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 413553,
+          "node_type": "quest-mysterious-plant",
+          "quantity": 6,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413553, 413404: in the western part of the forest."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Six of the eight. The timed game of goal 413555 is played as this walk through the forest, without a clock."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 413557,
+          "npc_id": 9500000843,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413557."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 12,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Twelve coins, a little more than an errand; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 413103, 413104, 413105, 413106: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958847,
+      "title_string_id": 413108,
+      "intro_text_string_id": 413107,
+      "description_string_id": 413109,
+      "end_text_string_id": 413110,
+      "giver_npc_id": 9500000843,
+      "prerequisite_quest_ids": [
+        3958846
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 413241,
+          "node_type": "quest-mature-plant",
+          "quantity": 4,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413241, 413242: in the western part of Unicorn Forest."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Four of the five."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 413561,
+          "npc_id": 9500006061,
+          "dialogue_string_id": 413410,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 413410
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413561, spoken 413410."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 413563,
+          "npc_id": 9500000864,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413563."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 12,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Twelve coins, a little more than an errand; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 413107, 413108, 413109, 413110: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958848,
+      "title_string_id": 413112,
+      "intro_text_string_id": 413111,
+      "description_string_id": 413113,
+      "end_text_string_id": 413114,
+      "giver_npc_id": 9500000864,
+      "prerequisite_quest_ids": [
+        3958847
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 413245,
+          "npc_id": 9500000856,
+          "dialogue_string_id": 413414,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 413414
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413245, spoken 413414."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 413574,
+          "npc_id": 9500000834,
+          "dialogue_string_id": 413418,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 413418
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413574, spoken 413418."
+            }
+          ]
+        },
+        {
+          "kind": "deliver_item",
+          "id": 3,
+          "text_string_id": 413583,
+          "npc_id": 9500000834,
+          "item_id": 2895,
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413583, 413584, answered with 413422."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Bought from Razzle, who sells it."
+            }
+          ]
+        },
+        {
+          "kind": "deliver_item",
+          "id": 4,
+          "text_string_id": 413585,
+          "npc_id": 9500000834,
+          "item_id": 2896,
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413585, 413586, answered with 413426."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Bought from Razzle, who sells it."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 413587,
+          "npc_id": 9500000856,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413587."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 38,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Thirty-eight coins: the two ice creams cost 24, and fourteen are left for the way; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 413111, 413112, 413113, 413114: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958849,
+      "title_string_id": 413116,
+      "intro_text_string_id": 413115,
+      "description_string_id": 413117,
+      "end_text_string_id": 413118,
+      "giver_npc_id": 9500000856,
+      "prerequisite_quest_ids": [
+        3958848
+      ],
+      "objectives": [
+        {
+          "kind": "any_of",
+          "id": 1,
+          "text_string_id": 413249,
+          "count": 5,
+          "alternatives": [
+            {
+              "kind": "talk_to_npc",
+              "npc_id": 9500006063
+            },
+            {
+              "kind": "talk_to_npc",
+              "npc_id": 9500006064
+            },
+            {
+              "kind": "talk_to_npc",
+              "npc_id": 9500006065
+            },
+            {
+              "kind": "talk_to_npc",
+              "npc_id": 9500006066
+            },
+            {
+              "kind": "talk_to_npc",
+              "npc_id": 9500006067
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413249, 413250: the rest of the Unicorns in Unicorn Forest."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five of them."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 413549,
+          "npc_id": 9500000856,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413549."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 413115, 413116, 413117, 413118: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958850,
+      "title_string_id": 413120,
+      "intro_text_string_id": 413119,
+      "description_string_id": 413121,
+      "end_text_string_id": 413122,
+      "giver_npc_id": 9500000856,
+      "prerequisite_quest_ids": [
+        3958849
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 413254,
+          "npc_id": 9500000864,
+          "dialogue_string_id": 413434,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 413434
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413254, spoken 413434."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 413639,
+          "node_type": "quest-xeydia-plant",
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413639, 413640: in the southern part of the forest."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five of the six. The timed game of goal 413642 is played as this walk through the forest, without a clock."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 413645,
+          "npc_id": 9500000864,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413645."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 12,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Twelve coins, a little more than an errand; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 413119, 413120, 413121, 413122: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958851,
+      "title_string_id": 413124,
+      "intro_text_string_id": 413123,
+      "description_string_id": 413125,
+      "end_text_string_id": 413126,
+      "giver_npc_id": 9500000864,
+      "prerequisite_quest_ids": [
+        3958850
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 413257,
+          "npc_id": 9500000863,
+          "dialogue_string_id": 413448,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 413448
+            },
+            {
+              "text_id": 413450
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413257, spoken 413448 and 413450."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 413551,
+          "npc_id": 9500006062,
+          "dialogue_string_id": 413455,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 413455
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413551, spoken 413455."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 413656,
+          "npc_id": 9500000863,
+          "dialogue_string_id": 413461,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 413461,
+              "choices": [
+                {
+                  "response_text_id": 413462,
+                  "then": [
+                    {
+                      "text_id": 413471,
+                      "response_text_id": 413463
+                    }
+                  ]
+                },
+                {
+                  "response_text_id": 413464,
+                  "then": [
+                    {
+                      "text_id": 413493,
+                      "response_text_id": 413463
+                    }
+                  ]
+                },
+                {
+                  "response_text_id": 413463
+                }
+              ]
+            },
+            {
+              "text_id": 413474,
+              "choices": [
+                {
+                  "response_text_id": 413475,
+                  "then": [
+                    {
+                      "text_id": 413476,
+                      "response_text_id": 413481
+                    }
+                  ]
+                },
+                {
+                  "response_text_id": 413478,
+                  "then": [
+                    {
+                      "text_id": 413479,
+                      "response_text_id": 413481
+                    }
+                  ]
+                },
+                {
+                  "response_text_id": 413481
+                }
+              ]
+            },
+            {
+              "text_id": 413482,
+              "choices": [
+                {
+                  "response_text_id": 413486,
+                  "then": [
+                    {
+                      "text_id": 413487,
+                      "response_text_id": 413483
+                    }
+                  ]
+                },
+                {
+                  "response_text_id": 413489,
+                  "then": [
+                    {
+                      "text_id": 413490,
+                      "response_text_id": 413483
+                    }
+                  ]
+                },
+                {
+                  "response_text_id": 413483
+                }
+              ]
+            },
+            {
+              "text_id": 413484
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413656, 413657; the talk 413461 to 413493."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Every answer leads on: after a silly one the button asks the right question."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 413237,
+          "npc_id": 9500000864,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413237."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 12,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Twelve coins, a little more than an errand; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 413123, 413124, 413125, 413126: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958852,
+      "title_string_id": 413128,
+      "intro_text_string_id": 413127,
+      "description_string_id": 413129,
+      "end_text_string_id": 413130,
+      "giver_npc_id": 9500000864,
+      "prerequisite_quest_ids": [
+        3958851
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 413261,
+          "node_type": "quest-xeydia-flower",
+          "quantity": 8,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413261, 413262: scattered throughout Unicorn Forest."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Eight of the ten."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 413665,
+          "npc_id": 9500000864,
+          "dialogue_string_id": 413499,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 413499
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413665, spoken 413499."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 413671,
+          "npc_id": 9500000863,
+          "dialogue_string_id": 413503,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 413503
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413671, spoken 413503."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 413675,
+          "npc_id": 9500000843,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413675."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 12,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Twelve coins, a little more than an errand; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 413127, 413128, 413129, 413130: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
     }
   ]
 }

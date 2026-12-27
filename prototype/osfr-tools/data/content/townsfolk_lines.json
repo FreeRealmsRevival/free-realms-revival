@@ -1281,7 +1281,15 @@
   {"npc_id": 9500006031, "name": "Holly Singsong", "town": "spawned", "string_ids": [6303784]},
   {"npc_id": 9500006032, "name": "Lika", "town": "spawned", "string_ids": [6303785]},
   {"npc_id": 9500006033, "name": "Kronk", "town": "spawned", "string_ids": [6303786]},
-  {"npc_id": 9500006034, "name": "Grick", "town": "spawned", "string_ids": [6303787]}
+  {"npc_id": 9500006034, "name": "Grick", "town": "spawned", "string_ids": [6303787]},
+  {"npc_id": 9500006060, "name": "Sadie", "town": "spawned", "string_ids": [6303795]},
+  {"npc_id": 9500006061, "name": "Xeydia", "town": "spawned", "string_ids": [6303788]},
+  {"npc_id": 9500006062, "name": "Princess Dreamdust", "town": "spawned", "string_ids": [6303789]},
+  {"npc_id": 9500006063, "name": "Unicorn", "town": "spawned", "string_ids": [6303790]},
+  {"npc_id": 9500006064, "name": "Unicorn", "town": "spawned", "string_ids": [6303791]},
+  {"npc_id": 9500006065, "name": "Unicorn", "town": "spawned", "string_ids": [6303792]},
+  {"npc_id": 9500006066, "name": "Unicorn", "town": "spawned", "string_ids": [6303793]},
+  {"npc_id": 9500006067, "name": "Unicorn", "town": "spawned", "string_ids": [6303794]}
  ],
  "texts": {
   "6300000": "I hide the eggs, I count the eggs, and I still find one in my shoe every spring.",
@@ -3163,6 +3171,14 @@
   "6303784": "I hum on the way to work, I hum on the way home, and at lunch I whistle.",
   "6303785": "Prank? What prank? Lika was napping. All day. In three places.",
   "6303786": "Kronk did nothing. Kronk did it very quietly, too.",
-  "6303787": "Who told on us? It was the ants, wasn't it?"
+  "6303787": "Who told on us? It was the ants, wasn't it?",
+  "6303788": "Watch your feet. Every one of these has a name.",
+  "6303789": "I came as fast as four hooves could carry me.",
+  "6303790": "Bless me. That's the polite thing to say around here.",
+  "6303791": "I like the quiet part of the forest. Shh. There it is.",
+  "6303792": "Yes, it's a real horn. No, you can't hang your hat on it.",
+  "6303793": "The moss on this side tastes like rain.",
+  "6303794": "If you see something sparkle in the grass, that's just us passing by.",
+  "6303795": "Act natural. Talk about the weather. Druids never listen to weather talk."
  }
 }

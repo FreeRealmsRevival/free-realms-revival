@@ -9801,6 +9801,168 @@
         "placement_y_offset": "(R) Quest 3958834: the tome near the druid academy; spot and body are chosen.",
         "drop_table": "(R) Personal quest interaction; no inventory drop."
       }
+    },
+    {
+      "key": "quest-baby-horse",
+      "name": "Baby Horse",
+      "name_id": 413979,
+      "model_id": 3816,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "name": "Global.Text 413979.",
+        "name_id": "Global.Text 413979.",
+        "model_id": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "scale": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-sniffle-plant",
+      "name": "Sniffle Soothing Plant",
+      "name_id": 413986,
+      "model_id": 670,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "name": "Global.Text 413986.",
+        "name_id": "Global.Text 413986.",
+        "model_id": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "scale": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-mysterious-plant",
+      "name": "Mysterious Plant",
+      "name_id": 413987,
+      "model_id": 3439,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "name": "Global.Text 413987.",
+        "name_id": "Global.Text 413987.",
+        "model_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "scale": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-mature-plant",
+      "name": "Mature Mysterious Plant",
+      "name_id": 413989,
+      "model_id": 789,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "name": "Global.Text 413989.",
+        "name_id": "Global.Text 413989.",
+        "model_id": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "scale": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-xeydia-plant",
+      "name": "Mysterious Plant",
+      "name_id": 413987,
+      "model_id": 3439,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "name": "Global.Text 413987.",
+        "name_id": "Global.Text 413987.",
+        "model_id": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "scale": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-xeydia-flower",
+      "name": "Mysterious Plant",
+      "name_id": 413987,
+      "model_id": 789,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "name": "Global.Text 413987.",
+        "name_id": "Global.Text 413987.",
+        "model_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "scale": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
     }
   ],
   "pools": [
@@ -15357,6 +15519,96 @@
         "zone_definition_id": "(R) Quest 3958834: the tome near the druid academy; spot and body are chosen.",
         "node_type": "(R) Quest 3958834: the tome near the druid academy; spot and body are chosen.",
         "max_active_nodes": "(R) Quest 3958834: the tome near the druid academy; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-baby-horse",
+      "zone_definition_id": 1,
+      "node_type": "quest-baby-horse",
+      "max_active_nodes": 7,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "node_type": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-sniffle-plant",
+      "zone_definition_id": 1,
+      "node_type": "quest-sniffle-plant",
+      "max_active_nodes": 6,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "node_type": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-mysterious-plant",
+      "zone_definition_id": 1,
+      "node_type": "quest-mysterious-plant",
+      "max_active_nodes": 8,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "node_type": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-mature-plant",
+      "zone_definition_id": 1,
+      "node_type": "quest-mature-plant",
+      "max_active_nodes": 5,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "node_type": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-xeydia-plant",
+      "zone_definition_id": 1,
+      "node_type": "quest-xeydia-plant",
+      "max_active_nodes": 6,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "node_type": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-xeydia-flower",
+      "zone_definition_id": 1,
+      "node_type": "quest-xeydia-flower",
+      "max_active_nodes": 10,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "node_type": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
         "respawn_seconds": "(R) As the other personal quest nodes."
       }
     }
@@ -36962,6 +37214,720 @@
         "position": "(R) Quest 3958834: the tome near the druid academy; spot and body are chosen. Height from the terrain files.",
         "heading": "(R) Unrotated.",
         "zone_definition_id": "(R) Quest 3958834: the tome near the druid academy; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101437,
+      "pool_key": "quest-baby-horse",
+      "zone_definition_id": 1,
+      "position": [
+        917.0,
+        10.9,
+        1296.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101438,
+      "pool_key": "quest-baby-horse",
+      "zone_definition_id": 1,
+      "position": [
+        917.0,
+        10.45,
+        1314.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101439,
+      "pool_key": "quest-baby-horse",
+      "zone_definition_id": 1,
+      "position": [
+        953.0,
+        12.15,
+        1302.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101440,
+      "pool_key": "quest-baby-horse",
+      "zone_definition_id": 1,
+      "position": [
+        965.0,
+        13.8,
+        1300.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101441,
+      "pool_key": "quest-baby-horse",
+      "zone_definition_id": 1,
+      "position": [
+        923.0,
+        12.9,
+        1248.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101442,
+      "pool_key": "quest-baby-horse",
+      "zone_definition_id": 1,
+      "position": [
+        911.0,
+        12.7,
+        1234.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101443,
+      "pool_key": "quest-baby-horse",
+      "zone_definition_id": 1,
+      "position": [
+        941.0,
+        14.2,
+        1231.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958841: a foal near Skysong Ledge; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101444,
+      "pool_key": "quest-sniffle-plant",
+      "zone_definition_id": 1,
+      "position": [
+        792.0,
+        25.3,
+        1217.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101445,
+      "pool_key": "quest-sniffle-plant",
+      "zone_definition_id": 1,
+      "position": [
+        786.0,
+        26.5,
+        1210.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101446,
+      "pool_key": "quest-sniffle-plant",
+      "zone_definition_id": 1,
+      "position": [
+        778.0,
+        26.8,
+        1212.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101447,
+      "pool_key": "quest-sniffle-plant",
+      "zone_definition_id": 1,
+      "position": [
+        772.0,
+        27.6,
+        1204.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101448,
+      "pool_key": "quest-sniffle-plant",
+      "zone_definition_id": 1,
+      "position": [
+        766.0,
+        28.55,
+        1201.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101449,
+      "pool_key": "quest-sniffle-plant",
+      "zone_definition_id": 1,
+      "position": [
+        778.0,
+        27.8,
+        1200.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958844: a soothing plant west of Silverspark; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101450,
+      "pool_key": "quest-mysterious-plant",
+      "zone_definition_id": 1,
+      "position": [
+        766.0,
+        34.8,
+        1096.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101451,
+      "pool_key": "quest-mysterious-plant",
+      "zone_definition_id": 1,
+      "position": [
+        778.0,
+        33.9,
+        1104.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101452,
+      "pool_key": "quest-mysterious-plant",
+      "zone_definition_id": 1,
+      "position": [
+        790.0,
+        33.2,
+        1112.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101453,
+      "pool_key": "quest-mysterious-plant",
+      "zone_definition_id": 1,
+      "position": [
+        784.0,
+        33.3,
+        1126.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101454,
+      "pool_key": "quest-mysterious-plant",
+      "zone_definition_id": 1,
+      "position": [
+        774.0,
+        32.7,
+        1142.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101455,
+      "pool_key": "quest-mysterious-plant",
+      "zone_definition_id": 1,
+      "position": [
+        788.0,
+        31.8,
+        1140.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101456,
+      "pool_key": "quest-mysterious-plant",
+      "zone_definition_id": 1,
+      "position": [
+        776.0,
+        31.3,
+        1160.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101457,
+      "pool_key": "quest-mysterious-plant",
+      "zone_definition_id": 1,
+      "position": [
+        790.0,
+        30.1,
+        1162.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958846: a new plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101458,
+      "pool_key": "quest-mature-plant",
+      "zone_definition_id": 1,
+      "position": [
+        752.0,
+        33.4,
+        1114.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101459,
+      "pool_key": "quest-mature-plant",
+      "zone_definition_id": 1,
+      "position": [
+        746.0,
+        33.1,
+        1130.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101460,
+      "pool_key": "quest-mature-plant",
+      "zone_definition_id": 1,
+      "position": [
+        754.0,
+        33.6,
+        1138.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101461,
+      "pool_key": "quest-mature-plant",
+      "zone_definition_id": 1,
+      "position": [
+        764.0,
+        33.8,
+        1114.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101462,
+      "pool_key": "quest-mature-plant",
+      "zone_definition_id": 1,
+      "position": [
+        768.0,
+        33.7,
+        1132.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958847: a grown plant in the western forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101463,
+      "pool_key": "quest-xeydia-plant",
+      "zone_definition_id": 1,
+      "position": [
+        754.0,
+        26.0,
+        1296.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101464,
+      "pool_key": "quest-xeydia-plant",
+      "zone_definition_id": 1,
+      "position": [
+        762.0,
+        27.0,
+        1304.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101465,
+      "pool_key": "quest-xeydia-plant",
+      "zone_definition_id": 1,
+      "position": [
+        772.0,
+        27.0,
+        1308.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101466,
+      "pool_key": "quest-xeydia-plant",
+      "zone_definition_id": 1,
+      "position": [
+        756.0,
+        26.7,
+        1320.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101467,
+      "pool_key": "quest-xeydia-plant",
+      "zone_definition_id": 1,
+      "position": [
+        768.0,
+        26.9,
+        1326.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101468,
+      "pool_key": "quest-xeydia-plant",
+      "zone_definition_id": 1,
+      "position": [
+        780.0,
+        26.7,
+        1334.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958850: one of Xeydia's plants in the southern forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101469,
+      "pool_key": "quest-xeydia-flower",
+      "zone_definition_id": 1,
+      "position": [
+        752.0,
+        33.2,
+        1120.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101470,
+      "pool_key": "quest-xeydia-flower",
+      "zone_definition_id": 1,
+      "position": [
+        776.0,
+        33.9,
+        1120.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101471,
+      "pool_key": "quest-xeydia-flower",
+      "zone_definition_id": 1,
+      "position": [
+        790.0,
+        30.1,
+        1160.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101472,
+      "pool_key": "quest-xeydia-flower",
+      "zone_definition_id": 1,
+      "position": [
+        766.0,
+        31.4,
+        1160.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101473,
+      "pool_key": "quest-xeydia-flower",
+      "zone_definition_id": 1,
+      "position": [
+        780.0,
+        27.8,
+        1200.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101474,
+      "pool_key": "quest-xeydia-flower",
+      "zone_definition_id": 1,
+      "position": [
+        794.0,
+        25.15,
+        1217.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101475,
+      "pool_key": "quest-xeydia-flower",
+      "zone_definition_id": 1,
+      "position": [
+        760.0,
+        26.4,
+        1296.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101476,
+      "pool_key": "quest-xeydia-flower",
+      "zone_definition_id": 1,
+      "position": [
+        772.0,
+        26.8,
+        1326.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101477,
+      "pool_key": "quest-xeydia-flower",
+      "zone_definition_id": 1,
+      "position": [
+        825.0,
+        18.45,
+        1274.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101478,
+      "pool_key": "quest-xeydia-flower",
+      "zone_definition_id": 1,
+      "position": [
+        843.0,
+        15.65,
+        1310.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen."
       }
     }
   ]

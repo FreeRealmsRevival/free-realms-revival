@@ -51098,6 +51098,2561 @@
           }
         ]
       }
+    },
+    {
+      "npc_id": 9500006060,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Sadie",
+      "name_reason": null,
+      "name_string_id": 3431,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 3431
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sunstone Valley",
+      "zone_id": 15,
+      "zone_reason": null,
+      "region_pages": [
+        "Sunstone Valley"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "The suspicious horse, spying on the druids"
+      ],
+      "roles": [
+        "quest_giver"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 413224, 413226, 413544: outside Green Watch."
+      ],
+      "quests_given": [
+        {
+          "quest_id": 3958844,
+          "title": "Allergy Season Already?",
+          "title_string_id": 413096,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413095, 413096: this offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958844
+      ],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "She takes back the tasks she gives; the quest rows name her.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        945.5,
+        23.8,
+        1076.0
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.992713,
+        0.0,
+        0.120503
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Beside the boulder and the tree east of the camp; the spot is chosen. Drawn while the player helps her.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Beside the boulder and the tree east of the camp; the spot is chosen. Drawn while the player helps her."
+        }
+      ],
+      "heading": 2.9,
+      "model_id": 4759,
+      "model_file_name": "horse_f_nosaddle.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "appears_after": 3958842,
+        "leaves_after": 3958845
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the boulder and the tree east of the camp; the spot is chosen. Drawn while the player helps her."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the boulder and the tree east of the camp; the spot is chosen. Drawn while the player helps her."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the boulder and the tree east of the camp; the spot is chosen. Drawn while the player helps her."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the boulder and the tree east of the camp; the spot is chosen. Drawn while the player helps her."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the boulder and the tree east of the camp; the spot is chosen. Drawn while the player helps her."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413224, 413226, 413544: outside Green Watch."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the boulder and the tree east of the camp; the spot is chosen. Drawn while the player helps her."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006061,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Xeydia",
+      "name_reason": null,
+      "name_string_id": 413066,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 413066
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sunstone Valley",
+      "zone_id": 15,
+      "zone_reason": null,
+      "region_pages": [
+        "Sunstone Valley"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "The mysterious stranger in Unicorn Forest"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        764.0,
+        33.7,
+        1126.0
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.389418,
+        0.0,
+        0.921061
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Among the mature plants; the spot is chosen. Drawn only while she is to be confronted.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Among the mature plants; the spot is chosen. Drawn only while she is to be confronted."
+        }
+      ],
+      "heading": 0.8,
+      "model_id": 456,
+      "model_file_name": "fairy_druid_f.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "quest": 3958847,
+        "objectives": [
+          2
+        ]
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Among the mature plants; the spot is chosen. Drawn only while she is to be confronted."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Among the mature plants; the spot is chosen. Drawn only while she is to be confronted."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Among the mature plants; the spot is chosen. Drawn only while she is to be confronted."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Among the mature plants; the spot is chosen. Drawn only while she is to be confronted."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Among the mature plants; the spot is chosen. Drawn only while she is to be confronted."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413561, 413562: she has appeared in Unicorn Forest."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Among the mature plants; the spot is chosen. Drawn only while she is to be confronted."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006062,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Princess Dreamdust",
+      "name_reason": null,
+      "name_string_id": 413057,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 413057
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sunstone Valley",
+      "zone_id": 15,
+      "zone_reason": null,
+      "region_pages": [
+        "Sunstone Valley"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "The princess, come to Green Watch"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        934.0,
+        23.2,
+        1056.0
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.841471,
+        0.0,
+        0.540302
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Between Yarith and Xeydia; the spot is chosen. Drawn only while she helps there.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Between Yarith and Xeydia; the spot is chosen. Drawn only while she helps there."
+        }
+      ],
+      "heading": -2.0,
+      "model_id": 4759,
+      "model_file_name": "horse_f_nosaddle.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "quest": 3958851,
+        "objectives": [
+          2,
+          3,
+          4
+        ]
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Between Yarith and Xeydia; the spot is chosen. Drawn only while she helps there."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Between Yarith and Xeydia; the spot is chosen. Drawn only while she helps there."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Between Yarith and Xeydia; the spot is chosen. Drawn only while she helps there."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Between Yarith and Xeydia; the spot is chosen. Drawn only while she helps there."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Between Yarith and Xeydia; the spot is chosen. Drawn only while she helps there."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413654: Princess Dreamdust has come to Green Watch."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Between Yarith and Xeydia; the spot is chosen. Drawn only while she helps there."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006063,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Unicorn",
+      "name_reason": null,
+      "name_string_id": 4905,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 4905
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sunstone Valley",
+      "zone_id": 15,
+      "zone_reason": null,
+      "region_pages": [
+        "Sunstone Valley"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Unicorn of Unicorn Forest"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        819.0,
+        17.65,
+        1286.0
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.198669,
+        0.0,
+        0.980067
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The spot in the forest and the shared body are chosen.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The spot in the forest and the shared body are chosen."
+        }
+      ],
+      "heading": 0.4,
+      "model_id": 4761,
+      "model_file_name": "horse_unicorn_nosaddle.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006064,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Unicorn",
+      "name_reason": null,
+      "name_string_id": 4905,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 4905
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sunstone Valley",
+      "zone_id": 15,
+      "zone_reason": null,
+      "region_pages": [
+        "Sunstone Valley"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Unicorn of Unicorn Forest"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        837.0,
+        16.3,
+        1292.0
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.564642,
+        0.0,
+        0.825336
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The spot in the forest and the shared body are chosen.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The spot in the forest and the shared body are chosen."
+        }
+      ],
+      "heading": -1.2,
+      "model_id": 4761,
+      "model_file_name": "horse_unicorn_nosaddle.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006065,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Unicorn",
+      "name_reason": null,
+      "name_string_id": 4905,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 4905
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sunstone Valley",
+      "zone_id": 15,
+      "zone_reason": null,
+      "region_pages": [
+        "Sunstone Valley"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Unicorn of Unicorn Forest"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        855.0,
+        15.7,
+        1286.0
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.891207,
+        0.0,
+        0.453596
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The spot in the forest and the shared body are chosen.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The spot in the forest and the shared body are chosen."
+        }
+      ],
+      "heading": 2.2,
+      "model_id": 4761,
+      "model_file_name": "horse_unicorn_nosaddle.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006066,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Unicorn",
+      "name_reason": null,
+      "name_string_id": 4905,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 4905
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sunstone Valley",
+      "zone_id": 15,
+      "zone_reason": null,
+      "region_pages": [
+        "Sunstone Valley"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Unicorn of Unicorn Forest"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        801.0,
+        22.15,
+        1250.0
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.479426,
+        0.0,
+        0.877583
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The spot in the forest and the shared body are chosen.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The spot in the forest and the shared body are chosen."
+        }
+      ],
+      "heading": 1.0,
+      "model_id": 4761,
+      "model_file_name": "horse_unicorn_nosaddle.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006067,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Unicorn",
+      "name_reason": null,
+      "name_string_id": 4905,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 4905
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sunstone Valley",
+      "zone_id": 15,
+      "zone_reason": null,
+      "region_pages": [
+        "Sunstone Valley"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Unicorn of Unicorn Forest"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        843.0,
+        18.45,
+        1262.0
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.932039,
+        0.0,
+        0.362358
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The spot in the forest and the shared body are chosen.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The spot in the forest and the shared body are chosen."
+        }
+      ],
+      "heading": -2.4,
+      "model_id": 4761,
+      "model_file_name": "horse_unicorn_nosaddle.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the forest and the shared body are chosen."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 4905; 413248, 413250: the rest of the Unicorns in Unicorn Forest."
+          }
+        ]
+      }
     }
   ]
 }
