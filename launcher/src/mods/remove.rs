@@ -1,5 +1,5 @@
 //! Take a mod out of the launcher's folder for good. For a world it is then as with a mod that is off.
-use super::{Found, MANIFEST};
+use super::{Found, MANIFEST, MAX_MANIFEST, Manifest, bounded_read};
 use crate::{Result, bring};
 use std::{
     fs::{self, File, TryLockError},
@@ -7,6 +7,7 @@ use std::{
 };
 
 const NOT_OURS: &str = "This folder is not a mod of this launcher, or it is a link. Nothing was deleted. Press Open mods folder to look at it.";
+const CHANGED: &str = "This mod was moved or changed. Nothing was deleted. Try again.";
 
 /// Whether [`remove`] would take it: a real folder with a real `mod.json`, straight inside `mods`.
 pub fn removable(found: &Found, mods: &Path) -> bool {
@@ -22,9 +23,18 @@ pub fn remove(found: &Found, root: &Path) -> Result<()> {
     if world_runs(root) {
         return Err("Your world is still running. Close the game first, then remove the mod.".into());
     }
+    if fs::symlink_metadata(&found.folder).is_err() {
+        return Err(CHANGED.into());
+    }
     if !removable(found, &mods) {
         return Err(NOT_OURS.into());
     }
+    // The question named this mod: another one that lies there by now stays.
+    let now = bounded_read(&found.folder.join(MANIFEST), MAX_MANIFEST).and_then(|bytes| Manifest::parse(&bytes)).ok();
+    if now != found.manifest {
+        return Err(CHANGED.into());
+    }
+    clear_leftovers(&mods);
     // `list` passes over names that begin with a dot, so half a mod is never seen.
     let aside = mods.join(format!(".{}.gone", found.title));
     let failed = |error| format!("The mod could not be removed, and is as it was. Is one of its files open? ({error})");
@@ -33,6 +43,17 @@ pub fn remove(found: &Found, root: &Path) -> Result<()> {
     }
     fs::rename(&found.folder, &aside).map_err(failed)?;
     fs::remove_dir_all(&aside).map_err(|error| format!("The mod is removed, but some of its files are still in {}. ({error})", aside.display()))
+}
+
+/// What an earlier removal could not delete: real folders named `.NAME.gone`, straight inside `mods`.
+fn clear_leftovers(mods: &Path) {
+    for entry in fs::read_dir(mods).into_iter().flatten().flatten() {
+        let name = entry.file_name();
+        let ours = name.to_str().and_then(|name| name.strip_prefix('.')?.strip_suffix(".gone")).is_some_and(|title| !title.is_empty() && !title.starts_with('.'));
+        if ours && entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+            let _ = fs::remove_dir_all(entry.path());
+        }
+    }
 }
 
 /// Whether a server has the own world, also one that another launcher window started: it holds this file.

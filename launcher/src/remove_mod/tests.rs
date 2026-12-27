@@ -58,6 +58,28 @@ fn a_broken_mod_goes_too_but_a_folder_that_is_no_mod_stays() {
     fs::remove_dir_all(root).unwrap();
 }
 
+#[test]
+fn a_mod_that_changed_while_the_question_was_open_stays() {
+    let root = root("changed", &["hat", "sky"]);
+    let asked = found(&root, "hat");
+    let folder = root.join("mods/hat");
+    let text = fs::read_to_string(folder.join("mod.json")).unwrap();
+    fs::write(folder.join("mod.json"), text.replace("1.0", "2.0")).unwrap();
+    assert!(mods::remove(&asked, &root).unwrap_err().contains("moved or changed"));
+    fs::write(folder.join("mod.json"), text).unwrap();
+    // Switched off in another window.
+    fs::rename(&folder, root.join("mods/hat.off")).unwrap();
+    assert!(mods::remove(&asked, &root).unwrap_err().contains("moved or changed"));
+    assert_eq!(names(&root), ["hat.off", "sky"]);
+    // What an earlier removal left goes with the next one; other hidden folders stay.
+    for name in [".old.gone", ".gone", ".keep"] {
+        fs::create_dir_all(root.join("mods").join(name).join("client")).unwrap();
+    }
+    mods::remove(&found(&root, "sky"), &root).unwrap();
+    assert_eq!(names(&root), [".gone", ".keep", "hat.off"]);
+    fs::remove_dir_all(root).unwrap();
+}
+
 #[cfg(unix)]
 #[test]
 fn nothing_is_deleted_through_a_link() {

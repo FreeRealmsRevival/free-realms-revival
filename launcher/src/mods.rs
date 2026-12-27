@@ -966,6 +966,8 @@ pub fn add_zip(zip: &Path, mods: &Path) -> Result<Manifest> {
 /// The same, or in the place of `old`, which stays as it is if anything fails.
 fn add(zip: &[u8], mods: &Path, old: Option<&Found>) -> Result<Manifest> {
     let mut files = unzip(zip)?;
+    // The Mac's Finder keeps its own notes about each file in this folder.
+    files.retain(|(name, _)| !name.starts_with("__MACOSX/"));
     let at = files
         .iter()
         .filter_map(|(name, _)| name.strip_suffix(MANIFEST))

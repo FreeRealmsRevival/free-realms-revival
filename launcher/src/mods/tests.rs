@@ -202,6 +202,10 @@ fn a_zip_adds_one_mod_and_nothing_outside_it() {
     let mac = manifest("mac");
     add(&[("mac/.DS_Store", b"x"), ("mac/mod.json", &mac), ("mac/client/.DS_Store", b"x"), ("mac/client/bell.mp3", b"ID3xx"), ("__MACOSX/mac/._mod.json", b"x")]).unwrap();
     assert!(!scratch.mods().join("mac/.DS_Store").exists() && !scratch.mods().join("mac/client/.DS_Store").exists());
+    // As it packs a mod.json and a client folder that were selected themselves.
+    let bare = manifest("mac-bare");
+    add(&[("mod.json", &bare), ("__MACOSX/._mod.json", b"x"), ("client/bell.mp3", b"ID3xx"), ("__MACOSX/client/._bell.mp3", b"x")]).unwrap();
+    assert!(scratch.mods().join("mac-bare/client/bell.mp3").is_file() && !scratch.mods().join("mac-bare/__MACOSX").exists());
     assert!(!scratch.0.join("evil.mp3").exists());
 }
 

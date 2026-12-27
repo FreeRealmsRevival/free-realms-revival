@@ -13,9 +13,9 @@ fn name(found: &Found) -> &str {
 /// What the player should know first. `ours`: a pack that the launcher can get again.
 fn words(found: &Found, ours: bool) -> [&'static str; 3] {
     [
-        "Its folder and everything in it is deleted from this computer.",
+        "This deletes the mod's folder and everything in it from this computer.",
         if found.world || found.text + found.things > 0 {
-            "In your own worlds it is then as if it were switched off. Its items, rides, house pieces and running quests are hidden, but they stay in the save. They come back when you add the same mod again."
+            "In your own worlds it is then as if it were switched off. Its items, rides, house pieces and quests in progress are hidden, but they stay in the save. They come back when you add the same mod again."
         } else {
             "It only changes how the game looks and sounds. Your characters and worlds stay as they are."
         },

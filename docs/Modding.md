@@ -52,8 +52,9 @@ launcher brings a newer one, the button says **Update**, and the pack stays on o
 replace a mod you already have, remove the old one first.
 
 **To remove a mod**, close the game and press **Remove** beside its name. The launcher asks first, because the mod's whole
-folder is deleted. Your worlds keep what they have of the mod, as when it is off: its items and running quests are hidden, and
-come back with the mod. A pack of this project can be got again on the same page. Of a mod you made yourself, keep a copy.
+folder is deleted. Your worlds keep what they have of the mod, as when it is off: its items and quests in progress
+are hidden, and come back with the mod. You can download this project's packs again on the same page. If you made the mod
+yourself, keep a copy.
 
 ## What is in a mod
 
