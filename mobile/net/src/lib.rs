@@ -5,6 +5,7 @@ mod creator;
 mod looks;
 mod packets;
 mod reason;
+mod scores;
 mod solo;
 pub mod wire;
 
@@ -17,6 +18,7 @@ pub use osfr_tools::{
 };
 pub use packets::{Actor, ActorKind, Event, Zone, events, marked, text};
 pub use reason::Reason;
+pub use scores::{Score, high_scores};
 #[cfg(any(feature = "staff", not(any(target_os = "ios", target_os = "android"))))]
 pub use solo::staff_for_tests;
 pub use solo::{MAX_CHARACTERS, OLD_SAVE, SILENT, Solo, SoloConfig, StartError, device_key, keep_login_key, kept_login_key};

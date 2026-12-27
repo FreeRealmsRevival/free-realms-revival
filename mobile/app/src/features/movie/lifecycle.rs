@@ -8,6 +8,7 @@
 //!
 //! Races and derbies have result windows of their own ([`own_result`]): their features show them and
 //! send `minigame::close(&offer)` when the player closes them.
+use super::scores::Scores;
 use crate::{
     classic::window::Frame,
     feature::Game,
@@ -15,6 +16,7 @@ use crate::{
     hud::{GOLD, Rect, WHITE},
     icons::Icon,
     ui::{Edge, FAINT, GAP, ROW, TEXT, Ui},
+    worlds,
 };
 use freerealms_net::{
     text,
@@ -98,6 +100,8 @@ struct Run {
     over: Option<Over>,
     prize: Option<Bundle>,
     wheel: Wheel,
+    /// The player looks at them in the start window.
+    scores: Option<Scores>,
 }
 
 #[derive(Default)]
@@ -226,7 +230,7 @@ impl Lifecycle {
             game.open(START);
             Stage::Offered
         };
-        self.run = Some(Run { offer, stage, goals, over: None, prize: None, wheel: Wheel::Still });
+        self.run = Some(Run { offer, stage, goals, over: None, prize: None, wheel: Wheel::Still, scores: None });
     }
 
     /// The server is done with the run: the result, if there is one to show.
@@ -456,7 +460,7 @@ fn head(ui: &mut Ui, body: &mut Rect, text: &str) {
     ui.line(body.top(22.0), Face::Bold, TEXT, GOLD, text, 0.0);
 }
 
-fn time(seconds: i32) -> String {
+pub(super) fn time(seconds: i32) -> String {
     let seconds = seconds.max(0);
     format!("{}:{:02}", seconds / 60, seconds % 60)
 }
@@ -497,6 +501,17 @@ impl Run {
         if offer.difficulty > 0 {
             ui.line(foot.left(80.0), Face::Body, TEXT, FAINT, "Difficulty", 0.0);
             stars(ui, foot.shrink(10.0), offer.difficulty);
+        }
+        // A battle has no board, and in the own world nobody else plays.
+        if offer.battle.is_none() && worlds::visiting().is_some() {
+            foot.right(GAP);
+            let label = if self.scores.is_some() { "Back" } else { "High Scores" };
+            if ui.button(foot.right(140.0), label) {
+                self.scores = if self.scores.is_some() { None } else { Scores::ask(offer.game, offer.kind) };
+            }
+        }
+        if let Some(scores) = &mut self.scores {
+            return scores.draw(ui, body);
         }
         let mut left = body.left(body.size().x * 0.45);
         left.right(GAP);
@@ -720,7 +735,7 @@ mod tests {
             results: true,
             running: false,
         };
-        Run { offer, stage, goals: Vec::new(), over: None, prize: None, wheel: Wheel::Still }
+        Run { offer, stage, goals: Vec::new(), over: None, prize: None, wheel: Wheel::Still, scores: None }
     }
 
     #[test]

@@ -23,6 +23,7 @@ mod files;
 mod hands;
 mod host;
 pub mod lifecycle;
+mod scores;
 mod three;
 
 use host::{Host, Wish};
