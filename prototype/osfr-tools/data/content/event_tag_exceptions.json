@@ -478,6 +478,71 @@
       "id": "enemy:100003200065",
       "looks_like": "halloween",
       "reason": "a ghost of the Flying Dragon Dojo in the year-round Seaside story (quest 3958733), as the ghosts that stand there all year"
+    },
+    {
+      "id": "node:101413",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "a dust bunny on the floor of the Royal Palace for the year-round quest Dirty Trails (3958821), not an Easter bunny"
+    },
+    {
+      "id": "node:101414",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "a dust bunny on the floor of the Royal Palace for the year-round quest Dirty Trails (3958821), not an Easter bunny"
+    },
+    {
+      "id": "node:101415",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "a dust bunny on the floor of the Royal Palace for the year-round quest Dirty Trails (3958821), not an Easter bunny"
+    },
+    {
+      "id": "node:101416",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "a dust bunny on the floor of the Royal Palace for the year-round quest Dirty Trails (3958821), not an Easter bunny"
+    },
+    {
+      "id": "node:101417",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "a dust bunny on the floor of the Royal Palace for the year-round quest Dirty Trails (3958821), not an Easter bunny"
+    },
+    {
+      "id": "node:101418",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "a dust bunny on the floor of the Royal Palace for the year-round quest Dirty Trails (3958821), not an Easter bunny"
+    },
+    {
+      "id": "node:101419",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "a dust bunny on the floor of the Royal Palace for the year-round quest Dirty Trails (3958821), not an Easter bunny"
+    },
+    {
+      "id": "node:101420",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "a dust bunny on the floor of the Royal Palace for the year-round quest Dirty Trails (3958821), not an Easter bunny"
+    },
+    {
+      "id": "node:101421",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "a dust bunny on the floor of the Royal Palace for the year-round quest Dirty Trails (3958821), not an Easter bunny"
+    },
+    {
+      "id": "node:101422",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "a dust bunny on the floor of the Royal Palace for the year-round quest Dirty Trails (3958821), not an Easter bunny"
+    },
+    {
+      "id": "node:101423",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "a dust bunny on the floor of the Royal Palace for the year-round quest Dirty Trails (3958821), not an Easter bunny"
+    },
+    {
+      "id": "node:101424",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "a dust bunny on the floor of the Royal Palace for the year-round quest Dirty Trails (3958821), not an Easter bunny"
+    },
+    {
+      "id": "node:101425",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "a dust bunny on the floor of the Royal Palace for the year-round quest Dirty Trails (3958821), not an Easter bunny"
     }
   ]
 }

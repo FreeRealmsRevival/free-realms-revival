@@ -44781,9 +44781,9 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -1059,
-        4.75,
-        309.0
+        -1061,
+        4.6775,
+        309.7
       ],
       "position_w": null,
       "rotation": [
@@ -45094,9 +45094,9 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -1070.5,
-        4.2125,
-        309.5
+        -1063.6,
+        4.505,
+        302.3
       ],
       "position_w": null,
       "rotation": [
@@ -45407,9 +45407,9 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -1063.5,
-        4.515,
-        302.2
+        -1074.4,
+        4.264,
+        302.3
       ],
       "position_w": null,
       "rotation": [
@@ -45720,9 +45720,9 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -1070.5,
-        4.285,
-        302.4
+        -1067.2,
+        4.385,
+        302.3
       ],
       "position_w": null,
       "rotation": [
@@ -46042,9 +46042,9 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -1064.5,
-        4.465,
-        309.8
+        -1068.2,
+        4.2915,
+        309.7
       ],
       "position_w": null,
       "rotation": [
@@ -46364,9 +46364,9 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -1046.5,
-        4.6688,
-        302.5
+        -1060,
+        4.685,
+        302.3
       ],
       "position_w": null,
       "rotation": [
@@ -47661,9 +47661,9 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -1070.5,
-        4.285,
-        302.4
+        -1070.8,
+        4.272,
+        302.3
       ],
       "position_w": null,
       "rotation": [
@@ -47983,9 +47983,9 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -1064.5,
-        4.465,
-        309.8
+        -1064.6,
+        4.455,
+        309.7
       ],
       "position_w": null,
       "rotation": [
@@ -48305,9 +48305,9 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -1046.5,
-        4.6688,
-        302.5
+        -1071.8,
+        4.152,
+        309.7
       ],
       "position_w": null,
       "rotation": [
@@ -48638,20 +48638,20 @@
         0.0,
         0.20178
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_unanchored_default",
-      "placement_confidence": "low",
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "high",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) The body of spawn 100000002439 in npc_spawns_extra.json, which stood there before.",
+      "position_reason": "Legacy built-content spawn coordinates, the body of spawn 100000002439 in npc_spawns_extra.json, which stood there before.",
       "source": [
         {
           "kind": "client",
           "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) The body of spawn 100000002439 in npc_spawns_extra.json, which stood there before."
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1182; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2439 (ModelId=321, ModelFileName=human_f_diana.adr, NameId=None)."
         }
       ],
       "heading": -2.735243,
@@ -48817,12 +48817,8 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) The body of spawn 100000002439 in npc_spawns_extra.json, which stood there before."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1182; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2439 (ModelId=321, ModelFileName=human_f_diana.adr, NameId=None)."
           }
         ],
         "position_w": [
@@ -48833,26 +48829,26 @@
         ],
         "rotation": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) The body of spawn 100000002439 in npc_spawns_extra.json, which stood there before."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1182; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2439 (ModelId=321, ModelFileName=human_f_diana.adr, NameId=None)."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) The body of spawn 100000002439 in npc_spawns_extra.json, which stood there before."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1182; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2439 (ModelId=321, ModelFileName=human_f_diana.adr, NameId=None)."
           }
         ],
         "placement_source": [
           {
-            "kind": "client",
-            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1182; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2439 (ModelId=321, ModelFileName=human_f_diana.adr, NameId=None)."
           }
         ],
         "placement_confidence": [
           {
-            "kind": "client",
-            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1182; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2439 (ModelId=321, ModelFileName=human_f_diana.adr, NameId=None)."
           }
         ],
         "placement_candidates": [
@@ -48869,14 +48865,14 @@
         ],
         "position_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) The body of spawn 100000002439 in npc_spawns_extra.json, which stood there before."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1182; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2439 (ModelId=321, ModelFileName=human_f_diana.adr, NameId=None)."
           }
         ],
         "heading": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) The body of spawn 100000002439 in npc_spawns_extra.json, which stood there before."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1182; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2439 (ModelId=321, ModelFileName=human_f_diana.adr, NameId=None)."
           }
         ],
         "model_id": [
@@ -48951,20 +48947,20 @@
         0.0,
         0.311863
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_unanchored_default",
-      "placement_confidence": "low",
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "high",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) The body of spawn 100000002438 in npc_spawns_extra.json, which stood there before.",
+      "position_reason": "Legacy built-content spawn coordinates, the body of spawn 100000002438 in npc_spawns_extra.json, which stood there before.",
       "source": [
         {
           "kind": "client",
           "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) The body of spawn 100000002438 in npc_spawns_extra.json, which stood there before."
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1181; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2438 (ModelId=330, ModelFileName=sprite_tinklycrown_m.adr, NameId=15427)."
         }
       ],
       "heading": -2.507287,
@@ -49130,12 +49126,8 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) The body of spawn 100000002438 in npc_spawns_extra.json, which stood there before."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1181; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2438 (ModelId=330, ModelFileName=sprite_tinklycrown_m.adr, NameId=15427)."
           }
         ],
         "position_w": [
@@ -49146,26 +49138,26 @@
         ],
         "rotation": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) The body of spawn 100000002438 in npc_spawns_extra.json, which stood there before."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1181; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2438 (ModelId=330, ModelFileName=sprite_tinklycrown_m.adr, NameId=15427)."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) The body of spawn 100000002438 in npc_spawns_extra.json, which stood there before."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1181; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2438 (ModelId=330, ModelFileName=sprite_tinklycrown_m.adr, NameId=15427)."
           }
         ],
         "placement_source": [
           {
-            "kind": "client",
-            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1181; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2438 (ModelId=330, ModelFileName=sprite_tinklycrown_m.adr, NameId=15427)."
           }
         ],
         "placement_confidence": [
           {
-            "kind": "client",
-            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1181; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2438 (ModelId=330, ModelFileName=sprite_tinklycrown_m.adr, NameId=15427)."
           }
         ],
         "placement_candidates": [
@@ -49182,14 +49174,14 @@
         ],
         "position_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) The body of spawn 100000002438 in npc_spawns_extra.json, which stood there before."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1181; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2438 (ModelId=330, ModelFileName=sprite_tinklycrown_m.adr, NameId=15427)."
           }
         ],
         "heading": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) The body of spawn 100000002438 in npc_spawns_extra.json, which stood there before."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1181; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2438 (ModelId=330, ModelFileName=sprite_tinklycrown_m.adr, NameId=15427)."
           }
         ],
         "model_id": [
@@ -49575,9 +49567,9 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        44.0,
-        -31.2,
-        2811.0
+        43.0,
+        -31.25,
+        2810.0
       ],
       "position_w": null,
       "rotation": [
@@ -49888,9 +49880,9 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        56.0,
-        -30.3,
-        2796.0
+        55.0,
+        -30.225,
+        2795.0
       ],
       "position_w": null,
       "rotation": [
@@ -50201,8 +50193,8 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        38.89,
-        -31.621,
+        40.64,
+        -31.304,
         2805.49
       ],
       "position_w": null,
@@ -50514,9 +50506,9 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        49.93,
-        -31.237,
-        2792.49
+        47.93,
+        -31.4363,
+        2792.99
       ],
       "position_w": null,
       "rotation": [
@@ -50827,8 +50819,8 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        40.0,
-        -31.561,
+        40.5,
+        -31.55,
         2798.0
       ],
       "position_w": null,
@@ -55665,9 +55657,9 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -297.8,
-        2.794,
-        -458.8
+        -297.2,
+        2.748,
+        -458.4
       ],
       "position_w": null,
       "rotation": [
@@ -55994,9 +55986,9 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -317.8,
+        -317.2,
         7.86,
-        -378.8
+        -378.4
       ],
       "position_w": null,
       "rotation": [
@@ -56323,9 +56315,9 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -357.8,
-        12.54,
-        -418.8
+        -357.2,
+        12.52,
+        -418.4
       ],
       "position_w": null,
       "rotation": [
@@ -56652,9 +56644,9 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -337.8,
-        9.884,
-        -398.8
+        -337.2,
+        9.808,
+        -398.4
       ],
       "position_w": null,
       "rotation": [

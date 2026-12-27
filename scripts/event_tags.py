@@ -175,6 +175,7 @@ NODE_YEAR_ROUND = {
     "quest-cart-2-2": "picked up for the year-round Kart Driver: Guest of Honor (3080013)",
     "quest-blossom": "picked up for the year-round Grave Blossoms (3955608)",
     "quest-treats": "picked up for the year-round Pookie's Treats (3951364)",
+    "quest-dust-bunny": "a dust bunny on the floor of the Royal Palace for the year-round quest Dirty Trails (3958821), not an Easter bunny",
     "quest-present-3": "picked up for the year-round Getting the Girl (3953175)",
     "quest-glade-cauldron": "the alchemist's cauldron of the year-round quest 3958689 in Shrouded Glade",
     "quest-ingredient": "picked up for the year-round Chef: Harvest Hiccup! (3050017)",
