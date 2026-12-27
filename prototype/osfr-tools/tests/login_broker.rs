@@ -767,12 +767,15 @@ fn account_lockout_unknown_lockout_ip_budget_and_malformed_replies_are_generic()
 fn questions_about_mods_have_a_limit_of_their_own() {
     let server = Server::open(&["--mod", concat!(env!("CARGO_MANIFEST_DIR"), "/../../examples/mods/story-hat")]);
     let things = || exchange(server.auth, b"AUTH2\x09\0\0\0\0")[0];
+    let started = Instant::now();
     let first: Vec<u8> = (0..80).map(|_| things()).collect();
     assert_eq!(first, [1; 80]);
     assert_eq!(challenge(server.auth, HANDLE)[0], 1, "the logins are untouched");
     // More of them are refused, and do count: a flood ends as any other.
     let more = (0..300).filter(|_| things() == 1).count();
-    assert!(more < 10, "{more} more were answered");
+    // Two a second come back (`MOD_PER_ADDRESS`), and a busy computer needs seconds for all of these.
+    let back = 2.0 * started.elapsed().as_secs_f64();
+    assert!(more as f64 <= back + 1.0, "{more} more were answered, {back:.0} came back");
     assert_eq!(challenge(server.auth, HANDLE), [0; 69]);
 }
 
