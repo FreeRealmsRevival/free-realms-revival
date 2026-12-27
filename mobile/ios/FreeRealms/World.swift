@@ -211,7 +211,7 @@ final class WorldController: UIViewController {
                             [button("Try again", main: true) { $0.leave() }, backup, earlier, pc])
             }
             let pc = button("Continue from my PC", main: true) { $0.scan() }
-            show("Your world", "Play on your PC or this \(device). Your newest progress moves to the other one.",
+            show("Your world", "Play on your PC or this \(device). Your newest progress moves to the other one. Update Free Realms on your PC first, so both have the same version.",
                  [button("Back to the game") { $0.leave() }] + check + [earlier, pc])
         }
     }

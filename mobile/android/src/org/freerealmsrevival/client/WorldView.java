@@ -130,7 +130,7 @@ final class WorldView extends Panel {
         if (activity.canCheckFiles()) all.add(button("Check game files", false, activity::checkFiles));
         all.add(earlier);
         all.add(pc);
-        page("Your world", "Play on your PC or this " + device() + ". Your newest progress moves to the other one.", this::leave,
+        page("Your world", "Play on your PC or this " + device() + ". Your newest progress moves to the other one. Update Free Realms on your PC first, so both have the same version.", this::leave,
                 List.of(), all.toArray(new Button[0]));
     }
 
