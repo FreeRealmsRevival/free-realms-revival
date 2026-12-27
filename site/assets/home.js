@@ -14,6 +14,7 @@ let weather = seasonOf(new Date());
 
 // ---- Sprig speaks ----
 function speak(text, seconds = 3.4) {
+  if (!island) return;
   bubble.textContent = text;
   bubble.classList.add("on");
   clearTimeout(hushed);
@@ -54,10 +55,11 @@ function showToday() {
   list.replaceChildren(...on.map((event) => {
     const item = make("li");
     item.append(make("strong", event[0]), `until ${dayName(event[2])}`);
+    if (event[3]) item.append(make("small", event[3]));
     return item;
   }));
   $("no-event").hidden = on.length > 0;
-  $("next-event").textContent = `Next: ${next.event[0]}, from ${dayName(next.event[1])}. That is ${next.days === 1 ? "tomorrow" : `in ${next.days} days`}.`;
+  $("next-event").textContent = `Next: ${next.event[0]}, from ${dayName(next.event[1])}. That is ${next.days === 1 ? "tomorrow" : `in ${next.days} days`}.${next.event[3] ? ` ${next.event[3]}` : ""}`;
 }
 
 // ---- Weather ----
@@ -102,10 +104,10 @@ function showShelf() {
     // First press: a hint, and the island turns there. Second press picks it up, so no mouse is needed.
     button.addEventListener("click", () => {
       if (found.has(id)) return shelfText(`${name}. ${LOST.find((x) => x[0] === id)[3]}`);
-      if (hinted === id) return island?.act(id);
+      if (hinted === id) return island ? island.act(id) : pickUp(id);
       hinted = id;
       for (const other of document.querySelectorAll("[data-lost]")) other.setAttribute("aria-pressed", String(other === button));
-      shelfText(`${hint} Press it on the island, or press here again to pick it up.`);
+      shelfText(`${hint} ${island ? "Press it on the island, or press here again" : "Press here again"} to pick it up.`);
       island?.hint(id);
     });
     item.append(button);
@@ -116,12 +118,12 @@ function pickUp(id) {
   const [, name, , text] = LOST.find((x) => x[0] === id), button = document.querySelector(`[data-lost="${id}"]`);
   found.add(id); hinted = "";
   button.setAttribute("aria-label", name); button.removeAttribute("aria-pressed"); button.parentElement.classList.add("found");
-  setTimeout(() => { if (!hinted) island.hint(""); }, 900);
+  setTimeout(() => { if (!hinted) island?.hint(""); }, 900);
   const left = LOST.length - found.size;
   $("lost-count").textContent = `${found.size} of ${LOST.length} found`;
   shelfText(left ? `${name}. ${text}` : `${name}. ${text} That was the last one: everything is back where it belongs. Royal Lost Property thanks you!`);
   speak(left ? `You found it! ${left === 1 ? "One is" : `${left} are`} still missing.` : "ALL of it! Party!", left ? 3.4 : 8);
-  if (!left) { island.party(14); [523, 659, 784, 1047].forEach((tone, i) => setTimeout(blip, i * 130, tone)); }
+  if (!left) { island?.party(14); [523, 659, 784, 1047].forEach((tone, i) => setTimeout(blip, i * 130, tone)); }
 }
 
 // ---- Poll ----
@@ -210,7 +212,13 @@ let stopped = false, onScreen = false, started = false;
 const run = () => island?.run(onScreen && !document.hidden && !stopped);
 function heard(what, id) {
   if (what === "frame") { paintSky(island.hour(), island.light()); place(); }
-  else if (what === "lost") { stage.classList.remove("awake"); $("tools").hidden = true; }
+  else if (what === "lost") {
+    // The graphics card let go: back to the painted island, under the sky it was painted for.
+    island = null;
+    stage.classList.remove("awake"); stage.style.cursor = "";
+    bubble.classList.remove("on"); $("tools").hidden = true;
+    for (const name of ["--sky1", "--sky2", "--sky3", "--night"]) root.style.removeProperty(name);
+  }
   else if (what === "touch") {
     if (id === "sprig") { speak(LINES[line++ % LINES.length]); blip(720); }
     else if (id === "snail") { speak("Express Snail! Never late."); blip(300); }
@@ -232,7 +240,7 @@ async function start() {
     loading.hidden = true;
     return;
   }
-  const shift = () => (stage.clientWidth > 832 ? island.setShift(.27, -.02) : island.setShift(0, 0));
+  const shift = () => (stage.clientWidth > 832 ? island?.setShift(.27, -.02) : island?.setShift(0, 0));
   shift(); addEventListener("resize", shift);
   island.setHour(byHand ? +slider.value : realmHour(Date.now()), true);
   island.setWeather(weather, true);
@@ -240,7 +248,7 @@ async function start() {
   if (calm.matches) $("stop").hidden = true;
   run();
   requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add("awake")));
-  setTimeout(() => { if (!bubble.classList.contains("on")) { island.wave(); speak("Hello! Poke me."); } }, 1600);
+  setTimeout(() => { if (island && !bubble.classList.contains("on")) { island.wave(); speak("Hello! Poke me."); } }, 1600);
 }
 new IntersectionObserver(([seen]) => {
   onScreen = seen.isIntersecting;

@@ -7,7 +7,7 @@ export const EVENTS = [
   ["Festival of Hearts", [2, 1], [3, 31]], ["Saint Patrick's", [3, 14], [3, 20]], ["Spring Eggstravaganza", [3, 28], [4, 7]],
   ["Birthday Bash", [4, 28], [5, 24]], ["Summer Camp", [6, 4], [9, 6]], ["World Cup", [6, 11], [7, 11]],
   ["Seaside Summer Splash", [7, 3], [7, 15]], ["Super Spooktacular", [10, 1], [11, 12]], ["Turkey Dance", [11, 22], [11, 29]],
-  ["Snow Days", [12, 1], [1, 14]], ["Child's Play Charity Drive", [12, 6], [12, 31]], ["12 Days of Presents", [12, 13], [12, 25]],
+  ["Snow Days", [12, 1], [1, 14]], ["Child's Play Charity Drive", [12, 6], [12, 31], "This is only an event inside the game. We collect no money."], ["12 Days of Presents", [12, 13], [12, 25]],
 ];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 export const dayName = ([month, day]) => `${day} ${MONTHS[month - 1]}`;

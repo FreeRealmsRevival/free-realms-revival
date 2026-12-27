@@ -58,6 +58,7 @@ function showHome(system, release) {
     return;
   }
   if (system === "phone") {
+    button.textContent = "Get it on a computer";
     note.textContent = "You need a computer to play: Windows, or Mac and Linux, which are experimental. The phone app is not out: a first version for iPhone and iPad is in a small private test, by invitation only.";
     return;
   }
@@ -86,6 +87,7 @@ function showDownloads(system, release) {
   } else {
     status.textContent = `The newest version${release.version ? ` is ${release.version}` : " is ready"}. Pick your system below.`;
   }
+  if (system === "phone" && release.state !== "none") status.textContent += " These files are for a computer. They do not run on this device.";
   for (const link of document.querySelectorAll("a[data-asset]")) {
     if (release.state === "ready" && release.assets.has(link.dataset.asset)) {
       link.href = FILES + link.dataset.asset;
@@ -106,6 +108,8 @@ function showDownloads(system, release) {
   }
 }
 
+// The right words at once, the file as soon as GitHub has answered.
+if (!document.getElementById("release-status")) showHome(visitorSystem(), { state: "unknown" });
 Promise.all([latestRelease(), isArm()]).then(([release, arm]) => {
   const system = visitorSystem();
   if (document.getElementById("release-status")) showDownloads(system, release);
