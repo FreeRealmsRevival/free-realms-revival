@@ -746,13 +746,13 @@
   },
   "v0.5.0/server-manifest.json": {
    "counts": {
-    "931018349": 5
+    "931018349": 6
    },
    "from": "2026-12-23T23:11:18Z"
   },
   "v0.5.0/server-manifest.json.sig": {
    "counts": {
-    "931018354": 3
+    "931018354": 4
    },
    "from": "2026-12-23T23:11:18Z"
   },
@@ -770,13 +770,13 @@
   },
   "v0.5.1/35d6480df7ac_content_quests_adventurer.json": {
    "counts": {
-    "931259956": 8
+    "931259956": 9
    },
    "from": "2026-12-24T00:07:03Z"
   },
   "v0.5.1/36c5d5212e7d_content_quest_nodes.json": {
    "counts": {
-    "931259957": 8
+    "931259957": 9
    },
    "from": "2026-12-24T00:07:03Z"
   },
@@ -800,7 +800,7 @@
   },
   "v0.5.1/71c1824802d1_content_npcs_quest_spawned.json": {
    "counts": {
-    "931260066": 8
+    "931260066": 9
    },
    "from": "2026-12-24T00:07:03Z"
   },
@@ -866,7 +866,7 @@
   },
   "v0.5.1/b50ccba8ec55_content_npcs_sanctuary.json": {
    "counts": {
-    "931260192": 8
+    "931260192": 9
    },
    "from": "2026-12-24T00:07:03Z"
   },
@@ -884,7 +884,7 @@
   },
   "v0.5.1/c7fe6841fd79_content_npc_spawns_extra.json": {
    "counts": {
-    "931260266": 8
+    "931260266": 9
    },
    "from": "2026-12-24T00:07:03Z"
   },
@@ -956,247 +956,247 @@
   },
   "v0.5.1/server-manifest.json": {
    "counts": {
-    "931260327": 46
+    "931260327": 47
    },
    "from": "2026-12-24T00:07:03Z"
   },
   "v0.5.1/server-manifest.json.sig": {
    "counts": {
-    "931260377": 22
+    "931260377": 23
    },
    "from": "2026-12-24T00:07:03Z"
   },
   "v0.6.0/084b5121b427_content_fights_14128.json": {
    "counts": {
-    "943772754": 5
+    "943772754": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/0b99e1c212bb_content_fights_14125.json": {
    "counts": {
-    "943772761": 5
+    "943772761": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/0f40ce0e5baa_content_enemies_unresolved.json": {
    "counts": {
-    "943772756": 5
+    "943772756": 9
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/0f7fa4965052_content_achievements.json": {
    "counts": {
-    "943772763": 5
+    "943772763": 9
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/1183db6d2a8a_content_combat_rules.json": {
    "counts": {
-    "943772764": 5
+    "943772764": 9
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/1286ad44f483_content_fights_14129.json": {
    "counts": {
-    "943772858": 5
+    "943772858": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/14ec44b95fa9_content_fights_14133.json": {
    "counts": {
-    "943772869": 5
+    "943772869": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/151f7fc5de4e_content_npcs_briarwood.json": {
    "counts": {
-    "943772870": 2
+    "943772870": 5
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/15fc1147ffc9_content_fights_14126.json": {
    "counts": {
-    "943772892": 5
+    "943772892": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/17aa18ac99b2_content_npcs_blackspore_swamp.json": {
    "counts": {
-    "943772942": 5
+    "943772942": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/1a15a94358d3_content_fights_14122.json": {
    "counts": {
-    "943772947": 5
+    "943772947": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/2420df50271b_content_recipes.json": {
    "counts": {
-    "943772969": 2
+    "943772969": 5
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/26077c41472a_content_field_enemies.json": {
    "counts": {
-    "943772971": 5
+    "943772971": 9
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/2b184ee87ddc_content_item-table-supplement.json": {
    "counts": {
-    "943773009": 5
+    "943773009": 9
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/3afed1e3ec56_content_kart_entry.json": {
    "counts": {
-    "943773028": 5
+    "943773028": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/3b2e2483d19a_content_quests_wiki_quests.json": {
    "counts": {
-    "943773053": 5
+    "943773053": 9
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/41386ff84fb7_content_npcs_sunstone_valley.json": {
    "counts": {
-    "943773057": 5
+    "943773057": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/42572b24c19b_content_fights_14132.json": {
    "counts": {
-    "943773085": 5
+    "943773085": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/48bddf80c22f_content_quests_adventurer.json": {
    "counts": {
-    "943773092": 5
+    "943773092": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/508540190955_content_moderation.json": {
    "counts": {
-    "943773147": 5
+    "943773147": 9
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/50b2ba027d0d_content_fights_14130.json": {
    "counts": {
-    "943773141": 5
+    "943773141": 9
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/54d379b8e076_content_quests_warrior.json": {
    "counts": {
-    "943773145": 5
+    "943773145": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/59d2a44fcc04_content_npcs_farnum_farmstead.json": {
    "counts": {
-    "943773292": 2
+    "943773292": 5
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/5e11d1855b62_content_jobs.json": {
    "counts": {
-    "943773244": 5
+    "943773244": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/61d895b78f1e_content_npcs_merry_vale.json": {
    "counts": {
-    "943773252": 2
+    "943773252": 5
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/627e13d7226e_content_npcs_stillwater_crossing.json": {
    "counts": {
-    "943773261": 2
+    "943773261": 5
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/635a8a11cd65_content_entrances.json": {
    "counts": {
-    "943773323": 5
+    "943773323": 9
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/66405158c4df_content_quest_nodes.json": {
    "counts": {
-    "943773350": 5
+    "943773350": 9
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/6670947916dd_content_stores.json": {
    "counts": {
-    "943773372": 5
+    "943773372": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/705582f6b702_content_event_tag_exceptions.json": {
    "counts": {
-    "943773401": 5
+    "943773401": 9
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/7270d8bf2eea_content_fights_14121.json": {
    "counts": {
-    "943773429": 5
+    "943773429": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/76c13c0d1a5b_content_field_battles.json": {
    "counts": {
-    "943773493": 5
+    "943773493": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/7a166f11517b_content_pet_rewards.json": {
    "counts": {
-    "943773519": 5
+    "943773519": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/81dd8932eb28_content_quests_demo_derby_driver.json": {
    "counts": {
-    "943773528": 2
+    "943773528": 5
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/8297bd86cbae_NOTICE": {
    "counts": {
-    "943773531": 4
+    "943773531": 5
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/842cb31bcbaf_content_npcs_quest_spawned.json": {
    "counts": {
-    "943773586": 5
+    "943773586": 9
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/8dfa0364e85a_content_npcs_snowhill.json": {
    "counts": {
-    "943773597": 2
+    "943773597": 5
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/94250d1900e7_content_npcs_sanctuary.json": {
    "counts": {
-    "943773633": 5
+    "943773633": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/9a1bb2ba554f_content_quests_soccer_star.json": {
    "counts": {
-    "943773628": 2
+    "943773628": 5
    },
    "from": "2026-12-26T01:28:55Z"
   },
@@ -1232,19 +1232,19 @@
   },
   "v0.6.0/FreeRealmsRevival.dmg": {
    "counts": {
-    "942582413": 6
+    "942582413": 7
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/SHA256SUMS.txt": {
    "counts": {
-    "943777922": 3
+    "943777922": 4
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/SHA256SUMS.txt.sig": {
    "counts": {
-    "943777933": 2
+    "943777933": 3
    },
    "from": "2026-12-26T01:28:55Z"
   },
@@ -1256,133 +1256,133 @@
   },
   "v0.6.0/a82591cdec48_content_fights_14123.json": {
    "counts": {
-    "943773629": 5
+    "943773629": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/aa264fbe9b6e_content_fights_13076.json": {
    "counts": {
-    "943773714": 5
+    "943773714": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/aaceb7a3a210_content_npcs_shrouded_glade.json": {
    "counts": {
-    "943773713": 5
+    "943773713": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/ad3773ca4183_content_fights_14017.json": {
    "counts": {
-    "943773736": 5
+    "943773736": 9
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/aded884ab371_content_housing_settings.json": {
    "counts": {
-    "943773765": 2
+    "943773765": 5
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/b1313b9d9a20_content_fights_14120.json": {
    "counts": {
-    "943773805": 5
+    "943773805": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/b4011c83c037_content_npc_spawns_extra.json": {
    "counts": {
-    "943773806": 5
+    "943773806": 9
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/c093d25bb8df_content_fights_14124.json": {
    "counts": {
-    "943773803": 5
+    "943773803": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/c5cd8e6e2b28_content_npcs_wilds.json": {
    "counts": {
-    "943773895": 2
+    "943773895": 5
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/c69717d2c55d_content_tower_defense.json": {
    "counts": {
-    "943773901": 5
+    "943773901": 9
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/cff935337c6e_content_vendors.json": {
    "counts": {
-    "943773905": 5
+    "943773905": 9
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/d13469bfbf89_content_attacks.json": {
    "counts": {
-    "943774663": 5
+    "943774663": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/d278c5574686_content_townsfolk_lines.json": {
    "counts": {
-    "943774671": 5
+    "943774671": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/d7ea20a9907b_content_field_kill_rewards.json": {
    "counts": {
-    "943774660": 5
+    "943774660": 9
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/d88d96ae8f90_content_instance_pacing.json": {
    "counts": {
-    "943774668": 5
+    "943774668": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/d9983fd3e943_content_fights_14131.json": {
    "counts": {
-    "943774672": 5
+    "943774672": 9
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/ddd3b1a67dcb_content_npcs_unresolved.json": {
    "counts": {
-    "943774730": 5
+    "943774730": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/e67a62f65ffc_content_quests_fisherman.json": {
    "counts": {
-    "943774735": 2
+    "943774735": 5
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/efb69d11ccbf_THIRD-PARTY-LICENSES.txt": {
    "counts": {
-    "943774731": 4
+    "943774731": 5
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/f53158bb5c22_content_fights_14127.json": {
    "counts": {
-    "943774734": 5
+    "943774734": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/f64c0a3d90b6_content_locale-additions.json": {
    "counts": {
-    "943774765": 5
+    "943774765": 8
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/fa07116aaa52_content_splash_screens.json": {
    "counts": {
-    "943774804": 2
+    "943774804": 5
    },
    "from": "2026-12-26T01:28:55Z"
   },
@@ -1406,7 +1406,7 @@
   },
   "v0.6.0/free-realms-server-linux-x86_64.tar.gz": {
    "counts": {
-    "942583031": 5
+    "942583031": 6
    },
    "from": "2026-12-26T01:28:55Z"
   },
@@ -1514,7 +1514,7 @@
   },
   "v0.6.0/osfr-account-macos-universal": {
    "counts": {
-    "943775782": 2
+    "943775782": 3
    },
    "from": "2026-12-26T01:28:55Z"
   },
@@ -1544,7 +1544,7 @@
   },
   "v0.6.0/osfr-gateway-macos-universal": {
    "counts": {
-    "943775907": 2
+    "943775907": 3
    },
    "from": "2026-12-26T01:28:55Z"
   },
@@ -1610,7 +1610,7 @@
   },
   "v0.6.0/osfr-login-macos-universal": {
    "counts": {
-    "943776307": 2
+    "943776307": 3
    },
    "from": "2026-12-26T01:28:55Z"
   },
@@ -1706,13 +1706,13 @@
   },
   "v0.6.0/server-manifest-macos-arm64.json": {
    "counts": {
-    "943776565": 5
+    "943776565": 6
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/server-manifest-macos-arm64.json.sig": {
    "counts": {
-    "943777867": 4
+    "943777867": 5
    },
    "from": "2026-12-26T01:28:55Z"
   },
@@ -1742,18 +1742,5442 @@
   },
   "v0.6.0/server-manifest.json": {
    "counts": {
-    "943774809": 10
+    "943774809": 19
    },
    "from": "2026-12-26T01:28:55Z"
   },
   "v0.6.0/server-manifest.json.sig": {
    "counts": {
-    "943776708": 6
+    "943776708": 12
    },
    "from": "2026-12-26T01:28:55Z"
+  },
+  "v0.6.1/084b5121b427_content_fights_14128.json": {
+   "counts": {
+    "944385544": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/0b99e1c212bb_content_fights_14125.json": {
+   "counts": {
+    "944385542": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/0f40ce0e5baa_content_enemies_unresolved.json": {
+   "counts": {
+    "944385543": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/0f7fa4965052_content_achievements.json": {
+   "counts": {
+    "944385537": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/1183db6d2a8a_content_combat_rules.json": {
+   "counts": {
+    "944385546": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/1286ad44f483_content_fights_14129.json": {
+   "counts": {
+    "944385614": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/14ec44b95fa9_content_fights_14133.json": {
+   "counts": {
+    "944385621": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/151f7fc5de4e_content_npcs_briarwood.json": {
+   "counts": {
+    "944385630": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/15fc1147ffc9_content_fights_14126.json": {
+   "counts": {
+    "944385629": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/17aa18ac99b2_content_npcs_blackspore_swamp.json": {
+   "counts": {
+    "944385646": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/1a15a94358d3_content_fights_14122.json": {
+   "counts": {
+    "944385687": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/2420df50271b_content_recipes.json": {
+   "counts": {
+    "944385685": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/26077c41472a_content_field_enemies.json": {
+   "counts": {
+    "944385690": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/2b184ee87ddc_content_item-table-supplement.json": {
+   "counts": {
+    "944385710": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/3afed1e3ec56_content_kart_entry.json": {
+   "counts": {
+    "944385720": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/3b2e2483d19a_content_quests_wiki_quests.json": {
+   "counts": {
+    "944385745": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/41386ff84fb7_content_npcs_sunstone_valley.json": {
+   "counts": {
+    "944385757": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/42572b24c19b_content_fights_14132.json": {
+   "counts": {
+    "944385776": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/48bddf80c22f_content_quests_adventurer.json": {
+   "counts": {
+    "944385786": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/508540190955_content_moderation.json": {
+   "counts": {
+    "944385804": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/50b2ba027d0d_content_fights_14130.json": {
+   "counts": {
+    "944385821": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/54d379b8e076_content_quests_warrior.json": {
+   "counts": {
+    "944385835": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/59d2a44fcc04_content_npcs_farnum_farmstead.json": {
+   "counts": {
+    "944385869": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/5e11d1855b62_content_jobs.json": {
+   "counts": {
+    "944385867": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/61d895b78f1e_content_npcs_merry_vale.json": {
+   "counts": {
+    "944385880": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/627e13d7226e_content_npcs_stillwater_crossing.json": {
+   "counts": {
+    "944385892": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/635a8a11cd65_content_entrances.json": {
+   "counts": {
+    "944385930": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/66405158c4df_content_quest_nodes.json": {
+   "counts": {
+    "944385933": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/6670947916dd_content_stores.json": {
+   "counts": {
+    "944385945": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/705582f6b702_content_event_tag_exceptions.json": {
+   "counts": {
+    "944385951": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/7270d8bf2eea_content_fights_14121.json": {
+   "counts": {
+    "944385987": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/76c13c0d1a5b_content_field_battles.json": {
+   "counts": {
+    "944385994": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/7a166f11517b_content_pet_rewards.json": {
+   "counts": {
+    "944386003": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/81dd8932eb28_content_quests_demo_derby_driver.json": {
+   "counts": {
+    "944386020": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/8297bd86cbae_NOTICE": {
+   "counts": {
+    "944386060": 2
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/842cb31bcbaf_content_npcs_quest_spawned.json": {
+   "counts": {
+    "944386062": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/8dfa0364e85a_content_npcs_snowhill.json": {
+   "counts": {
+    "944386074": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/94250d1900e7_content_npcs_sanctuary.json": {
+   "counts": {
+    "944386110": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/9a1bb2ba554f_content_quests_soccer_star.json": {
+   "counts": {
+    "944386135": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/AppImage-runtime-source.tar.gz": {
+   "counts": {
+    "944359132": 5
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/FreeRealmsRevival-Setup-x64.exe": {
+   "counts": {
+    "944359145": 6
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/FreeRealmsRevival-aarch64.AppImage": {
+   "counts": {
+    "944359142": 5
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/FreeRealmsRevival-x64.msi": {
+   "counts": {
+    "944359131": 5
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/FreeRealmsRevival-x86_64.AppImage": {
+   "counts": {
+    "944359135": 5
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/FreeRealmsRevival.dmg": {
+   "counts": {
+    "944359199": 5
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/SHA256SUMS.txt": {
+   "counts": {
+    "944387965": 14
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/SHA256SUMS.txt.sig": {
+   "counts": {
+    "944387969": 14
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/THIRD-PARTY-LICENSES.txt": {
+   "counts": {
+    "944359226": 4
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/a82591cdec48_content_fights_14123.json": {
+   "counts": {
+    "944386144": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/aa264fbe9b6e_content_fights_13076.json": {
+   "counts": {
+    "944386205": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/aaceb7a3a210_content_npcs_shrouded_glade.json": {
+   "counts": {
+    "944386207": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/ad3773ca4183_content_fights_14017.json": {
+   "counts": {
+    "944386269": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/aded884ab371_content_housing_settings.json": {
+   "counts": {
+    "944386330": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/b1313b9d9a20_content_fights_14120.json": {
+   "counts": {
+    "944386373": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/b4011c83c037_content_npc_spawns_extra.json": {
+   "counts": {
+    "944386379": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/c093d25bb8df_content_fights_14124.json": {
+   "counts": {
+    "944386391": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/c5cd8e6e2b28_content_npcs_wilds.json": {
+   "counts": {
+    "944386427": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/c69717d2c55d_content_tower_defense.json": {
+   "counts": {
+    "944386458": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/cff935337c6e_content_vendors.json": {
+   "counts": {
+    "944386453": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/d13469bfbf89_content_attacks.json": {
+   "counts": {
+    "944386628": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/d278c5574686_content_townsfolk_lines.json": {
+   "counts": {
+    "944386632": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/d7ea20a9907b_content_field_kill_rewards.json": {
+   "counts": {
+    "944386630": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/d88d96ae8f90_content_instance_pacing.json": {
+   "counts": {
+    "944386631": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/d9983fd3e943_content_fights_14131.json": {
+   "counts": {
+    "944386640": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/ddd3b1a67dcb_content_npcs_unresolved.json": {
+   "counts": {
+    "944386704": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/e67a62f65ffc_content_quests_fisherman.json": {
+   "counts": {
+    "944386710": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/efb69d11ccbf_THIRD-PARTY-LICENSES.txt": {
+   "counts": {
+    "944386714": 2
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/f53158bb5c22_content_fights_14127.json": {
+   "counts": {
+    "944386722": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/f64c0a3d90b6_content_locale-additions.json": {
+   "counts": {
+    "944386719": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/fa07116aaa52_content_splash_screens.json": {
+   "counts": {
+    "944386752": 15
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/free-realms-revival_amd64.deb": {
+   "counts": {
+    "944359246": 5
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/free-realms-revival_arm64.deb": {
+   "counts": {
+    "944359249": 5
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/free-realms-server-linux-aarch64.tar.gz": {
+   "counts": {
+    "944359281": 5
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/free-realms-server-linux-x86_64.tar.gz": {
+   "counts": {
+    "944359334": 18
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/free-realms-server-macos-universal.zip": {
+   "counts": {
+    "944359356": 5
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/free-realms-server-windows-arm64.zip": {
+   "counts": {
+    "944359434": 5
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/free-realms-server-windows-x86_64.zip": {
+   "counts": {
+    "944359479": 6
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/launcher-manifest-linux-arm64.json": {
+   "counts": {
+    "944386982": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/launcher-manifest-linux-arm64.json.sig": {
+   "counts": {
+    "944387760": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/launcher-manifest-linux-x64.json": {
+   "counts": {
+    "944387039": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/launcher-manifest-linux-x64.json.sig": {
+   "counts": {
+    "944387762": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/launcher-manifest-macos-arm64.json": {
+   "counts": {
+    "944387073": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/launcher-manifest-macos-arm64.json.sig": {
+   "counts": {
+    "944387763": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/launcher-manifest-macos-x64.json": {
+   "counts": {
+    "944387109": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/launcher-manifest-macos-x64.json.sig": {
+   "counts": {
+    "944387770": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/launcher-manifest-windows-arm64.json": {
+   "counts": {
+    "944387116": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/launcher-manifest-windows-arm64.json.sig": {
+   "counts": {
+    "944387896": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/launcher-manifest.json": {
+   "counts": {
+    "944386756": 2
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/launcher-manifest.json.sig": {
+   "counts": {
+    "944387722": 2
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/osfr-account-linux-arm64": {
+   "counts": {
+    "944387136": 0
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/osfr-account-linux-x64": {
+   "counts": {
+    "944387166": 0
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/osfr-account-macos-universal": {
+   "counts": {
+    "944387177": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/osfr-account-windows-arm64.exe": {
+   "counts": {
+    "944387236": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/osfr-account.exe": {
+   "counts": {
+    "944359519": 8
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/osfr-gateway-linux-arm64": {
+   "counts": {
+    "944387253": 0
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/osfr-gateway-linux-x64": {
+   "counts": {
+    "944387296": 0
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/osfr-gateway-macos-universal": {
+   "counts": {
+    "944387323": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/osfr-gateway-windows-arm64.exe": {
+   "counts": {
+    "944387441": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/osfr-gateway.exe": {
+   "counts": {
+    "944359585": 8
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/osfr-launcher-linux-arm64": {
+   "counts": {
+    "944359610": 5
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/osfr-launcher-linux-x64": {
+   "counts": {
+    "944359726": 5
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/osfr-launcher-macos-arm64": {
+   "counts": {
+    "944359917": 5
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/osfr-launcher-macos-x64": {
+   "counts": {
+    "944359969": 5
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/osfr-launcher-windows-arm64.exe": {
+   "counts": {
+    "944360037": 5
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/osfr-launcher.exe": {
+   "counts": {
+    "944360147": 7
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/osfr-login-linux-arm64": {
+   "counts": {
+    "944387498": 0
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/osfr-login-linux-x64": {
+   "counts": {
+    "944387545": 0
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/osfr-login-macos-universal": {
+   "counts": {
+    "944387569": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/osfr-login-windows-arm64.exe": {
+   "counts": {
+    "944387599": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/osfr-login.exe": {
+   "counts": {
+    "944360284": 8
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/pack-plus-foes-big-nap-78ae6771.zip": {
+   "counts": {
+    "944386765": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/pack-plus-home-open-door-1e34153c.zip": {
+   "counts": {
+    "944386771": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/pack-plus-looks-candy-10ea716e.zip": {
+   "counts": {
+    "944386818": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/pack-plus-looks-painted-d828c39b.zip": {
+   "counts": {
+    "944386825": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/pack-plus-looks-winter-a720d48a.zip": {
+   "counts": {
+    "944386829": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/pack-plus-outfits-oddjobs-8da90a7b.zip": {
+   "counts": {
+    "944386834": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/pack-plus-story-littlest-seed-f8e80701.zip": {
+   "counts": {
+    "944386937": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/pack-plus-town-sanctuary-6fc17b84.zip": {
+   "counts": {
+    "944386961": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/pack-plus-ui-postcards-89760e7a.zip": {
+   "counts": {
+    "944386972": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/server-manifest-linux-arm64.json": {
+   "counts": {
+    "944387647": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/server-manifest-linux-arm64.json.sig": {
+   "counts": {
+    "944387895": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/server-manifest-linux-x64.json": {
+   "counts": {
+    "944387672": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/server-manifest-linux-x64.json.sig": {
+   "counts": {
+    "944387899": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/server-manifest-macos-arm64.json": {
+   "counts": {
+    "944387703": 4
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/server-manifest-macos-arm64.json.sig": {
+   "counts": {
+    "944387898": 4
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/server-manifest-macos-x64.json": {
+   "counts": {
+    "944387706": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/server-manifest-macos-x64.json.sig": {
+   "counts": {
+    "944387897": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/server-manifest-windows-arm64.json": {
+   "counts": {
+    "944387712": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/server-manifest-windows-arm64.json.sig": {
+   "counts": {
+    "944387964": 1
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/server-manifest.json": {
+   "counts": {
+    "944386768": 59
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.6.1/server-manifest.json.sig": {
+   "counts": {
+    "944387745": 32
+   },
+   "from": "2026-12-26T04:15:07Z"
+  },
+  "v0.7.0/01da235ea68b_content_item-table-supplement.json": {
+   "counts": {
+    "946051247": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/0544d4bb51fe_content_entrances.json": {
+   "counts": {
+    "946051249": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/0587e4527f5d_content_startup_snapshot.json": {
+   "counts": {
+    "946051252": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/05db85d7ae42_content_startup_self_data.json": {
+   "counts": {
+    "946051241": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/0b03e3d9f4ed_content_npcs_seaside.json": {
+   "counts": {
+    "946051240": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/0b99e1c212bb_content_fights_14125.json": {
+   "counts": {
+    "946051341": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/0e15848ff52f_content_fights_14103.json": {
+   "counts": {
+    "946051346": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/0f40ce0e5baa_content_enemies_unresolved.json": {
+   "counts": {
+    "946051354": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/103c92844aee_content_housing_settings.json": {
+   "counts": {
+    "946051371": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/1286ad44f483_content_fights_14129.json": {
+   "counts": {
+    "946051378": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/144530dbfc40_content_attacks.json": {
+   "counts": {
+    "946051413": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/145c97943ab3_content_npc_presentation.json": {
+   "counts": {
+    "946051415": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/1460fcc4ef14_content_card_game.json": {
+   "counts": {
+    "946051422": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/15fc1147ffc9_content_fights_14126.json": {
+   "counts": {
+    "946051424": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/1900d6ff7636_content_fights_14130.json": {
+   "counts": {
+    "946051428": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/1a15a94358d3_content_fights_14122.json": {
+   "counts": {
+    "946051466": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/1a76176b4274_content_npcs_snowhill.json": {
+   "counts": {
+    "946051473": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/1c3b9aa95d40_content_fights_14070.json": {
+   "counts": {
+    "946051481": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/237dfa7aecd4_content_instance_pacing.json": {
+   "counts": {
+    "946051487": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/2420df50271b_content_recipes.json": {
+   "counts": {
+    "946051488": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/25aca5e9d547_content_quests_kart_driver.json": {
+   "counts": {
+    "946051531": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/26077c41472a_content_field_enemies.json": {
+   "counts": {
+    "946051557": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/27d864165fb8_content_npcs_stillwater_crossing.json": {
+   "counts": {
+    "946051568": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/3034924f1107_content_fights_14094.json": {
+   "counts": {
+    "946051578": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/34e09c2df23f_content_fights_13007.json": {
+   "counts": {
+    "946051580": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/35fce78d732e_content_dungeons_necronomicus_unleashed.json": {
+   "counts": {
+    "946051611": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/37618d01415d_content_npc_ambient.json": {
+   "counts": {
+    "946051637": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/38a2c9cd9f9c_content_fights_14093.json": {
+   "counts": {
+    "946051642": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/3ad2273de00e_content_fights_14091.json": {
+   "counts": {
+    "946051645": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/3afed1e3ec56_content_kart_entry.json": {
+   "counts": {
+    "946051694": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/3b96f33f7cdb_content_fights_14135.json": {
+   "counts": {
+    "946051715": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/3ccec75e2408_content_npc_poses.json": {
+   "counts": {
+    "946051723": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/475711c28ff7_content_fights_14102.json": {
+   "counts": {
+    "946051726": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/48289a7adc76_content_fights_14074.json": {
+   "counts": {
+    "946051734": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/48b239c7d8f5_content_fights_14099.json": {
+   "counts": {
+    "946051793": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/48bddf80c22f_content_quests_adventurer.json": {
+   "counts": {
+    "946051791": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/4989927eabb2_content_tower_defense.json": {
+   "counts": {
+    "946051808": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/4b88a875c646_content_npcs_lakeshore.json": {
+   "counts": {
+    "946051811": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/4c460ae0510a_content_fights_14026.json": {
+   "counts": {
+    "946051861": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/4d9822ba9615_content_fights_14052.json": {
+   "counts": {
+    "946051874": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/4eed164f12e6_content_fights_14021.json": {
+   "counts": {
+    "946051879": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/508540190955_content_moderation.json": {
+   "counts": {
+    "946051883": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/5225618b7679_content_fights_14049.json": {
+   "counts": {
+    "946051899": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/523c34328f1f_content_fights_14096.json": {
+   "counts": {
+    "946051937": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/595a147205d5_content_fights_14078.json": {
+   "counts": {
+    "946051959": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/59d2a44fcc04_content_npcs_farnum_farmstead.json": {
+   "counts": {
+    "946051963": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/6050c738fb15_content_npcs_blackspore_swamp.json": {
+   "counts": {
+    "946051970": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/615725e082b1_content_fights_14081.json": {
+   "counts": {
+    "946052002": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/62f06fb8b455_content_stores.json": {
+   "counts": {
+    "946052042": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/62f6ebbe495b_content_fights_14073.json": {
+   "counts": {
+    "946052057": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/674e48a08a75_content_npcs_sanctuary.json": {
+   "counts": {
+    "946052311": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/6d9c5debeb3c_content_splash_screens.json": {
+   "counts": {
+    "946052310": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/705582f6b702_content_event_tag_exceptions.json": {
+   "counts": {
+    "946052319": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/71f64b14cde5_content_fights_14107.json": {
+   "counts": {
+    "946052309": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/7270d8bf2eea_content_fights_14121.json": {
+   "counts": {
+    "946052320": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/75acec1cd94a_content_fights_14066.json": {
+   "counts": {
+    "946052410": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/76c13c0d1a5b_content_field_battles.json": {
+   "counts": {
+    "946052433": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/76d30d9df107_content_vendors.json": {
+   "counts": {
+    "946052416": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/78c408cb5021_content_fights_14061.json": {
+   "counts": {
+    "946052432": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/7a166f11517b_content_pet_rewards.json": {
+   "counts": {
+    "946052482": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/7e1eeaeab3d8_content_collection_places.json": {
+   "counts": {
+    "946052513": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/81dd8932eb28_content_quests_demo_derby_driver.json": {
+   "counts": {
+    "946052516": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/8297bd86cbae_NOTICE": {
+   "counts": {
+    "946052563": 1
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/842cb31bcbaf_content_npcs_quest_spawned.json": {
+   "counts": {
+    "946052579": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/85cf5b36203f_content_fights_14069.json": {
+   "counts": {
+    "946052596": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/8663bd52217e_content_quests_zone_wilds.json": {
+   "counts": {
+    "946052632": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/8a98f1ca94cd_content_fights_14133.json": {
+   "counts": {
+    "946052665": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/8b8b006e7ca0_content_npc_spawns_extra.json": {
+   "counts": {
+    "946052699": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/9215b3bcb686_content_fishing.json": {
+   "counts": {
+    "946052698": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/983e0c77eda3_content_locale-additions.json": {
+   "counts": {
+    "946052722": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/9a1bb2ba554f_content_quests_soccer_star.json": {
+   "counts": {
+    "946052751": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/9afdf1186658_content_fights_14084.json": {
+   "counts": {
+    "946052765": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/AppImage-runtime-source.tar.gz": {
+   "counts": {
+    "945894552": 6
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/FreeRealmsRevival-Setup-x64.exe": {
+   "counts": {
+    "945894553": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/FreeRealmsRevival-aarch64.AppImage": {
+   "counts": {
+    "945894550": 6
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/FreeRealmsRevival-x64.msi": {
+   "counts": {
+    "945894551": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/FreeRealmsRevival-x86_64.AppImage": {
+   "counts": {
+    "945894554": 6
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/FreeRealmsRevival.dmg": {
+   "counts": {
+    "945894660": 6
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/SHA256SUMS.txt": {
+   "counts": {
+    "946056537": 4
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/SHA256SUMS.txt.sig": {
+   "counts": {
+    "946056545": 4
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/THIRD-PARTY-LICENSES.txt": {
+   "counts": {
+    "945894696": 5
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/a11eea5927ac_content_combat_rules.json": {
+   "counts": {
+    "946052774": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/a1fd9af03883_content_fights_14132.json": {
+   "counts": {
+    "946052799": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/a3794fc63474_content_quest_nodes.json": {
+   "counts": {
+    "946052842": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/a7cf2da3102c_content_npcs_briarwood.json": {
+   "counts": {
+    "946052850": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/a82591cdec48_content_fights_14123.json": {
+   "counts": {
+    "946052860": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/a9badddd9eef_content_fights_14017.json": {
+   "counts": {
+    "946052933": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/aa264fbe9b6e_content_fights_13076.json": {
+   "counts": {
+    "946052939": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/add94d5115a8_content_quests_blacksmith.json": {
+   "counts": {
+    "946052936": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/b0e9dbf8c09d_content_fights_12365.json": {
+   "counts": {
+    "946052952": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/b1313b9d9a20_content_fights_14120.json": {
+   "counts": {
+    "946052938": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/b3cdb5e2747a_content_dungeons_unresolved.json": {
+   "counts": {
+    "946053007": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/b56dc3e06e88_content_houses.json": {
+   "counts": {
+    "946053035": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/b5c505740f80_content_dungeons_mushroom_mania.json": {
+   "counts": {
+    "946053045": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/b6b70a4f47c4_content_quests_wiki_quests.json": {
+   "counts": {
+    "946053060": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/b80bbd429d00_content_fights_14108.json": {
+   "counts": {
+    "946053090": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/b9e2022ef0b3_content_fights_14006.json": {
+   "counts": {
+    "946053100": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/bceda8f206d8_content_fights_14030.json": {
+   "counts": {
+    "946053108": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/bf522ead13dd_content_fights_14086.json": {
+   "counts": {
+    "946053113": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/c093d25bb8df_content_fights_14124.json": {
+   "counts": {
+    "946053165": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/c1e1bc31e703_content_quests_warrior.json": {
+   "counts": {
+    "946053174": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/c47a71eaf2dd_content_weapon_kits.json": {
+   "counts": {
+    "946053181": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/c52214e24070_content_fights_14136.json": {
+   "counts": {
+    "946053208": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/c5c580225944_content_fights_14019.json": {
+   "counts": {
+    "946053247": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/c5edee34b328_content_npcs_shrouded_glade.json": {
+   "counts": {
+    "946053279": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/c63cd4f5afaa_content_npcs_sunstone_valley.json": {
+   "counts": {
+    "946053272": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/c715297d721a_content_fights_14076.json": {
+   "counts": {
+    "946053290": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/c851f00763fb_content_fights_14131.json": {
+   "counts": {
+    "946053346": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/c9084208e2fe_content_achievements.json": {
+   "counts": {
+    "946053372": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/ca641cafee39_content_fights_14001.json": {
+   "counts": {
+    "946053633": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/d278c5574686_content_townsfolk_lines.json": {
+   "counts": {
+    "946053632": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/d7ea20a9907b_content_field_kill_rewards.json": {
+   "counts": {
+    "946053631": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/db7aecd93e16_content_npcs_wilds.json": {
+   "counts": {
+    "946053629": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/db8665f37ab5_content_fights_14134.json": {
+   "counts": {
+    "946053626": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/dc2fba9f9eef_content_quests_miner.json": {
+   "counts": {
+    "946053757": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/ddd3b1a67dcb_content_npcs_unresolved.json": {
+   "counts": {
+    "946053761": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/e67a62f65ffc_content_quests_fisherman.json": {
+   "counts": {
+    "946053769": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/e8bb2548dab1_content_quests_ninja.json": {
+   "counts": {
+    "946053785": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/ec0dd7e99cef_content_npcs_merry_vale.json": {
+   "counts": {
+    "946053837": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/ed39acc522bd_content_collection_nodes.json": {
+   "counts": {
+    "946053861": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/efb69d11ccbf_THIRD-PARTY-LICENSES.txt": {
+   "counts": {
+    "946053890": 1
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/f0f36dce0403_content_jobs.json": {
+   "counts": {
+    "946053879": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/f53158bb5c22_content_fights_14127.json": {
+   "counts": {
+    "946053947": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/fb830a4fe1ca_content_fights_14016.json": {
+   "counts": {
+    "946053979": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/ffa66ff038aa_content_fights_14128.json": {
+   "counts": {
+    "946053987": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/free-realms-revival_amd64.deb": {
+   "counts": {
+    "945894713": 6
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/free-realms-revival_arm64.deb": {
+   "counts": {
+    "945894775": 6
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/free-realms-server-linux-aarch64.tar.gz": {
+   "counts": {
+    "945894834": 6
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/free-realms-server-linux-x86_64.tar.gz": {
+   "counts": {
+    "945894912": 8
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/free-realms-server-macos-universal.zip": {
+   "counts": {
+    "945895001": 6
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/free-realms-server-windows-arm64.zip": {
+   "counts": {
+    "945895173": 6
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/free-realms-server-windows-x86_64.zip": {
+   "counts": {
+    "945895435": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/launcher-manifest-linux-arm64.json": {
+   "counts": {
+    "946054543": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/launcher-manifest-linux-arm64.json.sig": {
+   "counts": {
+    "946056388": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/launcher-manifest-linux-x64.json": {
+   "counts": {
+    "946054646": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/launcher-manifest-linux-x64.json.sig": {
+   "counts": {
+    "946056389": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/launcher-manifest-macos-arm64.json": {
+   "counts": {
+    "946054820": 4
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/launcher-manifest-macos-arm64.json.sig": {
+   "counts": {
+    "946056398": 4
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/launcher-manifest-macos-x64.json": {
+   "counts": {
+    "946054849": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/launcher-manifest-macos-x64.json.sig": {
+   "counts": {
+    "946056423": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/launcher-manifest-windows-arm64.json": {
+   "counts": {
+    "946054864": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/launcher-manifest-windows-arm64.json.sig": {
+   "counts": {
+    "946056431": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/launcher-manifest.json": {
+   "counts": {
+    "946053984": 4
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/launcher-manifest.json.sig": {
+   "counts": {
+    "946056365": 4
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/osfr-account-linux-arm64": {
+   "counts": {
+    "946054895": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/osfr-account-linux-x64": {
+   "counts": {
+    "946054911": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/osfr-account-macos-universal": {
+   "counts": {
+    "946054920": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/osfr-account-windows-arm64.exe": {
+   "counts": {
+    "946054933": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/osfr-account.exe": {
+   "counts": {
+    "945895473": 9
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/osfr-gateway-linux-arm64": {
+   "counts": {
+    "946054993": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/osfr-gateway-linux-x64": {
+   "counts": {
+    "946055016": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/osfr-gateway-macos-universal": {
+   "counts": {
+    "946055031": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/osfr-gateway-windows-arm64.exe": {
+   "counts": {
+    "946055139": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/osfr-gateway.exe": {
+   "counts": {
+    "945895485": 9
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/osfr-launcher-linux-arm64": {
+   "counts": {
+    "945895527": 6
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/osfr-launcher-linux-x64": {
+   "counts": {
+    "945895549": 6
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/osfr-launcher-macos-arm64": {
+   "counts": {
+    "945895586": 7
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/osfr-launcher-macos-x64": {
+   "counts": {
+    "945895617": 6
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/osfr-launcher-windows-arm64.exe": {
+   "counts": {
+    "945895645": 6
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/osfr-launcher.exe": {
+   "counts": {
+    "945895690": 9
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/osfr-login-linux-arm64": {
+   "counts": {
+    "946055366": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/osfr-login-linux-x64": {
+   "counts": {
+    "946055492": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/osfr-login-macos-universal": {
+   "counts": {
+    "946055540": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/osfr-login-windows-arm64.exe": {
+   "counts": {
+    "946055588": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/osfr-login.exe": {
+   "counts": {
+    "945895754": 9
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/pack-plus-area-bare-hill-5ed9cd54.zip": {
+   "counts": {
+    "946054068": 4
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/pack-plus-area-lost-property-room-e1736179.zip": {
+   "counts": {
+    "946054066": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/pack-plus-creatures-attic-707735a3.zip": {
+   "counts": {
+    "946054074": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/pack-plus-events-lively-days-76731d10.zip": {
+   "counts": {
+    "946054134": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/pack-plus-foes-big-nap-78ae6771.zip": {
+   "counts": {
+    "946054138": 1
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/pack-plus-home-open-door-1e34153c.zip": {
+   "counts": {
+    "946054153": 1
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/pack-plus-looks-candy-10ea716e.zip": {
+   "counts": {
+    "946054188": 1
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/pack-plus-looks-painted-d828c39b.zip": {
+   "counts": {
+    "946054215": 1
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/pack-plus-looks-winter-a720d48a.zip": {
+   "counts": {
+    "946054222": 1
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/pack-plus-mounts-garage-09a7dc52.zip": {
+   "counts": {
+    "946054220": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/pack-plus-outfits-oddjobs-8da90a7b.zip": {
+   "counts": {
+    "946054334": 1
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/pack-plus-porters-wardrobe-6159f482.zip": {
+   "counts": {
+    "946054357": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/pack-plus-story-littlest-seed-f8e80701.zip": {
+   "counts": {
+    "946054370": 1
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/pack-plus-town-sanctuary-6fc17b84.zip": {
+   "counts": {
+    "946054438": 1
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/pack-plus-ui-postcards-89760e7a.zip": {
+   "counts": {
+    "946054456": 1
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/server-manifest-linux-arm64.json": {
+   "counts": {
+    "946056318": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/server-manifest-linux-arm64.json.sig": {
+   "counts": {
+    "946056450": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/server-manifest-linux-x64.json": {
+   "counts": {
+    "946056305": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/server-manifest-linux-x64.json.sig": {
+   "counts": {
+    "946056460": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/server-manifest-macos-arm64.json": {
+   "counts": {
+    "946056310": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/server-manifest-macos-arm64.json.sig": {
+   "counts": {
+    "946056468": 3
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/server-manifest-macos-x64.json": {
+   "counts": {
+    "946056319": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/server-manifest-macos-x64.json.sig": {
+   "counts": {
+    "946056501": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/server-manifest-windows-arm64.json": {
+   "counts": {
+    "946056315": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/server-manifest-windows-arm64.json.sig": {
+   "counts": {
+    "946056524": 2
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/server-manifest.json": {
+   "counts": {
+    "946054039": 13
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.0/server-manifest.json.sig": {
+   "counts": {
+    "946056366": 6
+   },
+   "from": "2026-12-26T11:23:28Z"
+  },
+  "v0.7.1/01da235ea68b_content_item-table-supplement.json": {
+   "counts": {
+    "946571396": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/0544d4bb51fe_content_entrances.json": {
+   "counts": {
+    "946571400": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/0587e4527f5d_content_startup_snapshot.json": {
+   "counts": {
+    "946571395": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/05db85d7ae42_content_startup_self_data.json": {
+   "counts": {
+    "946571398": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/0b03e3d9f4ed_content_npcs_seaside.json": {
+   "counts": {
+    "946571393": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/0b99e1c212bb_content_fights_14125.json": {
+   "counts": {
+    "946571472": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/0e15848ff52f_content_fights_14103.json": {
+   "counts": {
+    "946571487": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/0f40ce0e5baa_content_enemies_unresolved.json": {
+   "counts": {
+    "946571493": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/103c92844aee_content_housing_settings.json": {
+   "counts": {
+    "946571508": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/1286ad44f483_content_fights_14129.json": {
+   "counts": {
+    "946571549": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/144530dbfc40_content_attacks.json": {
+   "counts": {
+    "946571575": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/145c97943ab3_content_npc_presentation.json": {
+   "counts": {
+    "946571574": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/1460fcc4ef14_content_card_game.json": {
+   "counts": {
+    "946571592": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/15fc1147ffc9_content_fights_14126.json": {
+   "counts": {
+    "946571594": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/16ffe2f844e8_content_combat_rules.json": {
+   "counts": {
+    "946571650": 7
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/1900d6ff7636_content_fights_14130.json": {
+   "counts": {
+    "946571685": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/1a15a94358d3_content_fights_14122.json": {
+   "counts": {
+    "946571691": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/1a76176b4274_content_npcs_snowhill.json": {
+   "counts": {
+    "946571706": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/1c3b9aa95d40_content_fights_14070.json": {
+   "counts": {
+    "946571716": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/237dfa7aecd4_content_instance_pacing.json": {
+   "counts": {
+    "946571737": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/2420df50271b_content_recipes.json": {
+   "counts": {
+    "946571785": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/25aca5e9d547_content_quests_kart_driver.json": {
+   "counts": {
+    "946571796": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/26077c41472a_content_field_enemies.json": {
+   "counts": {
+    "946571803": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/27d864165fb8_content_npcs_stillwater_crossing.json": {
+   "counts": {
+    "946571806": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/3034924f1107_content_fights_14094.json": {
+   "counts": {
+    "946571815": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/34e09c2df23f_content_fights_13007.json": {
+   "counts": {
+    "946571886": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/35fce78d732e_content_dungeons_necronomicus_unleashed.json": {
+   "counts": {
+    "946571889": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/37618d01415d_content_npc_ambient.json": {
+   "counts": {
+    "946571895": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/38a2c9cd9f9c_content_fights_14093.json": {
+   "counts": {
+    "946571900": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/3afed1e3ec56_content_kart_entry.json": {
+   "counts": {
+    "946571897": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/3b96f33f7cdb_content_fights_14135.json": {
+   "counts": {
+    "946571970": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/3ccec75e2408_content_npc_poses.json": {
+   "counts": {
+    "946571975": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/475711c28ff7_content_fights_14102.json": {
+   "counts": {
+    "946571972": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/48289a7adc76_content_fights_14074.json": {
+   "counts": {
+    "946571973": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/48b239c7d8f5_content_fights_14099.json": {
+   "counts": {
+    "946571974": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/48bddf80c22f_content_quests_adventurer.json": {
+   "counts": {
+    "946572055": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/4963052af7f4_content_fights_14091.json": {
+   "counts": {
+    "946572061": 7
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/4989927eabb2_content_tower_defense.json": {
+   "counts": {
+    "946572059": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/4b88a875c646_content_npcs_lakeshore.json": {
+   "counts": {
+    "946572063": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/4c460ae0510a_content_fights_14026.json": {
+   "counts": {
+    "946572065": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/4d9822ba9615_content_fights_14052.json": {
+   "counts": {
+    "946572120": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/4eed164f12e6_content_fights_14021.json": {
+   "counts": {
+    "946572122": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/508540190955_content_moderation.json": {
+   "counts": {
+    "946572132": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/5225618b7679_content_fights_14049.json": {
+   "counts": {
+    "946572176": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/523c34328f1f_content_fights_14096.json": {
+   "counts": {
+    "946572204": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/595a147205d5_content_fights_14078.json": {
+   "counts": {
+    "946572218": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/59d2a44fcc04_content_npcs_farnum_farmstead.json": {
+   "counts": {
+    "946572213": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/6050c738fb15_content_npcs_blackspore_swamp.json": {
+   "counts": {
+    "946572225": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/615725e082b1_content_fights_14081.json": {
+   "counts": {
+    "946572243": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/62f06fb8b455_content_stores.json": {
+   "counts": {
+    "946572265": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/62f6ebbe495b_content_fights_14073.json": {
+   "counts": {
+    "946573479": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/674e48a08a75_content_npcs_sanctuary.json": {
+   "counts": {
+    "946573489": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/6d9c5debeb3c_content_splash_screens.json": {
+   "counts": {
+    "946573486": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/705582f6b702_content_event_tag_exceptions.json": {
+   "counts": {
+    "946573485": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/71f64b14cde5_content_fights_14107.json": {
+   "counts": {
+    "946573490": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/7270d8bf2eea_content_fights_14121.json": {
+   "counts": {
+    "946573581": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/75acec1cd94a_content_fights_14066.json": {
+   "counts": {
+    "946573582": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/76c13c0d1a5b_content_field_battles.json": {
+   "counts": {
+    "946573612": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/76d30d9df107_content_vendors.json": {
+   "counts": {
+    "946573623": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/78c408cb5021_content_fights_14061.json": {
+   "counts": {
+    "946573666": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/7a166f11517b_content_pet_rewards.json": {
+   "counts": {
+    "946573690": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/7e1eeaeab3d8_content_collection_places.json": {
+   "counts": {
+    "946573735": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/81dd8932eb28_content_quests_demo_derby_driver.json": {
+   "counts": {
+    "946573770": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/8297bd86cbae_NOTICE": {
+   "counts": {
+    "946573792": 2
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/842cb31bcbaf_content_npcs_quest_spawned.json": {
+   "counts": {
+    "946573825": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/85cf5b36203f_content_fights_14069.json": {
+   "counts": {
+    "946573854": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/8663bd52217e_content_quests_zone_wilds.json": {
+   "counts": {
+    "946573857": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/8a98f1ca94cd_content_fights_14133.json": {
+   "counts": {
+    "946573883": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/8b8b006e7ca0_content_npc_spawns_extra.json": {
+   "counts": {
+    "946573943": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/9215b3bcb686_content_fishing.json": {
+   "counts": {
+    "946573945": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/983e0c77eda3_content_locale-additions.json": {
+   "counts": {
+    "946573952": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/9a1bb2ba554f_content_quests_soccer_star.json": {
+   "counts": {
+    "946573967": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/9afdf1186658_content_fights_14084.json": {
+   "counts": {
+    "946574040": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/AppImage-runtime-source.tar.gz": {
+   "counts": {
+    "946483056": 7
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/FreeRealmsRevival-Setup-x64.exe": {
+   "counts": {
+    "946483054": 8
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/FreeRealmsRevival-aarch64.AppImage": {
+   "counts": {
+    "946483057": 7
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/FreeRealmsRevival-x64.msi": {
+   "counts": {
+    "946483060": 8
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/FreeRealmsRevival-x86_64.AppImage": {
+   "counts": {
+    "946483053": 7
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/FreeRealmsRevival.dmg": {
+   "counts": {
+    "946483171": 7
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/SHA256SUMS.txt": {
+   "counts": {
+    "946577551": 7
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/SHA256SUMS.txt.sig": {
+   "counts": {
+    "946577566": 6
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/THIRD-PARTY-LICENSES.txt": {
+   "counts": {
+    "946483201": 6
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/a1fd9af03883_content_fights_14132.json": {
+   "counts": {
+    "946574061": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/a3794fc63474_content_quest_nodes.json": {
+   "counts": {
+    "946574078": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/a7cf2da3102c_content_npcs_briarwood.json": {
+   "counts": {
+    "946574085": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/a82591cdec48_content_fights_14123.json": {
+   "counts": {
+    "946574123": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/a9badddd9eef_content_fights_14017.json": {
+   "counts": {
+    "946574137": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/aa264fbe9b6e_content_fights_13076.json": {
+   "counts": {
+    "946574197": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/add94d5115a8_content_quests_blacksmith.json": {
+   "counts": {
+    "946574226": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/b0e9dbf8c09d_content_fights_12365.json": {
+   "counts": {
+    "946574268": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/b1313b9d9a20_content_fights_14120.json": {
+   "counts": {
+    "946574262": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/b3cdb5e2747a_content_dungeons_unresolved.json": {
+   "counts": {
+    "946574279": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/b56dc3e06e88_content_houses.json": {
+   "counts": {
+    "946574321": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/b5c505740f80_content_dungeons_mushroom_mania.json": {
+   "counts": {
+    "946574325": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/b6b70a4f47c4_content_quests_wiki_quests.json": {
+   "counts": {
+    "946574342": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/b80bbd429d00_content_fights_14108.json": {
+   "counts": {
+    "946574400": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/b9e2022ef0b3_content_fights_14006.json": {
+   "counts": {
+    "946574391": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/bceda8f206d8_content_fights_14030.json": {
+   "counts": {
+    "946574426": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/bf522ead13dd_content_fights_14086.json": {
+   "counts": {
+    "946574431": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/c093d25bb8df_content_fights_14124.json": {
+   "counts": {
+    "946574441": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/c1e1bc31e703_content_quests_warrior.json": {
+   "counts": {
+    "946574467": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/c47a71eaf2dd_content_weapon_kits.json": {
+   "counts": {
+    "946574485": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/c52214e24070_content_fights_14136.json": {
+   "counts": {
+    "946574522": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/c5c580225944_content_fights_14019.json": {
+   "counts": {
+    "946574528": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/c5edee34b328_content_npcs_shrouded_glade.json": {
+   "counts": {
+    "946574539": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/c63cd4f5afaa_content_npcs_sunstone_valley.json": {
+   "counts": {
+    "946574570": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/c715297d721a_content_fights_14076.json": {
+   "counts": {
+    "946574589": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/c851f00763fb_content_fights_14131.json": {
+   "counts": {
+    "946574596": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/c9084208e2fe_content_achievements.json": {
+   "counts": {
+    "946574602": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/ca641cafee39_content_fights_14001.json": {
+   "counts": {
+    "946574859": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/d278c5574686_content_townsfolk_lines.json": {
+   "counts": {
+    "946574852": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/d7ea20a9907b_content_field_kill_rewards.json": {
+   "counts": {
+    "946574854": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/db7aecd93e16_content_npcs_wilds.json": {
+   "counts": {
+    "946574860": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/db8665f37ab5_content_fights_14134.json": {
+   "counts": {
+    "946574850": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/dc2fba9f9eef_content_quests_miner.json": {
+   "counts": {
+    "946574948": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/ddd3b1a67dcb_content_npcs_unresolved.json": {
+   "counts": {
+    "946574947": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/e67a62f65ffc_content_quests_fisherman.json": {
+   "counts": {
+    "946574951": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/e8bb2548dab1_content_quests_ninja.json": {
+   "counts": {
+    "946574974": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/ec0dd7e99cef_content_npcs_merry_vale.json": {
+   "counts": {
+    "946574981": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/ed39acc522bd_content_collection_nodes.json": {
+   "counts": {
+    "946575035": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/efb69d11ccbf_THIRD-PARTY-LICENSES.txt": {
+   "counts": {
+    "946575051": 2
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/f0f36dce0403_content_jobs.json": {
+   "counts": {
+    "946575057": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/f53158bb5c22_content_fights_14127.json": {
+   "counts": {
+    "946575056": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/fb830a4fe1ca_content_fights_14016.json": {
+   "counts": {
+    "946575073": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/ffa66ff038aa_content_fights_14128.json": {
+   "counts": {
+    "946575125": 5
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/free-realms-revival_amd64.deb": {
+   "counts": {
+    "946483203": 7
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/free-realms-revival_arm64.deb": {
+   "counts": {
+    "946483209": 7
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/free-realms-server-linux-aarch64.tar.gz": {
+   "counts": {
+    "946483233": 7
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/free-realms-server-linux-x86_64.tar.gz": {
+   "counts": {
+    "946483250": 10
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/free-realms-server-macos-universal.zip": {
+   "counts": {
+    "946483323": 7
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/free-realms-server-windows-arm64.zip": {
+   "counts": {
+    "946483336": 7
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/free-realms-server-windows-x86_64.zip": {
+   "counts": {
+    "946483418": 8
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/launcher-manifest-linux-arm64.json": {
+   "counts": {
+    "946575493": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/launcher-manifest-linux-arm64.json.sig": {
+   "counts": {
+    "946577435": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/launcher-manifest-linux-x64.json": {
+   "counts": {
+    "946575513": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/launcher-manifest-linux-x64.json.sig": {
+   "counts": {
+    "946577424": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/launcher-manifest-macos-arm64.json": {
+   "counts": {
+    "946575578": 4
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/launcher-manifest-macos-arm64.json.sig": {
+   "counts": {
+    "946577427": 4
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/launcher-manifest-macos-x64.json": {
+   "counts": {
+    "946575577": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/launcher-manifest-macos-x64.json.sig": {
+   "counts": {
+    "946577473": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/launcher-manifest-windows-arm64.json": {
+   "counts": {
+    "946575593": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/launcher-manifest-windows-arm64.json.sig": {
+   "counts": {
+    "946577481": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/launcher-manifest.json": {
+   "counts": {
+    "946575131": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/launcher-manifest.json.sig": {
+   "counts": {
+    "946577407": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/osfr-account-linux-arm64": {
+   "counts": {
+    "946575654": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/osfr-account-linux-x64": {
+   "counts": {
+    "946575656": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/osfr-account-macos-universal": {
+   "counts": {
+    "946575669": 4
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/osfr-account-windows-arm64.exe": {
+   "counts": {
+    "946575743": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/osfr-account.exe": {
+   "counts": {
+    "946483430": 8
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/osfr-gateway-linux-arm64": {
+   "counts": {
+    "946575747": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/osfr-gateway-linux-x64": {
+   "counts": {
+    "946575839": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/osfr-gateway-macos-universal": {
+   "counts": {
+    "946575888": 4
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/osfr-gateway-windows-arm64.exe": {
+   "counts": {
+    "946575884": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/osfr-gateway.exe": {
+   "counts": {
+    "946483457": 8
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/osfr-launcher-linux-arm64": {
+   "counts": {
+    "946483482": 7
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/osfr-launcher-linux-x64": {
+   "counts": {
+    "946483601": 7
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/osfr-launcher-macos-arm64": {
+   "counts": {
+    "946483675": 8
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/osfr-launcher-macos-x64": {
+   "counts": {
+    "946483825": 7
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/osfr-launcher-windows-arm64.exe": {
+   "counts": {
+    "946483866": 7
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/osfr-launcher.exe": {
+   "counts": {
+    "946483989": 8
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/osfr-login-linux-arm64": {
+   "counts": {
+    "946576066": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/osfr-login-linux-x64": {
+   "counts": {
+    "946576092": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/osfr-login-macos-universal": {
+   "counts": {
+    "946576173": 4
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/osfr-login-windows-arm64.exe": {
+   "counts": {
+    "946576188": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/osfr-login.exe": {
+   "counts": {
+    "946483998": 8
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/pack-plus-area-bare-hill-5ed9cd54.zip": {
+   "counts": {
+    "946575145": 2
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/pack-plus-area-lost-property-room-e1736179.zip": {
+   "counts": {
+    "946575154": 2
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/pack-plus-creatures-attic-707735a3.zip": {
+   "counts": {
+    "946575191": 2
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/pack-plus-events-lively-days-76731d10.zip": {
+   "counts": {
+    "946575212": 2
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/pack-plus-foes-big-nap-78ae6771.zip": {
+   "counts": {
+    "946575217": 2
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/pack-plus-home-open-door-1e34153c.zip": {
+   "counts": {
+    "946575221": 2
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/pack-plus-looks-candy-10ea716e.zip": {
+   "counts": {
+    "946575246": 2
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/pack-plus-looks-painted-d828c39b.zip": {
+   "counts": {
+    "946575297": 2
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/pack-plus-looks-winter-a720d48a.zip": {
+   "counts": {
+    "946575302": 2
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/pack-plus-mounts-garage-09a7dc52.zip": {
+   "counts": {
+    "946575316": 2
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/pack-plus-outfits-oddjobs-8da90a7b.zip": {
+   "counts": {
+    "946575347": 2
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/pack-plus-porters-wardrobe-6159f482.zip": {
+   "counts": {
+    "946575384": 2
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/pack-plus-story-littlest-seed-f8e80701.zip": {
+   "counts": {
+    "946575434": 2
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/pack-plus-town-sanctuary-6fc17b84.zip": {
+   "counts": {
+    "946575447": 2
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/pack-plus-ui-postcards-89760e7a.zip": {
+   "counts": {
+    "946575469": 2
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/server-manifest-linux-arm64.json": {
+   "counts": {
+    "946577335": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/server-manifest-linux-arm64.json.sig": {
+   "counts": {
+    "946577495": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/server-manifest-linux-x64.json": {
+   "counts": {
+    "946577331": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/server-manifest-linux-x64.json.sig": {
+   "counts": {
+    "946577496": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/server-manifest-macos-arm64.json": {
+   "counts": {
+    "946577334": 4
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/server-manifest-macos-arm64.json.sig": {
+   "counts": {
+    "946577506": 4
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/server-manifest-macos-x64.json": {
+   "counts": {
+    "946577342": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/server-manifest-macos-x64.json.sig": {
+   "counts": {
+    "946577539": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/server-manifest-windows-arm64.json": {
+   "counts": {
+    "946577333": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/server-manifest-windows-arm64.json.sig": {
+   "counts": {
+    "946577546": 3
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/server-manifest.json": {
+   "counts": {
+    "946575128": 14
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.1/server-manifest.json.sig": {
+   "counts": {
+    "946577412": 6
+   },
+   "from": "2026-12-26T13:21:47Z"
+  },
+  "v0.7.2/01da235ea68b_content_item-table-supplement.json": {
+   "counts": {
+    "947492408": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/0544d4bb51fe_content_entrances.json": {
+   "counts": {
+    "947492410": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/0587e4527f5d_content_startup_snapshot.json": {
+   "counts": {
+    "947492406": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/05db85d7ae42_content_startup_self_data.json": {
+   "counts": {
+    "947492412": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/0b03e3d9f4ed_content_npcs_seaside.json": {
+   "counts": {
+    "947492416": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/0b99e1c212bb_content_fights_14125.json": {
+   "counts": {
+    "947492533": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/0e15848ff52f_content_fights_14103.json": {
+   "counts": {
+    "947492552": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/0f40ce0e5baa_content_enemies_unresolved.json": {
+   "counts": {
+    "947492575": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/103c92844aee_content_housing_settings.json": {
+   "counts": {
+    "947492576": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/1286ad44f483_content_fights_14129.json": {
+   "counts": {
+    "947492625": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/144530dbfc40_content_attacks.json": {
+   "counts": {
+    "947492632": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/145c97943ab3_content_npc_presentation.json": {
+   "counts": {
+    "947492652": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/1460fcc4ef14_content_card_game.json": {
+   "counts": {
+    "947492671": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/15fc1147ffc9_content_fights_14126.json": {
+   "counts": {
+    "947492689": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/16ffe2f844e8_content_combat_rules.json": {
+   "counts": {
+    "947492703": 5
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/1900d6ff7636_content_fights_14130.json": {
+   "counts": {
+    "947492728": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/1a15a94358d3_content_fights_14122.json": {
+   "counts": {
+    "947492741": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/1a76176b4274_content_npcs_snowhill.json": {
+   "counts": {
+    "947492751": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/1c3b9aa95d40_content_fights_14070.json": {
+   "counts": {
+    "947492763": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/2420df50271b_content_recipes.json": {
+   "counts": {
+    "947492786": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/25aca5e9d547_content_quests_kart_driver.json": {
+   "counts": {
+    "947492810": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/26077c41472a_content_field_enemies.json": {
+   "counts": {
+    "947492830": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/27d864165fb8_content_npcs_stillwater_crossing.json": {
+   "counts": {
+    "947492839": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/2d220defe958_content_fights_14100.json": {
+   "counts": {
+    "947492865": 8
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/2d4ee2a4546c_content_fights_14091.json": {
+   "counts": {
+    "947492872": 8
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/3034924f1107_content_fights_14094.json": {
+   "counts": {
+    "947492905": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/34e09c2df23f_content_fights_13007.json": {
+   "counts": {
+    "947492917": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/35fce78d732e_content_dungeons_necronomicus_unleashed.json": {
+   "counts": {
+    "947492951": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/37618d01415d_content_npc_ambient.json": {
+   "counts": {
+    "947492957": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/38a2c9cd9f9c_content_fights_14093.json": {
+   "counts": {
+    "947492967": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/3afed1e3ec56_content_kart_entry.json": {
+   "counts": {
+    "947492989": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/3b96f33f7cdb_content_fights_14135.json": {
+   "counts": {
+    "947493010": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/3ccec75e2408_content_npc_poses.json": {
+   "counts": {
+    "947493047": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/475711c28ff7_content_fights_14102.json": {
+   "counts": {
+    "947493057": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/48289a7adc76_content_fights_14074.json": {
+   "counts": {
+    "947493062": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/48b239c7d8f5_content_fights_14099.json": {
+   "counts": {
+    "947493081": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/48bddf80c22f_content_quests_adventurer.json": {
+   "counts": {
+    "947493085": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/4989927eabb2_content_tower_defense.json": {
+   "counts": {
+    "947493141": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/4b88a875c646_content_npcs_lakeshore.json": {
+   "counts": {
+    "947493144": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/4c460ae0510a_content_fights_14026.json": {
+   "counts": {
+    "947493142": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/4d9822ba9615_content_fights_14052.json": {
+   "counts": {
+    "947493157": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/4eed164f12e6_content_fights_14021.json": {
+   "counts": {
+    "947493176": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/508540190955_content_moderation.json": {
+   "counts": {
+    "947493206": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/5225618b7679_content_fights_14049.json": {
+   "counts": {
+    "947493220": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/523c34328f1f_content_fights_14096.json": {
+   "counts": {
+    "947493222": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/595a147205d5_content_fights_14078.json": {
+   "counts": {
+    "947493226": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/59d2a44fcc04_content_npcs_farnum_farmstead.json": {
+   "counts": {
+    "947493248": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/6050c738fb15_content_npcs_blackspore_swamp.json": {
+   "counts": {
+    "947493279": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/615725e082b1_content_fights_14081.json": {
+   "counts": {
+    "947493315": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/62f06fb8b455_content_stores.json": {
+   "counts": {
+    "947493312": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/62f6ebbe495b_content_fights_14073.json": {
+   "counts": {
+    "947493482": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/674e48a08a75_content_npcs_sanctuary.json": {
+   "counts": {
+    "947493483": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/6d9c5debeb3c_content_splash_screens.json": {
+   "counts": {
+    "947493487": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/705582f6b702_content_event_tag_exceptions.json": {
+   "counts": {
+    "947493493": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/71f64b14cde5_content_fights_14107.json": {
+   "counts": {
+    "947493492": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/7270d8bf2eea_content_fights_14121.json": {
+   "counts": {
+    "947493581": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/75acec1cd94a_content_fights_14066.json": {
+   "counts": {
+    "947493582": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/75f80290879b_content_instance_pacing.json": {
+   "counts": {
+    "947493580": 8
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/76c13c0d1a5b_content_field_battles.json": {
+   "counts": {
+    "947493577": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/76d30d9df107_content_vendors.json": {
+   "counts": {
+    "947493608": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/78c408cb5021_content_fights_14061.json": {
+   "counts": {
+    "947493642": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/7a166f11517b_content_pet_rewards.json": {
+   "counts": {
+    "947493641": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/7e1eeaeab3d8_content_collection_places.json": {
+   "counts": {
+    "947493653": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/81dd8932eb28_content_quests_demo_derby_driver.json": {
+   "counts": {
+    "947493644": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/8297bd86cbae_NOTICE": {
+   "counts": {
+    "947493723": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/842cb31bcbaf_content_npcs_quest_spawned.json": {
+   "counts": {
+    "947493727": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/85cf5b36203f_content_fights_14069.json": {
+   "counts": {
+    "947493732": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/8663bd52217e_content_quests_zone_wilds.json": {
+   "counts": {
+    "947493785": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/8a98f1ca94cd_content_fights_14133.json": {
+   "counts": {
+    "947493801": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/8b8b006e7ca0_content_npc_spawns_extra.json": {
+   "counts": {
+    "947493812": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/8ff59d89abf4_content_fights_14104.json": {
+   "counts": {
+    "947493837": 8
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/9215b3bcb686_content_fishing.json": {
+   "counts": {
+    "947493875": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/983e0c77eda3_content_locale-additions.json": {
+   "counts": {
+    "947493877": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/9a1bb2ba554f_content_quests_soccer_star.json": {
+   "counts": {
+    "947493891": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/9afdf1186658_content_fights_14084.json": {
+   "counts": {
+    "947493977": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/9d21edd61462_content_fights_14134.json": {
+   "counts": {
+    "947493976": 8
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/AppImage-runtime-source.tar.gz": {
+   "counts": {
+    "947444676": 6
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/FreeRealmsRevival-Setup-x64.exe": {
+   "counts": {
+    "947444671": 8
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/FreeRealmsRevival-aarch64.AppImage": {
+   "counts": {
+    "947444677": 6
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/FreeRealmsRevival-x64.msi": {
+   "counts": {
+    "947444668": 6
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/FreeRealmsRevival-x86_64.AppImage": {
+   "counts": {
+    "947444670": 6
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/FreeRealmsRevival.dmg": {
+   "counts": {
+    "947444759": 6
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/SHA256SUMS.txt": {
+   "counts": {
+    "947497520": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/SHA256SUMS.txt.sig": {
+   "counts": {
+    "947497559": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/THIRD-PARTY-LICENSES.txt": {
+   "counts": {
+    "947444851": 5
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/a1fd9af03883_content_fights_14132.json": {
+   "counts": {
+    "947494000": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/a3794fc63474_content_quest_nodes.json": {
+   "counts": {
+    "947494069": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/a7cf2da3102c_content_npcs_briarwood.json": {
+   "counts": {
+    "947494060": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/a82591cdec48_content_fights_14123.json": {
+   "counts": {
+    "947494076": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/a9badddd9eef_content_fights_14017.json": {
+   "counts": {
+    "947494073": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/aa264fbe9b6e_content_fights_13076.json": {
+   "counts": {
+    "947494135": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/add94d5115a8_content_quests_blacksmith.json": {
+   "counts": {
+    "947494148": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/b0e9dbf8c09d_content_fights_12365.json": {
+   "counts": {
+    "947494152": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/b1313b9d9a20_content_fights_14120.json": {
+   "counts": {
+    "947494206": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/b3cdb5e2747a_content_dungeons_unresolved.json": {
+   "counts": {
+    "947494207": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/b56dc3e06e88_content_houses.json": {
+   "counts": {
+    "947494210": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/b5c505740f80_content_dungeons_mushroom_mania.json": {
+   "counts": {
+    "947494231": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/b6b70a4f47c4_content_quests_wiki_quests.json": {
+   "counts": {
+    "947494292": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/b80bbd429d00_content_fights_14108.json": {
+   "counts": {
+    "947494300": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/b9e2022ef0b3_content_fights_14006.json": {
+   "counts": {
+    "947494314": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/bceda8f206d8_content_fights_14030.json": {
+   "counts": {
+    "947494365": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/bf522ead13dd_content_fights_14086.json": {
+   "counts": {
+    "947494383": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/c093d25bb8df_content_fights_14124.json": {
+   "counts": {
+    "947494387": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/c1e1bc31e703_content_quests_warrior.json": {
+   "counts": {
+    "947494401": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/c47a71eaf2dd_content_weapon_kits.json": {
+   "counts": {
+    "947494448": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/c52214e24070_content_fights_14136.json": {
+   "counts": {
+    "947494452": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/c5c580225944_content_fights_14019.json": {
+   "counts": {
+    "947494467": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/c5edee34b328_content_npcs_shrouded_glade.json": {
+   "counts": {
+    "947494477": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/c63cd4f5afaa_content_npcs_sunstone_valley.json": {
+   "counts": {
+    "947494522": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/c715297d721a_content_fights_14076.json": {
+   "counts": {
+    "947494778": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/c851f00763fb_content_fights_14131.json": {
+   "counts": {
+    "947494786": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/c9084208e2fe_content_achievements.json": {
+   "counts": {
+    "947494780": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/ca641cafee39_content_fights_14001.json": {
+   "counts": {
+    "947494779": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/d278c5574686_content_townsfolk_lines.json": {
+   "counts": {
+    "947494782": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/d7ea20a9907b_content_field_kill_rewards.json": {
+   "counts": {
+    "947494855": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/db7aecd93e16_content_npcs_wilds.json": {
+   "counts": {
+    "947494875": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/dc2fba9f9eef_content_quests_miner.json": {
+   "counts": {
+    "947494862": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/ddd3b1a67dcb_content_npcs_unresolved.json": {
+   "counts": {
+    "947494866": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/e67a62f65ffc_content_quests_fisherman.json": {
+   "counts": {
+    "947494882": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/e8bb2548dab1_content_quests_ninja.json": {
+   "counts": {
+    "947494976": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/ec0dd7e99cef_content_npcs_merry_vale.json": {
+   "counts": {
+    "947494967": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/ed39acc522bd_content_collection_nodes.json": {
+   "counts": {
+    "947494977": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/efb69d11ccbf_THIRD-PARTY-LICENSES.txt": {
+   "counts": {
+    "947494985": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/f0f36dce0403_content_jobs.json": {
+   "counts": {
+    "947495003": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/f53158bb5c22_content_fights_14127.json": {
+   "counts": {
+    "947495057": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/fb830a4fe1ca_content_fights_14016.json": {
+   "counts": {
+    "947495063": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/ffa66ff038aa_content_fights_14128.json": {
+   "counts": {
+    "947495064": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/free-realms-revival_amd64.deb": {
+   "counts": {
+    "947444903": 6
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/free-realms-revival_arm64.deb": {
+   "counts": {
+    "947444910": 6
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/free-realms-server-linux-aarch64.tar.gz": {
+   "counts": {
+    "947444972": 6
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/free-realms-server-linux-x86_64.tar.gz": {
+   "counts": {
+    "947445033": 8
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/free-realms-server-macos-universal.zip": {
+   "counts": {
+    "947445161": 6
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/free-realms-server-windows-arm64.zip": {
+   "counts": {
+    "947445205": 6
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/free-realms-server-windows-x86_64.zip": {
+   "counts": {
+    "947445367": 7
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/launcher-manifest-linux-arm64.json": {
+   "counts": {
+    "947495528": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/launcher-manifest-linux-arm64.json.sig": {
+   "counts": {
+    "947497346": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/launcher-manifest-linux-x64.json": {
+   "counts": {
+    "947495589": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/launcher-manifest-linux-x64.json.sig": {
+   "counts": {
+    "947497391": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/launcher-manifest-macos-arm64.json": {
+   "counts": {
+    "947495612": 3
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/launcher-manifest-macos-arm64.json.sig": {
+   "counts": {
+    "947497405": 3
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/launcher-manifest-macos-x64.json": {
+   "counts": {
+    "947495655": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/launcher-manifest-macos-x64.json.sig": {
+   "counts": {
+    "947497390": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/launcher-manifest-windows-arm64.json": {
+   "counts": {
+    "947495687": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/launcher-manifest-windows-arm64.json.sig": {
+   "counts": {
+    "947497423": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/launcher-manifest.json": {
+   "counts": {
+    "947495066": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/launcher-manifest.json.sig": {
+   "counts": {
+    "947497323": 4
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/osfr-account-linux-arm64": {
+   "counts": {
+    "947495723": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/osfr-account-linux-x64": {
+   "counts": {
+    "947495746": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/osfr-account-macos-universal": {
+   "counts": {
+    "947495756": 3
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/osfr-account-windows-arm64.exe": {
+   "counts": {
+    "947495803": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/osfr-account.exe": {
+   "counts": {
+    "947445509": 9
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/osfr-gateway-linux-arm64": {
+   "counts": {
+    "947495867": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/osfr-gateway-linux-x64": {
+   "counts": {
+    "947495947": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/osfr-gateway-macos-universal": {
+   "counts": {
+    "947496006": 3
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/osfr-gateway-windows-arm64.exe": {
+   "counts": {
+    "947496050": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/osfr-gateway.exe": {
+   "counts": {
+    "947445570": 9
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/osfr-launcher-linux-arm64": {
+   "counts": {
+    "947445686": 6
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/osfr-launcher-linux-x64": {
+   "counts": {
+    "947445881": 6
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/osfr-launcher-macos-arm64": {
+   "counts": {
+    "947445896": 7
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/osfr-launcher-macos-x64": {
+   "counts": {
+    "947445979": 6
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/osfr-launcher-windows-arm64.exe": {
+   "counts": {
+    "947446066": 6
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/osfr-launcher.exe": {
+   "counts": {
+    "947446276": 9
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/osfr-login-linux-arm64": {
+   "counts": {
+    "947496087": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/osfr-login-linux-x64": {
+   "counts": {
+    "947496205": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/osfr-login-macos-universal": {
+   "counts": {
+    "947497210": 3
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/osfr-login-windows-arm64.exe": {
+   "counts": {
+    "947497212": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/osfr-login.exe": {
+   "counts": {
+    "947446518": 9
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/pack-plus-area-bare-hill-5ed9cd54.zip": {
+   "counts": {
+    "947495117": 1
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/pack-plus-area-lost-property-room-e1736179.zip": {
+   "counts": {
+    "947495147": 1
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/pack-plus-creatures-attic-707735a3.zip": {
+   "counts": {
+    "947495129": 1
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/pack-plus-events-lively-days-76731d10.zip": {
+   "counts": {
+    "947495145": 1
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/pack-plus-foes-big-nap-78ae6771.zip": {
+   "counts": {
+    "947495146": 1
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/pack-plus-home-open-door-1e34153c.zip": {
+   "counts": {
+    "947495211": 1
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/pack-plus-looks-candy-10ea716e.zip": {
+   "counts": {
+    "947495227": 1
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/pack-plus-looks-painted-d828c39b.zip": {
+   "counts": {
+    "947495225": 1
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/pack-plus-looks-winter-a720d48a.zip": {
+   "counts": {
+    "947495229": 1
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/pack-plus-mounts-garage-09a7dc52.zip": {
+   "counts": {
+    "947495311": 1
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/pack-plus-outfits-oddjobs-8da90a7b.zip": {
+   "counts": {
+    "947495342": 1
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/pack-plus-porters-wardrobe-6159f482.zip": {
+   "counts": {
+    "947495444": 1
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/pack-plus-story-littlest-seed-f8e80701.zip": {
+   "counts": {
+    "947495498": 1
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/pack-plus-town-sanctuary-6fc17b84.zip": {
+   "counts": {
+    "947495484": 1
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/pack-plus-ui-postcards-89760e7a.zip": {
+   "counts": {
+    "947495519": 1
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/server-manifest-linux-arm64.json": {
+   "counts": {
+    "947497207": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/server-manifest-linux-arm64.json.sig": {
+   "counts": {
+    "947497437": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/server-manifest-linux-x64.json": {
+   "counts": {
+    "947497203": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/server-manifest-linux-x64.json.sig": {
+   "counts": {
+    "947497487": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/server-manifest-macos-arm64.json": {
+   "counts": {
+    "947497205": 3
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/server-manifest-macos-arm64.json.sig": {
+   "counts": {
+    "947497490": 3
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/server-manifest-macos-x64.json": {
+   "counts": {
+    "947497279": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/server-manifest-macos-x64.json.sig": {
+   "counts": {
+    "947497492": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/server-manifest-windows-arm64.json": {
+   "counts": {
+    "947497317": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/server-manifest-windows-arm64.json.sig": {
+   "counts": {
+    "947497517": 2
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/server-manifest.json": {
+   "counts": {
+    "947495071": 13
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.2/server-manifest.json.sig": {
+   "counts": {
+    "947497345": 7
+   },
+   "from": "2026-12-26T16:43:50Z"
+  },
+  "v0.7.3/01da235ea68b_content_item-table-supplement.json": {
+   "counts": {
+    "948600206": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/0544d4bb51fe_content_entrances.json": {
+   "counts": {
+    "948600212": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/0587e4527f5d_content_startup_snapshot.json": {
+   "counts": {
+    "948600203": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/05db85d7ae42_content_startup_self_data.json": {
+   "counts": {
+    "948600204": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/0b03e3d9f4ed_content_npcs_seaside.json": {
+   "counts": {
+    "948600211": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/0b99e1c212bb_content_fights_14125.json": {
+   "counts": {
+    "948600267": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/0e15848ff52f_content_fights_14103.json": {
+   "counts": {
+    "948600268": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/0f40ce0e5baa_content_enemies_unresolved.json": {
+   "counts": {
+    "948600279": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/103c92844aee_content_housing_settings.json": {
+   "counts": {
+    "948600302": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/1286ad44f483_content_fights_14129.json": {
+   "counts": {
+    "948600340": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/145c97943ab3_content_npc_presentation.json": {
+   "counts": {
+    "948600360": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/1460fcc4ef14_content_card_game.json": {
+   "counts": {
+    "948600363": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/16ffe2f844e8_content_combat_rules.json": {
+   "counts": {
+    "948600365": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/1738993fc5e1_content_fights_14126.json": {
+   "counts": {
+    "948600415": 5
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/1a15a94358d3_content_fights_14122.json": {
+   "counts": {
+    "948600414": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/1a76176b4274_content_npcs_snowhill.json": {
+   "counts": {
+    "948600447": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/1c3b9aa95d40_content_fights_14070.json": {
+   "counts": {
+    "948600449": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/2420df50271b_content_recipes.json": {
+   "counts": {
+    "948600461": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/25aca5e9d547_content_quests_kart_driver.json": {
+   "counts": {
+    "948600492": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/26077c41472a_content_field_enemies.json": {
+   "counts": {
+    "948600490": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/27d864165fb8_content_npcs_stillwater_crossing.json": {
+   "counts": {
+    "948600508": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/2d220defe958_content_fights_14100.json": {
+   "counts": {
+    "948600533": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/2d4ee2a4546c_content_fights_14091.json": {
+   "counts": {
+    "948600559": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/3034924f1107_content_fights_14094.json": {
+   "counts": {
+    "948600580": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/34e09c2df23f_content_fights_13007.json": {
+   "counts": {
+    "948600591": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/35fce78d732e_content_dungeons_necronomicus_unleashed.json": {
+   "counts": {
+    "948600597": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/37618d01415d_content_npc_ambient.json": {
+   "counts": {
+    "948600607": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/38a2c9cd9f9c_content_fights_14093.json": {
+   "counts": {
+    "948600621": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/3afed1e3ec56_content_kart_entry.json": {
+   "counts": {
+    "948600641": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/3b96f33f7cdb_content_fights_14135.json": {
+   "counts": {
+    "948600650": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/3ccec75e2408_content_npc_poses.json": {
+   "counts": {
+    "948600658": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/3ee3babc15de_content_attacks.json": {
+   "counts": {
+    "948600669": 5
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/475711c28ff7_content_fights_14102.json": {
+   "counts": {
+    "948600691": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/48289a7adc76_content_fights_14074.json": {
+   "counts": {
+    "948600712": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/48b239c7d8f5_content_fights_14099.json": {
+   "counts": {
+    "948600714": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/48bddf80c22f_content_quests_adventurer.json": {
+   "counts": {
+    "948600731": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/4989927eabb2_content_tower_defense.json": {
+   "counts": {
+    "948600728": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/4b88a875c646_content_npcs_lakeshore.json": {
+   "counts": {
+    "948600772": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/4c460ae0510a_content_fights_14026.json": {
+   "counts": {
+    "948600778": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/4d9822ba9615_content_fights_14052.json": {
+   "counts": {
+    "948600797": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/4eed164f12e6_content_fights_14021.json": {
+   "counts": {
+    "948600802": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/508540190955_content_moderation.json": {
+   "counts": {
+    "948600828": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/5225618b7679_content_fights_14049.json": {
+   "counts": {
+    "948600840": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/523c34328f1f_content_fights_14096.json": {
+   "counts": {
+    "948600838": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/595a147205d5_content_fights_14078.json": {
+   "counts": {
+    "948600867": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/59d2a44fcc04_content_npcs_farnum_farmstead.json": {
+   "counts": {
+    "948600862": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/6050c738fb15_content_npcs_blackspore_swamp.json": {
+   "counts": {
+    "948600893": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/615725e082b1_content_fights_14081.json": {
+   "counts": {
+    "948600899": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/62f06fb8b455_content_stores.json": {
+   "counts": {
+    "948600901": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/62f6ebbe495b_content_fights_14073.json": {
+   "counts": {
+    "948600920": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/674e48a08a75_content_npcs_sanctuary.json": {
+   "counts": {
+    "948601275": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/6becda4bf926_content_weapon_kits.json": {
+   "counts": {
+    "948601269": 5
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/6d9c5debeb3c_content_splash_screens.json": {
+   "counts": {
+    "948601266": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/705582f6b702_content_event_tag_exceptions.json": {
+   "counts": {
+    "948601277": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/71f64b14cde5_content_fights_14107.json": {
+   "counts": {
+    "948601288": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/7270d8bf2eea_content_fights_14121.json": {
+   "counts": {
+    "948601337": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/75acec1cd94a_content_fights_14066.json": {
+   "counts": {
+    "948601338": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/75f80290879b_content_instance_pacing.json": {
+   "counts": {
+    "948601348": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/76c13c0d1a5b_content_field_battles.json": {
+   "counts": {
+    "948601357": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/76d30d9df107_content_vendors.json": {
+   "counts": {
+    "948601412": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/78c408cb5021_content_fights_14061.json": {
+   "counts": {
+    "948601458": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/7a166f11517b_content_pet_rewards.json": {
+   "counts": {
+    "948601460": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/7e1eeaeab3d8_content_collection_places.json": {
+   "counts": {
+    "948601461": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/81dd8932eb28_content_quests_demo_derby_driver.json": {
+   "counts": {
+    "948601519": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/8297bd86cbae_NOTICE": {
+   "counts": {
+    "948601520": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/842cb31bcbaf_content_npcs_quest_spawned.json": {
+   "counts": {
+    "948601528": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/85cf5b36203f_content_fights_14069.json": {
+   "counts": {
+    "948601547": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/8663bd52217e_content_quests_zone_wilds.json": {
+   "counts": {
+    "948601586": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/8a98f1ca94cd_content_fights_14133.json": {
+   "counts": {
+    "948601600": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/8b8b006e7ca0_content_npc_spawns_extra.json": {
+   "counts": {
+    "948601608": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/8ff59d89abf4_content_fights_14104.json": {
+   "counts": {
+    "948601627": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/9215b3bcb686_content_fishing.json": {
+   "counts": {
+    "948601681": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/983e0c77eda3_content_locale-additions.json": {
+   "counts": {
+    "948601711": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/9a1bb2ba554f_content_quests_soccer_star.json": {
+   "counts": {
+    "948601716": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/9afdf1186658_content_fights_14084.json": {
+   "counts": {
+    "948601733": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/9d21edd61462_content_fights_14134.json": {
+   "counts": {
+    "948601765": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/AppImage-runtime-source.tar.gz": {
+   "counts": {
+    "948552141": 5
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/FreeRealmsRevival-Setup-x64.exe": {
+   "counts": {
+    "948552142": 5
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/FreeRealmsRevival-aarch64.AppImage": {
+   "counts": {
+    "948552140": 5
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/FreeRealmsRevival-x64.msi": {
+   "counts": {
+    "948552139": 5
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/FreeRealmsRevival-x86_64.AppImage": {
+   "counts": {
+    "948552138": 5
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/FreeRealmsRevival.dmg": {
+   "counts": {
+    "948552223": 5
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/SHA256SUMS.txt": {
+   "counts": {
+    "948605210": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/SHA256SUMS.txt.sig": {
+   "counts": {
+    "948605227": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/THIRD-PARTY-LICENSES.txt": {
+   "counts": {
+    "948552244": 4
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/a1fd9af03883_content_fights_14132.json": {
+   "counts": {
+    "948601797": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/a3794fc63474_content_quest_nodes.json": {
+   "counts": {
+    "948601784": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/a7cf2da3102c_content_npcs_briarwood.json": {
+   "counts": {
+    "948601808": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/a82591cdec48_content_fights_14123.json": {
+   "counts": {
+    "948601843": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/a9badddd9eef_content_fights_14017.json": {
+   "counts": {
+    "948601873": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/aa264fbe9b6e_content_fights_13076.json": {
+   "counts": {
+    "948601886": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/add94d5115a8_content_quests_blacksmith.json": {
+   "counts": {
+    "948601923": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/b0e9dbf8c09d_content_fights_12365.json": {
+   "counts": {
+    "948601919": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/b1313b9d9a20_content_fights_14120.json": {
+   "counts": {
+    "948601945": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/b3cdb5e2747a_content_dungeons_unresolved.json": {
+   "counts": {
+    "948601957": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/b56dc3e06e88_content_houses.json": {
+   "counts": {
+    "948601980": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/b5c505740f80_content_dungeons_mushroom_mania.json": {
+   "counts": {
+    "948601978": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/b6b70a4f47c4_content_quests_wiki_quests.json": {
+   "counts": {
+    "948601993": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/b80bbd429d00_content_fights_14108.json": {
+   "counts": {
+    "948601995": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/b9e2022ef0b3_content_fights_14006.json": {
+   "counts": {
+    "948602013": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/bceda8f206d8_content_fights_14030.json": {
+   "counts": {
+    "948602036": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/bf522ead13dd_content_fights_14086.json": {
+   "counts": {
+    "948602052": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/c093d25bb8df_content_fights_14124.json": {
+   "counts": {
+    "948602055": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/c1e1bc31e703_content_quests_warrior.json": {
+   "counts": {
+    "948602068": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/c52214e24070_content_fights_14136.json": {
+   "counts": {
+    "948602079": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/c5c580225944_content_fights_14019.json": {
+   "counts": {
+    "948602097": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/c5edee34b328_content_npcs_shrouded_glade.json": {
+   "counts": {
+    "948602099": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/c63cd4f5afaa_content_npcs_sunstone_valley.json": {
+   "counts": {
+    "948602132": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/c715297d721a_content_fights_14076.json": {
+   "counts": {
+    "948602136": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/c851f00763fb_content_fights_14131.json": {
+   "counts": {
+    "948602663": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/c9084208e2fe_content_achievements.json": {
+   "counts": {
+    "948602660": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/ca641cafee39_content_fights_14001.json": {
+   "counts": {
+    "948602647": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/d278c5574686_content_townsfolk_lines.json": {
+   "counts": {
+    "948602661": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/d7ea20a9907b_content_field_kill_rewards.json": {
+   "counts": {
+    "948602658": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/db7aecd93e16_content_npcs_wilds.json": {
+   "counts": {
+    "948602731": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/dc2fba9f9eef_content_quests_miner.json": {
+   "counts": {
+    "948602752": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/dd05f4070b28_content_fights_14130.json": {
+   "counts": {
+    "948602744": 5
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/ddd3b1a67dcb_content_npcs_unresolved.json": {
+   "counts": {
+    "948602759": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/e67a62f65ffc_content_quests_fisherman.json": {
+   "counts": {
+    "948602772": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/e8bb2548dab1_content_quests_ninja.json": {
+   "counts": {
+    "948602823": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/ec0dd7e99cef_content_npcs_merry_vale.json": {
+   "counts": {
+    "948602843": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/ed39acc522bd_content_collection_nodes.json": {
+   "counts": {
+    "948602844": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/efb69d11ccbf_THIRD-PARTY-LICENSES.txt": {
+   "counts": {
+    "948602855": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/f0f36dce0403_content_jobs.json": {
+   "counts": {
+    "948602847": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/f53158bb5c22_content_fights_14127.json": {
+   "counts": {
+    "948602879": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/fb830a4fe1ca_content_fights_14016.json": {
+   "counts": {
+    "948602913": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/ff1efcfce96b_content_job_abilities.json": {
+   "counts": {
+    "948602917": 5
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/ffa66ff038aa_content_fights_14128.json": {
+   "counts": {
+    "948602923": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/free-realms-revival_amd64.deb": {
+   "counts": {
+    "948552311": 5
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/free-realms-revival_arm64.deb": {
+   "counts": {
+    "948552381": 5
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/free-realms-server-linux-aarch64.tar.gz": {
+   "counts": {
+    "948552631": 5
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/free-realms-server-linux-x86_64.tar.gz": {
+   "counts": {
+    "948552749": 5
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/free-realms-server-macos-universal.zip": {
+   "counts": {
+    "948552844": 5
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/free-realms-server-windows-arm64.zip": {
+   "counts": {
+    "948552993": 5
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/free-realms-server-windows-x86_64.zip": {
+   "counts": {
+    "948553106": 5
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/launcher-manifest-linux-arm64.json": {
+   "counts": {
+    "948603334": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/launcher-manifest-linux-arm64.json.sig": {
+   "counts": {
+    "948604970": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/launcher-manifest-linux-x64.json": {
+   "counts": {
+    "948603359": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/launcher-manifest-linux-x64.json.sig": {
+   "counts": {
+    "948605006": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/launcher-manifest-macos-arm64.json": {
+   "counts": {
+    "948603387": 3
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/launcher-manifest-macos-arm64.json.sig": {
+   "counts": {
+    "948605035": 3
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/launcher-manifest-macos-x64.json": {
+   "counts": {
+    "948603401": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/launcher-manifest-macos-x64.json.sig": {
+   "counts": {
+    "948605043": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/launcher-manifest-windows-arm64.json": {
+   "counts": {
+    "948603437": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/launcher-manifest-windows-arm64.json.sig": {
+   "counts": {
+    "948605052": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/launcher-manifest.json": {
+   "counts": {
+    "948602946": 4
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/launcher-manifest.json.sig": {
+   "counts": {
+    "948604906": 3
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/osfr-account-linux-arm64": {
+   "counts": {
+    "948603446": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/osfr-account-linux-x64": {
+   "counts": {
+    "948603468": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/osfr-account-macos-universal": {
+   "counts": {
+    "948603471": 3
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/osfr-account-windows-arm64.exe": {
+   "counts": {
+    "948603489": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/osfr-account.exe": {
+   "counts": {
+    "948553111": 6
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/osfr-gateway-linux-arm64": {
+   "counts": {
+    "948603540": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/osfr-gateway-linux-x64": {
+   "counts": {
+    "948603575": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/osfr-gateway-macos-universal": {
+   "counts": {
+    "948603576": 3
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/osfr-gateway-windows-arm64.exe": {
+   "counts": {
+    "948603600": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/osfr-gateway.exe": {
+   "counts": {
+    "948553140": 6
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/osfr-launcher-linux-arm64": {
+   "counts": {
+    "948553168": 5
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/osfr-launcher-linux-x64": {
+   "counts": {
+    "948553191": 5
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/osfr-launcher-macos-arm64": {
+   "counts": {
+    "948553245": 6
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/osfr-launcher-macos-x64": {
+   "counts": {
+    "948553294": 5
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/osfr-launcher-windows-arm64.exe": {
+   "counts": {
+    "948553320": 5
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/osfr-launcher.exe": {
+   "counts": {
+    "948553361": 6
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/osfr-login-linux-arm64": {
+   "counts": {
+    "948603633": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/osfr-login-linux-x64": {
+   "counts": {
+    "948604790": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/osfr-login-macos-universal": {
+   "counts": {
+    "948604793": 3
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/osfr-login-windows-arm64.exe": {
+   "counts": {
+    "948604789": 2
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/osfr-login.exe": {
+   "counts": {
+    "948553383": 6
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/pack-plus-area-bare-hill-5ed9cd54.zip": {
+   "counts": {
+    "948603000": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/pack-plus-area-lost-property-room-e1736179.zip": {
+   "counts": {
+    "948603002": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/pack-plus-creatures-attic-707735a3.zip": {
+   "counts": {
+    "948603016": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/pack-plus-events-lively-days-76731d10.zip": {
+   "counts": {
+    "948603054": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/pack-plus-foes-big-nap-78ae6771.zip": {
+   "counts": {
+    "948603072": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/pack-plus-home-open-door-1e34153c.zip": {
+   "counts": {
+    "948603094": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/pack-plus-looks-candy-10ea716e.zip": {
+   "counts": {
+    "948603099": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/pack-plus-looks-painted-d828c39b.zip": {
+   "counts": {
+    "948603123": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/pack-plus-looks-winter-a720d48a.zip": {
+   "counts": {
+    "948603127": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/pack-plus-mounts-garage-09a7dc52.zip": {
+   "counts": {
+    "948603143": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/pack-plus-outfits-oddjobs-8da90a7b.zip": {
+   "counts": {
+    "948603212": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/pack-plus-porters-wardrobe-6159f482.zip": {
+   "counts": {
+    "948603219": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/pack-plus-story-littlest-seed-f8e80701.zip": {
+   "counts": {
+    "948603242": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/pack-plus-town-sanctuary-6fc17b84.zip": {
+   "counts": {
+    "948603264": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/pack-plus-ui-postcards-89760e7a.zip": {
+   "counts": {
+    "948603299": 1
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/server-manifest-linux-arm64.json": {
+   "counts": {
+    "948604795": 3
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/server-manifest-linux-arm64.json.sig": {
+   "counts": {
+    "948605098": 3
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/server-manifest-linux-x64.json": {
+   "counts": {
+    "948604794": 3
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/server-manifest-linux-x64.json.sig": {
+   "counts": {
+    "948605139": 3
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/server-manifest-macos-arm64.json": {
+   "counts": {
+    "948604865": 4
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/server-manifest-macos-arm64.json.sig": {
+   "counts": {
+    "948605157": 4
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/server-manifest-macos-x64.json": {
+   "counts": {
+    "948604871": 3
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/server-manifest-macos-x64.json.sig": {
+   "counts": {
+    "948605150": 3
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/server-manifest-windows-arm64.json": {
+   "counts": {
+    "948604908": 3
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/server-manifest-windows-arm64.json.sig": {
+   "counts": {
+    "948605161": 3
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/server-manifest.json": {
+   "counts": {
+    "948602984": 8
+   },
+   "from": "2026-12-26T21:02:01Z"
+  },
+  "v0.7.3/server-manifest.json.sig": {
+   "counts": {
+    "948604953": 7
+   },
+   "from": "2026-12-26T21:02:01Z"
   }
  },
- "at": "2026-12-26T03:25:06+00:00",
+ "at": "2026-12-27T02:53:35+00:00",
  "since": "2026-12-25T19:47:18+00:00",
  "start": {
   "v0.4.0/151f7fc5de4e_content_npcs_briarwood.json": 2,
