@@ -144,6 +144,9 @@ const RECONSTRUCTED_HOUSE_UNUSED: i32 = 10;
 const HOUSE_HEAD_SIZE_TENTHS: i32 = 10;
 /// `Housing::mint_fixture_guid` always leaves this bit clear; set, it names the fixture's actor.
 const FIXTURE_ACTOR_BIT: u64 = 1 << 55;
+/// The open doors of all houses count up from here. A fixture's guid has more bits above, and the tool
+/// shed has the number 0.
+pub(crate) const OPEN_DOORS: u64 = FIXTURE_ACTOR_BIT;
 
 /// The guid of the NPC that draws a fixture (T806). The client keeps a fixture record and draws
 /// nothing from it: in the community-preserved `p2.pcap` capture the server sends each fixture's
@@ -1534,6 +1537,7 @@ pub struct HousingService {
     upright_models: Staged<BTreeSet<i32>>,
     click_animations: Staged<BTreeMap<i32, u8>>,
     click_loops: Staged<BTreeMap<i32, Vec<i32>>>,
+    doors: Staged<BTreeMap<i32, i32>>,
     launch_pads: Staged<BTreeMap<i32, creative::LaunchPad>>,
     edges: Staged<BTreeMap<i32, creative::Edge>>,
     /// `creative::piece_limit`; content too.
@@ -1560,6 +1564,7 @@ impl HousingService {
             upright_models: Staged::default(),
             click_animations: Staged::default(),
             click_loops: Staged::default(),
+            doors: Staged::default(),
             launch_pads: Staged::default(),
             edges: Staged::default(),
             piece_limit: creative::PIECE_LIMIT,
@@ -1602,6 +1607,25 @@ impl HousingService {
     pub fn with_click_loops(mut self, loops: BTreeMap<i32, Vec<i32>>) -> Self {
         self.click_loops = loops.into();
         self
+    }
+
+    /// The doors, by the model that is shut, with the model that is open.
+    pub fn with_doors(mut self, doors: BTreeMap<i32, i32>) -> Self {
+        self.doors = doors.into();
+        self
+    }
+
+    /// The door that this fixture actor of the lot is, shut, and its open model.
+    pub(crate) fn door(&self, house: u64, actor: u64) -> Option<(Box<NpcSpawn>, i32)> {
+        if self.doors.is_empty() {
+            return None;
+        }
+        let lot = self.lot(house).ok()?;
+        let saved = lot.fixtures.iter().find(|f| fixture_actor_guid(f.fixture_guid) == actor)?;
+        let drawn = self.fixture_actor(&placed_from_saved(saved), saved.fixture_definition_id).ok()?;
+        let FixtureActor::Spawn(npc) = drawn else { return None };
+        let open_model = *self.doors.get(&npc.model_id)?;
+        Some((npc, open_model))
     }
 
     pub fn click_loops(&self, model: i32) -> &[i32] {

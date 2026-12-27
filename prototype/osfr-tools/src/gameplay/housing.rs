@@ -45,7 +45,7 @@ impl HousingSession {
         if !path.is_file() {
             return Ok(None);
         }
-        let (content, config, creative, upright, clicks, loops, pads, edges, pieces, farm) = cloned(directory, "housing", || {
+        let (content, config, creative, upright, clicks, loops, doors, pads, edges, pieces, farm) = cloned(directory, "housing", || {
             let content = HousingContent::load(&path).map_err(|e| invalid(format!("{e:?}")))?;
             // The generated table (T518) when the content directory ships it; the historical captured
             // rows stay the fallback for content packages without one.
@@ -63,6 +63,8 @@ impl HousingSession {
                 .map_err(|e| invalid(format!("{e:?}")))?;
             let loops = crate::housing_service::creative::click_loops(directory)
                 .map_err(|e| invalid(format!("{e:?}")))?;
+            let doors = crate::housing_service::creative::doors(directory)
+                .map_err(|e| invalid(format!("{e:?}")))?;
             let pads = crate::housing_service::creative::launch_pads(directory)
                 .map_err(|e| invalid(format!("{e:?}")))?;
             let edges = crate::housing_service::creative::edges(directory)
@@ -70,7 +72,7 @@ impl HousingSession {
             let pieces = crate::housing_service::creative::piece_limit(directory)
                 .map_err(|e| invalid(format!("{e:?}")))?;
             let farm = crate::farm::FarmContent::load(directory)?;
-            Ok((content, config, creative, upright, clicks, loops, pads, edges, pieces, farm))
+            Ok((content, config, creative, upright, clicks, loops, doors, pads, edges, pieces, farm))
         })?;
         let service = match saved {
             Some(state) => {
@@ -89,6 +91,7 @@ impl HousingSession {
                 .with_upright_models(upright)
                 .with_click_animations(clicks)
                 .with_click_loops(loops)
+                .with_doors(doors)
                 .with_launch_pads(pads)
                 .with_edges(edges),
             return_to: None,
@@ -374,10 +377,11 @@ impl Gameplay {
                     .ok_or_else(|| invalid("left a house with no saved world pose"))?;
                 session.pending.clear();
                 session.scene = None;
-                session.house = None;
+                let doors = session.house.take().map(super::house_doors::left_open).unwrap_or_default();
                 session.teleporters.clear_landing();
                 // The fixtures' 35/3s go out before the zone change, so no actor outlives the visit.
                 out.replies = encode_replies(&outcome)?;
+                out.replies.extend(doors);
                 out.scene_zoning = Some(self.world_zoning(&back)?);
             }
             None => {
@@ -398,6 +402,12 @@ impl Gameplay {
         self.housing = Some(session);
         if out.changed && let Some(house) = self.visiting_house() {
             self.forget_songs(house);
+        }
+        if matches!(request, Ok(Request::SetEditMode { in_edit_mode: true })) {
+            let mut shut = self.shut_doors()?;
+            out.nearby.extend(shut.iter().cloned());
+            shut.append(&mut out.replies);
+            out.replies = shut;
         }
         if let Some(interaction) = self.npc_interaction.as_mut() {
             interaction.set_in_house(in_house);
@@ -451,6 +461,7 @@ impl Gameplay {
         let session = self.housing.as_mut().filter(|s| s.in_house())?;
         let mut packets = std::mem::take(&mut session.pending);
         packets.extend(self.house_songs());
+        packets.extend(self.house_doors());
         Some(packets)
     }
 

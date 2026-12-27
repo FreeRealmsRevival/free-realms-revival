@@ -67,9 +67,11 @@ pub(super) fn tick(world: &mut SharedWorld, sessions: &mut SessionMap, now_ms: u
         world.boomboxes.follow_events(&running);
         let floors = running_floors(world, sessions);
         world.boomboxes.follow_floors(&floors);
-        let decorating = sessions.values().filter(|session| session.gateway.decorating());
-        let decorating = decorating.map(|session| session.id).collect();
-        world.boomboxes.follow_decorators(decorating);
+        let decorating: Vec<_> = sessions.values().filter(|session| session.gateway.decorating()).collect();
+        world.boomboxes.follow_decorators(decorating.iter().map(|session| session.id).collect());
+        osfr_tools::gameplay::note_decorated(
+            decorating.iter().filter_map(|session| session.gateway.visiting_house()).collect(),
+        );
         // T537: the summoned pets ride along, so a dancer's pet dances too.
         let sends = world
             .boomboxes

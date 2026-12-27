@@ -114,6 +114,9 @@ struct Settings {
     /// Model -> the `amb_loop_NN` animations a click goes through; the last one is the piece at rest.
     #[serde(default)]
     click_loops: BTreeMap<i32, Vec<i32>>,
+    /// Door model -> the client's model of the same door, open.
+    #[serde(default)]
+    doors: BTreeMap<i32, i32>,
     /// Model -> pad. The radius is the model's, a little inside its edge; the heights are ours (R).
     #[serde(default)]
     launch_pads: BTreeMap<i32, LaunchPad>,
@@ -157,6 +160,15 @@ pub fn click_loops(directory: &Path) -> Result<BTreeMap<i32, Vec<i32>>, ServiceE
         return Err(ServiceError::HousingContentInvalid("invalid click loops"));
     }
     Ok(loops)
+}
+
+/// `doors` from the same file; empty without it.
+pub fn doors(directory: &Path) -> Result<BTreeMap<i32, i32>, ServiceError> {
+    let doors = settings(directory)?.doors;
+    if doors.iter().any(|(shut, open)| *shut <= 0 || *open <= 0 || doors.contains_key(open)) {
+        return Err(ServiceError::HousingContentInvalid("invalid doors"));
+    }
+    Ok(doors)
 }
 
 /// `launch_pads` from the same file; empty without it.

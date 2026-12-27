@@ -3416,6 +3416,25 @@ fn the_click_loops_name_placeable_models_and_loops_the_client_knows() {
     }
 }
 
+#[test]
+fn the_doors_name_placeable_models_and_an_open_model() {
+    use housing_service::creative::doors;
+    let shipped = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let config = housing_service::FixtureConfig::load(&shipped.join("housing_fixtures.json")).unwrap();
+    let pairs = doors(&shipped).unwrap();
+    assert_eq!(pairs.len(), 2, "the single and the double door");
+    for model in pairs.keys() {
+        assert!(config.rows.iter().any(|row| row.model_id == *model), "{model} is no furniture");
+    }
+    let scratch = scratch::Scratch::new("doors");
+    assert!(doors(scratch.path()).unwrap().is_empty());
+    for bad in [r#""4086":0"#, r#""4086":4086"#, r#""4086":4087,"4087":4086"#] {
+        let text = format!(r#"{{"schema_version":1,"creative_catalog":false,"doors":{{{bad}}}}}"#);
+        fs::write(scratch.path().join("housing_settings.json"), text).unwrap();
+        assert!(doors(scratch.path()).is_err(), "{bad}");
+    }
+}
+
 /// Hygiene pass (L115): every short or long body of the hand-decoded requests is a refusal, never
 /// a panic, and the exact-length ones still decode.
 #[test]
