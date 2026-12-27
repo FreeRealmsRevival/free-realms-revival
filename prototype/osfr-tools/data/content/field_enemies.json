@@ -7460,6 +7460,76 @@
         }
       ],
       "attacks_in_overworld": false
+    },
+    {
+      "guid": 100003200190,
+      "definition_id": 1414010,
+      "model_id": 4201,
+      "name_id": 5101588,
+      "name": "Gloamling",
+      "texture_alias": "",
+      "position": [
+        -2189,
+        -31.0,
+        346.0
+      ],
+      "heading": 0.9,
+      "max_health": 120,
+      "damage": 4,
+      "boss": false,
+      "level": 4,
+      "quest_ids": [
+        3000019
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5101947: Gloamlings that snuck through Darkthorne's portal to Farnum Farmstead."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) 3 m to either side of the Gloam Creature's spot (3000010), on the level ground T730 sampled around it. That quest is done before this one starts. Fighting values as at the Seaside; it does not attack by itself so near the farm. Look owed."
+        }
+      ]
+    },
+    {
+      "guid": 100003200191,
+      "definition_id": 1414010,
+      "model_id": 4201,
+      "name_id": 5101588,
+      "name": "Gloamling",
+      "texture_alias": "",
+      "position": [
+        -2195,
+        -31.0,
+        346.0
+      ],
+      "heading": 2.7,
+      "max_health": 120,
+      "damage": 4,
+      "boss": false,
+      "level": 4,
+      "quest_ids": [
+        3000019
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5101947: Gloamlings that snuck through Darkthorne's portal to Farnum Farmstead."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) 3 m to either side of the Gloam Creature's spot (3000010), on the level ground T730 sampled around it. That quest is done before this one starts. Fighting values as at the Seaside; it does not attack by itself so near the farm. Look owed."
+        }
+      ]
     }
   ]
 }

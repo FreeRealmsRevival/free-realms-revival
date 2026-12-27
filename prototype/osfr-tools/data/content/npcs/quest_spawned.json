@@ -58612,6 +58612,342 @@
           }
         ]
       }
+    },
+    {
+      "npc_id": 9500006083,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [
+        9000000136
+      ],
+      "name": "Madam Zelda",
+      "name_reason": null,
+      "name_string_id": 432157,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 432157
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Snowhill",
+      "zone_id": 13,
+      "zone_reason": null,
+      "region_pages": [
+        "Snowhill"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Madam Zelda, too late for the Baron"
+      ],
+      "roles": [
+        "quest_giver"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+      ],
+      "quests_given": [
+        {
+          "quest_id": 3040053,
+          "title": "Card Duelist: Zelda's Warning",
+          "title_string_id": 439671,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 439670, 439671: her offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3040053
+      ],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "The quest ends with her in Blackspore.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        580.7,
+        49.05,
+        482.4
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.952867,
+        0.0,
+        0.303387
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Behind Baron von Darkcheat in Snowhill, 4.4 m from him and from the collection spot (579.3, 49.1, 486.6), at the height between the two. She faces where he stands. Spot, facing and the span of quests are inferred; look owed.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Behind Baron von Darkcheat in Snowhill, 4.4 m from him and from the collection spot (579.3, 49.1, 486.6), at the height between the two. She faces where he stands. Spot, facing and the span of quests are inferred; look owed."
+        }
+      ],
+      "heading": -2.525102,
+      "model_id": 567,
+      "model_file_name": "human_f_gypsy.agr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "appears_after": 3040052,
+        "leaves_after": 3040053
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "position": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Behind Baron von Darkcheat in Snowhill, 4.4 m from him and from the collection spot (579.3, 49.1, 486.6), at the height between the two. She faces where he stands. Spot, facing and the span of quests are inferred; look owed."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Behind Baron von Darkcheat in Snowhill, 4.4 m from him and from the collection spot (579.3, 49.1, 486.6), at the height between the two. She faces where he stands. Spot, facing and the span of quests are inferred; look owed."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Behind Baron von Darkcheat in Snowhill, 4.4 m from him and from the collection spot (579.3, 49.1, 486.6), at the height between the two. She faces where he stands. Spot, facing and the span of quests are inferred; look owed."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Behind Baron von Darkcheat in Snowhill, 4.4 m from him and from the collection spot (579.3, 49.1, 486.6), at the height between the two. She faces where he stands. Spot, facing and the span of quests are inferred; look owed."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Behind Baron von Darkcheat in Snowhill, 4.4 m from him and from the collection spot (579.3, 49.1, 486.6), at the height between the two. She faces where he stands. Spot, facing and the span of quests are inferred; look owed."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Behind Baron von Darkcheat in Snowhill, 4.4 m from him and from the collection spot (579.3, 49.1, 486.6), at the height between the two. She faces where he stands. Spot, facing and the span of quests are inferred; look owed."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Behind Baron von Darkcheat in Snowhill, 4.4 m from him and from the collection spot (579.3, 49.1, 486.6), at the height between the two. She faces where he stands. Spot, facing and the span of quests are inferred; look owed."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439670: 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.'"
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Behind Baron von Darkcheat in Snowhill, 4.4 m from him and from the collection spot (579.3, 49.1, 486.6), at the height between the two. She faces where he stands. Spot, facing and the span of quests are inferred; look owed."
+          }
+        ]
+      }
     }
   ]
 }

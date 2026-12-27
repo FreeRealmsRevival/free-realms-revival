@@ -1645,9 +1645,32 @@
     {
       "id": 3000019,
       "title_string_id": 5101946,
-      "giver_npc_id": 9000000509,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
+      "intro_text_string_id": 5101947,
+      "description_string_id": 5101947,
+      "end_text_string_id": 5101949,
+      "giver_npc_id": 9000000165,
+      "prerequisite_quest_ids": [
+        3000010
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 5101948,
+          "model_id": 1414010,
+          "count": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101948 'Defeat Gloamlings'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; five, as in the Seaside Gloam quest 3958734."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 5,
@@ -1680,32 +1703,22 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) giver name is unresolved or ambiguous; see npcs_unresolved.json for the explicit reference and reason"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
         },
         {
+          "kind": "client",
+          "evidence": "Global.Text 5101946 title, 5101947 'Help clear out some of the Gloamlings that snuck through Darkthorne's portal to Farnum Farmstead.', 5101949 'Thanks for your help! Those little creatures were becoming a nuisance!'."
+        },
+        {
           "kind": "reconstructed",
-          "evidence": "(R) W110: DISABLED: Giver 9000000509 absent; exact portal Gloamling population/count unresolved; no matching field_enemies target."
+          "evidence": "(R) Pappy Farnum gives it after One More Gloam: no source names a giver, and he asks for the farm's other Gloam work. 5101945 beside the title is a battle cry about robgoblins, so the offer shows the description."
         }
       ],
-      "description_string_id": 5101947,
-      "intro_text_string_id": 5101945,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3000020,

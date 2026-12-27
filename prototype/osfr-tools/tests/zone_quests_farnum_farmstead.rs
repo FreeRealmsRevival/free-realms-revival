@@ -46,6 +46,8 @@ const BRAWLER: i32 = 43;
 const FIGHTING_THE_PACK: u32 = 3_000_009;
 const ONE_MORE_GLOAM: u32 = 3_000_010;
 const WHERES_THE_HELP: u32 = 3_000_011;
+/// Pappy's other Gloam quest, open after One More Gloam (`enabled_quest_menu_offers` walks it).
+const PORTAL_REMNANTS: u32 = 3_000_019;
 /// The Gloam Creature's quest-gated row in `field_enemies.json` (definition 920001).
 const GLOAM_ROW: u64 = 0x4649_454c_0000_0012;
 /// Title, intro and description ids the 49/1 card carries (client locale).
@@ -103,6 +105,7 @@ fn player(fixture: &Fixture, done: &[(u32, &[u32])]) -> Gameplay {
 
 const PACK_DONE: (u32, &[u32]) = (FIGHTING_THE_PACK, &[5, 1]);
 const GLOAM_DONE: (u32, &[u32]) = (ONE_MORE_GLOAM, &[1]);
+const PORTAL_DONE: (u32, &[u32]) = (PORTAL_REMNANTS, &[5]);
 
 fn has_battle(outcome: &Outcome) -> bool {
     outcome.replies.iter().any(|packet| has_family(packet, 41, 114, None))
@@ -186,7 +189,7 @@ fn pappy_offers_one_more_gloam_and_the_kill_is_paid_once() {
 #[test]
 fn wheres_the_help_completes_on_the_talk_to_bartle_and_pays_once() {
     let fixture = Fixture::new();
-    let mut game = player(&fixture, &[PACK_DONE, GLOAM_DONE]);
+    let mut game = player(&fixture, &[PACK_DONE, GLOAM_DONE, PORTAL_DONE]);
     let help = wheres_the_help();
     let (pappy, bartle) = (MAP.at(CHARACTER, PAPPY), MAP.at(CHARACTER, BARTLE));
     let mut now = 1_000;

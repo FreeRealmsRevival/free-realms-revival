@@ -13558,6 +13558,9 @@
     {
       "id": 3953176,
       "title_string_id": 116067,
+      "intro_text_string_id": 116066,
+      "description_string_id": 116068,
+      "end_text_string_id": 116069,
       "giver_npc_id": 9500000260,
       "prerequisite_quest_ids": [],
       "objectives": [
@@ -13613,13 +13616,15 @@
           "evidence": "Glenn's Gone! (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_glenn_s_gone_84e49d)."
         },
         {
+          "kind": "client",
+          "evidence": "Global.Text 116066 offer, 116069 'Whew, glad everything worked out! I was really worried, there are bears wandering around!': Nugglewug's thanks."
+        },
+        {
           "kind": "reconstructed",
-          "evidence": "(R) stays disabled: Glenn (9500000257) has only a placeholder position at the world origin, so the first step cannot be found."
+          "evidence": "(R) Glenn stands by the frog pond of the zoo: his own line 116073 is 'I love frogs!'."
         }
       ],
-      "description_string_id": 116068,
-      "intro_text_string_id": 116066,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3953183,

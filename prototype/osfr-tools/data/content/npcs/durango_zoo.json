@@ -21,13 +21,13 @@
         }
       ],
       "name_string_id_reason": "The guide lists multiple locale-table name IDs; see name_string_ids.",
-      "zone": null,
-      "zone_id": null,
-      "zone_reason": "Page marks this as quest-text-only, weakly placed, or quest-only; no regional spawn is asserted.",
+      "zone": "Durango Zoo",
+      "zone_id": 4,
+      "zone_reason": null,
       "region_pages": [
         "Durango Zoo"
       ],
-      "presence": "mentioned_only",
+      "presence": "listed",
       "title_or_role": [
         "The missing kid. A search target, not a giver."
       ],
@@ -50,23 +50,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -1.65908,
-        0.0,
-        1.519853
+        -583.5,
+        -3.5,
+        604.5
       ],
       "position_w": null,
       "rotation": [
         0.0,
+        0.523609,
         0.0,
-        0.0,
-        1.0
+        0.851959
       ],
       "placement": "unanchored",
       "placement_source": "reconstructed_unanchored_default",
       "placement_confidence": "low",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) No regional POI, zone spawn, or area center is available in supplied content/startup data; offset from world-origin default [0, 0, 0] only to keep this NPC placeable. Placement is explicitly unanchored.",
+      "position_reason": "(R) By the zoo's frog pond, halfway between Gus Galewind and Vicki of Animal Investigation, 6.5 m from each; Vicki's spot is dry ground on the visitors' side of the rail. The height is between theirs. The client says only 'Glenn should be somewhere around the zoo.' (116078) and lets him love frogs (116073). The exact spot is unknown; look owed.",
       "source": [
         {
           "kind": "client",
@@ -141,27 +141,19 @@
         "zone": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Durango Zoo.md#Part C. Quest-only characters, row 47; source cell: [client]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+            "evidence": "Global.Text 116078 'Glenn should be somewhere around the zoo.'"
           }
         ],
         "zone_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) zone_id is a stable content-package key assigned from page order, not a recovered server zone id"
+            "kind": "client",
+            "evidence": "Global.Text 116078 'Glenn should be somewhere around the zoo.'"
           }
         ],
         "zone_reason": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Durango Zoo.md#Part C. Quest-only characters, row 47; source cell: [client]"
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+            "evidence": "(R) By the zoo's frog pond, halfway between Gus Galewind and Vicki of Animal Investigation, 6.5 m from each; Vicki's spot is dry ground on the visitors' side of the rail. The height is between theirs. The client says only 'Glenn should be somewhere around the zoo.' (116078) and lets him love frogs (116073). The exact spot is unknown; look owed."
           }
         ],
         "region_pages": [
@@ -173,11 +165,7 @@
         "presence": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Durango Zoo.md#Part C. Quest-only characters, row 47; source cell: [client]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) presence is a directory classification derived from the guide section"
+            "evidence": "Global.Text 116078 'Glenn should be somewhere around the zoo.'"
           }
         ],
         "title_or_role": [
@@ -268,18 +256,14 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json has no Durango Zoo POI or matching regional AddNpc identity; zones.json has no zone geometry/spawn, and the reviewed FabledRealmsAreas.xml has no Durango/Zoo area."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) By the zoo's frog pond, halfway between Gus Galewind and Vicki of Animal Investigation, 6.5 m from each; Vicki's spot is dry ground on the visitors' side of the rail. The height is between theirs. The client says only 'Glenn should be somewhere around the zoo.' (116078) and lets him love frogs (116073). The exact spot is unknown; look owed."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) By the zoo's frog pond, halfway between Gus Galewind and Vicki of Animal Investigation, 6.5 m from each; Vicki's spot is dry ground on the visitors' side of the rail. The height is between theirs. The client says only 'Glenn should be somewhere around the zoo.' (116078) and lets him love frogs (116073). The exact spot is unknown; look owed."
           }
         ],
         "position_w": [
@@ -291,13 +275,13 @@
         "rotation": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) By the zoo's frog pond, halfway between Gus Galewind and Vicki of Animal Investigation, 6.5 m from each; Vicki's spot is dry ground on the visitors' side of the rail. The height is between theirs. The client says only 'Glenn should be somewhere around the zoo.' (116078) and lets him love frogs (116073). The exact spot is unknown; look owed."
           }
         ],
         "placement": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) By the zoo's frog pond, halfway between Gus Galewind and Vicki of Animal Investigation, 6.5 m from each; Vicki's spot is dry ground on the visitors' side of the rail. The height is between theirs. The client says only 'Glenn should be somewhere around the zoo.' (116078) and lets him love frogs (116073). The exact spot is unknown; look owed."
           }
         ],
         "placement_source": [
@@ -337,19 +321,19 @@
         "model_id": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn human male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AGlenn"
+            "evidence": "(R) A child's body: Nugglewug counts the kids of a field trip and Glenn is the missing one (116066). It is the body of the unnamed kid beside Nugglewug (spawn 100000001277)."
           }
         ],
         "model_file_name": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn human male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AGlenn"
+            "evidence": "(R) A child's body: Nugglewug counts the kids of a field trip and Glenn is the missing one (116066). It is the body of the unnamed kid beside Nugglewug (spawn 100000001277)."
           }
         ]
       },
       "greeting_string_id": 116073,
-      "model_id": 312,
-      "model_file_name": "human_m_freestyle_03.agr"
+      "model_id": 8,
+      "model_file_name": "humanchild_m_tshirtwithbaggypants.adr"
     },
     {
       "npc_id": 9500000258,

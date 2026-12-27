@@ -6076,11 +6076,42 @@
     },
     {
       "id": 3040053,
+      "job": 120,
       "title_string_id": 439671,
-      "giver_npc_id": 9000000136,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "intro_text_string_id": 439670,
+      "description_string_id": 439672,
+      "end_text_string_id": 439673,
+      "giver_npc_id": 9500006083,
+      "prerequisite_quest_ids": [
+        3040052
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "npc_id": 9000000136,
+          "text_string_id": 439702,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 439702 'Meet Madam Zelda in Blackspore'; 439701 'Madam Zelda wants you to meet her in Blackspore.'"
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source names a reward; five coins, as Confronting The Baron (3040051) and Baron von Darkcheat (3040052)."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "wiki",
@@ -6100,29 +6131,22 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439670 'No! I'm too late... we have to find the Baron... meet me in Blackspore.' is Zelda's own offer; 439673 is her answer there."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) She says it where the Baron just was, so Zelda (9500006083) stands by him in Snowhill once he is beaten (3040052) and until this quest is done. Job 120, as the rest of the line."
         }
       ],
-      "description_string_id": 439672,
-      "intro_text_string_id": 439670,
-      "end_text_string_id": 439673,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3040054,

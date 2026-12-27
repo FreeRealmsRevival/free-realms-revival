@@ -92,10 +92,41 @@
     {
       "id": 3060002,
       "title_string_id": 117326,
-      "giver_npc_id": 9000000527,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "intro_text_string_id": 130350,
+      "description_string_id": 130350,
+      "end_text_string_id": 416261,
+      "giver_npc_id": 9500000731,
+      "prerequisite_quest_ids": [
+        3060001
+      ],
+      "objectives": [
+        {
+          "kind": "finish_minigame",
+          "id": 1,
+          "text_string_id": 130348,
+          "minigame_id": 290,
+          "count": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 130348 'Complete the advanced demolition derby tutorial.'; MiniGameData 290 has the same name and text."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source names a reward; five coins, as the first tutorial (3060001)."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -111,26 +142,30 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) giver name is unresolved or ambiguous; see npcs_unresolved.json for the explicit reference and reason"
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
         },
         {
+          "kind": "client",
+          "evidence": "Global.Text 117326 title, 130350 'Learn the finer tricks of demolition.'."
+        },
+        {
           "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) Burt Crewe gives it, as he gives the first tutorial, which comes before it."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Checked for 1.0 on 2026-12-27: derby row 290 can start and finish. The same gates as row 289 host it, the open quest picks it, and it is an ordinary match on the shared arena that ends at 22 points or after 240 seconds. A finished match is enough. The client's own lesson prompts are not recovered; not yet seen in the game."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) No closing line in the client block: stock client line 416261 'Thanks for helping us!'."
         }
       ],
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3060003,

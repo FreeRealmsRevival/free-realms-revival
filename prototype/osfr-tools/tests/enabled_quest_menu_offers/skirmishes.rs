@@ -17,7 +17,7 @@ fn skirmish_quests_reach_their_own_end_screen_and_pay_once() {
     fixture.copy_content("quest_nodes.json");
     fixture.copy_content("opening-abilities.json");
     fixture.copy_content("job_abilities.json");
-    let routes = [3000009, 3000010, 3000029, 3000040, 3010005, 3010008, 3010011, 3150007, 3160006];
+    let routes = [3000009, 3000010, 3000019, 3000029, 3000040, 3010005, 3010008, 3010011, 3150007, 3160006];
     for id in routes {
         assert!(shipped().engine.is_enabled(id), "missing field quest {id}");
     }

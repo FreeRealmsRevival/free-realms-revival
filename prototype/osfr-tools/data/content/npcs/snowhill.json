@@ -5681,10 +5681,27 @@
               "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
             }
           ]
+        },
+        {
+          "quest_id": 3060002,
+          "title": "Advanced Demolition Derby Tutorial",
+          "title_string_id": 117326,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 117326, beside 117325, his first tutorial."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The client names no giver; he gives the first one."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3060001
+        3060001,
+        3060002
       ],
       "quests_given_text": [
         "Demolition Derby Tutorial, Demo Derby: Frost Ridge Invitational host."
