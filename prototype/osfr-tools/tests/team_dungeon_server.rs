@@ -77,8 +77,13 @@ fn a_full_team_dungeon_refuses_in_words_and_opens_no_second_run() {
 
 /// The leader presses Go and stays on the loading screen until `Rig::ready`; the others are asked.
 fn leader_on_the_way(rig: &mut Rig) -> i32 {
+    let others = PLAYERS[1..rig.bots.len()].to_vec();
+    leader_on_the_way_past(rig, &others)
+}
+
+fn leader_on_the_way_past(rig: &mut Rig, asked: &[u64]) -> i32 {
     rig.presses_go(A);
-    rig.until("the invitations", |rig| PLAYERS[1..rig.bots.len()].iter().all(|who| rig.has_invite(*who)));
+    rig.until("the invitations", |rig| asked.iter().all(|who| rig.has_invite(*who)));
     let (place, run, ..) = rig.host(|s| s.test_location(A)).unwrap();
     assert_eq!(place.zone_id, 9600);
     assert!(!loaded(rig, A), "the leader still loads");
@@ -154,6 +159,27 @@ fn two_who_press_go_in_the_same_moment_open_one_dungeon() {
     joins(&mut rig, second, run);
     rig.ready(first);
     assert_eq!(members(&rig, run), Some(BTreeSet::from([A, B])));
+    assert_eq!(rig.host(|s| s.test_arena_count()), 1);
+}
+
+/// "The group is inside" must never outlive the run it speaks of, or the group is locked out.
+#[test]
+fn a_go_that_fails_or_a_player_lost_while_loading_locks_nobody_out() {
+    let mut rig = Rig::party_with_fight(3, &dungeon(10, 180));
+    // C is too far away when the Go arrives: it is refused, and nobody is inside.
+    let go = rig.opens_card(C);
+    let from = rig.host(|s| s.test_location(C)).unwrap().0.position;
+    rig.walk(C, [from[0] + 40.0, from[1], from[2]]);
+    rig.bot(C).send_message(&go, "41/108").unwrap();
+    rig.pump(Duration::from_millis(600));
+    assert_eq!(zone(&rig, C), 0);
+    // A gets in and is lost on the loading screen, before anybody has loaded.
+    let run = leader_on_the_way_past(&mut rig, &[B]);
+    rig.disconnect(A);
+    rig.until("no run left", |rig| members(rig, run).is_none());
+    // B's own Go opens the dungeon now.
+    let next = rig.starts_battle(B);
+    rig.until("B in the dungeon", |rig| members(rig, next) == Some(BTreeSet::from([B])));
     assert_eq!(rig.host(|s| s.test_arena_count()), 1);
 }
 

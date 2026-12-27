@@ -472,7 +472,7 @@ impl Rig {
     }
 
     /// `guid` clicks the battle's marker and gets the start screen. Returns the Go to it.
-    fn opens_card(&mut self, guid: u64) -> Vec<u8> {
+    pub fn opens_card(&mut self, guid: u64) -> Vec<u8> {
         let seat = Self::seat(guid);
         let battles = field_battle_fixture::battles();
         let marker = field_battle_fixture::u64_field(
