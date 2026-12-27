@@ -237,7 +237,8 @@ can change their own server and its files.
    together or send friend requests. To meet, one of them leaves the game and presses PLAY again.
 3. **When it gains nothing.** On a small computer, and as long as one world isn't full. Each world needs a processor core of its own and about 830 MB of
    memory, plus 6 MB for each player, and one more core has to stay free. With 2 processors and 2 GB, you would only split up your players
-   and slow the server down. `setup` and `doctor` refuse it.
+   and slow the server down. `setup` and `doctor` refuse more worlds than your processor cores allow. They check the memory only on Linux: on
+   Windows and on a Mac, please check it yourself.
 
 > **New, and only tested with simulated players on one Mac.** Nobody has played on a server with several worlds yet, and it has never run on a rented
 > computer.
@@ -255,6 +256,9 @@ worlds = 2
 worlds_port = 20051
 ```
 
+**Keep the server folder on a disk inside this computer**, not on a network drive. The worlds use locks on files to make sure that nobody plays
+one character twice, and such locks don't work reliably on network drives.
+
 Open more ports in your firewall and at your provider: **UDP 20051** for world 2, 20052 for world 3, and so on. The card game also needs **TCP 17783**
 for world 2, 17784 for world 3, and so on.
 
@@ -270,7 +274,11 @@ full, the launcher says so.
 | bans, mutes and kicks | |
 
 If one world crashes, the others keep running, and its players can press PLAY to join one of them right away. They lose no more than in a crash with one world.
-The crashed world starts again by itself.
+The crashed world starts again by itself, up to five times in ten minutes. After the sixth crash in ten minutes, world 2 or higher stays off and the
+others go on. **If it is world 1, the whole server stops**, just like a server with one world.
+
+If a world hangs instead of crashing, it is ended after about a minute and starts again. Until then its players can't join another world. If it
+hangs at the very moment it hands out a gift, a letter or a code, the other worlds stop too until it is ended.
 
 **Going back to one world:** stop the server and type `freerealms-server setup --yes --worlds 1`. Your players and their things stay as they are. **Do this before you
 go back to version 0.8.0 or older.** Those versions don't know the two lines and won't start with them.
