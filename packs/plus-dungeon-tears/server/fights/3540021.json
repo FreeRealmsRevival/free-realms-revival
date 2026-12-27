@@ -516,31 +516,6 @@
       ]
      },
      {
-      "id": "hungry",
-      "when": {
-       "signal": {
-        "name": "hungry"
-       }
-      },
-      "if": [
-       {
-        "phase": 1
-       }
-      ],
-      "do": [
-       {
-        "telegraph": {
-         "say": {
-          "text_id": 7520012,
-          "how": "red"
-         },
-         "ms": 400,
-         "attack": "uit_howl"
-        }
-       }
-      ]
-     },
-     {
       "id": "grave_last",
       "when": {
        "every": {
@@ -2455,6 +2430,44 @@
      },
      "on": "actor:iliya",
      "wait_ms": 1000
+    },
+    {
+     "signal": {
+      "name": "fed"
+     },
+     "wait_ms": 120000
+    }
+   ]
+  },
+  {
+   "id": "fed",
+   "when": {
+    "signal": {
+     "name": "fed"
+    }
+   },
+   "if": [
+    {
+     "phase": 7
+    }
+   ],
+   "do": [
+    {
+     "phase": {
+      "n": 9
+     }
+    },
+    {
+     "say": {
+      "text_id": 7520048,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 0
+    },
+    {
+     "fail": {},
+     "wait_ms": 4000
     }
    ]
   },
@@ -2471,12 +2484,6 @@
     }
    ],
    "do": [
-    {
-     "signal": {
-      "name": "hungry"
-     },
-     "on": "actor:boss"
-    },
     {
      "say": {
       "text_id": 7520038,
@@ -2584,6 +2591,44 @@
      },
      "on": "actor:iliya",
      "wait_ms": 1000
+    },
+    {
+     "signal": {
+      "name": "held_fast"
+     },
+     "wait_ms": 120000
+    }
+   ]
+  },
+  {
+   "id": "held_fast",
+   "when": {
+    "signal": {
+     "name": "held_fast"
+    }
+   },
+   "if": [
+    {
+     "phase": 11
+    }
+   ],
+   "do": [
+    {
+     "phase": {
+      "n": 9
+     }
+    },
+    {
+     "say": {
+      "text_id": 7520049,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 0
+    },
+    {
+     "fail": {},
+     "wait_ms": 4000
     }
    ]
   },

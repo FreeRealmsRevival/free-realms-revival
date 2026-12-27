@@ -7,17 +7,19 @@ PACKS = Path(__file__).resolve().parent.parent
 
 
 class Texts(dict):
-    """The pack's lines of text. `t(words)` is the number of a line; the same words share one."""
+    """The pack's lines of text. `t(words)` is the number of a line; the same words share one.
+    `late` gives a line that came later a number of its own, so the others keep theirs (recorded voices go by it)."""
 
-    def __init__(self, first):
+    def __init__(self, first, late=None):
         super().__init__()
-        self.first = first
+        self.first, self.late = first, late or {}
 
     def __call__(self, words):
         for number, old in self.items():
             if old == words:
                 return int(number)
-        number = self.first + len(self)
+        number = self.late.get(words) or self.first + sum(old not in self.late for old in self.values())
+        assert str(number) not in self, f"two lines have the number {number}"
         self[str(number)] = words
         return number
 
