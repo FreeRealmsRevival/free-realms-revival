@@ -241,9 +241,13 @@ pub struct OpeningWindow {
 }
 
 /// Hero's Journal has only the makers' test lines ("It's time to slay the dragon...") where the
-/// others have an offer and an end line, and Talk to Captain Sunspark has none. So the original
-/// opened no window for them (R).
+/// others have an offer and an end line, and the original showed a banner alone (video
+/// 3caQP-As968, 318 to 418 s). Talk to Captain Sunspark has no lines, so it opens none (R).
 const UNSPOKEN_TITLES: [u32; 2] = [4419559, 5100609];
+
+/// Cooking 101, Gear Up! and One More Gloam: the person before the giver spoke their offer line
+/// ("Go talk to Mae..."). Here the giver asks, so the window shows the description instead (R).
+const OFFERED_BY_ANOTHER: [u32; 3] = [4420050, 4420058, 4420082];
 
 /// One objective for the player. The content's own wording is a worker's note in places, and saves
 /// hold its hash, so it is put right here.
@@ -572,6 +576,10 @@ impl OpeningEngine {
 
     /// The window talking to this person opens now. The client's texts lie together: the offer
     /// line one below the title, the end line two above it (`scripts/quest_text_backfill.py`).
+    ///
+    /// (R) The Last Best Hope is offered on purpose, though the original started it by itself about
+    /// 5 s after Hero's Journal and closing the book led into its battle (same video). There the
+    /// player stood in the cave already; ours is moved there, so they are asked first.
     pub fn window(&self, actor: u64) -> Option<OpeningWindow> {
         let stage = self.active_stage().filter(|s| !UNSPOKEN_TITLES.contains(&s.title_id))?;
         let progress = self.state.stages.get(&stage.id)?;
@@ -589,7 +597,13 @@ impl OpeningEngine {
             quest_id: stage.id,
             actor,
             ends,
-            text_id: if ends { stage.title_id + 2 } else { stage.title_id.saturating_sub(1) },
+            text_id: if ends {
+                stage.title_id + 2
+            } else if OFFERED_BY_ANOTHER.contains(&stage.title_id) {
+                stage.description_id
+            } else {
+                stage.title_id.saturating_sub(1)
+            },
             title_id: stage.title_id,
             description_id: stage.description_id,
             reward: stage.reward.clone(),
@@ -1002,19 +1016,13 @@ impl OpeningEngine {
             _ => {}
         }
         let mut outcome = OpeningOutcome::default();
-        if matches!(
-            event,
-            OpeningEvent::Gather { .. } | OpeningEvent::Craft { .. }
-        ) {
+        // A craft needs no such check: the server settled it, at any station or from the Games window.
+        if matches!(event, OpeningEvent::Gather { .. }) {
             let authorized = self.content.actors.iter().any(|actor| {
                 self.near_actor(actor.guid)
                     && (actor.required_profile.is_none() || actor.required_profile == self.selected_profile)
                     && matches!((&actor.action, &event),
                         (Some(OpeningTrigger::Gather { resource_id: a }), OpeningEvent::Gather { resource_id: b, .. }) if a == b)
-                    || self.near_actor(actor.guid)
-                        && (actor.required_profile.is_none() || actor.required_profile == self.selected_profile)
-                        && matches!((&actor.action, &event),
-                            (Some(OpeningTrigger::Craft { recipe_id: a }), OpeningEvent::Craft { recipe_id: b, .. }) if a == b)
             });
             if !authorized {
                 return Ok(outcome);

@@ -7,10 +7,15 @@ mod content_copy;
 #[allow(dead_code)]
 mod gateway_packets;
 
+#[path = "common/smelting_movie.rs"]
+#[allow(dead_code)]
+mod smelting_movie;
+
 use gateway_packets::{body, interact, login_with_version, select, wrap};
 use osfr_tools::{
     character_store::CharacterState, chat, gameplay::GameplayState, gateway::Gateway,
-    startup_world::parse_add_npc,
+    inventory::InventoryItem,
+    startup_world::{parse_add_npc, NpcSpawn},
 };
 use serde_json::Value;
 use std::{
@@ -25,6 +30,10 @@ const HEROS_JOURNAL: u32 = 910_001;
 const LAST_BEST_HOPE: u32 = 910_002;
 /// "Defend Darkthorne from the Gloam".
 const DEFEND: u32 = 4_419_610;
+/// The Farnums' names. The world's own rows draw them, by these ids and without a literal name.
+const PAPPY: i32 = 19_091;
+const MAE: i32 = 46_913;
+const CLEETUS: i32 = 5_101_863;
 
 /// The release content, built once per test binary.
 fn release() -> &'static Path {
@@ -47,7 +56,7 @@ struct Player {
     now: u64,
     darkthorne: u64,
     book: u64,
-    pappy: Option<u64>,
+    npcs: Vec<NpcSpawn>,
 }
 
 impl Player {
@@ -62,21 +71,42 @@ impl Player {
     fn load(state: CharacterState, saved: Option<GameplayState>) -> Self {
         let content = release();
         let gateway = Gateway::load_live(None, state, content, saved).unwrap();
-        let mut player = Self { gateway, now: 0, darkthorne: 0, book: 0, pappy: None };
+        let mut player = Self { gateway, now: 0, darkthorne: 0, book: 0, npcs: Vec::new() };
         let manifest: Value =
             serde_json::from_slice(&fs::read(content.join("startup/manifest.json")).unwrap()).unwrap();
         let version = manifest["client_version"].as_str().unwrap();
         player.gateway.handle_at(&login_with_version(GUID, version), 0).unwrap();
         let world = player.loaded();
-        let named = |name: &str| {
-            let drawn = world.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]));
-            let mut npcs = drawn.filter_map(|p| parse_add_npc(p).ok());
-            npcs.find(|npc| npc.npc_name == name).map(|npc| npc.actor_id)
-        };
-        player.darkthorne = named("Darkthorne").expect("Darkthorne");
-        player.book = named("Hero's Journal").expect("the book");
-        player.pappy = named("Pappy Farnum");
+        let drawn = world.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]));
+        player.npcs = drawn.filter_map(|p| parse_add_npc(p).ok()).collect();
+        let named = |name: &str| player.npcs.iter().find(|npc| npc.npc_name == name).map(|npc| npc.actor_id);
+        (player.darkthorne, player.book) =
+            (named("Darkthorne").expect("Darkthorne"), named("Hero's Journal").expect("the book"));
         player
+    }
+
+    /// A player at `position` who has just finished every quest before `quest`.
+    fn before(quest: u32, position: [f32; 3]) -> Self {
+        let content: Value =
+            serde_json::from_slice(&fs::read(release().join("opening.json")).unwrap()).unwrap();
+        let mut save = Player::new().gateway.snapshot();
+        let stages = &mut save.gameplay.as_mut().unwrap().opening.as_mut().unwrap().stages;
+        for row in content["stages"].as_array().unwrap().iter().take_while(|row| row["id"] != quest) {
+            let stage = stages.get_mut(&(row["id"].as_u64().unwrap() as u32)).unwrap();
+            (stage.accepted, stage.completed, stage.rewarded) = (true, true, true);
+            let goals = row["objectives"].as_array().unwrap();
+            stage.counts = goals.iter().map(|goal| goal["required"].as_u64().unwrap() as u32).collect();
+        }
+        save.character.position = position;
+        Self::load(save.character, save.gameplay)
+    }
+
+    fn counts(&self, quest: u32) -> Vec<u32> {
+        self.gateway.snapshot().gameplay.unwrap().opening.unwrap().stages[&quest].counts.clone()
+    }
+
+    fn farnum(&self, name: i32) -> u64 {
+        self.npcs.iter().find(|npc| npc.name_string_id == name).expect("a Farnum").actor_id
     }
 
     fn send(&mut self, inner: &[u8]) -> Packets {
@@ -171,7 +201,7 @@ fn an_opening_quest_ends_with_its_end_screen() {
     save.character.position = [-2182.0, -31.5, 328.0];
     let mut player = Player::load(save.character, save.gameplay);
     let before = coins(&player);
-    let pappy = player.pappy.expect("Pappy Farnum");
+    let pappy = player.farnum(PAPPY);
     let screen = player.talk(pappy);
     let end = screen.iter().find(|p| p.starts_with(&[49, 0, 13, 0])).expect("the end screen");
     assert_eq!(end[18..22], PAPPY_THANKS.to_le_bytes());
@@ -184,6 +214,117 @@ fn an_opening_quest_ends_with_its_end_screen() {
     let after = coins(&player);
     player.send(&close);
     assert_eq!(coins(&player), after, "a second close pays nothing");
+}
+
+/// A yes that comes too late: the client keeps its bars down until 26/29.
+#[test]
+fn a_refused_yes_gives_the_bars_back() {
+    let mut player = Player::new();
+    player.read_the_book();
+    player.talk(player.darkthorne);
+    let mut save = player.gateway.snapshot();
+    save.character.position = [-2182.0, -31.5, 328.0];
+    let mut away = Player::load(save.character, save.gameplay);
+    let refused = away.answer(LAST_BEST_HOPE, true);
+    assert!(!refused.iter().any(|p| p.starts_with(&[49, 0, 3, 0])), "too far away, yet added");
+    assert!(refused.iter().any(|p| p.starts_with(&[26, 0, 29, 0])));
+}
+
+/// The cave refuses a player who is down, so the quest that leads into it stays untaken.
+#[test]
+fn a_yes_while_knocked_out_takes_no_quest_and_gives_the_bars_back() {
+    let mut player = Player::new();
+    player.read_the_book();
+    assert_eq!(offer(&player.talk(player.darkthorne)), Some(LAST_BEST_HOPE));
+    let full = player.gateway.snapshot().gameplay.unwrap().encounter.unwrap().player_health;
+    player.gateway.receive_field_damage(full, player.now, true).unwrap();
+    let refused = player.answer(LAST_BEST_HOPE, true);
+    assert!(refused.iter().any(|p| p.starts_with(&[26, 0, 29, 0])));
+    assert!(!refused.iter().any(|p| p.starts_with(&[49, 0, 3, 0])), "knocked out, yet added");
+    let opening = player.gateway.snapshot().gameplay.unwrap().opening.unwrap();
+    assert!(!opening.stages[&LAST_BEST_HOPE].accepted);
+    assert_eq!(player.gateway.state().zone_id, 0);
+}
+
+/// Play in the Games window makes the quest's bars anywhere. They used the quest's only ore up and
+/// did not count. Bars made before the quest is taken still do not.
+#[test]
+fn the_quests_bars_count_wherever_they_are_smelted() {
+    const FORGING_FOR_REINFORCEMENTS: u32 = 910_015;
+    const MINER: i32 = 14;
+    /// The Copper Bar's row in the Games window.
+    const COPPER_BAR: u32 = 516;
+    let ore = |save: &mut GameplayState| {
+        let mut id = save.inventory.items.iter().map(|item| item.id).max().unwrap_or(0);
+        for (definition_id, count) in [(2739, 5), (879, 3)] {
+            id += 1;
+            save.inventory.items.push(InventoryItem {
+                definition_id,
+                tint: 0,
+                id,
+                count,
+                consumed_count: 0,
+                stored_count: 0,
+                last_cast_time: 0,
+                rental: None,
+                ability_count: 0,
+                activate_enabled: true,
+            });
+        }
+        save.inventory.next_instance_id = Some(i64::from(id) + 1);
+        save.profiles.as_mut().unwrap().unlocked.extend([MINER, 16]);
+    };
+    let smelt = |player: &mut Player| {
+        let mut play = vec![167, 0, 1, 2];
+        play.extend(COPPER_BAR.to_le_bytes());
+        play.extend(0_u32.to_le_bytes());
+        player.send(&play);
+        smelting_movie::play(&mut player.gateway, player.now);
+    };
+    let farm = [-2078.4, -55.6, 200.8];
+    let away = [-2182.0, -31.5, 328.0];
+
+    let mut save = Player::before(FORGING_FOR_REINFORCEMENTS, away).gateway.snapshot();
+    ore(save.gameplay.as_mut().unwrap());
+    let mut early = Player::load(save.character, save.gameplay);
+    smelt(&mut early);
+    assert_eq!(early.counts(FORGING_FOR_REINFORCEMENTS), [0; 4], "not taken yet");
+
+    let mut save = early.gateway.snapshot();
+    save.character.position = farm;
+    let mut taker = Player::load(save.character, save.gameplay);
+    taker.talk(taker.farnum(CLEETUS));
+    taker.answer(FORGING_FOR_REINFORCEMENTS, true);
+    let mut save = taker.gateway.snapshot();
+    // Another job: Play switches into the Miner, which is the goal before the bars.
+    save.gameplay.as_mut().unwrap().profiles.as_mut().unwrap().active = BRAWLER;
+    let opening = save.gameplay.as_mut().unwrap().opening.as_mut().unwrap();
+    opening.stages.get_mut(&FORGING_FOR_REINFORCEMENTS).unwrap().counts = vec![0; 4];
+    save.character.position = away;
+    let mut far = Player::load(save.character, save.gameplay);
+    smelt(&mut far);
+    assert_eq!(far.counts(FORGING_FOR_REINFORCEMENTS), [1, 5, 0, 0]);
+}
+
+/// Nobody sends the player to themselves: these three offers show the quest's description.
+#[test]
+fn the_farnums_do_not_offer_as_somebody_else() {
+    let content: Value =
+        serde_json::from_slice(&fs::read(release().join("opening.json")).unwrap()).unwrap();
+    let rows = content["stages"].as_array().unwrap();
+    for (quest, giver, position) in [
+        (910_004, MAE, [-2112.8, -56.5, 208.5]),
+        (910_005, CLEETUS, [-2078.4, -55.6, 200.8]),
+        (910_008, PAPPY, [-2182.0, -31.5, 328.0]),
+    ] {
+        let mut player = Player::before(quest, position);
+        let window = player.talk(player.farnum(giver));
+        assert_eq!(offer(&window), Some(quest));
+        let packet = window.iter().find(|p| p.starts_with(&[49, 0, 1, 0])).unwrap();
+        let row = rows.iter().find(|row| row["id"] == quest).unwrap();
+        let text = u32::from_le_bytes(packet[10..14].try_into().unwrap());
+        assert_eq!(u64::from(text), row["description_id"].as_u64().unwrap());
+    }
 }
 
 #[test]

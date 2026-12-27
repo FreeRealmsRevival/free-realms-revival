@@ -194,7 +194,7 @@ impl EncounterEngine {
             };
             if let Some(effect) = actor.overhead_effect_id {
                 // The actor owns the marker, including on rejoin. Removal ends its loop.
-                out.replies.push(wire::attach(actor.guid, 3, effect, 0));
+                out.replies.push(wire::attach(actor.guid, wire::OVERHEAD_TAG, effect, 0));
             }
             // A repeated zone-ready redraws live actors. It is not another spawn:
             // keep their one-shot rules and the next release time of each spawner.

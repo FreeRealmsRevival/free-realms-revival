@@ -272,7 +272,7 @@ impl EncounterEngine {
                     // Removing and re-adding the same guid in one update can erase the
                     // replacement. Effect previews need only their own attachment tags.
                     for (tag, before, after) in [
-                        (3, prior.overhead_effect_id, kind.overhead_effect_id),
+                        (wire::OVERHEAD_TAG, prior.overhead_effect_id, kind.overhead_effect_id),
                         (bind::WAKE_TAG, prior.wake_effect_id, kind.wake_effect_id),
                     ] {
                         if before == after { continue; }
@@ -314,7 +314,7 @@ impl EncounterEngine {
                 out.replies.push(wire::boss_display(guid, true));
             }
             if let Some(effect) = actor.overhead_effect_id {
-                out.replies.push(wire::attach(guid, 3, effect, 0));
+                out.replies.push(wire::attach(guid, wire::OVERHEAD_TAG, effect, 0));
             }
             if let Some(effect) = kind.wake_effect_id.filter(|_| kind.wake_effect_id != old.resolved[&slot.kind].wake_effect_id) {
                 out.replies.push(wire::attach(guid, bind::WAKE_TAG, effect, 0));

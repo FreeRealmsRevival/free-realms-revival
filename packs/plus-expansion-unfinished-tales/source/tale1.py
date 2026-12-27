@@ -16,8 +16,8 @@ VIRTALOT, TUGABOOM, SNORG = 9500001004, 9500001001, 9000000470
 BY_THE_TRUNK = [100.3, 32.26, -465.0]
 
 for number, name, model, at, heading, hello in [
-        (1, "Moggalug", 221, [-1296.0, -14.95, 335.0], 5.4, "I guarded the east gate for ten years. It has a new color. I don't like it. I'll come back next week and not like it again."),
-        (2, "Pipperwug", 222, [-1295.0, -15.0, 338.5], 4.9, "I live by the sea now. I have a crab named Gary. But I'd forgotten how good the pancakes are here!"),
+        (1, "Moggalug", 221, [-1294.0, -15.0, 333.0], 5.0, "I guarded the east gate for ten years. It has a new color. I don't like it. I'll come back next week and not like it again."),
+        (2, "Pipperwug", 222, [-1300.0, -14.9, 338.5], 2.5, "I live by the sea now. I have a crab named Gary. But I'd forgotten how good the pancakes are here!"),
         (3, "Old Barrumbug", 338, [-1305.0, -14.8, 334.0], 0.8, "A little pixie saluted me this morning. I had to look at the fountain for a while.")]:
     person(number, name, model, at, heading, hello, gate={"after_completed": 5})
 

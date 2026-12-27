@@ -501,7 +501,12 @@ if [ -d "$UNDO" ]; then
     sync
 fi
 systemctl start "$SERVICE"
-for _ in $(seq 150); do
+crashed() { # systemd has started it again, or it has ended. The start above set the count to 0.
+    [ "$(systemctl show --property=NRestarts --value "$SERVICE")" != 0 ] ||
+        [[ "$(systemctl show --property=ActiveState --value "$SERVICE")" =~ ^(inactive|failed)$ ]]
+}
+# Both servers may take 10 minutes each (START_LIMIT in run.rs). One that crashes gets 150 seconds.
+for second in $(seq 1260); do
     server status >"$work/status.txt" 2>&1 || true
     if grep -q ' is running\.$' "$work/status.txt"; then
         forget
@@ -517,6 +522,8 @@ END
         [ -z "$game" ] || echo "You can delete $game now."
         exit 0
     fi
+    if [ "$second" -ge 150 ] && crashed; then break; fi
+    [ $((second % 120)) != 0 ] || echo 'The server is still starting. This can take a few minutes on a slow or busy computer.'
     sleep 1
 done
 journalctl -u "$SERVICE" -n 30 --no-pager -o cat >&2 || true
