@@ -36,6 +36,37 @@ pub struct Snapshot {
     pub pets: Option<Value>,
 }
 
+impl Snapshot {
+    /// Whether the two differ in how hurt somebody is, and beside that at most in where they stand. Such a change may be
+    /// written some seconds later; a death, like everything won, spent or learned, may not, nor may a journey.
+    pub fn only_wounds_since(mut self, mut other: Self) -> bool {
+        if self.gameplay == other.gameplay {
+            return false;
+        }
+        self.forget_pose_and_wounds();
+        other.forget_pose_and_wounds();
+        self == other
+    }
+
+    fn forget_pose_and_wounds(&mut self) {
+        (self.character.position, self.character.rotation) = ([0.0; 3], [0.0; 3]);
+        let Some(gameplay) = &mut self.gameplay else { return };
+        gameplay.combat.enemy_health = gameplay.combat.enemy_health.min(1);
+        let Some(encounter) = &mut gameplay.encounter else { return };
+        encounter.player_health = encounter.player_health.min(1);
+        let mut enemies: Vec<_> = encounter.world_enemies.iter_mut().collect();
+        if let Some(active) = &mut encounter.active {
+            enemies.extend(&mut active.enemies);
+            if let Some(run) = &mut active.run_save {
+                run.forget_clock();
+            }
+        }
+        for enemy in enemies {
+            (enemy.health, enemy.position) = (enemy.health.min(1), [0.0; 3]);
+        }
+    }
+}
+
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Document {
@@ -339,6 +370,36 @@ fn preserve_damaged(path: &Path) -> io::Result<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_wound_may_wait_for_its_save_but_a_death_or_a_coin_may_not() {
+        let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        let mut state = crate::gameplay::Gameplay::load(&content, None).unwrap().state();
+        state.encounter = serde_json::from_value(serde_json::json!({
+            "version": 1, "content_sha256": "", "active": null, "world_stage": 0, "player_health": 90,
+            "world_enemies": [{"guid": 5, "health": 80, "position": [1.0, 2.0, 3.0]}], "rewarded": [], "next_instance_id": 1,
+        })).unwrap();
+        let character = CharacterState { guid: 1, zone_id: 0, position: [1.0; 3], rotation: [0.0, 0.0, 1.0] };
+        let before = Snapshot { character, gameplay: Some(state), pets: None };
+        let after = |change: fn(&mut Snapshot, &mut GameplayState)| {
+            let mut after = before.clone();
+            let mut state = after.gameplay.take().unwrap();
+            change(&mut after, &mut state);
+            after.gameplay = Some(state);
+            after.only_wounds_since(before.clone())
+        };
+        assert!(after(|all, state| {
+            all.character.position = [5.0; 3];
+            let encounter = state.encounter.as_mut().unwrap();
+            encounter.player_health -= 1;
+            encounter.world_enemies[0].health -= 1;
+            encounter.world_enemies[0].position = [2.0; 3];
+        }));
+        assert!(!after(|_, state| state.encounter.as_mut().unwrap().world_enemies[0].health = 0));
+        assert!(!after(|_, state| state.encounter.as_mut().unwrap().player_health = 0));
+        assert!(!after(|_, state| state.inventory.coins += 1));
+        assert!(!after(|all, _| all.character.position = [5.0; 3]), "sent elsewhere by a journey or the host");
+    }
 
     #[test]
     fn sibling_appends_the_suffix_to_the_whole_path() {

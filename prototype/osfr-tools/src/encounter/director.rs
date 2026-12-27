@@ -194,6 +194,15 @@ pub struct RunSave {
     paid: PaidCoins,
 }
 
+impl RunSave {
+    /// The clock runs on by itself and is no change of its own.
+    pub(crate) fn forget_clock(&mut self) {
+        if let Some(run) = self.run.as_object_mut() {
+            run.remove("elapsed_ms");
+        }
+    }
+}
+
 /// The engine field `fight_state`: the loaded fights and what this player alone holds of a
 /// run (it outlives `reset_session`, and a shared arena never carries it).
 #[derive(Clone, Debug, Default)]

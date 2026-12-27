@@ -2227,12 +2227,14 @@ impl Session {
 
             // (R) A pose-only change (no gameplay change, zone transfer or run binding) is
             // written at most every POSITION_SAVE_MS; `tick` and logout flush it. One save per
-            // accepted pose would be thousands of file writes a second at 1,000 players.
+            // accepted pose would be thousands of file writes a second at 1,000 players. So would one for each blow of
+            // a fight: wounds wait like the pose, deaths and rewards do not.
             let pose_only = outcome.state_changed
-                && !outcome.gameplay_changed
                 && !outcome.entered_world
                 && !transfer
-                && !bound;
+                && !bound
+                && (!outcome.gameplay_changed
+                    || staged_gateway.snapshot().only_wounds_since(self.gateway.snapshot()));
             let deferred = pose_only
                 && self
                     .position_saved_ms
@@ -2344,7 +2346,7 @@ impl Session {
             }
             event(json!({"event":"character_saved","state":self.gateway.state()}));
         }
-        if outcome.gameplay_changed {
+        if outcome.gameplay_changed && !deferred {
             if let Some(trace) = &self.trace {
                 trace.record(json!({
                     "event":"gameplay_saved","session":self.id.0,"peer":self.peer.to_string(),
