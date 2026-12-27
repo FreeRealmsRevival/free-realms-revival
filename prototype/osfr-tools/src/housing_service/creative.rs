@@ -117,6 +117,9 @@ struct Settings {
     /// Door model -> the client's model of the same door, open.
     #[serde(default)]
     doors: BTreeMap<i32, i32>,
+    /// Item -> the composite effect it goes off with. By item, as other blocks share the model.
+    #[serde(default)]
+    finales: BTreeMap<i32, i32>,
     /// Model -> pad. The radius is the model's, a little inside its edge; the heights are ours (R).
     #[serde(default)]
     launch_pads: BTreeMap<i32, LaunchPad>,
@@ -169,6 +172,15 @@ pub fn doors(directory: &Path) -> Result<BTreeMap<i32, i32>, ServiceError> {
         return Err(ServiceError::HousingContentInvalid("invalid doors"));
     }
     Ok(doors)
+}
+
+/// `finales` from the same file; empty without it.
+pub fn finales(directory: &Path) -> Result<BTreeMap<i32, i32>, ServiceError> {
+    let finales = settings(directory)?.finales;
+    if finales.iter().any(|(item, effect)| *item <= 0 || *effect <= 0) {
+        return Err(ServiceError::HousingContentInvalid("invalid finales"));
+    }
+    Ok(finales)
 }
 
 /// `launch_pads` from the same file; empty without it.

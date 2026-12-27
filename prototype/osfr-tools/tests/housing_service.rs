@@ -3435,6 +3435,21 @@ fn the_doors_name_placeable_models_and_an_open_model() {
     }
 }
 
+#[test]
+fn the_finale_is_furniture_with_an_effect() {
+    use housing_service::creative::finales;
+    let shipped = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let config = housing_service::FixtureConfig::load(&shipped.join("housing_fixtures.json")).unwrap();
+    let shipped = finales(&shipped).unwrap();
+    assert_eq!(shipped.keys().copied().collect::<Vec<_>>(), [3077]);
+    assert!(config.rows.iter().any(|row| row.item_definition_id == 3077));
+    let scratch = scratch::Scratch::new("finales");
+    assert!(finales(scratch.path()).unwrap().is_empty());
+    let text = r#"{"schema_version":1,"creative_catalog":false,"finales":{"3077":0}}"#;
+    fs::write(scratch.path().join("housing_settings.json"), text).unwrap();
+    assert!(finales(scratch.path()).is_err());
+}
+
 /// Hygiene pass (L115): every short or long body of the hand-decoded requests is a refusal, never
 /// a panic, and the exact-length ones still decode.
 #[test]

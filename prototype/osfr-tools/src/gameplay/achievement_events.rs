@@ -93,6 +93,9 @@ impl Gameplay {
         if let Some(out) = self.door_click(click.target, resting, now_ms)? {
             return Ok(Some(out));
         }
+        if let Some(out) = self.finale_click(click.target, resting, now_ms) {
+            return Ok(Some(out));
+        }
         if let Some(out) = self.song_click(click.target, resting, now_ms) {
             return Ok(Some(out));
         }

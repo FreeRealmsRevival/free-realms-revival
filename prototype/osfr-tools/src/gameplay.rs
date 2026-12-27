@@ -92,6 +92,7 @@ mod minigame_credit;
 mod movie;
 mod harley;
 mod mitch;
+mod house_dominos;
 mod house_doors;
 pub use house_doors::note_decorated;
 mod house_music;

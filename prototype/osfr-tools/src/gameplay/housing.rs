@@ -45,7 +45,7 @@ impl HousingSession {
         if !path.is_file() {
             return Ok(None);
         }
-        let (content, config, creative, upright, clicks, loops, doors, pads, edges, pieces, farm) = cloned(directory, "housing", || {
+        let (content, config, creative, upright, clicks, loops, doors, finales, pads, edges, pieces, farm) = cloned(directory, "housing", || {
             let content = HousingContent::load(&path).map_err(|e| invalid(format!("{e:?}")))?;
             // The generated table (T518) when the content directory ships it; the historical captured
             // rows stay the fallback for content packages without one.
@@ -65,6 +65,8 @@ impl HousingSession {
                 .map_err(|e| invalid(format!("{e:?}")))?;
             let doors = crate::housing_service::creative::doors(directory)
                 .map_err(|e| invalid(format!("{e:?}")))?;
+            let finales = crate::housing_service::creative::finales(directory)
+                .map_err(|e| invalid(format!("{e:?}")))?;
             let pads = crate::housing_service::creative::launch_pads(directory)
                 .map_err(|e| invalid(format!("{e:?}")))?;
             let edges = crate::housing_service::creative::edges(directory)
@@ -72,7 +74,7 @@ impl HousingSession {
             let pieces = crate::housing_service::creative::piece_limit(directory)
                 .map_err(|e| invalid(format!("{e:?}")))?;
             let farm = crate::farm::FarmContent::load(directory)?;
-            Ok((content, config, creative, upright, clicks, loops, doors, pads, edges, pieces, farm))
+            Ok((content, config, creative, upright, clicks, loops, doors, finales, pads, edges, pieces, farm))
         })?;
         let service = match saved {
             Some(state) => {
@@ -92,6 +94,7 @@ impl HousingSession {
                 .with_click_animations(clicks)
                 .with_click_loops(loops)
                 .with_doors(doors)
+                .with_finales(finales)
                 .with_launch_pads(pads)
                 .with_edges(edges),
             return_to: None,

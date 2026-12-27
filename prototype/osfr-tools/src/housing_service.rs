@@ -1538,6 +1538,7 @@ pub struct HousingService {
     click_animations: Staged<BTreeMap<i32, u8>>,
     click_loops: Staged<BTreeMap<i32, Vec<i32>>>,
     doors: Staged<BTreeMap<i32, i32>>,
+    finales: Staged<BTreeMap<i32, i32>>,
     launch_pads: Staged<BTreeMap<i32, creative::LaunchPad>>,
     edges: Staged<BTreeMap<i32, creative::Edge>>,
     /// `creative::piece_limit`; content too.
@@ -1565,6 +1566,7 @@ impl HousingService {
             click_animations: Staged::default(),
             click_loops: Staged::default(),
             doors: Staged::default(),
+            finales: Staged::default(),
             launch_pads: Staged::default(),
             edges: Staged::default(),
             piece_limit: creative::PIECE_LIMIT,
@@ -1613,6 +1615,16 @@ impl HousingService {
     pub fn with_doors(mut self, doors: BTreeMap<i32, i32>) -> Self {
         self.doors = doors.into();
         self
+    }
+
+    /// The items that go off with a composite effect of the client, and that effect.
+    pub fn with_finales(mut self, finales: BTreeMap<i32, i32>) -> Self {
+        self.finales = finales.into();
+        self
+    }
+
+    pub(crate) fn finale(&self, item: i32) -> Option<i32> {
+        self.finales.get(&item).copied()
     }
 
     /// The door that this fixture actor of the lot is, shut, and its open model.

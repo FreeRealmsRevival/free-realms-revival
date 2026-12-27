@@ -883,6 +883,27 @@ fn a_door_opens_and_shuts_and_is_shut_for_decorating() {
     assert!(refused.nearby.is_empty(), "shut while somebody decorates");
 }
 
+/// A click on a finale block sends up its fireworks where it lies, and not again while they last.
+#[test]
+fn a_finale_block_sends_up_fireworks() {
+    // The kit's block stands in for the finale.
+    let content = Content::with_houses();
+    let settings = format!(r#"{{"schema_version":1,"creative_catalog":false,"finales":{{"{KIT_BLOCK}":5349}}}}"#);
+    fs::write(content.0.join("housing_settings.json"), settings).unwrap();
+    let mut game = content.game();
+    decorating(&mut game);
+    game.handle_in_world(&edit(false), &character(), 6_000).unwrap();
+    let block = standing(&game)[0].clone();
+    let actor = fixture_actor_guid(block.fixture_guid);
+    let click = [vec![26, 0, 8, 0], actor.to_le_bytes().to_vec(), vec![0]].concat();
+    let fireworks = osfr_tools::abilities::effect_packets::encode_play_composite_effect(actor, 5349, block.transform.position);
+    let shown = [20_000, 22_000, 25_000].map(|now| {
+        let out = game.handle_in_world(&click, &character(), now).unwrap();
+        out.nearby.contains(&fireworks) && out.replies.contains(&fireworks)
+    });
+    assert_eq!(shown, [true, false, true]);
+}
+
 /// A launch pad in a house throws who steps on it, once until they step off it, and nobody who is
 /// decorating or flying over it.
 #[test]
