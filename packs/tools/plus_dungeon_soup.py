@@ -197,9 +197,9 @@ quest = {
 }
 write(PACK, {
     "mod.json": {
-        "format": 4, "id": PACK, "name": "Soup for Everyone", "version": "0.1.0", "author": "Free Realms Revival",
+        "format": 4, "id": PACK, "name": "Soup for Everyone", "version": "0.1.1", "author": "Free Realms Revival",
         "description": "A short team dungeon for one to five players by the tavern: keep three soup kettles safe from ducks, goats "
-                       "and The Appetite. Needs server version 0.8.0 or newer. Not part of the original game."},
+                       "and The Appetite. Needs server version 0.8.0 or newer. Not part of the original game. Voices made with AI."},
     f"server/fights/{FIGHT}.json": fight,
     "server/attacks.json": {"attacks": attacks},
     "server/entrances.json": {"entrances": [entrance]},
