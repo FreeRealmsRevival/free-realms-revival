@@ -43443,7 +43443,7 @@
       "position_reason": "(R) Drawn only while a flier is meant for her.",
       "source": [
         {
-          "kind": "reference",
+          "kind": "legacy-data",
           "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
         },
         {
@@ -43464,163 +43464,163 @@
       "field_sources": {
         "npc_id": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "id_kind": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "reference_ids": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "name": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "name_reason": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "name_string_id": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "name_string_ids": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "name_string_id_reason": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "zone": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "zone_id": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "zone_reason": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "region_pages": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "presence": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "title_or_role": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "roles": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "enemy_kind": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "location_evidence": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "quests_given": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "quest_ids_given": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "quests_given_text": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "quests_accepted": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "quests_accepted_reason": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "vendor_stock": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "vendor_stock_reason": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "services": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "services_reason": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "position": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           },
           {
@@ -43630,7 +43630,7 @@
         ],
         "position_w": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
@@ -43648,61 +43648,61 @@
         ],
         "placement_source": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "placement_confidence": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "placement_candidates": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "capture_match": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "position_reason": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "heading": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "model_id": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "model_file_name": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "greeting_reason": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ],
         "quest_gate": [
           {
-            "kind": "reference",
+            "kind": "legacy-data",
             "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33731; Global.Text 407104."
           }
         ]
@@ -43749,9 +43749,9 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -122,
-        11.8,
-        442
+        -120.0,
+        12.2,
+        446.0
       ],
       "position_w": null,
       "rotation": [
@@ -44074,9 +44074,9 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -118,
-        12.3,
-        444
+        -115.5,
+        12.6062,
+        444.5
       ],
       "position_w": null,
       "rotation": [
@@ -44400,9 +44400,9 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -116,
-        12.8,
-        448
+        -116.0,
+        12.95,
+        449.0
       ],
       "position_w": null,
       "rotation": [

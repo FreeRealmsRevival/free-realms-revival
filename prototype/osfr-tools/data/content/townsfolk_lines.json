@@ -1254,7 +1254,11 @@
   {"npc_id": 9500005999, "name": "Pengy", "town": "spawned", "string_ids": [6303764]},
   {"npc_id": 9500006000, "name": "Penga", "town": "spawned", "string_ids": [6303765]},
   {"npc_id": 9500006029, "name": "Advance Scout Herbert", "town": "spawned", "string_ids": [6303768]},
-  {"npc_id": 9500006030, "name": "Advance Scout Hilda", "town": "spawned", "string_ids": [6303769]}
+  {"npc_id": 9500006030, "name": "Advance Scout Hilda", "town": "spawned", "string_ids": [6303769]},
+  {"npc_id": 9500006031, "name": "Holly Singsong", "town": "spawned", "string_ids": [6303784]},
+  {"npc_id": 9500006032, "name": "Lika", "town": "spawned", "string_ids": [6303785]},
+  {"npc_id": 9500006033, "name": "Kronk", "town": "spawned", "string_ids": [6303786]},
+  {"npc_id": 9500006034, "name": "Grick", "town": "spawned", "string_ids": [6303787]}
  ],
  "texts": {
   "6300000": "I hide the eggs, I count the eggs, and I still find one in my shoe every spring.",
@@ -3127,6 +3131,10 @@
   "6303780": "I had a pocket full of coins this morning. Now it's full of pocket.",
   "6303781": "A real adventurer never gets lost. Her coins do.",
   "6303782": "Measure twice, cut once, sweep up the sparkles.",
-  "6303783": "That isn't glitter in my hair. That's a day's work."
+  "6303783": "That isn't glitter in my hair. That's a day's work.",
+  "6303784": "I hum on the way to work, I hum on the way home, and at lunch I whistle.",
+  "6303785": "Prank? What prank? Lika was napping. All day. In three places.",
+  "6303786": "Kronk did nothing. Kronk did it very quietly, too.",
+  "6303787": "Who told on us? It was the ants, wasn't it?"
  }
 }
