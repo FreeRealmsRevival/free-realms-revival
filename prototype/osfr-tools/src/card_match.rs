@@ -299,6 +299,15 @@ impl Matches {
         self.publish();
     }
 
+    /// The player closed the card game: unlike a lost line, that is giving up.
+    pub fn left(&mut self, now_ms: u64, account: i32) {
+        self.leave(now_ms, account);
+        if let Some(id) = self.table_of(account) {
+            self.walk_out(now_ms, id, account);
+        }
+        self.publish();
+    }
+
     fn lose_line(&mut self, id: i32, account: i32) {
         let limit_ms = u64::from(self.limits.lost_line_seconds) * 1_000;
         let Some(table) = self.tables.get_mut(&id) else {

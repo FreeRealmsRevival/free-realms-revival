@@ -321,6 +321,23 @@ fn a_player_who_leaves_loses() {
 }
 
 #[test]
+fn closing_the_card_game_is_giving_up_also_after_the_line_went() {
+    for line_first in [false, true] {
+        let mut matches = lobby();
+        let (_, [first, second], _) = started(&mut matches);
+        if line_first {
+            matches.leave(1, first);
+            assert!(matches.drain().1.is_empty(), "a lost line waits");
+        }
+        matches.left(2, first);
+        let (said, finished) = matches.drain();
+        assert_eq!((finished[0].winner, finished[0].loss), (Some(second), Some(Loss::GaveUp)));
+        assert!(classes(&said, second).contains(&267));
+        assert_eq!(matches.table_of(first), None);
+    }
+}
+
+#[test]
 fn who_may_not_play_is_refused() {
     let mut matches = lobby();
     matches.enter(0, Duelist { underage: true, ..duelist(KIM, "Kim", 503) });
