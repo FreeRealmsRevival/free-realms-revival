@@ -80,7 +80,7 @@ fn leaderboards_stay_on_their_device_also_after_a_restore() {
 
     Sealed::new(&folder).put(&pc.look().unwrap().unwrap()).unwrap();
     let sent = snapshot(&pc);
-    assert!(sent.header().files.iter().all(|file| !file.path.contains("leaderboards")));
+    assert!(!serde_json::to_string(sent.header()).unwrap().contains("leaderboards"));
     phone.import(&sent, Replace::IfNewer).unwrap();
     assert!(!phone_root.join("state/leaderboards").exists());
 
