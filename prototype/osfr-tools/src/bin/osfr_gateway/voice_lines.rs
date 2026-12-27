@@ -23,11 +23,11 @@ const ECHO: Duration = Duration::from_secs(2);
 #[derive(Default)]
 pub(super) struct VoiceLine {
     playing: Option<Playing>,
-    /// The last window sent is a page of a talk (26/3) that nobody has closed.
+    /// A page of a talk (26/3) is open. A quest window over it does not close it.
     page: bool,
-    /// When we closed such a page. The client's answer to that counts only if a next page follows.
+    /// When we closed such a page. The client's answer to that matters only if a next window follows.
     replaced: Option<Instant>,
-    /// The same, and the next page is there: the client's answer is still to come.
+    /// The same, and the next page or offer is there: the client's answer is still to come.
     closed: Option<Instant>,
 }
 
@@ -99,8 +99,8 @@ impl VoiceLine {
                 [self.stop(), None]
             }
             Some(Window::Opens { actor, text }) => {
-                self.page = inner[0] == 26;
-                self.closed = self.replaced.take().filter(|_| self.page);
+                self.page |= inner[0] == 26;
+                self.closed = self.replaced.take();
                 let actor = if actor == 0 { me } else { actor };
                 if self.playing.as_ref().is_some_and(|line| (line.actor, line.text) == (actor, text)) {
                     return [None, None]; // The same window, sent again.
@@ -184,6 +184,13 @@ mod tests {
         line.sent(inner, |text| (text >= 7_000_000).then_some(20_000), here, 5, now)
     }
 
+    fn offer(text: u32) -> Vec<u8> {
+        let mut offer = [&[49, 0, 1, 0, 0, 0][..], &9_u32.to_le_bytes(), &text.to_le_bytes(), &[0; 100]].concat();
+        let at = offer.len() - 14;
+        offer[at..at + 8].copy_from_slice(&NPC.to_le_bytes());
+        offer
+    }
+
     fn off() -> Option<Vec<u8>> {
         Some(effect_packets::encode_remove_composite_effect(NPC, TAG))
     }
@@ -200,10 +207,7 @@ mod tests {
         assert_eq!(send(&mut line, &talk(7_000_002), HERE, now), [off(), on(7_000_002)]);
         assert_eq!(send(&mut line, &talk(500), HERE, now), [off(), None], "a text without a voice");
         // An offer and the thanks at the end.
-        let mut offer = [&[49, 0, 1, 0, 0, 0][..], &9_u32.to_le_bytes(), &7_000_003_u32.to_le_bytes(), &[0; 100]].concat();
-        let at = offer.len() - 14;
-        offer[at..at + 8].copy_from_slice(&NPC.to_le_bytes());
-        assert_eq!(send(&mut line, &offer, HERE, now), [None, on(7_000_003)]);
+        assert_eq!(send(&mut line, &offer(7_000_003), HERE, now), [None, on(7_000_003)]);
         let end = [&[49, 0, 13, 0, 0, 0][..], &NPC.to_le_bytes(), &9_u32.to_le_bytes(), &7_000_004_u32.to_le_bytes(), &[0; 77]].concat();
         assert_eq!(send(&mut line, &end, HERE, now), [off(), on(7_000_004)]);
         assert_eq!(send(&mut line, &[26, 0, 4, 0], HERE, now), [off(), None]);
@@ -256,6 +260,23 @@ mod tests {
         }
         next(&mut line);
         assert_eq!(line.heard(&[26, 0, 4, 0], now + ECHO), off(), "too late for an answer to ours");
+    }
+
+    #[test]
+    fn the_next_offer_after_thanks_over_an_open_talk_keeps_its_voice() {
+        let now = Instant::now();
+        for text in [500, 7_000_001] {
+            let mut line = VoiceLine::default();
+            send(&mut line, &talk(text), HERE, now);
+            line.heard(&[26, 0, 6, 0], now);
+            let end = [&[49, 0, 13, 0, 0, 0][..], &NPC.to_le_bytes(), &[0; 80]].concat();
+            send(&mut line, &end, HERE, now);
+            line.heard(&[49, 0, 14, 0], now);
+            send(&mut line, &[26, 0, 4, 0], HERE, now);
+            assert_eq!(send(&mut line, &offer(7_000_003), HERE, now), [None, on(7_000_003)]);
+            assert_eq!(line.heard(&[26, 0, 4, 0], now), None, "the client's answer to our close");
+            assert_eq!(line.heard(&[49, 0, 2, 0], now), off());
+        }
     }
 
     #[test]
