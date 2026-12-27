@@ -22,10 +22,16 @@ const TIGHT_HALF_WIDTH_M: f32 = 0.35;
 /// (R) What a player steps over. The client's own height (`00b006d0`) comes from the actor's data
 /// and is not known. The fence beside Jones stops a player, and its low end is 0.45 m high.
 const STEP_UP_M: f32 = 0.4;
-/// (R) The higher step of a tight place; the enemies' chase uses it.
-const TIGHT_STEP_UP_M: f32 = 0.5;
+/// (R) The higher step where nothing else is left; the enemies' chase uses it.
+const LAST_STEP_UP_M: f32 = 0.5;
 /// (R) How much longer a tight step counts, so that the way takes one only to save a long walk.
 const TIGHT_COST: f32 = 4.0;
+/// (R) The same for a step up that may stop a player, and past what has stopped this one.
+const LAST_COST: f32 = 60.0;
+/// (R) How near to what stopped the player a step counts so.
+const STOPPED_M: f32 = 1.2;
+/// (R) A stopped walker touches something, so on the first step out only the middle must be free.
+const WEDGED_HALF_WIDTH_M: f32 = 0.05;
 /// How much the metres left to the goal count against those walked: above 1 the search looks at
 /// fewer places and the way may get a little longer.
 const HURRY: f32 = 1.5;
@@ -61,8 +67,12 @@ impl Ground<'_> {
     fn step(&mut self, a: Point, b: Point) -> Option<f32> {
         if self.free(a, b, HALF_WIDTH_M, STEP_UP_M) {
             Some(1.0)
+        } else if !self.free(a, b, TIGHT_HALF_WIDTH_M, LAST_STEP_UP_M) {
+            None
+        } else if self.free(a, b, TIGHT_HALF_WIDTH_M, STEP_UP_M) {
+            Some(TIGHT_COST)
         } else {
-            self.free(a, b, TIGHT_HALF_WIDTH_M, TIGHT_STEP_UP_M).then_some(TIGHT_COST)
+            Some(LAST_COST)
         }
     }
 
@@ -111,19 +121,20 @@ pub(super) enum Way {
     None,
 }
 
-/// The way from `from` to `to` for what `work` still allows.
-pub(super) fn around(terrain: &Terrain, zone: u32, from: Point, to: Point, work: &mut Work) -> Way {
+/// The way from `from` to `to` for what `work` still allows. `stopped`: where the player walked
+/// against something the ground here does not show, or not well enough.
+pub(super) fn around(terrain: &Terrain, zone: u32, from: Point, to: Point, stopped: &[Point], work: &mut Work) -> Way {
     if !terrain.obstacles().has(zone) {
         return Way::Straight;
     }
     let mut ground = Ground { terrain, zone, work };
-    if ground.clear(from, to, NEAR_M) {
+    if stopped.is_empty() && ground.clear(from, to, NEAR_M) {
         return Way::Straight;
     }
-    search(&mut ground, from, to).map_or(Way::None, Way::Around)
+    search(&mut ground, from, to, stopped).map_or(Way::None, Way::Around)
 }
 
-fn search(ground: &mut Ground<'_>, from: Point, to: Point) -> Option<Vec<Point>> {
+fn search(ground: &mut Ground<'_>, from: Point, to: Point, stopped: &[Point]) -> Option<Vec<Point>> {
     let place = |ground: &Ground<'_>, (x, z): Cell| {
         ground.on(from[0] + x as f32 * CELL, from[2] + z as f32 * CELL)
     };
@@ -156,7 +167,15 @@ fn search(ground: &mut Ground<'_>, from: Point, to: Point) -> Option<Vec<Point>>
             if known <= spent + cost(flat(here, there)) {
                 continue;
             }
-            let Some(slower) = ground.step(here, there) else { continue };
+            let mut slower = ground.step(here, there);
+            if slower.is_none() && cell == (0, 0) && !stopped.is_empty() {
+                slower = ground.free(here, there, WEDGED_HALF_WIDTH_M, LAST_STEP_UP_M).then_some(LAST_COST);
+            }
+            let Some(mut slower) = slower else { continue };
+            let middle = std::array::from_fn(|k| (here[k] + there[k]) / 2.0);
+            if stopped.iter().any(|at| flat(*at, middle) < STOPPED_M) {
+                slower = LAST_COST;
+            }
             let total = spent + cost(flat(here, there) * slower);
             if known <= total {
                 continue;

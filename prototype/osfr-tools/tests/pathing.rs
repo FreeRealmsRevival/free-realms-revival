@@ -747,7 +747,8 @@ fn the_straight_line_goes_around_a_wall() {
     };
     // A fence as low as the one beside Jones: a player does not get over it.
     let low = |wall: [[[f32; 3]; 3]; 2]| wall.map(|face| face.map(|p| [p[0], p[1].min(3.45), p[2]]));
-    let fence = low(wall(-10.0, -6.0, 6.0));
+    // Long, and between the search's own points, so that only its cost keeps the way off it.
+    let fence = low(wall(-11.0, -15.2, 16.3));
     // A low edge across all of the ground, and a wall behind it.
     let edge = [low(wall(-32.0, -90.0, 90.0)), wall(-38.0, -6.0, 6.0)].concat();
     let dir = temp_dir("wall");
@@ -790,6 +791,12 @@ fn the_straight_line_goes_around_a_wall() {
         let points = ask_again(&mut path, [70.0, 3.0, 0.0, 1.0], round * 5_000);
         assert!(!blocked(&points), "ask {round}: {points:?}");
     }
+    // Something the server does not know stopped them: the next way does not start through it.
+    let mut path = Pathing::default();
+    let [first, second] = [0, 5_000].map(|at| ask_again(&mut path, [70.0, 3.0, 0.0, 1.0], at));
+    let part = 1.0 / (first[1][0] - 10.0).hypot(first[1][2]).max(1.0);
+    let ahead = [10.0 + (first[1][0] - 10.0) * part, first[1][2] * part];
+    assert!(second.iter().all(|p| (p[0] - ahead[0]).hypot(p[2] - ahead[1]) > 0.5), "{first:?} {second:?}");
     // A wall across all of the ground leaves no way through: the straight line stands, as before.
     let points = ask([148.0, 3.0, 0.0, 1.0]);
     assert!(points.iter().all(|p| p[2].abs() < 0.01), "{points:?}");
