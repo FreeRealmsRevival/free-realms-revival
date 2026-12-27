@@ -131,6 +131,11 @@ impl Gameplay {
         let Some(window) = window.filter(|_| yes && !self.busy_outside_housing()) else {
             return Ok(true);
         };
+        // The cave refuses a player who is down; the quest must not be taken without it.
+        if !ends && self.encounter()?.player_health().0 == 0 {
+            out.replies.push(chat::system("You're knocked out. Get back up first."));
+            return Ok(true);
+        }
         let result = self.opening_mut()?.on_interaction(window.actor)?;
         self.apply_opening(result, out)?;
         self.opening_equipment_events(out)?;
