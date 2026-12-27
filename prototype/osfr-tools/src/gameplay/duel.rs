@@ -5,6 +5,10 @@ use crate::encounter::{DuelArena, Duelist};
 
 /// The calendar event in which Gleam Strength and Gloam Power work.
 pub(super) const HERO_MONTH: &str = "herorealms";
+/// The day of the last win for a side, among the achievement counters.
+const HERO_DAY: &str = "hero_day";
+/// The calendar keys of the daily quest, one for each region.
+pub(super) const SIDES: &str = "sides_";
 
 /// Why a player can't duel right now.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -60,6 +64,7 @@ impl Gameplay {
         let profile = self.profiles()?.active();
         let result = self.encounter_mut()?.begin_duel(arena, spot, foe, character.clone(), profile)?;
         self.apply_encounter(result, &mut out)?;
+        self.event_watch.duel_side = self.hero_side();
         Ok(out)
     }
 
@@ -71,33 +76,59 @@ impl Gameplay {
         Ok(out)
     }
 
-    /// All that a duel leaves behind: the winner's achievements and, in HeroRealms Month, the
-    /// daily quest. `first_today`: the winner's first counted win of the day over this opponent.
-    pub fn count_duel_win(&mut self, first_today: bool) -> io::Result<Outcome> {
+    /// The achievement every counted win gives.
+    pub fn count_duel_win(&mut self) -> io::Result<Outcome> {
         let mut out = Outcome::default();
         self.achievement_event("pvp_duel_won", 1, &mut out);
-        let Some(side) = self.hero_side() else {
+        Ok(out)
+    }
+
+    /// The local day a win now counts for in HeroRealms Month: only with the chest item the duel
+    /// began with.
+    pub fn hero_day(&self) -> Option<i64> {
+        self.hero_side().filter(|side| self.event_watch.duel_side == Some(*side))?;
+        self.event_day()
+    }
+
+    /// What a win on a `hero_day` gives besides: the daily quest and its side's achievement, and
+    /// Epic Dueler. `first_today`: the winner's first such win of the day over this opponent.
+    pub fn count_hero_win(&mut self, first_today: bool) -> io::Result<Outcome> {
+        let mut out = Outcome::default();
+        let (Some(side), Some(day)) = (self.hero_side(), self.event_day()) else {
             return Ok(out);
         };
+        let day = u32::try_from(day).unwrap_or(0);
         // (R) Two friends who trade wins get one each a day.
         if first_today {
             self.achievement_event("pvp_duel_won_with_buff", 1, &mut out);
         }
-        let Some(fight_id) = self.encounter.as_ref().and_then(|e| Some(e.state().active.as_ref()?.encounter_id)) else {
-            return Ok(out);
-        };
-        // Not `npc_quest_event`: a duel is a rehearsal, which counts for no quest, and a group
-        // would share the win.
-        if let Some(quests) = self.npc_quests.as_mut() {
-            let goal = format!("region-{}", self.achievement_session.region);
-            let result = quests.on_event(crate::quest_engine::QuestEvent::FightGoal { fight_id, goal, done: 1, of: 1 })?;
-            if result.changed {
-                self.append_npc_quest_outcome_synced(result, &mut out)?;
-                self.sync_client_objectives(&mut out);
-                self.achievement_event(side, 1, &mut out);
-            }
+        if let Some(fight_id) = self.encounter.as_ref().and_then(|e| Some(e.state().active.as_ref()?.encounter_id)) {
+            self.count_side_win(side, fight_id, day, &mut out)?;
         }
         Ok(out)
+    }
+
+    /// One win a day for a side, kept in the save as the note `hero_day`: a quest given up and
+    /// taken again gets no second one. Not `npc_quest_event`: a duel is a rehearsal, which counts
+    /// for no quest, and a group would share the win.
+    pub(super) fn count_side_win(&mut self, side: &str, fight_id: u32, day: u32, out: &mut Outcome) -> io::Result<()> {
+        let goal = format!("region-{}", self.achievement_session.region);
+        let Some(mut quests) = self.npc_quests.clone() else { return Ok(()) };
+        let result = quests.on_event(crate::quest_engine::QuestEvent::FightGoal { fight_id, goal, done: 1, of: 1 })?;
+        if !result.changed {
+            return Ok(());
+        }
+        let mut notes = self.progression_extras.achievement_state();
+        if notes.counters.insert(HERO_DAY.to_owned(), day) == Some(day) {
+            out.replies.push(chat::system("You already won a duel for your side today."));
+            return Ok(());
+        }
+        self.progression_extras.set_achievement_state(notes);
+        self.npc_quests = Some(quests);
+        self.append_npc_quest_outcome_synced(result, out)?;
+        self.sync_client_objectives(out);
+        self.achievement_event(side, 1, out);
+        Ok(())
     }
 
     /// The counter of the side this player fights for, by the chest item they wear, in

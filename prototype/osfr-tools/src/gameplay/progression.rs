@@ -1041,25 +1041,35 @@ mod tests {
         assert!(!engine.on_event(QuestEvent::CompleteDungeon { encounter_id: 13_003 }).unwrap().changed);
     }
 
-    /// Choosing Sides takes a duel from the day's region only, and only one.
+    /// Choosing Sides takes a duel from the day's region only, and one a day: giving the quest up
+    /// and taking it again wins nothing more.
     #[test]
-    fn a_duel_counts_for_the_region_it_began_in() {
+    fn a_duel_counts_for_the_region_it_began_in_and_once_a_day() {
         use crate::quest_engine::{CharacterEligibility, QuestEngine, QuestProgress, QuestStatus};
 
         const SNOWHILL: u32 = 3_959_930;
+        const GLEAM: &str = "pvp_duel_won_with_gleam";
         let content = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
         let load = |saved| {
             QuestEngine::from_split_content(&content, 1, CharacterEligibility::default(), saved).unwrap()
         };
         let mut saved = load(None).state().clone();
         saved.quests.insert(SNOWHILL, QuestProgress { status: QuestStatus::Active, counts: vec![0, 0] });
-        let mut engine = load(Some(saved));
-        let mut duel = |region: u32| {
-            let goal = format!("region-{region}");
-            engine.on_event(QuestEvent::FightGoal { fight_id: 13_900, goal, done: 1, of: 1 }).unwrap().changed
+        let taken = load(Some(saved));
+        let mut game = game();
+        let duel = |game: &mut Gameplay, region: u32, day: u32| {
+            game.achievement_session.region = region;
+            game.count_side_win(GLEAM, 13_900, day, &mut Outcome::default()).unwrap();
+            let goal = game.npc_quests.as_ref().unwrap().state().quests[&SNOWHILL].counts[0];
+            let counters = &game.progression_extras.achievement_state_ref().counters;
+            (goal, counters.iter().find(|(key, _)| key_number(key) == Some(315)).map_or(0, |(_, wins)| *wins))
         };
-        assert!(!duel(2), "Blackspore");
-        assert!(duel(8), "Snowhill");
-        assert!(!duel(8), "once");
+        game.npc_quests = Some(taken.clone());
+        assert_eq!(duel(&mut game, 2, 20_000), (0, 0), "Blackspore");
+        assert_eq!(duel(&mut game, 8, 20_000), (1, 1), "Snowhill");
+        game.npc_quests.as_mut().unwrap().abandon(SNOWHILL);
+        game.npc_quests = Some(taken);
+        assert_eq!(duel(&mut game, 8, 20_000), (0, 1), "taken again on the same day");
+        assert_eq!(duel(&mut game, 8, 20_001), (1, 2), "the next day");
     }
 }

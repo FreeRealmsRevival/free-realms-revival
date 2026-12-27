@@ -127,6 +127,7 @@ impl EncounterTemplate {
             energy_regen_at: 0,
             heal_over_time: None,
             max_health: scale.player_base_health(),
+            base_health: scale.player_base_health(),
             scale,
             damage_scale: 1.0,
             crit_percent: 0,

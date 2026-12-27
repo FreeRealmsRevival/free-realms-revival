@@ -56,6 +56,8 @@ pub struct Duelist {
     pub position: [f32; 3],
     pub health: u32,
     pub max_health: u32,
+    /// The most health by job and level alone.
+    pub base_health: u32,
     /// The share of a hit that gets through this player's guards and gear.
     pub mitigation: f32,
 }
@@ -99,6 +101,7 @@ impl EncounterEngine {
             position,
             health: self.state.player_health,
             max_health: self.max_health.max(1),
+            base_health: self.base_health.max(1),
             mitigation: self.skills.mitigation(),
         }
     }
@@ -209,12 +212,17 @@ impl EncounterEngine {
 
     /// What a hit on `guid` does once the other player's guards count. No sign of level matching
     /// was seen in the original; (R) on a host's `even` each player's strength is measured by
-    /// their own health, so a level 5 and a level 20 meet as equals.
+    /// the health of their job and level, so a level 5 and a level 20 meet as equals. What a
+    /// player wears stays out of it, or a jewel for more health would weaken its wearer.
     pub(super) fn duel_damage(&self, guid: u64, damage: u32) -> u32 {
         let Some(duel) = self.duel().filter(|duel| duel.foe.guid == guid && damage > 0) else { return damage };
-        let even = if duel.even_health { f64::from(duel.foe.max_health) / f64::from(self.max_health.max(1)) } else { 1.0 };
+        let even = if duel.even_health { self.even_share(&duel.foe) } else { 1.0 };
         let share = f64::from(duel.damage_percent) / 100.0 * f64::from(duel.foe.mitigation.clamp(0.0, 4.0));
         (f64::from(damage) * even * share).round() as u32
+    }
+
+    pub(super) fn even_share(&self, foe: &Duelist) -> f64 {
+        f64::from(foe.base_health) / f64::from(self.base_health.max(1))
     }
 
     /// The share of the healing between fights this player gets now.

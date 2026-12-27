@@ -95,6 +95,8 @@ pub(super) struct EventWatch {
     visits: Option<u64>,
     /// HeroRealms Month ran when the worn items were last counted.
     heroes: bool,
+    /// The hero side of the chest item this player's last duel began with.
+    pub(super) duel_side: Option<&'static str>,
     merchant_hour: Option<u64>,
     // PC 421164: ammunition is a temporary buff, not a tradable Snowball.
     snowballs_until: u64,
@@ -249,6 +251,10 @@ impl Gameplay {
             return atlas_changed;
         };
         let (mut dropped, mut forgot, mut waiting) = (Vec::new(), false, false);
+        let sides: BTreeSet<u32> = (engine.event_quests())
+            .filter(|(_, key)| key.starts_with(duel::SIDES))
+            .map(|(id, _)| id)
+            .collect();
         for id in ended {
             match engine.state().quests.get(&id).map(|progress| progress.status.clone()) {
                 // A pending end normally survives a shutdown. Trina's receipts belong
@@ -259,6 +265,11 @@ impl Gameplay {
                     waiting = true;
                 }
                 Some(crate::quest_engine::QuestStatus::Active) if on_end.abandon_active => {
+                    if sides.contains(&id) && engine.state().quests[&id].counts.first() == Some(&1) {
+                        out.replies.push(chat::system(
+                            "Choosing Sides has moved to a new region. The duel you won still counts for your side.",
+                        ));
+                    }
                     dropped.push((id, engine.abandon(id)));
                 }
                 Some(crate::quest_engine::QuestStatus::Completed) if on_end.forget_completed => {
@@ -298,6 +309,12 @@ impl Gameplay {
         }) {
             self.pets.follow_earn_seasons(|item| shop.in_season(item));
         }
+    }
+
+    /// The local day the calendar is judged at.
+    pub(super) fn event_day(&self) -> Option<i64> {
+        let unix_ms = self.event_watch.clock.unwrap_or_else(unix_now_ms);
+        Some(self.event_watch.seasons.as_ref()?.local_minute(unix_ms).div_euclid(1_440))
     }
 
     /// FRX-7: whether calendar event `key` runs now for this session — the one shared gate

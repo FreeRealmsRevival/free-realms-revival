@@ -639,6 +639,8 @@ pub struct EncounterEngine {
     // The player's max health and weapon damage multiplier at the active
     // job's level (set by gameplay; level 1 = the base health and x1).
     max_health: u32,
+    /// The same without anything worn.
+    base_health: u32,
     damage_scale: f32,
     // Crit chance of the active job (0 until gameplay sets the job) and a
     // small deterministic generator for the rolls.

@@ -85,6 +85,7 @@ impl EncounterEngine {
         self.damage_scale = self.scale.tier_factor(self.job_level);
         let passive = &mut self.skills.kit.passive;
         let mut max = (self.scale.level_health(self.job_level) as f32 * health * passive.health).round() as u32;
+        self.base_health = max;
         let mut gear = Gear::default();
         let mut tool = None;
         if let Some(t) = &self.scale.equipment {
@@ -239,6 +240,21 @@ mod tests {
         e.state.player_health = 0;
         e.set_player_job(43, 8);
         assert_eq!(e.player_health(), (0, base));
+    }
+
+    /// The host's rule `even` weighs jobs and levels, not what a duelist wears.
+    #[test]
+    fn a_hero_chest_and_a_health_jewel_do_not_weaken_an_even_duelist() {
+        let (dir, mut plain) = engine();
+        fs::remove_dir_all(dir).unwrap();
+        let mut rich = plain.clone();
+        plain.set_player_job(43, 8);
+        rich.set_worn_job(43, 8, true, [(3, GLEAM_STRENGTH), (8, 4543)].into_iter(), &mut Vec::new());
+        let foe = |e: &EncounterEngine| e.duelist(1, String::new(), [0.0; 3]);
+        assert!(foe(&rich).max_health > foe(&plain).max_health);
+        assert_eq!((rich.even_share(&foe(&plain)), plain.even_share(&foe(&rich))), (1.0, 1.0));
+        rich.set_player_job(43, 20);
+        assert!(rich.even_share(&foe(&plain)) < 1.0, "the higher level hits softer");
     }
 
     /// The buff's share comes on top of the level's health, not of a jewel's; anywhere but on the

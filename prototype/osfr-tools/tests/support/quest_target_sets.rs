@@ -509,7 +509,7 @@ impl Targets {
                     .filter_map(|row| i32::try_from(row["item_id"].as_i64()?).ok()),
             );
         }
-        // A duel names the region it began in (`Gameplay::count_duel_win`).
+        // A duel names the region it began in (`Gameplay::count_side_win`).
         let (duels, regions) = (root.join("duels.json"), root.join("regions.json"));
         if duels.is_file() && regions.is_file() {
             let arena = as_u32(&read_json(&duels)["arena"]["encounter_id"]).expect("the duel arena");

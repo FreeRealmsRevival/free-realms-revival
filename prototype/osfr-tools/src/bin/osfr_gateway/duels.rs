@@ -17,19 +17,19 @@ pub(super) struct World {
     /// The wheel choice of this message, as (challenger, challenged), for `run`.
     pub(super) wanted: Option<(u64, u64)>,
     running: Vec<Running>,
-    /// (R) The counted wins of `won_on`, as (winner, loser). In memory only: a restart starts anew.
+    /// (R) Hero wins of the local day `won_on`, as (winner's account, loser's account). In memory
+    /// only: a restart starts anew. It can't tell a second account of the same person.
     won: BTreeSet<(u64, u64)>,
-    won_on: u64,
+    won_on: i64,
 }
 
 impl World {
-    /// Whether this is the winner's first counted win of the day over this opponent.
-    fn first_win_today(&mut self, winner: u64, loser: u64) -> bool {
-        let today = osfr_tools::client_areas::unix_now_ms() / 86_400_000;
-        if std::mem::replace(&mut self.won_on, today) != today {
+    /// Whether this account has no hero win of that day over the other one yet.
+    fn first_win_on(&mut self, day: i64, pair: (u64, u64)) -> bool {
+        if std::mem::replace(&mut self.won_on, day) != day {
             self.won.clear();
         }
-        self.won.insert((winner, loser))
+        !self.won.contains(&pair)
     }
 }
 
@@ -394,6 +394,23 @@ fn step(
     }
 }
 
+/// HeroRealms Month's share of a counted win: a step of its own, so that a refusal takes nothing
+/// from the win itself, and only credit that was given uses the day up.
+fn count_hero_win(server: &mut Server, winner: u64, loser: u64) {
+    let mut of = |guid| {
+        let session = encounter_invites::session_of(&server.world, &mut server.sessions, guid)?;
+        Some((session.account_guid, session.gateway.hero_day()))
+    };
+    let (Some((account, Some(day))), Some((other, _))) = (of(winner), of(loser)) else {
+        return;
+    };
+    let pair = (account, other);
+    let first = server.world.duels.first_win_on(day, pair);
+    if step(server, winner, |gateway| gateway.count_hero_win(first)) {
+        server.world.duels.won.insert(pair);
+    }
+}
+
 /// What a duelist is doing: `None` when they are not in this duel any more.
 fn phase(server: &mut Server, duel: &Running, i: usize) -> Option<EncounterPhase> {
     let there = server.membership.player_location(duel.players[i]).is_some_and(|at| at.ready);
@@ -511,8 +528,8 @@ fn advance(server: &mut Server, tuning: &Tuning, duel: &mut Running, now_ms: u64
                 // (R) Only a fight counts for the achievement: both were hit and one went down. A
                 // win because the other one left, or because time ran out, could be handed out.
                 if let Some(i) = winner.filter(|_| knocked_out && duel.was_hit == [true; 2]) {
-                    let first = server.world.duels.first_win_today(duel.players[i], duel.players[1 - i]);
-                    step(server, duel.players[i], |gateway| gateway.count_duel_win(first));
+                    step(server, duel.players[i], Gateway::count_duel_win);
+                    count_hero_win(server, duel.players[i], duel.players[1 - i]);
                 }
                 let line = match winner {
                     Some(i) => format!("{} won the duel.", duel.names[i]),
