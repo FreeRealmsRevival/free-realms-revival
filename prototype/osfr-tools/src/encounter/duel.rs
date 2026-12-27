@@ -179,7 +179,7 @@ impl EncounterEngine {
         self.armed = true;
         self.last_tick = Some(now_ms);
         self.skills.kit.focus = Some(foe);
-        EncounterOutcome { replies: instance_relevance(&[foe], false), ..Default::default() }
+        EncounterOutcome { replies: instance_relevance(&[foe], false).collect(), ..Default::default() }
     }
 
     /// The other player as they are now.
