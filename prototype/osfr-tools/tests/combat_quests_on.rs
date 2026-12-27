@@ -79,6 +79,7 @@ const SLEEPERS: &[(u32, &[&str])] = &[
     (14127, &["gang_"]),      // So does Brock; his gangs come after 25 and 60 seconds.
     (14128, &["toy"]),
     (14134, &["pest_spawn_"]), // A pest splits only when it swells undisturbed.
+    (14137, &["tide_"]),       // The tide comes in as the King weakens.
     (14136, &["zombie_"]),     // Still inside the portal when it was destroyed.
 ];
 
