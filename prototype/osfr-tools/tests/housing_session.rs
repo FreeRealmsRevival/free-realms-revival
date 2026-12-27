@@ -798,6 +798,38 @@ fn a_click_on_a_piece_that_can_do_something_plays_it() {
     assert_eq!(clicked("{}"), [None; 3]);
 }
 
+/// A click on a jukebox starts the next song for everybody near, the last step is silence, and who
+/// enters the house while a song plays hears it.
+#[test]
+fn a_jukebox_goes_through_its_songs_and_plays_on_for_the_next_visitor() {
+    // The kit's block stands in for the jukebox.
+    let content = Content::with_houses();
+    let settings = r#"{"schema_version":1,"creative_catalog":false,"click_loops":{"1926":[2100,2110,2190]}}"#;
+    fs::write(content.0.join("housing_settings.json"), settings).unwrap();
+    let mut game = content.game();
+    decorating(&mut game);
+    game.handle_in_world(&edit(false), &character(), 6_000).unwrap();
+    let block = fixture_actor_guid(standing(&game)[0].fixture_guid);
+    let click = [vec![26, 0, 8, 0], block.to_le_bytes().to_vec(), vec![0]].concat();
+    // 35/8: the actor, the animation, a word and the flag for the base animation.
+    let song = |packets: &[Vec<u8>]| {
+        let play = packets.iter().find(|p| p.starts_with(&[35, 0, 8, 0]))?;
+        assert_eq!((&play[4..12], play[20]), (&block.to_le_bytes()[..], 1));
+        Some(i32::from_le_bytes(play[12..16].try_into().unwrap()))
+    };
+    let played = [20_000, 20_500, 21_000, 22_000, 23_000].map(|now| {
+        song(&game.handle_in_world(&click, &character(), now).unwrap().unwrap().nearby)
+    });
+    assert_eq!(played, [Some(2100), None, Some(2110), Some(2190), Some(2100)]);
+
+    // Out and in again, as another player who comes to visit would.
+    let lot = game.visiting_house().unwrap();
+    game.handle_in_world(&LEAVE, &character(), 24_000).unwrap();
+    game.handle_in_world(&enter(lot), &character(), 25_000).unwrap();
+    let loaded = game.initialize_world(&character(), 26_000).unwrap();
+    assert_eq!(song(&loaded.replies), Some(2100), "the song plays on");
+}
+
 /// A launch pad in a house throws who steps on it, once until they step off it, and nobody who is
 /// decorating or flying over it.
 #[test]

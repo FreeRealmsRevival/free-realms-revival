@@ -85,7 +85,12 @@ impl Gameplay {
         let Ok(click) = npc_interaction::decode_npc_interact_26_8(inner) else {
             return Ok(None);
         };
-        let (event, shot) = if let Some((item, count @ 1..)) = self.lot_fixture(click.target) {
+        let resting =
+            self.busy_outside_housing() || now_ms < self.achievement_session.one_shot_after;
+        if let Some(out) = self.song_click(click.target, resting, now_ms) {
+            return Ok(Some(out));
+        }
+        let (event, shot) = if let Some((item, count @ 1..)) = self.click_fixture(click.target) {
             // (R) Which of several is played: the client's tables don't say, so it varies.
             let shot = ONE_SHOT + (now_ms % u64::from(count)) as i32;
             ((item == ROCKET_SHIP).then_some("rocket_launched"), shot)
@@ -103,7 +108,7 @@ impl Gameplay {
             return Ok(None);
         };
         let mut out = Outcome::default();
-        if self.busy_outside_housing() || now_ms < self.achievement_session.one_shot_after {
+        if resting {
             return Ok(Some(out));
         }
         self.achievement_session.one_shot_after = now_ms.saturating_add(ONE_SHOT_REST_MS);

@@ -1521,6 +1521,7 @@ pub struct HousingService {
     /// Pictures that are hung upright when they are put on a wall (`creative::upright`). Content.
     upright_models: Staged<BTreeSet<i32>>,
     click_animations: Staged<BTreeMap<i32, u8>>,
+    click_loops: Staged<BTreeMap<i32, Vec<i32>>>,
     launch_pads: Staged<BTreeMap<i32, creative::LaunchPad>>,
     /// `creative::piece_limit`; content too.
     piece_limit: usize,
@@ -1543,6 +1544,7 @@ impl HousingService {
             creative_catalog: false,
             upright_models: Staged::default(),
             click_animations: Staged::default(),
+            click_loops: Staged::default(),
             launch_pads: Staged::default(),
             piece_limit: creative::PIECE_LIMIT,
             farm: None,
@@ -1577,6 +1579,16 @@ impl HousingService {
     pub fn with_click_animations(mut self, counts: BTreeMap<i32, u8>) -> Self {
         self.click_animations = counts.into();
         self
+    }
+
+    /// The models that go through their loops when somebody clicks them; the last loop is rest.
+    pub fn with_click_loops(mut self, loops: BTreeMap<i32, Vec<i32>>) -> Self {
+        self.click_loops = loops.into();
+        self
+    }
+
+    pub fn click_loops(&self, model: i32) -> &[i32] {
+        self.click_loops.get(&model).map_or(&[], Vec::as_slice)
     }
 
     pub fn with_launch_pads(mut self, pads: BTreeMap<i32, creative::LaunchPad>) -> Self {

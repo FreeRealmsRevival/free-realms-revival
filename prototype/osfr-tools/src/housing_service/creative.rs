@@ -95,6 +95,9 @@ struct Settings {
     /// only those whose `.gr2` a player's client can get.
     #[serde(default)]
     click_animations: BTreeMap<i32, u8>,
+    /// Model -> the `amb_loop_NN` animations a click goes through; the last one is the piece at rest.
+    #[serde(default)]
+    click_loops: BTreeMap<i32, Vec<i32>>,
     /// Model -> pad. The radius is the model's, a little inside its edge; the heights are ours (R).
     #[serde(default)]
     launch_pads: BTreeMap<i32, LaunchPad>,
@@ -121,6 +124,20 @@ pub fn click_animations(directory: &Path) -> Result<BTreeMap<i32, u8>, ServiceEr
         return Err(ServiceError::HousingContentInvalid("invalid click animation count"));
     }
     Ok(counts)
+}
+
+/// `click_loops` from the same file; empty without it. The client's loops are 2100, 2110 and so on
+/// to 2190 (`AnimationTypes.xml`).
+pub fn click_loops(directory: &Path) -> Result<BTreeMap<i32, Vec<i32>>, ServiceError> {
+    let loops = settings(directory)?.click_loops;
+    let known = |id: &i32| (2100..=2190).contains(id) && id % 10 == 0;
+    let sound = |ids: &Vec<i32>| {
+        ids.len() >= 2 && ids.iter().all(known) && ids.iter().collect::<BTreeSet<_>>().len() == ids.len()
+    };
+    if !loops.values().all(sound) {
+        return Err(ServiceError::HousingContentInvalid("invalid click loops"));
+    }
+    Ok(loops)
 }
 
 /// `launch_pads` from the same file; empty without it.

@@ -3397,6 +3397,25 @@ fn the_click_animations_name_placeable_models_and_a_count_the_client_knows() {
     }
 }
 
+#[test]
+fn the_click_loops_name_placeable_models_and_loops_the_client_knows() {
+    use housing_service::creative::click_loops;
+    let shipped = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let loops = click_loops(&shipped).unwrap();
+    let config = housing_service::FixtureConfig::load(&shipped.join("housing_fixtures.json")).unwrap();
+    for model in loops.keys() {
+        assert!(config.rows.iter().any(|row| row.model_id == *model), "{model} is no furniture");
+    }
+    assert_eq!(loops[&1857].len(), 8, "the Jukebox's seven songs, and off");
+    let scratch = scratch::Scratch::new("click-loops");
+    assert!(click_loops(scratch.path()).unwrap().is_empty());
+    for bad in ["[2100]", "[2100,2100]", "[2100,2105]", "[2100,2200]"] {
+        let text = format!(r#"{{"schema_version":1,"creative_catalog":false,"click_loops":{{"1857":{bad}}}}}"#);
+        fs::write(scratch.path().join("housing_settings.json"), text).unwrap();
+        assert!(click_loops(scratch.path()).is_err(), "{bad}");
+    }
+}
+
 /// Hygiene pass (L115): every short or long body of the hand-decoded requests is a refusal, never
 /// a panic, and the exact-length ones still decode.
 #[test]

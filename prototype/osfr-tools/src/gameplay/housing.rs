@@ -43,7 +43,7 @@ impl HousingSession {
         if !path.is_file() {
             return Ok(None);
         }
-        let (content, config, creative, upright, clicks, pads, pieces, farm) = cloned(directory, "housing", || {
+        let (content, config, creative, upright, clicks, loops, pads, pieces, farm) = cloned(directory, "housing", || {
             let content = HousingContent::load(&path).map_err(|e| invalid(format!("{e:?}")))?;
             // The generated table (T518) when the content directory ships it; the historical captured
             // rows stay the fallback for content packages without one.
@@ -59,12 +59,14 @@ impl HousingSession {
                 .map_err(|e| invalid(format!("{e:?}")))?;
             let clicks = crate::housing_service::creative::click_animations(directory)
                 .map_err(|e| invalid(format!("{e:?}")))?;
+            let loops = crate::housing_service::creative::click_loops(directory)
+                .map_err(|e| invalid(format!("{e:?}")))?;
             let pads = crate::housing_service::creative::launch_pads(directory)
                 .map_err(|e| invalid(format!("{e:?}")))?;
             let pieces = crate::housing_service::creative::piece_limit(directory)
                 .map_err(|e| invalid(format!("{e:?}")))?;
             let farm = crate::farm::FarmContent::load(directory)?;
-            Ok((content, config, creative, upright, clicks, pads, pieces, farm))
+            Ok((content, config, creative, upright, clicks, loops, pads, pieces, farm))
         })?;
         let service = match saved {
             Some(state) => {
@@ -82,6 +84,7 @@ impl HousingSession {
                 .with_piece_limit(pieces)
                 .with_upright_models(upright)
                 .with_click_animations(clicks)
+                .with_click_loops(loops)
                 .with_launch_pads(pads),
             return_to: None,
             pending: Vec::new(),
@@ -404,7 +407,9 @@ impl Gameplay {
     /// saved fixtures, in the order the client requires (127/28 before any 127/4x).
     pub(super) fn housing_loaded(&mut self) -> Option<Vec<Vec<u8>>> {
         let session = self.housing.as_mut().filter(|s| s.in_house())?;
-        Some(std::mem::take(&mut session.pending))
+        let mut packets = std::mem::take(&mut session.pending);
+        packets.extend(self.house_songs());
+        Some(packets)
     }
 
     /// A save taken inside a house stores the world pose, never house coordinates.
@@ -448,15 +453,21 @@ impl Gameplay {
         self.lot_fixture(actor_guid).map(|(item, _)| item)
     }
 
-    /// That item, and how many click animations the fixture's model has.
-    pub(super) fn lot_fixture(&self, actor_guid: u64) -> Option<(i32, u8)> {
+    /// That item, and the fixture's model.
+    pub(super) fn lot_fixture(&self, actor_guid: u64) -> Option<(i32, i32)> {
         let session = self.housing.as_ref().filter(|s| s.in_house())?;
         let lot = session.service.lot(session.house?).ok()?;
         let fixture = (lot.fixtures.iter())
             .find(|f| crate::housing_service::fixture_actor_guid(f.fixture_guid) == actor_guid)?;
         (session.service.config().rows.iter())
             .find(|row| row.fixture_definition_id == fixture.fixture_definition_id)
-            .map(|row| (row.item_definition_id, session.service.click_animations(row.model_id)))
+            .map(|row| (row.item_definition_id, row.model_id))
+    }
+
+    /// The item of a fixture in this lot, and how many click animations its model has.
+    pub(super) fn click_fixture(&self, actor_guid: u64) -> Option<(i32, u8)> {
+        let (item, model) = self.lot_fixture(actor_guid)?;
+        Some((item, self.housing.as_ref()?.service.click_animations(model)))
     }
 
     /// P-banking: whether one of this character's own lots has `item` standing in it (a placed

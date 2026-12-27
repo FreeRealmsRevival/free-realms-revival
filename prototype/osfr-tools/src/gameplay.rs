@@ -92,6 +92,7 @@ mod minigame_credit;
 mod movie;
 mod harley;
 mod mitch;
+mod house_music;
 mod noggle_pads;
 mod npc;
 mod npc_quests;
