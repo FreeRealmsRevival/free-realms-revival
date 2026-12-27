@@ -243,11 +243,12 @@ impl Book {
             #[cfg(unix)]
             fs::set_permissions(dir, std::os::unix::fs::PermissionsExt::from_mode(0o700))?;
         }
-        remove_leftovers(file)?;
         let heard = Heard::new(&limits);
         let mut book = Self { file: file.into(), limits, heard, sent: HashMap::new(), looked: now };
         match crate::playing::alone("reports") {
             Ok(_copies) => {
+                // With the lock: another world's file that is just being written looks like one.
+                remove_leftovers(&book.file)?;
                 book.forget(now)?;
                 // Before anybody is told that this server takes reports.
                 book.store(None, |_| true)?;
