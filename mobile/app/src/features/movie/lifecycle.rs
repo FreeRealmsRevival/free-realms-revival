@@ -635,6 +635,7 @@ impl Run {
 }
 
 const TIME: i32 = 2;
+const STATISTIC: i32 = 100;
 
 /// A row of the result, as `CodeStringMappings.txt` names it.
 fn score(row: &Score) -> (String, String) {
@@ -645,6 +646,7 @@ fn score(row: &Score) -> (String, String) {
         "scoreBonusObjectives" => (117302, "Bonus goals"),
         "scoreObjectives" => (GOALS, "Goals"),
         "scoreTotalScore" => (117296, "Total score"),
+        "board_TotalMoves" => (117281, "Total moves"),
         other => (0, other),
     };
     let count = match row.kind {
@@ -653,7 +655,9 @@ fn score(row: &Score) -> (String, String) {
         TIME if row.count >= 0 => format!(" ({})", time(row.count)),
         _ => String::new(),
     };
-    (words(id, instead) + &count, row.points.to_string())
+    // A row above 100 is a statistic: the client shows its count, not points.
+    let value = if row.kind > STATISTIC { row.count } else { row.points };
+    (words(id, instead) + &count, value.to_string())
 }
 
 /// The places of the prize wheel: its coins, then its items.

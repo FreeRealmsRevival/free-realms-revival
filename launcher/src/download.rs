@@ -48,7 +48,7 @@ fn left(seconds: f64) -> String {
     match seconds / 60.0 {
         minutes if minutes < 1.0 => "1 min left".into(),
         minutes if minutes < 90.0 => format!("{} min left", minutes.ceil()),
-        minutes => format!("{} hours left", (minutes / 60.0).round()),
+        minutes => format!("about {} hours left", (minutes / 60.0).round()),
     }
 }
 
@@ -264,7 +264,7 @@ mod tests {
             assert_eq!(pace.rest(1).is_some(), second >= 4, "{second}");
         }
         assert_eq!(pace.rest(2_400_000_000).unwrap(), "4 min left");
-        assert_eq!(pace.rest(24_000_000_000_000).unwrap(), "667 hours left");
+        assert_eq!(pace.rest(24_000_000_000_000).unwrap(), "about 667 hours left");
         pace.note(60.0, 0);
         assert_eq!(pace.rest(1), None, "another part starts anew");
         assert_eq!(amount(1_240_000_000, 5_000_000_000), "1.2 of 5.0 GB");

@@ -197,7 +197,7 @@ impl Gameplay {
             // Pet gear is fitted by instance, even when the owner has dismissed the pet.
             // Never strand a legacy banked item: these checks apply only to deposits.
             if self.pets.equipped_instances(state).contains(&item) {
-                out.replies.push(chat::system("Unequip this item from your pet first."));
+                out.replies.push(chat::system("Take this item off your pet first."));
                 return out;
             }
             let definition = record.definition_id;
@@ -205,7 +205,7 @@ impl Gameplay {
                 || matches!(self.inventory.item_facts(definition), Some((30, _, _)))
                 || !self.inventory.accepts_reward(definition, record.count)
             {
-                out.replies.push(chat::system("That item cannot go in the bank."));
+                out.replies.push(chat::system("You can't put that item in the bank."));
                 return out;
             }
         }
@@ -257,7 +257,7 @@ impl Gameplay {
             return Some(refuse(
                 RESULT_INVALID_QUANTITY,
                 0,
-                "Bank upgrades are bought one at a time.",
+                "You can only buy one bank upgrade at a time.",
             ));
         }
         let member = self.game_rules.membership.is_active_at(current_unix_seconds());
@@ -265,7 +265,7 @@ impl Gameplay {
             return Some(refuse(
                 RESULT_SERVICE_UNAVAILABLE,
                 0,
-                "This upgrade is not for sale.",
+                "This upgrade isn't for sale.",
             ));
         };
         let mut staged = self.inventory.clone();
@@ -298,7 +298,7 @@ impl Gameplay {
                 return Some(refuse(
                     RESULT_SERVICE_UNAVAILABLE,
                     price,
-                    "This upgrade is not for sale.",
+                    "This upgrade isn't for sale.",
                 ));
             }
         }
@@ -307,7 +307,7 @@ impl Gameplay {
         replies.push(complete(RESULT_SUCCESS, price, Some(granted.granted[0].0)));
         replies.push(bank.usage_packet(state));
         replies.push(self.coin_store_list(bank));
-        let line = format!("Your bank now holds {} slots.", bank.capacity(state));
+        let line = format!("Your bank now has {} slots.", bank.capacity(state));
         replies.push(chat::system(&line));
         npc_event(serde_json::json!({"event": "bank_upgrade", "item": item, "price": price}));
         Some(Outcome {

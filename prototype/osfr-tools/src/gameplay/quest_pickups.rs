@@ -147,7 +147,7 @@ impl QuestEscort {
         now_ms: u64,
     ) -> Result<(), &'static str> {
         if now_ms < self.gathering_until {
-            return Err("Wait for Acade to finish collecting.");
+            return Err("Wait for Acade to finish collecting the egg.");
         }
         if distance(self.position, egg) > EGG_REACH {
             return Err("Guide Acade closer to the egg and wait for him to catch up.");
@@ -530,7 +530,7 @@ impl Gameplay {
             && (self.encounter.as_ref().and_then(|e| e.fight_run()).is_none_or(|r| r.definition().id != fight)
                 || job.is_some_and(|id| self.profiles.as_ref().is_none_or(|p| p.active() != id)))
         {
-            out.replies.push(chat::system("This pickup requires the right mission and job."));
+            out.replies.push(chat::system("You need the right quest and job to pick this up."));
             return Ok(Some(out));
         }
         if node_type == WAND_CHEST && !self.encounter.as_ref().and_then(|e| e.fight_run()).is_some_and(|run| {
@@ -589,7 +589,7 @@ impl Gameplay {
         if instance_node(node_type) && (self.in_rehearsal()
             || !staged.encounter.as_mut().is_some_and(|e| e.take_material_node(target)))
         {
-            out.replies.push(chat::system("This site is unavailable in the current battle."));
+            out.replies.push(chat::system("You can't use this during the current battle."));
             return Ok(Some(out));
         }
         if let NodeAction::Cast(spell) = action {

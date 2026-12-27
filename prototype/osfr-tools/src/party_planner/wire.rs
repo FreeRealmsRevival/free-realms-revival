@@ -199,6 +199,4 @@ pub fn word(text: &str) -> Option<Word> {
 }
 
 /// The help line every unknown party word gets.
-pub const HELP: &str = "Party: talk to a party planner to book one. While you host, \
-    realm party invite <name> invites a player, realm party invite invites your online friends \
-    and group, and realm party end ends it. A guest leaves with realm party leave.";
+pub const HELP: &str = "Party: talk to a party planner to book one. While you're hosting, type realm party invite <name> to invite a player, realm party invite to invite your online friends and group, or realm party end to end it. Guests can type realm party leave.";

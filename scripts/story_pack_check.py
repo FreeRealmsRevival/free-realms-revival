@@ -8,6 +8,7 @@ level 1 player alone cannot do: levels, jobs, strong enemies, long walks. It lis
 client folder (read only). Exit code 1 when something is wrong.
 
 Usage: python3 scripts/story_pack_check.py packs/plus-story-littlest-seed [--client DIR]
+A pack with battles, such as plus-expansion-unfinished-tales, needs scripts/foes_pack_check.py, which checks its story too.
 """
 import argparse
 import json
@@ -622,6 +623,8 @@ def main():
     parser.add_argument("--client", type=Path)
     parser.add_argument("--stand-ins", action="store_true", help="list every row that waits for another lane")
     args = parser.parse_args()
+    if any((args.pack / "server" / "fights").glob("*.json")):
+        parser.error(f"this pack has battles, which this check does not know. Use: python3 scripts/foes_pack_check.py {args.pack}")
     errors = Checker(args.pack, args.client, args.stand_ins).run()
     for error in errors:
         print("WRONG", error)

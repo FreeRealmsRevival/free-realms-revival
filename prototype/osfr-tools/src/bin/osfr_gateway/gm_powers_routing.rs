@@ -171,7 +171,7 @@ pub(super) fn run(
     let result = apply(staff, options, sessions, world, membership, now_ms, power);
     let reply = match &result {
         Ok(reply) => reply.clone(),
-        Err(refusal) => format!("Cannot do that: {refusal}. Nothing changed."),
+        Err(refusal) => format!("Can't do that: {refusal}. Nothing changed."),
     };
     audit(world, options, actor, action, target, &result);
     staff
@@ -287,9 +287,9 @@ pub(super) fn jail(
             .gateway
             .set_staff_motion(held.then_some(StaffMotion::Held));
         let notice = if on {
-            "A GM has jailed you; you stay here until a GM releases you."
+            "A GM put you in jail. You'll stay here until a GM lets you out."
         } else {
-            "A GM has released you from jail; you can move again."
+            "A GM let you out of jail. You can move again."
         };
         let told = [client_freeze(held), chat::system(notice)]
             .iter()
@@ -345,7 +345,7 @@ fn apply(
             let target = online(world, staff.character_guid, &who)?;
             watch(staff, sessions, world, membership, now_ms, target, None)?;
             Ok(format!(
-                "Spectating {}. Nobody can see you; realm unspectate brings you back.",
+                "Watching {}. Nobody can see you. Type realm unspectate to go back.",
                 name(world, target)
             ))
         }
@@ -361,7 +361,7 @@ fn apply(
                 Some(metres),
             )?;
             Ok(format!(
-                "Following {} at {metres:.0} m; realm unfollow stops.",
+                "Following {} from {metres:.0} m away. Type realm unfollow to stop.",
                 name(world, target)
             ))
         }
@@ -388,9 +388,9 @@ fn apply(
             }
             hide(staff, sessions, world, on)?;
             Ok(if on {
-                "You are invisible to players; realm visible shows you again.".into()
+                "Players can't see you. Type realm visible to show yourself again.".into()
             } else {
-                "You are visible again.".into()
+                "Players can see you again.".into()
             })
         }
         Power::Freeze(who, on) => freeze(staff.gateway.role(), guid, sessions, world, &who, on),
@@ -445,7 +445,7 @@ fn apply(
                 world.gm.flying.remove(&guid);
             }
             Ok(if on {
-                "Flight on: the movement checks no longer correct you. The original client cannot fly; this is for the new client.".into()
+                "Flight on: the server doesn't correct your movement anymore. The original client can't fly. This is for the new client.".into()
             } else {
                 "Flight off.".into()
             })
@@ -470,9 +470,9 @@ pub(super) fn tick(
         && let Err(reason) = lock(session, sessions, world, membership, now_ms)
     {
         let back = stop(session, sessions, world, membership, now_ms).err();
-        let mut line = format!("Your watch ended: {reason}.");
+        let mut line = format!("You're not watching anymore: {reason}.");
         if let Some(error) = back {
-            line.push_str(&format!(" You could not be taken back: {error}."));
+            line.push_str(&format!(" Couldn't take you back to where you were: {error}."));
         }
         session
             .sender
@@ -824,9 +824,9 @@ fn freeze(
         return Err("that player is between places; try again".into());
     }
     let notice = if on {
-        "A GM has frozen you in place."
+        "A GM froze you in place."
     } else {
-        "A GM has released you; you can move again."
+        "A GM unfroze you. You can move again."
     };
     let sent = [client_freeze(on), chat::system(notice)]
         .iter()
@@ -901,7 +901,7 @@ fn waypoint(
                 })
                 .collect();
             if spots.is_empty() {
-                "No waypoints yet; realm waypoint save <label> saves where you stand.".into()
+                "No waypoints yet. Type realm waypoint save <label> to save the spot you're standing on.".into()
             } else {
                 format!("Waypoints: {}.", spots.join("; "))
             }

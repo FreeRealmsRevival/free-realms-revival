@@ -96,7 +96,7 @@ impl Gameplay {
         }
         if claim.roster_full {
             out.replies.push(chat::system(
-                "You earned a new pet, but your pet list is full. It will join you when there is room.",
+                "You earned a new pet, but your pet list is full. It'll join you when you have room.",
             ));
         }
         out.changed |= !claim.earned.is_empty();

@@ -56,7 +56,7 @@ kinds = {
              "behaviour": {"use": "melee", "stance": {"move": "chase", "attack": "sfe_butt"}, "reach": 3, "move_speed": 4.5,
                            "notice": 60, "chase_limit": 150, "rules": [
                  {"id": "hello", "when": {"spawned": {"after_ms": 700}}, "once": True, "do": [
-                     say("I was told there is soup. I was not told there is a queue.", how="red")]},
+                     say("I was told there was soup. I was not told there was a line.", how="red")]},
                  {"id": "stomp", "when": {"every": {"ms": 13000, "first_ms": 7000}}, "if": [{"phase": 0}, {"health_above": 0}], "do": [
                      {"stance": {"move": "hold"}},
                      {"telegraph": {**say("My tummy ROARS! Step back!", how="red"), "ms": 400, "attack": "sfe_stomp"}},
@@ -127,12 +127,12 @@ objectives = [
 ]
 script = [
     {"id": "enter", "when": {"fight_started": {"after_ms": 1000}}, "once": True, "do": [
-        tell("Three kettles, three tunnels, and I have two hands. Thank you for coming!"),
-        tell("Whoever smells the soup, eats the soup. Do not let them near a kettle!", 4500)]},
+        tell("Three kettles, three tunnels, and I only have two hands. Thank you for coming!"),
+        tell("Whoever smells the soup, eats the soup. Don't let them near a kettle!", 4500)]},
     {"id": "fires_open", "when": {"objective_done": {"id": "ducks"}}, "once": True, "do": [
-        tell("The fires go out! Somebody at EACH fire with an arrow, and blow together!")]},
+        tell("The fires are going out! Someone at EACH fire with an arrow, and blow together!")]},
     {"id": "goats_in", "when": {"objective_done": {"id": "fires"}}, "once": True, "do": [
-        tell("Lovely, it bubbles again! Oh no. That is not bubbling. That is goats.")]},
+        tell("Lovely, it's bubbling again! Oh no. That's not bubbling. That's goats.")]},
     {"id": "boss_in", "when": {"objective_done": {"id": "goats"}}, "once": True, "do": [
         tell("Do you hear a tummy? A BIG tummy?", 1500), {"wake": {"tag": "actor:boss"}, "wait_ms": 3000}]},
     leave("rest_ducks", {"objective_done": {"id": "ducks"}}, ["more_ducks"]),
@@ -146,16 +146,16 @@ for n in (1, 2):
     script += [
         {"id": f"snack_{n}", "when": {"signal": {"name": f"snack_{n}"}}, "once": True, "do": [
             {"spawn_wave": {"id": f"snack_{n}"}, "wait_ms": 1000},
-            tell("It cannot be hurt while it waits for soup. Stop the waiters, everywhere!", 500)]},
+            tell("You can't hurt it while it's waiting for soup. Stop the waiters, everywhere!", 500)]},
         {"id": f"no_soup_{n}", "when": {"tag_dead": {"tag": f"wave:snack_{n}", "left": 0}}, "once": True, "do": [
-            {"signal": {"name": f"no_soup_{n}"}, "on": "actor:boss"}, tell("It is weak with hunger. NOW!", 300)]},
+            {"signal": {"name": f"no_soup_{n}"}, "on": "actor:boss"}, tell("It's weak with hunger. NOW!", 300)]},
     ]
 
 fight = {
     "schema_version": 1, "id": FIGHT, "kind": "dungeon", "title_id": t("Soup for Everyone"),
     "description_id": t("For one to five players, best with three or more. Three kettles of soup stand in three tunnels, and the "
                         "whole cellar is hungry. Split up, keep every kettle safe, and blow on the fires together. If a kettle "
-                        "is eaten empty or everybody falls, only this course starts again."),
+                        "is emptied or everyone falls, only that course starts over."),
     "icon_id": 674, "difficulty": 2,
     "entry": {"min_combat_level": 4, "starter": {"definition": "starter", "at": [-409, 16.3, -236], "roam": 0}},
     "place": {"zone": 1202, "arena": "sg_tavern_cellar", "arrive": MIDDLE["at"], "heading": [-1, 0, 0],
@@ -185,25 +185,25 @@ quest = {
         {"kind": "complete_dungeon", "id": 1, "text_string_id": t("Ask Berta Ladle for Soup for Everyone, and save the soup"),
          "encounter_id": FIGHT, "source": SOURCE},
         {"kind": "talk_to_npc", "id": 2, "text_string_id": t("Tell Oskar Crumb that there is soup"), "npc_id": OSKAR,
-         "lines": [{"text_id": t("Is there soup? Say there is soup."), "response_text_id": t("There is soup.")},
+         "lines": [{"text_id": t("Is there soup? Please say there's soup."), "response_text_id": t("There is soup.")},
                    {"text_id": t("You are the best people I know, and I know a baker."), "response_text_id": t("Enjoy!")}],
          "complete_after_dialogue": True, "source": SOURCE}],
     "rewards": [{"coins": 40, "items": [], "job_xp": {}, "source": SOURCE}], "source": SOURCE,
     "description_string_id": t("Berta cooks for the whole town, and something in the cellar eats faster than she cooks."),
     "intro_text_string_id": t("I came for a spoon of soup. That was at noon. Berta is still down there, and the cellar quacks. "
-                              "Would you help her? Take two or three friends, there are three kettles."),
+                              "Would you help her? Take two or three friends. There are three kettles."),
     "end_text_string_id": t("Hot. Salty. A little feather in it. Perfect."), "enabled": True,
 }
 write(PACK, {
     "mod.json": {
         "format": 4, "id": PACK, "name": "Soup for Everyone", "version": "0.1.0", "author": "Free Realms Revival",
         "description": "A short team dungeon for one to five players by the tavern: keep three soup kettles safe from ducks, goats "
-                       "and The Appetite. Needs a server of version 0.8.0 or newer. Not part of the original game."},
+                       "and The Appetite. Needs server version 0.8.0 or newer. Not part of the original game."},
     f"server/fights/{FIGHT}.json": fight,
     "server/attacks.json": {"attacks": attacks},
     "server/entrances.json": {"entrances": [entrance]},
     f"server/npcs/{PACK}.json": {"schema_version": 1, "records": [
-        giver(OSKAR, "Oskar Crumb", name["oskar"], t("Smell that? That is hope. And onion."), 4571, [-405, 15.9, -236], 1.6,
+        giver(OSKAR, "Oskar Crumb", name["oskar"], t("Smell that? That's hope. And onion."), 4571, [-405, 15.9, -236], 1.6,
               "Wilds", [QUEST], PACK, SOURCE)]},
     f"server/quests/{PACK}.json": {"schema_version": 1, "records": [quest]},
     "server/jobs.json": {"records": [{"id": "adventurer", "quest_ids": {"$append": [QUEST]}}]},

@@ -860,7 +860,7 @@ fn upgrade_item_data_is_bounded() {
 
 /// T528: an instance that is not a saddle (unknown to the bag, or another item) is not this
 /// route's: it gets no saddle notice and no picker, and nothing changes. Review F706: it used to
-/// be answered with "You do not have that training saddle."
+/// be answered with "You don't have that training saddle."
 #[test]
 fn a_non_saddle_instance_is_left_to_its_own_route() {
     let mut game = game_with(&[(SCALED_DRAGON, DRAGON_ROW, 1)]);
@@ -870,7 +870,7 @@ fn a_non_saddle_instance_is_left_to_its_own_route() {
     for instance in [900_999, DRAGON_ROW] {
         for request in [check_item(instance), use_item(instance)] {
             let out = game.handle_in_world(&request, &who(), NOW).unwrap();
-            let saddle_text = osfr_tools::chat::system("You do not have that training saddle.");
+            let saddle_text = osfr_tools::chat::system("You don't have that training saddle.");
             assert!(
                 !out.replies.contains(&saddle_text),
                 "a saddle notice for instance {instance}"

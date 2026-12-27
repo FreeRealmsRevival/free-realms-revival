@@ -314,7 +314,7 @@ fn gc_gifts_sent_from_the_panel_list_claim_once_and_a_full_bag_refuses() {
     assert_eq!(rig.count(pip, DOMO_HAT), before + 1, "into the bag");
     // Once: a second claim of the same id is refused and pays nothing.
     let again = rig.packet(pip, &claim(78, &[claim_id]));
-    assert!(has(&again, &answer(78, false)) && said(&again, "no longer waiting"));
+    assert!(has(&again, &answer(78, false)) && said(&again, "isn't available anymore"));
     assert_eq!(rig.count(pip, DOMO_HAT), before + 1);
 
     // A full bag: 100 shown stacks, and the hat needs a new one.
@@ -362,15 +362,15 @@ fn gc_gifts_codes_classic_single_use_expired_and_bound() {
     rig.step(pip);
     // Classic: the catalog's original code, once per account, into the Claim window.
     let redeemed = rig.command(pip, "realm redeem getspooky");
-    assert!(said(&redeemed, "Redeemed code GETSPOOKY"), "{redeemed:?}");
+    assert!(said(&redeemed, "You redeemed code GETSPOOKY"), "{redeemed:?}");
     let costume = rig.pending(PIP, "code-getspooky").expect("the code's gift waits");
     assert!(has(&redeemed, &listed(costume.claim_id())), "the list comes with it");
-    assert!(said(&rig.command(pip, "realm redeem GETSPOOKY"), "You already redeemed that code."));
+    assert!(said(&rig.command(pip, "realm redeem GETSPOOKY"), "You've already redeemed that code."));
     let before = rig.count(pip, ROBGOBLIN_COSTUME);
     assert!(has(&rig.packet(pip, &claim(5, &[costume.claim_id()])), &answer(5, true)));
     assert_eq!(rig.count(pip, ROBGOBLIN_COSTUME), before + 1);
-    assert!(said(&rig.command(pip, "realm redeem getspooky"), "You already redeemed that code."), "claimed: still once");
-    assert!(said(&rig.command(pip, "realm redeem NOTACODE"), "That code is not valid."));
+    assert!(said(&rig.command(pip, "realm redeem getspooky"), "You've already redeemed that code."), "claimed: still once");
+    assert!(said(&rig.command(pip, "realm redeem NOTACODE"), "That code isn't valid."));
 
     // Admin single use: the first player gets it, the next is refused.
     let catalog = catalog();
@@ -383,7 +383,7 @@ fn gc_gifts_codes_classic_single_use_expired_and_bound() {
         note: "Costume contest".into(),
     };
     let (code, _) = gift_admin::make_code(&rig.store(), &single).unwrap();
-    assert!(said(&rig.command(pip, &format!("realm redeem {code}")), "your gift is waiting"));
+    assert!(said(&rig.command(pip, &format!("realm redeem {code}")), "Your gift is waiting"));
     assert!(rig.gift_box(PIP).pending.iter().any(|p| p.via == Via::Code && p.name == "Costume contest"));
     assert!(said(&rig.command(ann, &format!("realm redeem {code}")), "That code has been used up."));
     assert!(rig.gift_box(ANN).pending.iter().all(|p| p.via == Via::Offer), "nothing for Ann");
@@ -394,7 +394,7 @@ fn gc_gifts_codes_classic_single_use_expired_and_bound() {
     let mut codes = Codes::load(&path).unwrap();
     codes.codes.get_mut(&late).unwrap().expires = Some(redeem_codes::today() - 1);
     codes.save(&path).unwrap();
-    assert!(said(&rig.command(ann, &format!("realm redeem {late}")), "That code has expired."));
+    assert!(said(&rig.command(ann, &format!("realm redeem {late}")), "That code expired."));
 
     // Bound to another player: refused for Pip, taken by its owner.
     let bound = gift_admin::NewCode {
@@ -408,7 +408,7 @@ fn gc_gifts_codes_classic_single_use_expired_and_bound() {
     assert_eq!(row.bound, Some(account(ADA)));
     assert!(said(&rig.command(pip, &format!("realm redeem {mine}")), "That code belongs to someone else."));
     assert_eq!(Codes::load(&path).unwrap().codes[&mine].uses, 0, "no use recorded");
-    assert!(said(&rig.command(ada, &format!("realm redeem {mine}")), "your gift is waiting"));
+    assert!(said(&rig.command(ada, &format!("realm redeem {mine}")), "Your gift is waiting"));
 }
 
 #[test]

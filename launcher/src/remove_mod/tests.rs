@@ -153,13 +153,13 @@ fn the_page_asks_first_and_a_removed_pack_can_be_got_again() {
     app.open_mods();
     press(&ctx, &mut app, REMOVE);
     let asked = app.modding.removing.clone().unwrap();
-    assert!(app.packs.has(&asked) && words(&asked, true)[1].contains("stay in the save") && words(&asked, true)[2].contains("again"));
+    assert!(app.packs.has(&asked) && words(&asked, true)[1].contains("stay in your save") && words(&asked, true)[2].contains("again"));
     press(&ctx, &mut app, KEEP);
     assert!(app.modding.removing.is_none() && names(&root) == [ours.id.as_str()]);
     press(&ctx, &mut app, REMOVE);
     press(&ctx, &mut app, YES);
     assert!(app.modding.removing.is_none() && names(&root).is_empty(), "{}", app.message);
-    assert!(app.message.contains("is removed"));
+    assert!(app.message.contains("was removed"));
     assert!(caption(&frame(&ctx, &mut app, vec![]), REMOVE).is_none());
     assert!(ours.installed(&mods::list(&root.join("mods"))).is_none(), "the page offers Get again");
     fs::remove_dir_all(root).unwrap();

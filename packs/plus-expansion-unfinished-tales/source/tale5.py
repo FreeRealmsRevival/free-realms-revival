@@ -97,7 +97,7 @@ quest(3, "A Little from Everybody", CAMELLIA,
       "But an open door isn't enough. Dorn has to want to come out. <b>Talk to me again.</b> I have an idea.", coins=20, stars=150)
 
 quest(4, "Louder!", CAMELLIA,
-      "Dorn has to want to wake up. Help Golmie put Dorn's motorcycle back together, so that Dorn can hear it in his dream.",
+      "Dorn has to want to wake up. Help Golmie put Dorn's motorcycle back together so Dorn can hear it in his dream.",
       "People who run in a dream are looking for something. So call him with something that he loves even more.<br><br>"
       "I'm told that it's very loud and that it drips oil. Go back to <b>Golmie in Sunstone Valley</b>, <b>north-east of here</b>. And take the flower with you!",
       [talk(GOLMIE, "Talk to Golmie in Sunstone Valley", [
@@ -124,7 +124,7 @@ general = {
     "definition_id": foe(20), "name": "Nightmare Drahk", "name_id": label("Nightmare Drahk"), "model_id": 3956, "rank": "dungeon_boss", "boss": True,
     "max_health": 60000, "tags": ["general"], "behaviour": {"notice": 60, "chase_limit": 90, "move_speed": 4.5, "stance": {"move": "chase", "attack": "melee"}, "rules": [
         {"id": "crack", "when": {"every": {"ms": 12000, "first_ms": 9000}}, "if": [{"target_within": 9}], "do": [
-            {"telegraph": {**say("The dream is cracking! Step back from him!", "red"), "ms": 2000, "attack": "tales_crack"}}]},
+            {"telegraph": {**say("The dream is cracking! Step back from him!", "notice_red"), "ms": 2000, "attack": "tales_crack"}}]},
         {"id": "again", "when": {"health_below": {"pct": 66}}, "once": True, "do": [say("Again. From the beginning."), {"signal": {"name": "again"}}]},
         {"id": "once_more", "when": {"health_below": {"pct": 33}}, "once": True, "do": [say("Again. And again. And again."), {"signal": {"name": "again"}}]}]}}
 memory = {"definition_id": foe(21), "name": "Bad Memory", "name_id": label("Bad Memory"), "model_id": 177, "rank": "minion", "tags": ["memories"],
@@ -147,7 +147,7 @@ dream = fight(
     [{"id": "first", "when": {"fight_started": {"after_ms": 2500}}, "spawn": [{"definition": "memory", "count": 2, "at": "dark"}]},
      {"id": "over", "when": {"signal": {"name": "again"}}, "spawn": [{"definition": "memory", "count": 3, "at": "dark"}]}],
     [{"id": "boss", "kind": "defeat", "text_id": battle("Defeat Nightmare Drahk"), "target": {"actor": "boss"}, "primary": True},
-     {"id": "goodbye", "kind": "collect", "text_id": battle("Click Gus, so that the brothers can talk"),
+     {"id": "goodbye", "kind": "collect", "text_id": battle("Click Gus so the brothers can talk"),
       "target": {"pickup": "goodbye", "actor": "gus"}, "count": 1, "primary": True}],
     [{"id": "running", "when": {"fight_started": {"after_ms": 3500}}, "once": True, "do": [{**DORN, **say("I'm almost there! Hold on, Gus! Hold on!")}]},
      {"id": "over_again", "when": {"signal": {"name": "again"}}, "do": [

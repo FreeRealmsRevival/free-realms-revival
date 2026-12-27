@@ -14,24 +14,19 @@ const ASK: u64 = 3;
 const TITLE: &str = "May we count you?";
 const YES: &str = "Count me";
 const NO: &str = "Don't count me";
-const ADDRESS: &str = "GitHub sees your internet address, as it already does when the launcher looks for updates. This computer remembers your \
-    answer and the last day that was counted.";
+const ADDRESS: &str = "GitHub sees your internet address, just as it does when the launcher checks for updates. This computer remembers your answer and the last day you were counted.";
 const QUESTION: [&str; 5] = [
-    "We would like to know how many people play Free Realms Revival. You decide. The game is the same if you say no.",
-    "If you say yes: on a day you play, the launcher asks GitHub for one tiny file. The file's name tells which system you \
-     use, like Windows or Mac. It also tells if this is the first day we count you, your first day this week or this month, or just \
-     another day.",
-    "We see how often each file was asked for, and so can everybody. There is no name and no ID.",
+    "We'd like to know how many people play Free Realms Revival. It's up to you. The game works the same if you say no.",
+    "If you say yes, the launcher downloads one tiny file from GitHub on each day you play. The file's name shows which system you use, like Windows or Mac. It also shows whether this is the first day we've counted you, your first day this week or this month, or just another day.",
+    "We can see how many times each file was downloaded, and so can everyone else. It doesn't include a name or an ID.",
     ADDRESS,
-    "You can change your answer in Settings at any time.",
+    "You can change your answer in Settings anytime.",
 ];
 const SWITCH: &str = "Count me as a player";
-const SHORT: &str = "On a day you play, the launcher asks GitHub for one tiny file. Its name tells your system and if it is \
-    the first day we count you, or your first this week or this month. Everybody can see the totals. No name, no ID.";
-const PARENTS: &str = "For parents: only players who gave an age of 16 or more are asked or counted.";
-const YOUNG: &str = "Player count: you are not counted.";
-const UNSAVED: &str = "Your \"no\" could not be saved yet. It holds until you close the launcher, and the launcher keeps trying to save it. If this \
-    stays here, check that your disk is not full.";
+const SHORT: &str = "On each day you play, the launcher downloads one tiny file from GitHub. Its name shows your system and whether it's the first day we've counted you, or your first this week or this month. Anyone can see the totals. No name, no ID.";
+const PARENTS: &str = "For parents: we only ask and count players who said they're 16 or older.";
+const YOUNG: &str = "Player count: you're not counted.";
+const UNSAVED: &str = "Couldn't save your \"no\" yet. It still counts until you close the launcher, and the launcher keeps trying to save it. If this message doesn't go away, check that your disk isn't full.";
 const HOW: &str = "How we count";
 const GUIDE: &str = "https://github.com/Thomasc33/free-realms-revival/blob/main/docs/Player-Count.md";
 
@@ -110,7 +105,7 @@ impl Launcher {
             Err(error) => {
                 log::warn!("player count: the choice was not saved: {error}");
                 if on {
-                    self.message = "Your answer could not be saved, so you are not counted. You can try again in Settings.".into();
+                    self.message = "Couldn't save your answer, so you're not counted. You can try again in Settings.".into();
                 } else {
                     self.counting.unsaved = Some(Instant::now());
                     self.message = UNSAVED.into();
@@ -133,7 +128,7 @@ impl Launcher {
         if tried.elapsed() >= PAUSE {
             self.counting.save_off();
             if self.counting.unsaved.is_none() {
-                self.message = "Your \"no\" to the player count is saved now.".into();
+                self.message = "Your \"no\" to the player count is saved.".into();
                 return;
             }
         }

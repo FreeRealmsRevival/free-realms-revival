@@ -251,17 +251,17 @@ impl Refusal {
     pub fn message(&self) -> &'static str {
         match self {
             Self::Busy => "Finish what you are doing before you start crafting.",
-            Self::UnknownRecipe => "That recipe is not available.",
-            Self::NotLearned => "You have not learned that recipe yet.",
+            Self::UnknownRecipe => "That recipe isn't available.",
+            Self::NotLearned => "You haven't learned that recipe yet.",
             Self::WrongJob(CraftingJob::Chef) => "Switch to Chef to make that recipe.",
             Self::WrongJob(CraftingJob::Blacksmith) => "Switch to Blacksmith to make that recipe.",
             Self::WrongJob(CraftingJob::Miner) => "Switch to Miner to make that recipe.",
             Self::NoStation(CraftingJob::Chef) => "Move closer to a cooking station.",
             Self::NoStation(CraftingJob::Blacksmith) => "Move closer to an anvil.",
             Self::NoStation(CraftingJob::Miner) => "Move closer to a furnace.",
-            Self::RankTooLow => "Your job rank is too low for that recipe.",
-            Self::MissingIngredients => "You do not have the ingredients for that recipe.",
-            Self::Unavailable => "That recipe cannot be made right now.",
+            Self::RankTooLow => "Your job level is too low for that recipe.",
+            Self::MissingIngredients => "You don't have the ingredients for that recipe.",
+            Self::Unavailable => "You can't make that recipe right now.",
         }
     }
 

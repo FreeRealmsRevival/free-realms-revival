@@ -26,7 +26,7 @@ pub(super) fn run_staged(
             Some(path) if session.selected_character => {
                 run_chat(session, sessions, world, path, &command)
             }
-            _ => "Cannot do that: a verified account binding is required.",
+            _ => "Can't do that: this character isn't linked to a verified account.",
         };
         session
             .sender
@@ -74,7 +74,7 @@ pub(super) fn finish(
     let ended = matches!(applied.action, Action::Kick | Action::Ban)
         && end_bound_sessions(sessions, applied.target_account_id);
     if applied.action == Action::Kick && !ended {
-        return Err("Cannot do that: that player is not online.");
+        return Err("Can't do that: that player isn't online.");
     }
     audit(world, actor, applied);
     Ok(())
@@ -141,7 +141,7 @@ pub(super) fn muted_chat(session: &Session, inner: &[u8]) -> Option<Vec<Delivery
         vec![Delivery {
             recipient: session.id,
             bytes: wrap_application(&chat::system(
-                "Cannot do that: your account cannot chat right now.",
+                "You can't chat right now. Your account may be muted.",
             )),
         }]
     })

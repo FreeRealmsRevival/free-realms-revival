@@ -115,12 +115,12 @@ const ARENA_ARRIVAL: [f32; 3] = [136.0, -0.5, 155.0];
 /// is deliberately not part of it.
 const TASK_ROSTER: [u32; 5] = [96, 12301, 12302, 12310, 12311];
 const MINING_CONTENT: &str = "../../../lab/references/opening-journal-text-v2/content";
-const REFUSAL_PRIZE: &str = "one of its rewards cannot be granted";
+const REFUSAL_PRIZE: &str = "a problem with one of its rewards";
 /// The exact refusal sentence is a local (R) copy in
 /// `gameplay/encounter_rewards.rs` and has changed wording twice on the
 /// integration tip; the stable contract is that the reward was not granted,
 /// which the byte-equal economy assertion also proves.
-const REWARD_REFUSED: &str = "not granted";
+const REWARD_REFUSED: &str = "You didn't get this reward";
 
 
 // ---------------------------------------------------------------------------
@@ -1003,7 +1003,7 @@ fn a_live_mining_movie_refuses_the_battle() {
     let play = send(&mut gateway, &portal_play(BANDIT_HIDEOUT), 1_200);
     assert!(!play.began_zoning && !play.state_changed);
     assert!(
-        chat_text(&play).contains("Finish what you are doing before starting an activity."),
+        chat_text(&play).contains("Finish what you are doing before you start an activity."),
         "{}",
         chat_text(&play)
     );

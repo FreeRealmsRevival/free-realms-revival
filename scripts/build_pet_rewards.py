@@ -42,8 +42,8 @@ LADDERS = {
              "(R) miniatures of the world's own creatures: earned by fighting them."),
     "gather": ("Gather {n} resources", 20, 20,
                "(R) farm and forest animals: earned by harvesting and mining."),
-    "minigame": ("Finish {n} minigames (kart races, derby matches, card duels, Pirate's Plunder and the "
-                 "arcade games; fishing, harvesting and mining do not count)", 3, 4,
+    "minigame": ("Finish {n} minigames (kart races, derby matches, card duels, Pirate's Plunder, world "
+                 "challenges and the arcade games; fishing, harvesting and mining do not count)", 3, 4,
                  "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward "
                  f"pets ({WIKI}, Special Pets (FR))."),
     "kart_race": ("Finish {n} kart races", 2, 3, "(R) unicorns and the Fire Pegasus: racing prizes."),

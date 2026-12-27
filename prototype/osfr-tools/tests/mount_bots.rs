@@ -637,7 +637,7 @@ fn riders_are_seen_by_neighbours_and_late_arrivals_and_a_mounted_emote_is_droppe
     // B owns no ride: refused with a notice, and A never sees a ride for B.
     raw(&mut b, &spawn_request(WOLF_ROW));
     b.wait_for(T, |m| {
-        system_text(m).is_some_and(|t| t.contains("do not own"))
+        system_text(m).is_some_and(|t| t.contains("don't own"))
     })
     .unwrap_or_else(|e| panic!("no refusal ({e}); got {}", tail(&b)));
     assert!(

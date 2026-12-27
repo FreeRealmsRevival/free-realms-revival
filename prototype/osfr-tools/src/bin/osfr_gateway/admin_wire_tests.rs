@@ -694,7 +694,7 @@ fn admin_powers_use_the_staff_character_or_act_on_others_alone() {
         json!({"op":"jail","reason":"overlap"}), &ada).status, 409);
     assert_eq!(frozen["state"]["frozen"], json!([pip]));
     assert!(rig.server.world.gm.frozen.contains(&pip));
-    assert!(said(&rig.drain(pip_key), "A GM has frozen you in place."));
+    assert!(said(&rig.drain(pip_key), "A GM froze you in place."));
     assert_eq!(
         post(
             &mut rig,
@@ -722,7 +722,7 @@ fn admin_powers_use_the_staff_character_or_act_on_others_alone() {
     ));
     assert_eq!(hidden["state"]["invisible"], true);
     assert!(rig.server.world.players.is_hidden(guid(ADA)));
-    assert!(said(&rig.drain(ada_key), "You are invisible to players"));
+    assert!(said(&rig.drain(ada_key), "Players can't see you"));
     let state = ok(get(&mut rig, "/admin/api/powers", Some(&mo)));
     assert_eq!(
         state["state"]["character_id"],
@@ -905,7 +905,7 @@ fn admin_jail_holds_a_player_until_release() {
         "{now:?} vs {spot:?}"
     );
     assert!(rig.server.world.gm.jailed.contains(&pip));
-    assert!(said(&rig.drain(pip_key), "A GM has jailed you"));
+    assert!(said(&rig.drain(pip_key), "A GM put you in jail"));
     assert_eq!(
         post(&mut rig, &moderate, json!({"op": "jail"}), &mo).status,
         409,
@@ -927,7 +927,7 @@ fn admin_jail_holds_a_player_until_release() {
     assert_eq!(released["moderation"][0]["action"], "release");
     assert!(rig.server.world.gm.jailed.is_empty());
     assert_eq!(rig.server.sessions[&back].gateway.staff_motion(), None);
-    assert!(said(&rig.drain(back), "released you from jail"));
+    assert!(said(&rig.drain(back), "let you out of jail"));
     let rows = rows_of(&files, "jail");
     assert_eq!(
         (rows[0].reason.as_deref(), rows[0].target.character_id),

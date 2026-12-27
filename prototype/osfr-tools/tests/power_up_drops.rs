@@ -23,7 +23,7 @@ static SERIAL: AtomicU64 = AtomicU64::new(0);
 const FIRST: u64 = 100;
 const PICKUP_BASE: u64 = 0x5057_5550_0000_0000;
 const SHIPPED: &str = include_str!("../data/content/power_ups.json");
-const ONE_AT_A_TIME: &str = "You can have one power up active at a time.";
+const ONE_AT_A_TIME: &str = "You can only have one power-up active at a time.";
 
 /// The live base maximum health.
 fn base() -> u32 {

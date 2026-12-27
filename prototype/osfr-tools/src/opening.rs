@@ -2,6 +2,8 @@
 //! The local quest IDs, bindings, interaction substitutes and reward economy are
 //! explicitly reconstructed. Original text/assets are loaded outside the repo.
 
+use crate::quest_journal::Pin;
+use crate::quest_markers::QuestMarker;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -224,6 +226,24 @@ pub struct OpeningEngine {
     location: Option<(u32, [f32; 3])>,
     selected_profile: Option<i32>,
 }
+
+/// The offer (49/1) or end screen (49/13) a person of the campaign opens when talked to.
+#[derive(Clone, Debug)]
+pub struct OpeningWindow {
+    pub quest_id: u32,
+    pub actor: u64,
+    pub ends: bool,
+    /// What the person says in it.
+    pub text_id: u32,
+    pub title_id: u32,
+    pub description_id: u32,
+    pub reward: OpeningReward,
+}
+
+/// Hero's Journal has only the makers' test lines ("It's time to slay the dragon...") where the
+/// others have an offer and an end line, and Talk to Captain Sunspark has none. So the original
+/// opened no window for them (R).
+const UNSPOKEN_TITLES: [u32; 2] = [4419559, 5100609];
 
 /// One objective for the player. The content's own wording is a worker's note in places, and saves
 /// hold its hash, so it is put right here.
@@ -526,6 +546,8 @@ impl OpeningEngine {
                     actor.guid == guid && matches!(actor.action,
                         Some(OpeningTrigger::Gather { resource_id: id }) if id == resource_id)
                 }),
+                // Talking to the giver leads into the cave, again after leaving it too.
+                OpeningTrigger::DungeonCompleted { .. } => stage.giver_guid == guid,
                 _ => false,
             }
         };
@@ -536,6 +558,109 @@ impl OpeningEngine {
         } else {
             open.any(wanted)
         }
+    }
+
+    /// The mark over a guide the active stage needs now: '!' to start it, '?' to talk or turn in.
+    pub fn marker(&self, guid: u64) -> Option<QuestMarker> {
+        let guide = |actor: &OpeningActor| actor.guid == guid && actor.kind == "guide";
+        if !self.wants_actor(guid) || !self.actors().iter().any(guide) {
+            return None;
+        }
+        let accepted = self.state.stages[&self.active_stage()?.id].accepted;
+        Some(if accepted { QuestMarker::TurnIn } else { QuestMarker::Available })
+    }
+
+    /// The window talking to this person opens now. The client's texts lie together: the offer
+    /// line one below the title, the end line two above it (`scripts/quest_text_backfill.py`).
+    pub fn window(&self, actor: u64) -> Option<OpeningWindow> {
+        let stage = self.active_stage().filter(|s| !UNSPOKEN_TITLES.contains(&s.title_id))?;
+        let progress = self.state.stages.get(&stage.id)?;
+        let ends = progress.accepted;
+        let ready = if ends {
+            let mut open = (stage.objectives.iter().zip(&progress.counts)).filter(|(goal, n)| **n < goal.required);
+            stage.turnin_guid == actor
+                && open.all(|(goal, _)| {
+                    matches!(goal.trigger, OpeningTrigger::Talk { actor_guid } if actor_guid == actor)
+                })
+        } else {
+            stage.giver_guid == actor
+        };
+        (ready && self.near_actor(actor)).then(|| OpeningWindow {
+            quest_id: stage.id,
+            actor,
+            ends,
+            text_id: if ends { stage.title_id + 2 } else { stage.title_id.saturating_sub(1) },
+            title_id: stage.title_id,
+            description_id: stage.description_id,
+            reward: stage.reward.clone(),
+        })
+    }
+
+    /// The same window, found by the quest an answer names.
+    pub fn window_of(&self, quest_id: u32) -> Option<OpeningWindow> {
+        let stage = self.active_stage().filter(|stage| stage.id == quest_id)?;
+        [stage.giver_guid, stage.turnin_guid].into_iter().find_map(|actor| self.window(actor))
+    }
+
+    /// Grows with every step of the story, so a view that drew markers knows they are old.
+    pub fn steps(&self) -> u64 {
+        let steps = |p: &OpeningProgress| {
+            u64::from(p.accepted) + u64::from(p.completed) + p.counts.iter().map(|&n| u64::from(n)).sum::<u64>()
+        };
+        self.state.stages.values().map(steps).sum()
+    }
+
+    /// The "Take Me There" pin of a held stage: its open goal, if that has a place, and whoever
+    /// waits for the player once every goal is done. Changing a job or dressing has none, as in
+    /// [`crate::quest_journal::locate`]. `battle` gives the marker of a dungeon; one without a
+    /// marker is entered through the stage's giver.
+    pub fn pin(
+        &self,
+        quest_id: u32,
+        zone_id: u32,
+        battle: &dyn Fn(u32) -> Option<(u64, [f32; 3])>,
+    ) -> Option<Pin> {
+        let stage = self.active_stage().filter(|stage| stage.id == quest_id)?;
+        let progress = self.state.stages.get(&stage.id).filter(|p| p.accepted)?;
+        let actor = |wanted: &dyn Fn(&OpeningActor) -> bool| {
+            let actor = self.actors().iter().find(|actor| wanted(actor))?;
+            Some((actor.guid, actor.zone_id, actor.position))
+        };
+        let guide = |guid: u64| actor(&|a| a.guid == guid);
+        if stage.objectives.iter().zip(&progress.counts).all(|(goal, count)| *count >= goal.required) {
+            let (guid, place, position) = guide(stage.turnin_guid)?;
+            let objective_id = stage.objectives.len() as u32;
+            return (place == zone_id).then_some(Pin { quest_id, objective_id, guid, zone_id, position });
+        }
+        (1u32..)
+            .zip(stage.objectives.iter().zip(&progress.counts))
+            .filter(|(_, (goal, count))| **count < goal.required)
+            .take(if stage.ordered { 1 } else { usize::MAX })
+            .find_map(|(objective_id, (goal, _))| {
+                let (guid, zone_id, position) = match goal.trigger {
+                    OpeningTrigger::Talk { actor_guid } | OpeningTrigger::Interact { actor_guid } => {
+                        actor(&|a| a.guid == actor_guid)
+                    }
+                    OpeningTrigger::Gather { resource_id } => actor(&|a| {
+                        matches!(a.action, Some(OpeningTrigger::Gather { resource_id: id }) if id == resource_id)
+                    }),
+                    OpeningTrigger::Craft { recipe_id } => actor(&|a| {
+                        matches!(a.action, Some(OpeningTrigger::Craft { recipe_id: id }) if id == recipe_id)
+                    }),
+                    OpeningTrigger::Defeat { definition_id } => {
+                        actor(&|a| a.kind == "enemy" && a.definition_id == definition_id)
+                    }
+                    OpeningTrigger::Visit { zone_id, position, .. } => Some((0, zone_id, position)),
+                    OpeningTrigger::DungeonCompleted { encounter_id } => battle(encounter_id)
+                        .map(|(guid, position)| (guid, crate::world::OPEN_WORLD_ZONE, position))
+                        .or_else(|| guide(stage.giver_guid)),
+                    OpeningTrigger::ClassSelected { .. }
+                    | OpeningTrigger::CosmeticEquipped { .. }
+                    | OpeningTrigger::AbilityUsed { .. } => None,
+                }?;
+                Some(Pin { quest_id, objective_id, guid, zone_id, position })
+            })
+            .filter(|pin| pin.zone_id == zone_id)
     }
 
     pub fn active_stage(&self) -> Option<&OpeningStage> {
@@ -652,7 +777,7 @@ impl OpeningEngine {
             } else {
                 outcome
                     .messages
-                    .push("Objectives complete. Return to the guide to turn in this step.".into());
+                    .push("All done! Go back to the guide to turn in this step.".into());
                 stage.turnin_guid
             };
             if let Some(actor) = self.content.actors.iter().find(|a| a.guid == guid) {
@@ -695,7 +820,7 @@ impl OpeningEngine {
                     .on_interaction(actor)
                     .unwrap_or_else(|_| OpeningOutcome {
                         messages: vec![
-                            "Go closer to the one who has the quest.".into(),
+                            "Move closer to the person you need to talk to.".into(),
                         ],
                         ..OpeningOutcome::default()
                     });
@@ -703,7 +828,7 @@ impl OpeningEngine {
         }
         let mut outcome = self.status();
         if command == "help" {
-            outcome.messages.push("Talk to nearby guides to accept and turn in steps. Use real resource objects, equipment, classes and combat; chat cannot complete objectives.".into());
+            outcome.messages.push("Talk to nearby guides to accept and turn in steps. You'll need to gather, equip, switch jobs and fight in the world. You can't finish objectives in chat.".into());
             // A84: the same line as the world's `realm help` (`gameplay.rs`), here before the opening ends.
             outcome.messages.push("Host and testers: realm sc <amount> / realm coins <amount> / realm give <item id> [count] / realm level <1-20> / realm god / realm goto <x> <y> <z>.".into());
         }
@@ -781,7 +906,7 @@ impl OpeningEngine {
         {
             let job = crate::profiles::job_name(required).unwrap_or("the required job");
             return Ok(OpeningOutcome {
-                messages: vec![format!("Switch to {job} before using {}.", actor.name)],
+                messages: vec![format!("Switch to {job} before you use {}.", actor.name)],
                 ..OpeningOutcome::default()
             });
         }

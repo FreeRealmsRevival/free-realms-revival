@@ -273,7 +273,7 @@ fn a_spoofed_staff_job_select_is_refused_and_changes_nothing() {
     let before = observable(&player);
     for job in [REFEREE, ENFORCER] {
         let outcome = player.handle(&select(job)).unwrap();
-        assert!(said(&outcome, "that class has not been unlocked"), "{job}");
+        assert!(said(&outcome, "you haven't unlocked that job"), "{job}");
         assert!(activations(&outcome.replies).is_empty() && outcome.nearby.is_empty());
         assert!(!outcome.gameplay_changed);
         assert_eq!(observable(&player), before, "{job}");
@@ -284,7 +284,7 @@ fn a_spoofed_staff_job_select_is_refused_and_changes_nothing() {
     let (mut demoted, _) = fixture.log_in(MODERATOR);
     let before = observable(&demoted);
     let outcome = demoted.handle(&select(REFEREE)).unwrap();
-    assert!(said(&outcome, "that class has not been unlocked"));
+    assert!(said(&outcome, "you haven't unlocked that job"));
     assert_eq!(observable(&demoted), before);
 }
 
@@ -340,7 +340,7 @@ fn a_staff_job_the_catalogue_cannot_dress_is_refused_and_changes_nothing() {
         let (mut moderator, _) = fixture.log_in(MODERATOR);
         let before = observable(&moderator);
         let outcome = moderator.handle(&select(REFEREE)).unwrap();
-        assert!(said(&outcome, "that job's outfit is unavailable"), "{tag}");
+        assert!(said(&outcome, "that job's outfit isn't available"), "{tag}");
         assert!(activations(&outcome.replies).is_empty() && outcome.nearby.is_empty());
         assert!(!outcome.gameplay_changed);
         assert_eq!(observable(&moderator), before, "{tag}");

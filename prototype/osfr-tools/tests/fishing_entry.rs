@@ -1150,7 +1150,7 @@ fn a_session_cap_stops_payouts_and_survives_a_new_trip() {
         packet => panic!("expected an escape result, got {packet:?}"),
     }
     assert_eq!(blocked.notices.len(), 1);
-    assert!(blocked.notices[0].contains("reward limit"));
+    assert!(blocked.notices[0].contains("the limit for fishing rewards"));
     assert!(blocked.quest_events.is_empty());
     assert_eq!(round.fish_held(), 2);
     assert_eq!(round.fisherman_xp(), 20);

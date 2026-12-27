@@ -1832,7 +1832,7 @@ impl Gateway {
                                 .is_some()
                         {
                             outcome.replies.push(wrapped(&crate::chat::system(
-                                "Cannot do that: a GM holds you here.",
+                                "Can't do that: a GM is keeping you here.",
                             )));
                             continue;
                         }

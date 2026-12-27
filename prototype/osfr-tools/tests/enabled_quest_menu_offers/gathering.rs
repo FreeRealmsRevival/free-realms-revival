@@ -242,6 +242,63 @@ fn gathering_boards_pay_their_quests_from_real_chains_and_falls() {
     });
 }
 
+/// Berry Delicious has no job, level or quest before it, and the bushes stand near its giver. Whoever
+/// is no Chef picks them: each counts once until it has grown back, and not when the bag is full.
+#[test]
+fn berries_picked_from_the_bushes_count_without_the_chef_job() {
+    const QUEST: u32 = 3_954_803;
+    const BERRIES: i32 = 2887;
+    let fixture = fixture().with_bulk_quests();
+    let book = shipped();
+    assert!(book.engine.is_enabled(QUEST));
+    let quest = &book.records[&QUEST];
+    assert!(quest.prerequisite_quest_ids.is_empty());
+    let (state, _) = book.eligible(&fixture.game(None).state(), &[QUEST]);
+    assert!(!state.profiles.as_ref().unwrap().unlocked.contains(&harvesting::CHEF_PROFILE_ID));
+    let (at, giver) = book.giver(CHARACTER, quest.giver_npc_id).unwrap();
+    let mut client = Client::new(fixture.game(Some(state)), at);
+    client.walk(giver, Some(QUEST)).unwrap();
+    client.send(quest_reply(QUEST, true)).unwrap();
+
+    let extras: Value =
+        serde_json::from_slice(&std::fs::read(content_dir().join("npc_spawns_extra.json")).unwrap()).unwrap();
+    let bushes: Vec<(u64, [f32; 3])> = extras["records"].as_array().unwrap().iter()
+        .filter(|row| row["name"] == "Stainberry Plant")
+        .map(|row| (row["spawn_guid"].as_u64().unwrap(), serde_json::from_value(row["position"].clone()).unwrap()))
+        .take(4)
+        .collect();
+    assert_eq!(bushes.len(), 4);
+    // What the goal counts and what the bag holds after a click on that bush.
+    let pick = |client: &mut Client, (bush, position): (u64, [f32; 3])| {
+        client.at = character_at_for(CHARACTER, 0, position);
+        client.game.update_npc_visibility(&client.at).unwrap();
+        client.send(npc_interact(bush)).unwrap();
+        let state = client.game.state();
+        (state.npc_quests.unwrap().quests[&QUEST].counts[0], count_definition(&state.inventory, BERRIES))
+    };
+
+    let own = client.game.state();
+    let mut full = own.clone();
+    let bag = &mut full.inventory;
+    let filler = bag.items.iter().find(|item| item.definition_id != BERRIES).unwrap().clone();
+    let mut id = bag.items.iter().map(|item| item.id).max().unwrap();
+    while bag.items.len() < osfr_tools::inventory::MAX_ITEMS {
+        id += 1;
+        let mut item = filler.clone();
+        item.id = id;
+        bag.items.push(item);
+    }
+    bag.next_instance_id = Some(i64::from(id) + 1);
+    client.game = fixture.game(Some(full));
+    assert_eq!(pick(&mut client, bushes[0]), (0, 0), "a full bag takes no berries");
+
+    client.game = fixture.game(Some(own));
+    for (n, bush) in (1..).zip(bushes) {
+        assert_eq!(pick(&mut client, bush), (n, n));
+        assert_eq!(pick(&mut client, bush), (n, n), "the bush is empty until it has grown back");
+    }
+}
+
 #[test]
 fn an_empty_timed_harvest_loses_without_granting_a_win_or_items() {
     let mut game = Type8Engine::load(

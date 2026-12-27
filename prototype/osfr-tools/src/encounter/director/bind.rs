@@ -1806,7 +1806,13 @@ impl EncounterEngine {
                 if run.bind.exit_at.is_none() {
                     run.bind.exit_at = self.nearby_exit(run).map(|at| (at, now_ms));
                     run.bind.won_at = self.arena.pace.center;
-                    out.replies.push(crate::chat::broadcast(&self.rules.exit.won_text));
+                    let line = crate::chat::broadcast(&self.rules.exit.won_text);
+                    // A member's own hit or click opened it: the next tick tells the whole group.
+                    if self.arena.acting.is_some() && !run.bind.shared_tick && run.outcome().is_none() {
+                        run.bind.held_lines.push(line);
+                    } else {
+                        out.replies.push(line);
+                    }
                 }
                 run.bind.exit_marker_due = Some(now_ms.saturating_add(EXIT_MARKER_DELAY_MS));
                 self.send_extra(run, door, out);
@@ -2189,9 +2195,9 @@ impl EncounterEngine {
         }
         self.lie_down(recover, now_ms, out);
         out.feedback = Some(if recover == NO_LIVES_S {
-            "Your team has no lives left. You are back when this room is done or starts again.".into()
+            "Your team has no lives left. You'll be back when this room is cleared or starts over.".into()
         } else {
-            format!("Knocked out. Knockouts remaining: {left}.")
+            format!("You were knocked out. Knockouts left: {left}.")
         });
         true
     }

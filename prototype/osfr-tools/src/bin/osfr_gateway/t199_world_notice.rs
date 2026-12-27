@@ -402,7 +402,7 @@ fn player_and_builder_broadcasts_are_refused_without_fanout() {
         let refusal = system_texts(&deliveries[0]);
         assert_eq!(refusal.len(), 1, "{role:?}: {refusal:?}");
         assert!(
-            refusal[0].contains("Cannot do that"),
+            refusal[0].contains("Can't do that"),
             "{role:?}: {refusal:?}"
         );
         assert!(
@@ -487,8 +487,8 @@ fn invalid_text_is_refused_without_a_save_or_a_witness_notice() {
     let before = (rig.snapshot(0), rig.save(0));
     let long = "a".repeat(201);
     let cases = [
-        ("realm broadcast".to_owned(), "needs a message", None),
-        ("realm broadcast    ".to_owned(), "needs a message", None),
+        ("realm broadcast".to_owned(), "Type a message", None),
+        ("realm broadcast    ".to_owned(), "Type a message", None),
         (
             "realm broadcast line\r\nbreak".to_owned(),
             "control characters",

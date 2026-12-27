@@ -73,7 +73,7 @@ king = {
     "behaviour": {"notice": 60, "chase_limit": 90, "move_speed": 4.0, "stance": {"move": "chase", "attack": "melee"}, "rules": [
         {"id": "hello", "when": {"spawned": {"after_ms": 900}}, "once": True, "do": [say("Bow to me! And don't look at the puddle! Kings don't drip!")]},
         {"id": "slush", "when": {"every": {"ms": 11000, "first_ms": 7000}}, "if": [{"target_within": 18}], "do": [
-            {"telegraph": {**say("He's scooping up slush! Move!", "red"), "ms": 2000, "attack": "tales_slush"}}]},
+            {"telegraph": {**say("He's scooping up slush! Move!", "notice_red"), "ms": 2000, "attack": "tales_slush"}}]},
         {"id": "help", "when": {"health_below": {"pct": 50}}, "once": True, "do": [say("Royal guards! Somebody stole my nose!"), {"signal": {"name": "help"}}]},
         {"id": "over", "when": {"died": {}}, "once": True, "do": [say("Oh! That's much cooler. I was so hot in there. Is it over?"), {"yield": {}}]}]}}
 guard = {"definition_id": foe(21), "name": "Royal Snowguard", "name_id": label("Royal Snowguard"), "model_id": 140, "rank": "minion",
@@ -134,7 +134,7 @@ quest(4, "With Cherries", SILVERSNOW,
           ("It's done! The hot springs are a wonderful oven. Carry it flat, don't run, and don't you dare try the corner.", "(Don't try the corner.)")]),
        visit(BARRIER, "Put the cake down at the Crystal Barrier, north", 6),
        emote(143, BARRIER, "Wave to the other side: type /wave"),
-       talk(BRANDYWINE, "Ask Brandywine whether somebody took the cake", [
+       talk(BRANDYWINE, "Ask Brandywine if somebody took the cake", [
            ("I watched it the whole time. I didn't take my eyes off it. Well, once. I had to blink.", "And?"),
            ("And then the plate was empty! There were no footprints. Not one crumb! And that hat was lying there.",
             [("You blinked?", [("ONCE! In nine years! Do you know what I'm going to write in my report today? \"I blinked.\"", "Can I see the hat?")]),

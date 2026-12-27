@@ -834,7 +834,7 @@ fn refusals_change_nothing() {
     let busy_quests = game.state().npc_quests.clone();
     let busy = send(&mut game, &steele, &npc_interact(STEELE), now + 50);
     assert!(
-        said(&busy, "Finish the active activity before interacting."),
+        said(&busy, "Finish what you are doing first."),
         "the busy NPC interaction is refused"
     );
     assert_eq!(saved(&game), busy_before, "a busy 26/8 changed the save");

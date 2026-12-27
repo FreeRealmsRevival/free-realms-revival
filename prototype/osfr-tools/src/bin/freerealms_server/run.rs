@@ -526,7 +526,7 @@ fn readable(line: &str, event: &Value) -> Option<String> {
             "the memory is nearly used up with {} players: new ones are turned away until there is room. Set max_players lower, or use a computer with more memory", event["players"]
         )),
         "server_has_little_memory" => Some(format!(
-            "this computer has hardly any memory left with only {} players. Use one with at least 2 GB, or the system may end the server", event["players"]
+            "this computer has almost no memory left with only {} players. Use one with at least 2 GB, or the system may stop the server", event["players"]
         )),
         "server_has_memory_again" => Some("there is memory for new players again".into()),
         "server_busy_over" => Some(format!("the load is ordinary again ({} players): new ones can join", event["players"])),
@@ -537,7 +537,7 @@ fn readable(line: &str, event: &Value) -> Option<String> {
         "login_turned_away" => Some(format!("a player was turned away at the login: all {} places are taken (max_players in server.conf)", event["places"])),
         "admission_refused" => Some(format!("turned away {} connection attempts{reason}", event["count"])),
         "card_unavailable" => Some(format!(
-            "card games are off, because another program, or Windows itself, keeps TCP port {}. They start by themselves once it is free",
+            "card games are off because Windows or another program is using TCP port {}. They start by themselves once it's free",
             event["port"].as_u64().unwrap_or(17782)
         )),
         "card_listening" => Some("card games are on".into()),

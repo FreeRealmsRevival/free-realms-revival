@@ -57,31 +57,31 @@ impl fmt::Display for AuthError {
         }
         if let Self::TooManyNew(minutes) = self {
             let s = if *minutes == 1 { "" } else { "s" };
-            return write!(f, "This server lets in only a few new players at a time from one internet connection. Keep your name and press PLAY NOW! again in about {minutes} minute{s}, or ask the person who runs the server.");
+            return write!(f, "This server only lets in a few new players at a time from the same internet connection. Keep your name and press PLAY NOW! again in about {minutes} minute{s}, or ask the person who runs the server.");
         }
         if let Self::Full(players, places) = self {
             return write!(f, "This server is full: {players} of {places} players. Try again in a few minutes.");
         }
         f.write_str(match self {
             Self::Full(..) => "This server is full. Try again in a few minutes.",
-            Self::Overloaded => "This server has as many players as it can handle right now. Try again in a few minutes.",
-            Self::NoMoreAccounts => "This server cannot take new players: it has as many accounts as its host allows. Ask the person who runs it to allow more.",
-            Self::TooManyNew(_) => "This server lets in only a few new players at a time from one internet connection.",
+            Self::Overloaded => "This server can't handle any more players right now. Try again in a few minutes.",
+            Self::NoMoreAccounts => "This server can't take new players. It already has as many accounts as the host allows. Ask the person who runs it to allow more.",
+            Self::TooManyNew(_) => "This server only lets in a few new players at a time from the same internet connection.",
             Self::Banned(_) => "This server has banned you.",
-            Self::CannotSave => "This server cannot save anything right now, so the game was not started: nothing you do would be kept. The disk of its computer is probably full. If it is your own world, free some space on this computer, then press PLAY again. Else tell the person who runs the server.",
-            Self::ServerUnreachable => "This server does not answer. It may be offline. Try again later, or ask the person who runs it.",
-            Self::NameNotFound => "The address of this server was not found. Check the spelling and your internet connection, or ask the person who runs it.",
-            Self::WrongServerIdentity => "This is not the server you joined before. Ask the person who runs it, outside the game.",
+            Self::CannotSave => "This server can't save right now, so the game didn't start: you'd lose anything you did. The server's disk is probably full. If this is your own world, free up some space on this computer, then press PLAY again. If it isn't, tell the person who runs the server.",
+            Self::ServerUnreachable => "This server isn't responding. It may be offline. Try again later, or ask the person who runs it.",
+            Self::NameNotFound => "Couldn't find this server's address. Check the spelling and your internet connection, or ask the person who runs it.",
+            Self::WrongServerIdentity => "This isn't the server you joined before. Check with the person who runs it, outside the game.",
             // AUTH2 deliberately gives no separate unknown/disabled/locked status.
-            Self::Refused => "The server refused the login. Try again later, or ask the person who runs it.",
-            Self::TryLater => "Server closed the login request. Try again later.",
-            Self::Timeout => "The server took too long to answer. Try again in a moment.",
-            Self::InvalidReply => "The server sent an answer that the launcher does not understand. One of the two may need an update.",
-            Self::InvalidProfile => "The saved details of this server cannot be read. Join it again with the details from its host.",
-            Self::KeyStorage => "Cannot access the private profile files. Check their permissions.",
-            Self::RandomUnavailable => "This computer could not make a secure key. Restart it, then try again.",
-            Self::SharedIdNeeded => "This server only takes players with a shared ID, or already knows yours under another name. See Advanced settings.",
-            Self::SharedIdEnded => "This server only takes players with a shared ID, and your sign-in for it has ended. Under Advanced settings press Sign out, sign in again, then join again.",
+            Self::Refused => "The server didn't accept your login. Try again later, or ask the person who runs it.",
+            Self::TryLater => "The server closed the connection before you were logged in. Try again later.",
+            Self::Timeout => "The server took too long to respond. Try again in a moment.",
+            Self::InvalidReply => "The server sent something the launcher doesn't understand. The server or the launcher may need an update.",
+            Self::InvalidProfile => "Can't read this server's saved details. Join it again with the join details from its host.",
+            Self::KeyStorage => "Can't open your login files. Check that you have permission to read and change them.",
+            Self::RandomUnavailable => "This computer couldn't create a secure key. Restart it, then try again.",
+            Self::SharedIdNeeded => "This server only lets in players with a shared ID, or it already knows yours under another name. See Advanced settings.",
+            Self::SharedIdEnded => "This server only lets in players with a shared ID, and your sign-in has expired. In Advanced settings, press Sign out, sign in again, then join again.",
         })
     }
 }
@@ -94,7 +94,7 @@ fn ban_time(until: u64) -> String {
         0..120 => (minutes, "minute"),
         120..2880 => (minutes.div_ceil(60), "hour"),
         2880..5_256_000 => (minutes.div_ceil(1440), "day"),
-        _ => return "for good".into(), // (R) ten years
+        _ => return "permanently".into(), // (R) ten years
     };
     format!("for another {count} {unit}{}", if count == 1 { "" } else { "s" })
 }

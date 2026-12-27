@@ -9,7 +9,7 @@ use osfr_tools::account_store::{AccountRole, AccountStoreLock};
 use osfr_tools::moderation::{Command, MAX_MINUTES, Sanctions, UNTIL_LIFTED, run, unix_now};
 
 pub(crate) const HANDOFF: &[u8] = b"l042-synthetic-handoff-key";
-pub(crate) const MUTED: &str = "cannot chat right now";
+pub(crate) const MUTED: &str = "can't chat right now";
 const DENIED: &str = "authorized account role";
 
 /// One account and one character each: account id = index + 1, character guid = index + 101.
@@ -367,8 +367,8 @@ fn moderator_cannot_target_admin_moderator_or_self() {
     let [ada, mo, mia] = [ADA, MO, MIA].map(|index| rig.join(index).unwrap());
     let before = fs::read(files.store()).unwrap();
     for (target, refusal) in [
-        ("Ada Admin", "equal to or above yours"),
-        ("Mia Moderator", "equal to or above yours"),
+        ("Ada Admin", "the same as yours or higher"),
+        ("Mia Moderator", "the same as yours or higher"),
         ("Mo Moderator", "your own account"),
     ] {
         for action in ["mute", "ban", "kick"] {
@@ -429,8 +429,8 @@ fn moderation_refusals_change_nothing() {
         (mo, "realm ban Pip Player 4294967296", "minutes must be"),
         (mo, "realm kick Pip Player 5", "Usage:"),
         (mo, "realm mute", "Usage:"),
-        (mo, "realm unmute Pip Player", "not muted"),
-        (mo, "realm unban Pip Player", "not banned"),
+        (mo, "realm unmute Pip Player", "isn't muted"),
+        (mo, "realm unban Pip Player", "isn't banned"),
     ] {
         assert!(said(&rig.command(actor, text), refusal), "{text}");
         assert_eq!(fs::read(files.store()).unwrap(), before, "{text}");
@@ -522,11 +522,11 @@ fn mute_blocks_chat_and_survives_relog() {
     assert!(files.sanctions(PIP).muted_until.is_some());
     rig.say(pip, &chat_on(0, "l042 after expiry"));
     assert!(said(&rig.drain(mo), "l042 after expiry"));
-    // An expired mute is "not muted" and the command changes nothing.
+    // An expired mute is "isn't muted" and the command changes nothing.
     let before = fs::read(&store).unwrap();
     assert!(said(
         &rig.command(mo, "realm unmute Pip Player"),
-        "not muted"
+        "isn't muted"
     ));
     assert_eq!(fs::read(&store).unwrap(), before);
     // (R) An unreadable account store refuses chat, as it drops the role to player.
@@ -633,7 +633,7 @@ fn ban_kicks_only_the_target() {
     rig.step();
     assert!(said(
         &rig.command(mo, "realm kick Bea Builder"),
-        "not online"
+        "isn't online"
     ));
     assert_eq!(files.audit().len(), rows + 1);
 }
@@ -658,7 +658,7 @@ fn a_closing_host_says_whether_the_save_worked() {
     let path = character_state_path(&files.dir().join("state.json"), guid(PIP));
     let _ = fs::remove_file(&path);
     fs::create_dir_all(path.join("in the way")).unwrap();
-    assert_eq!(end(&mut rig, pip), "The host closed this world. What you did last could not be saved.");
+    assert_eq!(end(&mut rig, pip), "The host closed this world. Your last few actions couldn't be saved.");
     // The farewells end by themselves, so a stop is not held up.
     rig.server.shutdown().unwrap_err();
     assert!(rig.server.parting.is_empty());

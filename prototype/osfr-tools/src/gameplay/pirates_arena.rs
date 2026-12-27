@@ -15,7 +15,7 @@ static NEXT_RUN: AtomicI32 = AtomicI32::new(63_000_001);
 /// (R) The line a player reads when the match went on before they pressed Go.
 pub const PIRATES_SEAT_LOST: &str = "The match started without you.";
 /// (R) The line a player reads on joining the line for a match.
-pub const PIRATES_QUEUED: &str = "You are in line for Pirate's Plunder.";
+pub const PIRATES_QUEUED: &str = "You're in line for Pirate's Plunder.";
 
 /// What a finished match reports to its run. Any place reports the win (R): the client shows
 /// the wheel only after status 1 (`ScoreScreen:PopulateLootWheel` needs `lastStatus > 0`), and
@@ -252,7 +252,7 @@ impl Gameplay {
             return Ok(crate::harvest_nodes::Denied::Busy.message());
         }
         let Some(content) = self.ship_combat.clone() else {
-            return Ok("Pirate's Plunder is not available.".into());
+            return Ok("Pirate's Plunder isn't available.".into());
         };
         let run_id = NEXT_RUN.fetch_add(1, Ordering::Relaxed);
         let seed = spread(run_id, character.guid);

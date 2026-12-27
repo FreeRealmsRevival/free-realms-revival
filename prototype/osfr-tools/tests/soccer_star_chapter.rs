@@ -192,7 +192,7 @@ impl Player {
             "Landon must confirm the unlock: {text}"
         );
         assert!(
-            !text.contains("cannot be selected yet"),
+            !text.contains("You can't switch to it yet"),
             "the package dresses 52, so the outfit is complete: {text}"
         );
         let switched = self.send(&select_job(SOCCER_STAR));

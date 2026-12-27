@@ -118,7 +118,7 @@ fn travel_goes_only_to_attuned_points_and_forged_requests_move_nobody() {
         let out = game.handle_in_world(&travel(id), &from, 5_000).unwrap();
         assert!(out.relocation.is_none(), "id {id}");
         assert!(
-            chat_text(&out).contains("have not attuned"),
+            chat_text(&out).contains("haven't attuned"),
             "id {id} gets feedback"
         );
     }
@@ -162,7 +162,7 @@ fn friend_teleport_is_refused_until_the_player_registry_supplies_friends() {
         .handle_in_world(&inner, &character(LAKESHORE), 5_000)
         .unwrap();
     assert!(out.relocation.is_none());
-    assert!(chat_text(&out).contains("cannot teleport to that player"));
+    assert!(chat_text(&out).contains("can't teleport to that player"));
 }
 
 #[test]

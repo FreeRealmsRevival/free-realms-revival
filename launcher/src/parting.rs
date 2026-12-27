@@ -33,7 +33,7 @@ pub(crate) fn reason(root: &Path) -> Option<String> {
     {
         return None;
     }
-    Some("It lost the connection to the server. The host may have stopped, or the network was cut. Press Play to try again.".into())
+    Some("You lost the connection to the server. The host may have stopped, or there may be a network problem. Press PLAY NOW! to try again.".into())
 }
 
 fn read(root: &Path, name: &str) -> Option<String> {

@@ -1924,7 +1924,7 @@ impl Session {
                 return Ok(());
             }
         };
-        held.leave(&mut staged_gateway, &outcome, combat);
+        held.leave(&mut staged_gateway, &outcome, group_arena::Deed::of(combat, &children));
         dueled.leave(&mut staged_gateway, &outcome);
         let chess_table = room_routing::reclaim(&mut staged_gateway, sat);
         house_visits::settle(&mut staged_gateway);
@@ -2565,7 +2565,7 @@ impl Session {
         let mut dueled = duels::Held::enter(&mut staged_gateway, sessions, world);
         let sat = room_routing::lend(&mut staged_gateway, world);
         let outcome = staged_gateway.tick_at(now_ms)?;
-        held.leave(&mut staged_gateway, &outcome, true);
+        held.leave(&mut staged_gateway, &outcome, group_arena::Deed::Hit);
         dueled.leave(&mut staged_gateway, &outcome);
         let table = room_routing::reclaim(&mut staged_gateway, sat);
         let committed = self.commit_outcome(
@@ -3961,7 +3961,7 @@ impl Server {
                 let before = if rehearsal {
                     let session = &self.sessions[&key];
                     if self.world.social.group_of(session.character_guid).is_some() {
-                        return json_reply(409, json!({"error": "Leave the group before rehearsing."}));
+                        return json_reply(409, json!({"error": "Leave your group before you rehearse."}));
                     }
                     session.gateway.gameplay().map(|g| g.rehearsal_generation())
                 } else {

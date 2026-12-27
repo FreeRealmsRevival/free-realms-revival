@@ -310,7 +310,7 @@ fn forged_entries_and_client_goals_change_nothing() {
     let unknown = game.handle_in_world(&play(999), &character, 1_000).unwrap();
     assert!(unknown.scene_zoning.is_none());
     assert!(!unknown.changed);
-    assert!(text(&unknown).contains("not available"));
+    assert!(text(&unknown).contains("isn't available"));
     assert_eq!(game.state(), before);
 
     let stray = game

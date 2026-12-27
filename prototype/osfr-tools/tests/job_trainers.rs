@@ -865,7 +865,7 @@ fn an_ordinary_player_learns_each_trainers_job_once_and_only_switches_to_a_compl
             );
         } else {
             assert!(
-                said(&selected_bodies, "outfit is missing"),
+                said(&selected_bodies, "outfit needs a chest item"),
                 "{}: selection refusal: {}",
                 trainer.job,
                 String::from_utf8_lossy(&selected_bodies.concat())
@@ -1079,7 +1079,7 @@ fn selecting_an_unlocked_job_without_an_outfit_is_refused_atomically() {
     );
     let bodies = bodies(&refused);
     assert!(
-        said(&bodies, "outfit is missing"),
+        said(&bodies, "outfit needs a chest item"),
         "{}",
         String::from_utf8_lossy(&bodies.concat())
     );
@@ -1166,7 +1166,7 @@ fn gateway_refusals_leave_the_save_untouched() {
     assert!(
         said(
             &bodies(&refused),
-            "Finish the active activity before interacting."
+            "Finish what you are doing first."
         ),
         "{}",
         String::from_utf8_lossy(&refused.replies.concat())
@@ -1185,7 +1185,7 @@ fn gateway_refusals_leave_the_save_untouched() {
     let refused = choose(&mut gateway, smith.npc, 2, 2_700).unwrap();
     assert!(said(
         &bodies(&refused),
-        "Finish the active activity before interacting."
+        "Finish what you are doing first."
     ));
     assert!(!refused.state_changed && !refused.gameplay_changed);
     assert_eq!(gameplay_json(&gateway), before);

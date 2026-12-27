@@ -13,14 +13,14 @@ pub const MIN_AGE: i32 = 16;
 pub const FIELD: &str = "play_with_others";
 
 // The question names no limit and does not say what an answer leads to.
-pub const QUESTION_TITLE: &str = "One question first";
-pub const QUESTION: &str = "Which month and year were you born?";
-pub const QUESTION_NOTE: &str = "The month and year are not saved and not sent to anyone.";
-pub const CHECK_TITLE: &str = "Please check";
-pub const SOLO_TITLE: &str = "Your own world is open to you";
+pub const QUESTION_TITLE: &str = "One quick question";
+pub const QUESTION: &str = "What month and year were you born?";
+pub const QUESTION_NOTE: &str = "We don't save the month and year or send them to anyone.";
+pub const CHECK_TITLE: &str = "Is this right?";
+pub const SOLO_TITLE: &str = "Your own world is ready to play";
 pub const SOLO: [&str; 2] = [
-    "You can play your own world on this computer, with everything in it. Your characters and all they have stay as they are.",
-    "Playing with others is not open here for now. To play, choose your own world and press PLAY.",
+    "You can play in your own world on this computer, with everything in it. Your characters and everything they own are safe.",
+    "You can't play with others here right now. To play, choose Your own world and press PLAY.",
 ];
 pub const MONTHS: [&str; 12] = [
     "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November",
@@ -32,7 +32,7 @@ pub type Day = (i32, u32, u32);
 
 pub fn check(month: u32, year: i32) -> String {
     let month = MONTHS.get((month as usize).wrapping_sub(1)).unwrap_or(&"");
-    format!("You entered {month} {year}. Is that right?")
+    format!("You entered {month} {year}.")
 }
 
 pub fn today() -> Day {

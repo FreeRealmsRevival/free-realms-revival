@@ -448,3 +448,34 @@ fn a_battle_with_its_marker_off_sends_none() {
         "the other battles follow the shared row"
     );
 }
+
+/// Givers whose battle hangs on a quest step are drawn for each player alone. They went out
+/// without their 35/12, and the X key opened the next giver instead.
+#[test]
+fn the_x_key_finds_every_battle_giver_in_both_views() {
+    let mut engine = Fixture::shipped().load();
+    engine.load_field_battles(&content_dir().join("field_battles.json")).unwrap();
+    let hover = |packets: &[Vec<u8>], guid: u64| {
+        let spawn = spawn_index(packets, guid).expect("the giver is drawn");
+        packets[spawn..].iter().find(|p| p.starts_with(&[35, 0, 12, 0]) && p[8..16] == guid.to_le_bytes()).cloned()
+    };
+    let mut visibility = NpcVisibility::default();
+    visibility.add_battle_spawners(&engine);
+    let givers: Vec<_> = {
+        let gated = engine.entrances().unwrap().entrances.iter()
+            .filter(|row| row.quest_gate.is_some() && row.quest_starter.is_none())
+            .map(|row| (row.guid, row.at));
+        let open = engine.battle_spawners().into_iter().take(3).map(|b| (b.0, b.4));
+        gated.chain(open).collect()
+    };
+    assert!(givers.len() > 10, "{}", givers.len());
+    let field = engine.take_shared_fields().unwrap();
+    for (guid, at) in givers {
+        let alone = hover(&visibility.clone().update(0, at).unwrap(), guid);
+        assert!(alone.is_some(), "{guid}: no 35/12");
+        let shared = field.initialization(guid).unwrap();
+        if !shared.is_empty() {
+            assert_eq!(alone, hover(&shared, guid), "{guid}: both views send the same");
+        }
+    }
+}

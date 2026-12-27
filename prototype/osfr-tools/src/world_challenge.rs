@@ -1199,7 +1199,7 @@ impl Session {
         let thing = &self.things[index];
         match kind {
             Kind::Carry if self.carrying => {
-                return Step::say("Deliver your current pickup before collecting another.");
+                return Step::say("Deliver the one you're carrying before you pick up another.");
             }
             Kind::Use | Kind::Volley if effect != 0 => {
                 step.packets.push(wire::play_effect(thing.guid, effect, thing.position));

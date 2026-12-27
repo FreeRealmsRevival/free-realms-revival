@@ -152,7 +152,7 @@ fn breadcrumb(
 pub type Crosswalk = BTreeMap<u32, u32>;
 
 /// What the player reads when a 49/15 start is refused and nothing else is answered (R).
-pub const BREADCRUMB_REFUSED: &str = "That quest can't be started from here right now.";
+pub const BREADCRUMB_REFUSED: &str = "You can't start that quest from here right now.";
 
 const CROSSWALK_FILE: &str = "breadcrumb_quests.json";
 const MAX_CROSSWALK_BYTES: u64 = 1 << 20;
@@ -361,7 +361,7 @@ pub fn locate(quest_id: u32, objective: &QuestObjective, places: &Places) -> Opt
     })
 }
 
-/// The tracked-target pin of the character's own selected quest (R): its first open
+/// The tracked-target pin of the quest the client follows (R): its first open
 /// objective that has a place, as long as the place is in the character's current zone.
 /// `objectives` are the quest's open objectives (`QuestEngine::current_objectives`).
 pub fn tracked_pin(
@@ -375,6 +375,18 @@ pub fn tracked_pin(
         .iter()
         .find_map(|objective| locate(quest_id, objective, places))
         .filter(|pin| pin.zone_id == zone_id)
+}
+
+/// The pin of a quest whose goals are all done: the way to whoever waits for the player.
+pub fn way_back(
+    quest_id: u32,
+    objective_id: u32,
+    guid: u64,
+    zone_id: u32,
+    npc: &dyn Fn(u64) -> Option<[f32; 3]>,
+) -> Option<Pin> {
+    let position = npc(guid).filter(|_| zone_id == OPEN_WORLD_ZONE)?;
+    Some(Pin { quest_id, objective_id, guid, zone_id, position })
 }
 
 /// What the client currently shows. `update` returns the 47/14 to send when the wanted pin
@@ -391,6 +403,11 @@ pub struct Tracker {
 }
 
 impl Tracker {
+    /// Whether the client's pin belongs to this quest.
+    pub fn points_at(&self, quest_id: i32) -> bool {
+        self.sent.is_some_and(|pin| i32::try_from(pin.quest_id) == Ok(quest_id))
+    }
+
     /// Something else sent its own 47/14, so what was sent here is no longer shown.
     pub fn forget(&mut self) {
         self.sent = None;

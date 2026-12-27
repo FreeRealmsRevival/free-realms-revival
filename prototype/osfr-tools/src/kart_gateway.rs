@@ -107,9 +107,9 @@ impl EntryDenied {
         match self {
             Self::NotAGate => "You can't start a race here.",
             Self::NoRace => "Racing isn't open yet.",
-            Self::AlreadyRacing => "You are already in a race.",
-            Self::Busy => "Finish the active activity before racing.",
-            Self::Cooldown => "The track is being reset. Come back for another race soon.",
+            Self::AlreadyRacing => "You're already in a race.",
+            Self::Busy => "Finish what you are doing before you race.",
+            Self::Cooldown => "The track is being reset. Come back in a moment for another race.",
         }
     }
 }

@@ -11,8 +11,8 @@ const WALK_MS: u64 = 250;
 const WALK_SEEN_M: f32 = 100.0;
 
 fn needs_pack(area: &Area) -> String {
-    let what = area.pack_name.as_ref().map_or_else(|| "a mod you don't have".to_owned(), |name| format!("the mod \"{name}\""));
-    format!("This place needs {what}. You can add it in the launcher.")
+    let what = area.pack_name.as_ref().map_or_else(|| "a mod".to_owned(), |name| format!("the mod \"{name}\""));
+    format!("You need {what} to go here. You can add it in the launcher.")
 }
 
 #[derive(Clone, Debug)]
@@ -162,7 +162,7 @@ impl Gameplay {
         let line = match words {
             [HOME] if self.leave_area(out)? => return Ok(()),
             _ if self.busy_outside_housing() || self.visiting_house().is_some() => {
-                "Finish the active activity first.".to_owned()
+                "Finish what you are doing first.".to_owned()
             }
             [key] if self.area_visit.is_some() || c.zone_id == OPEN_WORLD_ZONE => {
                 if self.enter_area(key, c, out) {
@@ -200,7 +200,7 @@ mod tests {
         let mut out = Outcome::default();
         assert!(game.enter_area("far", &home, &mut out));
         assert!(out.scene_zoning.is_none() && game.area_scene().is_none());
-        let wanted = "This place needs the mod \"Far & Away\". You can add it in the launcher.";
+        let wanted = "You need the mod \"Far & Away\" to go here. You can add it in the launcher.";
         assert_eq!(chat::system_text(&out.replies[0]).as_deref(), Some(wanted));
 
         game.set_packs(["plus-far".to_owned()].into());

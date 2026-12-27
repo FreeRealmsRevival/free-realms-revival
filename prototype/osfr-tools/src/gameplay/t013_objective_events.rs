@@ -2016,23 +2016,23 @@ fn assert_tutorial_refusals(
 fn start_tutorial_craft_refuses_wrong_job_pending_shortage_and_learned() {
     assert_tutorial_refusals(
         CraftingJob::Chef,
-        "Switch to Chef before cooking.",
-        "Accept the cooking objective and finish its earlier steps first.",
-        "StrongArm Stew requires 4 Bat Meat, 4 Gummyfruit, 4 Rainleaf and 4 Spice.",
+        "Switch to Chef before you cook.",
+        "Take the cooking quest and finish its earlier steps first.",
+        "You need 4 Bat Meat, 4 Gummyfruit, 4 Rainleaf and 4 Spice to make StrongArm Stew.",
         "cooking recipe is locked or ingredients are missing",
     );
     assert_tutorial_refusals(
         CraftingJob::Blacksmith,
-        "Switch to Blacksmith before forging.",
-        "Accept the forging objective and finish its earlier steps first.",
-        "Forging requires 10 Copper Bars, 5 Turquoise, 2 Wooden Planks and 4 Thorny Fasteners.",
+        "Switch to Blacksmith before you forge.",
+        "Take the forging quest and finish its earlier steps first.",
+        "You need 10 Copper Bars, 5 Turquoise, 2 Wooden Planks and 4 Thorny Fasteners to forge this.",
         "forging recipe is locked or ingredients are missing",
     );
     assert_tutorial_refusals(
         CraftingJob::Miner,
-        "Switch to Miner before smelting.",
-        "Accept the smelting objective and finish its earlier steps first.",
-        "Smelting requires 5 Copper Ore and 3 Singing Coal. Mine the accepted nearby ore objective first.",
+        "Switch to Miner before you smelt.",
+        "Take the smelting quest and finish its earlier steps first.",
+        "You need 5 Copper Ore and 3 Singing Coal to smelt this. Mine the ore for your quest first.",
         "smelting recipe is locked or ingredients are missing",
     );
 }
@@ -2103,7 +2103,7 @@ fn start_tutorial_craft_never_starts_two_runs() {
         .unwrap();
     assert_eq!(
         chat_texts(&out.replies),
-        vec!["Close the forging game before changing jobs, equipment or interacting.".to_owned()]
+        vec!["Close the forging game first.".to_owned()]
     );
     assert_eq!(case.game.state(), state);
     assert_eq!(serde_json::to_vec(&case.game.state()).unwrap(), save);
@@ -2131,7 +2131,7 @@ fn local_gather_drop_is_gated_on_service_job_and_new_count() {
     assert!(
         chat_texts(&out.replies)
             .first()
-            .is_some_and(|text| text.starts_with("Switch to Chef before using")),
+            .is_some_and(|text| text.starts_with("Switch to Chef before you use")),
         "{:?}",
         chat_texts(&out.replies)
     );
@@ -2571,7 +2571,7 @@ fn games_window_ore_rows_credit_their_own_game_and_ore() {
     assert!(
         chat_texts(&refused.replies)
             .iter()
-            .any(|text| text.contains("Miner rank is too low")),
+            .any(|text| text.contains("Miner to play that game")),
         "{:?}",
         chat_texts(&refused.replies)
     );

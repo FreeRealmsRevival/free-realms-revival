@@ -122,7 +122,7 @@ fn g5_spectate_hides_the_gm_tracks_the_target_and_returns() {
     assert!(
         replies
             .iter()
-            .any(|l| l.starts_with("Spectating Bravo Test")),
+            .any(|l| l.starts_with("Watching Bravo Test")),
         "{replies:?}"
     );
     assert!(!sees(&rig, "Charlie", "Alpha") && !sees(&rig, "Bravo", "Alpha"));
@@ -233,7 +233,7 @@ fn g5_freeze_holds_the_player_and_tells_it() {
     );
     let told = rig.drain(bravo);
     assert!(
-        system_lines(&told).iter().any(|l| l.contains("frozen you")),
+        system_lines(&told).iter().any(|l| l.contains("froze you")),
         "{:?}",
         system_lines(&told)
     );
@@ -443,7 +443,7 @@ fn g5_non_staff_cannot_run_any_power() {
     for (first, text) in words {
         let replies = rig.realm(first, text);
         assert!(
-            replies.iter().any(|l| l.contains("does not allow")),
+            replies.iter().any(|l| l.contains("doesn't allow")),
             "{first} {text}: {replies:?}"
         );
     }
@@ -456,7 +456,7 @@ fn g5_non_staff_cannot_run_any_power() {
     ] {
         let replies = rig.realm("Charlie", text);
         assert!(
-            replies.iter().any(|l| l.contains("does not allow")),
+            replies.iter().any(|l| l.contains("doesn't allow")),
             "Charlie {text}: {replies:?}"
         );
     }
@@ -579,7 +579,7 @@ fn g5_a_staff_word_inside_a_bundle_runs_once_and_a_players_is_refused_once() {
     let before = pose(&rig, "Bravo");
     let frame = [telemetry.clone(), word("goto Alpha Test"), telemetry.clone()];
     let lines = system_lines(&bundled(&mut rig, "Bravo", &frame, 1_100));
-    assert_eq!(count(&lines, "does not allow"), 1, "{lines:?}");
+    assert_eq!(count(&lines, "doesn't allow"), 1, "{lines:?}");
     assert_eq!(refused(&mut rig), 1);
     assert_eq!(pose(&rig, "Bravo"), before);
     assert!(used(&rig).is_empty());

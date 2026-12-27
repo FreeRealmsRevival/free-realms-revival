@@ -11,7 +11,7 @@ const FAR: f32 = 16_384.0;
 /// What the shop's own "Add Station Cash" button sends (`COMMAND` in the launcher's `client_fixes`).
 const SHOP_BUTTON: &str = "sc 5000";
 /// The shop promises the cash, so the button says why it gives none.
-pub(super) const SHOP_BUTTON_REFUSED: &str = "On this server the host decides about Station Cash.";
+pub(super) const SHOP_BUTTON_REFUSED: &str = "On this server, only the host can give out Station Cash.";
 
 /// Whether a chat line is the shop's button.
 pub(super) fn is_shop_button(line: &str) -> bool {
@@ -28,7 +28,7 @@ impl Gameplay {
     /// knockout, fill the bag past its limit, or leave the world.
     pub(super) fn own_cheat_block(&self, command: &str, character: &CharacterState) -> Option<String> {
         if let Some(reason) = self.staff_move_block(character) {
-            return Some(format!("Cannot do that: {reason}."));
+            return Some(format!("Can't do that: {reason}."));
         }
         let mut words = command.split_whitespace();
         match words.next() {
@@ -39,7 +39,7 @@ impl Gameplay {
                 .flat_map(|word| word.split(','))
                 .filter_map(|word| word.parse::<f32>().ok())
                 .any(|n| !(-FAR..=FAR).contains(&n))
-                .then(|| "That is outside the world.".into()),
+                .then(|| "That's outside the world.".into()),
             _ => None,
         }
     }

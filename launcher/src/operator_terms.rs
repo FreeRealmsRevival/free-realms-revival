@@ -10,14 +10,14 @@ const WHY: &str = "Accept the server terms first. Then you can host.";
 
 impl Launcher {
     fn read_operator_terms(&self) -> Result<bool, String> {
-        let root = self.launcher_dir.as_ref().ok_or("Could not find the launcher's folder.")?;
-        terms::accepted(&root.join("server")).map_err(|error| format!("Could not read whether you accepted the server terms: {error}"))
+        let root = self.launcher_dir.as_ref().ok_or("Couldn't find the launcher's folder.")?;
+        terms::accepted(&root.join("server")).map_err(|error| format!("Couldn't check whether you accepted the server terms: {error}"))
     }
 
     fn write_operator_terms(&self, accepted: bool) -> Result<bool, String> {
-        let folder = self.launcher_dir.as_ref().ok_or("Could not find the launcher's folder.")?.join("server");
+        let folder = self.launcher_dir.as_ref().ok_or("Couldn't find the launcher's folder.")?.join("server");
         let done = std::fs::create_dir_all(&folder).and_then(|()| terms::write(&folder, accepted));
-        done.map(|()| accepted).map_err(|error| format!("Could not save your answer to the server terms: {error}"))
+        done.map(|()| accepted).map_err(|error| format!("Couldn't save your answer to the server terms: {error}"))
     }
 
     /// Before every start that others can reach. If the terms are new or were never accepted, the Host page shows them.

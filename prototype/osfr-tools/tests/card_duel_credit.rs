@@ -96,7 +96,7 @@ fn only_an_admin_can_credit_a_duel() {
         );
         assert!(denied.dev_command_denied, "{role:?}: not the role refusal");
         assert!(
-            said(&denied, "your account role does not allow this command"),
+            said(&denied, "your account role doesn't allow this command"),
             "{role:?}: the existing role refusal must answer"
         );
         assert!(

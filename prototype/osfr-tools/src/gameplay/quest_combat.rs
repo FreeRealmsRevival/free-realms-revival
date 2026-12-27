@@ -25,7 +25,7 @@ pub(super) mod group_credit;
 
 /// (R) Local copy: no recovered client locale row names a quest drop the bag could not take.
 const QUEST_DROP_BAG_FULL: &str =
-    "Your bag is full. Make room, then defeat another to collect that quest item.";
+    "Your bag is full. Make room, then defeat another one to get that quest item.";
 
 impl Gameplay {
     /// Credit one encounter outcome's combat to the opening story, NPC quests and earnings.

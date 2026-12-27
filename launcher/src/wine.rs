@@ -45,7 +45,7 @@ const PRIVATE: &str = "private";
 const SHARP: &str = "retina.reg";
 const WHICH: &str = "which-wine";
 /// A launch that got no answer from Wine, however often it was tried.
-const STUCK: &str = "The game could not be prepared. Restart the computer and try again.";
+const STUCK: &str = "Couldn't get the game ready. Restart your computer, then try again.";
 /// (R) No tool that only answers takes this long, also on a slow and busy computer.
 const SHORT: Duration = Duration::from_secs(if cfg!(test) { 10 } else { 60 });
 /// (R) How long a folder may stand still before anyone looks whether Wine still works. Healthy first
@@ -133,8 +133,8 @@ pub fn mach9_runs_here() -> bool {
 /// How to get Wine without us.
 pub fn advice(platform: &str) -> &'static str {
     match platform {
-        "linux-arm64" => "This computer has an ARM processor. Install a Wine that runs Intel Windows programs, such as Hangover, or Wine through FEX or box64, and choose it in Settings.",
-        "linux-x64" => "You can install Wine from your distribution, with its 32-bit half (wine32 on Debian and Ubuntu).",
+        "linux-arm64" => "This computer has an ARM processor. Install a version of Wine that runs Intel Windows programs, such as Hangover, or Wine through FEX or box64. Then choose it in Settings.",
+        "linux-x64" => "You can install Wine from your Linux distribution. You'll need its 32-bit part too (wine32 on Debian and Ubuntu).",
         _ => "You can also install Wine or CrossOver yourself.",
     }
 }
@@ -265,7 +265,7 @@ fn is_intel_mac(program: &Path) -> bool {
 pub fn needs_rosetta() -> bool {
     mac().0 && !Command::new("/usr/bin/arch").args(["-x86_64", "/usr/bin/true"]).output().is_ok_and(|out| out.status.success())
 }
-pub const GET_ROSETTA: &str = "This Mac needs Rosetta 2, which Apple provides for running Intel programs. Open Terminal, run \"softwareupdate --install-rosetta\", accept Apple's licence and press Play again.";
+pub const GET_ROSETTA: &str = "This Mac needs Rosetta 2, Apple's tool for running Intel programs. Open Terminal, run \"softwareupdate --install-rosetta\", accept Apple's license, then press PLAY again.";
 
 /// "wine-11.0 (Staging)" is 11.
 fn major(version: &str) -> Option<u32> {
@@ -840,7 +840,7 @@ fn mount(prefix: &Path, folder: &Path) -> std::io::Result<()> {
 
 /// Our normal folder: the packages have the same one.
 fn base() -> Result<PathBuf> {
-    platform::install_home().ok_or_else(|| "There is no home folder to keep Wine's files in.".into())
+    platform::install_home().ok_or_else(|| "Can't find your home folder, so there's nowhere to put Wine's files.".into())
 }
 
 /// The folder with the Wine and the Windows folder of this kind.
@@ -862,8 +862,8 @@ struct Lock {
 
 impl Lock {
     fn take(base: &Path) -> Result<Self> {
-        const BUSY: &str = "Free Realms Revival is already being set up in another window. Finish that first, then try again.";
-        let disk = |error: std::io::Error| format!("Could not make the folder for Wine: {error}");
+        const BUSY: &str = "Free Realms Revival is already being set up in another window. Wait for that to finish, then try again.";
+        let disk = |error: std::io::Error| format!("Couldn't create the folder for Wine: {error}");
         fs::create_dir_all(base).map_err(disk)?;
         let path = base.join("lock");
         #[cfg(target_os = "macos")]
@@ -920,17 +920,17 @@ pub fn find() -> Result<Wine> {
     found
         .filter(|(wine, version)| wine.worked(version))
         .map(|(wine, _)| wine)
-        .ok_or_else(|| format!("{NO_WINE} No Wine is set up for the game yet."))
+        .ok_or_else(|| format!("{NO_WINE} It isn't set up yet."))
 }
 
 /// Find a Wine that runs 32-bit programs, make its Windows folder and close it. The first time takes a
 /// minute or two; after that a moment. Call it before a login: its token does not live that long.
 pub fn ready() -> Result<Wine> {
     let (base, choice) = (base()?, choice());
-    let kind = kind_in(&base, &choice).ok_or_else(|| format!("{NO_WINE} This Mac can do that in two ways."))?;
+    let kind = kind_in(&base, &choice).ok_or_else(|| format!("{NO_WINE} There are two ways to do that on this Mac."))?;
     let data = data(&base, kind);
     let _lock = Lock::take(&base)?;
-    let disk = |error: std::io::Error| format!("Could not prepare the Windows folder for the game: {error}");
+    let disk = |error: std::io::Error| format!("Couldn't set up the Windows folder for the game: {error}");
     fs::create_dir_all(&data).map_err(disk)?;
     // With a Wine of the player's own, the folder and what is kept of ours stay as they are.
     let ours = ours(&choice, &data, kind);
@@ -950,7 +950,7 @@ pub fn ready() -> Result<Wine> {
 }
 
 fn ready_in(base: &Path, choice: &Path, kind: Kind, data: &Path) -> Result<Wine> {
-    let disk = |error: std::io::Error| format!("Could not prepare the Windows folder for the game: {error}");
+    let disk = |error: std::io::Error| format!("Couldn't set up the Windows folder for the game: {error}");
     let mut tried = Vec::new();
     let (found, mut stuck) = usable(data, kind, choice);
     for (wine, version) in found {
@@ -973,22 +973,22 @@ fn ready_in(base: &Path, choice: &Path, kind: Kind, data: &Path) -> Result<Wine>
         return Ok(wine);
     }
     if kind == Kind::Normal && needs_rosetta() {
-        let other = if mach9_runs_here() { " Or choose Mach9 in Settings, which does not need it." } else { "" };
+        let other = if mach9_runs_here() { " Or choose Mach9 in Settings. It doesn't need Rosetta." } else { "" };
         return Err(format!("{GET_ROSETTA}{other}"));
     }
     if stuck {
         return Err(STUCK.into());
     }
     if let Some(maker) = maker(data, kind).filter(|maker| tried.is_empty() && (maker != PRIVATE || !choice.as_os_str().is_empty())) {
-        let maker = if maker == PRIVATE { "the one that was downloaded for it".into() } else { maker };
+        let maker = if maker == PRIVATE { "the one the launcher downloaded".into() } else { maker };
         return Err(format!(
-            "The game's Windows folder was made with another Wine: {maker}. A different one could damage it, so nothing was changed. Install or choose that Wine again. To start with a new folder instead, move this one away: {}",
+            "The game's Windows folder was made with a different version of Wine: {maker}. Using another one could damage it, so nothing was changed. Install or choose that version again. Or, to start with a new folder, move this one somewhere else: {}",
             data.join("prefix").display()
         ));
     }
     Err(match tried.is_empty() {
-        true => format!("{NO_WINE} No usable Wine was found (version {OLDEST} or newer)."),
-        false => format!("{NO_WINE} The game is a 32-bit program, and this Wine cannot run those: {}.", tried.join(", ")),
+        true => format!("{NO_WINE} Couldn't find a version that works (you need {OLDEST} or newer)."),
+        false => format!("{NO_WINE} The game is a 32-bit program, and this version of Wine cannot run those: {}.", tried.join(", ")),
     })
 }
 
@@ -1035,19 +1035,19 @@ pub fn room_to_come() -> u64 {
 
 /// Download the pinned Wine into our own folder. It is unpacked only if its SHA-256 is right.
 pub fn download(kind: Kind, cancel: &AtomicBool) -> Result<()> {
-    let build = build(platform::NAME, kind).ok_or("There is no Wine download for this computer.")?;
+    let build = build(platform::NAME, kind).ok_or("There's no Wine download for this kind of computer.")?;
     let base = base()?;
     let data = data(&base, kind);
     let _lock = Lock::take(&base)?;
-    let disk = |error: std::io::Error| format!("Could not unpack Wine: {error}");
+    let disk = |error: std::io::Error| format!("Couldn't unpack Wine: {error}");
     fs::create_dir_all(&data).map_err(disk)?;
     update::room(&data)?;
     let limit = u64::from(build.megabytes + 50) << 20;
     let url = patch::Url::release(build.url)?;
     let bytes = patch::fetch_optional(&url, limit, Duration::from_secs(3600), cancel)?
-        .ok_or("The Wine download is gone from its page.")?;
+        .ok_or("The Wine download isn't available anymore.")?;
     if patch::sha256(&bytes)? != build.sha256 {
-        return Err("The Wine download was not the expected file. Nothing was installed.".into());
+        return Err("The Wine download wasn't the file the launcher expected. Nothing was installed.".into());
     }
     let (archive, new) = (data.join("wine.tar.xz"), data.join("wine.new"));
     fs::write(&archive, bytes).map_err(disk)?;
@@ -1059,7 +1059,7 @@ pub fn download(kind: Kind, cancel: &AtomicBool) -> Result<()> {
     let _ = fs::remove_file(&archive);
     if !unpacked.map_err(disk)?.status.success() {
         let _ = fs::remove_dir_all(&new);
-        return Err("Could not unpack Wine. Is the disk full, or is the program xz missing?".into());
+        return Err("Couldn't unpack Wine. The disk may be full, or the xz program may be missing.".into());
     }
     update::mark(&new, build).map_err(disk)?;
     update::put(&data, kind, &new).inspect_err(|_| {

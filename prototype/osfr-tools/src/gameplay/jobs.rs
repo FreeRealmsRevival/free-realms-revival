@@ -343,7 +343,7 @@ impl Gameplay {
         }
         if !profiles.state().unlocked.contains(&id) {
             out.replies.push(chat::system(
-                "Cannot switch classes: that class has not been unlocked",
+                "Can't switch jobs: you haven't unlocked that job.",
             ));
             return Ok(None);
         }
@@ -352,19 +352,19 @@ impl Gameplay {
         let changed = staged.profiles.as_ref().unwrap().shown() != id;
         if let Err(error) = staged.profiles.as_mut().unwrap().activate(id) {
             out.replies
-                .push(chat::system(&format!("Cannot switch classes: {error}")));
+                .push(chat::system(&format!("Can't switch jobs: {error}")));
             return Ok(None);
         }
         // A job press must never cost the player the session: the client shows no disconnect.
         if let Err(error) = staged.ensure_outfit(id, &mut selection) {
             out.replies
-                .push(chat::system(&format!("Cannot switch classes: {error}")));
+                .push(chat::system(&format!("Can't switch jobs: {error}")));
             return Ok(None);
         }
         // Client ProcessProfileSwap 0x00bfb620 rejects a group without these.
         if !staged.inventory.has_required_profile_slots(id) {
             out.replies.push(chat::system(
-                "Cannot switch classes: that job's outfit is missing a required Chest or Legs item.",
+                "Can't switch jobs: that job's outfit needs a chest item and a legs item.",
             ));
             return Ok(None);
         }
@@ -391,7 +391,7 @@ impl Gameplay {
         let changed = profiles.shown() != id;
         let Ok(activation) = profiles.wear_staff_job(id, &self.inventory) else {
             out.replies.push(chat::system(
-                "Cannot switch classes: that job's outfit is unavailable.",
+                "Can't switch jobs: that job's outfit isn't available.",
             ));
             return None;
         };
@@ -463,7 +463,7 @@ impl Gameplay {
             )
         } else {
             format!(
-                "You learned the {} job. Its starter outfit is unavailable, so it cannot be selected yet.",
+                "You learned the {} job. You can't switch to it yet because its starter outfit isn't available.",
                 trainer.job
             )
         };

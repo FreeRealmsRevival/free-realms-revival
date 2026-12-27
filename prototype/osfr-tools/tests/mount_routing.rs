@@ -218,11 +218,11 @@ fn a_ride_the_player_does_not_own_is_refused() {
     for inv in [inventory(&[]), inventory(&[1, 2, 3])] {
         let refused = handle(&mut service, &spawn_request(ROW), &inv, 0);
         assert!(refused.shared.is_empty());
-        assert_eq!(refused.notice, Some("You do not own that ride."));
+        assert_eq!(refused.notice, Some("You don't own that ride."));
         // The owner still gets a roster refresh so the client UI resets.
         assert_eq!(sub_opcodes(&refused.private), vec![(168, 5)]);
         let by_item = handle(&mut service, &item_request(DRAGON_ITEM), &inv, 0);
-        assert_eq!(by_item.notice, Some("You do not own that ride."));
+        assert_eq!(by_item.notice, Some("You don't own that ride."));
     }
     // Unknown ride ids and item ids, and a mount request with nothing summoned.
     let owned = inventory(&[DRAGON_ITEM]);
@@ -272,7 +272,7 @@ fn restrictions_block_summoning_and_boarding() {
             .unwrap()
             .unwrap();
         assert!(wire.shared.is_empty());
-        assert_eq!(wire.notice, Some("You cannot use a ride here right now."));
+        assert_eq!(wire.notice, Some("You can't use a ride here right now."));
         assert!(service.view(OWNER).is_none());
     }
 }

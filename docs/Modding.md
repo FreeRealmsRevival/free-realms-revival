@@ -525,7 +525,8 @@ A person can say the words of a quest window aloud. Put the sound in `client/`, 
 ### People and quests
 
 New people go in `server/npcs/your-mod.json` and new quests in `server/quests/your-mod.json`, written like the game's own
-files in those folders. A quest also needs a place in a job's list, in `server/jobs.json`:
+files in those folders. Number a quest's goals 1, 2, 3: a goal's `id` must be 999999 or lower, or the game shows no text
+for it. A quest also needs a place in a job's list, in `server/jobs.json`:
 
 ```json
 { "records": [ { "id": "adventurer", "quest_ids": { "$append": [4100001] } } ] }
@@ -818,17 +819,17 @@ and the Mods page says why.
 
 | What you see | What to do |
 |---|---|
-| Nothing changed | Is the mod on? Did you press Play again? On the Mods page, look under **When you last pressed Play** |
-| *... changes the same things, so you see that one* | Two mods that are on change the same pictures or sounds, and only one can show. Turn off the one you do not want |
-| *There is no mod.json in this folder* | The folder may be inside another folder of the same name. Move it up. Or Windows named the file `mod.json.txt` |
+| Nothing changed | Is the mod on? Did you press Play again? On the Mods page, look under **The last time you played** |
+| *... changes the same things, so that's the one you see* | Two mods that are on change the same pictures or sounds, and only one can show. Turn off the one you do not want |
+| *There's no mod.json in this folder* | The folder may be inside another folder of the same name. Move it up. Or Windows named the file `mod.json.txt` |
 | *the game has nothing called ...* | The name is not exactly the game's. Copy it from **Copy pictures** |
-| *is damaged, or not what its name says* | Changing the end of a name does not change the kind of file. Save it again from your drawing program |
-| *is one of the few files a mod cannot change* | This project uses that file itself. Choose another |
-| *Mods need the game's own file list* | `Assets_manifest.txt` is missing from your game folder. Download the game again with the launcher |
+| *is damaged, or it isn't the kind of file its name says* | Changing the end of a name does not change the kind of file. Save it again from your drawing program |
+| *is one of the few files that mods can't change* | This project uses that file itself. Choose another |
+| *Mods need the game's file list* | `Assets_manifest.txt` is missing from your game folder. Download the game again with the launcher |
 | *You already have ...* | Press **Remove** beside the old one, then drop the new `.zip` again |
-| *does not belong in a mod, so nothing was added* | A `.zip` for the launcher may hold only pictures and sounds in `client`, `.json` files in `server`, and `.json`, `.txt` and `.md` files beside `mod.json` |
+| *isn't allowed in a mod, so nothing was added* | A `.zip` for the launcher may hold only pictures and sounds in `client`, `.json` files in `server`, and `.json`, `.txt` and `.md` files beside `mod.json` |
 | World changes do nothing | Your server may be older than 0.5.0. Update it. On someone else's server they never count |
-| *was left out* | The mod has a mistake, and the rest of the line names it. Your world starts without it, and what it has of the mod waits, as if the mod were off |
+| *wasn't loaded*, *was skipped this time* | The mod has a mistake, and the rest of the line says what it is. Your world starts without the mod, as if you turned it off. Anything you have from it is saved |
 | Your own world does not start | Turn your world mods off, then on again one at a time |
 | *Another launcher window is getting the game ready* | Two launchers were started. Wait until the other one is done |
 | *A mod has a mistake, so the server did not start* | The next line names the mod, the file and the place. `freerealms-server mods` shows it too |
@@ -838,10 +839,10 @@ and the Mods page says why.
 | *this is a list in the game, not ...* | Use the same kind of value as the game's file |
 | *The game server did not start* | The merge was fine, but a value is not allowed. The lines above it, and the end of `logs/osfr-gateway.log`, say more |
 | Players are not asked about your pictures | Did you use `mods pack`, `mods link` and start again? Is the folder's name the same as the `id`? Is there a `?` in the address? |
-| Players see *could not be downloaded* | Open the address in a private browser window. If it changes on the way, the launcher cannot use it |
-| *the name of a new file begins with ...* | See [New files](#new-files) |
-| *needs ..., which is not there* | A model needs a picture or another part that is not in your mod |
-| Players see *is not the file the server promised* | The file on the website is not the one you packed. Upload it again |
+| Players see *Couldn't download ...* | Open the address in a private browser window. If it changes on the way, the launcher cannot use it |
+| *names of new files must start with ...* | See [New files](#new-files) |
+| *wasn't loaded because ... is missing* | A model needs a picture or another part that isn't in your mod |
+| Players see *isn't the file this server listed* | The file on the website is not the one you packed. Upload it again |
 
 ## Limits
 

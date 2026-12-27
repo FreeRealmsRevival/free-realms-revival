@@ -140,7 +140,7 @@ fn acceptance_supplies_refuse_partial_items_or_recipes_and_another_quest_can_gra
         let mut game = f.game(Some(state.clone()));
         let before = game.state();
         let reply = send(&mut game, &player, &quest_reply(OTHER, true), 1_000);
-        assert!(said(&reply, "Quest supplies not delivered"));
+        assert!(said(&reply, "Couldn't give you the quest supplies"));
         assert!(!reply.replies.iter().any(|p| p.starts_with(&[0x3f,0,1]) || p.starts_with(&[38,0,2,0]) || p.starts_with(&[38,0,3,0])));
         let refused = game.state();
         assert_eq!(refused.inventory, before.inventory);

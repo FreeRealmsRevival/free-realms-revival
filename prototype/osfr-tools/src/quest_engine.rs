@@ -311,6 +311,21 @@ fn check_record_numbers(quest: &Value) -> io::Result<()> {
     Ok(())
 }
 
+/// The game's quest panel draws no line for a goal with a longer id (`opening_journal.rs`).
+const MAX_SHOWN_GOAL_ID: u64 = 999_999;
+
+/// One line in the log for a quest that has such goals. It works all the same, so it loads.
+fn warn_unshown_goal(quest: &Value, file: &Path) {
+    let mut goals = quest["objectives"].as_array().into_iter().flatten().filter_map(|goal| goal["id"].as_u64());
+    if let Some(goal) = goals.find(|goal| *goal > MAX_SHOWN_GOAL_ID) {
+        let file = file.file_name().unwrap_or_default().to_string_lossy();
+        eprintln!(
+            "quest_warning file={file} quest {}: goal id {goal} is above {MAX_SHOWN_GOAL_ID}, the game can't show its text",
+            quest["id"]
+        );
+    }
+}
+
 #[derive(Deserialize)]
 struct SplitNpcRecord {
     npc_id: u64,
@@ -917,13 +932,13 @@ impl QuestDenial {
     /// they were before T382.
     pub fn message(&self) -> Option<&'static str> {
         match self {
-            Self::Limit => Some("Your quest log is full. Finish or abandon a quest to take a new one."),
-            Self::NeedSpace => Some("Your bag is full. Make room and turn the quest in again."),
+            Self::Limit => Some("Your quest journal is full. Finish or abandon a quest before you take a new one."),
+            Self::NeedSpace => Some("Your bag is full. Make room, then turn in the quest again."),
             Self::RewardData => {
-                Some("This quest's reward cannot be paid. You can abandon it from your journal.")
+                Some("There's a problem with this quest's reward. You can abandon the quest in your journal.")
             }
             Self::RewardLimit => {
-                Some("You cannot receive this reward right now. Turn the quest in again later.")
+                Some("You can't get this reward right now. Turn in the quest again later.")
             }
             _ => None,
         }
@@ -1464,6 +1479,7 @@ impl QuestEngine {
                 // A disabled quest is never sent, so its numbers do no harm.
                 if record["enabled"] != Value::Bool(false) {
                     check_record_numbers(&record)?;
+                    warn_unshown_goal(&record, &path);
                 }
                 let object = record
                     .as_object_mut()
@@ -2094,18 +2110,7 @@ impl QuestEngine {
             return Ok(packet);
         }
 
-        let mut bytes = header49(13);
-        put_end_screen_ids(
-            &mut bytes,
-            quest_id
-                .try_into()
-                .map_err(|_| invalid("quest id exceeds i32"))?,
-            actor_id,
-            self.end_text_string_id(quest_id).unwrap_or(0),
-        );
-        bytes.extend(encode_quest_reward_bundle(&reward)?);
-        bytes.extend(0.0f32.to_le_bytes());
-        Ok(bytes)
+        end_screen_packet(quest_id, actor_id, self.end_text_string_id(quest_id).unwrap_or(0), &reward)
     }
 
     /// Login journal order required by the client: 209/1 definitions, then 209/2 set.
@@ -2176,6 +2181,14 @@ impl QuestEngine {
             .filter(|&i| progress.counts[i] < definition.objectives[i].required)
             .map(|i| &definition.objectives[i])
             .collect()
+    }
+
+    /// Who waits for the player once every goal of an active quest is done, and the last goal.
+    pub fn returning_to(&self, quest_id: u32) -> Option<(u64, u32)> {
+        let definition = self.definitions.get(&quest_id)?;
+        let progress = self.state.quests.get(&quest_id).filter(|p| p.status == QuestStatus::Active)?;
+        let done = (definition.objectives.iter().zip(&progress.counts)).all(|(goal, n)| *n >= goal.required);
+        done.then_some((definition.turnin_npc_id, definition.objectives.last()?.id))
     }
 
     /// The last goal of a quest whose reward screen is open: done, but the quest is not yet.
@@ -3229,7 +3242,7 @@ impl QuestEngine {
                 }
             } else {
                 outcome.messages.push(
-                    "Opening story complete. Explore your discoveries and return safely.".into(),
+                    "You finished the opening story! Explore what you've discovered.".into(),
                 );
             }
         }
@@ -5003,7 +5016,22 @@ fn denied(reason: QuestDenial) -> QuestOutcome {
     }
 }
 
-fn encode_quest_reward_bundle(reward: &RewardGrant) -> io::Result<Vec<u8>> {
+/// 49/13 with a reward to show.
+pub(crate) fn end_screen_packet(
+    quest_id: u32,
+    actor_id: u64,
+    text_id: u32,
+    reward: &RewardGrant,
+) -> io::Result<Vec<u8>> {
+    let quest_id = quest_id.try_into().map_err(|_| invalid("quest id exceeds i32"))?;
+    let mut bytes = header49(13);
+    put_end_screen_ids(&mut bytes, quest_id, actor_id, text_id);
+    bytes.extend(encode_quest_reward_bundle(reward)?);
+    bytes.extend(0.0f32.to_le_bytes());
+    Ok(bytes)
+}
+
+pub(crate) fn encode_quest_reward_bundle(reward: &RewardGrant) -> io::Result<Vec<u8>> {
     let stars = reward.job_xp.values().try_fold(0u32, |total, amount| {
         total
             .checked_add(*amount)

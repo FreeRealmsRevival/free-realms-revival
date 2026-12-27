@@ -40,7 +40,7 @@ fn keep(root: &Path, profile: Option<&Path>) -> Result<(), String> {
         Ok(None) => (),
         // It has `freerealms-server backup`, and is started by that program.
         Err(savesync::Error::HostedServer) => log::warn!("the server here is a hosted one, so its world is not copied"),
-        Err(error) => return Err(format!("A backup of your world could not be made first. {error}")),
+        Err(error) => return Err(format!("Couldn't back up your world first. {error}")),
     }
     Ok(())
 }
@@ -165,7 +165,7 @@ mod tests {
         write(root.join("server/state/characters/1.json"), "older hero");
         let lock = fs::File::create(root.join("server/state.lock")).unwrap();
         lock.try_lock().unwrap();
-        assert_eq!(keep(&root, None).unwrap_err(), "A backup of your world could not be made first. This world is being played. Close the game first.");
+        assert_eq!(keep(&root, None).unwrap_err(), "Couldn't back up your world first. This world is being played. Close the game first.");
         drop(lock);
         fs::remove_dir_all(root).unwrap();
     }

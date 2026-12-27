@@ -2,24 +2,24 @@
  {
   "id": "plus-area-bare-hill",
   "name": "The Bare Hill",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Free Realms Revival",
-  "description": "A small new island with a bare hill and a good view. The first ground in the game that we made ourselves. Not part of the original game.",
+  "description": "A small new island with a bare hill and a good view. It's the first piece of land in the game that we made ourselves. Not part of the original game.",
   "world": true,
-  "size": 1713351,
-  "sha256": "5ed9cd54b153fcfc70cbe4fee1335c4b0f4182c5420f347bbed54ba87d1f338c",
-  "asset": "pack-plus-area-bare-hill-5ed9cd54.zip"
+  "size": 1713363,
+  "sha256": "3f191d82956388bd697bb3854dfacf02cc36b543f1e6b014b544aa3513d9f52a",
+  "asset": "pack-plus-area-bare-hill-3f191d82.zip"
  },
  {
   "id": "plus-area-lost-property-room",
   "name": "The Lost Property Room",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Free Realms Revival",
   "description": "A new place near the waterfall outside Sanctuary: shelves up to the ceiling, jars that giggle, and biscuits, one at a time. Not part of the original game.",
   "world": true,
-  "size": 44121,
-  "sha256": "e173617927fccb2c0740f315f00f80bafd02e2fb6b054353beaa6ef6f1cdb5c2",
-  "asset": "pack-plus-area-lost-property-room-e1736179.zip"
+  "size": 44113,
+  "sha256": "683d7374c48b261e09455402c82354e66bfde7ff413b136da18ffd65d7fe109c",
+  "asset": "pack-plus-area-lost-property-room-683d7374.zip"
  },
  {
   "id": "plus-creatures-attic",
@@ -35,35 +35,35 @@
  {
   "id": "plus-events-lively-days",
   "name": "Lively Days",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "author": "Free Realms Revival",
-  "description": "Something happens every day: cupcakes on the run, the wrong jar, a dozing night porter, the Big Quiet and the Loudest Day. With a Fun Board of small tasks and goals for the whole realm and for clubs. No new pictures needed: everyone can take part.",
+  "description": "Something happens every day: cupcakes on the run, the wrong jar, a dozing night porter, the Big Quiet and the Loudest Day. With a Fun Board of small tasks and goals for the whole realm and for clubs. It doesn't add any new pictures, so everyone can take part.",
   "world": true,
-  "size": 31607,
-  "sha256": "76731d10ce27cdee39e4bd860c80a977b69e0bd06d6d99ceca337434964301fd",
-  "asset": "pack-plus-events-lively-days-76731d10.zip"
+  "size": 31641,
+  "sha256": "298ab45bbf4aea9374c8aa54e4ad1580df0ed7fc94e1e576a21cc203bb24b765",
+  "asset": "pack-plus-events-lively-days-298ab45b.zip"
  },
  {
   "id": "plus-foes-big-nap",
   "name": "The Big Nap",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Free Realms Revival",
-  "description": "Six new grumpy foes for beginners and for strong players, and a battle for one to four: help a giant yeti fall asleep. Five quests and four new items. Not part of the original game.",
+  "description": "Six grumpy new foes for beginners and strong players, and a battle for one to four players: help a giant yeti fall asleep. Five quests and four new items. Not part of the original game.",
   "world": true,
-  "size": 76893,
-  "sha256": "78ae67718b6c320f045120885652fe109ffbdf36b668a9ccccc07e222ee22498",
-  "asset": "pack-plus-foes-big-nap-78ae6771.zip"
+  "size": 76864,
+  "sha256": "1df52025dcdbb913ad013d5f68ce9a4baba0ddc79e787bf0cf3b2a4381dc1084",
+  "asset": "pack-plus-foes-big-nap-1df52025.zip"
  },
  {
   "id": "plus-home-open-door",
   "name": "Open Door Days",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Free Realms Revival",
   "description": "Twenty-two new things for your home, drawn for the revival, and a clock that ran away in eight parts. Three small quests. Not part of the original game.",
   "world": true,
-  "size": 6926628,
-  "sha256": "1e34153c6f1e69204752a1c7c24ea41e6566a251494bc1496dca8dfbb412bad0",
-  "asset": "pack-plus-home-open-door-1e34153c.zip"
+  "size": 6926570,
+  "sha256": "7673bc3f9e0090b55b8ac8aeb2d789ee1e8709bbaa5e370312fb4c6d8164c33f",
+  "asset": "pack-plus-home-open-door-7673bc3f.zip"
  },
  {
   "id": "plus-looks-candy",
@@ -101,46 +101,46 @@
  {
   "id": "plus-mounts-garage",
   "name": "Nana Gasket's Garage",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Free Realms Revival",
   "description": "Two new rides. Nana Gasket's kart is far too small and its engine is far too big. The Express Snail lives in a suitcase and is never late.",
   "world": true,
-  "size": 4052934,
-  "sha256": "09a7dc5207a7cf0a2660131bc7fdb776dfc8942ef2a7245979c7524d83a9b172",
-  "asset": "pack-plus-mounts-garage-09a7dc52.zip"
+  "size": 4052933,
+  "sha256": "9e0a4591625def481570f548579c9da0ba67aad822f7c6331999b67ad265125d",
+  "asset": "pack-plus-mounts-garage-9e0a4591.zip"
  },
  {
   "id": "plus-outfits-oddjobs",
   "name": "Odd Jobs Outfitters",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Free Realms Revival",
   "description": "Eight new outfits for play money, from the Lost Property Clerk to the Sock Detective. New for the revival, not part of the original game.",
   "world": true,
-  "size": 3876886,
-  "sha256": "8da90a7b02cc080d8f07ac53aa663ff535739ad7ec5397582a30a6adcd17642e",
-  "asset": "pack-plus-outfits-oddjobs-8da90a7b.zip"
+  "size": 3876826,
+  "sha256": "64d7ffc6fcb6b5c0af3f6e3aec03b96156569c275f854b0db15bcac5ed747c8c",
+  "asset": "pack-plus-outfits-oddjobs-64d7ffc6.zip"
  },
  {
   "id": "plus-porters-wardrobe",
   "name": "The Night Porter's Wardrobe",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Free Realms Revival",
   "description": "A porter's cap with a moon on a spring, so that the stairs can see who is coming, and a cape with the night sewn inside. For every body.",
   "world": true,
-  "size": 1595840,
-  "sha256": "6159f48296a0e2632ec5b3350e23a04b4390040fc49b90f531333bbdb9d50822",
-  "asset": "pack-plus-porters-wardrobe-6159f482.zip"
+  "size": 1595837,
+  "sha256": "c7d3c2f23a0d9493cfa4b601d57b1d581f3fc5cad3929576e15ce553fdee793e",
+  "asset": "pack-plus-porters-wardrobe-c7d3c2f2.zip"
  },
  {
   "id": "plus-story-littlest-seed",
   "name": "The Littlest Seed",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "author": "Free Realms Revival",
-  "description": "A new story for everybody, from level 1. Something in the Lost Property Office of Sanctuary is humming. Thirty quests in five chapters, and ten side quests. Not part of the original game.",
+  "description": "A new story for everyone, starting at level 1. Something in Sanctuary's Lost Property Office is humming. Thirty quests in five chapters, and ten side quests. Not part of the original game.",
   "world": true,
-  "size": 223257,
-  "sha256": "f8e8070143628f5cd10ef687d213df1e0803e8052d3aaa5079092ad58fbef172",
-  "asset": "pack-plus-story-littlest-seed-f8e80701.zip"
+  "size": 223142,
+  "sha256": "a4558a6597c1804284a3a92948a3e833a92ef7b88f6d3b3d2c824767d57613cd",
+  "asset": "pack-plus-story-littlest-seed-a4558a65.zip"
  },
  {
   "id": "plus-town-sanctuary",
@@ -156,12 +156,12 @@
  {
   "id": "plus-ui-postcards",
   "name": "Postcards from Sanctuary",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Free Realms Revival",
-  "description": "Seven new loading pictures instead of the old shop adverts: a duck at sea, a snowman, clouds on stalks and a shelf full of lost socks.",
+  "description": "Seven new loading pictures instead of the old shop ads: a duck at sea, a snowman, clouds on stalks and a shelf full of lost socks.",
   "world": false,
-  "size": 4895761,
-  "sha256": "89760e7a3dc6bf262e865a824726b502bace6f01ca54a8636b0aefb23676d550",
-  "asset": "pack-plus-ui-postcards-89760e7a.zip"
+  "size": 4895757,
+  "sha256": "9c6f36b5566a30bceded88379f61eda73544dc19b801b96124259b7c19d322dd",
+  "asset": "pack-plus-ui-postcards-9c6f36b5.zip"
  }
 ]

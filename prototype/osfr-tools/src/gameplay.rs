@@ -239,7 +239,7 @@ pub struct GameplayState {
 /// Farm (MiniGameData 111) under the recovered Chef job (45).
 const HARVESTING_GAME_ID: i32 = 111;
 const NO_NAMES_SOLD: &str =
-    "New names are not sold here. A pet and a house can be renamed for free.";
+    "You can't buy a new name here. You can rename pets and houses for free.";
 /// (R) Minimum gap between answered activity-portal refreshes (167/1/4).
 const PORTAL_REFRESH_MS: u64 = 250;
 
@@ -1856,6 +1856,7 @@ impl Gameplay {
         }
         self.noggle_flight = None;
         self.harley = None;
+        self.quest_markers.spawned.clear();
         // Login catch-up is not a new in-world celebration.
         self.achievement_session.player = None;
         if let Some(replies) = self.housing_loaded().or_else(|| self.minigame_scene_loaded()) {
@@ -1955,8 +1956,11 @@ impl Gameplay {
                 .cloned()
                 .collect();
             let world = self.world.as_ref().ok_or_else(|| unloaded("world"))?;
-            out.replies
-                .extend(world.initialization(&visible, character.zone_id));
+            let actors = world.initialization(&visible, character.zone_id);
+            let added = npc_quests::added_npcs(&actors);
+            let markers = self.marker_packets(&added, &BTreeSet::new());
+            self.quest_markers.spawned = added;
+            out.replies.extend(actors.into_iter().chain(markers));
         }
         self.sync_world_stage(&mut out)?;
         self.sync_field_quests(&mut out)?;
@@ -2260,8 +2264,8 @@ impl Gameplay {
         }
     }
 
-    /// Send the "Take Me There" pin (47/14) when the target of the character's own
-    /// selected quest changed: after selecting, progress, a zone change or login (R trigger
+    /// Send the "Take Me There" pin (47/14) when the target of the quest the client
+    /// follows changed: after selecting, progress, a zone change or login (R trigger
     /// rules in `quest_journal::Tracker`). No place known means nothing is sent.
     fn sync_tracked_target(&mut self, character: &CharacterState, out: &mut Outcome) {
         // A running world challenge points at its own goals and clears the pin when it ends.
@@ -2294,9 +2298,16 @@ impl Gameplay {
             battle: &battle,
             battle_enemy: &battle_enemy,
         };
-        let selected = engine.state().selected_quest_id;
+        let selected = self.chosen_quest();
         let open = selected.map_or_else(Vec::new, |id| engine.current_objectives(id));
         let mut wanted = crate::quest_journal::tracked_pin(selected, &open, character.zone_id, &places);
+        if let (Some(id), Some(opening)) = (selected, &self.opening) {
+            wanted = wanted.or_else(|| opening.pin(id, character.zone_id, &battle));
+        }
+        wanted = wanted.or_else(|| {
+            let (guid, objective_id) = engine.returning_to(selected?)?;
+            crate::quest_journal::way_back(selected?, objective_id, guid, character.zone_id, &npc)
+        });
         self.pin_harley(&mut wanted);
         if let Some(pin) = &mut wanted && pin.quest_id == 3_958_628
             && self.mitch_needs_disguise() && let Some(position) = npc(mitch::MITCH)
@@ -2347,7 +2358,7 @@ impl Gameplay {
             && (inner.starts_with(&[26, 0, 8, 0]) || inner.starts_with(&[26, 0, 10, 0]))
         {
             return Ok(Outcome {
-                replies: vec![chat::system("Finish the chess game before interacting.")],
+                replies: vec![chat::system("Finish your chess game first.")],
                 ..Outcome::default()
             });
         }
@@ -2494,6 +2505,7 @@ impl Gameplay {
         }
         staged.refresh_opening_pickups(self, character.zone_id, &mut out)?;
         staged.append_journal_updates(&before, &mut out)?;
+        staged.follow_opening_answer(inner, &before, character.guid, &mut out)?;
         *self = staged;
         Ok(out)
     }
@@ -2660,13 +2672,13 @@ impl Gameplay {
         }
         let Some(spec) = self.type8(gather).and_then(|e| e.spec_for(game)) else {
             out.replies
-                .push(chat::system("Gathering is not available in this campaign."));
+                .push(chat::system("You can't gather here."));
             return Ok(Some(out));
         };
         if !payout_fits(&self.inventory, spec) {
             let items = spec.outputs.iter().map(|output| output.definition_id);
             out.replies.push(chat::system(
-                self.inventory.gather_refusal(items, "Your bag is full. Make room before gathering."),
+                self.inventory.gather_refusal(items, "Your bag is full. Make room before you gather."),
             ));
             return Ok(Some(out));
         }
@@ -2842,7 +2854,7 @@ impl Gameplay {
         }
         if inner.starts_with(&[26, 0, 13, 0]) || inner.starts_with(&[42, 0]) || command.is_some() {
             out.replies.push(chat::system(
-                "Exit the race before changing jobs or starting another activity.",
+                "Leave the race before you change jobs or start something else.",
             ));
         }
         Ok(out)
@@ -2971,7 +2983,7 @@ impl Gameplay {
             ["marks"] => {
                 let marks = self.load_marks();
                 let text = if marks.is_empty() {
-                    "No marks yet; realm mark <name> saves where you stand.".to_owned()
+                    "No marks yet. Type realm mark <name> to save the spot you're standing on.".to_owned()
                 } else {
                     let list: Vec<String> = marks
                         .iter()
@@ -3033,7 +3045,7 @@ impl Gameplay {
                     }
                     field_battle::BattleStart::Closed(line) => say(out, line),
                     field_battle::BattleStart::Refused(error) => {
-                        say(out, format!("Cannot start battle {battle}: {error}"));
+                        say(out, format!("Can't start battle {battle}: {error}"));
                     }
                 }
             }
@@ -3270,7 +3282,7 @@ impl Gameplay {
         {
             return Ok(Some(Outcome {
                 replies: vec![chat::system(
-                    "Finish the soccer match before changing jobs or using equipment.",
+                    "Finish the soccer match before you change jobs or equipment.",
                 )],
                 ..Outcome::default()
             }));
@@ -3447,7 +3459,7 @@ impl Gameplay {
                     "Mark {name} is in zone {}; you are in zone {zone}. Nothing changed.",
                     m.zone
                 )),
-                None => Err(format!("No mark named {name}; realm marks lists them.")),
+                None => Err(format!("No mark named {name}. Type realm marks to see them all.")),
             });
         }
         let numbers: Vec<f32> = argument
@@ -3547,9 +3559,9 @@ impl Gameplay {
         let mut message = if self.game_rules.policy.cheats {
             crate::server_rules::OWN_CHEATS_HELP
         } else if self.role_commands {
-            "Cannot do that: your account role does not allow this command."
+            "Can't do that: your account role doesn't allow this command."
         } else {
-            "Cannot do that: developer command requires --dev-tools and an authorized account role."
+            "Can't do that: developer command requires --dev-tools and an authorized account role."
         };
         let text = chat::request(inner, guid)?.unwrap_or_default();
         if own_cheats::is_shop_button(&text) {
@@ -3852,13 +3864,16 @@ impl Gameplay {
     }
 
     fn append_journal_updates(
-        &self,
+        &mut self,
         before: &[crate::opening::OpeningJournalEntry],
         out: &mut Outcome,
     ) -> io::Result<()> {
         let journal = self.journal.as_ref().ok_or_else(|| unloaded("journal"))?;
-        out.replies
-            .extend(journal.updates(before, &self.opening()?.journal_entries())?);
+        let after = self.opening()?.journal_entries();
+        out.replies.extend(journal.updates(before, &after)?);
+        // A new stage's 49/3 makes the client follow it.
+        let taken = after.iter().zip(before).find(|(now, then)| now.accepted && !then.accepted);
+        self.tracked_pin.opening = taken.map(|(now, _)| now.quest_id).or(self.tracked_pin.opening);
         Ok(())
     }
 
@@ -3994,6 +4009,9 @@ impl Gameplay {
             }
             return Ok(out);
         }
+        if self.answer_opening_window(inner, character, &mut out)? {
+            return Ok(out);
+        }
         let interaction = if inner.starts_with(&[26, 0, 8, 0]) {
             if inner.len() != 13 || inner[12] > 1 {
                 return Err(invalid("malformed opening interaction"));
@@ -4063,6 +4081,10 @@ impl Gameplay {
                         self.start_tutorial_craft(job, character, now_ms, &mut out)?;
                         return Ok(out);
                     }
+                    if self.direct_quests && let Some(window) = self.opening()?.window(guid) {
+                        out.replies.push(self.opening_window_packet(&window, character.guid)?);
+                        return Ok(out);
+                    }
                     let gather_before = match actor.action {
                         Some(OpeningTrigger::Gather { resource_id }) => {
                             Some((resource_id, self.gather_count(resource_id)))
@@ -4109,29 +4131,7 @@ impl Gameplay {
                     }
                     self.opening_equipment_events(&mut out)?;
                     self.sync_world_stage(&mut out)?;
-                    let pending =
-                        self.opening()?.active_stage().and_then(|stage| {
-                            if stage.giver_guid != guid {
-                                return None;
-                            }
-                            let progress = &self.opening.as_ref()?.state().stages[&stage.id];
-                            if !progress.accepted {
-                                return None;
-                            }
-                            stage.objectives.iter().zip(&progress.counts).find_map(
-                                |(goal, count)| {
-                                    if *count >= goal.required {
-                                        return None;
-                                    }
-                                    match goal.trigger {
-                                        crate::opening::OpeningTrigger::DungeonCompleted {
-                                            encounter_id,
-                                        } => Some(encounter_id),
-                                        _ => None,
-                                    }
-                                },
-                            )
-                        });
+                    let pending = self.pending_opening_cave(guid);
                     if let Some(id) = pending {
                         self.enter_opening_cave(id, character, &mut out)?;
                     } else if selection {
@@ -4326,7 +4326,7 @@ impl Gameplay {
         // F576: only an unlock or a reward changes profiles; a plain footstep scans nothing.
         for reward in result.rewards {
             self.grant_earned(reward.coins, &reward.items, out)?;
-            let xp = self.payout_boost().stars(25);
+            let xp = self.payout_boost().stars(opening_quests::STARS);
             let level = self.active_job_level();
             let profiles = self.profiles_mut()?;
             let previous_xp = profiles
@@ -4659,7 +4659,7 @@ impl Gameplay {
         self.teach_quest_recipes(&mut out)?;
         out.replies.push(self.recipe_replace_all_packet()?);
         out.replies.push(chat::system(
-            "Rust restoration is live. Talk to the nearby guide, or type realm help in chat.",
+            "Welcome to Free Realms Revival! Talk to the guide nearby, or type realm help in chat.",
         ));
         Ok(out)
     }

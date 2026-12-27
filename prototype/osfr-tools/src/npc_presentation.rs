@@ -29,6 +29,8 @@ const MAX_CURSOR_ID: u8 = 127;
 const TALK_CURSOR: u8 = 5;
 /// The hover cursor of a person who can be talked to.
 pub const TALK: Cursor = Cursor { id: TALK_CURSOR, flag: false };
+/// The hover cursor of a battle giver: row 1, `cursor_interaction_combat`.
+pub const BATTLE: Cursor = Cursor { id: 1, flag: false };
 /// (R) AddNpc dispositions in use are 0 (hostile), 1 (friendly) and 2 (companion); a typo guard.
 const MAX_DISPOSITION: i32 = 2;
 /// (R) A typo guard on a dressing harvest's regrow time.

@@ -55,3 +55,62 @@ impl Gameplay {
             .and_then(|visibility| visibility.content_key(runtime_guid))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::quest_engine::{QuestProgress, QuestState, QuestStatus};
+    use crate::quest_markers::{QuestMarker, marker_for};
+
+    /// The shipped quests, with `quest` done and its end screen open at `speaker`.
+    fn at_the_end_screen(quest: u32, speaker: u64) -> Gameplay {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let (content, release) = (root.join("data/content"), root.join("data/release"));
+        let mut game = Gameplay::load(&content, None).unwrap();
+        game.profiles = Some(Profiles::load(&release, None).unwrap());
+        game.profile_content_directory = Some(release);
+        let done = QuestProgress { status: QuestStatus::Active, counts: vec![1] };
+        game.saved_npc_quests = Some(QuestState {
+            version: 1,
+            character_id: 1,
+            quests: BTreeMap::from([(quest, done)]),
+            pending_offer: None,
+            pending_turnin: Some(quest),
+            pending_turnin_actor: Some(speaker),
+            selected_quest_id: None,
+            auto_switch_selected: false,
+            repeats: Default::default(),
+            rescues: Vec::new(),
+            provisioned: Default::default(),
+            treats: None,
+            aside: Default::default(),
+            aside_selected: None,
+        });
+        game.bind_npc_quest_catalogue(&content, 1).unwrap();
+        game.open_quests_directly();
+        game
+    }
+
+    /// Samantha's "Introduce Yourself" ends at Ricky Danger, down the road from her: his own
+    /// quest comes next, not one of hers. Both keep their '!', also when his offer is closed.
+    #[test]
+    fn the_next_offer_comes_from_the_one_who_showed_the_end_screen() {
+        const INTRODUCE: u32 = 3_000_021;
+        const SAMANTHA: u64 = 9_000_000_189;
+        const RICKY: u64 = 9_500_000_254;
+        const HIS_NEXT: u32 = 3_000_059;
+        let mut game = at_the_end_screen(INTRODUCE, RICKY);
+        let character = CharacterState { guid: 1, zone_id: 0, position: [0.0; 3], rotation: [1.0, 0.0, 0.0] };
+        let end = [&[49, 0, 14, 0, 0, 0][..], &INTRODUCE.to_le_bytes()].concat();
+        let out = game.handle_in_world(&end, &character, 1_000).unwrap();
+        let offer = out.replies.iter().find(|p| p.starts_with(&[49, 0, 1, 0])).expect("an offer");
+        assert_eq!(offer[6..10], HIS_NEXT.to_le_bytes());
+        assert_eq!(offer[offer.len() - 14..offer.len() - 6], RICKY.to_le_bytes());
+        let close = [&[49, 0, 2, 0, 0, 0][..], &HIS_NEXT.to_le_bytes(), &[0]].concat();
+        game.handle_in_world(&close, &character, 2_000).unwrap();
+        let engine = game.npc_quests.as_ref().unwrap();
+        for npc in [RICKY, SAMANTHA] {
+            assert_eq!(marker_for(engine, npc), Some(QuestMarker::Available), "{npc}");
+        }
+    }
+}

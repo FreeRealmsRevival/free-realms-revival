@@ -47,7 +47,7 @@ fn by_variable(world: &World) -> Result<bool, String> {
         return Ok(true);
     }
     if !typed.is_empty() {
-        say(&format!("{VARIABLE} does not name the present version of the terms, which is {VERSION}."));
+        say(&format!("{VARIABLE} doesn't name the current version of the terms, which is {VERSION}."));
     }
     Ok(false)
 }
@@ -73,7 +73,7 @@ pub fn show() {
     for part in SUMMARY {
         println!("  - {part}");
     }
-    println!("All of it: {ADDRESS}");
+    println!("Full terms: {ADDRESS}");
 }
 
 /// `terms`: 0 when nothing is left to accept, else 3. `terms accept` is for a person to type.
@@ -84,7 +84,7 @@ pub fn command(world: &World, args: &Arguments) -> Result<u8, String> {
         None => {}
         Some("accept") => {
             accept(world)?;
-            println!("\nYou accepted them. This is kept in {}", world.data.join(FILE).display());
+            println!("\nYou accepted them. That's saved in {}", world.data.join(FILE).display());
             return Ok(0);
         }
         Some(_) => return Err("Use: terms, or: terms accept".into()),

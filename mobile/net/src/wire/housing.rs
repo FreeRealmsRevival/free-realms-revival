@@ -101,7 +101,22 @@ pub enum News {
 /// Whether a line of the server refuses a change of a house: the words of
 /// `housing_service::ServiceError::denial_message`.
 pub fn refused(line: &str) -> bool {
-    const WORDS: [&str; 17] = [
+    // The first 14: the words of a server from 0.8.0 on. The rest: older servers.
+    const WORDS: [&str; 31] = [
+        "You've reached the limit for items on this lot.",
+        "That spot is outside the build area.",
+        "You've already placed that item.",
+        "That item isn't on this lot anymore.",
+        "You can't put that there.",
+        "You don't have that item in your bag.",
+        "That item isn't available anymore.",
+        "You can't place that item in a house.",
+        "That house isn't available.",
+        "Turn on edit mode before you change anything.",
+        "You can't change the walls or floors on this lot.",
+        "Go to a lot before you edit it.",
+        "Couldn't update your bag with that change.",
+        "You can't place that here.",
         "Only the lot owner can edit this lot.",
         "This lot is locked.",
         "Fixture limit reached.",

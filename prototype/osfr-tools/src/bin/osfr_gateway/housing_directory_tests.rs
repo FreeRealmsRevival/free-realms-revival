@@ -270,7 +270,7 @@ fn housing_directory_gateway_visits_get_the_vote_panel_and_old_links_stop_workin
     publish.extend([0; 12]);
     table.send(0, &[127, 0, 11, 0], 1150);
     let locked = table.send(0, &publish, 1160);
-    let told = locked.iter().filter_map(|p| osfr_tools::chat::system_text(p)).any(|t| t.contains("not published"));
+    let told = locked.iter().filter_map(|p| osfr_tools::chat::system_text(p)).any(|t| t.contains("wasn't published"));
     assert!(told && !locked.iter().any(|p| p.starts_with(&[174, 0, 17])));
     table.send(0, &[127, 0, 11, 0], 1170);
     let replies = table.send(0, &publish, 1200);

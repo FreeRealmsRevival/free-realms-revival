@@ -11,7 +11,7 @@ mod rehearsal_tests;
 
 /// (R) Local copy: no recovered client locale row exists for this refusal.
 pub(super) const UNAVAILABLE_BATTLE_PRIZE: &str =
-    "This battle is unavailable because one of its rewards cannot be granted.";
+    "You can't play this battle right now because there's a problem with one of its rewards.";
 
 /// (R) A team dungeon has one run for the group; the invitation into it follows.
 pub(super) const GROUP_INSIDE: &str = "Your group is already inside. Accept the invitation to join them.";
@@ -37,7 +37,7 @@ impl BattleStart {
             Self::Started => None,
             Self::Unavailable => Some(UNAVAILABLE_BATTLE_PRIZE),
             Self::Closed(line) => Some(line),
-            Self::Refused(_) => Some("You cannot start that activity here."),
+            Self::Refused(_) => Some("You can't start that activity here."),
         }
     }
 }
@@ -72,7 +72,7 @@ impl Gameplay {
                         out.replies.push(chat::system(&line));
                     }
                 }
-                Err(error) => out.replies.push(chat::system(&format!("Cannot refresh: {error}"))),
+                Err(error) => out.replies.push(chat::system(&format!("Can't refresh: {error}"))),
             }
             return;
         }
@@ -178,10 +178,10 @@ impl Gameplay {
         if let Some((title, key)) = engine.battle_event(battle)
             && !self.event_running(key)
         {
-            return Some(format!("{title} only stands during {}.", self.event_name(key)));
+            return Some(format!("{title} is only here during {}.", self.event_name(key)));
         }
         if self.quest_battle_locked(battle) {
-            return Some("This battle is not available at your current quest step.".into());
+            return Some("You can't play this battle at your current quest step.".into());
         }
         let &(npc, _, _) = engine.quest_starters().iter().find(|row| row.2 == battle)?;
         let route = self.npc_quests.as_ref().and_then(|quests| engine.quest_route(npc, quests));
@@ -331,7 +331,7 @@ impl Gameplay {
         }
         if !combat_job(self, profile) {
             if self.entry_combat_job().is_some() {
-                let line = "Switch to a combat job before starting a battle.";
+                let line = "Switch to a combat job before you start a battle.";
                 self.refuse_battle(battle, profile, line, out);
             } else {
                 out.replies.push(chat::notice(NO_COMBAT_JOB, 0));

@@ -107,7 +107,7 @@ const ARENA_ARRIVAL: [f32; 3] = [136.0, -0.5, 155.0];
 /// The designated five-battle roster from `field_battle_roster`; the new row
 /// is deliberately not part of it.
 const TASK_ROSTER: [u32; 5] = [96, 12301, 12302, 12310, 12311];
-const REFUSAL_PRIZE: &str = "one of its rewards cannot be granted";
+const REFUSAL_PRIZE: &str = "a problem with one of its rewards";
 
 // ---------------------------------------------------------------------------
 // Local fixture seams: the full bag and the shipped defeat goal.
@@ -647,7 +647,7 @@ fn refusals_change_nothing() {
     let unknown = send(&mut gateway, &portal_play(0x00ff_ffff), 430);
     assert!(!unknown.began_zoning && !unknown.state_changed);
     assert!(
-        chat_text(&unknown).contains("That activity is not available."),
+        chat_text(&unknown).contains("That activity isn't available."),
         "{}",
         chat_text(&unknown)
     );

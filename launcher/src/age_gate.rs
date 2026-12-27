@@ -141,7 +141,7 @@ impl Launcher {
                 // Hosting saved from last time would ask again at every PLAY of the player's own world.
                 if let Step::Question(Next::HostAndPlay) | Step::Check(Next::HostAndPlay, _) = step {
                     (self.host, self.host_internet) = (false, false);
-                    self.message = "Hosting is off. PLAY starts your own world, for you alone.".into();
+                    self.message = "Hosting is off. PLAY starts your own world, just for you.".into();
                 }
             }
             (Step::Question(next), Some(NEXT)) => {

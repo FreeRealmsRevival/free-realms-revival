@@ -789,7 +789,7 @@ fn an_owned_ride_pays_its_marketplace_value_and_leaving_early_pays_nothing() {
     assert_eq!(paid.earned_rides, vec![ride as u32]);
 }
 
-const MAKE_ROOM: &str = "Make room in your bag";
+const MAKE_ROOM: &str = "Your bag was too full";
 
 /// Every system chat line in a set of gateway replies.
 fn said(replies: &[Vec<u8>]) -> String {

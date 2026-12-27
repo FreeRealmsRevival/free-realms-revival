@@ -103,7 +103,7 @@ fn server_rules_cheats_are_for_admins_only_when_off() {
     let before = facts(&rig, "Bravo");
     for cheat in ["coins 500", "level 5", "give 5", "goto 1 2 3", "goto Alpha Test", "coins Bravo Test 500"] {
         let said = rig.realm("Bravo", cheat);
-        assert!(said.iter().any(|line| line.starts_with("Cannot do that")), "{cheat}: {said:?}");
+        assert!(said.iter().any(|line| line.starts_with("Can't do that")), "{cheat}: {said:?}");
     }
     assert_eq!(facts(&rig, "Bravo"), before);
     // The log batches refusals, at most one row a second.
@@ -144,7 +144,7 @@ fn server_rules_a_players_cheats_stay_on_their_own_character() {
         // Past ten commands at once the gateway drops them unread, which would prove nothing.
         rig.server.world.security.lock().unwrap().budgets = Default::default();
         let said = rig.realm("Bravo", refused);
-        let no = ["Cannot do that", "This server allows these", "Unknown zone"];
+        let no = ["Can't do that", "On this server, you can use these", "Unknown zone"];
         assert!(said.iter().any(|line| no.iter().any(|no| line.contains(no))), "{refused}: {said:?}");
         assert_eq!(facts(&rig, "Bravo"), mine, "{refused}: {said:?}");
         assert!(rig.keys.contains_key(&rig.guid("Charlie")));
@@ -160,7 +160,7 @@ fn server_rules_a_players_cheats_stay_on_their_own_character() {
     rig.server.options.rules.cheats = false;
     rig.login("Bravo", true);
     assert!(game(&rig, "Bravo").cheats_used);
-    assert!(rig.realm("Bravo", "coins 5").iter().any(|line| line.starts_with("Cannot do that")));
+    assert!(rig.realm("Bravo", "coins 5").iter().any(|line| line.starts_with("Can't do that")));
 }
 
 #[test]
@@ -170,11 +170,11 @@ fn server_rules_a_held_player_cannot_teleport_away_and_full_coins_are_refused() 
     }
     let mut rig = rig("rules-held", ON);
     let said = rig.realm("Alpha", "freeze Bravo Test");
-    assert!(!said.iter().any(|line| line.starts_with("Cannot")), "{said:?}");
+    assert!(!said.iter().any(|line| line.starts_with("Can't")), "{said:?}");
     rig.drain(rig.guid("Bravo"));
     let [x, y, z] = place(&rig, "Bravo");
     let said = rig.realm("Bravo", &format!("goto {} {y} {z}", x + 20.0));
-    assert!(said.iter().any(|line| line.contains("a GM holds you here")), "{said:?}");
+    assert!(said.iter().any(|line| line.contains("a GM is keeping you here")), "{said:?}");
     assert_eq!(place(&rig, "Bravo"), [x, y, z]);
 
     rig.logout("Charlie");
@@ -194,8 +194,8 @@ fn server_rules_a_held_player_cannot_teleport_away_and_full_coins_are_refused() 
         assert_eq!(game(&rig, "Alpha").cheats_used, marked, "{command}: only the shop's button leaves no mark");
     }
     let before = facts(&rig, "Bravo");
-    assert_eq!(rig.realm("Bravo", "sc 5000"), ["On this server the host decides about Station Cash."]);
-    assert_ne!(rig.realm("Bravo", "sc 5001"), ["On this server the host decides about Station Cash."]);
+    assert_eq!(rig.realm("Bravo", "sc 5000"), ["On this server, only the host can give out Station Cash."]);
+    assert_ne!(rig.realm("Bravo", "sc 5001"), ["On this server, only the host can give out Station Cash."]);
     assert_eq!(facts(&rig, "Bravo"), before);
 }
 
@@ -402,7 +402,7 @@ fn server_rules_a_report_reaches_the_host_with_what_was_really_said() {
     let string = |text: &str| [&(text.len() as u32).to_le_bytes()[..], text.as_bytes()].concat();
     let old = [&[68, 0, 1, 0][..], &string("bravo test"), &[1, 0, 0, 0], &[0; 4], &string("made up"), &[0; 8]].concat();
     let said = send(&mut rig, other, &old);
-    assert!(said.len() == 1 && String::from_utf8_lossy(&said[0]).contains("is kept for the host"), "{said:?}");
+    assert!(said.len() == 1 && String::from_utf8_lossy(&said[0]).contains("was saved for this server's host"), "{said:?}");
     let newest = read().remove(0);
     assert_eq!((newest.from.character, newest.about.character, newest.kind), (other, from, Kind::NotSaid));
     assert_eq!(newest.about_account, theirs, "also after they left");

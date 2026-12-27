@@ -118,7 +118,7 @@ fn settings_render_fingerprint_copy_button_and_host_instruction() {
     let visible = format!("{:?}", output.shapes);
     assert!(visible.contains("Short fingerprint to compare: 0011-2233-4455-6677"));
     assert!(
-        visible.contains("An open realm makes your account on your first PLAY. If your host lists players, send them this key.")
+        visible.contains("On an open realm, your account is made the first time you play. If your host only lets in people on a list, send them this key.")
     );
     let actual: Vec<_> = launcher
         .focus_targets
@@ -166,7 +166,7 @@ fn server_credentials_leave_the_focus_walk_until_advanced_is_open() {
 fn key_generation_errors_keep_auth_error_messages() {
     assert_eq!(
         app::auth_error_message(AuthError::RandomUnavailable),
-        "This computer could not make a secure key. Restart it, then try again."
+        "This computer couldn't create a secure key. Restart it, then try again."
     );
 }
 

@@ -110,7 +110,7 @@
         "telegraph": {
          "say": {
           "text_id": 7490607,
-          "how": "red"
+          "how": "notice_red"
          },
          "ms": 2000,
          "attack": "tales_overlord"

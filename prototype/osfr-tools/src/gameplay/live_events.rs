@@ -678,7 +678,7 @@ impl Gameplay {
     /// refused caller never reaches the file.
     fn event_season_command(&mut self, args: &[&str]) -> String {
         if !self.may_run("season") {
-            return "Cannot do that: your account role does not allow this command.".into();
+            return "Can't do that: your account role doesn't allow this command.".into();
         }
         let Some(areas) = self.event_watch.seasons.as_ref() else {
             return "The event calendar is not loaded.".into();

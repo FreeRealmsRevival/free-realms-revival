@@ -331,11 +331,16 @@ pub(crate) struct Finish {
     pub(crate) won: bool,
     pub(crate) score: u32,
     pub(crate) elapsed_seconds: u32,
+    /// For a board game that shares this (Treasure War).
+    pub(crate) moves: Option<u32>,
 }
 
 impl Activity for Finish {
     fn score(&self) -> u32 {
         self.score
+    }
+    fn moves(&self) -> Option<u32> {
+        self.moves
     }
     fn finish(&self) -> Option<ActivityFinish> {
         Some(ActivityFinish {
@@ -611,6 +616,7 @@ impl MusicGame {
             // Clamped to the song's bound, which fits an i32; `as` floors a finite total.
             score: score.min(play.level.max_score) as u32,
             elapsed_seconds: u32::try_from(elapsed).unwrap_or(u32::MAX),
+            moves: None,
         };
         // `finish` changes nothing on an error.
         let wheel = self.wheel(play.level.row.game_id).cloned();

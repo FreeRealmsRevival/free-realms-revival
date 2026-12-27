@@ -338,7 +338,7 @@ pub fn apply_grant(
         }
         if paid < grant.sc {
             sc_replies.push(crate::chat::system(
-                "Station Cash is at its maximum, so the rest of this reward was not paid.",
+                "You can't hold any more Station Cash, so you didn't get the rest of this reward.",
             ));
         }
     }

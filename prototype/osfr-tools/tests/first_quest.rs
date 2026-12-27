@@ -1,0 +1,207 @@
+//! A new character's first two quests through the server's own path: the release content, a live
+//! gateway load, login, and the packets the client sends. Each test reads what it would be sent.
+#[path = "common/content_copy.rs"]
+#[allow(dead_code)]
+mod content_copy;
+#[path = "common/gateway_packets.rs"]
+#[allow(dead_code)]
+mod gateway_packets;
+
+use gateway_packets::{body, interact, login_with_version, select, wrap};
+use osfr_tools::{
+    character_store::CharacterState, chat, gameplay::GameplayState, gateway::Gateway,
+    startup_world::parse_add_npc,
+};
+use serde_json::Value;
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    sync::OnceLock,
+};
+
+const GUID: u64 = 0x0f15_0001;
+const BRAWLER: i32 = 43;
+const HEROS_JOURNAL: u32 = 910_001;
+const LAST_BEST_HOPE: u32 = 910_002;
+/// "Defend Darkthorne from the Gloam".
+const DEFEND: u32 = 4_419_610;
+
+/// The release content, built once per test binary.
+fn release() -> &'static Path {
+    static CONTENT: OnceLock<PathBuf> = OnceLock::new();
+    CONTENT.get_or_init(|| {
+        let from = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("first-quest-release");
+        let _ = fs::remove_dir_all(&root);
+        content_copy::copy_tree(&from.join("data/content"), &root);
+        content_copy::copy_tree(&from.join("data/release"), &root);
+        root
+    })
+}
+
+type Packets = Vec<Vec<u8>>;
+
+/// A new character between Darkthorne and the book.
+struct Player {
+    gateway: Gateway,
+    now: u64,
+    darkthorne: u64,
+    book: u64,
+    pappy: Option<u64>,
+}
+
+impl Player {
+    fn new() -> Self {
+        let mut state = Gateway::content_state(release()).unwrap();
+        state.guid = GUID;
+        state.zone_id = 0;
+        state.position = [-1899.0, -39.7, 415.0];
+        Self::load(state, None)
+    }
+
+    fn load(state: CharacterState, saved: Option<GameplayState>) -> Self {
+        let content = release();
+        let gateway = Gateway::load_live(None, state, content, saved).unwrap();
+        let mut player = Self { gateway, now: 0, darkthorne: 0, book: 0, pappy: None };
+        let manifest: Value =
+            serde_json::from_slice(&fs::read(content.join("startup/manifest.json")).unwrap()).unwrap();
+        let version = manifest["client_version"].as_str().unwrap();
+        player.gateway.handle_at(&login_with_version(GUID, version), 0).unwrap();
+        let world = player.loaded();
+        let named = |name: &str| {
+            let drawn = world.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]));
+            let mut npcs = drawn.filter_map(|p| parse_add_npc(p).ok());
+            npcs.find(|npc| npc.npc_name == name).map(|npc| npc.actor_id)
+        };
+        player.darkthorne = named("Darkthorne").expect("Darkthorne");
+        player.book = named("Hero's Journal").expect("the book");
+        player.pappy = named("Pappy Farnum");
+        player
+    }
+
+    fn send(&mut self, inner: &[u8]) -> Packets {
+        self.now += 1_000;
+        let outcome = self.gateway.handle_at(&wrap(inner), self.now).unwrap();
+        outcome.replies.iter().map(|reply| body(reply).to_vec()).collect()
+    }
+
+    /// The client's two messages once a scene has loaded.
+    fn loaded(&mut self) -> Packets {
+        let mut packets = self.send(&[13, 0]);
+        packets.extend(self.send(&[10, 0]));
+        packets
+    }
+
+    fn talk(&mut self, guid: u64) -> Packets {
+        self.send(&interact(guid));
+        self.send(&select(guid, 1))
+    }
+
+    /// 49/2, the answer to an offer.
+    fn answer(&mut self, quest: u32, yes: bool) -> Packets {
+        let mut reply = vec![49, 0, 2, 0, 0, 0];
+        reply.extend(quest.to_le_bytes());
+        reply.push(u8::from(yes));
+        self.send(&reply)
+    }
+
+    /// Takes the first quest and uses the book. Returns the answer to the book.
+    fn read_the_book(&mut self) -> Packets {
+        self.talk(self.darkthorne);
+        let mut job = vec![26, 0, 13, 0];
+        job.extend(BRAWLER.to_le_bytes());
+        self.send(&job);
+        self.talk(self.book)
+    }
+}
+
+/// The last 47/14 of a batch: the quest and the actor it leads to.
+fn pin(packets: &Packets) -> Option<(u32, u64)> {
+    let pin = packets.iter().rev().find(|p| p.starts_with(&[47, 0, 14]))?;
+    (pin[3] == 1).then(|| {
+        let quest = u32::from_le_bytes(pin[4..8].try_into().unwrap());
+        (quest, u64::from_le_bytes(pin[16..24].try_into().unwrap()))
+    })
+}
+
+#[test]
+fn the_way_back_to_the_giver_has_a_pin() {
+    let mut player = Player::new();
+    let used = player.read_the_book();
+    assert_eq!(pin(&used), Some((HEROS_JOURNAL, player.darkthorne)));
+}
+
+/// The quest a batch offers with 49/1.
+fn offer(packets: &Packets) -> Option<u32> {
+    let offer = packets.iter().find(|p| p.starts_with(&[49, 0, 1, 0]))?;
+    Some(u32::from_le_bytes(offer[6..10].try_into().unwrap()))
+}
+
+#[test]
+fn the_second_quest_is_offered_at_the_hand_in_and_can_be_declined() {
+    let mut player = Player::new();
+    player.read_the_book();
+    let handed_in = player.talk(player.darkthorne);
+    let done = handed_in.iter().position(|p| p.starts_with(&[49, 0, 4, 0])).expect("the first quest is done");
+    let next = handed_in.iter().position(|p| p.starts_with(&[49, 0, 1, 0])).expect("the next offer");
+    assert!(done < next);
+    assert_eq!(offer(&handed_in), Some(LAST_BEST_HOPE));
+
+    let declined = player.answer(LAST_BEST_HOPE, false);
+    assert!(!declined.iter().any(|p| p.starts_with(&[49, 0, 3, 0])), "declined, yet added");
+    assert_eq!(player.gateway.state().zone_id, 0, "declined, yet in the cave");
+    assert_eq!(offer(&player.talk(player.darkthorne)), Some(LAST_BEST_HOPE), "she asks again");
+    let accepted = player.answer(LAST_BEST_HOPE, true);
+    assert!(accepted.iter().any(|p| p.starts_with(&[49, 0, 3, 0])));
+}
+
+/// Pappy's words and the reward come before the quest is paid.
+#[test]
+fn an_opening_quest_ends_with_its_end_screen() {
+    const PAPPY_THANKS: u32 = 4_419_565;
+    let mut player = Player::new();
+    player.read_the_book();
+    let coins = |player: &Player| player.gateway.snapshot().gameplay.unwrap().inventory.coins;
+    player.talk(player.darkthorne);
+    // The cave is won and she sent the player on: straight to that save, and next to Pappy.
+    let mut save = player.gateway.snapshot();
+    let stages = &mut save.gameplay.as_mut().unwrap().opening.as_mut().unwrap().stages;
+    let hope = stages.get_mut(&LAST_BEST_HOPE).unwrap();
+    (hope.accepted, hope.counts) = (true, vec![1, 0]);
+    save.character.position = [-2182.0, -31.5, 328.0];
+    let mut player = Player::load(save.character, save.gameplay);
+    let before = coins(&player);
+    let pappy = player.pappy.expect("Pappy Farnum");
+    let screen = player.talk(pappy);
+    let end = screen.iter().find(|p| p.starts_with(&[49, 0, 13, 0])).expect("the end screen");
+    assert_eq!(end[18..22], PAPPY_THANKS.to_le_bytes());
+    assert_eq!(coins(&player), before);
+    let mut close = vec![49, 0, 14, 0, 0, 0];
+    close.extend(LAST_BEST_HOPE.to_le_bytes());
+    let paid = player.send(&close);
+    assert!(coins(&player) > before);
+    assert_eq!(offer(&paid), Some(910_003), "he goes on with his own quest");
+    let after = coins(&player);
+    player.send(&close);
+    assert_eq!(coins(&player), after, "a second close pays nothing");
+}
+
+#[test]
+fn the_cave_names_its_goal_and_leaving_it_shows_the_way_back_in() {
+    let mut player = Player::new();
+    player.read_the_book();
+    player.talk(player.darkthorne);
+    player.answer(LAST_BEST_HOPE, true);
+    assert_ne!(player.gateway.state().zone_id, 0, "the cave");
+    let cave = player.loaded();
+    let goal = cave.iter().find(|p| p.starts_with(&[47, 0, 1])).expect("a row in the Goals box");
+    assert_eq!(goal[11..15], DEFEND.to_le_bytes());
+
+    let mut left = player.send(&chat::local_request("realm exit"));
+    left.extend(player.loaded());
+    assert_eq!(player.gateway.state().zone_id, 0);
+    assert_eq!(pin(&left), Some((LAST_BEST_HOPE, player.darkthorne)));
+    let guid = player.darkthorne.to_le_bytes();
+    let marked = |p: &Vec<u8>| p.starts_with(&[35, 0, 10, 0]) && p.windows(8).any(|w| w == guid);
+    assert!(left.iter().any(marked), "a mark over Darkthorne");
+}

@@ -1,27 +1,27 @@
 # Host a server from the command line
 
-`freerealms-server` runs a Free Realms Revival server without the launcher, on Windows, Linux or a Mac. It is for a
+`freerealms-server` runs a Free Realms Revival server without the launcher, on Windows, Linux or a Mac. It's for a
 computer that stays on, such as a spare PC or a rented server. To play with friends for an evening, use **Host** in
-the launcher: that is easier.
+the launcher instead. It's easier.
 
-**Never rented a server before?** [Rent a server for your realm](hosting/README.md) goes through it step by step.
+**Never rented a server before?** [Rent a server for your realm](hosting/README.md) walks you through it step by step.
 
 This is an unofficial fan project, not affiliated with Daybreak Game Company or Sony.
 
-> This is new. It was tested on Windows, on one computer, without friends on other computers. On Linux automatic tests
-> run it on Ubuntu, but nobody has played on it with the real game yet. On a Mac it was
-> started and stopped on one computer with Apple Silicon. The same game servers, started there by the launcher, carried
-> one player with the real game for a few minutes. Nobody has joined a Mac server from another computer, and no Intel Mac
-> has run it.
+> This is new. We've tested it on one Windows computer, without friends joining from other computers. On Linux, automatic tests
+> run it on Ubuntu, but nobody has played on it with the real game yet. On a Mac, we've
+> started and stopped it on one computer with Apple silicon. One player also played the real game there for a few minutes, with
+> the same game servers started by the launcher. Nobody has joined a Mac server from another computer, and nobody has run it
+> on an Intel Mac.
 
 ## What you need
 
 - **The server download** for your system, from our
-  [download page](https://thomasc33.github.io/free-realms-revival/download.html). Unpack all of it and keep its files
-  together: the programs only work with others from the same version.
+  [download page](https://thomasc33.github.io/free-realms-revival/download.html). Unpack all of it and keep the files
+  together, because the programs only work with others from the same version.
 - **Your own copy of the game**, installed by the launcher. The server copies a few things out of it: some
-  tables from the `Resources` folder, the English text and a login key. We may not give you these. Your game is never changed.
-- **The world content.** The Windows and Mac downloads have it. On Linux, `prepare.py` in the server download fetches it (about
+  tables from the `Resources` folder, the English text and a login key. We're not allowed to give you these. Your game is never changed.
+- **The world content.** The Windows and Mac downloads include it. On Linux, `prepare.py` in the server download fetches it (about
   650 MB).
 
 ## Windows
@@ -33,24 +33,24 @@ Unpack `free-realms-server-windows-x86_64.zip`, then open PowerShell in the fold
 .\freerealms-server run
 ```
 
-`setup` asks what your server is called and who may join. It finds the launcher's game by itself. If your game is
+`setup` asks what your server is called and who may join. It finds the launcher's copy of the game automatically. If your game is
 somewhere else, add `--game "D:\Games\Free Realms"`.
 
 Keep the window open while people play. **Ctrl+C** saves everything and stops. Type other commands in a second window.
 
-The download leaves out the shape of the land (570 MB). Without it creatures may walk through hills. If the launcher on
-this computer has played once, `setup` copies the land from it. Otherwise copy the folder
+The download doesn't include the shape of the land (570 MB). Without it, creatures may walk through hills. If you've played with the launcher on
+this computer before, `setup` copies the land from there. Otherwise, copy the folder
 `%LOCALAPPDATA%\FreeRealmsExpanded\server\terrain` from a computer that has it into your server folder.
 
-**To update:** stop the server and make a backup first. Once somebody has played on the new version, the old one no longer
-opens their character, so this backup is the only way back.
+**To update:** stop the server and make a backup first. An older version can't always open what a newer one has saved, so this
+backup is the safe way back. For 0.8.0, see "Going back" under [Backups](#backups).
 
 ```powershell
 .\freerealms-server stop
 .\freerealms-server backup
 ```
 
-Then unpack the new download over the old one, and bring in the new world content. Your players and settings stay.
+Then unpack the new download over the old one, and add the new world content. You keep your players and settings.
 
 ```powershell
 .\freerealms-server setup --yes --content content
@@ -58,10 +58,10 @@ Then unpack the new download over the old one, and bring in the new world conten
 
 ## Mac
 
-The download is `free-realms-server-macos-universal.zip`, for Apple Silicon and Intel, macOS 11 or later. It needs no Wine
-and no Rosetta 2. It is new: v0.5.1 and older versions have no Mac server.
+The download is `free-realms-server-macos-universal.zip`, for Apple Silicon and Intel, macOS 11 or later. It doesn't need Wine
+or Rosetta 2. It's new: v0.5.1 and older versions don't have a Mac server.
 
-Apple has not checked these programs, so macOS stops them the first time. `READ-ME-FIRST.txt` in the download says how
+Apple hasn't checked these programs, so macOS blocks them the first time. `READ-ME-FIRST.txt` in the download says how
 to check the file and how to allow the programs. Nobody has tried those steps with a downloaded file yet. In Terminal,
 in the unpacked folder:
 
@@ -70,9 +70,9 @@ in the unpacked folder:
 ./freerealms-server run
 ```
 
-`setup` finds the game of the launcher on this Mac by itself, and copies the land from it, too. Is your game somewhere
-else? Then name the folder with `FreeRealms.exe`: `--game "/path/to/your/game/folder"`. Without the launcher's copy the
-land is missing, as in the Windows download. A Mac that sleeps stops the realm; `caffeinate -i ./freerealms-server run` keeps it awake.
+`setup` finds the launcher's copy of the game on this Mac automatically and copies the land from it too. If your game is somewhere
+else, add the folder that contains `FreeRealms.exe`: `--game "/path/to/your/game/folder"`. Without the launcher's copy, the
+land is missing, as in the Windows download. If the Mac goes to sleep, the realm stops. `caffeinate -i ./freerealms-server run` keeps it awake.
 
 ## Linux
 
@@ -88,8 +88,8 @@ sudo -u free-realms bin/freerealms-server setup --data /var/lib/free-realms-serv
 sudo -u free-realms bin/freerealms-server run --data /var/lib/free-realms-server
 ```
 
-It refuses to run as root. To start it with the computer, use the systemd service from the download. It runs without
-any privilege and can write only to the server's own folder:
+It won't run as root. To start it automatically with the computer, use the systemd service from the download. The service runs without
+special privileges and can only write to the server's own folder:
 
 ```sh
 sudo cp free-realms-server.service /etc/systemd/system/
@@ -124,16 +124,16 @@ Before you go public, know this:
 
 - Everyone who joins can see your internet address.
 - Strangers and bots will try the ports, day and night, and someone can flood your connection.
-- What the old game sends is not scrambled.
+- The old game's traffic isn't encrypted.
 - Use a rented server or a spare computer, not the one with your photos and passwords.
 
 Open only these ports, and nothing else: **UDP 20041**, **UDP 20042**, **TCP 20043** and **TCP 17782**. The last one is for the
-card game and the High Scores pages: if it stays closed, players who join have neither, and the rest works.
+card game and the High Scores pages. If it stays closed, players who join don't get either one, but everything else works.
 
 A second world on the same computer, or another program, may already use TCP 17782. Then the server starts without card
-games and says so, and players who try one are told. The card games start by themselves once the port is free.
+games and says so, and players who try one get a message. The card games start on their own once the port is free.
 
-On a public server only people you invited can make an account. `setup --anyone` changes that.
+On a public server, only people you invite can make an account. `setup --anyone` changes that.
 
 ## Accept the terms
 
@@ -164,8 +164,8 @@ A server only for your own computer never asks.
 freerealms-server invite pip
 ```
 
-This lets someone make an account with the name `pip`, and prints what to send them. They paste it in the launcher.
-The launcher then shows a fingerprint. It must be the same as the one you see.
+This lets someone make an account with the name `pip`, and prints what to send them. They paste it into the launcher.
+The launcher then shows a fingerprint. It must match the one you see.
 
 ## While it runs
 
@@ -191,12 +191,12 @@ freerealms-server admin add YOUR-NAME
 freerealms-server cheat "coins 1000"
 ```
 
-An admin can do everything, so do not give this to people you do not know well. `cheat` works on your own character,
+An admin can do everything, so don't make anyone an admin unless you know them well. `cheat` works on your own character,
 and only while you are playing.
 
 ## Choose the rules
 
-`setup` asks whether you want to change the rules. You can also name single ones, with the server stopped:
+`setup` asks whether you want to change the rules. You can also set just some of them while the server is stopped:
 
 ```sh
 freerealms-server setup --yes --cheats on --starting-coins 500 --starting-station-cash 100 --xp-rate 200
@@ -204,44 +204,44 @@ freerealms-server setup --yes --cheats on --starting-coins 500 --starting-statio
 
 | In `server.conf` | Flag | What it does |
 |---|---|---|
-| `cheats` | `--cheats on` or `off` | `off` (the start): only admins can cheat. `on`: see below. |
-| `starting_coins` | `--starting-coins N` | Coins of a new character, 0 to 1000000. Empty, or `game`: the usual game (none). |
-| `starting_station_cash` | `--starting-station-cash N` | The same for Station Cash. Empty, or `game`: the usual small welcome. |
-| `coin_rate`, `xp_rate` | `--coin-rate N`, `--xp-rate N` | Coins and XP earned by playing, in percent: 100 is the usual game, 200 is double, 1000 is the most. Trades, sales, refunds and codes stay as they are. |
-| `team_dungeons` | `--team-dungeons on` or `off` | `on` (the start): the dungeons a group enters together are open. `off`: nobody can start one. |
-| `team_size` | `--team-size N` | The most players in one team dungeon, 1 to 10 (10 at the start). A dungeon made for fewer keeps its own number. |
-| `duels` | `--duels on`, `off` or `even` | `on` (the start): a player can challenge another one to a duel from the click wheel. Both have to agree, and nothing is won or lost. `off`: nobody can. `even`: they can, and a low level has the same chance as a high one. |
-| `leaderboards` | `--leaderboards on` or `off` | `on` (the start): the High Scores page of a minigame shows the best scores and times of your players. The server shows them to any device that shares an internet address with somebody who is playing on it at that moment, and to nobody else. `off`: the pages are closed and no new runs are kept. What was saved stays in the `leaderboards` folder beside the character saves until you delete it. |
+| `cheats` | `--cheats on` or `off` | `off` (the default): only admins can cheat. `on`: see below. |
+| `starting_coins` | `--starting-coins N` | Coins a new character starts with, 0 to 1000000. Empty or `game`: the normal amount (none). |
+| `starting_station_cash` | `--starting-station-cash N` | The same for Station Cash. Empty or `game`: the normal small welcome gift. |
+| `coin_rate`, `xp_rate` | `--coin-rate N`, `--xp-rate N` | Coins and XP earned by playing, in percent: 100 is normal, 200 is double, 1000 is the maximum. Trades, sales, refunds and codes don't change. |
+| `team_dungeons` | `--team-dungeons on` or `off` | `on` (the default): groups can enter team dungeons. `off`: nobody can start one. |
+| `team_size` | `--team-size N` | The most players in one team dungeon, 1 to 10 (the default is 10). A dungeon made for fewer players keeps its own limit. |
+| `duels` | `--duels on`, `off` or `even` | `on` (the default): a player can challenge another one to a duel from the click wheel. Both have to agree, and nothing is won or lost. `off`: nobody can. `even`: they can, and a low level has the same chance as a high one. |
+| `leaderboards` | `--leaderboards on` or `off` | `on` (the default): the High Scores page of a minigame shows the best scores and times of your players. The server shows them to any device that shares an internet address with somebody who is playing on it at that moment, and to nobody else. `off`: the pages are closed and no new runs are kept. What was saved stays in the `leaderboards` folder beside the character saves until you delete it. |
 
 To clear old leaderboards, stop the server and delete the files in the `leaderboards` folder that end in `.other-world`
 (boards of a world that was here before this one) or `.damaged` (boards the server couldn't read). Deleting a character
 takes it off the boards in use, but not out of those files.
 
-A character gets its start once, when it first enters the world. That includes a character made before you set the
-numbers that never entered. A character that already played never gets it, also when its old save holds only pets or
-houses, and changing the numbers later changes nothing for it. A player who deletes a
-character and makes a new one gets a new start, so large numbers can be collected that way.
+A character gets its starting coins and Station Cash once, when it first enters the world. That includes a character made before you set the
+numbers, if it never entered. A character that has already played never gets them, even if its old save only has pets or
+houses, and changing the numbers later doesn't affect it. A player who deletes a
+character and makes a new one gets them again, so players can collect large amounts that way.
 
-**With cheats on,** every player can type these in the chat, for their own character only:
+**With cheats on,** every player can type these in chat, for their own character only:
 
 - `realm level 10` sets the level of the job they are using
 - `realm coins 500` gives coins
 - `realm give 5` or `realm give 5 2` gives an item by its number
-- `realm goto NAME`, `realm goto X Z` or `realm goto X Y Z` moves them within the zone, to a character of the game
+- `realm goto NAME`, `realm goto X Z` or `realm goto X Y Z` moves them within the zone, to a game character
   or a place
 
-They cannot do anything to another player, find or follow one, or use an admin's or moderator's powers. They can
-still trade or give away what they made this way, as with anything they own.
+They can't do anything to another player, find or follow one, or use an admin's or moderator's powers. They can
+still trade or give away what they get this way, like anything else they own.
 
-**Cheats leave a mark that stays.** From the first start with cheats on, `status` and your entry in the public list
-say "cheats have been used" about this world, also after you turn them off, restore an older backup or
-import a world. A character that used a cheat is marked too, admins included: see the last column of `players --all`. The marks are
-plain files on your computer. They help an honest host tell players the truth; they are not proof, because anyone
+**Cheats leave a permanent mark.** After you start the server with cheats on for the first time, `status` and your entry in the public list
+say "cheats have been used" about this world, even after you turn them off, restore an older backup or
+import a world. A character that used a cheat is marked too, including admins: see the last column of `players --all`. The marks are
+plain files on your computer. They help an honest host tell players the truth. They aren't proof, because anyone
 can change their own server and its files.
 
 ## Rude words
 
-New characters and guilds cannot have a rude name. In chat, letters, guild messages and the texts of listed houses, rude
+New characters and guilds can't have rude names. In chat, letters, guild messages and the texts of listed houses, rude
 words become stars: the message still arrives, and nobody is punished. To add words, or to allow one, make a text file
 `name-filter.txt` in the `state` folder of your server folder, with one word on each line:
 
@@ -251,56 +251,56 @@ turnip
 !scunthorpe
 ```
 
-`turnip` counts when it stands alone, `*turnip` also inside other words, and `!` allows a word. Digits for letters and
-doubled letters make no difference, nor do spaces between single letters. The file counts at once, without a restart.
-Names and texts that are already saved stay as they are. The words that are always there are in
+`turnip` blocks the word on its own, `*turnip` also blocks it inside other words, and `!` allows a word. Using digits for letters,
+doubling letters or putting spaces between them doesn't get around the filter. Changes to the file work right away, without a restart.
+Names and texts that are already saved don't change. The built-in words are in
 `prototype/osfr-tools/data/name_filter.txt`.
 
 ## Player reports
 
-A player can report another one: in the old game with a click on the name in the chat, or with `/report NAME`. The phone
-app has a page for it. The player is told whether the report was kept. The other one is not told, and nobody is punished
-by a report: you decide.
+Players can report each other. In the old game, they click the name in chat or type `/report NAME`. The phone
+app has a page for it. The player who reports is told if the report was saved. The other player isn't told, and a report doesn't punish
+anyone. You decide what to do.
 
 ```sh
 freerealms-server reports
 freerealms-server reports --all
 ```
 
-It shows who reported whom, when and why, and the last lines that person wrote to the reporter lately: up to 30 private
-ones and 30 others, as they were written, without stars. The lines come from the server, not from the reporter, so
-nobody can make them up. What a player wrote always stands behind a `>`, and `[...]` in it means that the middle of a
-line of more than 500 characters is left out. "The server remembers no lines" does not mean that nothing was written: it
-forgets them an hour after the last one, and when it restarts.
+It shows who reported whom, when and why, and the latest lines that person wrote to the reporter: up to 30 private
+ones and 30 others, exactly as they were written, without stars. The lines come from the server, not from the reporter, so
+nobody can make them up. What a player wrote always comes after a `>`. If a line is longer than 500 characters, the middle is
+cut and replaced with `[...]`. "The server remembers no lines" doesn't mean that nothing was written: the server
+forgets lines an hour after the last one, and when it restarts.
 
-To keep somebody out, use the account number from the report. It stays right when the character was deleted or renamed; a
-name may belong to somebody else by now.
+To keep someone out, use the account number from the report. It still works if the character was deleted or renamed. A
+name may belong to someone else by now.
 
 ```sh
 freerealms-server ban --account 12
 ```
 
-`mute`, `kick`, `unban` and `unmute` take `--account` too. A number in a report is never given to somebody else, also when
-you restore an old backup. An account made after that backup is gone then, and so is a ban on it.
+`mute`, `kick`, `unban` and `unmute` take `--account` too. A number in a report is never given to anyone else, even if
+you restore an old backup. But accounts made after that backup are gone, and so are any bans on them.
 
-- Look now and then: the server does not tell you about a new report.
+- Check now and then, because the server doesn't tell you about new reports.
 - Each account can send five reports an hour.
-- A report is deleted after 90 days while the server runs, or earlier when there are very many: then the oldest of whoever
-  sent the most. A clock that jumps ahead deletes nothing at once.
-- "Reports cannot be read" means that lines in the file are damaged or from a newer version. They stay in the file, also
-  after 90 days, until you repair or delete them. If they fill the file (8 MB), new reports are lost; the list says so.
+- A report is deleted after 90 days while the server runs, or sooner if there are too many. In that case, the server deletes the oldest report from whoever
+  sent the most. If the clock jumps ahead, nothing is deleted right away.
+- "Can't be read" means that lines in the file are damaged or from a newer version. They stay in the file, even
+  after 90 days, until you repair or delete them. If they fill the file (8 MB), new reports are lost, and the list tells you.
 - To delete all reports, stop the server and delete everything in the `reports` folder in your server folder.
-- **Keep them to yourself.** They hold private messages, perhaps of children, and account numbers. They are in no backup,
-  no log and not in the public list.
-- If somebody asks a child for pictures, an address or a meeting, keep a copy of the report and tell the police.
+- **Keep them to yourself.** They contain account numbers and private messages, possibly from children. They aren't in any backup
+  or log, or on the public list.
+- If someone asks a child for pictures, an address or a meeting, keep a copy of the report and tell the police.
 
 A server that you host with the launcher takes reports too. Read them on its **Host** page: the button there says how many
-there are, also while your realm does not run.
+there are, even when your realm isn't running.
 
 ## Mods
 
 Mods change your world, and can give players new pictures and sounds. They go in the `mods` folder of your server
-folder and count from the next start.
+folder and take effect the next time the server starts.
 
 ```sh
 freerealms-server mods
@@ -321,16 +321,34 @@ freerealms-server backup
 freerealms-server restore FOLDER
 ```
 
-`backup` prints the folder it made. It holds the server's secret keys: keep it to yourself.
-`restore` deletes nothing: the world that was here moves into `backups`, and it says where. If it is cut off, for
-example by a power cut, `run` or `setup` finishes it or puts the earlier world back. If two worlds are then in the
-folder, it changes nothing and prints the steps to keep either. `doctor` only looks: it never moves a world.
-Do not go back to an older version while a restore is unfinished: its `restore` deletes the earlier world in `state.previous`.
+`backup` prints the folder it made. It contains the server's secret keys, so keep it to yourself.
+`restore` doesn't delete anything. It moves your current world into `backups` and tells you where. If it's interrupted, for
+example by a power outage, `run` or `setup` finishes it or puts the earlier world back. If there are two worlds in the
+folder after that, it doesn't change anything and shows you how to keep either one. `doctor` only checks. It never moves a world.
+Don't go back to an older version while a restore is unfinished, because the older `restore` deletes the earlier world in `state.previous`.
 
-**Going back from 0.8.0 to 0.7.3 or older:**
+**Going back from 0.8.0 to 0.7.4 or older:**
 
-Before you start an older `freerealms-server`, delete the lines `team_dungeons` and `team_size` from `server.conf`.
-An older version refuses to start with them.
+The recommended way is the copy that 0.8.0 made at its first start, `backups/freerealms-from-0.7-or-older-...`. Restore it as
+described above. Anything played since then is lost.
+
+A server with fewer than about 150 accounts can also go back with the world as it is now. Stop the server and make a backup first.
+With more accounts only the copy works, because older versions can't read a longer list of accounts.
+
+Either way, delete the lines `team_dungeons`, `team_size`, `duels`, `leaderboards` and `listed` from `server.conf` before you start
+the older `freerealms-server`, if they are there. An older version refuses to start with them. The older version also needs its own
+world content: unpack its whole download, not only the program, and run `freerealms-server setup --yes --content content` there.
+
+If you keep your present world, this is different for your players until the server runs 0.8.0 again:
+
+- Quests that are new in 0.8.0 are missing from the quest list. Most come back with their progress. 56 of them, 25 for the Pet
+  Trainer, were already in 0.7.4 but switched off: if one of those is running, it starts over in 0.8.0. Finished quests stay finished.
+- Crops on the farm are out of sight. The topsoil stays, and the plants are back in 0.8.0.
+- New seeds and items stay in the bag, but the seeds can't be planted.
+- Players keep the Pet Trainer job and its stars, but not its new activities.
+- There are no player duels, High Scores, card tournaments or team dungeons.
+
+Ask your players to change to a job other than Pet Trainer before you go back. We haven't tried it with Pet Trainer as the active job.
 
 ## Bring your launcher world along (Windows)
 
@@ -340,14 +358,14 @@ Close the game, then import into a new server:
 .\freerealms-server setup --import launcher
 ```
 
-The launcher's world stays as it is; this makes a copy. On your new server you sign in with another key. Join it with
+This makes a copy, so the launcher's world doesn't change. On your new server, you sign in with a different key. Join it with
 the name `local`, copy the public key the launcher shows, and allow it:
 
 ```powershell
 .\freerealms-server allow-key local KEY
 ```
 
-A server made here cannot be turned into a launcher world.
+You can't turn a server made here into a launcher world.
 
 ## When something is wrong
 
@@ -355,8 +373,8 @@ A server made here cannot be turned into a launcher world.
 freerealms-server doctor
 ```
 
-It checks the programs, the game data, the ports, the folder's permissions and the clock, and says what to do. More
-details are in the `logs` folder.
+It checks the programs, the game data, the ports, the folder's permissions and the clock, and tells you what to do. You'll find more
+details in the `logs` folder.
 
 | Where | Server folder |
 |---|---|
@@ -364,13 +382,13 @@ details are in the `logs` folder.
 | Mac | `~/Library/Application Support/FreeRealmsServer` |
 | Linux | `/var/lib/free-realms-server` if you made it there, else `~/.local/share/free-realms-server` |
 
-`server.conf` in that folder holds your settings, in plain text. **Never send anyone the `keys`, `state` or `reports` folder.**
+`server.conf` in that folder contains your settings as plain text. **Never send anyone the `keys`, `state` or `reports` folder.**
 
 ## Get on the public list
 
 Only for public servers. Your address and your GitHub name become public.
 
-The [server operator terms](Server-operator-terms.md) are a condition of the list too, and your entry names the version you
+The [server operator terms](Server-operator-terms.md) also apply to the list, and your entry names the version you
 accept, where everyone can see it. `--accept-terms` says that you do.
 
 ```sh
@@ -379,10 +397,10 @@ freerealms-server registry-entry --owner YOUR-GITHUB-NAME --region EU --accept-t
 
 It prints a file for the `servers` folder of this repository. Add it with a pull request.
 
-The file also says your rules: cheats, the start and the rates. Players see them in the launcher as "The host says".
-When you change the rules, make the file again and send the change.
+The file also lists your rules: cheats, starting coins and Station Cash, and rates. Players see them in the launcher under "The host says".
+If you change the rules, make the file again and send us the change.
 
-With `listed = yes` in `server.conf`, a player who presses Check in the list also sees how many are on your server,
-how many it takes, its version and whether it has mod packs. Anybody can ask for these numbers then, but no names are
-given. Before you go back by hand to version 0.7.3 or older, delete this line: those versions do not know it and do not
-start with it.
+With `listed = yes` in `server.conf`, a player who presses Check in the list also sees how many people are on your server,
+how many players it has room for, its version and whether it has mod packs. Anyone can request these numbers, but no names are
+shared. Before you go back to version 0.7.4 or older yourself, delete this line, because those versions don't know it and
+won't start.

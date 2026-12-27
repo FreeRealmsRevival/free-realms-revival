@@ -542,7 +542,7 @@ fn c3_a_lure_outside_fishing_is_refused_with_a_reason_and_kept() {
     assert_eq!(with_head(&owner, [36, 0, 1, 0]).len(), 1, "the client's cast failure");
     let said = inners(&owner)
         .iter()
-        .any(|p| String::from_utf8_lossy(p).contains("Use a lure while you are fishing."));
+        .any(|p| String::from_utf8_lossy(p).contains("You can only use a lure while you're fishing."));
     assert!(said, "and the reason: {owner:?}");
     assert!(with_head(&owner, [38, 0, 16, 0]).is_empty(), "no buff row");
     assert_eq!(rig.count(LURE), Some(1), "not spent");

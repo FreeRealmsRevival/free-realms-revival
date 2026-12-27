@@ -973,15 +973,15 @@ impl WarpRejection {
             WarpRejection::MalformedRequest(_) => return None,
             WarpRejection::UnknownDestination(_)
             | WarpRejection::LockedDestination(_)
-            | WarpRejection::NotAWarpstone(_) => "You have not attuned to that warpstone yet.",
+            | WarpRejection::NotAWarpstone(_) => "You haven't attuned to that warpstone yet.",
             WarpRejection::WrongZone(_) => "Warpstones only work in the open world.",
             WarpRejection::Blocked(Blocker::KnockedOut) => {
-                "You cannot use a warpstone while knocked out."
+                "You can't use a warpstone while you're knocked out."
             }
-            WarpRejection::Blocked(_) => "Finish what you are doing before using a warpstone.",
+            WarpRejection::Blocked(_) => "Finish what you are doing before you use a warpstone.",
             WarpRejection::Cooldown => "The warpstone needs a moment to recharge.",
             WarpRejection::SelfTarget | WarpRejection::TargetUnavailable => {
-                "You cannot teleport to that player."
+                "You can't teleport to that player."
             }
         })
     }

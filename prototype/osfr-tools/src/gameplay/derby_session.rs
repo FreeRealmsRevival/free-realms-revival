@@ -4,7 +4,7 @@ use super::*;
 const NO_CLASS_CONTENT: &str = "derby entry requires class content";
 /// (R) The results line when a goal row's finished match misses its goal: paid, not credited.
 pub const DERBY_GOAL_MISSED: &str =
-    "You didn't meet this derby's goal. The match still paid; try it again for the quest.";
+    "You didn't reach this derby's goal. You still got the match reward. Try again to finish the quest.";
 
 /// Predecessor saves recorded the job a connection-local match replaced. Current saves keep the
 /// profile itself on that job (`saved_profile_state`), so only an older save carries this marker.
@@ -246,7 +246,7 @@ impl Gameplay {
         // soccer route's rule); the derby owns the rest of 42/*.
         if crate::item_bar::use_wire::decode_immediate_activation(inner).is_some() {
             out.replies
-                .push(chat::system("Finish the derby before using equipment."));
+                .push(chat::system("Finish the derby before you use equipment."));
         }
         Ok(out)
     }

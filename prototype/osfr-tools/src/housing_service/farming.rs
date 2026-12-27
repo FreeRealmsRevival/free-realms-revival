@@ -198,7 +198,7 @@ impl HousingService {
             };
             return Ok(FarmDone {
                 outcome,
-                text: "You clear the used-up topsoil away.".into(),
+                text: "You clear away the used-up topsoil.".into(),
                 deed: Some(Deed { work: Work::ClearSoil, seed_item: 0 }),
                 ..FarmDone::default()
             });
@@ -224,7 +224,7 @@ impl HousingService {
             (Work::Harvest, format!("You harvest {crops} {name} and earn {points} farm points."))
         } else {
             let left = farm.time_left(content, bed);
-            let text = format!("The {name} is ripe in {}.", wait(left));
+            let text = format!("The {name} will be ripe in {}.", wait(left));
             return Ok(FarmDone { text, ..FarmDone::default() });
         };
         let seed_item = content.crop(crop).map_or(0, |crop| crop.seed_item);
@@ -247,7 +247,7 @@ impl HousingService {
         let refused = ServiceError::Refused;
         let (content, lot, bed) = self
             .bed(actor, |guid| guid == bed)
-            .ok_or(refused("Seeds grow only in topsoil on a farm."))?;
+            .ok_or(refused("Seeds only grow in topsoil on a farm."))?;
         let crop = content.crop_of_seed(seed_item).ok_or(refused("That can't be planted here."))?;
         let seed = (stock.instances().into_iter())
             .find(|instance| instance.definition_id == seed_item)

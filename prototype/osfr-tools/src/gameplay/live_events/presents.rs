@@ -175,7 +175,7 @@ impl Gameplay {
             }
             other => {
                 npc_event(serde_json::json!({"event": "big_present_refused", "error": other.err().map(|e| e.to_string())}));
-                out.replies.push(chat::system("Trina could not deliver your Polar Bear ride. Please try again."));
+                out.replies.push(chat::system("Trina couldn't give you your Polar Bear ride. Try again."));
             }
         }
     }

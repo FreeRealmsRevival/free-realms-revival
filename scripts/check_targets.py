@@ -103,9 +103,11 @@ def main():
     # The code that goes into the player's 32-bit FreeRealms.exe. It includes no header, so any clang can read it.
     if clang := shutil.which(os.environ.get("CLANG", "clang")):
         source = ROOT / "tools/client-fixes/interface_scale.c"
-        fine = subprocess.run([clang, "--target=i686-w64-mingw32", "-fsyntax-only", "-ffreestanding", "-Wall", "-Werror", str(source)]).returncode == 0
-        bad += not fine
-        print(f"{'tools/client-fixes':22}{'the game program, 32-bit':32}{'compiles' if fine else 'errors'}")
+        for switches, what in ([], "the game program, 32-bit"), (["-DREPAIRS_ONLY"], "the same, repairs only"):
+            command = [clang, "--target=i686-w64-mingw32", "-fsyntax-only", "-ffreestanding", "-Wall", "-Werror", *switches, str(source)]
+            fine = subprocess.run(command).returncode == 0
+            bad += not fine
+            print(f"{'tools/client-fixes':22}{what:32}{'compiles' if fine else 'errors'}")
     else:
         print("tools/client-fixes: not checked, there is no clang here")
     sys.exit(f"{bad} faults" if bad else 0)

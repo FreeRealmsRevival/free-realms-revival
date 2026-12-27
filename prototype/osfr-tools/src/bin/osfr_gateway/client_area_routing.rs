@@ -373,7 +373,7 @@ mod tests {
             scene.session.gateway.set_role(role);
             for text in ["realm halloween on", "realm event season halloween on", "/halloween on"] {
                 let replies = scene.exchange(&options, &typed(text), 300);
-                let refusal = "your account role does not allow this command";
+                let refusal = "your account role doesn't allow this command";
                 assert!(said(&replies, refusal), "{role:?}: {text}");
             }
         }

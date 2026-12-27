@@ -39,7 +39,7 @@ fn closed(saved: bool) -> &'static str {
     if saved {
         "The host closed this world. Your progress is saved."
     } else {
-        "The host closed this world. What you did last could not be saved."
+        "The host closed this world. Your last few actions couldn't be saved."
     }
 }
 
@@ -53,7 +53,7 @@ fn removed(banned_until: Option<u64>, now: u64) -> String {
         0..120 => (minutes, "minute"),
         120..2880 => (minutes.div_ceil(60), "hour"),
         2880..5_256_000 => (minutes.div_ceil(1440), "day"),
-        _ => return "The host banned you for good.".into(), // (R) ten years
+        _ => return "The host banned you permanently.".into(), // (R) ten years
     };
     format!("The host banned you for {count} {unit}{}.", if count == 1 { "" } else { "s" })
 }
@@ -137,5 +137,5 @@ fn the_words_fit_what_happened() {
     assert_eq!(ban(20), "The host banned you for 1 minute.");
     assert_eq!(ban(3_600), "The host banned you for 60 minutes.");
     assert_eq!(ban(86_400), "The host banned you for 24 hours.");
-    assert_eq!(removed(Some(u64::MAX), 1_000), "The host banned you for good.");
+    assert_eq!(removed(Some(u64::MAX), 1_000), "The host banned you permanently.");
 }

@@ -41,7 +41,7 @@ impl Turn {
                     std::thread::sleep(Duration::from_millis(100));
                 }
                 Err(TryLockError::WouldBlock) => {
-                    return Err("Another launcher window is getting the game ready right now. Wait until it is done, then try again.".into());
+                    return Err("Another launcher window is getting the game ready right now. Wait for it to finish, then try again.".into());
                 }
                 // A disk without locks must not stop the game.
                 Err(TryLockError::Error(_)) => return Ok(Self(None)),

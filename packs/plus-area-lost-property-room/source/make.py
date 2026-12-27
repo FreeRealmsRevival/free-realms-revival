@@ -101,13 +101,13 @@ if __name__ == "__main__":
     people.append(person(
         "Tick, Stocktaker", MONKEY, 351.0, 29.0, 289.5, WEST,
         "Three thousand and eleven. Three thousand and twelve. Three thousand and... oh, hello! Now I have lost my place. One. Two...",
-        [("What is this room?", "Everything anybody ever lost and nobody came to fetch. Umbrellas, songs, the ends of jokes. It all rolls downhill, and this is the bottom."),
-         ("May I take something?", "Only if you lost it. The biscuits are an exception. One at a time! I fill the tins again every five minutes. I count them. I count everything."),
-         ("What are the bunnies?", "Dust. It gets lonely on a shelf, so it learned to hop. Please do not sneeze near them, they take it personally.")]))
+        [("What's this room?", "Everything anybody ever lost that nobody came back for. Umbrellas, songs, the ends of jokes. It all rolls downhill, and this is the bottom."),
+         ("May I take something?", "Only if you lost it. The biscuits are an exception. One at a time! I refill the tins every five minutes. I count them. I count everything."),
+         ("What are the bunnies?", "Dust. It gets lonely on a shelf, so it learned to hop. Please don't sneeze near them. They take it personally.")]))
     people.append(person(
         "Wilhelmina Oddsock", 366, 366.0, 29.4, 304.0, SOUTH,
-        "I lost my left sock in here while I was looking for my right one. That was on Tuesday. I am not sure which Tuesday.",
-        [("Which colour was it?", "Purple, with a duck on it. If you see a duck looking surprised, that is the one.")]))
+        "I lost my left sock in here while I was looking for my right one. That was on Tuesday. I'm not sure which Tuesday.",
+        [("Which color was it?", "Purple, with a duck on it. If you see a duck looking surprised, that's the one.")]))
     area = {"id": AREA, "key": "lost_property_room", "name": "The Lost Property Room", "scene": SCENE, "sky": "sky_memorial_cavern.xml",
             "arrive": [294, 28.6, 288.5, EAST], "bounds": [[255, 20, 250], [385, 70, 345]], "actors": actors}
     for file, body in (("server/areas/plus_area_lost_property_room.json", {"schema_version": 1, "areas": [area]}),

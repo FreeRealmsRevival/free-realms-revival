@@ -988,7 +988,7 @@ fn a_player_role_session_refuses_a_realm_command() {
         replies
             .iter()
             .any(|message| is_family(message, 15, 3)
-                && contains_bytes(message, b"role does not allow")),
+                && contains_bytes(message, b"role doesn't allow")),
         "the live Player session must refuse the developer command"
     );
     assert_eq!(

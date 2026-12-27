@@ -668,7 +668,7 @@ fn with_role(fixture: &Fixture, role: AccountRole) -> (Gameplay, PathBuf) {
 #[test]
 fn only_an_admin_may_toggle_an_event() {
     // The realm router's own refusal: every form of the toggle is its `season` command.
-    const ROLE: &str = "Cannot do that: your account role does not allow this command.";
+    const ROLE: &str = "Can't do that: your account role doesn't allow this command.";
     let fixture = Fixture::new().with_bulk_quests();
     // A tester may run almost every realm command; this one is not theirs.
     for role in [
@@ -720,7 +720,7 @@ fn only_an_admin_may_toggle_an_event() {
     let mut now = 1_000;
     clock(&mut game, JULY, &mut now);
     let refused = realm(&mut game, "realm halloween on", &mut now);
-    assert!(refused.starts_with("Cannot do that:"), "{refused}");
+    assert!(refused.starts_with("Can't do that:"), "{refused}");
     assert!(!live.join("event_overrides.json").exists());
 }
 

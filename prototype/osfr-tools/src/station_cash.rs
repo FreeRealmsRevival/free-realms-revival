@@ -1503,13 +1503,13 @@ pub fn place_order(
     grant_lot: LotGrant,
 ) -> OrderOutcome {
     if busy {
-        return refusal_saying(order, ORDER_FAILURE, "Finish what you are playing before you buy.");
+        return refusal_saying(order, ORDER_FAILURE, "Finish what you're playing before you buy something.");
     }
     let (listing, detail, total, replay) = match price(catalogue, wallet, inventory.state(), order)
     {
         Ok(priced) => priced,
         Err(ORDER_FAILURE) if already_owned(catalogue, inventory.state(), order) => {
-            return refusal_saying(order, ORDER_FAILURE, "You have this already.");
+            return refusal_saying(order, ORDER_FAILURE, "You already have this.");
         }
         Err(result) => return refusal(order, result),
     };

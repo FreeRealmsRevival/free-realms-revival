@@ -106,24 +106,24 @@ impl EncounterEngine {
             (out, 0)
         };
         if self.state.player_health != 0 {
-            return refuse("You are not knocked out.".into(), Vec::new());
+            return refuse("You're not knocked out.".into(), Vec::new());
         }
         if self.state.active.is_some() {
             // The client offers the paid button only in the overworld.
             return refuse(
-                "Paying to revive is not available. Choose the free revive.".into(),
+                "You can't pay to revive here. Choose the free revive.".into(),
                 Vec::new(),
             );
         }
         let cost = self.paid_revive_cost;
         if wallet < cost {
             return refuse(
-                format!("You need {cost} coins to revive here."),
+                format!("You need {cost} coins to revive on the spot."),
                 self.respawn_window(),
             );
         }
         let mut out = self.revive(now_ms);
-        out.feedback = Some("You revive where you fell.".into());
+        out.feedback = Some("You're back on your feet!".into());
         (out, cost)
     }
 
@@ -190,7 +190,7 @@ impl EncounterEngine {
     pub(super) fn revive_at_safe_location(&mut self, now_ms: u64) -> EncounterOutcome {
         EncounterOutcome {
             zoning: Some(self.content.world.clone()),
-            feedback: Some("You revive at the safe location.".into()),
+            feedback: Some("You're back on your feet in a safe place.".into()),
             ..self.revive(now_ms)
         }
     }

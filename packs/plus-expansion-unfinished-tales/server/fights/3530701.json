@@ -86,7 +86,7 @@
         "telegraph": {
          "say": {
           "text_id": 7490600,
-          "how": "red"
+          "how": "notice_red"
          },
          "ms": 2000,
          "attack": "tales_rootfang"

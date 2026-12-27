@@ -55,11 +55,11 @@ impl Outcome {
     /// For the original client's chat.
     pub fn line(self, name: &str) -> String {
         match self {
-            Self::Taken => format!("Your report about {name} is kept for the host of this server."),
-            Self::TooMany => "Your report was not kept: you sent several in the last hour. Try again later.".into(),
-            Self::Yourself => "You cannot report yourself.".into(),
-            Self::Unknown => "Your report was not kept: that player is not here, and the server remembers nothing they wrote to you.".into(),
-            Self::NotKept | Self::Unreadable => "Your report could not be kept. Please tell the host yourself.".into(),
+            Self::Taken => format!("Your report about {name} was saved for this server's host."),
+            Self::TooMany => "Your report wasn't saved because you've sent several in the last hour. Try again later.".into(),
+            Self::Yourself => "You can't report yourself.".into(),
+            Self::Unknown => "Your report wasn't saved. That player isn't here, and the server has no messages from them to you.".into(),
+            Self::NotKept | Self::Unreadable => "Couldn't save your report. Please tell the host yourself.".into(),
         }
     }
 }
@@ -607,10 +607,10 @@ mod tests {
             let report = Report { time: 0, account: 10, from, about, about_account: 20, kind: Kind::Bullying, words: String::new(), lines: vec![] };
             report.today(super::characters(&file).ok().as_deref())
         };
-        assert_eq!(today(&[(2, 20, "Renamed"), (3, 30, "P2")]), "Account 20 has now: Renamed (number 2).");
-        assert_eq!(today(&[(4, 20, "Second"), (3, 30, "P2")]), "That character is deleted. Account 20 has now: Second (number 4).");
+        assert_eq!(today(&[(2, 20, "Renamed"), (3, 30, "P2")]), "Account 20 now has: Renamed (number 2).");
+        assert_eq!(today(&[(4, 20, "Second"), (3, 30, "P2")]), "That character was deleted. Account 20 now has: Second (number 4).");
         // After an old backup the number can be somebody else's too.
-        assert_eq!(today(&[(2, 30, "P2")]), "That character is deleted. Account 20 has no character now.");
+        assert_eq!(today(&[(2, 30, "P2")]), "That character was deleted. Account 20 doesn't have a character now.");
         fs::remove_dir_all(&dir).unwrap();
     }
 

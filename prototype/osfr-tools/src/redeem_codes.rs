@@ -127,28 +127,28 @@ impl Codes {
         let code = self
             .codes
             .get_mut(&normalize(code))
-            .ok_or("That code is not valid.")?;
+            .ok_or("That code isn't valid.")?;
         if code.bound.is_some() && code.bound != account {
             return Err("That code belongs to someone else.");
         }
         if !code.enabled || (code.coins == 0 && code.items.is_empty()) {
-            return Err("That code is not valid.");
+            return Err("That code isn't valid.");
         }
         if code.starts.is_some_and(|day| today < day) {
-            return Err("That code is not active yet.");
+            return Err("That code isn't active yet.");
         }
         if code.expires.is_some_and(|day| today > day) {
-            return Err("That code has expired.");
+            return Err("That code expired.");
         }
         if code.members && !member {
-            return Err("That code is for members.");
+            return Err("That code is for members only.");
         }
         if code.uses == u32::MAX || (code.max_uses > 0 && code.uses >= code.max_uses) {
             return Err("That code has been used up.");
         }
         let mine = code.redeemed.entry(character).or_default();
         if *mine == u32::MAX || (code.per_character > 0 && *mine >= code.per_character) {
-            return Err("You already redeemed that code.");
+            return Err("You've already redeemed that code.");
         }
         *mine += 1;
         code.uses += 1;
@@ -434,18 +434,18 @@ mod tests {
         );
         assert_eq!(
             codes.redeem("FR-TEST1", 7, false, today),
-            Err("You already redeemed that code.")
+            Err("You've already redeemed that code.")
         );
         assert_eq!(
             codes.redeem("FR-TEST1", 8, false, today + 2),
-            Err("That code has expired.")
+            Err("That code expired.")
         );
         codes
             .admin(&["set", "FR-TEST1", "members", "on"], today, String::new)
             .unwrap();
         assert_eq!(
             codes.redeem("FR-TEST1", 8, false, today),
-            Err("That code is for members.")
+            Err("That code is for members only.")
         );
         codes
             .admin(&["set", "FR-TEST1", "uses", "1"], today, String::new)
@@ -456,7 +456,7 @@ mod tests {
         );
         assert_eq!(
             codes.redeem("NOPE", 8, true, today),
-            Err("That code is not valid.")
+            Err("That code isn't valid.")
         );
         for n in 0..MAX_ITEMS as i32 {
             let _ = codes.admin(

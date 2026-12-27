@@ -44,7 +44,7 @@ impl Gameplay {
         };
         let game = i32::try_from(id).map_err(|_| invalid("spot game id"))?;
         let Some(spot) = self.spot.as_mut() else {
-            return Ok(refused("Spot the Difference is not available."));
+            return Ok(refused("Spot the Difference isn't available."));
         };
         Ok(match spot.begin(game)? {
             Some(run) => Outcome {

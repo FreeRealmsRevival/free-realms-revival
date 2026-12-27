@@ -1730,7 +1730,7 @@ impl PetService {
         if self.trial.is_some() || self.active.is_some() || self.remembered.is_some() {
             return Err("You already have a pet with you.");
         }
-        let unavailable = "That trial pet is unavailable.";
+        let unavailable = "That trial pet isn't available.";
         let follow = self.content.follow.as_ref().ok_or(unavailable)?;
         let item = self.content.item(item_id).ok_or(unavailable)?;
         let model = self.content.model(item.model_id).ok_or(unavailable)?;
@@ -4148,14 +4148,14 @@ fn pet_header(subtype: u8) -> Vec<u8> {
 
 fn refusal_text(error: &io::Error) -> &'static str {
     match error.to_string().as_str() {
-        "pet is not owned" => "You do not own that pet.",
+        "pet is not owned" => "You don't own that pet.",
         "members-only pet" => "This pet is for members only.",
         "pet adoption item is not owned" | "pet has no adoption item" => {
-            "You do not own that pet item."
+            "You don't own that pet item."
         }
-        "that pet is not summoned" => "That pet is not summoned.",
-        "cannot summon a pet during a minigame" => "You cannot summon a pet right now.",
-        _ => "That pet request is not available.",
+        "that pet is not summoned" => "That pet isn't out right now.",
+        "cannot summon a pet during a minigame" => "You can't summon a pet right now.",
+        _ => "You can't do that with your pet.",
     }
 }
 

@@ -48,7 +48,7 @@ fn retired_vault_cannot_be_started_or_looted_by_replaying_cave_actions() {
         // Neither is evidence for a live 2014 activity ID.
         for id in [1027, 1028, 2_000_001_027, 2_000_001_028] {
             let out = send(&mut game, &gulsh, &portal_play(id), now);
-            assert!(said(&out, "not available"), "unexpected admission for {id}");
+            assert!(said(&out, "isn't available"), "unexpected admission for {id}");
             no_entry(&out);
         }
         for time in [now + 1_000, now + 1_001] {

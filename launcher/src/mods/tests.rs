@@ -220,7 +220,7 @@ fn a_model_goes_with_the_part_it_needs() {
     let mut notes = Vec::new();
     drop_unfinished(&scratch.0, &known, needs.into(), &mut put, &mut notes);
     assert!(put.keys().eq(["c.dds", "whole.adr"]));
-    assert!(notes.len() == 2 && notes[0].contains("needs gone.dds") && notes[1].contains("needs b.dme"), "{notes:?}");
+    assert!(notes.len() == 2 && notes[0].contains("gone.dds is missing") && notes[1].contains("b.dme is missing"), "{notes:?}");
 }
 
 #[test]
@@ -839,25 +839,25 @@ fn spoken_lines_go_into_the_lists_of_sounds_and_effects() {
     // A number of the game, a list that is damaged and one that is not there: silent, and said.
     fs::write(&effects, own.replace("\"2\"", "\"7300102\"")).unwrap();
     add(&voices(&pip), &mut notes);
-    assert!(notes[0].contains("1 spoken lines have a number the game already uses"), "{notes:?}");
+    assert!(notes[0].contains("1 spoken lines use numbers the game already has"), "{notes:?}");
     fs::write(&effects, "<Definitions>").unwrap();
     add(&voices(&pip), &mut notes);
     fs::remove_file(&effects).unwrap();
     add(&voices(&pip), &mut notes);
-    assert!(notes.len() == 3 && notes[1..].iter().all(|note| note.contains("stay silent")), "{notes:?}");
+    assert!(notes.len() == 3 && notes[1..].iter().all(|note| note.contains("you won't hear them")), "{notes:?}");
     assert_eq!(read(&sounds), own);
     reset();
     // Two voices for one text: the second mod is left out, and both are named.
     let both = [pip.clone(), pop];
     let said = dress(&client, &both, Default::default()).unwrap().notes.join(" ");
-    assert!(said.contains("Mod pop was left out: Mod pip has another voice for the text number 7300102"), "{said}");
+    assert!(said.contains("Mod pop wasn't loaded: Mod pip has another voice for the text number 7300102"), "{said}");
     // The server has the same row as the pack.
     let mut server = tables::things(&pip, "pip_").unwrap();
-    assert!(!dress(&client, first, server.clone()).unwrap().notes.join(" ").contains("left out: "));
+    assert!(!dress(&client, first, server.clone()).unwrap().notes.join(" ").contains("wasn't loaded: "));
     // Or that of a newer version: its row counts, and the pack's files go in all the same.
     server.voices[0].ms += 100;
     let done = dress(&client, first, server).unwrap();
-    assert!(done.files == 1 && !done.notes.join(" ").contains("left out: "), "{:?}", done.notes);
+    assert!(done.files == 1 && !done.notes.join(" ").contains("wasn't loaded: "), "{:?}", done.notes);
     // What a mod may not say.
     let problem = || list_of(&scratch).problem.unwrap_or_default();
     fs::remove_dir_all(&both[1]).unwrap();
@@ -870,7 +870,7 @@ fn spoken_lines_go_into_the_lists_of_sounds_and_effects() {
         ("pip_7300103.mp3", "pip_7300102.mp3", "used twice"),
         ("pip_7300103.mp3", "../pip_7300103.mp3", ".mp3 name"),
         ("pip_7300103.mp3", "pip_7300103.wav", ".mp3 name"),
-        ("pip_7300103.mp3", "pop_7300103.mp3", "begins with pip_"),
+        ("pip_7300103.mp3", "pop_7300103.mp3", "must start with pip_"),
         ("900", "90001", "\"ms\""),
         ("900", "0", "\"ms\""),
         ("\"ms\"", "\"loud\": 1, \"ms\"", "unknown field"),

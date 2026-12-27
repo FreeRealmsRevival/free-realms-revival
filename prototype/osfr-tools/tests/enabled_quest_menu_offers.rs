@@ -1960,7 +1960,7 @@ fn a_full_quest_log_is_told_by_the_giver() {
     let mut client = Client::new(fixture.game(Some(state)), at);
     let menu = client.send(npc_interact(actor)).unwrap();
     let talk = client.send(npc_select(actor, menu_option(&menu, TALK_LABEL))).unwrap();
-    let line = b"Your quest log is full";
+    let line = b"Your quest journal is full";
     assert!(talk.replies.iter().any(|packet| packet.windows(line.len()).any(|part| part == line)));
     let journal = client.game.state().npc_quests;
     let limits = CharacterEligibility::default();

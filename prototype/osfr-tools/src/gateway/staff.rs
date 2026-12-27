@@ -74,10 +74,10 @@ impl Gateway {
         if let Some(parsed) = crate::character_admin::parse_chat(command) {
             let reply = if !game.may_run(first) {
                 outcome.dev_command_denials += 1;
-                "Cannot do that: developer command requires --dev-tools and an authorized account role."
+                "Can't do that: developer command requires --dev-tools and an authorized account role."
             } else if self.role != crate::account_store::AccountRole::Admin {
                 outcome.dev_command_denials += 1;
-                "Cannot do that: admins only."
+                "Can't do that: only admins can."
             } else {
                 match parsed {
                     Ok(_) => return true,
@@ -92,7 +92,7 @@ impl Gateway {
         }
         let reply = if !game.may_run(first) {
             outcome.dev_command_denials += 1;
-            "Cannot do that: developer command requires --dev-tools and an authorized account role."
+            "Can't do that: developer command requires --dev-tools and an authorized account role."
         } else if first == "role" {
             self.change_account_role(command)
         } else {
@@ -124,11 +124,11 @@ impl Gateway {
             return usage;
         };
         let Some((path, actor)) = &self.role_account else {
-            return "Cannot do that: a verified account binding is required.";
+            return "Can't do that: this character isn't linked to a verified account.";
         };
         // (R) Cooperate with login/CLI writers; never overwrite a newer key or role.
         let Ok(_lock) = AccountStoreLock::acquire_within(path, STAFF_LOCK_WAIT) else {
-            return "Cannot do that: account store is busy or unavailable.";
+            return "Can't do that: the account store is busy or can't be read. Try again in a moment.";
         };
         let result = AccountStore::load(path).and_then(|mut store| {
             let id = match target {
@@ -147,7 +147,7 @@ impl Gateway {
         if result.is_ok() {
             "Account role saved."
         } else {
-            "Cannot do that: account role was not saved."
+            "Couldn't save the account role."
         }
     }
 

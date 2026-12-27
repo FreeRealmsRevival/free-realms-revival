@@ -92,6 +92,11 @@ pub(super) fn tick_and_step(server: &mut Server, now: u64) {
     test_support::step(server).unwrap();
 }
 
+/// Half a second on. On a slow disk the last step took longer than that, and a session ends when its clock goes back.
+fn later(server: &Server, now: u64) -> u64 {
+    (now + 500).max(server.start.elapsed().as_millis() as u64)
+}
+
 #[test]
 fn a_failed_save_in_a_shared_fight_ends_only_that_player() {
     if !test_support::bin_test_target("sharedsave") {
@@ -142,7 +147,7 @@ fn a_failed_save_in_a_shared_fight_ends_only_that_player() {
     // The enemy stands up again and hits: each hit is a save, and now both remaining ones fail.
     now += 61_000;
     for _ in 0..10 {
-        now += 500;
+        now = later(server, now);
         tick_and_step(server, now);
     }
     assert_eq!(server.sessions.len(), 3, "good saves keep both in the fight");
@@ -150,7 +155,7 @@ fn a_failed_save_in_a_shared_fight_ends_only_that_player() {
         break_save(server, key);
     }
     for _ in 0..60 {
-        now += 500;
+        now = later(server, now);
         tick_and_step(server, now);
     }
     assert_eq!(server.sessions.keys().copied().collect::<Vec<_>>(), [next], "all three left");

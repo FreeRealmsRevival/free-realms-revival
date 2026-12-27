@@ -109,7 +109,7 @@ pub fn is_pickup_guid(guid: u64) -> bool {
 /// Combat Power-ups note 1.1); played at the pickup when it is collected.
 const POWER_UP_PICKUP_EFFECT: i32 = 15509;
 /// The client's own tutorial line, shown when a second stored kind is refused.
-const ONE_POWER_UP_TEXT: &str = "You can have one power up active at a time.";
+const ONE_POWER_UP_TEXT: &str = "You can only have one power-up active at a time.";
 /// (R) The points a finished goal is worth (its 45/3 award), the `per_objective` default of
 /// a fight's score; the results card adds it to kills, time and knockouts left
 /// (`director::bind::results_card`).
@@ -1354,7 +1354,7 @@ impl EncounterEngine {
             } else {
                 goal_progress(d, active)
             };
-            out.replies.extend(card::goal_opened(&card::goal_row(d.objective_id, false, goal)));
+            out.replies.extend(card::goal_opened(&card::own_goal(d, goal)));
             out.replies.extend(card::goal_counted(d.objective_id, count));
         }
         if active.phase == EncounterPhase::Won {
@@ -1369,7 +1369,7 @@ impl EncounterEngine {
                 .push(encounter_state(d.id, active.instance_id, 6));
             if d.guide.is_some() {
                 out.feedback =
-                    Some("Speak to Darkthorne and choose Start, or attack when ready.".into());
+                    Some("Talk to Darkthorne and choose Start, or attack when you're ready.".into());
             }
         }
         // A battle has no guide to say Start: it begins once the arena loads.

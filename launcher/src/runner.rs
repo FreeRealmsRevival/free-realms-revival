@@ -78,9 +78,9 @@ impl Runner {
 }
 
 /// Every other way than the usual one is behind this button.
-const OTHERS: &str = "Other ways";
+const OTHERS: &str = "Other options";
 const LATER: &str = "Not now";
-const DOWNLOAD: &str = "Download and go on";
+const DOWNLOAD: &str = "Download and continue";
 const UPDATE: &str = "Update";
 
 /// The question's title and text, and the labels of its buttons for Mach9 and Wine 11.0.
@@ -93,17 +93,17 @@ fn words(ask: Ask, why: &str, platform: &str) -> (&'static str, Vec<String>, [Op
             };
             let name = if kind == Kind::Mach9 { "Mach9" } else { "Wine" };
             let mut text = vec![format!(
-                "Free Realms is a Windows game. To run on {system} it needs a helper program called {name} ({} MB, free, made by another project). Like any program you start, it can read your files.",
+                "Free Realms is a Windows game. To run on {system}, it needs a helper program called {name} ({} MB, free, made by another project). Like any program you run, it can read your files.",
                 build.megabytes
             )];
             if kind == Kind::Normal && system == "a Mac" {
-                text.push("Apple has not checked this program.".into());
+                text.push("Apple hasn't checked this program.".into());
             }
             // A Wine is here, but not one that can run the game.
             if let Some(more) = why.strip_prefix(NO_WINE).map(str::trim).filter(|more| more.contains("cannot run")) {
                 text.push(more.into());
             }
-            let label = Some(if wine::downloaded(kind) && kind == Kind::Mach9 { "Go on" } else { DOWNLOAD });
+            let label = Some(if wine::downloaded(kind) && kind == Kind::Mach9 { "Continue" } else { DOWNLOAD });
             ("One more download", text, if kind == Kind::Mach9 { [label, None] } else { [None, label] })
         }
         Ask::Update(kind) => {
@@ -111,13 +111,13 @@ fn words(ask: Ask, why: &str, platform: &str) -> (&'static str, Vec<String>, [Op
                 return ("A newer helper program", vec!["You have the newest one.".into()], [None, None]);
             };
             let text = vec![
-                format!("Your game runs with {}. {} is newer ({} MB, free, made by the same project).", newer.now, newer.build.name, newer.build.megabytes),
-                format!("Your characters stay. The launcher keeps {} until the game has run with the new one. You can go back in Settings until then.", newer.now),
+                format!("Your game uses {}. {} is newer ({} MB, free, from the same project).", newer.now, newer.build.name, newer.build.megabytes),
+                format!("You keep your characters. The launcher keeps {} until the game has run with the new one. Until then, you can go back in Settings.", newer.now),
             ];
             ("A newer helper program", text, if kind == Kind::Mach9 { [Some(UPDATE), None] } else { [None, Some(UPDATE)] })
         }
         Ask::Others if system == "Linux" => {
-            ("Other ways to run the game", vec![wine::advice(platform).into(), "The launcher then finds it by itself. You can also choose one in Settings.".into()], [None, None])
+            ("Other ways to run the game", vec![wine::advice(platform).into(), "The launcher will find it automatically. You can also choose one in Settings.".into()], [None, None])
         }
         Ask::Others => {
             let here = |kind: &Kind| *kind != Kind::Normal || wine::present(Kind::Normal);
@@ -126,24 +126,24 @@ fn words(ask: Ask, why: &str, platform: &str) -> (&'static str, Vec<String>, [Op
             let mut text = Vec::new();
             match now {
                 None => (),
-                Some(Kind::Normal) => text.push("Your game uses Wine now, and you can keep it.".to_owned()),
-                Some(Kind::Mach9) => text.push("Your game uses Mach9 now, and you can keep it.".to_owned()),
+                Some(Kind::Normal) => text.push("Your game uses Wine right now. You can stay with it.".to_owned()),
+                Some(Kind::Mach9) => text.push("Your game uses Mach9 right now. You can stay with it.".to_owned()),
             }
             if mach9 {
                 text.push(format!(
-                    "Mach9 is made for Macs with Apple's own processor. It is young, and we tried the game with it on one Mac. {} MB from github.com/athei/mach9.",
+                    "Mach9 is made for Macs with an Apple chip. It's new, and we've tried the game with it on one Mac. {} MB from github.com/athei/mach9.",
                     megabytes(Kind::Mach9)
                 ));
             }
             text.push(match wine::present(Kind::Normal) {
-                true => "Wine is on this Mac already. On a Mac with Apple's own processor it needs Rosetta 2 from Apple. We have not tried the game itself with it.".to_owned(),
+                true => "You already have Wine on this Mac. On a Mac with an Apple chip, it needs Rosetta 2 from Apple. We haven't tried the game itself with it.".to_owned(),
                 false => format!(
-                    "Wine 11.0 is older and better known. On a Mac with Apple's own processor it needs Rosetta 2 from Apple. We have not tried the game itself with it. {} MB from github.com/Gcenx; Apple has not checked it.",
+                    "Wine 11.0 has been around longer. On a Mac with an Apple chip, it needs Rosetta 2 from Apple. We haven't tried the game itself with it. {} MB from github.com/Gcenx. Apple hasn't checked it.",
                     megabytes(Kind::Normal)
                 ),
             });
-            text.push("You have CrossOver or another Wine? Choose it in Settings.".into());
-            text.push("Your characters stay, whichever you use. The launcher only installs a download that is exactly the file it expects.".into());
+            text.push("Have CrossOver or another version of Wine? Choose it in Settings.".into());
+            text.push("Your characters are safe whichever one you use. The launcher only installs a download if it's exactly the file it expects.".into());
             let first = match (now, wine::downloaded(Kind::Mach9)) {
                 (Some(Kind::Mach9), true) => "Keep Mach9",
                 (_, true) => "Use Mach9",
@@ -192,11 +192,11 @@ impl Launcher {
         let result = match job.try_recv() {
             Ok(result) => result,
             Err(mpsc::TryRecvError::Empty) => return,
-            Err(mpsc::TryRecvError::Disconnected) => Err("The download of the helper program stopped.".into()),
+            Err(mpsc::TryRecvError::Disconnected) => Err("The helper program's download stopped. Try again.".into()),
         };
         self.runner.download = None;
         match result {
-            Ok(()) => self.play_in_wine("The helper program is ready. Press PLAY; the first start prepares it and takes a minute or two."),
+            Ok(()) => self.play_in_wine("The helper program is ready. Press PLAY. The first start takes a minute or two."),
             Err(error) => {
                 self.runner.resume = None;
                 self.message = error;
@@ -222,7 +222,7 @@ impl Launcher {
             ui,
             &self.art,
             &mut self.runner.choice,
-            "Empty: the launcher finds it. Or paste the path of a Wine program or app",
+            "Leave empty to find it automatically, or paste the path of Wine",
             Vec2::new(ui.available_width(), 40.0),
             32768,
         );
@@ -230,7 +230,7 @@ impl Launcher {
             wine::choose(&self.runner.choice);
         }
         ui.horizontal_wrapped(|ui| {
-            ui.small("It runs the Windows game. Leave it as it is.");
+            ui.small("This runs the Windows game. You don't need to change it.");
             let choose = wine::mach9_runs_here() && self.runner.choice.trim().is_empty();
             if choose || wine::build(self.runner.platform(), Kind::Normal).is_some() {
                 let label = match (self.runner.busy(), choose, wine::downloaded(Kind::Normal)) {
@@ -397,10 +397,10 @@ impl Launcher {
             return;
         }
         let text = [
-            "You have characters in the other Free Realms Revival app, the one that runs the Windows launcher in Wine. This launcher keeps its characters in a folder of its own, so it does not show those.",
+            "You have characters in the other Free Realms Revival app, the one that runs the Windows launcher in Wine. This launcher saves characters in its own folder, so you won't see them here yet.",
             "Copy your characters, login keys and the downloaded game to this launcher?",
-            "The other app stays as it is. After that the two are separate: what you do in one does not show in the other.",
-            "This is asked at each start until this launcher has characters of its own.",
+            "Nothing changes in the other app. After this, the two are separate: what you do in one won't show up in the other.",
+            "You'll be asked each time you start until this launcher has its own characters.",
         ];
         let buttons = [(COPY, 150.0), ("Start without them", 230.0)];
         let Some(pressed) = self.question(ctx, "Your characters", &text.map(String::from), &buttons) else { return };
@@ -425,7 +425,7 @@ impl Launcher {
         let result = match job.try_recv() {
             Ok(result) => result,
             Err(mpsc::TryRecvError::Empty) => return,
-            Err(mpsc::TryRecvError::Disconnected) => Err("The copy stopped.".into()),
+            Err(mpsc::TryRecvError::Disconnected) => Err("The copy stopped. Try again.".into()),
         };
         self.runner.copy = None;
         match result {
@@ -435,7 +435,7 @@ impl Launcher {
                 } else if self.needs_client() && let Some(root) = &self.launcher_dir {
                     self.client = root.join("client").display().to_string();
                 }
-                self.message = "Your characters are here. Press PLAY.".into();
+                self.message = "Your characters are ready. Press PLAY.".into();
             }
             Err(error) => {
                 self.message = error;
@@ -473,11 +473,11 @@ mod tests {
     #[test]
     fn the_first_question_is_one_download_and_names_no_technique() {
         for (platform, kind, needs) in [("macos-arm64", Kind::Mach9, "Mach9 (115 MB"), ("macos-x64", Kind::Normal, "Wine (185 MB"), ("linux-x64", Kind::Normal, "Wine (73 MB")] {
-            let (title, text, labels) = words(Ask::Download(kind), &format!("{NO_WINE} No usable Wine was found (version 8 or newer)."), platform);
+            let (title, text, labels) = words(Ask::Download(kind), &format!("{NO_WINE} Couldn't find a version that works (you need 8 or newer)."), platform);
             let text = text.join(" ");
             assert_eq!(title, "One more download");
             assert!(text.contains(needs) && text.contains("can read your files"), "{text}");
-            assert!(["SHA", "Rosetta", "No usable", "32-bit"].iter().all(|word| !text.contains(word)), "{text}");
+            assert!(["SHA", "Rosetta", "Couldn't find a version", "32-bit"].iter().all(|word| !text.contains(word)), "{text}");
             assert_eq!(labels.iter().flatten().count(), 1);
         }
         let (_, text, labels) = words(Ask::Others, "", "macos-arm64");

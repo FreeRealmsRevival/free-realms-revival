@@ -80,21 +80,21 @@ fn start(
     online: &[OnlineCharacter],
 ) -> String {
     if !can_run_realm_command(role, "mail") {
-        return "Cannot do that: your account role does not allow this command.".into();
+        return "Can't do that: your account role doesn't allow this command.".into();
     }
     // Attachments make items and coins, which only admins may write (the panel's rule too).
     if !send.letter.attachments.is_empty() && role != AccountRole::Admin {
-        return "Cannot send mail: only admins may attach items or coins.".into();
+        return "Can't send mail: only admins can attach items or coins.".into();
     }
     let Ok(accounts) = AccountStore::load(store) else {
-        return "Cannot send mail: the account store is unavailable.".into();
+        return "Can't send mail: the account store isn't available.".into();
     };
     let to = match send.to {
         Target::Names(names) => {
             let mut guids = Vec::with_capacity(names.len());
             for name in &names {
                 let Some(guid) = accounts.character_by_display_name(name) else {
-                    return format!("Cannot send mail: no single character is named {name}.");
+                    return format!("Can't send mail: no single character is named {name}.");
                 };
                 guids.push(guid);
             }
@@ -125,7 +125,7 @@ fn start(
             if receipt.recipients == 1 { "" } else { "s" },
             receipt.job_id
         ),
-        Err(error) => format!("Cannot send mail: {error}."),
+        Err(error) => format!("Can't send mail: {error}."),
     }
 }
 

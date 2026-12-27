@@ -260,8 +260,8 @@ impl TreasureRefusal {
     pub fn message(self) -> &'static str {
         match self {
             Self::Gone => "That treasure is gone.",
-            Self::NotYours => "That treasure is not yours to open.",
-            Self::TooFar => "You are too far away to open the treasure.",
+            Self::NotYours => "That treasure isn't yours to open.",
+            Self::TooFar => "You're too far away to open the treasure.",
         }
     }
 }

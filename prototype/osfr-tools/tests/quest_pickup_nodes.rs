@@ -303,7 +303,7 @@ fn picked_node_regrows_after_respawn() {
     // A second click in the same moment is Gone, and changes nothing.
     let before = saved(&game);
     let again = click_from(&mut game, CHARACTER, node.guid, 0, node.position, now);
-    assert!(said(&again, "already been gathered"));
+    assert!(said(&again, "already gathered that"));
     assert!(!removed(&again, node.guid));
     assert_eq!(saved(&game), before);
 

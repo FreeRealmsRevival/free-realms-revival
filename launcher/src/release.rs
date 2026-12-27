@@ -72,16 +72,16 @@ fn signed_manifest(
     verify(&source.key, &raw, &signature)?;
     let manifest = parse(&raw, limits)?;
     if manifest.tag.as_deref() != Some(tag) {
-        return Err(format!("The {kind} manifest is for a different release."));
+        return Err(format!("The {kind} file list is for a different release."));
     }
     if !is_for(&manifest, source.platform) {
-        return Err(format!("The {kind} manifest is for a different kind of computer. {NOT_FOR_THIS_COMPUTER}"));
+        return Err(format!("This {kind} download is for a different kind of computer. {NOT_FOR_THIS_COMPUTER}"));
     }
     Ok((manifest, raw, signature))
 }
 
 fn not_published(kind: &str, tag: &str, platform: &str) -> String {
-    format!("Release {tag} has no {kind} for this kind of computer ({platform}). {NOT_FOR_THIS_COMPUTER}")
+    format!("Version {tag} doesn't have a {kind} for this kind of computer ({platform}). {NOT_FOR_THIS_COMPUTER}")
 }
 /// The public half of the release signing key (Ed25519), from `release-key.pub`. A malformed file
 /// stops the build.
@@ -223,10 +223,10 @@ fn check(manifest: &Manifest) -> Result<()> {
 fn verify(key: &[u8; 32], manifest: &[u8], signature: &[u8]) -> Result<()> {
     let signature: [u8; 64] = signature
         .try_into()
-        .map_err(|_| "The manifest signature is malformed.")?;
+        .map_err(|_| "The download's signature is damaged.")?;
     VerifyingKey::from_bytes(key)
         .and_then(|key| key.verify_strict(manifest, &Signature::from_bytes(&signature)))
-        .map_err(|_| "The download is not signed by the release key.".into())
+        .map_err(|_| "Couldn't confirm that this download is from us, so it wasn't used.".into())
 }
 
 fn attempt<T>(cancel: &AtomicBool, tries: u32, mut run: impl FnMut() -> Result<T>) -> Result<T> {
@@ -244,7 +244,7 @@ fn attempt<T>(cancel: &AtomicBool, tries: u32, mut run: impl FnMut() -> Result<T
 /// The latest-release JSON, or `None` while the repository has no published release (HTTP 404).
 fn latest_release(api: &Url, cancel: &AtomicBool) -> Result<Option<Vec<u8>>> {
     fetch_optional(api, API_LIMIT, std::time::Duration::from_secs(30), cancel)
-        .map_err(|e| e.replace("The asset host", "GitHub"))
+        .map_err(|e| e.replace("The download server", "GitHub"))
 }
 
 fn latest_tag(api: &Url, cancel: &AtomicBool) -> Result<Option<String>> {
@@ -365,7 +365,7 @@ fn rollback<'a>(server: &Path, lines: impl Iterator<Item = &'a str>) -> Result<(
             _ => Ok(()),
         };
         if step.is_err() {
-            result = Err("Could not fully restore the previous server files.".to_owned());
+            result = Err("Couldn't fully restore the old server files.".to_owned());
         }
     }
     result
@@ -593,7 +593,7 @@ pub fn sync_after(
         // Nothing to update to is not an error for an installed server.
         return match previous.and_then(|m| m.tag) {
             Some(tag) if !force && fits => Ok(current(tag)),
-            _ => Err("This project has not published a server release yet.".into()),
+            _ => Err("There's no server release yet.".into()),
         };
     };
     if let Some(ours) = installed_ours(server, &source.key) {
@@ -602,7 +602,7 @@ pub fn sync_after(
                 return Ok(current(tag));
             }
         } else if Version::parse(ours.trim_start_matches('v')).is_ok() && !newer(&tag, &ours) {
-            return Err(format!("GitHub offered {tag}, which is not newer than {ours}."));
+            return Err(format!("GitHub offered {tag}, but it isn't newer than the {ours} you have."));
         }
     }
     status.phase = "Update available";
@@ -784,7 +784,7 @@ pub fn update_launcher(
     mut progress: impl FnMut(&Progress),
 ) -> Result<LauncherUpdate> {
     if !newer(tag, current) {
-        return Err("That launcher release is not newer than this one.".into());
+        return Err("That launcher isn't newer than the one you have.".into());
     }
     let base = source.download_base.trim_end_matches('/');
     let mut status = Progress {
@@ -808,7 +808,7 @@ pub fn update_launcher(
     writable_launcher(&exe)?;
     let mut stage = LauncherStage::open(&exe, true)?;
     if stage.has_backup()? {
-        return Err("A previous launcher update still has its backup. Restart the launcher before updating again.".into());
+        return Err("The last launcher update left a backup behind. Restart the launcher, then update again.".into());
     }
     let staged = target(&stage.dir, LAUNCHER_EXE)?;
     target(&stage.dir, &format!("{LAUNCHER_EXE}.osfr-part"))?;
@@ -837,7 +837,7 @@ pub fn update_launcher(
         // Recheck the paths after progress callbacks and before moving the running image.
         root(&stage.dir)?;
         if !matches(&target(&stage.dir, LAUNCHER_EXE)?, &entry, cancel)? {
-            return Err("The downloaded launcher failed its check.".into());
+            return Err("The downloaded launcher is damaged. Try again.".into());
         }
     }
     platform::make_runnable(&staged).map_err(io_error)?;
@@ -850,12 +850,12 @@ pub fn update_launcher(
     }
     if let Err(error) = set_aside(&exe, &backup) {
         return Err(if crate::disk_full(&error) { crate::DISK_FULL.into() } else {
-            "Could not move the current launcher. Close other copies and check folder permissions.".into()
+            "Couldn't replace the launcher. Close any other launcher windows, and check that you can make changes in its folder.".into()
         });
     }
     let mut update = LauncherUpdate { exe, stage, entry, previous, pending: true };
     if fs::rename(staged, &update.exe).is_err() {
-        return Err(update.undo("Could not install the verified launcher."));
+        return Err(update.undo("Couldn't install the new launcher."));
     }
     #[cfg(unix)]
     if let Some(folder) = update.exe.parent().and_then(|folder| File::open(folder).ok()) {
@@ -882,7 +882,7 @@ fn set_aside(exe: &Path, backup: &Path) -> std::io::Result<()> {
 fn writable_launcher(exe: &Path) -> Result<()> {
     let meta = no_link(exe)?;
     if !meta.is_file() || meta.permissions().readonly() || hard_link(exe)? {
-        return Err("The launcher must be a writable, ordinary file. Check its folder permissions.".into());
+        return Err("The launcher can't update itself here. Check that you can make changes in its folder.".into());
     }
     Ok(())
 }
@@ -954,7 +954,7 @@ impl LauncherStage {
                     retries -= 1;
                     std::thread::sleep(std::time::Duration::from_millis(100));
                 }
-                Err(_) => return Err("Cannot reserve the launcher update. Close other copies and check folder permissions.".into()),
+                Err(_) => return Err("Couldn't start the launcher update. Close any other launcher windows, and check that you can make changes in its folder.".into()),
             }
         };
         let dir = sibling(exe, ".osfr-update");
@@ -1010,10 +1010,10 @@ impl LauncherUpdate {
             root(&self.stage.dir)?;
             writable_launcher(&self.exe)?;
             if !matches(&self.exe, &self.entry, &AtomicBool::new(false))? {
-                return Err("The installed launcher changed before restart.".into());
+                return Err("The new launcher changed before it could restart.".into());
             }
             if !platform::is_program(&self.exe) {
-                return Err("The new launcher is not a program for this computer.".into());
+                return Err("The new launcher doesn't run on this kind of computer.".into());
             }
             let mut command = std::process::Command::new(&self.exe);
             #[cfg(windows)]
@@ -1022,7 +1022,7 @@ impl LauncherUpdate {
                 command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW for console builds; ignored by GUI apps
             }
             command.spawn()
-                .map_err(|e| format!("The new launcher did not start: {e}"))
+                .map_err(|e| format!("The new launcher didn't start: {e}"))
         };
         match launch() {
             Ok(child) => {
@@ -1058,9 +1058,9 @@ impl LauncherUpdate {
 
     fn undo(&mut self, reason: &str) -> String {
         if self.restore().is_ok() {
-            format!("{reason} The original launcher was restored.")
+            format!("{reason} You still have the old one.")
         } else {
-            format!("{reason} Could not restore automatically. Look for {} in the folder ending in .osfr-update beside the launcher.", self.previous)
+            format!("{reason} The old one couldn't be restored automatically. Look for {} in the folder ending in .osfr-update next to the launcher.", self.previous)
         }
     }
 }
@@ -1326,7 +1326,7 @@ pub fn fetch_news(limit: usize) -> Result<Vec<NewsItem>> {
 fn news_items(body: &[u8]) -> Result<Vec<NewsItem>> {
     // `releases/latest` answers one object (lists come chunked, which downloads refuse); both parse.
     let list = match serde_json::from_slice(body)
-        .map_err(|_| "GitHub sent unreadable release news.".to_owned())?
+        .map_err(|_| "Couldn't read the news from GitHub.".to_owned())?
     {
         serde_json::Value::Array(list) => list,
         one => vec![one],
@@ -1462,5 +1462,5 @@ pub fn public_ip() -> Result<std::net::Ipv4Addr> {
     std::str::from_utf8(&body)
         .ok()
         .and_then(|text| text.trim().parse().ok())
-        .ok_or_else(|| "The IP lookup answered something else.".to_owned())
+        .ok_or_else(|| "The IP lookup didn't return an address.".to_owned())
 }
