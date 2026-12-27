@@ -702,7 +702,8 @@ pub enum ContentGoal {
         source: Vec<SourceTag>,
     },
     /// (R) The authoritative terminal win of one encounter or field battle, `count` times
-    /// (once when absent). Encounter 0 is any won fight (Scrap Collector).
+    /// (once when absent). Encounter 0 is any won fight (Scrap Collector), and only with a `count`:
+    /// a 0 written by mistake is refused.
     CompleteDungeon {
         id: u32,
         encounter_id: u32,
@@ -1796,9 +1797,10 @@ fn validate_goal(
         | ContentGoal::EmoteAt { .. }
         | ContentGoal::ClientReported { .. } => Ok(()),
         ContentGoal::InteractActor { .. } => validate_interact_actor(goal).map_err(shape),
-        ContentGoal::CompleteDungeon { count, .. } => {
-            count.as_ref().map_or(Ok(()), |count| use_goal_count(owner, count))
-        }
+        ContentGoal::CompleteDungeon { encounter_id, count, .. } => match count {
+            Some(count) => use_goal_count(owner, count),
+            None => positive_goal_field(owner, "goal.encounter_id", u64::from(*encounter_id)),
+        },
         // T789: sanity bounds only here. The enabled-quest reachability gate resolves the
         // ability id in `job_abilities.json`, the target in `enemies.json` and the item in the
         // shipped catalogue, because the quest engine loads none of those tables.

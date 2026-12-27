@@ -3545,10 +3545,13 @@ fn definition_from_content(
                     ));
                 }
             }
-            ContentGoal::CompleteDungeon { count, source, .. } => {
-                if !(1..=MAX_COUNT).contains(&count.unwrap_or(1)) || source.is_empty() {
+            ContentGoal::CompleteDungeon { encounter_id, count, source, .. } => {
+                if *encounter_id == 0 && count.is_none()
+                    || !(1..=MAX_COUNT).contains(&count.unwrap_or(1))
+                    || source.is_empty()
+                {
                     return Err(invalid(
-                        "complete_dungeon objective requires count 1..=MAX_COUNT and provenance",
+                        "complete_dungeon objective requires an encounter (or 0 with a count), count 1..=MAX_COUNT and provenance",
                     ));
                 }
             }
