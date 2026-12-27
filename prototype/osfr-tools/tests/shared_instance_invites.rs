@@ -121,7 +121,7 @@ fn a_grouped_start_invites_the_member_and_only_accept_enters_the_run() {
     rig.reads(B, "The player who invited you has left the battle");
     rig.assert_inert("accept after the starter left", &before);
 
-    // Round 3: an expired reply (clock moved past the 30 s deadline) is inert.
+    // Round 3: an expired reply (clock moved past the 30 s deadline) is told so and else inert.
     let run = rig.starts_battle(A);
     rig.pump(Duration::from_millis(600));
     assert_eq!(
@@ -132,6 +132,7 @@ fn a_grouped_start_invites_the_member_and_only_accept_enters_the_run() {
     rig.host(|s| s.test_advance_clock(invite::TTL_MS + 1_000));
     let before = rig.place(B);
     rig.answers(B, reply(0, 0, B, true));
+    rig.reads(B, "You can't join this battle anymore");
     rig.assert_inert("expired", &before);
 
     // Round 4: Accept enters A's instance through exactly one transfer. The reply carries the
