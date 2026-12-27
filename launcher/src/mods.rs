@@ -41,7 +41,7 @@ const DRESSED: &str = "osfr-mods";
 const MANIFEST: &str = "mod.json";
 const TOO_NEW: &str = "This mod needs a newer launcher. Open the launcher again: it offers its own update when it starts.";
 /// The newest format; the server has the same (`osfr_tools::mods::FORMAT`), and says there what needs it.
-pub const FORMAT: u32 = 4;
+pub const FORMAT: u32 = basics::FORMAT;
 const LIST: &str = "Assets_manifest.txt";
 const MAX_MANIFEST: u64 = 64 * 1024;
 const MAX_FILE: u64 = 64 * 1024 * 1024;
@@ -100,6 +100,9 @@ impl Manifest {
         if self.format < 2 && !things.is_empty() {
             return Err("New things need \"format\": 2 in mod.json.".into());
         }
+        if self.format < basics::VOICES_FORMAT && !things.voices.is_empty() {
+            return Err(format!("voices.json needs \"format\": {} in mod.json.", basics::VOICES_FORMAT));
+        }
         if self.format < 3 && !things.wear.is_empty() {
             return Err("\"models\" in clothing.json needs \"format\": 3 in mod.json.".into());
         }
@@ -151,7 +154,7 @@ pub struct Found {
     pub looks: usize,
     /// Lines of new text.
     pub text: usize,
-    /// New models, icons and looks for clothes.
+    /// New models, icons, looks for clothes and spoken lines.
     pub things: usize,
     pub world: bool,
     pub problem: Option<String>,
@@ -178,6 +181,7 @@ pub fn list(mods: &Path) -> Vec<Found> {
                 .and_then(|bytes| Manifest::parse(&bytes));
             let looks = files(&folder.join("client"));
             let things = read.as_ref().map_or_else(|_| Ok(basics::Things::default()), |manifest| manifest.things(&folder));
+            let things = things.and_then(|things| voices_fit(&things, looks.as_deref().unwrap_or_default()).map(|()| things));
             let problem = read.as_ref().err().or(looks.as_ref().err()).or(things.as_ref().err()).map(|error| plain(error, MAX_NOTE));
             let things = things.unwrap_or_default();
             // As `one` finds them in the game: a .png stands for the .dds of its name.
@@ -189,7 +193,7 @@ pub fn list(mods: &Path) -> Vec<Found> {
                 manifest: read.ok(),
                 looks: looks.map_or(0, |files| files.len()),
                 text: things.text.len(),
-                things: things.models.len() + things.images.len() + things.looks.len() + things.wear.len(),
+                things: things.models.len() + things.images.len() + things.looks.len() + things.wear.len() + things.voices.len(),
                 world: folder.join("server").is_dir(),
                 problem,
                 beaten: None,
@@ -298,6 +302,30 @@ fn files(root: &Path) -> Result<Vec<PathBuf>> {
     }
     out.sort();
     Ok(out)
+}
+
+/// Whether the spoken lines among `files` are of a size for one line.
+fn voices_fit(things: &basics::Things, files: &[PathBuf]) -> Result<()> {
+    let spoken: HashSet<&str> = things.voices.iter().map(|voice| voice.file.as_str()).collect();
+    for path in files {
+        let name = path.file_name().and_then(|name| name.to_str()).unwrap_or_default();
+        if spoken.contains(name) && fs::metadata(path).map_err(io_error)?.len() > basics::MAX_VOICE_FILE {
+            return Err(format!("{name}: a spoken line is at most {} MB.", basics::MAX_VOICE_FILE >> 20));
+        }
+    }
+    Ok(())
+}
+
+/// Whether no other mod has another voice for the same text. The server's row, which may be of a newer
+/// version of the same mod, goes before a mod's without a word (`tables::join`).
+fn voices_free(things: &basics::Things, others: &[(String, basics::Things)]) -> Result<()> {
+    for voice in &things.voices {
+        let other = |(_, other): &&(String, basics::Things)| other.voices.iter().any(|old| old.text == voice.text && old != voice);
+        if let Some((title, _)) = others.iter().find(other) {
+            return Err(format!("{title} has another voice for the text number {}.", voice.text));
+        }
+    }
+    Ok(())
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -483,6 +511,8 @@ pub fn dress(client: &Path, turn: &Turn, folders: &[PathBuf], server: basics::Th
         let (manifest, things, files) = match read
             .and_then(|manifest| Ok((manifest.things(folder)?, manifest)))
             .and_then(|(things, manifest)| Ok((manifest, things, files(&folder.join("client"))?)))
+            .and_then(|read| voices_fit(&read.1, &read.2).map(|()| read))
+            .and_then(|read| voices_free(&read.1, &new[1..]).map(|()| read))
         {
             Ok(read) => read,
             Err(error) => {

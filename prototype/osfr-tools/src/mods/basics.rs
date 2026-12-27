@@ -4,6 +4,11 @@
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, ops::RangeInclusive};
 
+/// The newest format of a mod, for the server and the launcher. `osfr_tools::mods` says what needs it.
+pub const FORMAT: u32 = VOICES_FORMAT;
+/// The first format with spoken lines.
+pub const VOICES_FORMAT: u32 = 4;
+
 /// Numbers for new items, models and pictures, and for new text. The game has none here (its
 /// largest are 910,230 and 5,103,267). From 7,900,000 on are the GM tools' labels.
 pub const NEW_IDS: RangeInclusive<i32> = 3_500_000..=3_999_999;
@@ -68,6 +73,7 @@ fn check_text(rows: BTreeMap<String, String>) -> Result<Text, String> {
 pub const TABLES: &str = "tables";
 pub const MODELS: &str = "models.json";
 pub const IMAGES: &str = "images.json";
+pub const VOICES: &str = "voices.json";
 /// In `client/`: new pictures for clothes the game has.
 pub const CLOTHING: &str = "clothing.json";
 pub const MAX_TABLE_FILE: u64 = 1024 * 1024;
@@ -134,6 +140,24 @@ pub struct Wear {
     pub textures: Vec<String>,
 }
 
+/// One of a mod's own texts, spoken (format 4). Its number is the number of the sound too. Whoever
+/// has no file of it reads the line and hears nothing.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Voice {
+    pub text: i32,
+    pub file: String,
+    /// How long it is, in thousandths of a second.
+    pub ms: u32,
+    /// For people who read the list.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub speaker: Option<String>,
+}
+
+/// (R) The longest spoken line, and the most bytes of one.
+pub const MAX_VOICE_MS: u32 = 90_000;
+pub const MAX_VOICE_FILE: u64 = 2 * 1024 * 1024;
+
 /// What a mod, or a whole world, adds to the lists of a player's client.
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]
 pub struct Things {
@@ -142,6 +166,7 @@ pub struct Things {
     pub images: Vec<Image>,
     pub looks: Vec<Look>,
     pub wear: Vec<Wear>,
+    pub voices: Vec<Voice>,
 }
 
 pub fn parse_models(bytes: &[u8]) -> Result<Vec<Model>, String> {
@@ -164,6 +189,17 @@ pub fn parse_images(bytes: &[u8]) -> Result<Vec<Image>, String> {
     let file: File = serde_json::from_slice(bytes).map_err(|error| error.to_string())?;
     check_images(&file.images, MAX_ROWS)?;
     Ok(file.images)
+}
+
+pub fn parse_voices(bytes: &[u8]) -> Result<Vec<Voice>, String> {
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct File {
+        voices: Vec<Voice>,
+    }
+    let file: File = serde_json::from_slice(bytes).map_err(|error| error.to_string())?;
+    check_voices(&file.voices, MAX_ROWS)?;
+    Ok(file.voices)
 }
 
 /// `clothing.json`: new looks for clothes of the game, and new clothes.
@@ -262,6 +298,35 @@ fn check_images(images: &[Image], most: usize) -> Result<(), String> {
     Ok(())
 }
 
+fn check_voices(voices: &[Voice], most: usize) -> Result<(), String> {
+    if voices.len() > most {
+        return Err(format!("there are more than {most} spoken lines"));
+    }
+    let (mut texts, mut files) = (std::collections::BTreeSet::new(), std::collections::BTreeSet::new());
+    for voice in voices {
+        let wrong = |text: &str| Err(format!("voice {}: {text}", voice.text));
+        if !NEW_TEXT.contains(&voice.text) {
+            return wrong("\"text\" takes the number of one of the mod's own texts");
+        }
+        if !plain_name(&voice.file, &[".mp3"]) {
+            return wrong("\"file\" takes an .mp3 name of small letters, digits and _");
+        }
+        if !(1..=MAX_VOICE_MS).contains(&voice.ms) {
+            return wrong(&format!("\"ms\" takes 1 to {MAX_VOICE_MS}"));
+        }
+        if voice.speaker.as_ref().is_some_and(|name| name.chars().count() > MAX_NAME || name.chars().any(char::is_control)) {
+            return wrong("\"speaker\" is longer than 64 letters");
+        }
+        if !texts.insert(voice.text) {
+            return wrong("this text is there twice");
+        }
+        if !files.insert(&voice.file) {
+            return wrong(&format!("{} is used twice", voice.file));
+        }
+    }
+    Ok(())
+}
+
 fn is_alias(alias: &str) -> bool {
     let word = |b: u8| b.is_ascii_alphanumeric() || b == b'-' || b == b'_';
     (1..=MAX_NAME).contains(&alias.len()) && alias.bytes().all(word)
@@ -333,7 +398,16 @@ impl Look {
 
 impl Things {
     pub fn is_empty(&self) -> bool {
-        self.text.is_empty() && self.models.is_empty() && self.images.is_empty() && self.looks.is_empty() && self.wear.is_empty()
+        let Self { text, models, images, looks, wear, voices } = self;
+        text.is_empty() && models.is_empty() && images.is_empty() && looks.is_empty() && wear.is_empty() && voices.is_empty()
+    }
+
+    /// Whether every spoken line is one of the texts here: a mod gives a voice to its own texts only.
+    pub fn check_spoken(&self) -> Result<(), String> {
+        match self.voices.iter().find(|voice| !self.text.contains_key(&voice.text)) {
+            Some(voice) => Err(format!("voice {}: this text is not in the mod's own text/{ENGLISH}", voice.text)),
+            None => Ok(()),
+        }
     }
 }
 
@@ -355,7 +429,7 @@ pub fn send(things: &Things) -> Result<Vec<u8>, String> {
 ///
 /// For later versions: a launcher that is out already refuses everything here when a row has a field
 /// it does not know, and passes over a list it does not know. So something new is a list of its own
-/// in `Sent`, never a new field of [`Model`], [`Image`], [`Look`] or [`Wear`].
+/// in `Sent`, never a new field of [`Model`], [`Image`], [`Look`], [`Wear`] or [`Voice`].
 pub fn receive(sent: &[u8]) -> Result<Things, String> {
     #[derive(Default, Deserialize)]
     #[serde(default)]
@@ -365,18 +439,20 @@ pub fn receive(sent: &[u8]) -> Result<Things, String> {
         images: Vec<Image>,
         looks: Vec<Look>,
         wear: Vec<Wear>,
+        voices: Vec<Voice>,
     }
     if sent.is_empty() {
         return Ok(Things::default());
     }
     let open = (sent.len() <= MAX_SENT).then(|| miniz_oxide::inflate::decompress_to_vec_with_limit(sent, MAX_SENT_OPEN).ok());
     let open = open.flatten().ok_or("it is damaged or too large")?;
-    let Sent { text, models, images, looks, wear } = serde_json::from_slice(&open).map_err(|error| error.to_string())?;
+    let Sent { text, models, images, looks, wear, voices } = serde_json::from_slice(&open).map_err(|error| error.to_string())?;
     check_models(&models, MAX_WORLD_ROWS)?;
     check_images(&images, MAX_WORLD_ROWS)?;
     check_looks(&looks, MAX_WORLD_ROWS)?;
     check_wear(&wear, MAX_WORLD_WEAR)?;
-    Ok(Things { text: check_text(text)?, models, images, looks, wear })
+    check_voices(&voices, MAX_WORLD_ROWS)?;
+    Ok(Things { text: check_text(text)?, models, images, looks, wear, voices })
 }
 
 /// (R) Packs a player names when they log in: the client part of each, by id and version.
