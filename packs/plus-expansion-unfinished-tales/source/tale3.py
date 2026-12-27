@@ -16,7 +16,7 @@ SILVERSNOW, BRANDYWINE = 9500000768, 9500005980
 SNOWMAN, BARRIER = [584, 44.6, 432], [634, 40.3, 436]
 
 pickup("splinter", "Black Splinter", 3934, 60, [
-    [338, 26.3, 440], [330, 26.2, 448], [346, 26.8, 440], [341.3, 27.5, 451.3], [402.3, 42.1, 422.3], [411.5, 42.95, 431.5]], scale=0.1)
+    [338, 26.3, 440], [328, 25.95, 449], [346, 26.8, 440], [341.3, 27.5, 451.3], [402.3, 42.1, 422.3], [411.5, 42.95, 431.5]], scale=0.1)
 pickup("letter", "Note in the Ice", 584, 70, [[631.4, 39.76, 438.4]])
 
 hat = item(90, "Hat from the Other Side", "It fits you perfectly. Nobody ever asked how big your head is. The label says: \"Thank you for the cake.\"", 76592)

@@ -14,9 +14,9 @@
   "starter": {
    "definition": "lukov",
    "at": [
-    -1882,
-    -20.1,
-    1322
+    -1880,
+    -19.1,
+    1325
    ],
    "roam": 0
   }
@@ -154,7 +154,7 @@
        },
        {
         "signal": {
-         "name": "grip"
+         "name": "grip_again"
         }
        }
       ]
@@ -266,10 +266,25 @@
    ]
   },
   {
-   "id": "fed",
+   "id": "grip",
    "when": {
     "signal": {
      "name": "grip"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "wraith",
+     "count": 2,
+     "at": "graves"
+    }
+   ]
+  },
+  {
+   "id": "grip_again",
+   "when": {
+    "signal": {
+     "name": "grip_again"
     }
    },
    "spawn": [
@@ -316,6 +331,39 @@
    "when": {
     "signal": {
      "name": "grip"
+    }
+   },
+   "do": [
+    {
+     "on": "actor:boss",
+     "set": {
+      "invulnerable": true
+     }
+    },
+    {
+     "phase": {
+      "n": 1
+     }
+    },
+    {
+     "say": {
+      "text_id": 7488209,
+      "how": "notice_yellow"
+     }
+    },
+    {
+     "signal": {
+      "name": "late"
+     },
+     "wait_ms": 14000
+    }
+   ]
+  },
+  {
+   "id": "held_again",
+   "when": {
+    "signal": {
+     "name": "grip_again"
     }
    },
    "do": [

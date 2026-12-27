@@ -191,17 +191,22 @@ def prizes(shipped):
 
 # (R) Each battle's "alone" is the share of the damage that reaches a player without a group.
 # Chosen so that a player at the battle's lowest level, who makes no mistakes, keeps about a third of their health.
-CARD_LEVEL = {1: 0, 2: 3, 3: 5, 4: 9, 5: 13}  # what the client's start window says for each difficulty; it has no other words
+# The client's start window says "Requires a level 5, 9 or 13 combat job" for difficulty 3, 4 and 5 and has no words for any
+# other level. A battle for another level is shown as difficulty 2, which says nothing, and names its level in its own text.
+CARD_LEVEL = {3: 5, 4: 9, 5: 13}
+STARS = {3: 150, 4: 225, 5: 325}  # what the server pays for that difficulty (combat_rules.json, battle_xp)
 
 
 def fight(number, title, about, icon, place, kinds, actors, points, waves, goals, script, starter, quest_id, **more):
-    if more["level"] > CARD_LEVEL[more.get("difficulty", 2)]:
+    difficulty = more["difficulty"]
+    if more["level"] != CARD_LEVEL[difficulty]:
+        difficulty = 2
         about = f"Level {more['level']} combat job needed. {about}"
     row = {"schema_version": 1, "id": SMALL + base + number, "kind": "battle", "title_id": battle(title),
-           "description_id": battle(about), "icon_id": icon, "difficulty": more.get("difficulty", 2),
+           "description_id": battle(about), "icon_id": icon, "difficulty": difficulty,
            "entry": {"min_combat_level": more["level"], "quest_ids": [QUEST + base + quest_id], "starter": starter}, "place": place,
            "rules": {**RULES, "alone_damage_percent": more["alone"]}, "kinds": kinds, "actors": actors, "points": points, "waves": waves, "objectives": goals,
-           "script": script, "rewards": {"coins": 25, "job_xp": 50, "wheel": prizes(more["prizes"]), "drops": []},
+           "script": script, "rewards": {"coins": 25, "job_xp": 50 if difficulty > 2 else STARS[more["difficulty"]], "wheel": prizes(more["prizes"]), "drops": []},
            "source": why("Waves, boss, texts and rewards are ours; coins and experience stay within the shipped battles' own range.")}
     fights.append(row)
     pacing[str(row["id"])] = {"wave_gap_ms": 15000, "attack_ms": 2300,

@@ -116,11 +116,11 @@
    ],
    "model_id": 221,
    "position": [
-    -1296.0,
-    -14.95,
-    335.0
+    -1294.0,
+    -15.0,
+    333.0
    ],
-   "heading": 5.4,
+   "heading": 5.0,
    "scale": 1.0,
    "placement": "reference_data",
    "placement_source": "plus-story",
@@ -153,11 +153,11 @@
    ],
    "model_id": 222,
    "position": [
-    -1295.0,
-    -15.0,
+    -1300.0,
+    -14.9,
     338.5
    ],
-   "heading": 4.9,
+   "heading": 2.5,
    "scale": 1.0,
    "placement": "reference_data",
    "placement_source": "plus-story",
@@ -546,9 +546,9 @@
    ],
    "model_id": 241,
    "position": [
-    -1050,
-    16.37,
-    -1183.5
+    -1048,
+    16.2,
+    -1180.5
    ],
    "heading": 0.0,
    "scale": 1.0,

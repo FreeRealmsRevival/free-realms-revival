@@ -15,12 +15,12 @@ RESTORING_HONOR, DEFEAT_THE_KRAKEN = 3958713, 3958736
 KAI, TY, SAKKA = 9500000592, 9000000223, 9500000766
 # The original's Ghost Ninjas stand all over the front yard; ours stand at least 11 m from each of them.
 AT_THE_GATE = [-1048, 16.05, -1165]
-AT_THE_POND = [-1050, 16.37, -1183.5]
+AT_THE_POND = [-1048, 16.2, -1180.5]
 
 pickup("sword", "Wooden Practice Sword", 2037, 60, [
-    [-1042, 16.65, -1209], [-1034, 16.6, -1188], [-1074, 15.95, -1167], [-1090, 16.7, -1202], [-1050, 16.6, -1202], [-1082, 16.3, -1182]])
+    [-1042, 16.65, -1209], [-1034, 16.6, -1188], [-1074, 15.95, -1167], [-1088, 16.7, -1201], [-1050, 16.6, -1202], [-1084, 16.35, -1181]])
 pickup("lantern", "Dusty Lantern", 3188, 70, [
-    [-1050, 16.7, -1209], [-1074, 17.0, -1216], [-1070, 16.05, -1171], [-1060, 16.47, -1184], [-1090, 16.35, -1181]])
+    [-1050, 16.7, -1209], [-1074, 17.0, -1216], [-1070, 16.05, -1171], [-1061, 16.35, -1183], [-1090, 16.35, -1181]])
 
 pim = person(1, "Pim Quickbroom", 241, AT_THE_POND, 0.0, "I'm going to be the first student of the Flying Dragon Dojo. I've already got a broom!")
 
@@ -100,7 +100,7 @@ mari = {
         {"id": "wither", "when": {"every": {"ms": 12000, "first_ms": 9000}}, "if": [{"target_within": 9}], "do": [
             {"telegraph": {**say("The Withering Touch! Step back from her!", "notice_red"), "ms": 2000, "attack": "tales_wither"}}]},
         {"id": "ask", "when": {"health_below": {"pct": 66}}, "once": True, "do": [say("You don't even know why it's forbidden! Nobody does!"), {"signal": {"name": "ask"}}]},
-        {"id": "ask_again", "when": {"health_below": {"pct": 33}}, "once": True, "do": [say("I asked! Every single day, I asked!"), {"signal": {"name": "ask"}}]},
+        {"id": "ask_again", "when": {"health_below": {"pct": 33}}, "once": True, "do": [say("I asked! Every single day, I asked!"), {"signal": {"name": "ask_again"}}]},
         {"id": "over", "when": {"died": {}}, "once": True, "do": [say("Fine. Fine! Then say it. Say \"because it is\". I dare you.")]}]}}
 talon = {"definition_id": foe(21), "name": "Shadow Talon Ninja", "name_id": label("Shadow Talon Ninja"), "model_id": 395, "rank": "minion",
          "behaviour": {"notice": 40, "chase_limit": 90, "move_speed": 5.2, "stance": {"move": "chase", "attack": "melee"}}}
@@ -110,6 +110,7 @@ teacher = {"definition_id": foe(22), "name": "Kai", "name_id": label("Kai"), "mo
 listener = {"definition_id": foe(24), "name": "Mari Duskblade", "name_id": label("Mari Duskblade"), "model_id": 354, "rank": "object", "side": "ally", "nameplate": "normal"}
 pupil = {"definition_id": foe(23), "name": "Pim Quickbroom", "name_id": label("Pim Quickbroom"), "model_id": 241, "rank": "object", "side": "ally", "nameplate": "normal"}
 SHORE = "ss_random_encounter_01"
+ASKED = ("ask", "ask_again")
 lights = fight(
     1, "Lights Out", "Mari Duskblade wants the lanterns out. When she reaches for the Withering Touch, step back from her! Then let Kai give her his answer.", 9555,
     {"zone": 1248, "arena": SHORE, "arrive": [139.16, 0.29, 143.9], "exit_door": [143.29, 0.49, 156.34]},
@@ -120,7 +121,7 @@ lights = fight(
      "pim": {"definition": "pim", "at": [141.35, 1.6, 152.88], "heading": 3.4}},
     {"shadows": [[141.96, -0.6, 169.56], [140.04, -0.87, 178.3], [108.15, -0.96, 166.32]]},
     [{"id": "first", "when": {"fight_started": {"after_ms": 2500}}, "spawn": [{"definition": "talon", "count": 2, "at": "shadows"}]},
-     {"id": "called", "when": {"signal": {"name": "ask"}}, "spawn": [{"definition": "talon", "count": 2, "at": "shadows"}]}],
+     *({"id": name, "when": {"signal": {"name": name}}, "spawn": [{"definition": "talon", "count": 2, "at": "shadows"}]} for name in ASKED)],
     [{"id": "boss", "kind": "defeat", "text_id": battle("Make Mari Duskblade stop and listen"), "target": {"actor": "boss"}, "primary": True},
      {"id": "answer", "kind": "collect", "text_id": battle("Click Kai so he can answer her question"),
       "target": {"pickup": "answer", "actor": "kai"}, "count": 1, "primary": True}],
@@ -139,7 +140,7 @@ door(20, "Lights Out", "Mari Duskblade", 354, AT_THE_GATE, 3.142, lights, SHORE,
 quest(4, "The Dojo Opens", KAI,
       "Mari Duskblade has come to put out the lanterns. Make her listen, and open the Flying Dragon Dojo again.",
       "She's standing <b>in front of the dojo</b> and looking at the lanterns. She hasn't touched one of them yet. That's a good sign. I think.<br><br>"
-      "Go in a <b>fighting job</b>. I'll be right behind you.",
+      "Go in a <b>fighting job</b>, and bring your best weapon. I'll be right behind you.",
       [win(3530601, "Face Mari Duskblade in front of the old dojo"),
        talk(pim, "See how Pim is", [
            ("She just walked away! She put her hand on the door first. Only for a moment, like when you say hello to a dog.", "Did she say anything?"),

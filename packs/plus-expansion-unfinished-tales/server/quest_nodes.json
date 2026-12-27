@@ -429,9 +429,9 @@
    "pool_key": "plus-expansion-unfinished-tales-splinter",
    "zone_definition_id": 1,
    "position": [
-    330,
-    26.2,
-    448
+    328,
+    25.95,
+    449
    ],
    "heading": 0,
    "source_tag": "reconstructed",
@@ -729,9 +729,9 @@
    "pool_key": "plus-expansion-unfinished-tales-sword",
    "zone_definition_id": 1,
    "position": [
-    -1090,
+    -1088,
     16.7,
-    -1202
+    -1201
    ],
    "heading": 0,
    "source_tag": "reconstructed",
@@ -759,9 +759,9 @@
    "pool_key": "plus-expansion-unfinished-tales-sword",
    "zone_definition_id": 1,
    "position": [
-    -1082,
-    16.3,
-    -1182
+    -1084,
+    16.35,
+    -1181
    ],
    "heading": 0,
    "source_tag": "reconstructed",
@@ -819,9 +819,9 @@
    "pool_key": "plus-expansion-unfinished-tales-lantern",
    "zone_definition_id": 1,
    "position": [
-    -1060,
-    16.47,
-    -1184
+    -1061,
+    16.35,
+    -1183
    ],
    "heading": 0,
    "source_tag": "reconstructed",
@@ -954,9 +954,9 @@
    "pool_key": "plus-expansion-unfinished-tales-shoot",
    "zone_definition_id": 1,
    "position": [
-    40.8,
+    38.8,
     -30.0,
-    2837.7
+    2839.7
    ],
    "heading": 0,
    "source_tag": "reconstructed",
@@ -984,9 +984,9 @@
    "pool_key": "plus-expansion-unfinished-tales-shoot",
    "zone_definition_id": 1,
    "position": [
-    53.5,
-    -30.95,
-    2807
+    56.5,
+    -30.65,
+    2804
    ],
    "heading": 0,
    "source_tag": "reconstructed",
