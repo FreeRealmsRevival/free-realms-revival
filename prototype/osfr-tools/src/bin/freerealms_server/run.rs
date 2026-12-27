@@ -522,6 +522,9 @@ fn readable(line: &str, event: &Value) -> Option<String> {
         "server_has_memory_again" => Some("there is memory for new players again".into()),
         "server_busy_over" => Some(format!("the load is ordinary again ({} players): new ones can join", event["players"])),
         "login_turned_away" if event["busy"] == true => Some("a player was turned away at the login: too much load".into()),
+        "login_turned_away" if event["accounts"].is_u64() => Some(format!(
+            "a new player was turned away at the login: there are {} accounts, and no more are allowed (max_accounts in server.conf)", event["accounts"]
+        )),
         "login_turned_away" => Some(format!("a player was turned away at the login: all {} places are taken (max_players in server.conf)", event["places"])),
         "admission_refused" => Some(format!("turned away {} connection attempts{reason}", event["count"])),
         "card_unavailable" => Some("the card game is off, because another program, or Windows itself, keeps its port".into()),

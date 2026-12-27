@@ -245,7 +245,7 @@ fn a_host_sets_up_runs_uses_and_stops_a_server() {
     let mut run = host.start();
 
     let status = host.ok(&["status"]);
-    assert!(status.contains("Test Realm is running.") && status.contains("Playing now   0 of 16"), "{status}");
+    assert!(status.contains("Test Realm is running.") && status.contains("Playing now   0 of 40"), "{status}");
     assert!(host.refused(&["run"]).contains("already running"));
     assert!(host.refused(&["backup"]).contains("Stop the server"));
     assert!(host.ok(&["players"]).contains("Nobody is playing"));

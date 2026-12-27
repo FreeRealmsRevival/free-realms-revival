@@ -59,8 +59,10 @@ impl Default for Config {
             access: Access::Private,
             address: None,
             invited_only: false,
-            max_players: 16,
-            max_accounts: 64,
+            // (R) About 1.1 GB of memory with all of them. Above what the computer can do, the door closes by itself.
+            max_players: 40,
+            // (R) About 1.4 MB of accounts. Players come and go, and their accounts stay.
+            max_accounts: 1000,
             new_accounts_per_address: NEW_ACCOUNTS,
             ports: PORTS,
             programs: None,
@@ -172,7 +174,10 @@ impl Config {
              \n\
              # Who may make an account: anyone, or invited (only names added with: freerealms-server invite NAME)\n\
              accounts = {}\n\
+             # How many can play at once: about 820 MB of memory, and 6 MB more for each. When the computer cannot\n\
+             # keep up, newcomers are asked to try again later, whatever stands here.\n\
              max_players = {}\n\
+             # Accounts are kept when players stop playing. When there are this many, no new player can join.\n\
              max_accounts = {}\n\
              # With accounts = anyone: new accounts from one internet connection at once, 1 to 50.\n\
              # Then one more every 20 minutes. Raise it for a large family or a club.\n\
