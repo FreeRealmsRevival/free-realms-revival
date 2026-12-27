@@ -82109,6 +82109,174 @@
         }
       ],
       "position_w": null
+    },
+    {
+      "spawn_guid": 100000033139,
+      "legacy_npc_id": 33139,
+      "model_id": 211,
+      "model_file_name": "bixie_f_mage.adr",
+      "name": "Wounded Bixie",
+      "name_string_id": 18314,
+      "hide_nameplate": true,
+      "composite_effect_id": 5017,
+      "position": [
+        -1486.5055,
+        -36.0781,
+        327.6384
+      ],
+      "heading": -0.8761,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "reference",
+          "evidence": "Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33139: position, heading, body, name, hidden nameplate, effect 5017 and the lying pose 1152."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 18314 Wounded Bixie; AnimationTypes.xml 1152 com_death_static_01."
+        }
+      ],
+      "position_w": null
+    },
+    {
+      "spawn_guid": 100000033140,
+      "legacy_npc_id": 33140,
+      "model_id": 220,
+      "model_file_name": "bixie_m_warrior.adr",
+      "name": "Wounded Bixie",
+      "name_string_id": 18314,
+      "hide_nameplate": true,
+      "composite_effect_id": 5017,
+      "position": [
+        -1473.6393,
+        -33.8903,
+        333.1633
+      ],
+      "heading": 1.1427,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "reference",
+          "evidence": "Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33140: position, heading, body, name, hidden nameplate, effect 5017 and the lying pose 1152."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 18314 Wounded Bixie; AnimationTypes.xml 1152 com_death_static_01."
+        }
+      ],
+      "position_w": null
+    },
+    {
+      "spawn_guid": 100000033141,
+      "legacy_npc_id": 33141,
+      "model_id": 220,
+      "model_file_name": "bixie_m_warrior.adr",
+      "name": "Wounded Bixie",
+      "name_string_id": 18314,
+      "hide_nameplate": true,
+      "composite_effect_id": 5017,
+      "position": [
+        -1482.3397,
+        -34.3978,
+        332.2978
+      ],
+      "heading": 1.9637,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "reference",
+          "evidence": "Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33141: position, heading, body, name, hidden nameplate, effect 5017 and the lying pose 1152."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 18314 Wounded Bixie; AnimationTypes.xml 1152 com_death_static_01."
+        }
+      ],
+      "position_w": null
+    },
+    {
+      "spawn_guid": 100000033142,
+      "legacy_npc_id": 33142,
+      "model_id": 220,
+      "model_file_name": "bixie_m_warrior.adr",
+      "name": "Wounded Bixie",
+      "name_string_id": 18314,
+      "hide_nameplate": true,
+      "composite_effect_id": 5017,
+      "position": [
+        -1485.9866,
+        -34.7297,
+        345.0555
+      ],
+      "heading": 2.9522,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "reference",
+          "evidence": "Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33142: position, heading, body, name, hidden nameplate, effect 5017 and the lying pose 1152."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 18314 Wounded Bixie; AnimationTypes.xml 1152 com_death_static_01."
+        }
+      ],
+      "position_w": null
+    },
+    {
+      "spawn_guid": 100000033144,
+      "legacy_npc_id": 33144,
+      "model_id": 220,
+      "model_file_name": "bixie_m_warrior.adr",
+      "name": "Wounded Bixie",
+      "name_string_id": 18314,
+      "hide_nameplate": true,
+      "composite_effect_id": 5017,
+      "position": [
+        -1476.826,
+        -32.0621,
+        342.6592
+      ],
+      "heading": 2.4163,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "reference",
+          "evidence": "Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33144: position, heading, body, name, hidden nameplate, effect 5017 and the lying pose 1152."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 18314 Wounded Bixie; AnimationTypes.xml 1152 com_death_static_01."
+        }
+      ],
+      "position_w": null
+    },
+    {
+      "spawn_guid": 100000033145,
+      "legacy_npc_id": 33145,
+      "model_id": 220,
+      "model_file_name": "bixie_m_warrior.adr",
+      "name": "Wounded Bixie",
+      "name_string_id": 18314,
+      "hide_nameplate": true,
+      "composite_effect_id": 5017,
+      "position": [
+        -1481.8925,
+        -34.0112,
+        336.6935
+      ],
+      "heading": 2.1966,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "reference",
+          "evidence": "Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33145: position, heading, body, name, hidden nameplate, effect 5017 and the lying pose 1152."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 18314 Wounded Bixie; AnimationTypes.xml 1152 com_death_static_01."
+        }
+      ],
+      "position_w": null
     }
   ]
 }
