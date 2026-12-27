@@ -30,8 +30,9 @@ fn write_json(path: &Path, value: &Value) {
 fn referenced_items(quests: &[Value]) -> Value {
     let mut ids = std::collections::BTreeSet::new();
     for quest in quests {
-        for reward in quest["rewards"].as_array().into_iter().flatten() {
-            for item in reward["items"].as_array().into_iter().flatten() {
+        let rewards = quest["rewards"].as_array().into_iter().flatten();
+        for grant in rewards.chain(quest.get("acceptance")) {
+            for item in grant["items"].as_array().into_iter().flatten() {
                 ids.extend(item["definition_id"].as_i64());
             }
         }
