@@ -415,6 +415,10 @@ pub enum ObjectiveKind {
     UseItem {
         item_id: i32,
     },
+    FarmWork {
+        work: crate::farm::Work,
+        seed_item: Option<i32>,
+    },
     InteractNpc {
         npc_id: u64,
     },
@@ -1168,6 +1172,8 @@ pub enum QuestEvent {
         item_id: i32,
         quantity: u32,
     },
+    /// One piece of work done on the player's own farm.
+    FarmWork(crate::farm::Deed),
     InteractNpc {
         npc_id: u64,
     },
@@ -3517,6 +3523,11 @@ fn definition_from_content(
                     ));
                 }
             }
+            ContentGoal::FarmWork { count, source, .. } => {
+                if !(1..=MAX_COUNT).contains(count) || source.is_empty() {
+                    return Err(invalid("farm_work objective requires count 1..=MAX_COUNT and provenance"));
+                }
+            }
             ContentGoal::UseItem {
                 item_id,
                 count,
@@ -3741,6 +3752,12 @@ fn definition_from_content(
                 kind: ObjectiveKind::EquipItem {
                     definition_id: *definition_id,
                 },
+            },
+            ContentGoal::FarmWork { id, work, seed_item, count, .. } => QuestObjective {
+                id: *id,
+                required: *count,
+                description: format!("Objective {id}"),
+                kind: ObjectiveKind::FarmWork { work: *work, seed_item: *seed_item },
             },
             ContentGoal::TrickOrTreat { id, .. } => QuestObjective {
                 id: *id,
@@ -4309,7 +4326,7 @@ fn valid_objective_kind(kind: &ObjectiveKind) -> bool {
         ObjectiveKind::FinishMinigame { minigame_id } => *minigame_id != 0,
         ObjectiveKind::Artifact(_) => true,
         ObjectiveKind::PerfectFruitSmash => true,
-        ObjectiveKind::TrickOrTreat => true,
+        ObjectiveKind::TrickOrTreat | ObjectiveKind::FarmWork { .. } => true,
         ObjectiveKind::MovieScore { minigame_id, minimum } => crate::content::reports_movie_score(*minigame_id)
             && (1..=crate::content::MAX_MINIGAME_SCORE).contains(minimum),
         ObjectiveKind::MinigameResult {
@@ -4421,6 +4438,7 @@ fn validate_event(event: &QuestEvent) -> io::Result<()> {
                 })
         }
         QuestEvent::PetTrick { trick_id } => *trick_id != 0,
+        QuestEvent::FarmWork(_) => true,
         QuestEvent::GatherResource { resource_id, quantity, .. } => {
             *resource_id != 0 && (1..=MAX_COUNT).contains(quantity)
         }
@@ -4566,6 +4584,11 @@ fn event_matches(kind: &ObjectiveKind, event: &QuestEvent) -> u32 {
                 result,
             },
         ) if a == b && result.meets(require) => 1,
+        (ObjectiveKind::FarmWork { work, seed_item }, QuestEvent::FarmWork(deed))
+            if *work == deed.work && seed_item.is_none_or(|seed| seed == deed.seed_item) =>
+        {
+            1
+        }
         (ObjectiveKind::PetTrick { trick_id: a }, QuestEvent::PetTrick { trick_id: b })
             if a == b =>
         {

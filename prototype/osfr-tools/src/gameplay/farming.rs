@@ -3,6 +3,8 @@
 use super::housing::{encode_replies, house_broadcast};
 use super::*;
 use crate::farm::{self, Request};
+use crate::housing_service::FarmDone;
+use crate::quest_engine::QuestEvent;
 
 impl Gameplay {
     /// A click on a bed (26/8) or a farm packet, while the player is in a house. Staged on a copy of
@@ -37,7 +39,7 @@ impl Gameplay {
             }
             _ => return Ok(Some(Outcome::default())),
         };
-        let (done, text) = match result {
+        let FarmDone { outcome: done, text, deed } = match result {
             Ok(done) => done,
             Err(error) => {
                 return Ok(Some(Outcome {
@@ -59,7 +61,16 @@ impl Gameplay {
             out.replies.extend(self.inventory.adopt_state(inventory.state().clone())?);
         }
         self.housing = Some(session);
+        if let Some(deed) = deed {
+            self.npc_quest_event(QuestEvent::FarmWork(deed), &mut out)?;
+        }
         Ok(Some(out))
+    }
+
+    /// A piece of topsoil was put down on the player's farm.
+    pub(super) fn placed_soil(&mut self, out: &mut Outcome) -> io::Result<()> {
+        let deed = farm::Deed { work: farm::Work::PlaceSoil, seed_item: 0 };
+        self.npc_quest_event(QuestEvent::FarmWork(deed), out)
     }
 
     /// Crops grow while the player looks at them. Only a new stage is worth a save: the time since

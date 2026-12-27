@@ -261,6 +261,7 @@ impl Gameplay {
         }
         let mut session = session.clone();
         let mut inventory = self.inventory.clone();
+        let soil = session.service.soil_count(character.guid);
         // Entry resets edit mode. Do not reopen it until the client has received
         // the lot snapshot; otherwise an edit can overtake its own scene load.
         let result = if !session.pending.is_empty()
@@ -363,9 +364,14 @@ impl Gameplay {
         }
         // P-housing: inside a lot only the lot's own NPCs are in reach (`check_range`).
         let in_house = session.in_house();
+        let placed_soil = matches!(request, Ok(Request::Place { .. }))
+            && session.service.soil_count(character.guid) > soil;
         self.housing = Some(session);
         if let Some(interaction) = self.npc_interaction.as_mut() {
             interaction.set_in_house(in_house);
+        }
+        if placed_soil {
+            self.placed_soil(&mut out)?;
         }
         Ok(Some(out))
     }

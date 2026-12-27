@@ -1408,7 +1408,7 @@ class Checker:
             "client_reported": ("client_id", None), "job_level": ("profile_id", None),
             "deliver_item": ("npc_id", "quantity"),
             "use_ability": ("ability_id", "count"), "use_item": ("item_id", "count"),
-            "any_of": (None, "count"),
+            "any_of": (None, "count"), "farm_work": ("work", "count"),
         }
         seen = set()
         for index, goal in enumerate(goals):
@@ -1439,6 +1439,8 @@ class Checker:
                 elif key == "node_type":
                     valid_target = (isinstance(target, str) and 1 <= len(target) <= 64
                                     and not any(ord(c) < 32 for c in target))
+                elif key == "work":
+                    valid_target = target in ("place_soil", "plant", "water", "harvest", "clear_soil")
                 elif key == "profile_id":
                     valid_target = (type(target) is int and 1 <= target <= 0x7fffffff
                                     and target in self.job_profiles)

@@ -709,6 +709,15 @@ pub enum ContentGoal {
         count: u32,
         source: Vec<SourceTag>,
     },
+    /// Work on the player's own farm; `seed_item` names the crop, absent for any.
+    FarmWork {
+        id: u32,
+        work: crate::farm::Work,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        seed_item: Option<i32>,
+        count: u32,
+        source: Vec<SourceTag>,
+    },
     /// (R) T790: one counter that accepts any one of 2..=16 same-family targets. Any
     /// matching event counts toward the single `count`; an id outside the alternatives
     /// (or another family) counts nothing. A collect event of quantity 3 counts 3.
@@ -746,6 +755,7 @@ impl ContentGoal {
             | Self::CompleteDungeon { id, .. }
             | Self::UseAbility { id, .. }
             | Self::UseItem { id, .. }
+            | Self::FarmWork { id, .. }
             | Self::AnyOf { id, .. } => *id,
         }
     }
@@ -1486,6 +1496,7 @@ fn check_goal_sources(owner: &str, goal: &ContentGoal) -> Result<(), ContentErro
         | ContentGoal::CompleteDungeon { id, source, .. }
         | ContentGoal::UseAbility { id, source, .. }
         | ContentGoal::UseItem { id, source, .. }
+        | ContentGoal::FarmWork { id, source, .. }
         | ContentGoal::AnyOf { id, source, .. } => (id, source),
     };
     check_sources(&format!("{owner} goal {id}"), source)
@@ -1779,6 +1790,7 @@ fn validate_goal(
             }
             Ok(())
         }
+        ContentGoal::FarmWork { count, .. } => use_goal_count(owner, count),
         ContentGoal::UseItem { item_id, count, .. } => {
             positive_goal_field(owner, "goal.item_id", u64::try_from(*item_id).unwrap_or(0))?;
             use_goal_count(owner, count)

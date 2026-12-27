@@ -188,6 +188,24 @@ pub fn bought(item: i32) -> (i32, u32) {
     }
 }
 
+/// The steps of farming a quest can ask for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Work {
+    PlaceSoil,
+    Plant,
+    Water,
+    Harvest,
+    ClearSoil,
+}
+
+/// One step done; `seed_item` is the crop's seed, 0 for work on the soil alone.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Deed {
+    pub work: Work,
+    pub seed_item: i32,
+}
+
 const FAMILY: u16 = 188;
 
 /// What a farm packet from the client asks for.

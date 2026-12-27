@@ -2,7 +2,15 @@
 //! actor shows the crop with the model of the crop's stage. The client opens the seed browser only
 //! for an actor that is a placed fixture (009e9060), so there is no second actor.
 use super::*;
-use crate::farm::{Farm, FarmContent};
+use crate::farm::{Deed, Farm, FarmContent, Work};
+
+/// What a click or a seed did on a farm; the text is for the player.
+#[derive(Default)]
+pub struct FarmDone {
+    pub outcome: ServiceOutcome,
+    pub text: String,
+    pub deed: Option<Deed>,
+}
 
 fn name_of(content: &FarmContent, crop: u32) -> &str {
     content.crop(crop).map_or("crop", |crop| &crop.name)
@@ -126,7 +134,7 @@ impl HousingService {
         target: u64,
         now: u64,
         stock: &mut dyn FurnitureStock,
-    ) -> Option<Result<(ServiceOutcome, String), ServiceError>> {
+    ) -> Option<Result<FarmDone, ServiceError>> {
         if self.edit_mode.contains_key(&actor) {
             return None;
         }
@@ -142,7 +150,7 @@ impl HousingService {
         bed: u64,
         now: u64,
         stock: &mut dyn FurnitureStock,
-    ) -> Result<(ServiceOutcome, String), ServiceError> {
+    ) -> Result<FarmDone, ServiceError> {
         let farm = self.housing.owner_farm(actor, lot.lot_guid)?;
         farm.grow(content, now);
         let state = farm.beds.get(&bed).copied().unwrap_or_default();
@@ -160,7 +168,11 @@ impl HousingService {
                 changed: true,
                 ..ServiceOutcome::default()
             };
-            return Ok((outcome, "You clear the used-up topsoil away.".into()));
+            return Ok(FarmDone {
+                outcome,
+                text: "You clear the used-up topsoil away.".into(),
+                deed: Some(Deed { work: Work::ClearSoil, seed_item: 0 }),
+            });
         }
         let crop = state.crop;
         let name = name_of(content, crop);
@@ -172,19 +184,23 @@ impl HousingService {
             };
             let browser = FixtureActor::Packet(content.seed_browser(bed, count));
             let outcome = ServiceOutcome { actors: vec![browser], ..ServiceOutcome::default() };
-            return Ok((outcome, String::new()));
+            return Ok(FarmDone { outcome, ..FarmDone::default() });
         }
-        let text = if farm.water(bed) {
-            format!("You water the {name}.")
+        let (work, text) = if farm.water(bed) {
+            (Work::Water, format!("You water the {name}."))
         } else if let Some(harvest) = farm.harvest(content, bed) {
             let item = content.crop(crop).map_or(0, |crop| crop.item);
             stock.return_instances(&vec![(item, 0); harvest.crops as usize])?;
-            format!("You harvest {} {name} and earn {} farm points.", harvest.crops, harvest.farm_points)
+            let (crops, points) = (harvest.crops, harvest.farm_points);
+            (Work::Harvest, format!("You harvest {crops} {name} and earn {points} farm points."))
         } else {
             let left = farm.time_left(content, bed);
-            return Ok((ServiceOutcome::default(), format!("The {name} is ripe in {}.", wait(left))));
+            let text = format!("The {name} is ripe in {}.", wait(left));
+            return Ok(FarmDone { text, ..FarmDone::default() });
         };
-        Ok((self.redraw(&self.lot(lot.lot_guid)?, &[bed])?, text))
+        let seed_item = content.crop(crop).map_or(0, |crop| crop.seed_item);
+        let outcome = self.redraw(&self.lot(lot.lot_guid)?, &[bed])?;
+        Ok(FarmDone { outcome, text, deed: Some(Deed { work, seed_item }) })
     }
 
     /// 188/2: plant one seed of the bag.
@@ -195,7 +211,7 @@ impl HousingService {
         bed: u64,
         now: u64,
         stock: &mut dyn FurnitureStock,
-    ) -> Result<(ServiceOutcome, String), ServiceError> {
+    ) -> Result<FarmDone, ServiceError> {
         let refused = ServiceError::Farm;
         let (content, lot, bed) = self
             .bed(actor, |guid| guid == bed)
@@ -209,6 +225,17 @@ impl HousingService {
         farm.plant(&content, bed, crop.blueprint).map_err(refused)?;
         stock.consume(seed.instance_id, 1)?;
         let text = format!("You plant a {} seed. Now it needs water.", crop.name);
-        Ok((self.redraw(&self.lot(lot.lot_guid)?, &[bed])?, text))
+        let outcome = self.redraw(&self.lot(lot.lot_guid)?, &[bed])?;
+        Ok(FarmDone { outcome, text, deed: Some(Deed { work: Work::Plant, seed_item }) })
+    }
+
+    /// The pieces of topsoil on the farm the character stands on.
+    pub fn soil_count(&self, actor: u64) -> usize {
+        let Some(lot) = self.house_of(actor).ok().and_then(|house| self.lot(house).ok()) else {
+            return 0;
+        };
+        self.field(&lot).map_or(0, |content| {
+            lot.fixtures.iter().filter(|f| f.fixture_definition_id == content.soil_fixture).count()
+        })
     }
 }

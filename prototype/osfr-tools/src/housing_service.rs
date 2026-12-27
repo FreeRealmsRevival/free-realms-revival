@@ -67,6 +67,7 @@ mod wire;
 
 pub mod creative;
 mod farming;
+pub use farming::FarmDone;
 mod surfaces;
 mod teleport;
 pub(crate) use teleport::Teleporters;

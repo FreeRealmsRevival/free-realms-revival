@@ -126,7 +126,9 @@ impl Catalogue {
         // placed/extra/excluded filters the 35/2 update uses, and `content_key`
         // maps the runtime guid to the content NPC. Re-filtering authored rows
         // here would silently fork a loader rule.
-        let drawn = visibility.teleport_targets(OPEN_WORLD_ZONE);
+        let mut drawn = visibility.teleport_targets(OPEN_WORLD_ZONE);
+        // Farmer Chug stands on the player's own Wilds Farm (`houses.json`, zone 34).
+        drawn.extend(visibility.teleport_targets(34));
         let drawn_actors = drawn.iter().map(|target| target.guid).collect();
         let drawable = (drawn.into_iter())
             .filter_map(|target| visibility.content_key(target.guid))
@@ -311,6 +313,7 @@ impl Catalogue {
             "use_ability",
             "use_item",
             "any_of",
+            "farm_work",
         ];
         self.enabled()
             .flat_map(|quest| quest.objectives.iter())
@@ -637,6 +640,13 @@ impl Catalogue {
                     violations.push(format!(
                                 "{owner} (use_item): item {item} has no single-use consumable row, so the bar can never spend it"
                             ));
+                }
+            }
+            "farm_work" => {
+                let farm = read_json(&content_dir().join("farm.json"));
+                let known = |seed: &serde_json::Value| (farm["crops"].as_array().unwrap().iter()).any(|crop| crop["seed_item"] == *seed);
+                if goal.get("seed_item").is_some_and(|seed| !known(seed)) {
+                    violations.push(format!("{owner} (farm_work): no crop of farm.json grows from this seed"));
                 }
             }
             // T790: an any-of has no target of its own; walk every alternative as the leaf
