@@ -37340,8 +37340,8 @@
         }
       ],
       "name_string_id_reason": null,
-      "zone": "Seaside",
-      "zone_id": 11,
+      "zone": "Lakeshore",
+      "zone_id": 8,
       "zone_reason": null,
       "region_pages": [
         "Lakeshore"
@@ -37369,10 +37369,49 @@
               "evidence": "Global.Text 418516–18, 418528–35, 418551, 418557: Finding the Phoenix ends with Rokuro asking for the scrolls after the Fleetfoot attack."
             }
           ]
+        },
+        {
+          "quest_id": 3958759,
+          "title": "Information Gathering",
+          "title_string_id": 416961,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 416960, 416961: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958760,
+          "title": "The Search for Kazuo",
+          "title_string_id": 416975,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 416974, 416975: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958761,
+          "title": "A Caged Dragon",
+          "title_string_id": 416987,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 416986, 416987: this offer."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3958574
+        3958574,
+        3958759,
+        3958760,
+        3958761
       ],
       "quests_given_text": [
         "The Scroll of the Jade Tiger (418604–10); Rokuro requests the scroll in the Finding the Phoenix close, 418518."
@@ -37383,40 +37422,17 @@
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
-      "position": [
-        -114.34605,
-        20.982553,
-        800.9705
-      ],
+      "position": [-800.0, -4.7, 696.0],
       "position_w": null,
-      "rotation": [
-        0.0,
-        -0.6183276262296087,
-        0.0,
-        0.7859204454913088
-      ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "rotation": [0.0, 0.149438, 0.0, 0.988771],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
       "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 70,
-          "poi_name": "Mugwort's Hollow",
-          "match_score": 16
-        },
-        {
-          "poi_id": 9,
-          "poi_name": "Lakeshore",
-          "match_score": 9
-        },
-        {
-          "poi_id": 13,
-          "poi_name": "Seaside",
-          "match_score": 7
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 70 by longest normalized whole-name score 16; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) 418549 names Lakeshore, where Kazuo and Akari stand; the spot beside them is chosen.",
+      "model_id": 392,
+      "model_file_name": "human_m_ninja_flyingdragon_02.agr",
       "source": [
         {
           "kind": "client",
@@ -37678,7 +37694,8 @@
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
         ]
-      }
+      },
+      "heading": 0.3
     },
     {
       "npc_id": 9500000620,

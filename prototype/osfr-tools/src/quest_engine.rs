@@ -2121,9 +2121,11 @@ impl QuestEngine {
         let completed = |id: &u32| {
             self.progress(*id).is_some_and(|p| p.status == QuestStatus::Completed)
         };
-        !completed(&quest_id)
-            && self.definitions.get(&quest_id)
-                .is_some_and(|quest| quest.prerequisite_quest_ids.iter().all(completed))
+        // Whoever took it before something was put in front of it still has it.
+        self.progress(quest_id).is_some_and(|p| p.status == QuestStatus::Active)
+            || !completed(&quest_id)
+                && self.definitions.get(&quest_id)
+                    .is_some_and(|quest| quest.prerequisite_quest_ids.iter().all(completed))
     }
 
     /// The recipes the active quests ask the player to craft.

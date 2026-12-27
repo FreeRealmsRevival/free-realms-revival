@@ -166,6 +166,7 @@ impl QuestEscort {
 const WAND_CHEST: &str = "quest-morgulg-wand-q3160015";
 const TRAVELERS: &str = "quest-shadow-travelers-q3110011";
 const CAPTIVE_SVEN: &str = "quest-sven-q3160033";
+const CAPTIVE_KAZUO: &str = "quest-kazuo-q3958761";
 pub(super) const FIRST_AID: i32 = 4901;
 pub(super) const FIREBALL: i32 = 62009;
 pub(super) const YAREN_ICE: &str = "quest-yaren-ice-q3160012";
@@ -186,6 +187,7 @@ fn mission_site(node_type: &str) -> Option<(u32, Option<i32>)> {
         WAND_CHEST => Some((14037, Some(12))),
         "quest-shadow-clue-q3110011" | TRAVELERS => Some((14044, Some(2))),
         CAPTIVE_SVEN => Some((14003, Some(12))),
+        CAPTIVE_KAZUO => Some((14079, Some(2))),
         "quest-ruthenium-q3010032" => Some((14003, Some(35))),
         _ => None,
     }
@@ -624,6 +626,9 @@ impl Gameplay {
         }
         if node_type == CAPTIVE_SVEN {
             out.replies.push(chat::string_say(target, 116354));
+        }
+        if node_type == CAPTIVE_KAZUO {
+            out.replies.push(chat::string_say(target, 417406));
         }
         let hide = staged
             .gathering_nodes

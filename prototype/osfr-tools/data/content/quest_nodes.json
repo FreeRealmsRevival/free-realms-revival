@@ -9057,6 +9057,64 @@
         "placement_y_offset": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
         "drop_table": "(R) Personal quest interaction; no inventory drop."
       }
+    },
+    {
+      "key": "quest-shadow-talon-instructions",
+      "name": "Shadow Talon Plans",
+      "name_id": 417440,
+      "model_id": 584,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 5,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "show_pickup_effect": true,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "name": "Global.Text 417440.",
+        "name_id": "Global.Text 417440.",
+        "model_id": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "scale": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "composite_effect_id": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "interact_range": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "cursor_id": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "hide_nameplate": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "placement_y_offset": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop.",
+        "show_pickup_effect": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon."
+      }
+    },
+    {
+      "key": "quest-kazuo-q3958761",
+      "name": "Kazuo the Dragon",
+      "name_id": 415195,
+      "model_id": 390,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 5,
+      "cursor_id": 5,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "show_pickup_effect": false,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "name": "Global.Text 415195.",
+        "name_id": "Global.Text 415195.",
+        "model_id": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "scale": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "composite_effect_id": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "interact_range": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "cursor_id": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "hide_nameplate": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "placement_y_offset": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop.",
+        "show_pickup_effect": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him."
+      }
     }
   ],
   "pools": [
@@ -14208,6 +14266,36 @@
         "zone_definition_id": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
         "node_type": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
         "max_active_nodes": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-shadow-talon-instructions",
+      "zone_definition_id": 0,
+      "node_type": "quest-shadow-talon-instructions",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "zone_definition_id": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "node_type": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "max_active_nodes": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-kazuo-q3958761",
+      "zone_definition_id": 1234,
+      "node_type": "quest-kazuo-q3958761",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "zone_definition_id": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "node_type": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "max_active_nodes": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
         "respawn_seconds": "(R) As the other personal quest nodes."
       }
     }
@@ -34193,6 +34281,40 @@
         "position": "(R) In the hermit's cave, zone_1228.obs floor 37.19.",
         "heading": "(R) Chosen.",
         "zone_definition_id": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen."
+      }
+    },
+    {
+      "id": 101344,
+      "pool_key": "quest-shadow-talon-instructions",
+      "zone_definition_id": 0,
+      "position": [
+        -2014,
+        -37.0,
+        -542
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Beside the Thug of the battle 14080, on free ground.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon."
+      }
+    },
+    {
+      "id": 101345,
+      "pool_key": "quest-kazuo-q3958761",
+      "zone_definition_id": 1234,
+      "position": [
+        370,
+        8.38,
+        229
+      ],
+      "heading": 1.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Behind Darvon's place, zone_1234.obs floor 8.38.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him."
       }
     }
   ]

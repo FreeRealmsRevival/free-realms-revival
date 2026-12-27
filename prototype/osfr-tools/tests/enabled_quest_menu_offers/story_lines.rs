@@ -54,6 +54,14 @@ pub(super) const ROUTES: &[(u32, &[u32])] = &[
     (3_958_747, &[14142]),
     (3_958_748, &[14143]),
     (3_958_750, &[14144, 14144, 14144, 14144, 14144]),
+    (3_958_754, &[14094]),
+    (3_958_755, &[14041]),
+    (3_958_756, &[14076]),
+    (3_958_757, &[13002]),
+    (3_958_758, &[14001, 14145]),
+    (3_958_759, &[14080]),
+    (3_958_760, &[13019]),
+    (3_958_761, &[14079, 14079]),
 ];
 /// Enemies that open a fight of their own where they stand: the quest-gated ones of the invaded
 /// Glade, the unmasked one of Seaside, the ninjawugs, and the camps two lines hunt.
@@ -80,12 +88,16 @@ pub(super) fn camp_member(kind: u32) -> u64 {
 
 /// A Brawler of `level` who has done everything before `first`.
 fn hero(fixture: &Fixture, first: u32, level: u32) -> Client {
+    hero_as(fixture, 43, first, level)
+}
+
+fn hero_as(fixture: &Fixture, job: i32, first: u32, level: u32) -> Client {
     let book = shipped();
     let (mut state, _) = book.eligible(&fixture.game(None).state(), &[first]);
-    seed_active_profile(&mut state, 43, &[]);
-    quest_loadout::equip_weapon(&mut state, 43);
+    seed_active_profile(&mut state, job, &[]);
+    quest_loadout::equip_weapon(&mut state, job);
     let curves = osfr_tools::profiles::load_curves(fixture.path()).unwrap();
-    state.profiles.as_mut().unwrap().experience.insert(43, curves[&43].xp_for(level));
+    state.profiles.as_mut().unwrap().experience.insert(job, curves[&job].xp_for(level));
     let (at, _) = book.giver(CHARACTER, book.records[&first].giver_npc_id).unwrap();
     Client::new(fixture.game(Some(state)), at)
 }
@@ -255,6 +267,92 @@ fn the_potion_for_the_arch_druid_costs_a_trip_up_misty_mountain() {
     }
 }
 
+const KAZUO: u64 = 9_000_000_129;
+const CAPTURE: std::ops::RangeInclusive<u32> = 3_958_754..=3_958_761;
+
+#[test]
+fn kazuo_is_taken_at_danger_peaks_and_freed_from_darvon() {
+    let fixture = world(battles::battle_fixture());
+    let mut client = hero_as(&fixture, 2, *CAPTURE.start(), 20);
+    for id in CAPTURE {
+        let gone = (3_958_758..3_958_761).contains(&id);
+        assert_eq!(play(&fixture, &mut client, id, &[KAZUO]), [!gone], "after {id}");
+    }
+}
+
+/// Kazuo is away only during his capture. Giving the quest up brings him back, Rokuro is always
+/// there with the next task, and whoever has an open quest with Kazuo keeps him.
+#[test]
+fn nobody_is_stuck_without_kazuo() {
+    const ROKURO: u64 = 9_500_000_619;
+    const LAST: u32 = *CAPTURE.end();
+    let (fixture, book) = (world(battles::battle_fixture()), shipped());
+    let before = hero_as(&fixture, 2, *CAPTURE.start(), 20).game.state();
+    let there = |game: &mut Gameplay, npc: u64| {
+        let (at, actor) = book.giver(CHARACTER, npc).unwrap();
+        game.update_npc_visibility(&at).unwrap();
+        game.npc_model(actor).is_some()
+    };
+    // Every quest of the line up to `open` is done, and `open` has met `met` goals.
+    let captured = |open: u32, met: usize, extra: Option<u32>| {
+        let mut state = before.clone();
+        let quests = &mut state.npc_quests.as_mut().unwrap().quests;
+        for id in (*CAPTURE.start()..=open).chain(extra) {
+            let goals = &book.records[&id].objectives;
+            let done = if id < open { goals.len() } else if id == open { met } else { 0 };
+            let counts = goals.iter().enumerate()
+                .map(|(i, goal)| if i < done { goal["count"].as_u64().unwrap_or(1) as u32 } else { 0 }).collect();
+            let status = if id < open { QuestStatus::Completed } else { QuestStatus::Active };
+            quests.insert(id, QuestProgress { status, counts });
+        }
+        fixture.game(Some(state))
+    };
+    for (open, met, stands) in [(3_958_758, 1, true), (3_958_758, 2, false), (3_958_759, 0, false),
+        (3_958_760, 1, false), (LAST, 2, false), (LAST, 3, true)] {
+        let mut game = captured(open, met, None);
+        assert_eq!((there(&mut game, KAZUO), there(&mut game, ROKURO)), (stands, true), "{open} after {met} goals");
+        // Whoever gives it up can ask the same person again.
+        let giver = book.records[&open].giver_npc_id;
+        let (at, _) = book.giver(CHARACTER, giver).unwrap();
+        send(&mut game, &at, &npc_quest_chain::quest_abandon(open), 1_000);
+        assert!(there(&mut game, giver), "{open} given up after {met} goals");
+        assert_eq!(there(&mut game, KAZUO), open == 3_958_758, "{open} given up after {met} goals");
+    }
+    // Every quest of today's game that starts or ends with Kazuo.
+    let mut kept = 0;
+    for (&id, quest) in book.records.iter().filter(|(id, _)| !CAPTURE.contains(id) && book.engine.is_enabled(**id)) {
+        if quest.giver_npc_id == KAZUO || quest.objectives.iter().any(|goal| goal["npc_id"] == KAZUO) {
+            assert!(there(&mut captured(3_958_759, 0, Some(id)), KAZUO), "open quest {id}");
+            kept += 1;
+        }
+    }
+    assert!(kept >= 11, "{kept}");
+}
+
+/// Who came to the clan's later tasks before the earlier ones were there keeps them, and Kazuo.
+#[test]
+fn a_ninja_past_foul_foes_can_still_take_the_earlier_tasks() {
+    let fixture = world(battles::battle_fixture());
+    let later = [(3_958_618, QuestStatus::Completed, vec![3, 1, 1]), (3_958_610, QuestStatus::Active, vec![0])];
+    for taken in [&later[..], &[(3_958_618, QuestStatus::Active, vec![3, 1, 0])]] {
+        let mut client = hero_as(&fixture, 2, *CAPTURE.start(), 20);
+        let mut state = client.game.state();
+        let quests = &mut state.npc_quests.as_mut().unwrap().quests;
+        for (id, status, counts) in taken {
+            quests.insert(*id, QuestProgress { status: status.clone(), counts: counts.clone() });
+        }
+        client.game = fixture.game(Some(state));
+        for id in CAPTURE {
+            assert_eq!(play(&fixture, &mut client, id, &[KAZUO]), [true], "after {id}");
+            for (id, status, counts) in taken {
+                let state = client.game.state();
+                let kept = &state.npc_quests.as_ref().unwrap().quests[id];
+                assert_eq!((&kept.status, &kept.counts), (status, counts), "quest {id}");
+            }
+        }
+    }
+}
+
 /// House Cleaning: until the gladiators are down, touching the traps does nothing.
 #[test]
 fn the_rumbledome_traps_open_after_the_gladiators() {
@@ -295,7 +393,8 @@ impl Client {
         let id = quest.id;
         let goal = &quest.objectives[i];
         let clear = goal["kind"] == "complete_dungeon";
-        let needed = if clear { 1 } else { goal["count"].as_u64().unwrap() as u32 };
+        let captive = goal["kind"] == "collect_node";
+        let needed = if clear || captive { 1 } else { goal["count"].as_u64().unwrap() as u32 };
         let door = DOORS.entrances.iter().find(|d| d.fight == Some(battle)).unwrap();
         let fight = FIGHTS.iter().find(|f| f.id == battle).unwrap();
         for _ in 0..12 {
@@ -303,7 +402,16 @@ impl Client {
                 return;
             }
             self.at = character_at_for(CHARACTER, 0, door.at);
-            let mut arena = quest_battle::enter(&mut self.game, &self.at, door.guid, id, &mut self.now);
+            let mut arena = self.enter_battle(quest, i, door.guid, battle).0;
+            if captive {
+                let person = npc_quest_chain::pickups(goal["node_type"].as_str().unwrap()).remove(0);
+                arena.position = person.position;
+                self.now += 100;
+                self.game.update_npc_visibility(&arena).unwrap();
+                send(&mut self.game, &arena, &npc_interact(person.guid), self.now);
+                quest_battle::leave(&mut self.game, &arena, &mut self.now);
+                continue;
+            }
             let start = self.now;
             self.fight_to_the_door(&mut arena, fight);
             println!("quest {id}: {battle} took {} s", (self.now - start) / 1000);

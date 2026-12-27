@@ -445,7 +445,7 @@ pub(super) fn fight_step(goal: &serde_json::Value) -> bool {
             | "quest-morgulg-wand-q3160015"
             | "quest-dewpetal-leaves-q3090020" | "quest-stolen-paddles-q3090025"
             | "quest-vicki-arrows-q3010013" | "quest-vicki-bow-q3010014"
-            | "quest-ruthenium-q3010032"
+            | "quest-ruthenium-q3010032" | "quest-kazuo-q3958761"
             | "quest-tanglewood-axes"
             | "quest-oasis-razorthorn-cactus" | "quest-oasis-wrecked-bike"
             | "quest-oasis-water" | "quest-oasis-scrap-wood"
@@ -1385,7 +1385,13 @@ impl Client {
             && !matches!(battle, story_lines::HUNTER | story_lines::THUG)
             && !story_lines::PACKS.contains(&battle)
         {
-            return self.story_battle(quest, i, battle);
+            // The clan's tasks lead to dungeons that were there before; only the cliff is their own.
+            let older = (3_958_754..=3_958_771).contains(&id) && battle != 14145
+                && quest.objectives[i]["kind"] != "collect_node";
+            if !older {
+                return self.story_battle(quest, i, battle);
+            }
+            return self.play_waves(quest, i, battle, false);
         }
         if story_lines::PACKS.contains(&battle) {
             return self.fight_pack(quest, i);
