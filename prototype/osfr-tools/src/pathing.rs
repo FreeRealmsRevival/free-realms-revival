@@ -22,6 +22,10 @@
 //!   route, drops nodes behind the player (`010bba90`) and within 0.75 m of the next, and
 //!   shows the trail; count 0 is its failure path too (state 3, one forced retry), and it
 //!   asks again every 5 s while the route is open (`009ced20`).
+//! - Walk: `009500f0` starts at the second node that is left, so the player runs straight at
+//!   the third point of the reply. `0094fe10` ends the walk half a second after its start when
+//!   the player is slower than an eighth of the running speed, and nothing moves until the
+//!   next ask. A third point behind a corner therefore looks like "only turns" at a fence.
 //! - No reply: the request leaves state 1 (`+0xd0c`); after 10 s `UpdateBreadcrumbPathState`
 //!   `009cd410` clears the breadcrumb target (kind 2: the same 10 s in `009ced20`). An
 //!   empty (count 0) reply is the client's failure path: state 3, one immediate retry with
@@ -31,8 +35,9 @@
 //!
 //! Route (T554): the client ships its own road graph (`FabledRealms.map`), and kind 1 and
 //! kind 2 follow it on its zone (`road_graph`). Each end snaps to the nearest road node
-//! within the graph's `snap_radius_m`; A* over the roads gives the polyline, resampled
-//! every [`STEP`] metres and ground-snapped. An end with no node in range, no path, a
+//! within the graph's `snap_radius_m`; A* over the roads gives the polyline. The
+//! reply has its corners, a point at most every [`STEP`] metres between them, and closer ones
+//! where the walk begins, all ground-snapped. An end with no node in range, no path, a
 //! route longer than `max_route_m`, another zone, or no loaded graph falls back to the
 //! straight line. The stretches off the road go around the baked obstacles (`detour`).
 //!
@@ -51,8 +56,9 @@
 //! (R) Stall retry, reconstructed: no client message reports arrival, so the server can only
 //! notice a stall on the next ask. After a kind-2 reply it remembers the target, the player's
 //! position and the time; on the next kind-2 ask for the same target, a player still more than
-//! 10 m from it who has moved less than 2 m is stalled and gets a different line — the straight
-//! route, with its final anchor shifted 3 m to the side when that repeats the last reply.
+//! 10 m from it who has moved less than 2 m since a reply of the last 12 s is stalled and gets a
+//! different line — the straight route, with its final anchor shifted 3 m to the side when that
+//! repeats the last reply.
 use crate::{
     obstacles::Work,
     road_graph::RoadGraph,
@@ -89,7 +95,13 @@ const SEARCH_EVERY_MS: u64 = 2_000;
 /// (R) How long a stretch without a way is remembered, and how near its start counts as the same.
 const NO_WAY_MS: u64 = 30_000;
 const SAME_START_M: f32 = 5.0;
-/// Hard cap on points per reply; 300 m / `STEP` + 1 = 61 never reaches it.
+/// (R) The client runs straight at the third point of a reply (`009500f0`), so the first ones are
+/// close together. It drops a first point within 0.75 m of the next (`009cead0`).
+const FIRST_STEP: f32 = 1.0;
+const FIRST_M: f32 = 4.0;
+/// Two corners this near count as one.
+const SAME_POINT_M: f32 = 0.1;
+/// Hard cap on points per reply.
 pub const MAX_POINTS: usize = 80;
 /// (R) Answered requests per second per session. The client sends one every 5 s as the
 /// player moves, plus one immediate retry after a failure.
@@ -102,6 +114,8 @@ const ARRIVAL_M: f32 = 10.0;
 /// (R) Metres of movement that counts as still moving. The client re-asks every 5 s while
 /// the route is open, so a blocked walker moves less than this between asks.
 const STALL_M: f32 = 2.0;
+/// (R) A later ask is a new walk, not the same one held up: the client asks every 5 s.
+const STALL_WITHIN_MS: u64 = 12_000;
 /// (R) Metres to shift the final anchor sideways when the straight line repeats the last
 /// reply, so the stalled walker gets a different attempt.
 const OFFSET_M: f32 = 3.0;
@@ -387,7 +401,8 @@ impl Pathing {
                     < STALL_M * STALL_M;
                 // The request must not predate the remembered reply; a backwards clock makes
                 // the remembered state unreliable.
-                now_ms >= last.at_ms && same_target && not_arrived && barely_moved
+                let recent = now_ms.saturating_sub(last.at_ms) <= STALL_WITHIN_MS;
+                now_ms >= last.at_ms && recent && same_target && not_arrived && barely_moved
             });
         let stalls = match self.last_walk.as_ref() {
             Some(last) if stalled => last.stalls.saturating_add(1),
@@ -467,49 +482,58 @@ fn beside(a: [f32; 3], b: [f32; 3], point: [f32; 4]) -> [f32; 3] {
     std::array::from_fn(|k| a[k] + (b[k] - a[k]) * part)
 }
 
-/// One point every `step` metres along the x/z polyline, with the ground height between
-/// the client's own ends and the last height held across a hole in the grid.
+/// The points of the reply along the x/z polyline: every corner, and between them one at most
+/// every `step` metres (every [`FIRST_STEP`] where the walk begins), with the ground height
+/// between the client's own ends and the last height held across a hole in the grid.
 fn sample(grid: &HeightGrid, anchors: &[[f32; 4]], step: f32) -> Vec<[f32; 4]> {
-    let run: f32 = anchors
-        .windows(2)
-        .map(|pair| ((pair[1][0] - pair[0][0]).powi(2) + (pair[1][2] - pair[0][2]).powi(2)).sqrt())
-        .sum();
-    let segments = ((run / step).ceil() as usize).clamp(1, MAX_POINTS - 1);
-    let first = anchors.first().copied().unwrap_or([0.0; 4]);
-    let last = anchors.last().copied().unwrap_or(first);
+    let Some((&first, &last)) = anchors.first().zip(anchors.last()) else {
+        return Vec::new();
+    };
+    // A longer way gets longer steps, so that it fits.
+    let mut step = step;
+    let mut points = spaced(anchors, step);
+    while points.len() > MAX_POINTS && step < MAX_RANGE_SQ {
+        step *= 1.25;
+        points = spaced(anchors, step);
+    }
+    points.truncate(MAX_POINTS - 1);
     let mut y = first[1];
-    (0..=segments)
-        .map(|i| {
-            // The ends are the client's own points; between them follow the ground,
-            // holding the last height across a hole in the grid.
-            let mut point = match i {
-                0 => first,
-                _ if i == segments => last,
-                _ => along(anchors, run * i as f32 / segments as f32),
-            };
-            if i != 0 && i != segments {
-                y = grid.height_at(point[0], point[2]).unwrap_or(y);
-                point[1] = y;
-            }
-            point
-        })
-        .collect()
+    for point in points.iter_mut().skip(1) {
+        y = grid.height_at(point[0], point[2]).unwrap_or(y);
+        point[1] = y;
+    }
+    points.push(last);
+    points
 }
 
-/// The point `distance` metres along the polyline, clamped to its ends; zero-length
-/// segments (a road node equal to a client point) are skipped.
-fn along(anchors: &[[f32; 4]], distance: f32) -> [f32; 4] {
-    let mut left = distance.max(0.0);
+/// The polyline's points without its last one.
+fn spaced(anchors: &[[f32; 4]], step: f32) -> Vec<[f32; 4]> {
+    let mut points = Vec::new();
+    let mut walked = 0.0;
     for pair in anchors.windows(2) {
         let (a, b) = (pair[0], pair[1]);
-        let length = ((b[0] - a[0]).powi(2) + (b[2] - a[2]).powi(2)).sqrt();
-        if length > 0.0 && left <= length {
-            let t = left / length;
-            return std::array::from_fn(|k| a[k] + (b[k] - a[k]) * t);
+        let length = (b[0] - a[0]).hypot(b[2] - a[2]);
+        if length < SAME_POINT_M {
+            continue;
         }
-        left -= length;
+        let mut done = 0.0;
+        loop {
+            points.push(std::array::from_fn(|k| a[k] + (b[k] - a[k]) * done / length.max(f32::EPSILON)));
+            let left = length - done;
+            let most = if walked + done < FIRST_M { FIRST_STEP } else { step };
+            if left <= most {
+                break;
+            }
+            // Even steps, none of them a short rest.
+            done += left / (left / most).ceil();
+        }
+        walked += length;
     }
-    anchors.last().copied().unwrap_or([0.0; 4])
+    match points.first_mut() {
+        Some(first) => *first = anchors[0],
+        None => points.push(anchors[0]),
+    }
+    points
 }
 
 /// Shift the final anchor [`OFFSET_M`] metres to one side (`side` 1.0 or -1.0, perpendicular
