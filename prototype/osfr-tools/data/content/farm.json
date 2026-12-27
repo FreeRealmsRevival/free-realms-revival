@@ -5,6 +5,7 @@
   "plot_id": 3,
   "foundation_id": 1,
   "soil_fixture": 10226,
+  "fallow_model": 3453,
   "level_points": [0, 180, 540, 990, 1530, 2370, 3330, 4410, 5910, 7710, 10230, 13110, 16890, 21930, 28410, 35700, 45000, 57600, 72810, 90000],
   "crops": [
     {"blueprint": 2, "name": "Bumbleberry", "seed_item": 38715, "item": 38753, "farm_level": 1, "stages": [{"points": 0, "model": 3417}, {"points": 75, "model": 3562}, {"points": 150, "model": 3451}, {"points": 225, "model": 3446}, {"points": 300, "model": 3445}], "harvest": {"crops": 5, "farm_points": 30}},

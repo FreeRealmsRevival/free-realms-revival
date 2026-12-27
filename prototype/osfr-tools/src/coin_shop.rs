@@ -1381,8 +1381,10 @@ impl CoinShop {
         let mut next_state = self.inventory.state().clone();
         next_state.coins = coins;
         let mut staged = self.inventory.reload(&self.inventory_content, next_state)?;
-        let record = self.merchant_grant_record(item_id)?;
-        let granted = match staged.grant_with_record(0, item_id, quantity, tint, record, None) {
+        let (piece, pieces) = crate::farm::bought(item_id);
+        let record = self.merchant_grant_record(piece)?;
+        let pieces = pieces.saturating_mul(quantity);
+        let granted = match staged.grant_with_record(0, piece, pieces, tint, record, None) {
             Ok(granted) => granted,
             Err(_) => {
                 return Ok(self.failure(

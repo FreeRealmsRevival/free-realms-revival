@@ -113,7 +113,7 @@ impl HousingService {
         Some((content, lot, bed))
     }
 
-    /// A click on a bed: choose a seed, water, harvest or see how long it takes. `None` when the
+    /// A click on a bed: choose a seed, water, harvest, clear used-up soil or see how long it takes. `None` when the
     /// click meant something else. The text is for the player who clicked.
     pub fn click_bed(
         &mut self,
@@ -140,7 +140,24 @@ impl HousingService {
     ) -> Result<(ServiceOutcome, String), ServiceError> {
         let farm = self.housing.owner_farm(actor, lot.lot_guid)?;
         farm.grow(content, now);
-        let crop = farm.beds.get(&bed).map_or(0, |bed| bed.crop);
+        let state = farm.beds.get(&bed).copied().unwrap_or_default();
+        if state.fallow {
+            self.housing.clear_soil(actor, lot.lot_guid, bed)?;
+            let lot = self.lot(lot.lot_guid)?;
+            let outcome = ServiceOutcome {
+                replies: vec![
+                    HousingReply::FixtureRemove(FixtureRemove { fixture_guid: bed }),
+                    HousingReply::HouseInfo(self.house_info(actor, &lot)),
+                ],
+                actors: std::iter::once(FixtureActor::Remove(fixture_actor_guid(bed)))
+                    .chain(self.farm_info(&lot))
+                    .collect(),
+                changed: true,
+                ..ServiceOutcome::default()
+            };
+            return Ok((outcome, "You clear the used-up topsoil away.".into()));
+        }
+        let crop = state.crop;
         let name = name_of(content, crop);
         if crop == 0 {
             let owned = stock.instances();

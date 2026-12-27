@@ -55,6 +55,8 @@ pub struct FarmContent {
     pub foundation_id: u32,
     /// The housing fixture that is a bed (`FIXTURE_ID` of `FactoryFoundations.txt`).
     pub soil_fixture: i32,
+    /// The model of used-up topsoil (`DEPLETED_MODEL_ID`).
+    pub fallow_model: i32,
     /// The farm points each farm level needs, from level 1.
     pub level_points: Vec<u32>,
     pub crops: Vec<Crop>,
@@ -101,6 +103,9 @@ pub struct Bed {
     pub crop: u32,
     pub points: u64,
     pub watered: bool,
+    /// Used up by a harvest: nothing grows here until it is cleared away.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub fallow: bool,
 }
 
 /// One lot's farm, saved with the world.
@@ -124,9 +129,12 @@ impl Farm {
         }
     }
 
-    /// The model of what stands in a bed; `None` for an empty one.
+    /// The model of what stands in a bed; `None` for fresh soil.
     pub fn model(&self, content: &FarmContent, bed: u64) -> Option<i32> {
         let bed = self.beds.get(&bed)?;
+        if bed.fallow {
+            return Some(content.fallow_model);
+        }
         let stages = &content.crop(bed.crop)?.stages;
         stages.iter().rfind(|stage| stage.points <= bed.points).map(|stage| stage.model)
     }
@@ -137,8 +145,8 @@ impl Farm {
             return Err("Your farm level is too low for this seed.");
         }
         let bed = self.beds.entry(bed).or_default();
-        if bed.crop != 0 {
-            return Err("Something is already growing here.");
+        if bed.crop != 0 || bed.fallow {
+            return Err("This topsoil is in use.");
         }
         *bed = Bed { crop: blueprint, ..Bed::default() };
         Ok(())
@@ -156,13 +164,27 @@ impl Farm {
         dry.map(|bed| bed.watered = true).is_some()
     }
 
-    /// Take a ripe crop and empty its bed.
+    /// Take a ripe crop; its topsoil is used up.
     pub fn harvest(&mut self, content: &FarmContent, bed: u64) -> Option<Harvest> {
         let bed = self.beds.get_mut(&bed)?;
         let crop = content.crop(bed.crop).filter(|crop| bed.points >= crop.ripe_at())?;
-        *bed = Bed::default();
+        *bed = Bed { fallow: true, ..Bed::default() };
         self.farm_points = self.farm_points.saturating_add(crop.harvest.farm_points);
         Some(crop.harvest)
+    }
+}
+
+/// One Basic Topsoil, a local item (`item-table-supplement.json`).
+pub const TOPSOIL: i32 = 911_400;
+
+/// What a bought item becomes in the bag: a lot of topsoil is that many pieces (client texts
+/// 5103095, 5103097 and 5103099).
+pub fn bought(item: i32) -> (i32, u32) {
+    match item {
+        78_660 => (TOPSOIL, 100),
+        78_661 => (TOPSOIL, 500),
+        78_662 => (TOPSOIL, 1_000),
+        _ => (item, 1),
     }
 }
 
@@ -222,7 +244,7 @@ impl FarmContent {
             longs(&mut out, &[0; 4]);
             ints(&mut out, &[0; 3]);
             longs(&mut out, &[fixture, actor]);
-            out.push(0);
+            out.push(u8::from(bed.fallow));
         }
         // No misfortunes, a u64, no placed objects, two u32 and a flag; then no placements.
         ints(&mut out, &[0]);
@@ -287,7 +309,8 @@ mod tests {
         assert_eq!(farm.model(&content, BED), Some(3445), "ripe");
         assert!(farm.harvest(&content, BED).is_some());
         assert_eq!(farm.harvest(&content, BED), None);
-        assert_eq!(farm.model(&content, BED), None);
+        assert_eq!(farm.model(&content, BED), Some(3453), "used-up soil");
+        assert!(farm.plant(&content, BED, BUMBLEBERRY).is_err());
     }
 
     #[test]

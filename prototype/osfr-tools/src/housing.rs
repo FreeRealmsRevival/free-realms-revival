@@ -1017,6 +1017,13 @@ impl Housing {
         Ok(lot.farm.get_or_insert_default())
     }
 
+    /// Clear used-up topsoil away: the piece is gone, and its bed with it.
+    pub(crate) fn clear_soil(&mut self, actor: u64, house: u64, fixture: u64) -> Result<(), HousingError> {
+        self.owner_farm(actor, house)?.beds.remove(&fixture);
+        let lot = self.lots.get_mut(&house).ok_or(HousingError::LotNotFound)?;
+        lot.fixtures.remove(&fixture).map(|_| ()).ok_or(HousingError::UnknownFixture)
+    }
+
     /// Reconstructed edit gate: owner or explicit level-3 editor. Client permission semantics beyond
     /// edit mode are not recovered. The service checks this before entering edit mode; mutations
     /// repeat the check at their state-machine boundary.

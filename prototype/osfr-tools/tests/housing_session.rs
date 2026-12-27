@@ -2330,9 +2330,10 @@ fn a_seed_grows_on_the_farm_while_the_world_is_closed() {
     };
     assert_eq!(model(&ripe), Some(3_445), "a ripe Bumbleberry bush");
     let harvest = game.handle_in_world(&click, &character(), 12_000).unwrap();
-    assert_eq!(model(&actors(&harvest.replies)), Some(3_417), "bare soil again");
+    assert_eq!(model(&actors(&harvest.replies)), Some(3_453), "used-up soil");
     let crops = |game: &Gameplay| owned(game, CROP).iter().map(|item| item.1).sum::<u32>();
     assert_eq!(crops(&game), 5);
-    game.handle_in_world(&click, &character(), 13_000).unwrap();
-    assert_eq!(crops(&game), 5, "harvested once");
+    let cleared = game.handle_in_world(&click, &character(), 13_000).unwrap();
+    assert!(cleared.replies.contains(&removal(fixture_actor_guid(bed))), "cleared away");
+    assert_eq!((crops(&game), owned(&game, SOIL).len()), (5, 0), "harvested once, soil spent");
 }
