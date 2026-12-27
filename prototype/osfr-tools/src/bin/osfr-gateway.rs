@@ -2988,8 +2988,7 @@ pub struct Server {
     tick_stats: tick_stats::TickStats,
     studio: Option<TcpListener>,
     card: Option<card_listener::CardListener>,
-    /// When the card events' book was last compared with the accounts.
-    card_people_ms: Option<u64>,
+    card_people: card_matches::PeopleLook,
     portraits: Option<portrait_http::PortraitHttp>,
     admin: Option<Box<admin_http::AdminHttp>>,
     // Studio asset browser: index files loaded on first search.
@@ -3095,7 +3094,7 @@ impl Server {
             tick_stats: tick_stats::TickStats::new(Duration::ZERO),
             studio,
             card,
-            card_people_ms: None,
+            card_people: Default::default(),
             portraits: None,
             admin: None,
             studio_assets: BTreeMap::new(),

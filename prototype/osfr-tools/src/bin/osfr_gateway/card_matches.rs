@@ -3,8 +3,8 @@
 //! their name, decks, friends and ignores and whether the account is a child's all come from the
 //! server, never from the window.
 use super::{
-    Server, SessionId, card_listener::CardListener, friends_routing::{OfflineIndex, OfflineStore}, save,
-    wrap_application,
+    Server, SessionId, card_listener::CardListener, contain, friends_routing::{OfflineIndex, OfflineStore},
+    save, wrap_application,
 };
 use osfr_tools::{
     card_events::{self, Events, wire as events},
@@ -138,6 +138,14 @@ pub(super) fn people(index: &OfflineIndex, now: u64) -> BTreeMap<i32, Option<Str
     index.identities.keys().map(|guid| (account_id(*guid), index.name_on_a_board(*guid, "", now))).collect()
 }
 
+/// The last comparison of the events' book with the accounts.
+#[derive(Default)]
+pub(super) struct PeopleLook {
+    at_ms: Option<u64>,
+    /// The log names a failure once, until a look succeeds again.
+    reported: bool,
+}
+
 /// Brings the events' book in line with the accounts. Without `events` (no timetable, no card game, or a
 /// book that could not be read at the start) only deleted characters are taken out of the file.
 pub(super) fn follow_accounts(
@@ -186,18 +194,22 @@ fn rules(folder: Option<&Path>) -> Option<Arc<dyn Rules>> {
 impl Server {
     /// Once a minute, whether or not this server has a card game now.
     pub(super) fn poll_card_people(&mut self, now_ms: u64) {
-        if self.card_people_ms.is_some_and(|at| now_ms.saturating_sub(at) < PEOPLE_EVERY_MS) {
+        if self.card_people.at_ms.is_some_and(|at| now_ms.saturating_sub(at) < PEOPLE_EVERY_MS) {
             return;
         }
-        let first = self.card_people_ms.replace(now_ms).is_none();
+        self.card_people.at_ms = Some(now_ms);
         let events = self.card.as_mut().and_then(|card| card.matches.events.as_mut()).map(|(events, _)| events);
         let book = self.options.state.with_file_name(BOOK);
-        // A file that stays unreadable is named once, not every minute.
-        if let Err(error) = follow_accounts(events, &book, self.world.friend_store.as_mut())
-            && first
+        let accounts = self.world.friend_store.as_mut();
+        // A fault here must not take the game server along.
+        let done = contain(|| Ok(follow_accounts(events, &book, accounts)?));
+        let failed = done.is_err();
+        if let Err(error) = done
+            && !self.card_people.reported
         {
             println!("{}", json!({"event":"card_events_not_cleaned","reason":error.to_string()}));
         }
+        self.card_people.reported = failed;
     }
 
     pub(super) fn poll_card_matches(&mut self, card: &mut CardListener, now_ms: u64) {
