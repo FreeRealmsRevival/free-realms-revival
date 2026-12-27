@@ -935,7 +935,9 @@ impl MinigameRuns {
                         }
                         // The card window leaves without the client's own quit flag, so 39/19 opens
                         // the results page: a lost or left game needs its row there.
-                        None if run.spec.mode == RunMode::CardClient && run.state == RunState::Playing => (
+                        // Its run stays Starting: the card program never tells us that play began.
+                        None if run.spec.mode == RunMode::CardClient
+                            && matches!(run.state, RunState::Starting | RunState::Playing) => (
                             RunState::Cancelled,
                             vec![score_packet(id, game_id, 0, None)?, state_remove_packet(id, game_id)],
                         ),
