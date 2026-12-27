@@ -66,6 +66,8 @@ def read(path):
 def records(folder):
     return [row for path in sorted(folder.glob("*.json")) for row in read(path)["records"]]
 
+FORMAT = 2  # a check of another kind of pack sets its own
+
 
 class Checker:
     def __init__(self, pack, client, show=False):
@@ -326,10 +328,10 @@ class Checker:
             self.fail(where, f"model {model} is not in the client")
 
     def format(self):
-        """What the server and the launcher ask of a format 2 pack."""
+        """What the server and the launcher ask of a pack like this one."""
         pack, manifest = self.pack, read(self.pack / "mod.json")
-        if manifest["format"] != 2 or manifest["id"] != pack.name:
-            self.fail("mod.json", "needs format 2, and the folder's name as its id")
+        if manifest["format"] != FORMAT or manifest["id"] != pack.name:
+            self.fail("mod.json", f"needs format {FORMAT}, and the folder's name as its id")
         story = [pack / "server" / "jobs.json"]
         for part in ("quests", "npcs"):
             found = sorted((pack / "server" / part).glob("*.json"))

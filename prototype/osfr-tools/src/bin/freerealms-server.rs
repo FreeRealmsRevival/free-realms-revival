@@ -75,6 +75,8 @@ Flags for setup:
   --starting-coins N | --starting-station-cash N
                         what a new character starts with, 0 to 1000000 (or: game)
   --coin-rate N | --xp-rate N         percent of the usual game, 100 to 1000
+  --team-dungeons on|off | --team-size N
+                        dungeons for a whole group, and the most players in one, 1 to 10
   --game DIR            your game folder, the one with FreeRealms.exe (it is only read),
                         or the file that export-game made
   --content DIR         the server's world content, if it is not found by itself
@@ -111,6 +113,8 @@ const SETUP_FLAGS: &[Flag] = &[
     ("--starting-station-cash", true),
     ("--coin-rate", true),
     ("--xp-rate", true),
+    ("--team-dungeons", true),
+    ("--team-size", true),
 ];
 const REGISTRY_FLAGS: &[Flag] =
     &[("--owner", true), ("--region", true), ("--description", true), ("--website", true), ("--accept-terms", false)];

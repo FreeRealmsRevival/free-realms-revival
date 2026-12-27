@@ -1,0 +1,1796 @@
+{
+ "schema_version": 1,
+ "id": 3540001,
+ "kind": "dungeon",
+ "title_id": 7500043,
+ "description_id": 7500044,
+ "icon_id": 674,
+ "difficulty": 3,
+ "entry": {
+  "min_combat_level": 8,
+  "starter": {
+   "definition": "wicket",
+   "at": [
+    -38,
+    -2.4,
+    2888
+   ],
+   "roam": 0
+  }
+ },
+ "place": {
+  "zone": 1213,
+  "arena": "sg_changeling_caverns",
+  "arrive": [
+   444,
+   21.89,
+   436
+  ],
+  "heading": [
+   -0.3,
+   0,
+   -0.95
+  ],
+  "exit_door": [
+   278,
+   20.26,
+   422
+  ]
+ },
+ "rules": {
+  "group_max": 10,
+  "time_limit_s": 0,
+  "retry": true,
+  "recover_s": 8,
+  "score": {
+   "per_enemy": 300,
+   "per_knockout_left": 0,
+   "knockout_penalty": 0,
+   "quick_value": 100000,
+   "quick_loss_per_s": 100
+  },
+  "team": {
+   "health_per_player": 80,
+   "damage_per_player": 10,
+   "lives_per_player": 2,
+   "restarts": 10,
+   "least_share": 25,
+   "full_rewards_per_day": 1,
+   "repeat_percent": 25,
+   "keep_s": 180
+  }
+ },
+ "kinds": {
+  "wheel": {
+   "definition_id": 3540101,
+   "name": "Small Wheel",
+   "name_id": 7500000,
+   "model_id": 3885,
+   "rank": "minion",
+   "behaviour": {
+    "use": "melee",
+    "stance": {
+     "move": "chase",
+     "attack": "trr_nip"
+    },
+    "reach": 2.5,
+    "move_speed": 5.0,
+    "notice": 40,
+    "chase_limit": 90,
+    "rules": []
+   }
+  },
+  "imp": {
+   "definition_id": 3540102,
+   "name": "Wound-up Gloamling",
+   "name_id": 7500001,
+   "model_id": 4201,
+   "rank": "normal",
+   "behaviour": {
+    "use": "melee",
+    "stance": {
+     "move": "keep_away",
+     "min": 5,
+     "max": 12,
+     "attack": "trr_dust"
+    },
+    "reach": 2.5,
+    "move_speed": 4.5,
+    "notice": 40,
+    "chase_limit": 90,
+    "rules": [
+     {
+      "id": "bark",
+      "when": {
+       "engaged": {}
+      },
+      "if": [
+       {
+        "chance": 0.3
+       }
+      ],
+      "cooldown_ms": 15000,
+      "do": [
+       {
+        "say": {
+         "text_ids": [
+          7500010,
+          7500011,
+          7500012
+         ],
+         "how": "bubble"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "clerk": {
+   "definition_id": 3540103,
+   "name": "The Head Wheel",
+   "name_id": 7500002,
+   "model_id": 3885,
+   "rank": "boss",
+   "boss": true,
+   "scale": 2.4,
+   "behaviour": {
+    "use": "melee",
+    "stance": {
+     "move": "chase",
+     "attack": "trr_swipe"
+    },
+    "reach": 4.0,
+    "move_speed": 4.0,
+    "notice": 40,
+    "chase_limit": 90,
+    "rules": [
+     {
+      "id": "hello",
+      "when": {
+       "spawned": {
+        "after_ms": 500
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7500013,
+         "how": "bubble"
+        }
+       }
+      ]
+     },
+     {
+      "id": "stamp",
+      "when": {
+       "every": {
+        "ms": 11000,
+        "first_ms": 7000
+       }
+      },
+      "if": [
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "stance": {
+         "move": "hold"
+        }
+       },
+       {
+        "telegraph": {
+         "say": {
+          "text_id": 7500014,
+          "how": "red"
+         },
+         "ms": 400,
+         "attack": "trr_stamp"
+        }
+       },
+       {
+        "stance": {
+         "move": "chase",
+         "attack": "trr_swipe",
+         "wait_ms": 3000
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "copy": {
+   "definition_id": 3540104,
+   "name": "Copy, Just to Be Sure",
+   "name_id": 7500003,
+   "model_id": 3970,
+   "rank": "normal",
+   "behaviour": {
+    "use": "melee",
+    "stance": {
+     "move": "chase",
+     "attack": "trr_nip"
+    },
+    "reach": 2.5,
+    "move_speed": 4.0,
+    "notice": 40,
+    "chase_limit": 90,
+    "rules": []
+   }
+  },
+  "boss": {
+   "definition_id": 3540110,
+   "name": "The Last Councillor",
+   "name_id": 7500004,
+   "model_id": 3933,
+   "rank": "dungeon_boss",
+   "boss": true,
+   "scale": 2.0,
+   "max_health": 95000,
+   "behaviour": {
+    "use": "melee",
+    "stance": {
+     "move": "chase",
+     "attack": "trr_swipe"
+    },
+    "reach": 4.5,
+    "move_speed": 3.8,
+    "notice": 40,
+    "chase_limit": 90,
+    "rules": [
+     {
+      "id": "hello",
+      "when": {
+       "spawned": {
+        "after_ms": 800
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7500015,
+         "how": "bubble"
+        }
+       },
+       {
+        "say": {
+         "text_id": 7500016,
+         "how": "red",
+         "wait_ms": 5000
+        }
+       }
+      ]
+     },
+     {
+      "id": "number",
+      "when": {
+       "every": {
+        "ms": 7000,
+        "first_ms": 5000
+       }
+      },
+      "if": [
+       {
+        "phase": 0
+       },
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "target": {
+         "rule": "nearest"
+        }
+       },
+       {
+        "telegraph": {
+         "say": {
+          "text_ids": [
+           7500017,
+           7500018
+          ],
+          "how": "bubble"
+         },
+         "ms": 600,
+         "attack": "trr_number"
+        }
+       }
+      ]
+     },
+     {
+      "id": "zero",
+      "when": {
+       "every": {
+        "ms": 15000,
+        "first_ms": 11000
+       }
+      },
+      "if": [
+       {
+        "phase": 0
+       },
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "stance": {
+         "move": "hold"
+        }
+       },
+       {
+        "telegraph": {
+         "say": {
+          "text_id": 7500019,
+          "how": "red"
+         },
+         "ms": 400,
+         "attack": "trr_zero"
+        }
+       },
+       {
+        "stance": {
+         "move": "chase",
+         "attack": "trr_swipe",
+         "wait_ms": 4000
+        }
+       }
+      ]
+     },
+     {
+      "id": "count_75",
+      "when": {
+       "health_below": {
+        "pct": 75
+       }
+      },
+      "once": true,
+      "if": [
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "set": {
+         "invulnerable": true
+        }
+       },
+       {
+        "phase": {
+         "n": 1
+        }
+       },
+       {
+        "stance": {
+         "move": "hold"
+        }
+       },
+       {
+        "say": {
+         "text_id": 7500020,
+         "how": "red"
+        }
+       },
+       {
+        "signal": {
+         "name": "counting"
+        }
+       }
+      ]
+     },
+     {
+      "id": "count_50",
+      "when": {
+       "health_below": {
+        "pct": 50
+       }
+      },
+      "once": true,
+      "if": [
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "set": {
+         "invulnerable": true
+        }
+       },
+       {
+        "phase": {
+         "n": 1
+        }
+       },
+       {
+        "stance": {
+         "move": "hold"
+        }
+       },
+       {
+        "say": {
+         "text_id": 7500020,
+         "how": "red"
+        }
+       },
+       {
+        "signal": {
+         "name": "counting"
+        }
+       }
+      ]
+     },
+     {
+      "id": "count_25",
+      "when": {
+       "health_below": {
+        "pct": 25
+       }
+      },
+      "once": true,
+      "if": [
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "set": {
+         "invulnerable": true
+        }
+       },
+       {
+        "phase": {
+         "n": 1
+        }
+       },
+       {
+        "stance": {
+         "move": "hold"
+        }
+       },
+       {
+        "say": {
+         "text_id": 7500020,
+         "how": "red"
+        }
+       },
+       {
+        "signal": {
+         "name": "counting"
+        }
+       }
+      ]
+     },
+     {
+      "id": "again",
+      "when": {
+       "every": {
+        "ms": 9000,
+        "first_ms": 4000
+       }
+      },
+      "if": [
+       {
+        "phase": 1
+       }
+      ],
+      "do": [
+       {
+        "say": {
+         "text_ids": [
+          7500021,
+          7500022
+         ],
+         "how": "bubble"
+        }
+       }
+      ]
+     },
+     {
+      "id": "lost",
+      "when": {
+       "signal": {
+        "name": "lost_count"
+       }
+      },
+      "if": [
+       {
+        "phase": 1
+       }
+      ],
+      "do": [
+       {
+        "phase": {
+         "n": 0
+        }
+       },
+       {
+        "set": {
+         "invulnerable": false
+        }
+       },
+       {
+        "say": {
+         "text_id": 7500023,
+         "how": "red"
+        }
+       },
+       {
+        "status": {
+         "id": "stun",
+         "to": "self",
+         "ms": 6000
+        }
+       },
+       {
+        "stance": {
+         "move": "chase",
+         "attack": "trr_swipe"
+        }
+       },
+       {
+        "say": {
+         "text_id": 7500024,
+         "how": "bubble",
+         "wait_ms": 6000
+        }
+       }
+      ]
+     },
+     {
+      "id": "bye",
+      "when": {
+       "died": {}
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7500025,
+         "how": "bubble"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "pim": {
+   "definition_id": 3540120,
+   "name": "Pim",
+   "name_id": 7500005,
+   "model_id": 458,
+   "side": "ally",
+   "nameplate": "normal",
+   "interact": {
+    "goal": "pim",
+    "cursor": 5
+   }
+  },
+  "lever": {
+   "definition_id": 3540121,
+   "name": "Winding Post",
+   "name_id": 7500006,
+   "model_id": 3935,
+   "side": "ally",
+   "rank": "object",
+   "nameplate": "normal",
+   "scale": 0.4,
+   "overhead_effect_id": 5486
+  },
+  "clock": {
+   "definition_id": 3540122,
+   "name": "Clock of the Room",
+   "name_id": 7500007,
+   "model_id": 3935,
+   "side": "ally",
+   "rank": "object",
+   "nameplate": "normal",
+   "scale": 0.4,
+   "overhead_effect_id": 5486
+  },
+  "corner": {
+   "definition_id": 3540123,
+   "name": "The Quiet Corner",
+   "name_id": 7500009,
+   "model_id": 256,
+   "side": "ally",
+   "rank": "object",
+   "nameplate": "normal"
+  },
+  "wicket": {
+   "definition_id": 3540130,
+   "name": "Wicket",
+   "name_id": 7500008,
+   "model_id": 454,
+   "rank": "normal"
+  }
+ },
+ "actors": {
+  "pim": {
+   "definition": "pim",
+   "at": [
+    402,
+    20.27,
+    313
+   ],
+   "heading": 1.5
+  },
+  "corner": {
+   "definition": "corner",
+   "at": [
+    300,
+    20.05,
+    372
+   ]
+  },
+  "clerk": {
+   "definition": "clerk",
+   "at": [
+    430,
+    19.65,
+    340
+   ],
+   "heading": 0.4,
+   "boss": true,
+   "dormant": true
+  },
+  "boss": {
+   "definition": "boss",
+   "at": [
+    275,
+    19.4,
+    386
+   ],
+   "heading": 1.6,
+   "boss": true,
+   "dormant": true
+  },
+  "lever_1": {
+   "definition": "lever",
+   "at": [
+    414,
+    21.23,
+    371
+   ]
+  },
+  "lever_2": {
+   "definition": "lever",
+   "at": [
+    445,
+    20.31,
+    370
+   ]
+  },
+  "lever_3": {
+   "definition": "lever",
+   "at": [
+    415,
+    20.24,
+    320
+   ]
+  },
+  "lever_4": {
+   "definition": "lever",
+   "at": [
+    446,
+    21.61,
+    320
+   ]
+  },
+  "clock_1": {
+   "definition": "clock",
+   "at": [
+    260,
+    20.05,
+    370
+   ]
+  },
+  "clock_2": {
+   "definition": "clock",
+   "at": [
+    294,
+    20.03,
+    374
+   ]
+  },
+  "clock_3": {
+   "definition": "clock",
+   "at": [
+    260,
+    20.6,
+    402
+   ]
+  },
+  "clock_4": {
+   "definition": "clock",
+   "at": [
+    290,
+    19.96,
+    402
+   ]
+  }
+ },
+ "points": {
+  "hall": [
+   [
+    430,
+    20.13,
+    368
+   ]
+  ],
+  "north": [
+   [
+    418,
+    20.45,
+    330
+   ],
+   [
+    434,
+    20.15,
+    318
+   ],
+   [
+    444,
+    20.27,
+    328
+   ]
+  ],
+  "south": [
+   [
+    416,
+    20.43,
+    362
+   ],
+   [
+    432,
+    20.26,
+    376
+   ],
+   [
+    446,
+    20.04,
+    362
+   ]
+  ],
+  "sides": [
+   [
+    450,
+    20.06,
+    340
+   ],
+   [
+    420,
+    20.23,
+    320
+   ],
+   [
+    412,
+    20.18,
+    350
+   ],
+   [
+    448,
+    19.93,
+    352
+   ]
+  ],
+  "walk_1": [
+   [
+    392,
+    20.69,
+    312
+   ],
+   [
+    390,
+    20.3,
+    320
+   ]
+  ],
+  "walk_2": [
+   [
+    372,
+    22.1,
+    312
+   ],
+   [
+    360,
+    21.23,
+    328
+   ],
+   [
+    374,
+    21.02,
+    326
+   ]
+  ],
+  "walk_3": [
+   [
+    350,
+    21.26,
+    342
+   ],
+   [
+    340,
+    22.04,
+    330
+   ],
+   [
+    336,
+    20.06,
+    346
+   ]
+  ],
+  "walk_4": [
+   [
+    320,
+    20.18,
+    350
+   ],
+   [
+    325,
+    20.71,
+    360
+   ],
+   [
+    315,
+    20.49,
+    365
+   ]
+  ],
+  "heart": [
+   [
+    275,
+    19.4,
+    386
+   ]
+  ],
+  "copies": [
+   [
+    266,
+    20.05,
+    378
+   ],
+   [
+    286,
+    19.83,
+    378
+   ],
+   [
+    266,
+    19.6,
+    396
+   ],
+   [
+    284,
+    20.32,
+    396
+   ]
+  ],
+  "levers": [
+   [
+    414,
+    21.23,
+    371
+   ],
+   [
+    445,
+    20.31,
+    370
+   ],
+   [
+    415,
+    20.24,
+    320
+   ],
+   [
+    446,
+    21.61,
+    320
+   ]
+  ],
+  "clocks": [
+   [
+    260,
+    20.05,
+    370
+   ],
+   [
+    294,
+    20.03,
+    374
+   ],
+   [
+    260,
+    20.6,
+    402
+   ],
+   [
+    290,
+    19.96,
+    402
+   ]
+  ]
+ },
+ "holds": {
+  "posts": {
+   "points": "levers",
+   "radius": 4,
+   "needs": [
+    1,
+    2,
+    2,
+    2,
+    3,
+    3,
+    4,
+    4,
+    4,
+    4
+   ],
+   "ms": 5000
+  },
+  "clocks": {
+   "points": "clocks",
+   "radius": 4,
+   "needs": [
+    1,
+    2,
+    2,
+    2,
+    3,
+    3,
+    4,
+    4,
+    4,
+    4
+   ],
+   "ms": 4000
+  }
+ },
+ "waves": [
+  {
+   "id": "hall_1",
+   "when": {
+    "player_within": {
+     "point": "hall",
+     "m": 24
+    }
+   },
+   "spawn": [
+    {
+     "definition": "wheel",
+     "count": 5,
+     "at": "south"
+    }
+   ]
+  },
+  {
+   "id": "hall_2",
+   "when": {
+    "wave_left": {
+     "wave": "hall_1",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "or_after_ms": 30000,
+   "spawn": [
+    {
+     "definition": "wheel",
+     "count": 4,
+     "at": "north"
+    },
+    {
+     "definition": "imp",
+     "count": 2,
+     "at": "sides"
+    }
+   ]
+  },
+  {
+   "id": "winding",
+   "when": "manual",
+   "repeat": {
+    "times": 5,
+    "every_ms": 600000
+   },
+   "spawn": [
+    {
+     "definition": "wheel",
+     "count": 3,
+     "at": "sides"
+    }
+   ]
+  },
+  {
+   "id": "walk_1",
+   "when": "manual",
+   "spawn": [
+    {
+     "definition": "wheel",
+     "count": 3,
+     "at": "walk_1"
+    },
+    {
+     "definition": "imp",
+     "count": 1,
+     "at": "walk_1"
+    }
+   ]
+  },
+  {
+   "id": "walk_2",
+   "when": {
+    "wave_left": {
+     "wave": "walk_1",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "spawn": [
+    {
+     "definition": "wheel",
+     "count": 2,
+     "at": "walk_2"
+    },
+    {
+     "definition": "copy",
+     "count": 2,
+     "at": "walk_2"
+    }
+   ]
+  },
+  {
+   "id": "walk_3",
+   "when": {
+    "wave_left": {
+     "wave": "walk_2",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "spawn": [
+    {
+     "definition": "wheel",
+     "count": 4,
+     "at": "walk_3"
+    },
+    {
+     "definition": "imp",
+     "count": 2,
+     "at": "walk_3"
+    }
+   ]
+  },
+  {
+   "id": "walk_4",
+   "when": {
+    "wave_left": {
+     "wave": "walk_3",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "spawn": [
+    {
+     "definition": "copy",
+     "count": 3,
+     "at": "walk_4"
+    },
+    {
+     "definition": "imp",
+     "count": 1,
+     "at": "walk_4"
+    }
+   ]
+  },
+  {
+   "id": "copies",
+   "when": "manual",
+   "repeat": {
+    "times": 3,
+    "every_ms": 600000
+   },
+   "spawn": [
+    {
+     "definition": "copy",
+     "count": 4,
+     "at": "copies"
+    }
+   ]
+  },
+  {
+   "id": "hall_4",
+   "when": "manual",
+   "spawn": [
+    {
+     "definition": "wheel",
+     "count": 3,
+     "at": "sides"
+    },
+    {
+     "definition": "imp",
+     "count": 2,
+     "at": "north"
+    }
+   ]
+  },
+  {
+   "id": "hall_7",
+   "when": "manual",
+   "spawn": [
+    {
+     "definition": "copy",
+     "count": 4,
+     "at": "sides"
+    },
+    {
+     "definition": "imp",
+     "count": 2,
+     "at": "south"
+    }
+   ]
+  },
+  {
+   "id": "walk_2_4",
+   "when": "manual",
+   "spawn": [
+    {
+     "definition": "copy",
+     "count": 2,
+     "at": "walk_2"
+    },
+    {
+     "definition": "imp",
+     "count": 1,
+     "at": "walk_3"
+    }
+   ]
+  },
+  {
+   "id": "walk_3_7",
+   "when": "manual",
+   "spawn": [
+    {
+     "definition": "copy",
+     "count": 4,
+     "at": "walk_3"
+    },
+    {
+     "definition": "wheel",
+     "count": 3,
+     "at": "walk_4"
+    }
+   ]
+  },
+  {
+   "id": "copies_4",
+   "when": "manual",
+   "repeat": {
+    "times": 3,
+    "every_ms": 600000
+   },
+   "spawn": [
+    {
+     "definition": "imp",
+     "count": 3,
+     "at": "copies"
+    }
+   ]
+  },
+  {
+   "id": "copies_7",
+   "when": "manual",
+   "repeat": {
+    "times": 3,
+    "every_ms": 600000
+   },
+   "spawn": [
+    {
+     "definition": "copy",
+     "count": 4,
+     "at": "copies"
+    }
+   ]
+  }
+ ],
+ "objectives": [
+  {
+   "id": "wheels",
+   "kind": "defeat",
+   "text_id": 7500026,
+   "target": {
+    "waves": [
+     "hall_1",
+     "hall_2"
+    ]
+   },
+   "primary": true
+  },
+  {
+   "id": "posts",
+   "kind": "hold",
+   "text_id": 7500027,
+   "target": {
+    "point": "posts"
+   },
+   "primary": true
+  },
+  {
+   "id": "clerk",
+   "kind": "defeat",
+   "text_id": 7500028,
+   "target": {
+    "actor": "clerk"
+   },
+   "primary": true,
+   "checkpoint": {
+    "at": [
+     408,
+     20.24,
+     314
+    ],
+    "heading": [
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "pim",
+   "kind": "escort",
+   "text_id": 7500029,
+   "target": {
+    "actor": "pim"
+   },
+   "to": "corner",
+   "speed": 6.0,
+   "radius": 6.0,
+   "primary": true,
+   "follow_text_id": 7500030,
+   "delivered_text_id": 7500031,
+   "checkpoint": {
+    "at": [
+     302,
+     20.09,
+     368
+    ],
+    "heading": [
+     -0.8,
+     0,
+     0.6
+    ]
+   }
+  },
+  {
+   "id": "council",
+   "kind": "defeat",
+   "text_id": 7500032,
+   "target": {
+    "actor": "boss"
+   },
+   "primary": true,
+   "delay_ms": 2500
+  }
+ ],
+ "script": [
+  {
+   "id": "enter",
+   "when": {
+    "player_within": {
+     "point": "hall",
+     "m": 26
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "say": {
+      "text_id": 7500033,
+      "how": "green"
+     },
+     "on": "actor:pim",
+     "wait_ms": 1500
+    },
+    {
+     "say": {
+      "text_id": 7500034,
+      "how": "green"
+     },
+     "on": "actor:pim",
+     "wait_ms": 6000
+    }
+   ]
+  },
+  {
+   "id": "posts_open",
+   "when": {
+    "objective_done": {
+     "id": "wheels"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "phase": {
+      "n": 5
+     }
+    },
+    {
+     "say": {
+      "text_id": 7500035,
+      "how": "green"
+     },
+     "on": "actor:pim",
+     "wait_ms": 0
+    },
+    {
+     "say": {
+      "text_id": 7500036,
+      "how": "green"
+     },
+     "on": "actor:pim",
+     "wait_ms": 5000
+    }
+   ]
+  },
+  {
+   "id": "wind",
+   "when": {
+    "every": {
+     "ms": 11000,
+     "first_ms": 3000
+    }
+   },
+   "if": [
+    {
+     "phase": 5
+    }
+   ],
+   "max": 5,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "winding"
+     }
+    }
+   ]
+  },
+  {
+   "id": "clerk_in",
+   "when": {
+    "objective_done": {
+     "id": "posts"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "phase": {
+      "n": 0
+     }
+    },
+    {
+     "say": {
+      "text_id": 7500037,
+      "how": "green"
+     },
+     "on": "actor:pim",
+     "wait_ms": 0
+    },
+    {
+     "wake": {
+      "tag": "actor:clerk"
+     },
+     "wait_ms": 2500
+    }
+   ]
+  },
+  {
+   "id": "clerk_out",
+   "when": {
+    "objective_done": {
+     "id": "clerk"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "say": {
+      "text_id": 7500038,
+      "how": "green"
+     },
+     "on": "actor:pim",
+     "wait_ms": 1500
+    }
+   ]
+  },
+  {
+   "id": "walk",
+   "when": {
+    "player_within": {
+     "point": "walk_1",
+     "m": 14
+    }
+   },
+   "if": [
+    {
+     "phase": 1
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "walk_1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "phase_1",
+   "when": {
+    "objective_done": {
+     "id": "clerk"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "phase": {
+      "n": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "phase_2",
+   "when": {
+    "objective_done": {
+     "id": "pim"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "phase": {
+      "n": 2
+     }
+    },
+    {
+     "say": {
+      "text_id": 7500039,
+      "how": "green"
+     },
+     "on": "actor:pim",
+     "wait_ms": 2000
+    },
+    {
+     "say": {
+      "text_id": 7500040,
+      "how": "green"
+     },
+     "on": "actor:pim",
+     "wait_ms": 5000
+    }
+   ]
+  },
+  {
+   "id": "council_in",
+   "when": {
+    "player_within": {
+     "point": "heart",
+     "m": 26
+    }
+   },
+   "if": [
+    {
+     "phase": 2
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "wake": {
+      "tag": "actor:boss"
+     },
+     "wait_ms": 2500
+    }
+   ]
+  },
+  {
+   "id": "counting",
+   "when": {
+    "signal": {
+     "name": "counting"
+    }
+   },
+   "do": [
+    {
+     "phase": {
+      "n": 3
+     }
+    },
+    {
+     "spawn_wave": {
+      "id": "copies"
+     },
+     "wait_ms": 1500
+    },
+    {
+     "say": {
+      "text_id": 7500041,
+      "how": "green"
+     },
+     "on": "actor:pim",
+     "wait_ms": 1000
+    }
+   ]
+  },
+  {
+   "id": "clocks_held",
+   "when": {
+    "signal": {
+     "name": "held:clocks"
+    }
+   },
+   "if": [
+    {
+     "phase": 3
+    }
+   ],
+   "do": [
+    {
+     "phase": {
+      "n": 2
+     }
+    },
+    {
+     "signal": {
+      "name": "lost_count"
+     },
+     "on": "actor:boss"
+    },
+    {
+     "say": {
+      "text_id": 7500042,
+      "how": "green"
+     },
+     "on": "actor:pim",
+     "wait_ms": 500
+    }
+   ]
+  },
+  {
+   "id": "more_hall_4",
+   "when": {
+    "wave_left": {
+     "wave": "hall_1",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "if": [
+    {
+     "players": {
+      "min": 4,
+      "max": 10
+     }
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "hall_4"
+     }
+    }
+   ]
+  },
+  {
+   "id": "more_hall_7",
+   "when": {
+    "wave_left": {
+     "wave": "hall_2",
+     "left": 3,
+     "after_ms": 0
+    }
+   },
+   "if": [
+    {
+     "players": {
+      "min": 7,
+      "max": 10
+     }
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "hall_7"
+     }
+    }
+   ]
+  },
+  {
+   "id": "more_walk_2_4",
+   "when": {
+    "wave_left": {
+     "wave": "walk_1",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "if": [
+    {
+     "players": {
+      "min": 4,
+      "max": 10
+     }
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "walk_2_4"
+     }
+    }
+   ]
+  },
+  {
+   "id": "more_walk_3_7",
+   "when": {
+    "wave_left": {
+     "wave": "walk_2",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "if": [
+    {
+     "players": {
+      "min": 7,
+      "max": 10
+     }
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "walk_3_7"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rest_posts",
+   "when": {
+    "objective_done": {
+     "id": "posts"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "leave": {},
+     "on": "wave:winding"
+    },
+    {
+     "leave": {},
+     "on": "wave:hall_4"
+    },
+    {
+     "leave": {},
+     "on": "wave:hall_7"
+    }
+   ]
+  },
+  {
+   "id": "rest_pim",
+   "when": {
+    "objective_done": {
+     "id": "pim"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "leave": {},
+     "on": "wave:walk_1"
+    },
+    {
+     "leave": {},
+     "on": "wave:walk_2"
+    },
+    {
+     "leave": {},
+     "on": "wave:walk_3"
+    },
+    {
+     "leave": {},
+     "on": "wave:walk_4"
+    },
+    {
+     "leave": {},
+     "on": "wave:walk_2_4"
+    },
+    {
+     "leave": {},
+     "on": "wave:walk_3_7"
+    }
+   ]
+  },
+  {
+   "id": "more_copies_4",
+   "when": {
+    "signal": {
+     "name": "counting"
+    }
+   },
+   "if": [
+    {
+     "players": {
+      "min": 4,
+      "max": 10
+     }
+    }
+   ],
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "copies_4"
+     },
+     "wait_ms": 3000
+    }
+   ]
+  },
+  {
+   "id": "more_copies_7",
+   "when": {
+    "signal": {
+     "name": "counting"
+    }
+   },
+   "if": [
+    {
+     "players": {
+      "min": 7,
+      "max": 10
+     }
+    }
+   ],
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "copies_7"
+     },
+     "wait_ms": 6000
+    }
+   ]
+  }
+ ],
+ "rewards": {
+  "coins": 300,
+  "job_xp": 250
+ },
+ "source": [
+  {
+   "kind": "reconstructed",
+   "evidence": "(R) The Room That Remembers: new content by this project, not part of the original game."
+  }
+ ]
+}

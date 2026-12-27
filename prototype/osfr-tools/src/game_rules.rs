@@ -121,6 +121,9 @@ pub struct RulePolicy {
     pub cheats: bool,
     pub coin_rate: u32,
     pub xp_rate: u32,
+    /// Whether team dungeons open, and the most players one takes.
+    pub team_dungeons: bool,
+    pub team_size: u32,
 }
 
 impl Default for RulePolicy {
@@ -138,6 +141,8 @@ impl Default for RulePolicy {
             cheats: false,
             coin_rate: 100,
             xp_rate: 100,
+            team_dungeons: true,
+            team_size: crate::social_lists::MAX_PARTY as u32,
         }
     }
 }

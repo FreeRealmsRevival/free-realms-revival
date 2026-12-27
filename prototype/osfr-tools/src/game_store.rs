@@ -165,7 +165,7 @@ fn save_now(path: &Path, snapshot: &Snapshot) -> io::Result<()> {
         Err(error) if error.kind() == io::ErrorKind::NotFound => (None, snapshot.pets.clone(), None, None),
         Err(error) => return Err(error),
     };
-    let document = Document {
+    let mut document = Document {
         // Keep legacy/housing-only saves on schema 5. Pet state requires schema 6.
         schema_version: Some(if snapshot.gameplay.is_some() {
             GAMEPLAY_SCHEMA_VERSION
@@ -180,7 +180,7 @@ fn save_now(path: &Path, snapshot: &Snapshot) -> io::Result<()> {
         housing,
         pets,
     };
-    write_document(path, &document, previous.as_deref())?;
+    write_document(path, &mut document, previous.as_deref())?;
     // The sale is already committed. A failed merchandising update must never retry the grant.
     if let Some(wallet) = document.gameplay.as_ref().and_then(|game| game.sc_wallet.as_ref())
         && let Err(error) = crate::shop_stock::publish_sales(previous_wallet.as_ref(), wallet)
@@ -246,7 +246,7 @@ pub fn save_housing_state<T: Serialize>(path: &Path, housing: &T) -> io::Result<
         BASE_SCHEMA_VERSION
     });
     document.version = None;
-    write_document(path, &document, Some(&previous))
+    write_document(path, &mut document, Some(&previous))
 }
 
 fn read_document(path: &Path) -> io::Result<(Document, Vec<u8>)> {
@@ -264,7 +264,7 @@ fn document_from_bytes(bytes: &[u8]) -> io::Result<Document> {
     if bytes.len() > MAX_SNAPSHOT_BYTES {
         return Err(invalid("gameplay snapshot exceeds 1 MiB"));
     }
-    let document: Document = serde_json::from_slice(bytes).map_err(invalid)?;
+    let mut document: Document = serde_json::from_slice(bytes).map_err(invalid)?;
     // Version 4 adds InventoryItem.stored_count, 5 housing, 6 pets, and 7
     // persisted NPC quest/learned-recipe state. Serde defaults migrate older
     // gameplay snapshots with empty new state (R); legacy counters stay intact.
@@ -278,11 +278,13 @@ fn document_from_bytes(bytes: &[u8]) -> io::Result<Document> {
         return Err(invalid("unsupported gameplay snapshot version"));
     }
     document.character.validate()?;
+    document.gameplay.iter_mut().for_each(crate::encounter::director::team::unstow);
     Ok(document)
 }
 
 /// `previous`: the bytes now in the file, as they were just read and checked.
-fn write_document(path: &Path, document: &Document, previous: Option<&[u8]>) -> io::Result<()> {
+fn write_document(path: &Path, document: &mut Document, previous: Option<&[u8]>) -> io::Result<()> {
+    document.gameplay.iter_mut().for_each(crate::encounter::director::team::stow);
     let bytes = serde_json::to_vec_pretty(document).map_err(invalid)?;
     if bytes.len() > MAX_SNAPSHOT_BYTES {
         return Err(invalid("gameplay snapshot exceeds 1 MiB"));

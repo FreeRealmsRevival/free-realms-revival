@@ -687,7 +687,7 @@ impl SharedWorld {
             rides: Staged::default(),
             pets: Staged::default(),
             fishing_hours: Staged::default(),
-            social: SocialService::new(17).unwrap().into(),
+            social: SocialService::new(osfr_tools::social_lists::MAX_PARTY).unwrap().into(),
             identities: Staged::default(),
             social_paths: Staged::default(),
             friend_store: None,
@@ -1941,7 +1941,7 @@ impl Session {
             now_ms,
         )?;
         if committed {
-            held.publish(self, sessions, world, membership);
+            held.publish(self, sessions, world, membership, now_ms);
             room_routing::publish(self, sessions, world, chess_table, now_ms);
             delivery::post_commit(self, sessions, world, broadcast, jump)?;
             if let Some(definition) = boombox {
@@ -2554,7 +2554,7 @@ impl Session {
             sessions,
             now_ms,
         )?;
-        committed.then(|| held.publish(self, sessions, world, membership));
+        committed.then(|| held.publish(self, sessions, world, membership, now_ms));
         committed.then(|| room_routing::publish(self, sessions, world, table, now_ms));
         gm_powers_routing::tick(self, sessions, world, membership, now_ms)?;
         self.flush_position(now_ms)

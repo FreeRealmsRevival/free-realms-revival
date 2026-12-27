@@ -223,7 +223,9 @@ impl EncounterEngine {
         kill: &KillFact,
         arena: &SharedArena,
     ) -> Option<Vec<Vec<u8>>> {
-        if !self.armed || !self.item_bags_enabled() || arena.won() || arena.lost() || arena.faulted {
+        if !self.armed || !self.item_bags_enabled() || arena.won() || arena.lost() || arena.faulted
+            || arena.looted_before(kill.guid)
+        {
             return None;
         }
         let active = self.state.active.as_ref()?;
@@ -283,7 +285,7 @@ impl EncounterEngine {
         let mut centre = kinds.iter()
             .position(|id| power_ups.kind(id).is_some_and(|k| k.item_pool.is_some()));
         if let Some(i) = centre
-            && (!self.item_bags_enabled() || !self.state.active.as_ref()
+            && (!coin_piles || !self.item_bags_enabled() || !self.state.active.as_ref()
                 .is_some_and(|a| a.enemies.iter().any(|e| e.guid == kill.0 && e.health == 0)))
         {
             kinds.remove(i);

@@ -2712,6 +2712,7 @@ impl World {
                 .filter(|instance| {
                     instance.kind != InstanceKind::Public
                         && instance.members.is_empty()
+                        && !self.arenas.get(&instance.id).is_some_and(|arena| arena.is_kept())
                         && instance.empty_since_ms.is_some_and(|since| {
                             now_ms.saturating_sub(since) >= self.empty_instance_grace_ms
                         })
@@ -2735,13 +2736,15 @@ impl World {
             }
         }
         // T440: an invite lives while both players are placed and the inviter is still in its run.
+        // Who lost the connection there is asked back in by the run itself.
         self.invites.retain(|invitee, row| {
             now_ms < row.deadline_ms
                 && self.players.contains_key(&invitee)
-                && self
+                && (self
                     .players
                     .get(&row.inviter)
                     .is_some_and(|at| at.instance_id == row.run)
+                    || self.arenas.get(&row.run).is_some_and(|arena| arena.back.contains(&invitee)))
         });
         removed.sort_unstable();
         removed

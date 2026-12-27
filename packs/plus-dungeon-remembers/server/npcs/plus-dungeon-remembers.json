@@ -1,0 +1,41 @@
+{
+ "schema_version": 1,
+ "records": [
+  {
+   "npc_id": 9790300001,
+   "name": "Posy Almost",
+   "name_string_id": 7500045,
+   "zone": "Briarwood",
+   "zone_id": 13,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 491,
+   "position": [
+    -38,
+    -3.6,
+    2882
+   ],
+   "heading": 1.6,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-dungeon-remembers",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on open ground by the server's own terrain files.",
+   "greeting_string_id": 7500046,
+   "quest_ids_given": [
+    4130001
+   ],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Room That Remembers: new content by this project, not part of the original game."
+    }
+   ]
+  }
+ ]
+}

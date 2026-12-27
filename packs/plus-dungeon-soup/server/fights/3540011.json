@@ -1,0 +1,1419 @@
+{
+ "schema_version": 1,
+ "id": 3540011,
+ "kind": "dungeon",
+ "title_id": 7510026,
+ "description_id": 7510027,
+ "icon_id": 674,
+ "difficulty": 2,
+ "entry": {
+  "min_combat_level": 4,
+  "starter": {
+   "definition": "starter",
+   "at": [
+    -409,
+    16.3,
+    -236
+   ],
+   "roam": 0
+  }
+ },
+ "place": {
+  "zone": 1202,
+  "arena": "sg_tavern_cellar",
+  "arrive": [
+   130,
+   19.44,
+   60
+  ],
+  "heading": [
+   -1,
+   0,
+   0
+  ],
+  "exit_door": [
+   134,
+   19.44,
+   57
+  ]
+ },
+ "rules": {
+  "group_max": 5,
+  "time_limit_s": 0,
+  "retry": true,
+  "recover_s": 8,
+  "score": {
+   "per_enemy": 300,
+   "per_knockout_left": 0,
+   "knockout_penalty": 0,
+   "quick_value": 100000,
+   "quick_loss_per_s": 150
+  },
+  "team": {
+   "health_per_player": 70,
+   "damage_per_player": 8,
+   "lives_per_player": 2,
+   "restarts": 10,
+   "least_share": 25,
+   "full_rewards_per_day": 1,
+   "repeat_percent": 25,
+   "keep_s": 180
+  }
+ },
+ "kinds": {
+  "kettle": {
+   "definition_id": 3540220,
+   "name": "Soup Kettle",
+   "name_id": 7510003,
+   "model_id": 432,
+   "side": "ally",
+   "rank": "object",
+   "nameplate": "normal",
+   "max_health": 9000
+  },
+  "fire": {
+   "definition_id": 3540221,
+   "name": "Cooking Fire",
+   "name_id": 7510004,
+   "model_id": 204,
+   "side": "ally",
+   "rank": "object",
+   "nameplate": "normal",
+   "overhead_effect_id": 5486
+  },
+  "berta": {
+   "definition_id": 3540222,
+   "name": "Berta Ladle",
+   "name_id": 7510005,
+   "model_id": 4574,
+   "side": "ally",
+   "rank": "object",
+   "nameplate": "normal"
+  },
+  "boss": {
+   "definition_id": 3540210,
+   "name": "The Appetite",
+   "name_id": 7510002,
+   "model_id": 135,
+   "rank": "dungeon_boss",
+   "boss": true,
+   "scale": 2.4,
+   "max_health": 40000,
+   "tags": [
+    "eaters"
+   ],
+   "behaviour": {
+    "use": "melee",
+    "stance": {
+     "move": "chase",
+     "attack": "sfe_butt"
+    },
+    "reach": 3,
+    "move_speed": 4.5,
+    "notice": 60,
+    "chase_limit": 150,
+    "rules": [
+     {
+      "id": "hello",
+      "when": {
+       "spawned": {
+        "after_ms": 700
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7510007,
+         "how": "red"
+        }
+       }
+      ]
+     },
+     {
+      "id": "stomp",
+      "when": {
+       "every": {
+        "ms": 13000,
+        "first_ms": 7000
+       }
+      },
+      "if": [
+       {
+        "phase": 0
+       },
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "stance": {
+         "move": "hold"
+        }
+       },
+       {
+        "telegraph": {
+         "say": {
+          "text_id": 7510008,
+          "how": "red"
+         },
+         "ms": 400,
+         "attack": "sfe_stomp"
+        }
+       },
+       {
+        "stance": {
+         "move": "chase",
+         "attack": "sfe_butt",
+         "wait_ms": 3500
+        }
+       }
+      ]
+     },
+     {
+      "id": "snack_1",
+      "when": {
+       "health_below": {
+        "pct": 70
+       }
+      },
+      "once": true,
+      "if": [
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "set": {
+         "invulnerable": true
+        }
+       },
+       {
+        "phase": {
+         "n": 1
+        }
+       },
+       {
+        "stance": {
+         "move": "hold"
+        }
+       },
+       {
+        "say": {
+         "text_id": 7510009,
+         "how": "red"
+        }
+       },
+       {
+        "signal": {
+         "name": "snack_1"
+        }
+       }
+      ]
+     },
+     {
+      "id": "snack_2",
+      "when": {
+       "health_below": {
+        "pct": 35
+       }
+      },
+      "once": true,
+      "if": [
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "set": {
+         "invulnerable": true
+        }
+       },
+       {
+        "phase": {
+         "n": 2
+        }
+       },
+       {
+        "stance": {
+         "move": "hold"
+        }
+       },
+       {
+        "say": {
+         "text_id": 7510009,
+         "how": "red"
+        }
+       },
+       {
+        "signal": {
+         "name": "snack_2"
+        }
+       }
+      ]
+     },
+     {
+      "id": "hungry_1",
+      "when": {
+       "signal": {
+        "name": "no_soup_1"
+       }
+      },
+      "if": [
+       {
+        "phase": 1
+       }
+      ],
+      "do": [
+       {
+        "phase": {
+         "n": 0
+        }
+       },
+       {
+        "set": {
+         "invulnerable": false
+        }
+       },
+       {
+        "say": {
+         "text_id": 7510010,
+         "how": "red"
+        }
+       },
+       {
+        "status": {
+         "id": "stun",
+         "to": "self",
+         "ms": 5000
+        }
+       },
+       {
+        "stance": {
+         "move": "chase",
+         "attack": "sfe_butt"
+        }
+       }
+      ]
+     },
+     {
+      "id": "hungry_2",
+      "when": {
+       "signal": {
+        "name": "no_soup_2"
+       }
+      },
+      "if": [
+       {
+        "phase": 2
+       }
+      ],
+      "do": [
+       {
+        "phase": {
+         "n": 0
+        }
+       },
+       {
+        "set": {
+         "invulnerable": false
+        }
+       },
+       {
+        "say": {
+         "text_id": 7510010,
+         "how": "red"
+        }
+       },
+       {
+        "status": {
+         "id": "stun",
+         "to": "self",
+         "ms": 5000
+        }
+       },
+       {
+        "stance": {
+         "move": "chase",
+         "attack": "sfe_butt"
+        }
+       }
+      ]
+     },
+     {
+      "id": "bye",
+      "when": {
+       "died": {}
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7510011,
+         "how": "bubble"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "starter": {
+   "definition_id": 3540230,
+   "name": "Berta Ladle",
+   "name_id": 7510005,
+   "model_id": 4574,
+   "rank": "normal"
+  },
+  "duck_west": {
+   "definition_id": 3540201,
+   "name": "Soup Duck",
+   "name_id": 7510000,
+   "model_id": 417,
+   "rank": "minion",
+   "tags": [
+    "eaters"
+   ],
+   "behaviour": {
+    "use": "melee",
+    "stance": {
+     "move": "route",
+     "id": "to_west"
+    },
+    "reach": 2.5,
+    "move_speed": 3.5,
+    "notice": 40,
+    "chase_limit": 120,
+    "rules": [
+     {
+      "id": "cross",
+      "when": {
+       "hit": {}
+      },
+      "once": true,
+      "do": [
+       {
+        "stance": {
+         "move": "chase",
+         "attack": "sfe_peck"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "goat_west": {
+   "definition_id": 3540205,
+   "name": "Uninvited Goat",
+   "name_id": 7510001,
+   "model_id": 136,
+   "rank": "normal",
+   "tags": [
+    "eaters"
+   ],
+   "behaviour": {
+    "use": "melee",
+    "stance": {
+     "move": "route",
+     "id": "to_west"
+    },
+    "reach": 2.5,
+    "move_speed": 3.0,
+    "notice": 40,
+    "chase_limit": 120,
+    "rules": [
+     {
+      "id": "cross",
+      "when": {
+       "hit": {}
+      },
+      "once": true,
+      "do": [
+       {
+        "stance": {
+         "move": "chase",
+         "attack": "sfe_butt"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "duck_east": {
+   "definition_id": 3540202,
+   "name": "Soup Duck",
+   "name_id": 7510000,
+   "model_id": 417,
+   "rank": "minion",
+   "tags": [
+    "eaters"
+   ],
+   "behaviour": {
+    "use": "melee",
+    "stance": {
+     "move": "route",
+     "id": "to_east"
+    },
+    "reach": 2.5,
+    "move_speed": 3.5,
+    "notice": 40,
+    "chase_limit": 120,
+    "rules": [
+     {
+      "id": "cross",
+      "when": {
+       "hit": {}
+      },
+      "once": true,
+      "do": [
+       {
+        "stance": {
+         "move": "chase",
+         "attack": "sfe_peck"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "goat_east": {
+   "definition_id": 3540206,
+   "name": "Uninvited Goat",
+   "name_id": 7510001,
+   "model_id": 136,
+   "rank": "normal",
+   "tags": [
+    "eaters"
+   ],
+   "behaviour": {
+    "use": "melee",
+    "stance": {
+     "move": "route",
+     "id": "to_east"
+    },
+    "reach": 2.5,
+    "move_speed": 3.0,
+    "notice": 40,
+    "chase_limit": 120,
+    "rules": [
+     {
+      "id": "cross",
+      "when": {
+       "hit": {}
+      },
+      "once": true,
+      "do": [
+       {
+        "stance": {
+         "move": "chase",
+         "attack": "sfe_butt"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "duck_south": {
+   "definition_id": 3540203,
+   "name": "Soup Duck",
+   "name_id": 7510000,
+   "model_id": 417,
+   "rank": "minion",
+   "tags": [
+    "eaters"
+   ],
+   "behaviour": {
+    "use": "melee",
+    "stance": {
+     "move": "route",
+     "id": "to_south"
+    },
+    "reach": 2.5,
+    "move_speed": 3.5,
+    "notice": 40,
+    "chase_limit": 120,
+    "rules": [
+     {
+      "id": "cross",
+      "when": {
+       "hit": {}
+      },
+      "once": true,
+      "do": [
+       {
+        "stance": {
+         "move": "chase",
+         "attack": "sfe_peck"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "goat_south": {
+   "definition_id": 3540207,
+   "name": "Uninvited Goat",
+   "name_id": 7510001,
+   "model_id": 136,
+   "rank": "normal",
+   "tags": [
+    "eaters"
+   ],
+   "behaviour": {
+    "use": "melee",
+    "stance": {
+     "move": "route",
+     "id": "to_south"
+    },
+    "reach": 2.5,
+    "move_speed": 3.0,
+    "notice": 40,
+    "chase_limit": 120,
+    "rules": [
+     {
+      "id": "cross",
+      "when": {
+       "hit": {}
+      },
+      "once": true,
+      "do": [
+       {
+        "stance": {
+         "move": "chase",
+         "attack": "sfe_butt"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "actors": {
+  "berta": {
+   "definition": "berta",
+   "at": [
+    128,
+    19.44,
+    64
+   ],
+   "heading": 3.1
+  },
+  "boss": {
+   "definition": "boss",
+   "at": [
+    124,
+    16.03,
+    24
+   ],
+   "heading": 0,
+   "boss": true,
+   "dormant": true
+  },
+  "kettle_west": {
+   "definition": "kettle",
+   "at": [
+    106,
+    21.99,
+    57
+   ]
+  },
+  "kettle_east": {
+   "definition": "kettle",
+   "at": [
+    157,
+    21.7,
+    60
+   ]
+  },
+  "kettle_south": {
+   "definition": "kettle",
+   "at": [
+    122,
+    20.05,
+    93
+   ]
+  },
+  "fire_west": {
+   "definition": "fire",
+   "at": [
+    108,
+    20.99,
+    62
+   ]
+  },
+  "fire_east": {
+   "definition": "fire",
+   "at": [
+    155,
+    21.23,
+    64
+   ]
+  },
+  "fire_south": {
+   "definition": "fire",
+   "at": [
+    126,
+    20.05,
+    91
+   ]
+  }
+ },
+ "points": {
+  "middle": [
+   [
+    130,
+    19.44,
+    60
+   ]
+  ],
+  "fires": [
+   [
+    108,
+    20.99,
+    62
+   ],
+   [
+    155,
+    21.23,
+    64
+   ],
+   [
+    126,
+    20.05,
+    91
+   ]
+  ],
+  "to_west": [
+   [
+    107,
+    21.99,
+    57
+   ],
+   [
+    105,
+    21.99,
+    58
+   ],
+   [
+    105,
+    21.99,
+    56
+   ]
+  ],
+  "from_west": [
+   [
+    80,
+    25.23,
+    60
+   ]
+  ],
+  "to_east": [
+   [
+    158,
+    21.7,
+    60
+   ],
+   [
+    156,
+    21.7,
+    61
+   ],
+   [
+    156,
+    21.7,
+    59
+   ]
+  ],
+  "from_east": [
+   [
+    205,
+    23.2,
+    55
+   ]
+  ],
+  "to_south": [
+   [
+    123,
+    20.05,
+    93
+   ],
+   [
+    121,
+    20.05,
+    94
+   ],
+   [
+    121,
+    20.05,
+    92
+   ]
+  ],
+  "from_south": [
+   [
+    114,
+    16.0,
+    120
+   ]
+  ]
+ },
+ "holds": {
+  "fires": {
+   "points": "fires",
+   "radius": 4,
+   "needs": [
+    1,
+    2,
+    2,
+    3,
+    3
+   ],
+   "ms": 4000
+  }
+ },
+ "waves": [
+  {
+   "id": "ducks_1",
+   "when": {
+    "fight_started": {
+     "after_ms": 9000
+    }
+   },
+   "spawn": [
+    {
+     "definition": "duck_west",
+     "count": 3,
+     "at": "from_west"
+    }
+   ]
+  },
+  {
+   "id": "ducks_2",
+   "when": {
+    "wave_left": {
+     "wave": "ducks_1",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "or_after_ms": 22000,
+   "spawn": [
+    {
+     "definition": "duck_east",
+     "count": 3,
+     "at": "from_east"
+    },
+    {
+     "definition": "duck_south",
+     "count": 2,
+     "at": "from_south"
+    }
+   ]
+  },
+  {
+   "id": "ducks_3",
+   "when": {
+    "wave_left": {
+     "wave": "ducks_2",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "or_after_ms": 25000,
+   "spawn": [
+    {
+     "definition": "duck_west",
+     "count": 2,
+     "at": "from_west"
+    },
+    {
+     "definition": "duck_east",
+     "count": 2,
+     "at": "from_east"
+    },
+    {
+     "definition": "duck_south",
+     "count": 2,
+     "at": "from_south"
+    }
+   ]
+  },
+  {
+   "id": "goats_1",
+   "when": {
+    "objective_done": {
+     "id": "fires"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "goat_south",
+     "count": 2,
+     "at": "from_south"
+    },
+    {
+     "definition": "duck_west",
+     "count": 2,
+     "at": "from_west"
+    }
+   ]
+  },
+  {
+   "id": "goats_2",
+   "when": {
+    "wave_left": {
+     "wave": "goats_1",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "or_after_ms": 25000,
+   "spawn": [
+    {
+     "definition": "goat_west",
+     "count": 2,
+     "at": "from_west"
+    },
+    {
+     "definition": "goat_east",
+     "count": 1,
+     "at": "from_east"
+    }
+   ]
+  },
+  {
+   "id": "goats_3",
+   "when": {
+    "wave_left": {
+     "wave": "goats_2",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "or_after_ms": 25000,
+   "spawn": [
+    {
+     "definition": "goat_west",
+     "count": 1,
+     "at": "from_west"
+    },
+    {
+     "definition": "goat_east",
+     "count": 2,
+     "at": "from_east"
+    },
+    {
+     "definition": "duck_south",
+     "count": 3,
+     "at": "from_south"
+    }
+   ]
+  },
+  {
+   "id": "more_ducks",
+   "when": "manual",
+   "spawn": [
+    {
+     "definition": "duck_east",
+     "count": 2,
+     "at": "from_east"
+    },
+    {
+     "definition": "duck_south",
+     "count": 2,
+     "at": "from_south"
+    }
+   ]
+  },
+  {
+   "id": "more_goats",
+   "when": "manual",
+   "spawn": [
+    {
+     "definition": "goat_east",
+     "count": 1,
+     "at": "from_east"
+    },
+    {
+     "definition": "goat_south",
+     "count": 2,
+     "at": "from_south"
+    }
+   ]
+  },
+  {
+   "id": "snack_1",
+   "when": "manual",
+   "spawn": [
+    {
+     "definition": "duck_west",
+     "count": 2,
+     "at": "from_west"
+    },
+    {
+     "definition": "duck_east",
+     "count": 2,
+     "at": "from_east"
+    },
+    {
+     "definition": "duck_south",
+     "count": 2,
+     "at": "from_south"
+    }
+   ]
+  },
+  {
+   "id": "snack_2",
+   "when": "manual",
+   "spawn": [
+    {
+     "definition": "goat_west",
+     "count": 1,
+     "at": "from_west"
+    },
+    {
+     "definition": "goat_east",
+     "count": 1,
+     "at": "from_east"
+    },
+    {
+     "definition": "goat_south",
+     "count": 1,
+     "at": "from_south"
+    },
+    {
+     "definition": "duck_south",
+     "count": 2,
+     "at": "from_south"
+    }
+   ]
+  }
+ ],
+ "objectives": [
+  {
+   "id": "ducks",
+   "kind": "defeat",
+   "text_id": 7510012,
+   "primary": true,
+   "target": {
+    "waves": [
+     "ducks_1",
+     "ducks_2",
+     "ducks_3"
+    ]
+   },
+   "checkpoint": {
+    "at": [
+     130,
+     19.44,
+     60
+    ],
+    "heading": [
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "fires",
+   "kind": "hold",
+   "text_id": 7510013,
+   "target": {
+    "point": "fires"
+   },
+   "primary": true
+  },
+  {
+   "id": "goats",
+   "kind": "defeat",
+   "text_id": 7510014,
+   "primary": true,
+   "target": {
+    "waves": [
+     "goats_1",
+     "goats_2",
+     "goats_3"
+    ]
+   },
+   "checkpoint": {
+    "at": [
+     130,
+     19.44,
+     60
+    ],
+    "heading": [
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "appetite",
+   "kind": "defeat",
+   "text_id": 7510015,
+   "target": {
+    "actor": "boss"
+   },
+   "primary": true
+  },
+  {
+   "id": "kettle_west",
+   "kind": "defend",
+   "text_id": 7510016,
+   "target": {
+    "actor": "kettle_west"
+   },
+   "primary": true,
+   "concurrent": true,
+   "until": {
+    "defeated": {
+     "tag": "actor:boss",
+     "count": 1
+    }
+   },
+   "pressure": {
+    "within": 4,
+    "damage": 90,
+    "every_ms": 1000
+   }
+  },
+  {
+   "id": "kettle_east",
+   "kind": "defend",
+   "text_id": 7510017,
+   "target": {
+    "actor": "kettle_east"
+   },
+   "primary": true,
+   "concurrent": true,
+   "until": {
+    "defeated": {
+     "tag": "actor:boss",
+     "count": 1
+    }
+   },
+   "pressure": {
+    "within": 4,
+    "damage": 90,
+    "every_ms": 1000
+   }
+  },
+  {
+   "id": "kettle_south",
+   "kind": "defend",
+   "text_id": 7510018,
+   "target": {
+    "actor": "kettle_south"
+   },
+   "primary": true,
+   "concurrent": true,
+   "until": {
+    "defeated": {
+     "tag": "actor:boss",
+     "count": 1
+    }
+   },
+   "pressure": {
+    "within": 4,
+    "damage": 90,
+    "every_ms": 1000
+   }
+  }
+ ],
+ "script": [
+  {
+   "id": "enter",
+   "when": {
+    "fight_started": {
+     "after_ms": 1000
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "say": {
+      "text_id": 7510019,
+      "how": "green"
+     },
+     "on": "actor:berta",
+     "wait_ms": 0
+    },
+    {
+     "say": {
+      "text_id": 7510020,
+      "how": "green"
+     },
+     "on": "actor:berta",
+     "wait_ms": 4500
+    }
+   ]
+  },
+  {
+   "id": "fires_open",
+   "when": {
+    "objective_done": {
+     "id": "ducks"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "say": {
+      "text_id": 7510021,
+      "how": "green"
+     },
+     "on": "actor:berta",
+     "wait_ms": 0
+    }
+   ]
+  },
+  {
+   "id": "goats_in",
+   "when": {
+    "objective_done": {
+     "id": "fires"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "say": {
+      "text_id": 7510022,
+      "how": "green"
+     },
+     "on": "actor:berta",
+     "wait_ms": 0
+    }
+   ]
+  },
+  {
+   "id": "boss_in",
+   "when": {
+    "objective_done": {
+     "id": "goats"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "say": {
+      "text_id": 7510023,
+      "how": "green"
+     },
+     "on": "actor:berta",
+     "wait_ms": 1500
+    },
+    {
+     "wake": {
+      "tag": "actor:boss"
+     },
+     "wait_ms": 3000
+    }
+   ]
+  },
+  {
+   "id": "rest_ducks",
+   "when": {
+    "objective_done": {
+     "id": "ducks"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "leave": {},
+     "on": "wave:more_ducks"
+    }
+   ]
+  },
+  {
+   "id": "rest_goats",
+   "when": {
+    "objective_done": {
+     "id": "goats"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "leave": {},
+     "on": "wave:more_goats"
+    }
+   ]
+  },
+  {
+   "id": "more_1",
+   "when": {
+    "wave_left": {
+     "wave": "ducks_2",
+     "left": 3,
+     "after_ms": 0
+    }
+   },
+   "if": [
+    {
+     "players": {
+      "min": 4,
+      "max": 10
+     }
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "more_ducks"
+     }
+    }
+   ]
+  },
+  {
+   "id": "more_2",
+   "when": {
+    "wave_left": {
+     "wave": "goats_1",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "if": [
+    {
+     "players": {
+      "min": 4,
+      "max": 10
+     }
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "more_goats"
+     }
+    }
+   ]
+  },
+  {
+   "id": "snack_1",
+   "when": {
+    "signal": {
+     "name": "snack_1"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "snack_1"
+     },
+     "wait_ms": 1000
+    },
+    {
+     "say": {
+      "text_id": 7510024,
+      "how": "green"
+     },
+     "on": "actor:berta",
+     "wait_ms": 500
+    }
+   ]
+  },
+  {
+   "id": "no_soup_1",
+   "when": {
+    "tag_dead": {
+     "tag": "wave:snack_1",
+     "left": 0
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "signal": {
+      "name": "no_soup_1"
+     },
+     "on": "actor:boss"
+    },
+    {
+     "say": {
+      "text_id": 7510025,
+      "how": "green"
+     },
+     "on": "actor:berta",
+     "wait_ms": 300
+    }
+   ]
+  },
+  {
+   "id": "snack_2",
+   "when": {
+    "signal": {
+     "name": "snack_2"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "snack_2"
+     },
+     "wait_ms": 1000
+    },
+    {
+     "say": {
+      "text_id": 7510024,
+      "how": "green"
+     },
+     "on": "actor:berta",
+     "wait_ms": 500
+    }
+   ]
+  },
+  {
+   "id": "no_soup_2",
+   "when": {
+    "tag_dead": {
+     "tag": "wave:snack_2",
+     "left": 0
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "signal": {
+      "name": "no_soup_2"
+     },
+     "on": "actor:boss"
+    },
+    {
+     "say": {
+      "text_id": 7510025,
+      "how": "green"
+     },
+     "on": "actor:berta",
+     "wait_ms": 300
+    }
+   ]
+  }
+ ],
+ "rewards": {
+  "coins": 160,
+  "job_xp": 120
+ },
+ "source": [
+  {
+   "kind": "reconstructed",
+   "evidence": "(R) Soup for Everyone: new content by this project, not part of the original game."
+  }
+ ]
+}

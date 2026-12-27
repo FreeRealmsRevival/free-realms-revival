@@ -105,6 +105,7 @@ impl EncounterEngine {
             player_health: saved.health,
             rewarded: state.rewarded.clone(),
             next_instance_id: state.next_instance_id,
+            team_clears: state.team_clears.clone(),
         }
     }
 

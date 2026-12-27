@@ -1,0 +1,77 @@
+{
+ "attacks": {
+  "trr_nip": {
+   "kind": "melee",
+   "reach": 2.5,
+   "hit": 0.8,
+   "interval_ms": 2300,
+   "animation": 1001,
+   "effect": 5409,
+   "note": "(R) The Room That Remembers: numbers and timing chosen by us; the animation and the effect are the client's."
+  },
+  "trr_dust": {
+   "kind": "lob",
+   "range": 14,
+   "radius": 1.6,
+   "hit": 0.7,
+   "interval_ms": 3000,
+   "travel_ms": 800,
+   "animation": 1101,
+   "land_effect": 5707,
+   "note": "(R) The Room That Remembers: numbers and timing chosen by us; the animation and the effect are the client's."
+  },
+  "trr_stamp": {
+   "kind": "burst",
+   "at": "self",
+   "radius": 5,
+   "hit": 3.0,
+   "windup_ms": 1800,
+   "animation": 1012,
+   "land_effect": 5707,
+   "riders": [
+    {
+     "status": "knock_down",
+     "ms": 1000
+    }
+   ],
+   "note": "(R) The Room That Remembers: numbers and timing chosen by us; the animation and the effect are the client's."
+  },
+  "trr_swipe": {
+   "kind": "melee",
+   "reach": 4.5,
+   "hit": 0.8,
+   "interval_ms": 2500,
+   "windup_ms": 500,
+   "animation": 1001,
+   "effect": 5409,
+   "note": "(R) The Room That Remembers: numbers and timing chosen by us; the animation and the effect are the client's."
+  },
+  "trr_number": {
+   "kind": "lob",
+   "range": 26,
+   "radius": 3,
+   "hit": 2.2,
+   "travel_ms": 1500,
+   "animation": 1111,
+   "land_effect": 15194,
+   "note": "(R) The Room That Remembers: numbers and timing chosen by us; the animation and the effect are the client's."
+  },
+  "trr_zero": {
+   "kind": "burst",
+   "at": "self",
+   "radius": 9,
+   "hit": 3.2,
+   "windup_ms": 3000,
+   "animation": 1112,
+   "land_effect": 15626,
+   "riders": [
+    {
+     "status": "knock_down",
+     "ms": 1200,
+     "knockback": 5
+    }
+   ],
+   "note": "(R) The Room That Remembers: numbers and timing chosen by us; the animation and the effect are the client's."
+  }
+ }
+}

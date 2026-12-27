@@ -1,0 +1,238 @@
+//! A team dungeon over real sockets: a full one says so and opens no second run, a member who
+//! lost the connection is asked back in, a team that lost it all together finds its dungeon
+//! waiting, and who left on purpose comes back by pressing Go.
+#[path = "../src/bin/osfr-bot.rs"]
+#[allow(dead_code)]
+mod bot;
+#[path = "common/field_battle_fixture.rs"]
+mod field_battle_fixture;
+#[path = "../src/bin/osfr-gateway.rs"]
+#[allow(dead_code)]
+mod gateway_runner;
+#[path = "common/group_battle_rig.rs"]
+mod group_battle_rig;
+#[path = "common/group_invite_wire.rs"]
+mod group_invite_wire;
+use group_battle_rig::{A, B, BATTLE, C, Rig};
+use osfr_tools::encounter_invite::{self as invite, LATE_MS, Reply, TTL_MS};
+use serde_json::{Value, json};
+use std::{collections::BTreeSet, time::Duration};
+
+/// Battle 96's marker, with our own team dungeon behind it: one enemy that nobody fights here.
+fn dungeon(most: u32, keep_s: u32) -> Value {
+    json!({
+        "schema_version": 1, "id": BATTLE, "kind": "battle",
+        "entry": {"battle_row": true},
+        "place": {"zone": 9600, "arena": "sg_random_encounter_clearing", "sky": "sky_wilds24.xml",
+                  "geometry_id": 214, "arrive": [134, 0.6, 134], "exit_door": [145, -0.08, 175]},
+        "rules": {"group_max": most, "team": {"keep_s": keep_s}},
+        "kinds": {"wheel": {"definition_id": 7001, "name": "Wheel", "name_id": 1, "model_id": 3,
+                            "max_health": 5000, "damage": 1,
+                            "behaviour": {"mode": "stationary", "stance": {"move": "hold", "attack": null}}}},
+        "actors": {"wheel": {"definition": "wheel", "at": [137, 0.15, 160]}},
+        "objectives": [{"id": "main", "kind": "defeat", "target": {"actor": "wheel"}, "primary": true}],
+        "source": [{"kind": "reconstructed", "evidence": "(R) test fight"}]
+    })
+}
+
+fn yes(who: u64) -> Reply {
+    Reply { encounter: 0, run: 0, character: who, accept: true }
+}
+
+/// A question that was asked only now, not the one before it.
+fn new_question(rig: &Rig, who: u64) -> bool {
+    rig.host(move |s| s.test_invite_left(who)).is_some_and(|left| left > TTL_MS / 2)
+}
+
+fn members(rig: &Rig, run: i32) -> Option<BTreeSet<u64>> {
+    rig.host(move |s| s.test_arena_members(run))
+}
+
+fn joins(rig: &mut Rig, who: u64, run: i32) {
+    rig.answers(who, yes(who));
+    rig.until("the member in the dungeon", |rig| {
+        rig.host(move |s| s.test_arena(who).is_some_and(|(at, _)| at == run))
+    });
+    rig.ready(who);
+}
+
+/// The dungeon says who may come in, whoever started it.
+#[test]
+fn a_full_team_dungeon_refuses_in_words_and_opens_no_second_run() {
+    let mut rig = Rig::party_with_fight(3, &dungeon(2, 180));
+    let run = rig.starts_battle(A);
+    joins(&mut rig, B, run);
+    assert!(rig.has_invite(C), "C was asked, too");
+    rig.take(2);
+    rig.answers(C, yes(C));
+    let words = b"This battle is full: 2 of 2 players.";
+    rig.until("the refusal", |rig| {
+        rig.inbox[2].iter().any(|m| m.windows(words.len()).any(|part| part == words))
+    });
+    rig.settle();
+    assert_eq!(rig.host(|s| s.test_location(C)).unwrap().0.zone_id, 0, "C stays in the world");
+    assert!(!rig.has_invite(C), "the invitation is used up");
+    assert_eq!(members(&rig, run), Some(BTreeSet::from([A, B])));
+}
+
+#[test]
+fn a_member_who_lost_the_connection_is_asked_back_in() {
+    let mut rig = Rig::party_with_fight(2, &dungeon(10, 180));
+    let run = rig.starts_battle(A);
+    joins(&mut rig, B, run);
+    rig.pump(Duration::from_millis(400));
+    rig.disconnect(B);
+    rig.until("A alone", |rig| members(rig, run) == Some(BTreeSet::from([A])));
+    rig.reconnect(B);
+    rig.until("the invitation back", |rig| rig.has_invite(B));
+    joins(&mut rig, B, run);
+    assert_eq!(members(&rig, run), Some(BTreeSet::from([A, B])));
+}
+
+#[test]
+fn a_dungeon_waits_for_a_team_that_lost_its_connection_together() {
+    let mut rig = Rig::party_with_fight(2, &dungeon(10, 180));
+    let run = rig.starts_battle(A);
+    joins(&mut rig, B, run);
+    rig.pump(Duration::from_millis(400));
+    rig.disconnect(A);
+    rig.disconnect(B);
+    rig.pump(Duration::from_millis(300));
+    assert_eq!(members(&rig, run), Some(BTreeSet::new()), "empty, but there");
+    rig.reconnect(B);
+    rig.until("the invitation back", |rig| rig.has_invite(B));
+    joins(&mut rig, B, run);
+    assert_eq!(members(&rig, run), Some(BTreeSet::from([B])));
+    rig.reconnect(A);
+    rig.until("the other invitation", |rig| rig.has_invite(A));
+    joins(&mut rig, A, run);
+    assert_eq!(members(&rig, run), Some(BTreeSet::from([A, B])));
+}
+
+#[test]
+fn the_wait_has_an_end_and_leaving_on_purpose_is_no_reason_to_wait() {
+    let mut rig = Rig::party_with_fight(2, &dungeon(10, 20));
+    let run = rig.starts_battle(A);
+    joins(&mut rig, B, run);
+    rig.pump(Duration::from_millis(400));
+    rig.leaves_battle(B, run);
+    rig.pump(Duration::from_millis(400));
+    assert!(!rig.has_invite(B), "who left is not asked again");
+    rig.disconnect(A);
+    rig.pump(Duration::from_millis(300));
+    assert_eq!(members(&rig, run), Some(BTreeSet::new()));
+    rig.host(|s| s.test_advance_clock(21_000));
+    rig.until("the end of the wait", |rig| members(rig, run).is_none());
+    // Everybody leaves on purpose: nothing waits.
+    rig.reconnect(A);
+    let run = rig.starts_battle(A);
+    joins(&mut rig, B, run);
+    rig.pump(Duration::from_millis(400));
+    rig.leaves_battle(B, run);
+    rig.leaves_battle(A, run);
+    rig.until("the end of the run", |rig| members(rig, run).is_none());
+}
+
+#[test]
+fn go_while_the_group_is_inside_asks_the_player_in() {
+    let mut rig = Rig::party_with_fight(2, &dungeon(10, 180));
+    let run = rig.starts_battle(A);
+    joins(&mut rig, B, run);
+    rig.pump(Duration::from_millis(400));
+    rig.leaves_battle(B, run);
+    rig.pump(Duration::from_millis(400));
+    rig.presses_go(B);
+    rig.until("the invitation", |rig| rig.has_invite(B));
+    assert_eq!(rig.host(|s| s.test_location(B)).unwrap().0.zone_id, 0, "no run of their own");
+    let words = b"Your group is already inside.";
+    rig.until("the words", |rig| {
+        rig.inbox[1].iter().any(|m| m.windows(words.len()).any(|part| part == words))
+    });
+    joins(&mut rig, B, run);
+    assert_eq!(rig.host(|s| s.test_arena_count()), 1);
+}
+
+#[test]
+fn a_dungeon_waits_for_a_player_who_was_alone_in_it() {
+    let mut rig = Rig::party_with_fight(1, &dungeon(10, 180));
+    let run = rig.starts_battle(A);
+    rig.ready(A);
+    rig.until("the run that can wait", |rig| members(rig, run) == Some(BTreeSet::from([A])));
+    rig.pump(Duration::from_millis(400));
+    rig.disconnect(A);
+    rig.pump(Duration::from_millis(300));
+    assert_eq!(members(&rig, run), Some(BTreeSet::new()));
+    rig.reconnect(A);
+    rig.until("the invitation back", |rig| rig.has_invite(A));
+    joins(&mut rig, A, run);
+    assert_eq!(members(&rig, run), Some(BTreeSet::from([A])));
+    // Leaving on purpose still ends it.
+    rig.pump(Duration::from_millis(400));
+    rig.leaves_battle(A, run);
+    rig.until("the end of the run", |rig| members(rig, run).is_none());
+}
+
+#[test]
+fn who_missed_the_way_back_is_asked_again_and_who_said_no_is_not() {
+    let mut rig = Rig::party_with_fight(2, &dungeon(10, 180));
+    let run = rig.starts_battle(A);
+    joins(&mut rig, B, run);
+    rig.pump(Duration::from_millis(400));
+    rig.disconnect(B);
+    rig.until("A alone", |rig| members(rig, run) == Some(BTreeSet::from([A])));
+    rig.reconnect(B);
+    rig.until("the invitation back", |rig| rig.has_invite(B));
+    rig.host(|s| s.test_advance_clock(TTL_MS + 1_000));
+    rig.until("the old one gone and a new one there", |rig| new_question(rig, B));
+    // A no that comes at once would be a late one to the old question.
+    rig.host(|s| s.test_advance_clock(5_000));
+    rig.answers(B, Reply { accept: false, ..yes(B) });
+    rig.until("the answer", |rig| !rig.has_invite(B));
+    rig.pump(Duration::from_millis(600));
+    assert!(!rig.has_invite(B), "no is an answer");
+}
+
+/// The client may answer no by itself when its countdown ends. Three questions are enough.
+#[test]
+fn a_no_at_the_last_moment_is_no_answer_and_the_questions_have_an_end() {
+    let mut rig = Rig::party_with_fight(2, &dungeon(10, 180));
+    let run = rig.starts_battle(A);
+    joins(&mut rig, B, run);
+    rig.pump(Duration::from_millis(400));
+    rig.disconnect(B);
+    rig.until("A alone", |rig| members(rig, run) == Some(BTreeSet::from([A])));
+    rig.reconnect(B);
+    rig.until("the first question", |rig| rig.has_invite(B));
+    // The client's countdown is just over, and its own no is late.
+    rig.settle();
+    rig.host(|s| {
+        let left = s.test_invite_left(B).unwrap();
+        s.test_advance_clock(left.saturating_sub(LATE_MS));
+    });
+    let no = invite::encode_reply(&Reply { accept: false, ..yes(B) });
+    rig.bot(B).send_message(&bot::wrap(&no), "41/103").unwrap();
+    rig.until("the second question", |rig| new_question(rig, B));
+    rig.host(|s| s.test_advance_clock(TTL_MS + 1_000));
+    rig.until("the third question", |rig| new_question(rig, B));
+    rig.host(|s| s.test_advance_clock(TTL_MS + 1_000));
+    rig.settle();
+    assert!(!rig.has_invite(B), "no fourth one");
+}
+
+#[test]
+fn nobody_is_asked_back_in_by_people_they_blocked() {
+    let mut rig = Rig::party_with_fight(2, &dungeon(10, 180));
+    let run = rig.starts_battle(A);
+    joins(&mut rig, B, run);
+    rig.pump(Duration::from_millis(400));
+    let mut request = vec![26, 0, 30, 0];
+    group_battle_rig::name_record(&mut request, A);
+    request.push(1);
+    rig.sends(B, &request);
+    rig.pump(Duration::from_millis(400));
+    rig.disconnect(B);
+    rig.until("A alone", |rig| members(rig, run) == Some(BTreeSet::from([A])));
+    rig.reconnect(B);
+    rig.pump(Duration::from_millis(1_500));
+    assert!(!rig.has_invite(B));
+}

@@ -183,6 +183,7 @@ impl EncounterEngine {
                 out.replies.push(boss_display(peer, true));
             }
         }
+        self.took_part(now_ms);
         self.enemy_hit_taken(guid, dealt, hp, max_health, now_ms, &mut out);
         if hp == 0 {
             self.settle_enemy_death(guid, field_index, now_ms, "you", &mut out);
