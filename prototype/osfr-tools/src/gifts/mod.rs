@@ -468,12 +468,16 @@ pub fn codes_path(account_store: &Path) -> PathBuf {
     account_store.with_file_name("redeem-codes.json")
 }
 
-// Mail and gifts share the claim journal and this process lock. Code writers take
+// Mail and gifts share the claim journal and this lock. Code writers take
 // their code lock first; receipt commit and recovery never call a locking update.
 static LOCK: Mutex<()> = Mutex::new(());
 
-pub(crate) fn guard() -> MutexGuard<'static, ()> {
-    LOCK.lock().unwrap_or_else(PoisonError::into_inner)
+/// The one between game servers goes first, then the one inside this process.
+pub(crate) struct Guard(#[expect(dead_code, reason = "held until the drop")] crate::playing::GiftLock, #[expect(dead_code, reason = "held until the drop")] MutexGuard<'static, ()>);
+
+pub(crate) fn guard() -> Guard {
+    let inside = LOCK.lock().unwrap_or_else(PoisonError::into_inner);
+    Guard(crate::playing::gift_lock(), inside)
 }
 
 /// A gift box as stored; a missing file is an empty box.

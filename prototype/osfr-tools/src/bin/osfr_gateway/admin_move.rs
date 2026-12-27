@@ -96,6 +96,7 @@ pub(super) fn move_character(
     let (from, to) = match online {
         Some(key) => move_online(key, guid, &request, sessions, world, membership, now_ms)?,
         None => {
+            let _ours = copies::borrow(options, guid).map_err(|_| copies::ELSEWHERE)?;
             let path = character_state_path(&options.state, guid);
             let moved = osfr_tools::game_store::replace_pose(
                 &path,

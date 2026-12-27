@@ -410,6 +410,15 @@ impl SocialService {
         self.profiles.get_mut(&guid)
     }
 
+    /// Drop the profile of somebody who is not in, so that the next use reads the file again. For servers that
+    /// share their world (`playing`). Whoever is online, in a group or invited to one stays.
+    pub fn forget(&mut self, guid: u64) {
+        let invited = self.group_invites.iter().any(|(target, invite)| *target == guid || invite.inviter_guid == guid);
+        if !self.online.contains(&guid) && !self.member_group.contains_key(&guid) && !invited {
+            self.profiles.remove(&guid);
+        }
+    }
+
     pub fn is_online(&self, guid: u64) -> bool {
         self.online.contains(&guid)
     }

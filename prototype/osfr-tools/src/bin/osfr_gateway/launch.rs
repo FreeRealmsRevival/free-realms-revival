@@ -11,6 +11,8 @@ pub(super) struct Launch {
     pub mods: Vec<PathBuf>,
     /// The host's file of player reports; without it this server takes none.
     pub player_reports: Option<PathBuf>,
+    /// This server is one of several on the same world (`copies`).
+    pub copy: Option<u32>,
 }
 
 /// With the lease on the save, before anything is written. Only the layout that the launcher, the phone and
@@ -40,7 +42,7 @@ impl Launch {
         let mut player_reports = None;
         let bind: SocketAddr = args
             .next()
-            .ok_or("usage: osfr-gateway 127.0.0.1:PORT --state FILE [--reference DIR] [--content DIR] [--identity FILE] [--account-store FILE] [--seconds N] [--max-sessions 1..1024] [--portrait-uploads] [--trace FILE] [--tick-stats-seconds N] [--terrain DIR [--paged-terrain]] [--security-log FILE] [--player-reports FILE] [--group-invite-ttl-ms N] [--guild-invite-ttl-ms N] [--cheats on|off] [--starting-coins N] [--starting-station-cash N] [--coin-rate 100..1000] [--xp-rate 100..1000] [--stop-with-stdin] [--dev-tools] [--admin-port N | --admin-bind IP:PORT] [--admin-web DIR] [--admin-client DIR]")?
+            .ok_or("usage: osfr-gateway 127.0.0.1:PORT --state FILE [--reference DIR] [--content DIR] [--identity FILE] [--account-store FILE] [--seconds N] [--max-sessions 1..1024] [--portrait-uploads] [--trace FILE] [--tick-stats-seconds N] [--terrain DIR [--paged-terrain]] [--security-log FILE] [--player-reports FILE] [--group-invite-ttl-ms N] [--guild-invite-ttl-ms N] [--cheats on|off] [--starting-coins N] [--starting-station-cash N] [--coin-rate 100..1000] [--xp-rate 100..1000] [--stop-with-stdin] [--copy N] [--dev-tools] [--admin-port N | --admin-bind IP:PORT] [--admin-web DIR] [--admin-client DIR]")?
             .parse()?;
         let (mut reference, mut state, mut seconds, mut content, mut identity, mut account_store) =
             (None, None, 0, None, None, None);
@@ -49,6 +51,7 @@ impl Launch {
         let mut dev_tools = false;
         let (mut allow_lan, mut allow_public) = (false, false);
         let mut studio_port = 47_800;
+        let mut copy = None;
         let mut client_logs = None;
         let (mut terrain, mut paged_terrain) = (None::<PathBuf>, false);
         let mut resources = None;
@@ -103,6 +106,10 @@ impl Launch {
                     max_sessions = value.parse::<usize>().ok()
                         .filter(|n| (1..=1024).contains(n))
                         .ok_or("--max-sessions must be 1..=1024")?;
+                }
+                "--copy" => {
+                    copy = Some(value.parse::<u32>().ok().filter(|n| (1..=osfr_tools::playing::MOST_COPIES).contains(n))
+                        .ok_or("--copy must be the number of this copy, from 1")?);
                 }
                 "--studio-port" => studio_port = value.parse()?,
                 "--client-logs" => client_logs = Some(PathBuf::from(value)),
@@ -159,6 +166,9 @@ impl Launch {
         if account_store.is_some() && handoff_key.len() < 16 {
             return Err("--account-store requires a 16-byte --handoff-key-file".into());
         }
+        if copy.is_some() && account_store.is_none() {
+            return Err("--copy requires --account-store".into());
+        }
         let options = Options {
             bind,
             reference: reference.unwrap_or_default(),
@@ -185,7 +195,7 @@ impl Launch {
         if !mods.is_empty() && options.content.is_none() {
             return Err("--mod changes the world content, so it needs --content".into());
         }
-        Ok(Self { options, max_sessions, portrait_uploads, stop_with_stdin, mods, player_reports })
+        Ok(Self { options, max_sessions, portrait_uploads, stop_with_stdin, mods, player_reports, copy })
     }
 
     /// Play from a copy of the content with the mods laid over it. What builders place in the

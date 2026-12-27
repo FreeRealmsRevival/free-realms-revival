@@ -330,6 +330,7 @@ fn commit_offline(
     target: u64,
     staging: &mut Staging<'_>,
 ) -> Result<PathBuf, AdminError> {
+    let _ours = copies::borrow(options, target).map_err(|_| AdminError::Conflict(copies::ELSEWHERE.into()))?;
     let mut gateway = load_offline(options, target)?;
     let path = character_state_path(&options.state, target);
     let loaded = fs::read(&path).map_err(|_| failed("the save could not be read"))?;

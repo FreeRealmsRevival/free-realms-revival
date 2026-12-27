@@ -78,6 +78,7 @@ pub mod gm_panel;
 pub mod gm_powers;
 pub mod places;
 pub mod player_gm_menu;
+pub mod playing;
 pub mod redeem_codes;
 pub mod loot_tables;
 pub mod guilds;

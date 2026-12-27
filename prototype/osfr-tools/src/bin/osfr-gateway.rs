@@ -118,6 +118,8 @@ mod travel_routing;
 mod loop_pace;
 #[path = "osfr_gateway/door.rs"]
 mod door;
+#[path = "osfr_gateway/copies.rs"]
+mod copies;
 #[path = "osfr_gateway/tick_stats.rs"]
 mod tick_stats;
 #[path = "osfr_gateway/room_routing.rs"]
@@ -475,6 +477,8 @@ struct Session {
     /// Open player radial menu / inspect for this session (W143).
     radial: PlayerRadial,
     selected_character: bool,
+    /// Which character, and the right to write its files: from before they are read until the last save (`copies`).
+    playing: Option<(u64, osfr_tools::playing::Entered)>,
     /// As the account's role was at the login: staff take no player's place (`door`).
     staff: bool,
     spam_gate: SpamGate,
@@ -1201,6 +1205,7 @@ impl Session {
             emote: social_chat::piece_093::EmoteContext::standing(),
             radial: PlayerRadial::default(),
             selected_character,
+            playing: None,
             staff: false,
             spam_gate: SpamGate::default(),
             last_housing_search_ms: None,
@@ -1298,20 +1303,9 @@ impl Session {
         if owning_session(sessions, account.id, guid).is_some() {
             return Err("account or character already has a selected session".into());
         }
-        if let Some(journal) = world.trade_recovery.get(&guid) {
-            let entries = read_trade_journal(journal)?;
-            if entries.iter().any(|entry| {
-                let owner = entry.snapshot.character.guid;
-                world.trade_recovery.get(&owner) != Some(journal)
-                    || world.active_sessions.contains_key(&owner)
-            }) {
-                return Err("trade recovery is still pending".into());
-            }
-            finish_trade_journal(journal, &entries)?;
-            for entry in entries {
-                world.trade_recovery.remove(&entry.snapshot.character.guid);
-                world.pending_placements.remove(&entry.path);
-            }
+        self.playing = Some((guid, copies::enter(options, world, account.id, guid)?));
+        if let Some(journal) = world.trade_recovery.get(&guid).cloned() {
+            finish_waiting_trade(world, &journal)?;
         }
         let mut identity = record.identity.clone();
         identity.guid = guid;
@@ -2714,6 +2708,25 @@ fn trade_paths_match(journal: &Path, entries: &[TradeJournalEntry]) -> bool {
     })
 }
 
+/// Finish a trade of this server whose saves could not all be written, before one of the two plays again.
+fn finish_waiting_trade(world: &mut SharedWorld, journal: &Path) -> Result<(), Box<dyn std::error::Error>> {
+    let entries = read_trade_journal(journal)?;
+    if entries.iter().any(|entry| {
+        let owner = entry.snapshot.character.guid;
+        world.trade_recovery.get(&owner).map(PathBuf::as_path) != Some(journal)
+            || world.active_sessions.contains_key(&owner)
+    }) {
+        return Err("trade recovery is still pending".into());
+    }
+    finish_trade_journal(journal, &entries)?;
+    for entry in entries {
+        world.trade_recovery.remove(&entry.snapshot.character.guid);
+        world.pending_placements.remove(&entry.path);
+        osfr_tools::playing::give_up(entry.snapshot.character.guid);
+    }
+    Ok(())
+}
+
 fn read_trade_journal(path: &Path) -> io::Result<Vec<TradeJournalEntry>> {
     let entries: Vec<_> = serde_json::from_slice(&fs::read(path)?).map_err(invalid_io)?;
     if !trade_paths_match(path, &entries) {
@@ -2756,13 +2769,16 @@ fn recover_trade_journals(
             continue;
         }
         match path.extension().and_then(|extension| extension.to_str()) {
+            Some("tmp") if copies::being_written(&path) => {}
             Some("tmp") => fs::remove_file(&path)?,
             Some(TRADE_JOURNAL_EXTENSION) => {
+                let Some(sides) = copies::claim_journal(&path)? else { continue };
                 let journal = read_trade_journal(&path)?;
                 if let Err(error) = finish_trade_journal(&path, &journal) {
                     for side in &journal {
                         pending.insert(side.snapshot.character.guid, path.clone());
                     }
+                    sides.into_iter().for_each(|(guid, entered)| osfr_tools::playing::keep(guid, entered));
                     event(json!({"event":"trade_recovery_pending","kind":format!("{:?}", error.kind())}));
                     continue;
                 }
@@ -3012,6 +3028,7 @@ pub struct Server {
     next_ban_check_ms: u64,
     /// Only in a server that `run` started.
     door: Option<door::Door>,
+    copy_retried: Instant,
     pace: loop_pace::LoopPace,
     retired_handshakes: BTreeMap<SessionKey, Instant>,
     socket: UdpSocket,
@@ -3127,6 +3144,7 @@ impl Server {
             next_tick_ms: 0,
             next_ban_check_ms: 0,
             door: None,
+            copy_retried: Instant::now(),
             pace: loop_pace::LoopPace::new(),
             retired_handshakes: BTreeMap::new(),
             world,
@@ -3337,6 +3355,7 @@ impl Server {
         recv: impl FnMut(&UdpSocket, &mut [u8], bool) -> tick_stats::DatagramRead,
     ) -> Result<(), Box<dyn std::error::Error>> {
         let step_started = Instant::now();
+        copies::tick(self);
         // One event loop serializes all shared world mutations; session state stays per entry.
         let now_ms = self.start.elapsed().as_millis() as u64;
         self.membership.collect_empty_instances(now_ms);
@@ -4182,6 +4201,7 @@ impl Server {
         {
             fault("trace");
         }
+        copies::left(&mut self.world, &self.options, &mut session);
         // Close the partner synchronously, before another packet or tick can spend stale value.
         if owns_active
             && let Some(journal) = self.world.trade_recovery.get(&session.character_guid)
@@ -4224,7 +4244,10 @@ pub fn run(
     report_routing::keep_numbers(&launch);
     launch.apply_mods()?;
     let stop = launch.stop_with_stdin.then(osfr_tools::supervised::stop_with_stdin).transpose()?;
-    let leases = control.as_mut().and_then(|control| control.leases.take());
+    let leases = match launch.copy {
+        Some(number) => Some(copies::join(&launch.options, number)?),
+        None => control.as_mut().and_then(|control| control.leases.take()),
+    };
     let card_port = control.as_ref().is_none_or(|control| control.card_port);
     let mut server = Server::with_leases(launch.options, launch.max_sessions + door::SPARE, leases, card_port)?;
     server.world.places = launch.max_sessions;
