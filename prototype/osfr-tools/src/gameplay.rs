@@ -93,6 +93,7 @@ mod movie;
 mod harley;
 mod mitch;
 mod house_music;
+mod house_race;
 mod noggle_pads;
 mod npc;
 mod npc_quests;
@@ -356,6 +357,7 @@ pub struct Gameplay {
     quest_escort: Option<Box<quest_pickups::QuestEscort>>,
     grexan: Option<Box<quest_pickups::grexan::Rescues>>,
     pad_flight: Option<noggle_pads::Flight>,
+    house_race: Option<house_race::Race>,
     /// (R) World-model station rules. Opening actors and current placements are
     /// resolved at use so a placement reload cannot leave stale coordinates.
     world_station_rules: Staged<Vec<crate::recipe_book::WorldStationRule>>,
@@ -1370,6 +1372,7 @@ impl Gameplay {
             quest_escort: None,
             grexan: None,
             pad_flight: None,
+            house_race: None,
             world_station_rules: population.station_rules.clone().into(),
             game_clock: crate::game_clock::GameClock::load(npc_content)?,
             group_credit: None,
@@ -1682,7 +1685,7 @@ impl Gameplay {
         }
         self.quest_escort = None;
         self.grexan = None;
-        self.pad_flight = None;
+        (self.pad_flight, self.house_race) = (None, None);
         self.pending_chest = None;
         self.forging_tick_ms = None;
         self.type8_tick_ms = None;
@@ -1858,7 +1861,7 @@ impl Gameplay {
         if let Some(encounter) = &mut self.encounter {
             encounter.set_player_guid(character.guid);
         }
-        self.pad_flight = None;
+        (self.pad_flight, self.house_race) = (None, None);
         self.harley = None;
         self.quest_markers.spawned.clear();
         if self.direct_quests && let Some(engine) = &mut self.npc_quests {
@@ -2010,6 +2013,7 @@ impl Gameplay {
         if self.in_rehearsal() || self.blocks(|gates| gates.location) {
             if self.visiting_house().is_some() {
                 self.step_on_pad(character, now_ms, &mut out);
+                self.run_house_race(character, now_ms, &mut out);
             }
             return Ok(out);
         }

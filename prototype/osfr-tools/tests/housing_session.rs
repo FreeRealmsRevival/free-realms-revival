@@ -982,6 +982,61 @@ fn owning(content: &Content, definitions: &[i32]) -> Gameplay {
     Gameplay::load(&content.0, Some(state)).unwrap()
 }
 
+/// A race between checkpoints: a click on the first starts it, they count in their order only, and
+/// the player is told the time at the last.
+#[test]
+fn a_race_starts_at_the_first_checkpoint_and_ends_at_the_last() {
+    const CHECKPOINT: i32 = 9118;
+    let content = Content::with_fixtures();
+    item_catalogue::write(
+        &content.0,
+        &[KIT_BLOCK, CHECKPOINT].map(|id| item_catalogue::sized_row(id as u32, 64)),
+    );
+    let mut game = owning(&content, &[CHECKPOINT; 3]);
+    let lot = granted(&mut game).instance_guid;
+    game.handle_in_world(&enter(lot), &character(), 2_000).unwrap();
+    game.initialize_world(&character(), 3_000).unwrap();
+    game.handle_in_world(&edit(true), &character(), 4_000).unwrap();
+    let [x, y, z, _] = ON_THE_LOT;
+    let mut arches: Vec<_> = owned(&game, CHECKPOINT).into_iter().map(|(id, _)| id as u32).collect();
+    arches.sort();
+    let place_at = |game: &mut Gameplay, item: u32, along: f32| {
+        game.handle_in_world(&ask(item), &character(), 5_000).unwrap();
+        let mut request = place(item);
+        request[16..20].copy_from_slice(&(z + along).to_le_bytes());
+        let placed = game.handle_in_world(&request, &character(), 5_000).unwrap();
+        FixtureUpdate::decode(reply(&placed.replies, 40)).unwrap().instance.guid
+    };
+    let first = place_at(&mut game, arches[0], 0.0);
+    let second = place_at(&mut game, arches[1], 10.0);
+    place_at(&mut game, arches[2], 20.0);
+
+    let click = |game: &mut Gameplay, fixture: u64, now| {
+        let actor = fixture_actor_guid(fixture).to_le_bytes();
+        let packet = [&[26, 0, 8, 0][..], &actor, &[0]].concat();
+        let out = game.handle_in_world(&packet, &character(), now).unwrap();
+        out.and_then(|out| osfr_tools::chat::broadcast_text(out.replies.first()?))
+    };
+    game.handle_in_world(&edit(false), &character(), 6_000).unwrap();
+    assert_eq!(
+        click(&mut game, second, 7_000).as_deref(),
+        Some("This is checkpoint 2 of 3. The race starts at checkpoint 1.")
+    );
+    assert_eq!(click(&mut game, first, 10_000).as_deref(), Some("Go! Run through every checkpoint."));
+
+    let zone_id = game.current_zone().unwrap().zone_id;
+    let mut run = |along: f32, now| {
+        let here = CharacterState { zone_id, position: [x, y, z + along], ..character() };
+        let replies = game.on_location(&here, now).unwrap().replies;
+        replies.iter().find_map(|packet| osfr_tools::chat::broadcast_text(packet))
+    };
+    assert_eq!(run(20.0, 11_000), None, "not the last one before the second");
+    assert_eq!(run(15.0, 11_500), None);
+    assert_eq!(run(8.0, 12_300).as_deref(), Some("Checkpoint 1 of 2: 2.3 seconds"));
+    assert_eq!(run(21.0, 14_560).as_deref(), Some("You finished the race in 4.5 seconds!"));
+    assert_eq!(run(21.0, 15_000), None, "the race is over");
+}
+
 /// A live edit and a re-entry use the same native actor GUID and material. Furniture,
 /// including the starter blocks, and the reusable inventory items stay independent.
 #[test]

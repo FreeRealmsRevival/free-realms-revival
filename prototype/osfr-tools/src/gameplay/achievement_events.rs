@@ -87,6 +87,9 @@ impl Gameplay {
         };
         let resting =
             self.busy_outside_housing() || now_ms < self.achievement_session.one_shot_after;
+        if let Some(out) = self.checkpoint_click(click.target, character, now_ms) {
+            return Ok(Some(out));
+        }
         if let Some(out) = self.song_click(click.target, resting, now_ms) {
             return Ok(Some(out));
         }

@@ -154,6 +154,17 @@ pub fn fixture_actor_guid(fixture_guid: u64) -> u64 {
     fixture_guid | FIXTURE_ACTOR_BIT
 }
 
+/// A placed checkpoint of a house race (`gameplay/house_race.rs`).
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Checkpoint {
+    pub(crate) actor: u64,
+    /// The piece's item id: rising in the order in which pieces left their stacks.
+    pub(crate) order: u32,
+    pub(crate) circular: bool,
+    pub(crate) position: [f32; 3],
+    pub(crate) scale: f32,
+}
+
 /// The 35/3 removals for every fixture the lot holds. The actor guid is derived from the fixture
 /// guid ([`fixture_actor_guid`]), so a leave and a pickup-all remove exactly the same actors.
 fn fixture_removals(lot: &LotSnapshot) -> Vec<FixtureActor> {
@@ -1594,6 +1605,37 @@ impl HousingService {
     pub fn with_launch_pads(mut self, pads: BTreeMap<i32, creative::LaunchPad>) -> Self {
         self.launch_pads = pads.into();
         self
+    }
+
+    /// The checkpoints that make one course with the piece behind `target`, in their order. `None`
+    /// when that piece is no checkpoint, and for a visitor who is decorating.
+    pub(crate) fn course(&self, actor: u64, house: u64, target: u64) -> Option<Vec<Checkpoint>> {
+        if self.edit_mode.contains_key(&actor) {
+            return None;
+        }
+        let (fixtures, _) = self.housing.visit_fixtures(actor, house)?;
+        let read = |fixture: &SavedFixture| {
+            let row = self.config.row_for_fixture_definition(fixture.fixture_definition_id).ok()?;
+            let circular = match row.item_definition_id {
+                9118 | 10398 => false,
+                10357 => true,
+                _ => return None,
+            };
+            let [x, y, z, ..] = fixture.transform.position;
+            Some(Checkpoint {
+                actor: fixture_actor_guid(fixture.fixture_guid),
+                order: fixture.item_instance_id,
+                circular,
+                position: [x, y, z],
+                scale: fixture.transform.scale,
+            })
+        };
+        let clicked = fixtures.values().find(|f| fixture_actor_guid(f.fixture_guid) == target)?;
+        let circular = read(clicked)?.circular;
+        let mut course: Vec<_> =
+            fixtures.values().filter_map(read).filter(|arch| arch.circular == circular).collect();
+        course.sort_by_key(|arch| arch.order);
+        Some(course)
     }
 
     /// The launch pad under `position` for a visitor who is not decorating: where it lies, and its
