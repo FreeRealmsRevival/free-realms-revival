@@ -188,7 +188,7 @@ fn a_view_broken_for_everybody_blames_the_field_though_only_one_is_built() {
         tick_and_step(server, now);
     }
     PANIC_IN_VIEW.set([1, 2, 3, 4].into());
-    tick_and_step(server, 2_500);
+    tick_and_step(server, 2_100); // within the second in which a settled view is not built again
     assert!(server.membership.frozen_field(0).is_none(), "settled views are not built");
     server.sessions.get_mut(&newcomer).unwrap().npc_view_position = None;
     tick_and_step(server, 3_000);

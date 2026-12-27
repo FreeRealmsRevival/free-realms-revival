@@ -453,6 +453,7 @@ struct Session {
     /// T499: the quest revision this view last sent markers for (`Gameplay::quest_marker_revision`).
     quest_marker_revision: u64,
     npc_view_position: Option<[f32; 3]>,
+    npc_view_due_ms: u64,
     npc_view_fields: Vec<osfr_tools::world::NpcInterest>,
     state_path: PathBuf,
     // Studio packet inspector: the most recent application messages.
@@ -1168,6 +1169,7 @@ impl Session {
             npc_visibility_revision: None,
             quest_marker_revision: 0,
             npc_view_position: None,
+            npc_view_due_ms: 0,
             npc_view_fields: Vec::new(),
             social_path: social_identity
                 .as_ref()
