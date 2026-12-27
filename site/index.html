@@ -58,8 +58,7 @@
         <div class="pitch">
           <h1>Free Realms closed in 2014. We're fans bringing it back.</h1>
           <a class="play" id="download" href="download.html">Download</a>
-          <!-- Try it in your browser: the demo comes from another branch. When it is there, set its address and take "hidden" away. -->
-          <p id="try" hidden><a class="button blue" href="play/">Try it in your browser</a></p>
+          <p id="try"><a class="button blue" href="play/">Try it in your browser</a></p>
           <p class="note" id="download-note" role="status">For Windows. Mac and Linux versions are experimental.</p>
           <p class="note preview"><strong>Early preview.</strong> Some parts work, some don't, and you'll run into bugs. <a href="#works">See what works</a></p>
           <p class="note size"><a href="download.html">All downloads</a>. The download is about 3 GB and takes up 6.5 GB on your disk (about 8 GB on Mac or Linux). Need a hand? See <a href="help.html">Help</a>.</p>
@@ -90,6 +89,7 @@
           <section class="panel orange">
             <h2>News</h2>
             <ul class="news">
+              <li><time datetime="2026-12-27">December 27, 2026</time><h3><a href="https://github.com/Thomasc33/free-realms-revival/releases/tag/v0.7.4">Version 0.7.4: a crash fix for challenges</a></h3><p>We fixed a crash that could hit when a world challenge ends, whether you win, run out of time, or leave. If you host a realm, please update too.</p></li>
               <li><time datetime="2026-12-26">December 26, 2026</time><h3><a href="https://github.com/Thomasc33/free-realms-revival/releases/tag/v0.7.3">Version 0.7.3: fewer crashes, cleaner battles</a></h3><p>We fixed a crash in fights with lots of effects. Battle effects that got stuck on the ground now go away.</p></li>
               <li><time datetime="2026-12-26">December 26, 2026</time><h3><a href="https://github.com/Thomasc33/free-realms-revival/releases/tag/v0.7.2">Version 0.7.2: easier to play with friends</a></h3><p>Give a friend's realm your own nickname, and see how many quests are really in your journal.</p></li>
               <li><time datetime="2026-12-26">December 26, 2026</time><h3><a href="https://github.com/Thomasc33/free-realms-revival/releases/tag/v0.7.0">Version 0.7.0: card duels and six new packs</a></h3><p>Duel another player at the card table, and visit two new places: the Lost Property Room and the Bare Hill.</p></li>
@@ -146,9 +146,10 @@
             <div class="leaf" id="rough" data-tab="What's missing">
               <h3>What's missing or still rough</h3>
               <ul>
-            <li>These aren't in this version: duels between players outside the card game, leaderboards, card tournaments, farming on your own lot, Treasure War, the racing tutorial and the Pet Trainer job. The original game removed that job in 2009.</li>
+            <li>These aren't in this version: duels between players outside the card game, leaderboards, card tournaments, farming on your own lot, Treasure War, the racing tutorial and the Pet Trainer job. The original game removed that job in 2009, but we plan to bring it back.</li>
             <li>You can't earn about 50 of the 331 achievements yet, so the game doesn't show them.</li>
             <li>Seven of the 31 house lots are closed.</li>
+            <li>If one character has about 1,300 pieces of furniture placed, counting all its lots, its save is full. The server then disconnects you when you place another piece or get a new item. What's already saved is safe. To fix it, log in again and pick up some pieces. We're repairing this.</li>
             <li>Tower Defense has 44 games. So far, we've recorded a win in only 10 of them.</li>
             <li>Group battles are new. Everyone in the group fights the same enemies, but so far only test programs and AI testers have tried them.</li>
             <li>Version 0.7.3 fixed battle effects that never went away, but a few are left, such as the glow next to Brienne in "This Glade is Ours!".</li>

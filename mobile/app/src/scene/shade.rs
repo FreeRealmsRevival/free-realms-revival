@@ -45,7 +45,7 @@ fn into_shade(eye: Vec3, to_sun: Vec3) -> Mat4 {
 
 impl Shade {
     pub fn new(gpu: &Gpu, layouts: &Layouts, globals: wgpu::Buffer) -> Self {
-        let shader = gpu.device.create_shader_module(wgpu::include_wgsl!("../shader.wgsl"));
+        let shader = gpu.device.create_shader_module(super::shader());
         let layout = gpu.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("shade"),
             bind_group_layouts: &[Some(&layouts.lone_globals), Some(&layouts.material)],

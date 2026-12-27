@@ -11,8 +11,13 @@ pub use chat::{refuses, set_realm, star};
 /// A host's own lines, in the folder of the account store.
 pub const HOST_FILE: &str = "name-filter.txt";
 
-static SHIPPED: LazyLock<NameFilter> =
-    LazyLock::new(|| NameFilter::parse(include_str!("../data/name_filter.txt")));
+#[cfg(not(target_family = "wasm"))]
+const LIST: &str = include_str!("../data/name_filter.txt");
+/// In a web page (`mobile/web`) nobody chooses a name, so the words stay out of it.
+#[cfg(target_family = "wasm")]
+const LIST: &str = "";
+
+static SHIPPED: LazyLock<NameFilter> = LazyLock::new(|| NameFilter::parse(LIST));
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Kind {

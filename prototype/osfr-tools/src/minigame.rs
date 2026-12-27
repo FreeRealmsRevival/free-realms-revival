@@ -577,9 +577,10 @@ impl RunSpec {
             // the HUD; with the flag set, 39/19 left fishing's HUD half hidden (native 2026-11-04).
             // The daily wheel (type 22) clears it too: its dialog path runs `HUD:showMain` while
             // `HUD.mainShown` is still true, which stops before the action bar and the portrait.
+            // A challenge in the world has no end screen either (`Challenge::run_spec`).
             || (self.flags[4] != 1
                 && self.type_id != WHEEL_TYPE
-                && !matches!(self.mode, RunMode::Encounter { .. }))
+                && !matches!(self.mode, RunMode::Encounter { .. } | RunMode::InWorld))
             || self.preload_file.len() > 1024
             || self
                 .preload_file
