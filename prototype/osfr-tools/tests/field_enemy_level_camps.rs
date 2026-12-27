@@ -245,8 +245,8 @@ fn four_mid_level_camps_load_with_valid_bands_and_ids() {
         .collect();
     assert_eq!(
         always_on.len(),
-        32,
-        "12 starter + 8 mid-level + 4 high-level + 6 elite + 2 T889 tent always-on actors"
+        38,
+        "12 starter + 8 mid-level + 4 high-level + 6 elite + 2 T889 tent + 6 ninjawug always-on actors"
     );
     assert_eq!(
         spawned, always_on,

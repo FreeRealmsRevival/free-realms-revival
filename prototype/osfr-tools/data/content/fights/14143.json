@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "id": 14143,
+  "kind": "battle",
+  "title_id": 5102206,
+  "description_id": 442645,
+  "icon_id": 9555,
+  "difficulty": 3,
+  "entry": {"starter": {"definition": "queen", "at": [-635.7705, 2.445744, 247.195], "roam": 0}, "quest_ids": [3958748], "min_combat_level": 6},
+  "place": {"zone": 1292, "arena": "FabledRealms", "arrive": [-622, 2.7, 247], "heading": [-1, 0, 0], "exit_door": [-613, 3.3, 246]},
+  "rules": {
+    "knockouts": 5,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}
+  },
+  "kinds": {
+    "queen": {"definition_id": 1414301, "name": "Bugawug Queen", "name_id": 442884, "model_id": 4472, "rank": "object", "side": "ally", "nameplate": "normal"},
+    "guardian": {
+      "definition_id": 1414302,
+      "name": "Bixie Guardian",
+      "name_id": 442610,
+      "model_id": 4474,
+      "rank": "tough",
+      "nameplate": "normal",
+      "behaviour": {"notice": 30, "chase_limit": 60, "move_speed": 4.5, "stance": {"move": "chase", "attack": "melee"}}
+    },
+    "magus": {
+      "definition_id": 1414303,
+      "name": "Bixie Magus",
+      "name_id": 442609,
+      "model_id": 4473,
+      "rank": "normal",
+      "nameplate": "normal",
+      "behaviour": {"notice": 30, "chase_limit": 60, "move_speed": 4.5, "stance": {"move": "chase", "attack": "bixie_mage_cast"}}
+    },
+    "raven": {"definition_id": 1414304, "name": "Raven", "name_id": 5159, "model_id": 4510, "rank": "boss", "boss": true, "nameplate": "normal"},
+    "stump": {"definition_id": 1414305, "name": "Giant stump", "name_id": 0, "model_id": 4471, "rank": "object", "side": "ally", "nameplate": "hidden"}
+  },
+  "actors": {
+    "queen": {"definition": "queen", "at": [-658, 2.45, 250], "heading": 1.65},
+    "court_1": {"definition": "guardian", "at": [-645, 2.45, 244], "heading": 1.44, "tags": ["court"]},
+    "court_2": {"definition": "guardian", "at": [-645, 2.45, 254], "heading": 1.87, "tags": ["court"]},
+    "court_3": {"definition": "magus", "at": [-652, 2.45, 241], "heading": 1.37, "tags": ["court"]},
+    "court_4": {"definition": "magus", "at": [-652, 2.45, 258], "heading": 1.92, "tags": ["court"]},
+    "boss": {
+      "definition": "raven",
+      "at": [-658, 2.45, 250],
+      "heading": 1.65,
+      "boss": true,
+      "dormant": true,
+      "behaviour": {
+        "notice": 40,
+        "chase_limit": 60,
+        "move_speed": 5,
+        "stance": {"move": "chase", "attack": "raven_rake"},
+        "rules": [
+          {
+            "id": "volley",
+            "when": {"every": {"ms": 7000, "first_ms": 3000}},
+            "if": [{"target_within": 18}],
+            "do": [{"attack": {"id": "raven_volley"}}]
+          },
+          {
+            "id": "shriek",
+            "when": {"every": {"ms": 14000, "first_ms": 8000}},
+            "if": [{"target_within": 8}],
+            "do": [{"attack": {"id": "raven_shriek"}}]
+          }
+        ]
+      }
+    },
+    "stump_1": {"definition": "stump", "at": [-692, 2.45, 232], "heading": 1.3},
+    "stump_2": {"definition": "stump", "at": [-684, 2.75, 280], "heading": 2.6},
+    "stump_3": {"definition": "stump", "at": [-657, 2.45, 212], "heading": 3.9000000000000004}
+  },
+  "points": {"hive": [[-650, 2.45, 262], [-668, 2.45, 258], [-664, 2.45, 240]]},
+  "waves": [
+    {"id": "help_1", "when": {"health_below": {"tag": "actor:boss", "pct": 75}}, "spawn": [{"definition": "magus", "count": 2, "at": "hive"}, {"definition": "guardian", "count": 1, "at": "hive"}]},
+    {"id": "help_2", "when": {"health_below": {"tag": "actor:boss", "pct": 50}}, "spawn": [{"definition": "magus", "count": 2, "at": "hive"}, {"definition": "guardian", "count": 1, "at": "hive"}]},
+    {"id": "help_3", "when": {"health_below": {"tag": "actor:boss", "pct": 25}}, "spawn": [{"definition": "magus", "count": 2, "at": "hive"}, {"definition": "guardian", "count": 1, "at": "hive"}]}
+  ],
+  "objectives": [
+    {"id": "court", "kind": "defeat", "text_id": 441759, "target": {"tag": "court"}, "count": 4, "primary": true},
+    {"id": "raven", "kind": "defeat", "text_id": 5101469, "target": {"actor": "boss"}, "delay_ms": 9000, "primary": true}
+  ],
+  "script": [
+    {
+      "id": "why",
+      "when": {"fight_started": {"after_ms": 1500}},
+      "once": true,
+      "do": [{"on": "actor:queen", "say": {"text_id": 5101975, "how": "white"}}]
+    },
+    {
+      "id": "costume",
+      "when": {"objective_done": {"id": "court"}},
+      "once": true,
+      "do": [
+        {"on": "actor:queen", "say": {"text_id": 5101976, "how": "white"}},
+        {"on": "actor:queen", "effect": {"id": 15626}, "wait_ms": 3000},
+        {"on": "actor:queen", "leave": {"ms": 200}},
+        {"wake": {"tag": "actor:boss"}, "wait_ms": 300}
+      ]
+    },
+    {
+      "id": "power",
+      "when": {"health_below": {"tag": "actor:boss", "pct": 50}},
+      "once": true,
+      "do": [{"on": "actor:boss", "say": {"text_id": 5102291, "how": "white"}}]
+    }
+  ],
+  "rewards": {"coins": 25, "job_xp": 50, "wheel": [], "drops": []},
+  "source": [
+    {"kind": "client", "evidence": "Global.Text 5102206-5102212, 5101975-5101977, 5102127-5102146, 5102291, 442609, 442610, 442884, 5159."},
+    {"kind": "client", "evidence": "The Queen's own body stands in this clearing of the client's world. Models.txt 4471-4474, 4510."},
+    {
+      "kind": "video",
+      "evidence": "tS0B1efkBss (148 s), c4vkMFbm1qo (69 s): a clearing with three giant tree stumps; Raven leaps from one to the next."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) She was a world boss on top of the stumps; here the quest opens its own copy of the clearing, the stumps stand at its edge and she fights on the ground. Her guards, their number, ranks, level 6 and rewards are chosen."
+    }
+  ]
+}

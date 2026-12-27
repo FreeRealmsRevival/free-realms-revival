@@ -2187,9 +2187,75 @@
               "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part D. The Heroes story, the Chug-a-Mug Challenge and Sweetwater Climb, row 89; source cell: [client][video][wiki]"
             }
           ]
+        },
+        {
+          "quest_id": 3958739,
+          "title": "A Sweetwater Climb",
+          "title_string_id": 442624,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442648, 442624: this NPC's offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958741,
+          "title": "Fighting for Your Right",
+          "title_string_id": 442626,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442650, 442626: this NPC's offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958743,
+          "title": "Busy Like a Bixie",
+          "title_string_id": 442628,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442652, 442628: this NPC's offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958745,
+          "title": "Sour Sasparilla",
+          "title_string_id": 442630,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442654, 442630: this NPC's offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958749,
+          "title": "A Light Brewing",
+          "title_string_id": 442634,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442658, 442634: this NPC's offer."
+            }
+          ]
         }
       ],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3958739,
+        3958741,
+        3958743,
+        3958745,
+        3958749
+      ],
       "quests_given_text": [
         "A Sweetwater Climb (wiki start: \"Speak with Chugzy located in near the Wugachug Warpstone\"; client 919690637 \"The Chug-a-Mug Challenge is the most prestigious event for Wugachug and their Sasparilla Festival!\"); Chug-a-Mug Challenge (video giver: \"Return to Chugzy\", yWuHe_jYyc4/00160; client 4091387188 \"While you were away, I signed you up! Enter the tent behind me\"); the Bugawug chain: his welcome \"it has been some time since I have been to Wugachug ... Many of the Chugs are wearing strange bee-like costumes\" (2055535663), \"Chugzy has suggested I follow one of the Bixie Workers to the source.\" (1040840897), helps in the fights of Elf Ex Machina and Countering the Cavalry (client \"With the aid of Chugzy\", 1236821161; wiki quotes). Client line: \"I'll handle the obelisk! But you'll need to handle THEM on your own!\" (client 4006046237). Wiki also lists him as a Quest Giver."
       ],
@@ -7915,9 +7981,23 @@
               "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part A. The entrance, the Sasparilla Brewery and the Party Tent, row 44; source cell: [client][wiki]"
             }
           ]
+        },
+        {
+          "quest_id": 3958740,
+          "title": "Chug-a-Mug Challenge",
+          "title_string_id": 442625,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442649, 442625: this NPC's offer."
+            }
+          ]
         }
       ],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3958740
+      ],
       "quests_given_text": [
         "A Sweetwater Climb (wiki, client title 13709596): \"Ruined! The festival is ruined! We always start the challenge with a fresh mug brewed right here in the Party Tent, but we can't continue because our Sweetwater isn't sweet! ...\" (966925945); \"All of my guards are keeping the peace around town with the festival in full swing, but you look like you can hold your own in a fight! Make your way to the top of Sweetwater Climb and put a stop to their tampering!\" (742742451); return text \"From what I hear, the Brewmasters of Wugachug are again able to create their award-winning Sweetwater Sasparilla.\" (8765970). A patrol job: \"Patrol the areas around Wugachug and return to Guard Thoomlug near the party tent.\" (288275733, 597666074). Title of the patrol not found. See the Heroes story rows."
       ],

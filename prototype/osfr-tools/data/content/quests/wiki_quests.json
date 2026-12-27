@@ -51129,6 +51129,1055 @@
         }
       ],
       "enabled": true
+    },
+    {
+      "id": 3958738,
+      "title_string_id": 442623,
+      "intro_text_string_id": 442647,
+      "description_string_id": 442635,
+      "end_text_string_id": 442659,
+      "giver_npc_id": 9500000565,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "visit_position",
+          "id": 1,
+          "text_string_id": 5101429,
+          "zone_id": 0,
+          "position": [
+            8,
+            24.55,
+            -397
+          ],
+          "radius": 30,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101429."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The town gate of the client world; the radius is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101431,
+          "npc_id": 9500000967,
+          "dialogue_string_id": 5101590,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101431, spoken 5101590."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 5101433,
+          "npc_id": 9500000993,
+          "dialogue_string_id": 5101592,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101433, spoken 5101592."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 5101435,
+          "npc_id": 9000000191,
+          "dialogue_string_id": 5101594,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101435, spoken 5101594."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 5101358,
+          "npc_id": 9500000971,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101358."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442647, 442623, 442635, 442659: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: first quest; Captain Sunspark sends the player to the festival."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Offered from job level 5: the Floren Forest on its way opens at 5 and the last battle at 6, and the line's own battles pay the experience between."
+        }
+      ],
+      "enabled": true,
+      "min_level": 5
+    },
+    {
+      "id": 3958739,
+      "title_string_id": 442624,
+      "intro_text_string_id": 442648,
+      "description_string_id": 442636,
+      "end_text_string_id": 442660,
+      "giver_npc_id": 9500000971,
+      "prerequisite_quest_ids": [
+        3958738
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 5101493,
+          "npc_id": 9500000983,
+          "dialogue_string_id": 5101598,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101493, spoken 5101598."
+            }
+          ]
+        },
+        {
+          "kind": "complete_dungeon",
+          "id": 2,
+          "text_string_id": 5101439,
+          "encounter_id": 14029,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101439."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 5101366,
+          "npc_id": 9500000983,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101366."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The battle pays its own prizes."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442648, 442624, 442636, 442660: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: second quest; the dungeon Sweetwater Climb."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958740,
+      "title_string_id": 442625,
+      "intro_text_string_id": 442649,
+      "description_string_id": 442637,
+      "end_text_string_id": 442661,
+      "giver_npc_id": 9500000983,
+      "prerequisite_quest_ids": [
+        3958739
+      ],
+      "objectives": [
+        {
+          "kind": "complete_dungeon",
+          "id": 1,
+          "text_string_id": 5101437,
+          "encounter_id": 14141,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101437."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101362,
+          "npc_id": 9500000971,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101362."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The battle pays its own prizes."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442649, 442625, 442637, 442661: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: third quest; the contest in the party tent."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958741,
+      "title_string_id": 442626,
+      "intro_text_string_id": 442650,
+      "description_string_id": 442638,
+      "end_text_string_id": 442662,
+      "giver_npc_id": 9500000971,
+      "prerequisite_quest_ids": [
+        3958740
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 5101495,
+          "npc_id": 9500006022,
+          "dialogue_string_id": 5101876,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101495, spoken 5101876."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 5101443,
+          "kinds": [
+            930058
+          ],
+          "count": 6,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101443."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The Floren that already roam south of the town count."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 5101374,
+          "npc_id": 9500006024,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101374."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 42,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 6 kills x 7 coins, the field rate at level 5 (field_kill_rewards.json), paid once; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442650, 442626, 442638, 442662: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: fourth quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958742,
+      "title_string_id": 442627,
+      "intro_text_string_id": 442651,
+      "description_string_id": 442639,
+      "end_text_string_id": 442663,
+      "giver_npc_id": 9500006022,
+      "prerequisite_quest_ids": [
+        3958741
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 5101497,
+          "npc_id": 9500006023,
+          "dialogue_string_id": 5101956,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101497, spoken 5101956."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101378,
+          "npc_id": 9500000971,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101378."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. Her two lines 5101880 and 5101882 are drafts, so she says the line she closes the contest with."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442651, 442627, 442639, 442663: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: fifth quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958743,
+      "title_string_id": 442628,
+      "intro_text_string_id": 442652,
+      "description_string_id": 442640,
+      "end_text_string_id": 442664,
+      "giver_npc_id": 9500000971,
+      "prerequisite_quest_ids": [
+        3958742
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5101445,
+          "node_type": "quest-wugachug-bixie-worker-1",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101445."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The worker waits at the next bend of the road to the forest; touching her sends her on. The original let the player walk behind her."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 5101447,
+          "node_type": "quest-wugachug-bixie-worker-2",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101447."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The worker waits at the next bend of the road to the forest; touching her sends her on. The original let the player walk behind her."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 3,
+          "text_string_id": 5101449,
+          "node_type": "quest-wugachug-bixie-worker-3",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101449."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The worker waits at the next bend of the road to the forest; touching her sends her on. The original let the player walk behind her."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 4,
+          "text_string_id": 5101451,
+          "node_type": "quest-wugachug-bixie-worker-4",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101451."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The worker waits at the next bend of the road to the forest; touching her sends her on. The original let the player walk behind her."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 5,
+          "text_string_id": 5101453,
+          "node_type": "quest-wugachug-bixie-worker-5",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101453."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The worker waits at the next bend of the road to the forest; touching her sends her on. The original let the player walk behind her."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 6,
+          "text_string_id": 5101382,
+          "npc_id": 9500006024,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101382."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442652, 442628, 442640, 442664: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: sixth quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958744,
+      "title_string_id": 442629,
+      "intro_text_string_id": 442653,
+      "description_string_id": 442641,
+      "end_text_string_id": 442665,
+      "giver_npc_id": 9500006024,
+      "prerequisite_quest_ids": [
+        3958743
+      ],
+      "objectives": [
+        {
+          "kind": "complete_dungeon",
+          "id": 1,
+          "text_string_id": 5101456,
+          "encounter_id": 14037,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101456."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101386,
+          "npc_id": 9500000971,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101386."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The battle pays its own prizes."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442653, 442629, 442641, 442665: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: seventh quest; the dungeon Floren Forest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958745,
+      "title_string_id": 442630,
+      "intro_text_string_id": 442654,
+      "description_string_id": 442642,
+      "end_text_string_id": 442666,
+      "giver_npc_id": 9500000971,
+      "prerequisite_quest_ids": [
+        3958744
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5101441,
+          "node_type": "quest-wugachug-sour-sasparilla",
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101441."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101370,
+          "npc_id": 9500006025,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101370."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442654, 442630, 442642, 442666: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: eighth quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958746,
+      "title_string_id": 442631,
+      "intro_text_string_id": 442655,
+      "description_string_id": 442643,
+      "end_text_string_id": 442667,
+      "giver_npc_id": 9500006025,
+      "prerequisite_quest_ids": [
+        3958745
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 5101499,
+          "kinds": [
+            1414201
+          ],
+          "count": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101499."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One private battle of three."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 5101501,
+          "kinds": [
+            1414202
+          ],
+          "count": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101501."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One private battle of three."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "text_string_id": 5101463,
+          "kinds": [
+            1414203
+          ],
+          "count": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101463."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One private battle of three."
+            }
+          ]
+        },
+        {
+          "kind": "visit_position",
+          "id": 4,
+          "text_string_id": 5101465,
+          "zone_id": 0,
+          "position": [
+            -78.5,
+            69.55,
+            -326
+          ],
+          "radius": 14,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101465."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) General Wugashima's own spot on the plateau; the radius is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 5101394,
+          "npc_id": 9500006026,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101394."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 63,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 9 kills x 7 coins, the field rate at level 6 (field_kill_rewards.json); the ninjawugs themselves pay nothing. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442655, 442631, 442643, 442667: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: ninth quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958747,
+      "title_string_id": 442632,
+      "intro_text_string_id": 442656,
+      "description_string_id": 442644,
+      "end_text_string_id": 442668,
+      "giver_npc_id": 9500006026,
+      "prerequisite_quest_ids": [
+        3958746
+      ],
+      "objectives": [
+        {
+          "kind": "complete_dungeon",
+          "id": 1,
+          "text_string_id": 5101503,
+          "encounter_id": 14142,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101503."
+            },
+            {
+              "kind": "video",
+              "evidence": "dU5nJrlvMSs."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101390,
+          "npc_id": 9500006026,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101390."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The battle pays its own prizes."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442656, 442632, 442644, 442668: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: tenth quest; the general, the obelisk and the spell."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958748,
+      "title_string_id": 442633,
+      "intro_text_string_id": 442657,
+      "description_string_id": 442645,
+      "end_text_string_id": 442669,
+      "giver_npc_id": 9500006026,
+      "prerequisite_quest_ids": [
+        3958747
+      ],
+      "objectives": [
+        {
+          "kind": "visit_position",
+          "id": 1,
+          "text_string_id": 5101467,
+          "zone_id": 0,
+          "position": [
+            -625,
+            2.6,
+            246
+          ],
+          "radius": 18,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101467."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Before the Queen's own body in the client world, in the clearing south of Highroad Junction; the radius is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "complete_dungeon",
+          "id": 2,
+          "text_string_id": 5101469,
+          "encounter_id": 14143,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101469."
+            },
+            {
+              "kind": "video",
+              "evidence": "tS0B1efkBss, c4vkMFbm1qo."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 5101398,
+          "npc_id": 9500000971,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101398."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The battle pays its own prizes."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442657, 442633, 442645, 442669: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: eleventh quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958749,
+      "title_string_id": 442634,
+      "intro_text_string_id": 442658,
+      "description_string_id": 442646,
+      "end_text_string_id": 442670,
+      "giver_npc_id": 9500000971,
+      "prerequisite_quest_ids": [
+        3958748
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 5101471,
+          "npc_id": 9500000967,
+          "dialogue_string_id": 5102182,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101471, spoken 5102182."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101473,
+          "npc_id": 9500000993,
+          "dialogue_string_id": 5102184,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101473, spoken 5102184."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 5101475,
+          "npc_id": 9000000191,
+          "dialogue_string_id": 5102186,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101475, spoken 5102186."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 5101477,
+          "npc_id": 9500000971,
+          "dialogue_string_id": 5102188,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101477, spoken 5102188."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 5101402,
+          "npc_id": 9500000565,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101402."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 50,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 50 coins, as at the end of the Seaside line; the original gifts are not named in the client."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442658, 442634, 442646, 442670: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: twelfth and last quest."
+        }
+      ],
+      "enabled": true
     }
   ]
 }

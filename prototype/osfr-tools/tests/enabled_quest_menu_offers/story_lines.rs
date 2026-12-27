@@ -1,6 +1,6 @@
 //! The Gloam invasion of Shrouded Glade, both sides and the last battle, then the Skullz line
 //! of Sunstone Valley from Dorn's first request to the rescue, then the Seaside line from the
-//! Captain's first errand to the report on the Kraken. Each is played in order.
+//! Captain's first errand to the report on the Kraken, and the Wugachug line. Each is played in order.
 use super::*;
 use npc_quest_chain::{counts, send};
 use osfr_tools::encounter::{EncounterPhase, director::{self, entrances::Table, fight::{Fight, GoalKind, Side}}};
@@ -48,20 +48,32 @@ pub(super) const ROUTES: &[(u32, &[u32])] = &[
     (3_958_734, &[1_414_010]),
     (3_958_735, &[14139]),
     (3_958_736, &[14140]),
+    (3_958_740, &[14141]),
+    (3_958_741, &[FLOREN]),
+    (3_958_746, &[1_414_201, 1_414_202, 1_414_203]),
+    (3_958_747, &[14142]),
+    (3_958_748, &[14143]),
 ];
 /// Enemies that open a fight of their own where they stand: the quest-gated ones of the invaded
-/// Glade, the unmasked one of Seaside, and the two Seaside camps.
+/// Glade, the unmasked one of Seaside, the ninjawugs, and the camps two lines hunt.
 pub(super) const PACKS: &[u32] = &[1_414_001, 1_414_002, 1_414_003, 1_414_004, 1_414_005, 1_414_006,
-    1_414_007, 1_414_008, 1_414_009, 1_414_010, CRAY, GHOST];
+    1_414_007, 1_414_008, 1_414_009, 1_414_010, 1_414_201, 1_414_202, 1_414_203,
+    CRAY, GHOST, FLOREN];
 const SEASIDE: std::ops::RangeInclusive<u32> = 3_958_727..=3_958_737;
+const WUGACHUG: std::ops::RangeInclusive<u32> = 3_958_738..=3_958_749;
 const CRAY: u32 = 930_008;
 const GHOST: u32 = 930_021;
+const FLOREN: u32 = 930_058;
 pub(super) const HUNTER: u32 = 930_017;
 pub(super) const THUG: u32 = 1_307_660;
 
-/// The first body of a Seaside camp.
+/// The first body of a camp.
 pub(super) fn camp_member(kind: u32) -> u64 {
-    let name = if kind == CRAY { "w58_cray_snapper_l5_enemy" } else { "w58_stealthy_despoiler_l9_enemy" };
+    let name = match kind {
+        CRAY => "w58_cray_snapper_l5_enemy",
+        FLOREN => "floren",
+        _ => "w58_stealthy_despoiler_l9_enemy",
+    };
     let camps = read_json(&content_dir().join("field_camps.json"));
     let camp = camps["camps"].as_array().unwrap().iter().find(|c| c["definition"] == name).unwrap();
     camp["members"][0].as_u64().unwrap()
@@ -141,6 +153,37 @@ fn the_seaside_line_runs_from_the_first_errand_to_the_report() {
     client.game = fixture.game(Some(state));
     for id in SEASIDE {
         play(&fixture, &mut client, id, &[]);
+    }
+}
+
+/// Give the Brawler `xp`; what it held before.
+fn set_xp(fixture: &Fixture, client: &mut Client, xp: u32) -> u32 {
+    let mut state = client.game.state();
+    let before = state.profiles.as_mut().unwrap().experience.insert(43, xp).unwrap();
+    client.game = fixture.game(Some(state));
+    before
+}
+
+#[test]
+fn the_wugachug_line_runs_from_the_gate_to_the_captain() {
+    const GUARD: u64 = 9_500_006_022;
+    const QUEEN: u64 = 9_500_006_023;
+    let fixture = world(battles::battle_fixture());
+    // Level 5 opens the line; its own battles pay for the sixth.
+    let mut client = hero(&fixture, *WUGACHUG.start(), 5);
+    let strong = osfr_tools::profiles::load_curves(fixture.path()).unwrap()[&43].xp_for(19);
+    for id in WUGACHUG {
+        // The scripted player cannot dodge through the two long dungeons at level 5: it goes in
+        // strong and keeps only what the dungeon paid.
+        let own = matches!(id, 3_958_739 | 3_958_744).then(|| set_xp(&fixture, &mut client, strong));
+        // The queen and her guard are in town from the contest to Raven's defeat.
+        let there = (3_958_740..3_958_748).contains(&id);
+        assert_eq!(play(&fixture, &mut client, id, &[GUARD, QUEEN]), [there; 2], "after {id}");
+        if let Some(own) = own {
+            let paid = client.game.state().profiles.unwrap().experience[&43] - strong;
+            assert!(paid > 0, "quest {id} paid no experience");
+            set_xp(&fixture, &mut client, own + paid);
+        }
     }
 }
 

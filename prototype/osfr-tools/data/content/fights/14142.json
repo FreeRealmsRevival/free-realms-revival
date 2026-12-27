@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "id": 14142,
+  "kind": "battle",
+  "title_id": 442887,
+  "description_id": 442888,
+  "icon_id": 11409,
+  "difficulty": 3,
+  "entry": {"starter": {"definition": "general", "at": [-78.52924, 69.5702, -322.4223], "roam": 0}, "quest_ids": [3958747], "min_combat_level": 6},
+  "place": {"zone": 1294, "arena": "wc_invasion", "arrive": [424, 70.66, 612], "heading": [0.4, 0, 1], "exit_door": [418, 71.35, 606]},
+  "rules": {
+    "knockouts": 3,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}
+  },
+  "kinds": {
+    "blade": {
+      "definition_id": 1414201,
+      "name": "Ninjawug Blademaster",
+      "name_id": 442611,
+      "model_id": 4465,
+      "rank": "normal",
+      "nameplate": "normal",
+      "behaviour": {"notice": 30, "chase_limit": 60, "move_speed": 4.5, "stance": {"move": "chase", "attack": "melee"}}
+    },
+    "archer": {
+      "definition_id": 1414202,
+      "name": "Ninjawug Archer",
+      "name_id": 442612,
+      "model_id": 4464,
+      "rank": "normal",
+      "nameplate": "normal",
+      "behaviour": {"notice": 30, "chase_limit": 60, "move_speed": 4.5, "stance": {"move": "chase", "attack": "tanglewood_arrow"}}
+    },
+    "rider": {
+      "definition_id": 1414203,
+      "name": "Ninjawug Bixie-rider",
+      "name_id": 442613,
+      "model_id": 4467,
+      "rank": "normal",
+      "nameplate": "normal",
+      "behaviour": {"notice": 30, "chase_limit": 60, "move_speed": 4.5, "stance": {"move": "chase", "attack": "melee"}}
+    },
+    "general": {
+      "definition_id": 1414204,
+      "name": "General Wugashima",
+      "name_id": 442916,
+      "model_id": 4468,
+      "rank": "boss",
+      "nameplate": "normal",
+      "behaviour": {"notice": 30, "chase_limit": 60, "move_speed": 4.5, "stance": {"move": "chase", "attack": "melee"}},
+      "boss": true
+    },
+    "friend": {
+      "definition_id": 1414205,
+      "name": "General Wugashima",
+      "name_id": 442916,
+      "model_id": 4468,
+      "rank": "object",
+      "side": "ally",
+      "nameplate": "normal"
+    },
+    "chugzy": {
+      "definition_id": 1414206,
+      "name": "Chugzy",
+      "name_id": 442682,
+      "model_id": 4440,
+      "rank": "normal",
+      "side": "ally",
+      "nameplate": "normal",
+      "max_health": 9000,
+      "damage": 120
+    },
+    "obelisk": {"definition_id": 1414207, "name": "Gloam Obelisk", "name_id": 437150, "model_id": 3935, "rank": "object", "side": "ally", "nameplate": "normal"}
+  },
+  "actors": {
+    "chugzy": {
+      "definition": "chugzy",
+      "at": [420, 71.99, 614],
+      "heading": 0.55,
+      "assist": {"target": "army", "interval_ms": 2600, "reach": 4, "animation": 1111}
+    },
+    "guard_1": {"definition": "blade", "at": [430, 69.68, 628], "heading": -2.78, "tags": ["army", "guards"]},
+    "guard_2": {"definition": "blade", "at": [440, 69.58, 627], "heading": -2.32, "tags": ["army", "guards"]},
+    "guard_3": {"definition": "archer", "at": [434, 69.58, 634], "heading": -2.71, "tags": ["army", "guards"]},
+    "guard_4": {"definition": "archer", "at": [444, 69.71, 632], "heading": -2.36, "tags": ["army", "guards"]},
+    "boss": {
+      "definition": "general",
+      "at": [436, 69.59, 640],
+      "heading": -2.74,
+      "boss": true,
+      "tags": ["army"],
+      "behaviour": {
+        "notice": 30,
+        "chase_limit": 60,
+        "move_speed": 5,
+        "stance": {"move": "chase", "attack": "melee"},
+        "rules": [
+          {
+            "id": "bombs",
+            "when": {"every": {"ms": 11000, "first_ms": 6000}},
+            "if": [{"target_within": 7}],
+            "do": [{"attack": {"id": "wugashima_bombs"}}]
+          }
+        ]
+      },
+      "protection": {"tag": "guards", "damage_percent": 30}
+    },
+    "obelisk": {"definition": "obelisk", "at": [446, 69.81, 634], "heading": 0, "dormant": true},
+    "friend": {"definition": "friend", "at": [436, 69.59, 640], "heading": -2.74, "dormant": true}
+  },
+  "points": {"dojo": [[426, 69.24, 646], [452, 71.7, 646], [456, 69.77, 626], [420, 70.79, 636], [440, 69.79, 652]]},
+  "waves": [
+    {"id": "dojo_1", "when": {"signal": {"name": "dojo"}}, "spawn": [{"definition": "rider", "count": 3, "at": "dojo", "tags": ["army"]}]},
+    {
+      "id": "dojo_2",
+      "when": {"signal": {"name": "again"}},
+      "spawn": [
+        {"definition": "rider", "count": 2, "at": "dojo", "tags": ["army"]},
+        {"definition": "archer", "count": 1, "at": "dojo", "tags": ["army"]},
+        {"definition": "blade", "count": 1, "at": "dojo", "tags": ["army"]}
+      ]
+    }
+  ],
+  "objectives": [
+    {"id": "guards", "kind": "defeat", "text_id": 5101499, "target": {"tag": "guards"}, "count": 4, "primary": true},
+    {"id": "general", "kind": "defeat", "text_id": 442614, "target": {"actor": "boss"}, "primary": true},
+    {"id": "riders", "kind": "defeat", "text_id": 5101463, "target": {"waves": ["dojo_1"]}, "delay_ms": 9000, "primary": true},
+    {"id": "stop", "kind": "defeat", "text_id": 5101503, "target": {"waves": ["dojo_2"]}, "delay_ms": 9000, "primary": true}
+  ],
+  "script": [
+    {
+      "id": "fool",
+      "when": {"fight_started": {"after_ms": 1500}},
+      "once": true,
+      "do": [{"on": "actor:boss", "say": {"text_id": 5101990, "how": "white"}}]
+    },
+    {
+      "id": "match",
+      "when": {"objective_done": {"id": "general"}},
+      "once": true,
+      "do": [
+        {"on": "actor:chugzy", "say": {"text_id": 5102096, "how": "white"}},
+        {"wake": {"tag": "actor:obelisk"}, "wait_ms": 1200},
+        {"on": "actor:chugzy", "say": {"text_id": 5102097, "how": "white"}, "wait_ms": 800},
+        {"on": "actor:chugzy", "say": {"text_id": 5102098, "how": "white"}, "wait_ms": 2500},
+        {"wake": {"tag": "actor:friend"}},
+        {"on": "actor:friend", "say": {"text_id": 5101993, "how": "white"}, "wait_ms": 600},
+        {"signal": {"name": "dojo"}, "wait_ms": 800}
+      ]
+    },
+    {
+      "id": "boom",
+      "when": {"objective_done": {"id": "riders"}},
+      "once": true,
+      "do": [
+        {"on": "actor:chugzy", "say": {"text_id": 5102099, "how": "white"}},
+        {"on": "actor:obelisk", "effect": {"id": 5480}},
+        {"on": "actor:chugzy", "say": {"text_id": 5102100, "how": "white"}, "wait_ms": 2500},
+        {"on": "actor:friend", "say": {"text_id": 5101993, "how": "white"}, "wait_ms": 1500},
+        {"signal": {"name": "again"}, "wait_ms": 500},
+        {"on": "actor:chugzy", "say": {"text_id": 5102101, "how": "white"}, "wait_ms": 5000}
+      ]
+    },
+    {
+      "id": "kaboom",
+      "when": {"objective_done": {"id": "stop"}},
+      "once": true,
+      "do": [
+        {"on": "actor:chugzy", "say": {"text_id": 5102102, "how": "white"}},
+        {"on": "actor:obelisk", "effect": {"id": 15626}, "wait_ms": 800},
+        {"on": "actor:obelisk", "leave": {"ms": 300}},
+        {"on": "actor:friend", "say": {"text_id": 5101997, "how": "white"}, "wait_ms": 2000},
+        {"on": "actor:chugzy", "say": {"text_id": 5102103, "how": "white"}, "wait_ms": 2500},
+        {"on": "actor:chugzy", "say": {"text_id": 5102114, "how": "white"}, "wait_ms": 2500}
+      ]
+    }
+  ],
+  "rewards": {"coins": 25, "job_xp": 50, "wheel": [], "drops": []},
+  "source": [
+    {"kind": "client", "evidence": "Global.Text 442887, 442888, 442916, 5101990-5101997, 5102096-5102114, 437150."},
+    {
+      "kind": "video",
+      "evidence": "dU5nJrlvMSs (116 s): a meadow at night; the general waits, bursts of fire round him, a tall crystal obelisk, Chugzy's two blasts, \"Respect!\", the way out."
+    },
+    {
+      "kind": "client",
+      "evidence": "wc_invasion.gzne is in the players' packs: the plateau above the town. Models.txt 3935, 4440, 4464-4468. Heights from its terrain."
+    },
+    {"kind": "wiki", "evidence": "The general falls, his riders come back until the second blast breaks the obelisk, then he turns friend."},
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Two waves stand for the endless riders. The goal rows reuse the nearest client goals; places, numbers, ranks, level 6 and rewards are chosen."
+    }
+  ]
+}

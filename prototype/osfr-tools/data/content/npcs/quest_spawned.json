@@ -40353,6 +40353,1694 @@
           }
         ]
       }
+    },
+    {
+      "npc_id": 9500006022,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Queen's Guard",
+      "name_reason": null,
+      "name_string_id": 21275,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 21275
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Wugachug",
+      "zone_id": 17,
+      "zone_reason": null,
+      "region_pages": [
+        "Wugachug"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Guard before the festival stage"
+      ],
+      "roles": [
+        "quest_giver"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 21275, 5101338, 5101876."
+      ],
+      "quests_given": [
+        {
+          "quest_id": 3958742,
+          "title": "Delusions of Grandeur",
+          "title_string_id": 442627,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442651, 442627: this NPC's offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958742
+      ],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        67,
+        24.75,
+        -419
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.932039,
+        0.0,
+        0.362358
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 21275, 5101338, 5101876."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+        }
+      ],
+      "heading": -1.2,
+      "model_id": 4474,
+      "model_file_name": "bixie_m_elite_guard_gloamed.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "appears_after": 3958740,
+        "leaves_after": 3958748
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006023,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Bugawug Queen",
+      "name_reason": null,
+      "name_string_id": 442884,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 442884
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Wugachug",
+      "zone_id": 17,
+      "zone_reason": null,
+      "region_pages": [
+        "Wugachug"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "The queen of Wugachug, by the festival stage"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 442884, 5101338."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        69,
+        24.75,
+        -415
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.932039,
+        0.0,
+        0.362358
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442884, 5101338."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+        }
+      ],
+      "heading": -1.2,
+      "model_id": 4472,
+      "model_file_name": "bixie_f_bugawugqueen.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "appears_after": 3958740,
+        "leaves_after": 3958748
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006024,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Floren Forest",
+      "name_reason": null,
+      "name_string_id": 5705,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 5705
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Wugachug",
+      "zone_id": 17,
+      "zone_reason": null,
+      "region_pages": [
+        "Wugachug"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "The gate of the Floren Forest, to be looked at"
+      ],
+      "roles": [
+        "quest_giver"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+      ],
+      "quests_given": [
+        {
+          "quest_id": 3958744,
+          "title": "If a Darkness Festers...",
+          "title_string_id": 442629,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442653, 442629: this NPC's offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958744
+      ],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -226.5,
+        3.62,
+        -800.5
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.539632,
+        0.0,
+        0.841901
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) A signpost stands for the gate, which is a battle door and cannot speak. Spot and facing are chosen; drawn only while the story concerns the viewer.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) A signpost stands for the gate, which is a battle door and cannot speak. Spot and facing are chosen; drawn only while the story concerns the viewer."
+        }
+      ],
+      "heading": -0.57,
+      "model_id": 336,
+      "model_file_name": "sg_sign01.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "appears_after": 3958740,
+        "leaves_after": 3958744
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A signpost stands for the gate, which is a battle door and cannot speak. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A signpost stands for the gate, which is a battle door and cannot speak. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A signpost stands for the gate, which is a battle door and cannot speak. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A signpost stands for the gate, which is a battle door and cannot speak. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A signpost stands for the gate, which is a battle door and cannot speak. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A signpost stands for the gate, which is a battle door and cannot speak. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A signpost stands for the gate, which is a battle door and cannot speak. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A signpost stands for the gate, which is a battle door and cannot speak. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A signpost stands for the gate, which is a battle door and cannot speak. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006025,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Chugzy",
+      "name_reason": null,
+      "name_string_id": 442682,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 442682
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Wugachug",
+      "zone_id": 17,
+      "zone_reason": null,
+      "region_pages": [
+        "Wugachug"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Chugzy below the mountain"
+      ],
+      "roles": [
+        "quest_giver"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 442682, 5101370."
+      ],
+      "quests_given": [
+        {
+          "quest_id": 3958746,
+          "title": "Countering the Cavalry",
+          "title_string_id": 442631,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442655, 442631: this NPC's offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958746
+      ],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -86,
+        37.95,
+        -424
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.675463,
+        0.0,
+        -0.737394
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Near the ninjawugs of the client world. Spot and facing are chosen; drawn only while the story concerns the viewer.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442682, 5101370."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Near the ninjawugs of the client world. Spot and facing are chosen; drawn only while the story concerns the viewer."
+        }
+      ],
+      "heading": 2.4,
+      "model_id": 4440,
+      "model_file_name": "elf_m_chugzy.agr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "appears_after": 3958744,
+        "leaves_after": 3958746
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Near the ninjawugs of the client world. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Near the ninjawugs of the client world. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Near the ninjawugs of the client world. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Near the ninjawugs of the client world. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Near the ninjawugs of the client world. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Near the ninjawugs of the client world. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Near the ninjawugs of the client world. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Near the ninjawugs of the client world. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Near the ninjawugs of the client world. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006026,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Chugzy",
+      "name_reason": null,
+      "name_string_id": 442682,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 442682
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Wugachug",
+      "zone_id": 17,
+      "zone_reason": null,
+      "region_pages": [
+        "Wugachug"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Chugzy on the plateau"
+      ],
+      "roles": [
+        "quest_giver"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 442682, 442655, 442667."
+      ],
+      "quests_given": [
+        {
+          "quest_id": 3958747,
+          "title": "Elf Ex Machina",
+          "title_string_id": 442632,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442656, 442632: this NPC's offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958748,
+          "title": "Raven, Lunatic",
+          "title_string_id": 442633,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442657, 442633: this NPC's offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958747,
+        3958748
+      ],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -88,
+        70.55,
+        -334
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.841471,
+        0.0,
+        0.540302
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Beside the general on the plateau. Spot and facing are chosen; drawn only while the story concerns the viewer.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442682, 442655, 442667."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Beside the general on the plateau. Spot and facing are chosen; drawn only while the story concerns the viewer."
+        }
+      ],
+      "heading": 1.0,
+      "model_id": 4440,
+      "model_file_name": "elf_m_chugzy.agr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "appears_after": 3958745,
+        "leaves_after": 3958748
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the general on the plateau. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the general on the plateau. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the general on the plateau. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the general on the plateau. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the general on the plateau. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the general on the plateau. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the general on the plateau. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the general on the plateau. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the general on the plateau. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ]
+      }
     }
   ]
 }

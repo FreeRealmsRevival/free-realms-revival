@@ -174,7 +174,8 @@ fn every_proven_entrance_has_an_actor_and_every_door_a_scene_row() {
             Some("sg_bixie_hive")
         )
     );
-    assert!(!table.entrances.iter().any(|row| row.name.contains("Queen")));
+    // The Bugawug Queen of Wugachug is a quest's own way in, far from the hive.
+    assert!(!table.entrances.iter().any(|row| row.name.contains("Queen") && row.id != "wugachug_raven"));
     assert_eq!(table.launch, Launch::Offer, "the proven waiting card ships");
 }
 

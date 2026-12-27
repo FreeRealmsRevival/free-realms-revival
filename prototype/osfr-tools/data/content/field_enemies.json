@@ -5579,6 +5579,228 @@
           "evidence": "(R) Spots, number and fighting values are chosen after the Corrupted Wolves."
         }
       ]
+    },
+    {
+      "guid": 9500000991,
+      "definition_id": 1414201,
+      "model_id": 4465,
+      "name_id": 442611,
+      "name": "Ninjawug Blademaster",
+      "texture_alias": "",
+      "position": [
+        -63.09,
+        39.04,
+        -455.56
+      ],
+      "heading": 0.0,
+      "max_health": 200,
+      "damage": 6,
+      "boss": false,
+      "level": 6,
+      "quest_ids": [],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442611."
+        },
+        {
+          "kind": "client",
+          "evidence": "The client world has one of each on this slope."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The second of each, level 6 and the fighting values are chosen."
+        }
+      ]
+    },
+    {
+      "guid": 100003200059,
+      "definition_id": 1414201,
+      "model_id": 4465,
+      "name_id": 442611,
+      "name": "Ninjawug Blademaster",
+      "texture_alias": "",
+      "position": [
+        -72,
+        37.45,
+        -434
+      ],
+      "heading": 1.1,
+      "max_health": 200,
+      "damage": 6,
+      "boss": false,
+      "level": 6,
+      "quest_ids": [],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442611."
+        },
+        {
+          "kind": "client",
+          "evidence": "The client world has one of each on this slope."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The second of each, level 6 and the fighting values are chosen."
+        }
+      ]
+    },
+    {
+      "guid": 9500000989,
+      "definition_id": 1414202,
+      "model_id": 4464,
+      "name_id": 442612,
+      "name": "Ninjawug Archer",
+      "texture_alias": "",
+      "position": [
+        -61.14,
+        36.88,
+        -442.89
+      ],
+      "heading": 2.2,
+      "max_health": 200,
+      "damage": 6,
+      "boss": false,
+      "level": 6,
+      "quest_ids": [],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442612."
+        },
+        {
+          "kind": "client",
+          "evidence": "The client world has one of each on this slope."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The second of each, level 6 and the fighting values are chosen."
+        }
+      ]
+    },
+    {
+      "guid": 100003200060,
+      "definition_id": 1414202,
+      "model_id": 4464,
+      "name_id": 442612,
+      "name": "Ninjawug Archer",
+      "texture_alias": "",
+      "position": [
+        -68,
+        37.15,
+        -428
+      ],
+      "heading": 3.3,
+      "max_health": 200,
+      "damage": 6,
+      "boss": false,
+      "level": 6,
+      "quest_ids": [],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442612."
+        },
+        {
+          "kind": "client",
+          "evidence": "The client world has one of each on this slope."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The second of each, level 6 and the fighting values are chosen."
+        }
+      ]
+    },
+    {
+      "guid": 9500000990,
+      "definition_id": 1414203,
+      "model_id": 4467,
+      "name_id": 442613,
+      "name": "Ninjawug Bixie-rider",
+      "texture_alias": "",
+      "position": [
+        -75.3,
+        38.27,
+        -442.27
+      ],
+      "heading": 4.4,
+      "max_health": 200,
+      "damage": 6,
+      "boss": false,
+      "level": 6,
+      "quest_ids": [],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442613."
+        },
+        {
+          "kind": "client",
+          "evidence": "The client world has one of each on this slope."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The second of each, level 6 and the fighting values are chosen."
+        }
+      ]
+    },
+    {
+      "guid": 100003200061,
+      "definition_id": 1414203,
+      "model_id": 4467,
+      "name_id": 442613,
+      "name": "Ninjawug Bixie-rider",
+      "texture_alias": "",
+      "position": [
+        -84,
+        35.85,
+        -436
+      ],
+      "heading": 5.5,
+      "max_health": 200,
+      "damage": 6,
+      "boss": false,
+      "level": 6,
+      "quest_ids": [],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442613."
+        },
+        {
+          "kind": "client",
+          "evidence": "The client world has one of each on this slope."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The second of each, level 6 and the fighting values are chosen."
+        }
+      ]
     }
   ]
 }

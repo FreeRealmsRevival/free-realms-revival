@@ -8820,6 +8820,216 @@
         "placement_y_offset": "(R) Quest 3958734: ghosts below the dojo; spots are chosen.",
         "drop_table": "(R) Personal quest interaction; no inventory drop."
       }
+    },
+    {
+      "key": "quest-wugachug-bixie-worker-1",
+      "name": "Bixie Worker",
+      "name_id": 442885,
+      "model_id": 210,
+      "scale": 1,
+      "composite_effect_id": 0,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "notifications": [
+        {
+          "image_id": 6,
+          "name_id": 442885,
+          "hide_overhead": true
+        }
+      ],
+      "placement_y_offset": 0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "name": "Global.Text 442885.",
+        "name_id": "Global.Text 442885.",
+        "model_id": "Models.txt 210.",
+        "scale": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "composite_effect_id": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "interact_range": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "cursor_id": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "hide_nameplate": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "notifications": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "placement_y_offset": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-wugachug-bixie-worker-2",
+      "name": "Bixie Worker",
+      "name_id": 442885,
+      "model_id": 210,
+      "scale": 1,
+      "composite_effect_id": 0,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "notifications": [
+        {
+          "image_id": 6,
+          "name_id": 442885,
+          "hide_overhead": true
+        }
+      ],
+      "placement_y_offset": 0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "name": "Global.Text 442885.",
+        "name_id": "Global.Text 442885.",
+        "model_id": "Models.txt 210.",
+        "scale": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "composite_effect_id": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "interact_range": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "cursor_id": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "hide_nameplate": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "notifications": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "placement_y_offset": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-wugachug-bixie-worker-3",
+      "name": "Bixie Worker",
+      "name_id": 442885,
+      "model_id": 210,
+      "scale": 1,
+      "composite_effect_id": 0,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "notifications": [
+        {
+          "image_id": 6,
+          "name_id": 442885,
+          "hide_overhead": true
+        }
+      ],
+      "placement_y_offset": 0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "name": "Global.Text 442885.",
+        "name_id": "Global.Text 442885.",
+        "model_id": "Models.txt 210.",
+        "scale": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "composite_effect_id": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "interact_range": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "cursor_id": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "hide_nameplate": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "notifications": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "placement_y_offset": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-wugachug-bixie-worker-4",
+      "name": "Bixie Worker",
+      "name_id": 442885,
+      "model_id": 210,
+      "scale": 1,
+      "composite_effect_id": 0,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "notifications": [
+        {
+          "image_id": 6,
+          "name_id": 442885,
+          "hide_overhead": true
+        }
+      ],
+      "placement_y_offset": 0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "name": "Global.Text 442885.",
+        "name_id": "Global.Text 442885.",
+        "model_id": "Models.txt 210.",
+        "scale": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "composite_effect_id": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "interact_range": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "cursor_id": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "hide_nameplate": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "notifications": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "placement_y_offset": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-wugachug-bixie-worker-5",
+      "name": "Bixie Worker",
+      "name_id": 442885,
+      "model_id": 210,
+      "scale": 1,
+      "composite_effect_id": 0,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "notifications": [
+        {
+          "image_id": 6,
+          "name_id": 442885,
+          "hide_overhead": true
+        }
+      ],
+      "placement_y_offset": 0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "name": "Global.Text 442885.",
+        "name_id": "Global.Text 442885.",
+        "model_id": "Models.txt 210.",
+        "scale": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "composite_effect_id": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "interact_range": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "cursor_id": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "hide_nameplate": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "notifications": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "placement_y_offset": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-wugachug-sour-sasparilla",
+      "name": "Sour Sasparilla",
+      "name_id": 442886,
+      "model_id": 532,
+      "scale": 1,
+      "composite_effect_id": 0,
+      "interact_range": 5,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "notifications": [
+        {
+          "image_id": 6,
+          "name_id": 442886,
+          "hide_overhead": true
+        }
+      ],
+      "placement_y_offset": 0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
+        "name": "Global.Text 442886.",
+        "name_id": "Global.Text 442886.",
+        "model_id": "Models.txt 532.",
+        "scale": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
+        "composite_effect_id": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
+        "interact_range": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
+        "cursor_id": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
+        "hide_nameplate": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
+        "notifications": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
+        "placement_y_offset": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
     }
   ],
   "pools": [
@@ -13867,6 +14077,96 @@
         "zone_definition_id": "FabledRealms, Seaside.",
         "max_active_nodes": "(R) Quest 3958734: ghosts below the dojo; spots are chosen.",
         "respawn_seconds": "(R) Quest 3958734: ghosts below the dojo; spots are chosen."
+      }
+    },
+    {
+      "key": "quest-wugachug-bixie-worker-1",
+      "node_type": "quest-wugachug-bixie-worker-1",
+      "zone_definition_id": 1,
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "node_type": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "zone_definition_id": "FabledRealms, the Wilds.",
+        "max_active_nodes": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "respawn_seconds": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen."
+      }
+    },
+    {
+      "key": "quest-wugachug-bixie-worker-2",
+      "node_type": "quest-wugachug-bixie-worker-2",
+      "zone_definition_id": 1,
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "node_type": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "zone_definition_id": "FabledRealms, the Wilds.",
+        "max_active_nodes": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "respawn_seconds": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen."
+      }
+    },
+    {
+      "key": "quest-wugachug-bixie-worker-3",
+      "node_type": "quest-wugachug-bixie-worker-3",
+      "zone_definition_id": 1,
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "node_type": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "zone_definition_id": "FabledRealms, the Wilds.",
+        "max_active_nodes": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "respawn_seconds": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen."
+      }
+    },
+    {
+      "key": "quest-wugachug-bixie-worker-4",
+      "node_type": "quest-wugachug-bixie-worker-4",
+      "zone_definition_id": 1,
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "node_type": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "zone_definition_id": "FabledRealms, the Wilds.",
+        "max_active_nodes": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "respawn_seconds": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen."
+      }
+    },
+    {
+      "key": "quest-wugachug-bixie-worker-5",
+      "node_type": "quest-wugachug-bixie-worker-5",
+      "zone_definition_id": 1,
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "node_type": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "zone_definition_id": "FabledRealms, the Wilds.",
+        "max_active_nodes": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "respawn_seconds": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen."
+      }
+    },
+    {
+      "key": "quest-wugachug-sour-sasparilla",
+      "node_type": "quest-wugachug-sour-sasparilla",
+      "zone_definition_id": 1,
+      "max_active_nodes": 6,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
+        "node_type": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
+        "zone_definition_id": "FabledRealms, the Wilds.",
+        "max_active_nodes": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
+        "respawn_seconds": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen."
       }
     }
   ],
@@ -33657,6 +33957,182 @@
       "source_tag": "reconstructed",
       "source_tags": {
         "position": "(R) Quest 3958734: the slope south of the ghosts of the shore, 35 m from any of them, so that a touched ghost is not taken for one that fights; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101332,
+      "pool_key": "quest-wugachug-bixie-worker-1",
+      "zone_definition_id": 1,
+      "position": [
+        -255,
+        3.65,
+        -432
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101333,
+      "pool_key": "quest-wugachug-bixie-worker-2",
+      "zone_definition_id": 1,
+      "position": [
+        -282,
+        -1.41,
+        -489
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101334,
+      "pool_key": "quest-wugachug-bixie-worker-3",
+      "zone_definition_id": 1,
+      "position": [
+        -296,
+        0.35,
+        -572
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101335,
+      "pool_key": "quest-wugachug-bixie-worker-4",
+      "zone_definition_id": 1,
+      "position": [
+        -318,
+        2.05,
+        -682
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101336,
+      "pool_key": "quest-wugachug-bixie-worker-5",
+      "zone_definition_id": 1,
+      "position": [
+        -262,
+        5.05,
+        -768
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101337,
+      "pool_key": "quest-wugachug-sour-sasparilla",
+      "zone_definition_id": 1,
+      "position": [
+        -200,
+        18.85,
+        -470
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101338,
+      "pool_key": "quest-wugachug-sour-sasparilla",
+      "zone_definition_id": 1,
+      "position": [
+        -222,
+        10.85,
+        -452
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101339,
+      "pool_key": "quest-wugachug-sour-sasparilla",
+      "zone_definition_id": 1,
+      "position": [
+        -245,
+        13.65,
+        -482
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101340,
+      "pool_key": "quest-wugachug-sour-sasparilla",
+      "zone_definition_id": 1,
+      "position": [
+        -262,
+        2.45,
+        -462
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101341,
+      "pool_key": "quest-wugachug-sour-sasparilla",
+      "zone_definition_id": 1,
+      "position": [
+        -290,
+        1.55,
+        -452
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101342,
+      "pool_key": "quest-wugachug-sour-sasparilla",
+      "zone_definition_id": 1,
+      "position": [
+        -300,
+        1.35,
+        -478
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen. Height from the terrain files.",
         "heading": "(R) Unrotated."
       }
     }

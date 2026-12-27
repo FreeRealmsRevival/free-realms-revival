@@ -8760,10 +8760,23 @@
               "evidence": "Global.Text 5100912, 5100913: this NPC's offer."
             }
           ]
+        },
+        {
+          "quest_id": 3958738,
+          "title": "A Brewing Darkness",
+          "title_string_id": 442623,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442647, 442623: this NPC's offer."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3958727
+        3958727,
+        3958738
       ],
       "quests_given_text": [
         "Troubled Waters (title 2309051198) opens the chapter [inferred from the Heroes Journal wiki text and the client title]; Seaside Report (title 1179595277) closes it. The NPCs - Sanctuary page lists a wiki-only \"Troubling Waters\"; the client title is \"Troubled Waters\""
