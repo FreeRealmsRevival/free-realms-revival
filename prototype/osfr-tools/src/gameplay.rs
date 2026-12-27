@@ -4351,9 +4351,9 @@ impl Gameplay {
             self.settle_new_job_level(level, out)?;
             self.npc_quest_profiles_changed(out)?;
         }
-        if self.settle_opening_twins(result.completed_title_ids) {
-            out.changed = true;
-            // A twin has its own row on the journal's sticker page.
+        if !result.completed_title_ids.is_empty() {
+            out.changed |= self.settle_opening_twins(result.completed_title_ids);
+            // The stage has its row in the journal's chapters, its twin one among the stickers.
             out.replies.extend(self.finished_quests_packet());
         }
         Ok(())

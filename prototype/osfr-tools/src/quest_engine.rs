@@ -36,11 +36,6 @@ pub use repeat::{QuestRepeat, Repeats};
 
 pub(crate) const TRUFFLE_SHUFFLE: u32 = 3_958_181;
 const SMITHY_MERCHANDISE: u32 = 3_020_003;
-/// (R) The first quest of the first chapter of journal pages 1 to 3. The client hides the tab of a
-/// page, and shows an empty one instead, until a quest of the page's current chapter is running or
-/// finished (`00a44100`). These are original quest numbers that no quest of ours has. Page 4,
-/// Wugachug, stays hidden: its only sticker has no name and no picture.
-const OPEN_PAGES: [u32; 3] = [2513, 2538, 2576];
 const BAG_HAND_INS: [u32; 4] = [TRUFFLE_SHUFFLE, 3_010_032, 3_150_021, 3_160_034];
 
 pub(crate) fn inventory_turnin(quest_id: u32) -> bool {
@@ -2130,15 +2125,15 @@ impl QuestEngine {
         ]
     }
 
-    /// 209/2 with every finished quest. The journal's sticker page asks this list, and nothing
+    /// 209/2 with every finished quest, those of the `opening` story included. The journal's sticker page asks this list, and nothing
     /// else, whether a row is done (`00c98400`, `00a432a0`), and so do its chapters (`00a43f00`).
     /// Each message replaces the whole list (`00a45d80`). The client reads only the ids: the
     /// value is a guess (R).
-    pub fn finished_quests_packet(&self) -> Vec<u8> {
+    pub fn finished_quests_packet(&self, opening: impl Iterator<Item = u32>) -> Vec<u8> {
         let done = (self.state.quests.iter())
             .filter(|(_, progress)| progress.status == QuestStatus::Completed)
             .map(|(id, _)| *id);
-        let rows: Vec<_> = OPEN_PAGES.into_iter().chain(done).map(|id| (id, 1)).collect();
+        let rows: Vec<_> = opening.chain(done).map(|id| (id, 1)).collect();
         startup_messages::journal_set(&rows)
     }
 
@@ -2146,6 +2141,11 @@ impl QuestEngine {
     pub fn reward_items(&self) -> impl Iterator<Item = (u32, i32)> + '_ {
         (self.definitions.values())
             .flat_map(|quest| quest.reward.items.iter().map(|item| (quest.id, item.definition_id)))
+    }
+
+    #[cfg(test)]
+    pub(crate) fn definition(&self, quest_id: u32) -> Option<&QuestDefinition> {
+        self.definitions.get(&quest_id)
     }
 
     pub fn has_completed(&self, quest_id: u32) -> bool {
