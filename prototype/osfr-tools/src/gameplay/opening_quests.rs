@@ -116,6 +116,41 @@ impl Gameplay {
         })
     }
 
+    /// (R) What the open goal of this giver's quest needs and the player no longer has: what the
+    /// recipe uses, or the piece to wear. Nothing once the giver has replaced it since the login.
+    pub(super) fn opening_missing(&self, giver: u64) -> Option<(u32, Vec<(i32, u32)>)> {
+        let opening = self.opening.as_ref()?;
+        let stage = opening.active_stage().filter(|stage| stage.giver_guid == giver)?;
+        let progress = opening.state().stages.get(&stage.id).filter(|p| p.accepted)?;
+        let mut goals = stage.objectives.iter().zip(&progress.counts);
+        let (goal, _) = goals.find(|(goal, count)| **count < goal.required)?;
+        let needs = match goal.trigger {
+            OpeningTrigger::Craft { recipe_id: 2001 } => self.cooking.as_ref().map(|c| c.opening_requirements().to_vec()),
+            OpeningTrigger::Craft { recipe_id: 2002 } => self.smelting.as_ref().map(|s| s.opening_requirements().to_vec()),
+            OpeningTrigger::Craft { recipe_id: 2003 } => self.forging.as_ref().map(|f| f.opening_requirements().to_vec()),
+            OpeningTrigger::CosmeticEquipped { definition_id } => Some(vec![(definition_id, 1)]),
+            _ => None,
+        };
+        let missing: Vec<_> = (needs?.into_iter())
+            .map(|(id, need)| (id, u64::from(need).saturating_sub(self.material_count(id)) as u32))
+            .filter(|(_, count)| *count > 0)
+            .collect();
+        (stage.id != self.resupplied_quest && !missing.is_empty()).then_some((stage.id, missing))
+    }
+
+    /// The giver hands it over, once per quest and login, so that nobody can live off selling it.
+    pub(super) fn opening_resupply(&mut self, giver: u64, out: &mut Outcome) -> io::Result<()> {
+        let Some((quest, missing)) = self.opening_missing(giver) else {
+            return Ok(());
+        };
+        let name = self.opening()?.actors().iter().find(|actor| actor.guid == giver).map(|actor| actor.name.clone());
+        self.resupplied_quest = quest;
+        self.grant_reward(0, &missing, out)?;
+        let name = name.unwrap_or_default();
+        out.replies.push(chat::system(&format!("{name} gives you what you're missing.")));
+        Ok(())
+    }
+
     /// The answer to an opening quest's window: accept or decline (49/2), or the end screen's
     /// close (49/14), which pays. An answer to no open window changes nothing.
     pub(super) fn answer_opening_window(

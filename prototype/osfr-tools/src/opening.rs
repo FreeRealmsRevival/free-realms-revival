@@ -245,8 +245,9 @@ pub struct OpeningWindow {
 /// 3caQP-As968, 318 to 418 s). Talk to Captain Sunspark has no lines, so it opens none (R).
 const UNSPOKEN_TITLES: [u32; 2] = [4419559, 5100609];
 
-/// Cooking 101, Gear Up! and One More Gloam: the person before the giver spoke their offer line
-/// ("Go talk to Mae..."). Here the giver asks, so the window shows the description instead (R).
+/// Cooking 101, Gear Up! and One More Gloam: whoever took the quest before back offers these and
+/// sends the player on ("Go talk to Mae..."). A player who goes to the giver without a yes is asked
+/// there too (R), with the description, since nobody sends the player to themselves.
 const OFFERED_BY_ANOTHER: [u32; 3] = [4420050, 4420058, 4420082];
 
 /// One objective for the player. The content's own wording is a worker's note in places, and saves
@@ -535,7 +536,7 @@ impl OpeningEngine {
         };
         let progress = &self.state.stages[&stage.id];
         if !progress.accepted {
-            return stage.giver_guid == guid;
+            return self.offers(stage).contains(&guid);
         }
         let mut open = (stage.objectives.iter().zip(&progress.counts))
             .filter(|(goal, count)| **count < goal.required)
@@ -564,14 +565,24 @@ impl OpeningEngine {
         }
     }
 
+    /// Who can offer this stage, the one with the mark first.
+    fn offers(&self, stage: &OpeningStage) -> [u64; 2] {
+        let before = self.stages().iter().take_while(|other| other.id != stage.id).last();
+        let sender = before.filter(|_| OFFERED_BY_ANOTHER.contains(&stage.title_id));
+        [sender.map_or(stage.giver_guid, |before| before.turnin_guid), stage.giver_guid]
+    }
+
     /// The mark over a guide the active stage needs now: '!' to start it, '?' to talk or turn in.
     pub fn marker(&self, guid: u64) -> Option<QuestMarker> {
         let guide = |actor: &OpeningActor| actor.guid == guid && actor.kind == "guide";
         if !self.wants_actor(guid) || !self.actors().iter().any(guide) {
             return None;
         }
-        let accepted = self.state.stages[&self.active_stage()?.id].accepted;
-        Some(if accepted { QuestMarker::TurnIn } else { QuestMarker::Available })
+        let stage = self.active_stage()?;
+        if self.state.stages[&stage.id].accepted {
+            return Some(QuestMarker::TurnIn);
+        }
+        (self.offers(stage)[0] == guid).then_some(QuestMarker::Available)
     }
 
     /// The window talking to this person opens now. The client's texts lie together: the offer
@@ -591,7 +602,7 @@ impl OpeningEngine {
                     matches!(goal.trigger, OpeningTrigger::Talk { actor_guid } if actor_guid == actor)
                 })
         } else {
-            stage.giver_guid == actor
+            self.offers(stage).contains(&actor)
         };
         (ready && self.near_actor(actor)).then(|| OpeningWindow {
             quest_id: stage.id,
@@ -599,7 +610,7 @@ impl OpeningEngine {
             ends,
             text_id: if ends {
                 stage.title_id + 2
-            } else if OFFERED_BY_ANOTHER.contains(&stage.title_id) {
+            } else if self.offers(stage)[0] != actor {
                 stage.description_id
             } else {
                 stage.title_id.saturating_sub(1)
@@ -613,7 +624,8 @@ impl OpeningEngine {
     /// The same window, found by the quest an answer names.
     pub fn window_of(&self, quest_id: u32) -> Option<OpeningWindow> {
         let stage = self.active_stage().filter(|stage| stage.id == quest_id)?;
-        [stage.giver_guid, stage.turnin_guid].into_iter().find_map(|actor| self.window(actor))
+        let [sender, giver] = self.offers(stage);
+        [sender, giver, stage.turnin_guid].into_iter().find_map(|actor| self.window(actor))
     }
 
     /// Grows with every step of the story, so a view that drew markers knows they are old.
@@ -786,6 +798,7 @@ impl OpeningEngine {
                 // After the cave, the next conversation is at the farm, not the entrance.
                 match goal.trigger {
                     OpeningTrigger::Talk { actor_guid } if progress.accepted => actor_guid,
+                    _ if !progress.accepted => self.offers(stage)[0],
                     _ => stage.giver_guid,
                 }
             } else {
@@ -826,7 +839,8 @@ impl OpeningEngine {
                     };
                 }
                 let actor = if command == "accept" {
-                    stage.giver_guid
+                    let [sender, giver] = self.offers(stage);
+                    if self.near_actor(giver) { giver } else { sender }
                 } else {
                     stage.turnin_guid
                 };
@@ -971,7 +985,7 @@ impl OpeningEngine {
             let stage = self.active_stage()?;
             let progress = self.state.stages.get(&stage.id)?;
             if !progress.accepted {
-                format!("talk to {} first.", named(stage.giver_guid)?.name)
+                format!("talk to {} first.", named(self.offers(stage)[0])?.name)
             } else if stage.id != own.id {
                 format!("finish \"{}\" first.", stage.title)
             } else {
@@ -1067,10 +1081,11 @@ impl OpeningEngine {
                 return Ok(outcome);
             }
         }
+        let offers = self.offers(&stage);
         let Some(progress) = self.state.stages.get_mut(&stage.id) else {
             return Ok(outcome);
         };
-        let newly_accepted = !progress.accepted && talking_guid == Some(stage.giver_guid);
+        let newly_accepted = !progress.accepted && talking_guid.is_some_and(|guid| offers.contains(&guid));
         if newly_accepted {
             progress.accepted = true;
             outcome.changed = true;

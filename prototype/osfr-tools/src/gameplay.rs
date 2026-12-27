@@ -383,6 +383,8 @@ pub struct Gameplay {
     /// Quest offered as a dialog choice: (runtime guid, content key, quest id).
     pending_quest_choice: Option<(u64, u64, u32)>,
     direct_quests: bool,
+    /// The opening quest whose giver has replaced lost things since the login (`opening_resupply`).
+    resupplied_quest: u32,
     /// T543: this session's open quest conversation, if a Talk started one. Never saved:
     /// a reconnect restarts the step's conversation at its first line.
     quest_conversation: Option<crate::quest_dialogue::OpenConversation>,
@@ -1245,6 +1247,7 @@ impl Gameplay {
             last_npc_dialogue: None,
             pending_quest_choice: None,
             direct_quests: false,
+            resupplied_quest: 0,
             quest_conversation: None,
             pending_choice_packets: Vec::new(),
             bank_target: None,
@@ -4092,6 +4095,7 @@ impl Gameplay {
                         out.replies.push(self.opening_window_packet(&window, character.guid)?);
                         return Ok(out);
                     }
+                    self.opening_resupply(guid, &mut out)?;
                     let gather_before = match actor.action {
                         Some(OpeningTrigger::Gather { resource_id }) => {
                             Some((resource_id, self.gather_count(resource_id)))

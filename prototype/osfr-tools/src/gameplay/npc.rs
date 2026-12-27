@@ -130,7 +130,8 @@ impl Gameplay {
         if opening.is_some_and(|o| {
             o.actors().iter().any(|a| a.guid == runtime_guid)
                 && (!self.opening_twins.contains(&runtime_guid)
-                    || o.wants_actor(runtime_guid) && !world_quest_waits())
+                    || (o.wants_actor(runtime_guid) || self.opening_missing(runtime_guid).is_some())
+                        && !world_quest_waits())
         }) {
             return None;
         }
