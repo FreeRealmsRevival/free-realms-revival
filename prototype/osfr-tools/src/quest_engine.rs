@@ -1114,6 +1114,9 @@ pub struct QuestOutcome {
     pub outbound: Vec<OutboundMessage>,
     pub rewards: Vec<QuestRewardSummary>,
     pub denial: Option<QuestDenial>,
+    /// The first goal this event finished, as the save has it: quest id and the goal's own id.
+    /// The packets name a shared line instead ([`shared_goals`]).
+    pub finished: Option<(u32, u32)>,
 }
 
 impl QuestOutcome {
@@ -2278,14 +2281,7 @@ impl QuestEngine {
     /// the stock [`STOCK_THANKS`] (A51: Clover said Clover's Crisis's offer at Tummies in
     /// Turmoil's "Speak to Clover"). `None` keeps the greeting, the quest's own closing too.
     pub fn step_dialogue_for(&self, outcome: &QuestOutcome, greeting: Option<u32>) -> Option<u32> {
-        let step = outcome.outbound.iter().find_map(|message| match message {
-            OutboundMessage::Quest(QuestMessage::ObjectiveComplete {
-                quest_id,
-                objective_id,
-                ..
-            }) => Some((*quest_id, *objective_id)),
-            _ => None,
-        })?;
+        let step = outcome.finished?;
         if let Some(line) = self.step_dialogue.get(&step) {
             return Some(*line);
         }
@@ -3018,6 +3014,9 @@ impl QuestEngine {
                     .saturating_add(increment)
                     .min(objective.required);
                 outcome.changed = true;
+                if progress.counts[index] == objective.required {
+                    outcome.finished.get_or_insert((quest_id, objective.id));
+                }
                 let percent = overall_progress(definition, &progress.counts);
                 let (objective_id, current, required) = definition.journal_goal(index, &progress.counts);
                 outcome.messages.push(format!(

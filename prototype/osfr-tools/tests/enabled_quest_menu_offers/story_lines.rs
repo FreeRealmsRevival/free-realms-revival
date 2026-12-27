@@ -807,6 +807,33 @@ fn embir_finds_what_stinks_in_the_water() {
     }
 }
 
+/// People who share one line in the journal still say what is theirs, the last one too.
+#[test]
+fn everybody_on_a_shared_line_says_their_own_words() {
+    let fixture = world(gathering::fixture());
+    for id in [FIRST, 3_958_680] {
+        let book = shipped();
+        let quest = &book.records[&id];
+        let mut client = hero(&fixture, id, 20);
+        let (at, giver) = book.giver(CHARACTER, quest.giver_npc_id).unwrap();
+        client.at = at;
+        client.walk(giver, Some(id)).unwrap();
+        client.send(quest_reply(id, true)).unwrap();
+        let mut heard = 0;
+        for goal in &quest.objectives {
+            let Some(line) = goal["dialogue_string_id"].as_u64() else { continue };
+            let (at, actor) = book.giver(CHARACTER, goal["npc_id"].as_u64().unwrap()).unwrap();
+            client.at = at;
+            client.now += 10;
+            client.game.update_npc_visibility(&client.at).unwrap();
+            let said = npc_quest_chain::talk(&mut client.game, &client.at, actor, client.now);
+            assert_eq!(u64::from(npc_quest_chain::dialogue_body(&said)), line, "quest {id}: {actor}");
+            heard += 1;
+        }
+        assert_eq!(heard, if id == FIRST { 5 } else { 2 });
+    }
+}
+
 /// An errand to several people counts each of them once, in any order, and a save in the middle of
 /// Show Promoter from the time of the single counter goes on where it was. The journal has one line
 /// for all of them, and the client hears of no other.
