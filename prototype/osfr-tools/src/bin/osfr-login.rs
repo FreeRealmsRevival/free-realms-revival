@@ -11,7 +11,7 @@ use osfr_tools::{
     login_auth::{AUTH_LIFETIME, Enrollment, LoginAuth, LoginFailures, failure_key, login_handle_hash},
     mods::{basics, named},
     net_policy::{Admission, Bucket, IpLimiter, KeyedBuckets, one_home},
-    places::{Closed, Coming, Report},
+    places::{Closed, Coming, Copies, Report},
     session::{clock_reflect, decode_controls},
     soe::{
         CUMULATIVE_ACK, Codec, RELIABLE_DATA, RELIABLE_FRAGMENT, ReliableReceiver, SELECTIVE_ACK,
@@ -28,7 +28,7 @@ use std::{
     net::{IpAddr, SocketAddr, TcpListener, TcpStream, UdpSocket},
     panic::{AssertUnwindSafe, catch_unwind},
     path::PathBuf,
-    sync::atomic::{AtomicBool, Ordering},
+    sync::{Arc, atomic::{AtomicBool, Ordering}},
     time::{Duration, Instant},
 };
 
@@ -43,6 +43,8 @@ struct Options {
     /// L075: `--advertise`, the public gateway address handed to every non-loopback player of a
     /// port-forwarded or hosted realm (`--allow-public`); loopback players get `gateway`.
     advertise: Option<String>,
+    /// `--copy-port`, once for the second and each further game server of this world (`playing`).
+    copies: Option<Arc<Copies>>,
     session: String,
     ticket: String,
     max_characters: u32,
@@ -110,6 +112,7 @@ impl Options {
         let (mut open_enrollment, mut enroll_handles, mut max_accounts) = (false, None, 64);
         let mut new_accounts = NEW_ACCOUNTS;
         let mut mods = Vec::new();
+        let mut copy_ports = Vec::new();
         while let Some(flag) = args.next() {
             if flag == "--allow-lan" {
                 allow_lan = true;
@@ -140,6 +143,7 @@ impl Options {
                 "--handoff-key-file" => handoff_key_file = Some(PathBuf::from(value)),
                 "--gateway" => gateway = Some(value),
                 "--advertise" => advertise = Some(value),
+                "--copy-port" => copy_ports.push(value.parse()?),
                 "--listing-key-file" => listing_key_file = Some(PathBuf::from(value)),
                 "--mod-list" => mod_list = Some(PathBuf::from(value)),
                 "--mod" => mods.push(PathBuf::from(value)),
@@ -232,12 +236,18 @@ impl Options {
             return Err("handoff key must contain at least 16 bytes".into());
         }
         let identity = identity.ok_or("--identity required")?;
+        if !copy_ports.is_empty() && !authenticated {
+            return Err("--copy-port needs --account-store".into());
+        }
+        let state = state.unwrap_or_else(|| identity.with_extension("state.json"));
+        let account_store = account_store.unwrap_or_else(|| identity.with_extension("accounts.json"));
+        let copies = (!copy_ports.is_empty()).then(|| Arc::new(Copies::new(account_store.clone(), state.clone(), copy_ports)));
         Ok(Self {
+            copies,
             bind,
             tables: Resources::load(&resources.ok_or("--resources required")?)?,
-            state: state.unwrap_or_else(|| identity.with_extension("state.json")),
-            account_store: account_store
-                .unwrap_or_else(|| identity.with_extension("accounts.json")),
+            state,
+            account_store,
             identity,
             key,
             handoff_key,
@@ -287,6 +297,7 @@ impl Options {
                 open_chat: self.open_chat,
             },
         )
+        .map(|service| service.with_copies(self.copies.clone()))
     }
 }
 
@@ -367,6 +378,8 @@ struct Broker {
     turned_away: Vec<([u8; 32], Instant, Closed)>,
     turned_away_told: Bucket,
     coming: Coming,
+    /// Game servers that share this world.
+    copies: u32,
     /// The host reads of it once per address and `NEW_ACCOUNT_EVERY`.
     held_told: IpLimiter,
     /// L077: signs listing checks for the server browser directory.
@@ -428,6 +441,7 @@ impl Broker {
             turned_away: Vec::new(),
             turned_away_told: Bucket::full(1.0, Instant::now()),
             coming: Coming::default(),
+            copies: options.copies.as_ref().map_or(1, |copies| copies.count()),
             listing: match &options.listing_key_file {
                 Some(path) => Some(SigningKey::from_bytes(
                     &fs::read(path)?
@@ -537,7 +551,7 @@ impl Broker {
                             return None;
                         }
                     };
-                    let report = Report::read(path, time);
+                    let report = Report::together(path, self.copies, time).filter(|_| self.copies > 1).or_else(|| Report::read(path, time));
                     self.coming.expire(report.as_ref().map_or(&BTreeSet::new(), |report| &report.here), now);
                     let staff = account.and_then(|id| store.account_role(id)).is_some_and(|role| role.is_staff());
                     let closed = report.filter(|_| !staff).and_then(|report| report.refuses(account, peer, &self.coming));
