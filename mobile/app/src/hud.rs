@@ -411,7 +411,11 @@ impl Hud {
         let vs = [cut.part.min.y, cut.part.min.y + top, cut.part.max.y - bottom, cut.part.max.y];
         // Of a middle that is wider than its place only the beginning shows: squeezed, it would come from a
         // coarser size of the picture than the edges beside it, and stand out from them.
-        let end = |from: f32, to: f32, room: f32, scale: f32| from + (to - from).clamp(-room / scale, room / scale);
+        // Rounding may leave edges that fill the box a little less than nothing between them.
+        let end = |from: f32, to: f32, room: f32, scale: f32| {
+            let most = (room / scale.max(1e-6)).max(0.0);
+            from + (to - from).clamp(-most, most)
+        };
         let (u, v) = (end(us[1], us[2], xs[2] - xs[1], sx), end(vs[1], vs[2], ys[2] - ys[1], sy));
         for y in 0..3 {
             for x in 0..3 {
