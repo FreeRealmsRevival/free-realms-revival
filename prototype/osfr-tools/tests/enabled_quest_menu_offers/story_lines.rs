@@ -112,6 +112,7 @@ pub(super) const PACKS: &[u32] = &[1_414_001, 1_414_002, 1_414_003, 1_414_004, 1
     CRAY, FLOREN, VINEWOLF, SOUTH_SOLDIER, 1_415_902, 1_415_903, PATROLMAN,
     APPRENTICE, DECEIVER, CULTIST];
 const SEASIDE: std::ops::RangeInclusive<u32> = 3_958_727..=3_958_737;
+const SOUTH: std::ops::RangeInclusive<u32> = 3_958_791..=3_958_814;
 const WUGACHUG: std::ops::RangeInclusive<u32> = 3_958_738..=3_958_749;
 const CRAY: u32 = 930_008;
 const FLOREN: u32 = 930_058;
@@ -266,6 +267,23 @@ fn foes_who_open_a_battle_stand_there_without_the_quest() {
         client.now += 100;
         let out = client.game.handle_in_world(&npc_interact(door.guid), &client.at, client.now).unwrap();
         assert!(!out.changed, "{id} answered without its quest");
+    }
+}
+
+/// Stompenmugg and Jintaka open their battles with the bodies everybody sees. Without the quest
+/// they stand there all the same, and touching them shows no battle.
+#[test]
+fn the_southern_leaders_stand_there_without_the_quest() {
+    let fixture = world(battles::battle_fixture());
+    let mut client = hero(&fixture, *SOUTH.start(), 1);
+    for id in ["wilds_stompenmugg", "wilds_jintaka"] {
+        let door = DOORS.entrances.iter().find(|row| row.id == id).unwrap();
+        client.at = character_at_for(CHARACTER, 0, door.at);
+        client.game.update_npc_visibility(&client.at).unwrap();
+        assert_eq!(client.game.npc_model(door.guid), Some(door.model_id as u32), "{id}");
+        client.now += 100;
+        let out = client.game.handle_in_world(&npc_interact(door.guid), &client.at, client.now).unwrap();
+        assert!(!out.replies.iter().any(|p| p.starts_with(&[41, 0, 114, 0])), "{id} opened its battle");
     }
 }
 
@@ -466,6 +484,11 @@ fn a_ninja_past_foul_foes_can_still_take_the_earlier_tasks() {
     let fixture = world(battles::battle_fixture());
     let later = [(3_958_618, QuestStatus::Completed, vec![3, 1, 1]), (3_958_610, QuestStatus::Active, vec![0])];
     for taken in [&later[..], &[(3_958_618, QuestStatus::Active, vec![3, 1, 0])]] {
+        // Foul Foes ends with a word to Kazuo. The first hand-in to him is that word.
+        let kept_as = |id: u32, status: &QuestStatus, counts: &[u32]| match id {
+            3_958_618 => (QuestStatus::Completed, vec![3, 1, 1]),
+            _ => (status.clone(), counts.to_vec()),
+        };
         let mut client = hero_as(&fixture, 2, *CAPTURE.start(), 20);
         let mut state = client.game.state();
         let quests = &mut state.npc_quests.as_mut().unwrap().quests;
@@ -478,7 +501,7 @@ fn a_ninja_past_foul_foes_can_still_take_the_earlier_tasks() {
             for (id, status, counts) in taken {
                 let state = client.game.state();
                 let kept = &state.npc_quests.as_ref().unwrap().quests[id];
-                assert_eq!((&kept.status, &kept.counts), (status, counts), "quest {id}");
+                assert_eq!((kept.status.clone(), kept.counts.clone()), kept_as(*id, status, counts), "quest {id}");
             }
         }
     }
