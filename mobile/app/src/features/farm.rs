@@ -2,7 +2,6 @@
 //! harvest and clearing the soil are what the action button does on a bed, and the server says what happened.
 use super::bag::{icon, with};
 use crate::{
-    app::OPEN_WORLD,
     classic::window as old,
     feature::{Feature, Game},
     icons::Icon,
@@ -143,13 +142,18 @@ impl Feature for Farm {
         *self = Self { crops: std::mem::take(&mut self.crops), ..Self::default() };
     }
 
-    /// Whoever holds a tool can't harvest, so putting it away is always in reach.
+    /// Whoever holds a tool can't harvest, so putting it away is always in reach where the server hears of it: in
+    /// houses and on farms. As in the original, the tool is only seen here and not in the player's hand.
     fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
-        if self.held == 0 || game.desk.zone.as_ref().is_none_or(|zone| zone.id == OPEN_WORLD) {
+        if self.held == 0 || !game.desk.housed {
             return;
         }
-        let place = ui.slot(Edge::Right, Vec2::new(84.0, ROW));
-        if ui.button(place, "Put away") {
+        let mut button = ui.slot(Edge::Right, Vec2::new(84.0 + ROW, ROW));
+        let picture = button.left(ROW).shrink(3.0);
+        if let Some(tool) = self.tools.iter().flatten().find(|tool| tool.id == self.held) {
+            ui.icon(picture, &Icon::Image(tool.icon));
+        }
+        if ui.button(button, "Put away") {
             game.send(&farm::hold(0));
         }
     }

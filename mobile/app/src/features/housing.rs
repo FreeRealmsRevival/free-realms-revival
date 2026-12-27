@@ -419,7 +419,7 @@ impl Housing {
             }
             News::Inside { id, name, most, areas } => {
                 self.leave_home();
-                self.entering = None;
+                (self.entering, game.desk.housed) = (None, true);
                 self.home = Some(Home { id: *id, name: *name, most: *most, areas: areas.clone(), ..Home::default() });
             }
             News::Placeable(items) => {
@@ -817,7 +817,10 @@ impl Feature for Housing {
 
     fn event(&mut self, game: &mut Game, event: &Event) {
         match event {
-            Event::Zone(_) => self.leave_home(),
+            Event::Zone(_) => {
+                game.desk.housed = false;
+                self.leave_home();
+            }
             // The server's stand-in for a wall or floor of the house, not a person.
             Event::Added(actor) if housing::is_surface(actor.guid) => game.cast.remove(actor.guid),
             // A refusal has no message of its own, only this line, which the player sees already. One in

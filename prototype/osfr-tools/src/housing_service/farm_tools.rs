@@ -62,7 +62,7 @@ impl HousingService {
         Ok(window(shed.list(level)))
     }
 
-    /// 188/7: take a tool in hand, or put it away with 0. That works everywhere.
+    /// 188/7: take a tool in hand, or put it away with 0. `handle_farm` only asks for somebody in a house or on a farm.
     pub fn hold_tool(&mut self, actor: u64, id: u32) -> Result<FarmDone, ServiceError> {
         if id == 0 {
             self.tools.remove(&actor);

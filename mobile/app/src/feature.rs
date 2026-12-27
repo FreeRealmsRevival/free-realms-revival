@@ -259,6 +259,8 @@ pub struct Desk {
     pub given_up: Option<i32>,
     /// The buttons of a fight are there, also while an enemy is only near.
     pub armed: bool,
+    /// The player is in a house or on a farm, their own or somebody else's.
+    pub housed: bool,
     /// The button of a fight for what is no enemy was pressed: it does what the action button does outside of one.
     pub uses: bool,
     /// How strongly a controller is to shake, 0 to 1.
@@ -297,6 +299,7 @@ impl Desk {
             boss: None,
             given_up: None,
             armed: false,
+            housed: false,
             uses: false,
             shake: 0.0,
             testing: false,
