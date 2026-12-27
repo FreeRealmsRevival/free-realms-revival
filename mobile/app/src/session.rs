@@ -470,6 +470,12 @@ impl Session {
                 self.connect(false);
                 None
             }
+            // The own world is started again, as after a lost connection.
+            Event::Ended(why) => {
+                log::info!("the server ended the visit: {why:?}");
+                if self.trip.is_some() { self.give_up(&why.to_string()) } else { self.connect(true) }
+                None
+            }
             Event::Disconnected(why) => {
                 log::warn!("the connection ended: {why}");
                 self.connect(true);

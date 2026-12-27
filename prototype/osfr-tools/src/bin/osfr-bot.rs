@@ -1188,7 +1188,7 @@ fn login_string<'a>(input: &mut &'a [u8], limit: usize) -> Result<&'a str, Strin
 /// A realm's answer to the first AUTH2 message.
 pub struct Challenge {
     pub server_id: [u8; 32],
-    nonce: [u8; 32],
+    pub nonce: [u8; 32],
 }
 
 /// AUTH2 type 1. AUTH2 is reconstructed policy (R); provenance is in Key-pair Login Contract.md.

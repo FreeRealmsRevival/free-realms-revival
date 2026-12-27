@@ -70,7 +70,7 @@ mod apple {
                 Some(Event::Moved { .. }) => seen.moved += 1,
                 Some(Event::Animated { .. }) => seen.animated += 1,
                 Some(Event::Chat { .. }) => seen.chat += 1,
-                Some(end @ (Event::Expired | Event::Disconnected(_))) => {
+                Some(end @ (Event::Expired | Event::Ended(_) | Event::Disconnected(_))) => {
                     seen.ended = Some(end);
                     break;
                 }

@@ -100,6 +100,7 @@ while let Some(event) = client.next_event(Duration::ZERO) {
         Event::System(text) => note(text),
         Event::Packet(packet) => features.hear(&packet), // by `wire::Op`
         Event::Expired => enter_again(), // both: see "In the background"
+        Event::Ended(why) => tell(why), // the host closed the world, or removed the player
         Event::Disconnected(why) => reconnect(why),
     }
 }

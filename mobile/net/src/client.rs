@@ -3,6 +3,7 @@
 use crate::{
     creator::Verdict,
     packets::{Actor, Event, decode, listed},
+    reason::Reason,
     solo::Door,
 };
 use ed25519_dalek::SigningKey;
@@ -88,7 +89,16 @@ impl Realm {
             return Err("server identity mismatch".into());
         }
         let signing = SigningKey::from_bytes(&self.key);
-        let token = bot::auth_prove(broker, &challenge, &self.handle, &signing)?;
+        let ask = |login: &[u8; 32]| {
+            let now = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map_or(0, |time| time.as_secs());
+            Reason::ask(broker, login, now)
+        };
+        let token = bot::auth_prove(broker, &challenge, &self.handle, &signing)
+            .map_err(|error| ask(&challenge.nonce).map_or(error, |why| why.to_string()))?;
+        // The login spends the token, and a server that then ends it says no more.
+        if let Some(why) = ask(&token) {
+            return Err(why.to_string());
+        }
         NativeLogin::open(login, &self.login_key, token, connection_id()?, true)
             .map_err(|error| format!("login server: {error}"))
     }
@@ -421,6 +431,9 @@ fn play(
     let (mut own, mut decoded) = (None, Vec::new());
     loop {
         for message in bot.take_messages() {
+            if let Some(why) = Reason::farewell(&message) {
+                return Ok(Event::Ended(why));
+            }
             decode(message, &mut own, &mut decoded);
         }
         for event in decoded.drain(..) {

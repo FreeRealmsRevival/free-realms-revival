@@ -4,6 +4,7 @@ mod client;
 mod creator;
 mod looks;
 mod packets;
+mod reason;
 mod solo;
 pub mod wire;
 
@@ -15,6 +16,7 @@ pub use osfr_tools::{
     startup_world::NpcAttachment as Attachment,
 };
 pub use packets::{Actor, ActorKind, Event, Zone, events, marked, text};
+pub use reason::Reason;
 #[cfg(any(feature = "staff", not(any(target_os = "ios", target_os = "android"))))]
 pub use solo::staff_for_tests;
 pub use solo::{MAX_CHARACTERS, OLD_SAVE, SILENT, Solo, SoloConfig, StartError, device_key, keep_login_key, kept_login_key};

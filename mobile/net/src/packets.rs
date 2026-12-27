@@ -1,7 +1,7 @@
 //! What the server's messages say, for a client that draws them. Layouts are the server's own
 //! writers and readers in `osfr_tools`, which cite the original client. Nothing here trusts the
 //! bytes: a message that does not parse is handed on raw.
-use crate::wire::effects;
+use crate::{reason::Reason, wire::effects};
 use osfr_tools::{
     chat,
     name_filter::star,
@@ -40,6 +40,8 @@ pub enum Event {
     /// was suspended, or the network was away. The solo server also does it when it cannot save, and that
     /// is noticed at once. Nothing follows; a new `Client` enters again.
     Expired,
+    /// The server ended the visit and said why. Nothing follows.
+    Ended(Reason),
     /// The connection is over for any other reason. Nothing follows.
     Disconnected(String),
 }
