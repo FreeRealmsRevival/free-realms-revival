@@ -1202,6 +1202,16 @@ fn the_opening_labels_bind_and_carry_their_locale_rows() {
         let hash = u64::from(osfr_tools::world_text::locale_hash(id.parse().unwrap()));
         assert_eq!(rows.remove(&hash), text.as_str(), "townsfolk text id {id}");
     }
+    // The story so far, told by a book and by a storyteller in Sanctuary.
+    let recap = read_json(&content().join("npcs/sanctuary_story_recap.json"));
+    for person in recap["records"].as_array().unwrap() {
+        let pages = person["explainer_topics"].as_array().unwrap().iter()
+            .flat_map(|page| [&page["label_string_id"], &page["body_string_id"]]);
+        for id in pages.chain([&person["name_string_id"], &person["greeting_string_id"]]) {
+            let hash = u64::from(osfr_tools::world_text::locale_hash(i32::try_from(id.as_i64().unwrap()).unwrap()));
+            assert!(rows.remove(&hash).is_some_and(|text| !text.trim().is_empty()), "recap text id {id}");
+        }
+    }
     // The staff entry of the ring menu and its sixteen buttons (`launcher/src/gm_tools.rs`).
     for id in 7_900_000..7_900_016 {
         let hash = u64::from(osfr_tools::world_text::locale_hash(id));

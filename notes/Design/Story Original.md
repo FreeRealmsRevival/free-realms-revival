@@ -1,6 +1,6 @@
 ---
 type: design
-updated: 2026-12-24
+updated: 2026-12-26
 status: CHECKED IN DATA, NOT PLAYED
 ---
 # The story of Free Realms, as it was
@@ -56,20 +56,28 @@ said. [?]
 
 ## What works on our server today
 
-Checked in the data on 24 December 2026 (base `b0b6122c`), not by playing: 1,135 of 1,239 regional quests are switched on.
+Checked in the data on 24 December 2026 (base `b0b6122c`), and again for the first five rows on 26 December (base
+`c28e3cf5`), not by playing. Of 1,239 regional quests 1,135 were switched on in the first count.
 
 | Part | State |
 |---|---|
 | Opening, Darkthorne to the Queen | **Playable.** 17 stages, all with goals |
 | Chapter 1, quests 1 to 19 | **On**, up to "One Last Favor" |
-| Chapter 1, the last three (graves, betrayal, Geoffrey) | **Hollow.** Switched off, no goals. The story stops just before its climax |
-| Shrouded Glade invasion | **Missing.** None of its quests is in our data |
-| The Skullz | **Missing as a story.** Only "Aiding our Allies" (a talk) and side quests such as "Under Pressure" are there |
+| Chapter 1, the last three (graves, betrayal, Geoffrey) | **On** since 24 December: quests 3000048 to 3000050 with battles 14120 to 14122, nearly all in the client's own words |
+| Shrouded Glade invasion | **On:** quests 3958685 to 3958709, from Captain Sunspark |
+| The Skullz | **On:** quests 3958670 to 3958684, from Dorn Geargrinder, after the glade |
 | Seaside invasion, Bugawug Queen, Necronomicus story | **Missing** as quest lines; several of the dungeons themselves exist |
 | Job lines | **Mostly on.** 556 quests carry a job; Pet Trainer is the weakest (its trick quests are off) |
 | Feasts | **On by the calendar:** 12 events, 85 quests tied to one |
 
 "On" means offered, with goals the server can count. 171 of these are only one conversation, as many errands were.
+
+## Told in the game
+
+A book, "The Story So Far", and Nana Yarnwell beside it, on the way to the palace in Sanctuary, tell this page in eight short
+ones (`data/content/npcs/sanctuary_story_recap.json`, texts 6310000 and up in `data/release/locale-additions.json`). (R)
+
+What happens next is our own story: [[Story The Other Half]].
 
 ## Sources
 
