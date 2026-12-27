@@ -25,6 +25,9 @@ const ABSENT_MS: u64 = 30_000;
 const FIGHT_MS: u64 = 10_000;
 /// Most team dungeons one server keeps for players who all lost their connection.
 const MOST_KEPT: usize = 8;
+/// (R) The client reports the flight of a pushed player as steps, for at most this long after they
+/// can stand again.
+const PUSH_MS: u64 = 2_000;
 /// How close a player must be to where the room begins to count as brought back there.
 const LANDED_M: f32 = 6.0;
 
@@ -220,6 +223,14 @@ pub(super) enum Paid {
     Chest(u64),
     /// The item for a bonus goal (place in the list), to this member.
     Bonus(usize, u64),
+}
+
+impl super::Seen {
+    /// Whether the player took a step or a turn of their own since the last call.
+    fn moves(&mut self, at: [f32; 3], facing: [f32; 3], now_ms: u64) -> bool {
+        let old = self.stands.replace((at, facing));
+        now_ms >= self.pushed_until && old.is_some_and(|old| old != (at, facing))
+    }
 }
 
 impl TeamRun {
@@ -430,10 +441,14 @@ impl EncounterEngine {
 
     /// Where this player stands and looks. A step or a turn shows that somebody is there.
     pub fn stands(&mut self, at: [f32; 3], facing: [f32; 3], now_ms: u64) {
-        let old = self.fight_state.seen.stands.replace((at, facing));
-        if old.is_some_and(|old| old != (at, facing)) {
+        if self.fight_state.seen.moves(at, facing, now_ms) {
             self.woke(now_ms);
         }
+    }
+
+    /// An enemy's blow sends this player flying and keeps them down for `ms`.
+    pub(in crate::encounter) fn pushed(&mut self, ms: u32, now_ms: u64) {
+        self.fight_state.seen.pushed_until = now_ms + u64::from(ms) + PUSH_MS;
     }
 
     fn woke(&mut self, now_ms: u64) {
@@ -936,5 +951,20 @@ impl EncounterEngine {
             }
             None => true,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_push_is_no_step_of_the_player() {
+        let mut seen = super::super::Seen::default();
+        let north = [0., 0., 1.];
+        assert!(!seen.moves([0.; 3], north, 1_000), "the first look");
+        assert!(seen.moves([1., 0., 0.], north, 1_100));
+        seen.pushed_until = 4_000;
+        assert!(!seen.moves([4., 0., 0.], north, 1_500), "they fly");
+        assert!(!seen.moves([4., 0., 0.], north, 4_500), "and lie where they landed");
+        assert!(seen.moves([5., 0., 0.], north, 4_600));
     }
 }

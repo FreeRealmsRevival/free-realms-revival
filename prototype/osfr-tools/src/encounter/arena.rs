@@ -250,6 +250,9 @@ impl EncounterEngine {
         if !self.god && self.state.player_health > 0 && now_ms >= self.fight_state.guarded_until {
             for hit in hits.iter().filter(|h| h.victim == victim) {
                 for rider in &hit.riders {
+                    if rider.knockback > 0. {
+                        self.pushed(rider.ms, now_ms);
+                    }
                     let push = (rider.knockback > 0.).then_some(Knockback {
                         attacker: hit.attacker, position, metres: rider.knockback,
                     });

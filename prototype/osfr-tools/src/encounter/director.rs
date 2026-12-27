@@ -183,6 +183,8 @@ pub(super) struct Seen {
     pub(super) stands: Option<([f32; 3], [f32; 3])>,
     /// How many of the team's gifts this member has seen.
     pub(super) gifts: usize,
+    /// An enemy pushes this player until then: the step is not theirs.
+    pub(super) pushed_until: u64,
 }
 
 /// The engine's own slot for the run in progress (session only, like the arena clocks). A

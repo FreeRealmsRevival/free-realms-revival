@@ -184,6 +184,8 @@ fn who_missed_the_way_back_is_asked_again_and_who_said_no_is_not() {
     rig.until("the invitation back", |rig| rig.has_invite(B));
     rig.host(|s| s.test_advance_clock(TTL_MS + 1_000));
     rig.until("the old one gone and a new one there", |rig| new_question(rig, B));
+    // A no that comes at once would be a late one to the old question.
+    rig.host(|s| s.test_advance_clock(5_000));
     rig.answers(B, Reply { accept: false, ..yes(B) });
     rig.until("the answer", |rig| !rig.has_invite(B));
     rig.pump(Duration::from_millis(600));
