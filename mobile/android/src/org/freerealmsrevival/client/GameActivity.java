@@ -213,6 +213,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     private void open(Panel next) {
         endLine();
+        // What it does from now on is not told to the game.
+        told(pad.gone());
         game.cover();
         if (panel != null) root.removeView(panel);
         panel = next;
