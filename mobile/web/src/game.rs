@@ -43,6 +43,8 @@ const BUMP_S: f32 = 0.34;
 const POOF_S: f32 = 0.75;
 /// How far one looks for somebody to strike.
 const NOTICED_M: f32 = 9.0;
+/// How much the camera sees from top to bottom, in radians.
+const VIEW: f32 = 0.95;
 /// The world's own steps.
 const TICK_S: f32 = 0.05;
 
@@ -432,8 +434,7 @@ impl Demo {
         if closer && turn_x == 0.0 && turn_y == 0.0 {
             // Over the player's shoulder, with Chatty's face in the picture.
             let way = Vec2::from(island::GUIDE) - self.me.feet.xz();
-            let aside = if self.aspect() < 1.0 { 0.42 } else { 0.62 };
-            self.look.x += actor::turn_between(self.look.x, way.to_angle() + aside) * near;
+            self.look.x += actor::turn_between(self.look.x, way.to_angle() + self.aside()) * near;
             self.me.yaw += actor::turn_between(self.me.yaw, way.to_angle()) * near;
             self.look.y += (-0.12 - self.look.y) * near;
         }
@@ -685,7 +686,7 @@ impl Demo {
         }
         let refuse = |demo: &mut Self, text: &str| demo.shown.told.push(Told::Notice { text: text.into() });
         if self.energy.0 < COST[slot as usize] {
-            return refuse(self, "Not enough energy yet. It comes back by itself.");
+            return refuse(self, "Not enough energy! It'll refill on its own.");
         }
         let target = self.nearest().map(|body| (body.guid, body.feet, body.scale));
         if slot != 2 {
@@ -696,10 +697,10 @@ impl Demo {
                 let gap = way.length() - 1.3 - 0.35 * scale;
                 self.lunge = (way.normalize_or_zero(), (gap / 8.0).clamp(0.0, 0.16));
             } else if slot == 1 {
-                return refuse(self, "Nobody is near enough for that.");
+                return refuse(self, "There's no one close enough to hit.");
             }
         } else if self.health.0 >= self.health.1 {
-            return refuse(self, "You are quite well already.");
+            return refuse(self, "You're already at full health.");
         }
         self.world.walk((self.me.feet + Vec3::new(self.lunge.0.x, 0.0, self.lunge.0.y) * self.lunge.1 * 8.0).to_array());
         if let Err(error) = self.world.attack(&combat::attack(slot, target.map_or(0, |(guid, ..)| guid))) {
@@ -845,7 +846,12 @@ impl Demo {
     fn camera(&self) -> Camera {
         let (sin, cos) = self.look.y.sin_cos();
         let forward = Vec3::new(self.look.x.cos() * cos, sin, self.look.x.sin() * cos);
-        Camera { eye: self.focus - forward * self.reach, forward, fov_y: 0.95 }
+        Camera { eye: self.focus - forward * self.reach, forward, fov_y: VIEW }
+    }
+
+    /// How far beside the line from the player to Chatty the camera looks while they talk.
+    fn aside(&self) -> f32 {
+        if self.aspect() < 1.0 { 0.42 } else { 0.62 }
     }
 
     fn aspect(&self) -> f32 {
@@ -862,9 +868,15 @@ impl Demo {
     fn see(&mut self, dt: f32) {
         let [x, z] = island::GUIDE;
         // Between the two who talk, and low, for their words cover the lower part of the picture.
-        let between = self.me.feet.lerp(Vec3::new(x, self.me.feet.y, z), 0.55) + Vec3::Y * 0.55;
-        let focus = (self.me.feet + Vec3::Y * 1.45).lerp(between, self.close);
-        let distance = self.distance + (self.distance.min(if self.aspect() < 1.0 { 6.2 } else { 4.6 }) - self.distance) * self.close;
+        let (part, near) = if self.aspect() < 1.0 { (0.4, 4.2) } else { (0.55, 4.6) };
+        let guide = Vec3::new(x, self.me.feet.y, z);
+        let focus = (self.me.feet + Vec3::Y * 1.45).lerp(self.me.feet.lerp(guide, part) + Vec3::Y * 0.55, self.close);
+        // So far away that both are wholly in the picture, however narrow it is.
+        let (sin, cos) = self.aside().sin_cos();
+        let (mine, his) = (self.me.feet.distance(guide) * part, self.me.feet.distance(guide) * (1.0 - part));
+        let wide = (VIEW * 0.5).tan() * self.aspect();
+        let both = (mine * cos + (mine * sin + 0.45) / wide).max((his * sin + 0.75) / wide - his * cos).clamp(near, 10.0);
+        let distance = self.distance + (both - self.distance) * self.close;
         self.focus = if self.focus.distance(focus) > 6.0 { focus } else { self.focus.lerp(focus, 1.0 - (-16.0 * dt).exp()) };
         let away = -self.camera().forward;
         let free = ground::clear([&self.ground].into_iter(), self.focus, away, distance + 0.3) - 0.3;
