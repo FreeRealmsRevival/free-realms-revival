@@ -83,18 +83,20 @@ impl Own {
     /// With this computer's login key, which is made if there is none. The world is not touched.
     pub fn of(root: &Path) -> Result<Self, String> {
         let realm = auth::ensure_profile_directory(LOCAL_PROFILE).map_err(auth_error_message)?.join("realm");
-        let mut known = auth::load_profile(LOCAL_PROFILE).is_ok();
+        let folder = realm.parent().unwrap_or(&realm);
+        // First, as a login without its key or its server's id loads too.
+        let world = bring::has_world(root);
+        if world {
+            osfr_launcher::world_backup::bring_lost_keys(root, folder);
+        }
+        let known = auth::load_profile(LOCAL_PROFILE).is_ok();
         if !known {
             // Older launchers could end between making a file and filling it. The login's text can be written
             // again at any time, but a world that is here may need the very key and id that were lost.
-            let folder = realm.parent().unwrap_or(&realm);
             drop_empty(&folder.join("profile.json"));
-            if bring::has_world(root) {
-                osfr_launcher::world_backup::bring_lost_keys(root, folder);
-            } else {
+            if !world {
                 [folder.join("key.ed25519"), realm.join("server.id")].iter().for_each(|file| drop_empty(file));
             }
-            known = auth::load_profile(LOCAL_PROFILE).is_ok();
         }
         let key = if known {
             auth::print_public_key(LOCAL_PROFILE).map_err(auth_error_message)?
@@ -531,6 +533,13 @@ mod login_tests {
             fs::remove_file(&login).unwrap();
             empty(&key);
             same();
+            // The login itself is still there.
+            fs::remove_file(&key).unwrap();
+            same();
+            let before = fs::read(&id).unwrap();
+            fs::remove_file(&id).unwrap();
+            same();
+            assert_eq!(fs::read(&id).unwrap(), before);
             // What is left beside a file of a start that was ended is no obstacle.
             fs::remove_dir_all(home.join("server/state")).unwrap();
             for file in [&login, &key] {
