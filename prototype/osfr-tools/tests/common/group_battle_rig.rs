@@ -315,11 +315,14 @@ impl Rig {
     pub fn place(&self, guid: u64) -> Place {
         let (location, views) =
             self.host(move |s| (s.test_location(guid), s.test_membership(guid)));
+        let path = self.root.join(format!("characters/{guid}.json"));
+        // Writes a position that still waits for the disk.
+        osfr_tools::game_store::read_snapshot(&path).unwrap();
         (
             location,
             views,
             self.group(guid),
-            fs::read(self.root.join(format!("characters/{guid}.json"))).unwrap(),
+            fs::read(path).unwrap(),
         )
     }
 

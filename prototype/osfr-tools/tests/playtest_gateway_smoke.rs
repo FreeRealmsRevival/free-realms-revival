@@ -519,10 +519,10 @@ fn self_guid(message: &[u8], offset: usize) -> Option<u64> {
 }
 
 fn save_json(temp: &TempDir, guid: u64) -> Value {
-    serde_json::from_slice(
-        &fs::read(temp.0.join(format!("characters/{guid}.json")))
-            .expect("the character save exists"),
-    )
+    let path = temp.0.join(format!("characters/{guid}.json"));
+    // Writes a position that still waits for the disk.
+    osfr_tools::game_store::read_snapshot(&path).unwrap();
+    serde_json::from_slice(&fs::read(path).expect("the character save exists"))
     .expect("the character save is JSON")
 }
 
