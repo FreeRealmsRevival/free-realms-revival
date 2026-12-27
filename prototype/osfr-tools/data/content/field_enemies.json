@@ -5378,9 +5378,9 @@
       "name": "Gloamling",
       "texture_alias": "",
       "position": [
-        -931,
-        -42.9,
-        -1158
+        -935,
+        -32.65,
+        -1075
       ],
       "heading": 0.9,
       "max_health": 120,
@@ -5414,8 +5414,8 @@
       "texture_alias": "",
       "position": [
         -926,
-        -41.95,
-        -1152
+        -34.05,
+        -1083
       ],
       "heading": 1.8,
       "max_health": 120,
@@ -5448,9 +5448,9 @@
       "name": "Gloamling",
       "texture_alias": "",
       "position": [
-        -934,
-        -40.85,
-        -1124
+        -920,
+        -28.5,
+        -1068
       ],
       "heading": 2.7,
       "max_health": 120,
@@ -5483,9 +5483,9 @@
       "name": "Gloamling",
       "texture_alias": "",
       "position": [
-        -940,
-        -41.85,
-        -1130
+        -911,
+        -31.75,
+        -1077
       ],
       "heading": 3.6,
       "max_health": 120,
@@ -5518,9 +5518,9 @@
       "name": "Gloamling",
       "texture_alias": "",
       "position": [
-        -922,
-        -40.15,
-        -1120
+        -905,
+        -30.7,
+        -1075
       ],
       "heading": 4.5,
       "max_health": 120,
@@ -5553,9 +5553,9 @@
       "name": "Gloamling",
       "texture_alias": "",
       "position": [
-        -927,
-        -41.35,
-        -1128
+        -898,
+        -32.1,
+        -1087
       ],
       "heading": 5.4,
       "max_health": 120,

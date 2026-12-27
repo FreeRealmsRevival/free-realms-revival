@@ -5,8 +5,8 @@
   "title_id": 5100949,
   "description_id": 5100950,
   "icon_id": 9555,
-  "difficulty": 4,
-  "entry": {"starter": {"definition": "nekark", "at": [-513.62, -47.7, -1526.5], "roam": 0}, "quest_ids": [3958736], "min_combat_level": 9},
+  "difficulty": 3,
+  "entry": {"starter": {"definition": "nekark", "at": [-513.62, -47.7, -1526.5], "roam": 0}, "quest_ids": [3958736], "min_combat_level": 5},
   "place": {"zone": 1292, "arena": "FabledRealms", "arrive": [-462, -48.8, -1468], "heading": [-0.6, 0, -0.8], "exit_door": [-458, -48.8, -1462]},
   "rules": {
     "knockouts": 5,
@@ -164,7 +164,7 @@
     {"kind": "wiki", "evidence": "Nekark: eight arms and two tentacles must fall first; Orchid Eventide helps."},
     {
       "kind": "reconstructed",
-      "evidence": "(R) He was a world boss; here the quest opens its own copy of the coast, so that one player can win it and the open beach stays calm. Five more arm places, ranks, level 9 and rewards are chosen. His weapons and trousers have no item rows."
+      "evidence": "(R) He was a world boss; here the quest opens its own copy of the coast, so that one player can win it and the open beach stays calm. Five more arm places, ranks, level 5 and rewards are chosen. His weapons and trousers have no item rows."
     }
   ]
 }

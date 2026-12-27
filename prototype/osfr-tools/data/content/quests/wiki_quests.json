@@ -50255,6 +50255,7 @@
       "description_string_id": 5100914,
       "end_text_string_id": 5100915,
       "giver_npc_id": 9500000565,
+      "min_level": 3,
       "prerequisite_quest_ids": [],
       "objectives": [
         {
@@ -50343,6 +50344,10 @@
         {
           "kind": "wiki",
           "evidence": "Free Realms Wiki, Heroes Journal: The Seaside Gloam Invasion: first quest; Captain Sunspark sends the player to Mayor Gilly."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Offered from job level 3: the first battle of the line opens at 3 and the last at 5, and the line's own battles pay the experience between."
         }
       ],
       "enabled": true
@@ -50397,13 +50402,13 @@
       ],
       "rewards": [
         {
-          "coins": 5,
+          "coins": 56,
           "items": [],
           "job_xp": {},
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The Cray pay their own coins."
+              "evidence": "(R) 8 kills x 7 coins, the field rate at level 5 (field_kill_rewards.json), paid once; no payout is recorded."
             }
           ]
         }
@@ -50810,13 +50815,13 @@
       ],
       "rewards": [
         {
-          "coins": 5,
+          "coins": 40,
           "items": [],
           "job_xp": {},
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The ghosts pay their own coins."
+              "evidence": "(R) 10 kills x 4 coins, the field rate at level 4 (field_kill_rewards.json), paid once; no payout is recorded."
             }
           ]
         }
@@ -50923,13 +50928,13 @@
       ],
       "rewards": [
         {
-          "coins": 25,
+          "coins": 20,
           "items": [],
           "job_xp": {},
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) 25 coins: the level 1-4 field rate of 5 coins for the five Gloamlings the quest asks for, paid once here because they pay nothing themselves."
+              "evidence": "(R) 5 kills x 4 coins, the field rate at level 4 (field_kill_rewards.json); the Gloamlings themselves pay nothing. No payout is recorded."
             }
           ]
         }

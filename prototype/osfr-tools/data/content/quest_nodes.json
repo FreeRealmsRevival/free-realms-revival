@@ -33617,14 +33617,14 @@
       "pool_key": "quest-seaside-false-ghost",
       "zone_definition_id": 1,
       "position": [
-        -928,
-        -42.55,
-        -1156
+        -932,
+        -34.1,
+        -1080
       ],
       "heading": 0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) Quest 3958734: ghosts below the dojo; spots are chosen. Height from the terrain files.",
+        "position": "(R) Quest 3958734: the slope south of the ghosts of the shore, 35 m from any of them, so that a touched ghost is not taken for one that fights; spots are chosen. Height from the terrain files.",
         "heading": "(R) Unrotated."
       }
     },
@@ -33633,14 +33633,14 @@
       "pool_key": "quest-seaside-false-ghost",
       "zone_definition_id": 1,
       "position": [
-        -936,
-        -41.45,
-        -1128
+        -917,
+        -31.5,
+        -1074
       ],
       "heading": 0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) Quest 3958734: ghosts below the dojo; spots are chosen. Height from the terrain files.",
+        "position": "(R) Quest 3958734: the slope south of the ghosts of the shore, 35 m from any of them, so that a touched ghost is not taken for one that fights; spots are chosen. Height from the terrain files.",
         "heading": "(R) Unrotated."
       }
     },
@@ -33649,14 +33649,14 @@
       "pool_key": "quest-seaside-false-ghost",
       "zone_definition_id": 1,
       "position": [
-        -924,
-        -40.85,
-        -1124
+        -902,
+        -31.7,
+        -1082
       ],
       "heading": 0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) Quest 3958734: ghosts below the dojo; spots are chosen. Height from the terrain files.",
+        "position": "(R) Quest 3958734: the slope south of the ghosts of the shore, 35 m from any of them, so that a touched ghost is not taken for one that fights; spots are chosen. Height from the terrain files.",
         "heading": "(R) Unrotated."
       }
     }

@@ -67,14 +67,14 @@ pub(super) fn camp_member(kind: u32) -> u64 {
     camp["members"][0].as_u64().unwrap()
 }
 
-/// A level 20 Brawler who has done everything before `first`.
-fn hero(fixture: &Fixture, first: u32) -> Client {
+/// A Brawler of `level` who has done everything before `first`.
+fn hero(fixture: &Fixture, first: u32, level: u32) -> Client {
     let book = shipped();
     let (mut state, _) = book.eligible(&fixture.game(None).state(), &[first]);
     seed_active_profile(&mut state, 43, &[]);
     quest_loadout::equip_weapon(&mut state, 43);
     let curves = osfr_tools::profiles::load_curves(fixture.path()).unwrap();
-    state.profiles.as_mut().unwrap().experience.insert(43, curves[&43].xp_for(20));
+    state.profiles.as_mut().unwrap().experience.insert(43, curves[&43].xp_for(level));
     let (at, _) = book.giver(CHARACTER, book.records[&first].giver_npc_id).unwrap();
     Client::new(fixture.game(Some(state)), at)
 }
@@ -111,7 +111,7 @@ fn the_glade_invasion_runs_through_both_sides_to_the_last_battle() {
     const MERK: u64 = 9_500_006_008;
     const GUS: u64 = 9_500_000_687;
     let fixture = world(battles::battle_fixture());
-    let mut client = hero(&fixture, *GLADE.start());
+    let mut client = hero(&fixture, *GLADE.start(), 20);
     for id in GLADE {
         let last = id == *GLADE.end();
         // Both camps are there for the invasion only.
@@ -122,7 +122,7 @@ fn the_glade_invasion_runs_through_both_sides_to_the_last_battle() {
 #[test]
 fn the_skullz_line_runs_from_dorn_to_the_rescue() {
     let fixture = world(battles::battle_fixture());
-    let mut client = hero(&fixture, FIRST);
+    let mut client = hero(&fixture, FIRST, 20);
     for id in FIRST..=LAST {
         // Golmie is a captive from the duel to the rescue; Dorn does not stand up again.
         assert_eq!(play(&fixture, &mut client, id, &[GOLMIE, DORN]),
@@ -133,7 +133,8 @@ fn the_skullz_line_runs_from_dorn_to_the_rescue() {
 #[test]
 fn the_seaside_line_runs_from_the_first_errand_to_the_report() {
     let fixture = world(gathering::fixture());
-    let mut client = hero(&fixture, *SEASIDE.start());
+    // Level 3 opens the first battle; what the line itself pays must open the later ones.
+    let mut client = hero(&fixture, *SEASIDE.start(), 3);
     // Diggy's leaves grow on a Chef's farm.
     let mut state = client.game.state();
     gathering::train(&mut state, SEASIDE.map(|id| &shipped().records[&id]), &fixture);
@@ -148,7 +149,7 @@ fn the_seaside_line_runs_from_the_first_errand_to_the_report() {
 fn the_rumbledome_traps_open_after_the_gladiators() {
     const HOUSE_CLEANING: u32 = 3_958_678;
     let fixture = world(battles::battle_fixture());
-    let mut client = hero(&fixture, HOUSE_CLEANING);
+    let mut client = hero(&fixture, HOUSE_CLEANING, 20);
     let mut state = client.game.state();
     state.npc_quests.as_mut().unwrap().quests.insert(HOUSE_CLEANING,
         QuestProgress { status: QuestStatus::Active, counts: vec![1, 0, 0, 0] });

@@ -272,7 +272,7 @@ fn every_overworld_instance_fight_takes_one_to_two_and_a_half_minutes_solo() {
             assert_eq!(sim.dealt, 0, "{name}: ordinary attacks hurt the volunteers");
             continue;
         }
-        if matches!(id, 14125 | 14128 | 14131) {
+        if matches!(id, 14125 | 14128 | 14131 | 14138) {
             // Escorts: the simulator fights but neither walks with its charge nor races.
             continue;
         }

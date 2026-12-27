@@ -5,8 +5,8 @@
   "title_id": 5101811,
   "description_id": 5100946,
   "icon_id": 11409,
-  "difficulty": 3,
-  "entry": {"starter": {"definition": "orchid", "at": [-1063, 16.3, -1222], "roam": 0}, "quest_ids": [3958735], "min_combat_level": 5},
+  "difficulty": 2,
+  "entry": {"starter": {"definition": "orchid", "at": [-1063, 16.3, -1222], "roam": 0}, "quest_ids": [3958735], "min_combat_level": 4},
   "place": {"zone": 1291, "arena": "ss_nekark_cave", "arrive": [226, 12.41, 171], "heading": [0.2, 0, 1], "exit_door": [224.5, 12.6, 172]},
   "rules": {
     "knockouts": 5,
@@ -65,7 +65,8 @@
       "scale": 1.6,
       "nameplate": "normal",
       "max_health": 900,
-      "overhead_effect_id": 15523
+      "overhead_effect_id": 15523,
+      "behaviour": {"mode": "stationary", "stance": {"move": "hold", "attack": null}}
     },
     "overlord": {
       "definition_id": 1413906,
@@ -115,11 +116,14 @@
     "boss": {"definition": "overlord", "at": [276, 14.44, 223], "heading": -2.2, "boss": true, "dormant": true}
   },
   "points": {"chamber": [[266, 14.9, 233]], "gloam": [[268, 14.93, 240], [276, 14.44, 223]]},
-  "waves": [{"id": "help", "when": {"health_below": {"tag": "actor:boss", "pct": 50}}, "spawn": [{"definition": "gloamling", "count": 3, "at": "gloam"}]}],
+  "waves": [
+    {"id": "help_1", "when": {"health_below": {"tag": "actor:boss", "pct": 75}}, "spawn": [{"definition": "gloamling", "count": 4, "at": "gloam"}]},
+    {"id": "help_2", "when": {"health_below": {"tag": "actor:boss", "pct": 40}}, "spawn": [{"definition": "gloamling", "count": 4, "at": "gloam"}]}
+  ],
   "objectives": [
     {"id": "ledge", "kind": "defeat", "text_id": 5101541, "target": {"tag": "ledge"}, "primary": true},
     {"id": "arms", "kind": "defeat", "text_id": 5100988, "target": {"definition": "cutlass", "actor": "arm_2"}, "count": 2, "primary": true},
-    {"id": "find", "kind": "reach", "text_id": 5101800, "target": {"point": "chamber"}, "count": 1, "radius": 7, "primary": true},
+    {"id": "find", "kind": "reach", "text_id": 5101800, "target": {"point": "chamber"}, "count": 1, "radius": 14, "primary": true},
     {"id": "pearls", "kind": "destroy", "text_id": 5101802, "target": {"definition": "pearl"}, "count": 4, "primary": true},
     {"id": "overlord", "kind": "defeat", "text_id": 5101804, "target": {"actor": "boss"}, "delay_ms": 7000, "primary": true}
   ],
@@ -160,7 +164,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Pearl and arm places are read off the frames; numbers, ranks, level 5 and rewards are chosen. The rows for the ledge and the arms reuse the two nearest client goals."
+      "evidence": "(R) Pearl and arm places are read off the frames; numbers, ranks, level 4 and rewards are chosen. The rows for the ledge and the arms reuse the two nearest client goals."
     }
   ]
 }
