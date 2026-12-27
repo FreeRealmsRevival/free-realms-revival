@@ -549,7 +549,7 @@ impl ChessService {
                         .runs
                         .current_instance_id()
                         .ok_or_else(|| invalid("chess run vanished"))?;
-                    let unplayed = self.unplayed(instance);
+                    let unplayed = self.unplayed(instance, player_id);
                     let run = self.runs.handle_client(packet)?;
                     let mut out = from_run(run);
                     if sub == 5 && out.accepted {
@@ -754,12 +754,12 @@ impl ChessService {
         Ok(())
     }
 
-    /// The game runs, and nobody has moved yet.
-    fn unplayed(&self, instance: i32) -> bool {
+    /// The game runs, and this player has not moved yet.
+    fn unplayed(&self, instance: i32, player_id: u64) -> bool {
         let id = self.hosted.unwrap_or(instance as u64);
         self.runs.state(instance) == Some(RunState::Playing)
             && (self.tables.as_ref().and_then(|tables| tables.table(id)))
-                .is_some_and(|table| table.position().plies() == 0 && table.result().is_none())
+                .is_some_and(|table| table.moves_by(player_id) == 0 && table.result().is_none())
     }
 
     fn close_table(&mut self, instance: i32) {

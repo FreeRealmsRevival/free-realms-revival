@@ -1232,6 +1232,14 @@ fn a_hosted_game_shares_one_table_between_two_services() {
     assert!(!relay.is_empty(), "black hears it");
     let (refused, _) = say(&mut white, 101, text(white_run, "OnMoveMsg\t51\t35"));
     assert!(!refused.accepted, "it is black's turn");
+
+    // Only the one who has not moved leaves without a results page: it is closed in the same answer.
+    let close = osfr_tools::base_ui::execute_script("ScoreScreen.ExitScreen", &[]).unwrap();
+    for (service, player, run, closed) in [(&mut white, 101, white_run, false), (&mut black, 202, black_run, true)] {
+        let (left, _) = say(service, player, request(6, run));
+        assert!(left.accepted);
+        assert_eq!(left.replies.contains(&close), closed, "player {player}");
+    }
 }
 
 fn movie_packet(instance: i32, message: &str) -> Vec<u8> {
