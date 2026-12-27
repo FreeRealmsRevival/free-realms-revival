@@ -53685,6 +53685,465 @@
         }
       ],
       "enabled": true
+    },
+    {
+      "id": 3958806,
+      "title_string_id": 441730,
+      "intro_text_string_id": 441729,
+      "description_string_id": 441731,
+      "end_text_string_id": 441732,
+      "giver_npc_id": 9500000424,
+      "prerequisite_quest_ids": [
+        3958812
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 441869,
+          "node_type": "quest-merry-vale-clues",
+          "quantity": 4,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441869, 441868, 4420183: in Merry Vale; name 77357."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Four notes. No footage shows the clues."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441871,
+          "npc_id": 9500000424,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441871."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 30,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 30 coins, as the caravan. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441729 to 441732: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958807,
+      "title_string_id": 441734,
+      "intro_text_string_id": 441733,
+      "description_string_id": 441735,
+      "end_text_string_id": 441736,
+      "giver_npc_id": 9500000424,
+      "prerequisite_quest_ids": [
+        3958806
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 441875,
+          "kinds": [
+            930010
+          ],
+          "count": 8,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441875, 441874, 4420185: in the caves in northwest Merry Vale."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Eight."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441877,
+          "npc_id": 9500000424,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441877."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 56,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 8 x 7 coins, as the bandits at Greenwood. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441733 to 441736: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958808,
+      "title_string_id": 441738,
+      "intro_text_string_id": 441737,
+      "description_string_id": 441739,
+      "end_text_string_id": 441740,
+      "giver_npc_id": 9500000424,
+      "prerequisite_quest_ids": [
+        3958807
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 441883,
+          "model_id": 1415102,
+          "count": 1,
+          "in_fight": 14151,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441881, 441883."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 441885,
+          "model_id": 1415103,
+          "count": 1,
+          "in_fight": 14151,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441885."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "text_string_id": 441887,
+          "model_id": 1415104,
+          "count": 1,
+          "in_fight": 14151,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441887."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 441889,
+          "npc_id": 9500000424,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441889."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention; the battle pays its own prizes. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441737 to 441740: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958809,
+      "title_string_id": 441742,
+      "intro_text_string_id": 441741,
+      "description_string_id": 441743,
+      "end_text_string_id": 441744,
+      "giver_npc_id": 9500000424,
+      "prerequisite_quest_ids": [
+        3958808
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 441893,
+          "npc_id": 9500000405,
+          "dialogue_string_id": 4420191,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441893, spoken 4420191."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 441895,
+          "node_type": "quest-cavern-seals",
+          "quantity": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441895, 4420193: the seals in the cultists' cave; name 441920."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Three. No footage shows them."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 441897,
+          "npc_id": 9500000405,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441897."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 30,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 30 coins, as the caravan. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441741 to 441744: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958810,
+      "title_string_id": 441746,
+      "intro_text_string_id": 441745,
+      "description_string_id": 441747,
+      "end_text_string_id": 441748,
+      "giver_npc_id": 9500000405,
+      "prerequisite_quest_ids": [
+        3958809
+      ],
+      "objectives": [
+        {
+          "kind": "visit_position",
+          "id": 1,
+          "text_string_id": 441901,
+          "zone_id": 0,
+          "position": [
+            -794.0,
+            -48.8,
+            -701.5
+          ],
+          "radius": 8.0,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441901, 4420195, 442598: the secret passage behind the mushrooms near the Den of Secrets. The client's own barrier, Necromancer's Lair Blocker, stands there."
+            },
+            {
+              "kind": "video",
+              "evidence": "mPiP5wZGwN8 0:05-0:50 shows the mushrooms and the passage."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Where the passage counts as found."
+            }
+          ]
+        },
+        {
+          "kind": "complete_dungeon",
+          "id": 2,
+          "text_string_id": 441903,
+          "encounter_id": 14152,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441903, 441900."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 441905,
+          "npc_id": 9500000424,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441905."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention; the battle pays its own prizes. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441745 to 441748: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958813,
+      "title_string_id": 4420198,
+      "intro_text_string_id": 4420197,
+      "description_string_id": 4420199,
+      "end_text_string_id": 4420200,
+      "giver_npc_id": 9500000424,
+      "prerequisite_quest_ids": [
+        3958810
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 4420203,
+          "npc_id": 9500000565,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 4420203, 4420199: in Sanctuary."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 98,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 98 coins, the largest known reward of these quests, as the queen's token of gratitude (4420200). No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 4420197 to 4420200: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958814,
+      "title_string_id": 5100108,
+      "intro_text_string_id": 5100107,
+      "description_string_id": 5100109,
+      "end_text_string_id": 5100110,
+      "giver_npc_id": 9500000565,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 5100113,
+          "npc_id": 9500000532,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100113, 5100109."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100107 to 5100110: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
     }
   ]
 }

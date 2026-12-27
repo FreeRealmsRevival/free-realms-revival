@@ -9337,6 +9337,60 @@
         "name_id": "Global.Text 441917.",
         "drop_table": "(R) Personal quest interaction; no inventory drop."
       }
+    },
+    {
+      "key": "quest-merry-vale-clues",
+      "name": "Suspicious Note",
+      "name_id": 77357,
+      "model_id": 585,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "model_id": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "scale": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "composite_effect_id": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "interact_range": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "cursor_id": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "hide_nameplate": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "placement_y_offset": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "name": "Global.Text 77357.",
+        "name_id": "Global.Text 77357.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-cavern-seals",
+      "name": "Mysterious Artifact",
+      "name_id": 441920,
+      "model_id": 1579,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "model_id": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "scale": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "composite_effect_id": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "interact_range": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "cursor_id": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "hide_nameplate": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "placement_y_offset": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "name": "Global.Text 441920.",
+        "name_id": "Global.Text 441920.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
     }
   ],
   "pools": [
@@ -14638,6 +14692,36 @@
         "zone_definition_id": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
         "node_type": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
         "max_active_nodes": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-merry-vale-clues",
+      "node_type": "quest-merry-vale-clues",
+      "zone_definition_id": 1,
+      "max_active_nodes": 4,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "zone_definition_id": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "node_type": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "max_active_nodes": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-cavern-seals",
+      "node_type": "quest-cavern-seals",
+      "zone_definition_id": 1,
+      "max_active_nodes": 3,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "zone_definition_id": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "node_type": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "max_active_nodes": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
         "respawn_seconds": "(R) As the other personal quest nodes."
       }
     }
@@ -35116,6 +35200,125 @@
         "position": "(R) In the ninja camp, on the grass; the spot is chosen.",
         "heading": "(R) Chosen.",
         "zone_definition_id": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them."
+      }
+    },
+    {
+      "id": 101373,
+      "pool_key": "quest-merry-vale-clues",
+      "zone_definition_id": 1,
+      "position": [
+        -1046,
+        -40.7,
+        -455
+      ],
+      "heading": 0.3,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) In the town, away from its shops; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it."
+      }
+    },
+    {
+      "id": 101374,
+      "pool_key": "quest-merry-vale-clues",
+      "zone_definition_id": 1,
+      "position": [
+        -1000,
+        -40.5,
+        -440
+      ],
+      "heading": 1.2,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) In the town, away from its shops; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it."
+      }
+    },
+    {
+      "id": 101375,
+      "pool_key": "quest-merry-vale-clues",
+      "zone_definition_id": 1,
+      "position": [
+        -975,
+        -39.9,
+        -395
+      ],
+      "heading": 2.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) In the town, away from its shops; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it."
+      }
+    },
+    {
+      "id": 101376,
+      "pool_key": "quest-merry-vale-clues",
+      "zone_definition_id": 1,
+      "position": [
+        -1060,
+        -40.6,
+        -400
+      ],
+      "heading": 2.9,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) In the town, away from its shops; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it."
+      }
+    },
+    {
+      "id": 101377,
+      "pool_key": "quest-cavern-seals",
+      "zone_definition_id": 1,
+      "position": [
+        -777,
+        -44.82,
+        -724
+      ],
+      "heading": 0.3,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) In the caverns that lead to the Den of Secrets; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them."
+      }
+    },
+    {
+      "id": 101378,
+      "pool_key": "quest-cavern-seals",
+      "zone_definition_id": 1,
+      "position": [
+        -774,
+        -47.75,
+        -690
+      ],
+      "heading": 1.5,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) In the caverns that lead to the Den of Secrets; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them."
+      }
+    },
+    {
+      "id": 101379,
+      "pool_key": "quest-cavern-seals",
+      "zone_definition_id": 1,
+      "position": [
+        -795,
+        -51.69,
+        -684
+      ],
+      "heading": 2.5,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) In the caverns that lead to the Den of Secrets; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them."
       }
     }
   ]

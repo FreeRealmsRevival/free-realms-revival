@@ -54877,8 +54877,20 @@
       "quests_given_text": [
         "Bixie-B-Gone (client 3272766846; spray caravan job); further Southern Wilds Heroes Journal quests with unknown titles: delve into the Bixie Hive (2925884091), find the missing caravan (3050504235), defeat Bixie Soldiers (3939074800), disrupt the Bixie Outpost (3940458382)"
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3958814,
+          "title": "The Way of the Wilds",
+          "title_string_id": 5100108,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100110, 5100113: Larkspur's welcome ends the errand."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [

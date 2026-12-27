@@ -1392,7 +1392,7 @@ impl Client {
             && !story_lines::PACKS.contains(&battle)
         {
             // The clan's tasks lead to dungeons that were there before; four battles are their own.
-            let older = (3_958_754..=3_958_810).contains(&id) && !(14145..=14150).contains(&battle)
+            let older = (3_958_754..=3_958_810).contains(&id) && !(14145..=14152).contains(&battle)
                 && quest.objectives[i]["kind"] != "collect_node";
             if !older {
                 return self.story_battle(quest, i, battle);

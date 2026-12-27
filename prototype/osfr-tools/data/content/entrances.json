@@ -401,6 +401,80 @@
           "evidence": "(R) Opens only while its goal is current; his own body opens it."
         }
       ]
+    },
+    {
+      "id": "wilds_den",
+      "kind": "starter",
+      "title": "Secrets of the Den",
+      "guid": 100003100055,
+      "encounter_id": 13161,
+      "name": "Mayor McFairy",
+      "name_id": 41231,
+      "model_id": 454,
+      "scale": 1.0,
+      "at": [
+        -801.0,
+        -51.53,
+        -682.0
+      ],
+      "heading": -0.834,
+      "roam": 0.0,
+      "fight": 14151,
+      "scene": "mv_den_of_secrets",
+      "quest_gate": {
+        "quest": 3958808,
+        "objectives": [
+          1,
+          2,
+          3
+        ]
+      },
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441880, 441885."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The Mayor waits at the Den only while one of these goals is current; the spot is chosen. His other body stays in town."
+        }
+      ]
+    },
+    {
+      "id": "wilds_necronomicus",
+      "kind": "starter",
+      "title": "Unmasking the Villain",
+      "guid": 100003100056,
+      "encounter_id": 13162,
+      "name": "Necronomicus",
+      "name_id": 440729,
+      "model_id": 4224,
+      "scale": 1.0,
+      "at": [
+        -788.0,
+        -49.08,
+        -702.0
+      ],
+      "heading": -1.571,
+      "roam": 0.0,
+      "fight": 14152,
+      "scene": "mv_necronomicus",
+      "quest_gate": {
+        "quest": 3958810,
+        "objectives": [
+          2
+        ]
+      },
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441900, 441903; Models.txt 4224."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The stranger of the caravan waits in the passage only while this goal is current; the spot is chosen."
+        }
+      ]
     }
   ],
   "held": [

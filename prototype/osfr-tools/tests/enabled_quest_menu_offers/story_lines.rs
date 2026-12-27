@@ -101,13 +101,16 @@ pub(super) const ROUTES: &[(u32, &[u32])] = &[
     (3_958_802, &[APPRENTICE]),
     (3_958_804, &[14001]),
     (3_958_805, &[DECEIVER, 14150]),
+    (3_958_807, &[CULTIST]),
+    (3_958_808, &[14151, 14151, 14151]),
+    (3_958_810, &[14152]),
 ];
 /// Enemies that open a fight of their own where they stand: the quest-gated ones of the invaded
 /// Glade, the unmasked one of Seaside, the ninjawugs, and the camps two lines hunt.
 pub(super) const PACKS: &[u32] = &[1_414_001, 1_414_002, 1_414_003, 1_414_004, 1_414_005, 1_414_006,
     1_414_007, 1_414_008, 1_414_009, 1_414_010, 1_414_011, 1_414_201, 1_414_202, 1_414_203,
     CRAY, FLOREN, VINEWOLF, SOUTH_SOLDIER, 1_415_902, 1_415_903, PATROLMAN,
-    APPRENTICE, DECEIVER];
+    APPRENTICE, DECEIVER, CULTIST];
 const SEASIDE: std::ops::RangeInclusive<u32> = 3_958_727..=3_958_737;
 const WUGACHUG: std::ops::RangeInclusive<u32> = 3_958_738..=3_958_749;
 const CRAY: u32 = 930_008;
@@ -117,6 +120,7 @@ const SOUTH_SOLDIER: u32 = 1_415_901;
 const PATROLMAN: u32 = 3460;
 const APPRENTICE: u32 = 3499;
 const DECEIVER: u32 = 4118;
+const CULTIST: u32 = 930_010;
 /// Eddie's wolves of Thistlerow.
 pub(super) const VINEWOLF: u32 = 2872;
 pub(super) const HUNTER: u32 = 930_017;
@@ -129,6 +133,7 @@ pub(super) fn camp_member(kind: u32) -> u64 {
         PATROLMAN => "bandit_patrolman",
         APPRENTICE => "ninja_apprentice",
         DECEIVER => "ninja_deceiver",
+        CULTIST => "w58_fairy_cultist_l3_enemy",
         _ => "floren",
     };
     let camps = read_json(&content_dir().join("field_camps.json"));
@@ -637,6 +642,17 @@ fn jojo_becomes_a_ninja_and_knows_a_detective() {
     let fixture = world(battles::battle_fixture());
     let mut client = hero(&fixture, 3_958_801, 20);
     for id in (3_958_801..=3_958_805).chain([3_958_812]) {
+        play(&fixture, &mut client, id, &[]);
+    }
+}
+
+/// Shaggy's case from the first clue to the villain, the Captain's thanks, and the errand that
+/// sends a player to Larkspur, open from the start.
+#[test]
+fn merry_vale_is_rid_of_the_kidnappers() {
+    let fixture = world(battles::battle_fixture());
+    let mut client = hero(&fixture, 3_958_806, 20);
+    for id in (3_958_806..=3_958_810).chain([3_958_813, 3_958_814]) {
         play(&fixture, &mut client, id, &[]);
     }
 }

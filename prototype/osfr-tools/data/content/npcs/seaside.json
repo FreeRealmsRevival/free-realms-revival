@@ -8772,17 +8772,42 @@
               "evidence": "Global.Text 442647, 442623: this NPC's offer."
             }
           ]
+        },
+        {
+          "quest_id": 3958814,
+          "title": "The Way of the Wilds",
+          "title_string_id": 5100108,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100107, 5100108: this offer."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
         3958727,
-        3958738
+        3958738,
+        3958814
       ],
       "quests_given_text": [
         "Troubled Waters (title 2309051198) opens the chapter [inferred from the Heroes Journal wiki text and the client title]; Seaside Report (title 1179595277) closes it. The NPCs - Sanctuary page lists a wiki-only \"Troubling Waters\"; the client title is \"Troubled Waters\""
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3958813,
+          "title": "No More Necro(nomicus)",
+          "title_string_id": 4420198,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 4420200, 4420203: the queen's thanks."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
