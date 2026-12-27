@@ -348,7 +348,7 @@ def hangs(tools: Path, folder: Path) -> list:
 def waits(tools: Path, folder: Path, crash: bool = False) -> list:
     """The second world hangs with the gift lock. This program holds the lock in its place, until that world is ended."""
     import fcntl
-    world = Hosted(tools, folder, 1)
+    world = Hosted(tools, folder, 2)
     how = "a first world that crashes meanwhile" if crash else "a first world that only waits for it"
     first, second = world.pid(1), world.pid(2)
     gifts = (world.data / "state.playing/gifts").open("r+b")
@@ -371,7 +371,8 @@ def waits(tools: Path, folder: Path, crash: bool = False) -> list:
             world.check("the first world has started again", good)
         else:
             world.check("the first world was not ended", world.pid(1) == first and not world.said("The game server"))
-        came = world.result(world.swarm(0, 1, world.one, 0.1))
+        # Another one: whoever waited at the lock has been let in by now, though the program that asked is gone.
+        came = world.result(world.swarm(1, 1, world.one, 0.1))
         world.check("and lets players in", came["in_at_end"] == 1, came["refused"])
         world.check("the second world runs again", world.wait_for(lambda: world.pid(2) not in (0, second)))
     finally:
