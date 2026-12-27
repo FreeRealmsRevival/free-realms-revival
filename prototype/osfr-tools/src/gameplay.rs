@@ -4082,6 +4082,9 @@ impl Gameplay {
                         return Ok(out);
                     }
                     if self.direct_quests && let Some(window) = self.opening()?.window(guid) {
+                        if let Some(refused) = self.busy_interaction_refusal() {
+                            return Ok(refused);
+                        }
                         out.replies.push(self.opening_window_packet(&window, character.guid)?);
                         return Ok(out);
                     }

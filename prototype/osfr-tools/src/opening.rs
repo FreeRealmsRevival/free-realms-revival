@@ -245,6 +245,10 @@ pub struct OpeningWindow {
 /// 3caQP-As968, 318 to 418 s). Talk to Captain Sunspark has no lines, so it opens none (R).
 const UNSPOKEN_TITLES: [u32; 2] = [4419559, 5100609];
 
+/// Cooking 101, Gear Up! and One More Gloam: the person before the giver spoke their offer line
+/// ("Go talk to Mae..."). Here the giver asks, so the window shows the description instead (R).
+const OFFERED_BY_ANOTHER: [u32; 3] = [4420050, 4420058, 4420082];
+
 /// One objective for the player. The content's own wording is a worker's note in places, and saves
 /// hold its hash, so it is put right here.
 pub fn goal_line(goal: &OpeningObjective, count: u32) -> String {
@@ -593,7 +597,13 @@ impl OpeningEngine {
             quest_id: stage.id,
             actor,
             ends,
-            text_id: if ends { stage.title_id + 2 } else { stage.title_id.saturating_sub(1) },
+            text_id: if ends {
+                stage.title_id + 2
+            } else if OFFERED_BY_ANOTHER.contains(&stage.title_id) {
+                stage.description_id
+            } else {
+                stage.title_id.saturating_sub(1)
+            },
             title_id: stage.title_id,
             description_id: stage.description_id,
             reward: stage.reward.clone(),

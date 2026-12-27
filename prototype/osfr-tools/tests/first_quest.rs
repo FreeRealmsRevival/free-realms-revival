@@ -10,7 +10,7 @@ mod gateway_packets;
 use gateway_packets::{body, interact, login_with_version, select, wrap};
 use osfr_tools::{
     character_store::CharacterState, chat, gameplay::GameplayState, gateway::Gateway,
-    startup_world::parse_add_npc,
+    startup_world::{parse_add_npc, NpcSpawn},
 };
 use serde_json::Value;
 use std::{
@@ -25,6 +25,10 @@ const HEROS_JOURNAL: u32 = 910_001;
 const LAST_BEST_HOPE: u32 = 910_002;
 /// "Defend Darkthorne from the Gloam".
 const DEFEND: u32 = 4_419_610;
+/// The Farnums' names. The world's own rows draw them, by these ids and without a literal name.
+const PAPPY: i32 = 19_091;
+const MAE: i32 = 46_913;
+const CLEETUS: i32 = 5_101_863;
 
 /// The release content, built once per test binary.
 fn release() -> &'static Path {
@@ -47,7 +51,7 @@ struct Player {
     now: u64,
     darkthorne: u64,
     book: u64,
-    pappy: Option<u64>,
+    npcs: Vec<NpcSpawn>,
 }
 
 impl Player {
@@ -62,21 +66,22 @@ impl Player {
     fn load(state: CharacterState, saved: Option<GameplayState>) -> Self {
         let content = release();
         let gateway = Gateway::load_live(None, state, content, saved).unwrap();
-        let mut player = Self { gateway, now: 0, darkthorne: 0, book: 0, pappy: None };
+        let mut player = Self { gateway, now: 0, darkthorne: 0, book: 0, npcs: Vec::new() };
         let manifest: Value =
             serde_json::from_slice(&fs::read(content.join("startup/manifest.json")).unwrap()).unwrap();
         let version = manifest["client_version"].as_str().unwrap();
         player.gateway.handle_at(&login_with_version(GUID, version), 0).unwrap();
         let world = player.loaded();
-        let named = |name: &str| {
-            let drawn = world.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]));
-            let mut npcs = drawn.filter_map(|p| parse_add_npc(p).ok());
-            npcs.find(|npc| npc.npc_name == name).map(|npc| npc.actor_id)
-        };
-        player.darkthorne = named("Darkthorne").expect("Darkthorne");
-        player.book = named("Hero's Journal").expect("the book");
-        player.pappy = named("Pappy Farnum");
+        let drawn = world.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]));
+        player.npcs = drawn.filter_map(|p| parse_add_npc(p).ok()).collect();
+        let named = |name: &str| player.npcs.iter().find(|npc| npc.npc_name == name).map(|npc| npc.actor_id);
+        (player.darkthorne, player.book) =
+            (named("Darkthorne").expect("Darkthorne"), named("Hero's Journal").expect("the book"));
         player
+    }
+
+    fn farnum(&self, name: i32) -> u64 {
+        self.npcs.iter().find(|npc| npc.name_string_id == name).expect("a Farnum").actor_id
     }
 
     fn send(&mut self, inner: &[u8]) -> Packets {
@@ -171,7 +176,7 @@ fn an_opening_quest_ends_with_its_end_screen() {
     save.character.position = [-2182.0, -31.5, 328.0];
     let mut player = Player::load(save.character, save.gameplay);
     let before = coins(&player);
-    let pappy = player.pappy.expect("Pappy Farnum");
+    let pappy = player.farnum(PAPPY);
     let screen = player.talk(pappy);
     let end = screen.iter().find(|p| p.starts_with(&[49, 0, 13, 0])).expect("the end screen");
     assert_eq!(end[18..22], PAPPY_THANKS.to_le_bytes());
@@ -184,6 +189,50 @@ fn an_opening_quest_ends_with_its_end_screen() {
     let after = coins(&player);
     player.send(&close);
     assert_eq!(coins(&player), after, "a second close pays nothing");
+}
+
+/// A yes that comes too late: the client keeps its bars down until 26/29.
+#[test]
+fn a_refused_yes_gives_the_bars_back() {
+    let mut player = Player::new();
+    player.read_the_book();
+    player.talk(player.darkthorne);
+    let mut save = player.gateway.snapshot();
+    save.character.position = [-2182.0, -31.5, 328.0];
+    let mut away = Player::load(save.character, save.gameplay);
+    let refused = away.answer(LAST_BEST_HOPE, true);
+    assert!(!refused.iter().any(|p| p.starts_with(&[49, 0, 3, 0])), "too far away, yet added");
+    assert!(refused.iter().any(|p| p.starts_with(&[26, 0, 29, 0])));
+}
+
+/// Nobody sends the player to themselves: these three offers show the quest's description.
+#[test]
+fn the_farnums_do_not_offer_as_somebody_else() {
+    let content: Value =
+        serde_json::from_slice(&fs::read(release().join("opening.json")).unwrap()).unwrap();
+    for (quest, giver, position) in [
+        (910_004, MAE, [-2112.8, -56.5, 208.5]),
+        (910_005, CLEETUS, [-2078.4, -55.6, 200.8]),
+        (910_008, PAPPY, [-2182.0, -31.5, 328.0]),
+    ] {
+        let mut save = Player::new().gateway.snapshot();
+        let stages = &mut save.gameplay.as_mut().unwrap().opening.as_mut().unwrap().stages;
+        let rows = content["stages"].as_array().unwrap();
+        for row in rows.iter().take_while(|row| row["id"] != quest) {
+            let stage = stages.get_mut(&(row["id"].as_u64().unwrap() as u32)).unwrap();
+            (stage.accepted, stage.completed, stage.rewarded) = (true, true, true);
+            let goals = row["objectives"].as_array().unwrap();
+            stage.counts = goals.iter().map(|goal| goal["required"].as_u64().unwrap() as u32).collect();
+        }
+        save.character.position = position;
+        let mut player = Player::load(save.character, save.gameplay);
+        let window = player.talk(player.farnum(giver));
+        assert_eq!(offer(&window), Some(quest));
+        let packet = window.iter().find(|p| p.starts_with(&[49, 0, 1, 0])).unwrap();
+        let row = rows.iter().find(|row| row["id"] == quest).unwrap();
+        let text = u32::from_le_bytes(packet[10..14].try_into().unwrap());
+        assert_eq!(u64::from(text), row["description_id"].as_u64().unwrap());
+    }
 }
 
 #[test]
