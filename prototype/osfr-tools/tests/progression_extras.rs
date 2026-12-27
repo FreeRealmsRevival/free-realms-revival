@@ -807,7 +807,6 @@ const WAITING: &[(&str, &str)] = &[
     ("pvp_duel_won_with_gleam", "the Gleam Strength buff is not in the game"),
     ("pvp_duel_won_with_gloam", "the Gloam Power buff is not in the game"),
     ("pvp_duel_won_with_buff", "neither the Gleam Strength nor the Gloam Power buff is in the game"),
-    ("spooktacular_great_scare", "The Great Scare quest is not built"),
     ("love_arrows_hit_stone_heart", "the Stone Heart arrow game is not built"),
     // A68: live 2014 rows with no counter yet.
 ];

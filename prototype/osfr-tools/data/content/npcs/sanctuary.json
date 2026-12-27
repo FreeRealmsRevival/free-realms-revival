@@ -27347,7 +27347,9 @@
         "Pixiewood Hills"
       ],
       "quests_given": [],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        2287
+      ],
       "quests_given_text": [
         "The Great Scare"
       ],

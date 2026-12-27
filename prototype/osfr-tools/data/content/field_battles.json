@@ -86,6 +86,13 @@
       "920001": {"name": "Gloam Creature", "name_id": 5101961, "title_id": 5101961, "objective_id": 76355, "count": 1},
       "920002": {"name": "Mac", "name_id": 5100344, "title_id": 5100344, "objective_id": 76355, "count": 1},
       "1415903": {"name": "Buzzuz", "name_id": 440714, "title_id": 440714, "objective_id": 441787, "count": 1},
+      "930024": {
+        "name": "The Pumpkin Prince",
+        "name_id": 414863,
+        "title_id": 414863,
+        "objective_id": 416121,
+        "count": 1
+      },
       "930041": {
         "name": "One of Three",
         "name_id": 5102446,

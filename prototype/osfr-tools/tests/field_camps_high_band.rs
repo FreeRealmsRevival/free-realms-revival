@@ -303,7 +303,7 @@ fn the_high_camps_use_verified_w102_centres_and_unique_guids() {
             );
         }
     }
-    assert_eq!(areas.len(), 35, "35 actors carry a spawn area");
+    assert_eq!(areas.len(), 38, "38 actors carry a spawn area");
     assert_eq!(guids.len(), enemies.len(), "every field actor has its own GUID");
 
     for (index, (guid, level, area, reference_guid)) in HIGH.into_iter().enumerate() {

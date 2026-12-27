@@ -7530,6 +7530,153 @@
           "evidence": "(R) 3 m to either side of the Gloam Creature's spot (3000010), on the level ground T730 sampled around it. That quest is done before this one starts. Fighting values as at the Seaside; it does not attack by itself so near the farm. Look owed."
         }
       ]
+    },
+    {
+      "guid": 131000102040,
+      "definition_id": 930024,
+      "model_id": 1702,
+      "name_id": 414863,
+      "name": "The Pumpkin Prince",
+      "texture_alias": "",
+      "position": [
+        74.39,
+        27.57,
+        363.16
+      ],
+      "max_health": 420,
+      "damage": 8,
+      "boss": false,
+      "power_up_table": "standard",
+      "respawn_seconds": 60,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "quest_ids": [],
+      "level": 5,
+      "live_event": "prince_snowhill",
+      "spawn_area": {
+        "id": "EV-PA",
+        "centre": [
+          74.39,
+          27.57,
+          363.16
+        ],
+        "radius": 3.0,
+        "count": 1
+      },
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 414863 'The Pumpkin Prince' and 416810 'The Pumpkin Prince is terrorizing Snowhill!'."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte wiki, FR_Quest:The_Great_Scare and fr_minigame:The_Pumpkin_Prince (search extracts of 2026-12-27): Ghost Hunter in Pixiewood Hills gives it; every half hour a message to the whole world names the town the Pumpkin Prince terrorizes, Snowhill, Bristlewood or Stillwater Crossing."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The place is ours, on open ground near the town's warpstone by the terrain files. Level is that of enemies.json 930024, health and damage are those of Buzzuz, the other boss one player meets alone, before the level scale; respawn, walk and leash are local policy."
+        }
+      ],
+      "attacks_in_overworld": false
+    },
+    {
+      "guid": 131000102041,
+      "definition_id": 930024,
+      "model_id": 1702,
+      "name_id": 414863,
+      "name": "The Pumpkin Prince",
+      "texture_alias": "",
+      "position": [
+        -545.36,
+        -67.39,
+        2210.06
+      ],
+      "max_health": 420,
+      "damage": 8,
+      "boss": false,
+      "power_up_table": "standard",
+      "respawn_seconds": 60,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "quest_ids": [],
+      "level": 5,
+      "live_event": "prince_bristlewood",
+      "spawn_area": {
+        "id": "EV-PB",
+        "centre": [
+          -545.36,
+          -67.39,
+          2210.06
+        ],
+        "radius": 3.0,
+        "count": 1
+      },
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 414863 'The Pumpkin Prince' and 416811 'The Pumpkin Prince is terrorizing Bristlewood!'."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte wiki, FR_Quest:The_Great_Scare and fr_minigame:The_Pumpkin_Prince (search extracts of 2026-12-27): Ghost Hunter in Pixiewood Hills gives it; every half hour a message to the whole world names the town the Pumpkin Prince terrorizes, Snowhill, Bristlewood or Stillwater Crossing."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The place is ours, on open ground near the town's warpstone by the terrain files. Level is that of enemies.json 930024, health and damage are those of Buzzuz, the other boss one player meets alone, before the level scale; respawn, walk and leash are local policy."
+        }
+      ],
+      "attacks_in_overworld": false
+    },
+    {
+      "guid": 131000102042,
+      "definition_id": 930024,
+      "model_id": 1702,
+      "name_id": 414863,
+      "name": "The Pumpkin Prince",
+      "texture_alias": "",
+      "position": [
+        -1236.0,
+        -51.37,
+        801.41
+      ],
+      "max_health": 420,
+      "damage": 8,
+      "boss": false,
+      "power_up_table": "standard",
+      "respawn_seconds": 60,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "quest_ids": [],
+      "level": 5,
+      "live_event": "prince_stillwater",
+      "spawn_area": {
+        "id": "EV-PC",
+        "centre": [
+          -1236.0,
+          -51.37,
+          801.41
+        ],
+        "radius": 3.0,
+        "count": 1
+      },
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 414863 'The Pumpkin Prince' and 416809 'The Pumpkin Prince is terrorizing Stillwater Crossing!'."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte wiki, FR_Quest:The_Great_Scare and fr_minigame:The_Pumpkin_Prince (search extracts of 2026-12-27): Ghost Hunter in Pixiewood Hills gives it; every half hour a message to the whole world names the town the Pumpkin Prince terrorizes, Snowhill, Bristlewood or Stillwater Crossing."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The place is ours, on open ground near the town's warpstone by the terrain files. Level is that of enemies.json 930024, health and damage are those of Buzzuz, the other boss one player meets alone, before the level scale; respawn, walk and leash are local policy."
+        }
+      ],
+      "attacks_in_overworld": false
     }
   ]
 }

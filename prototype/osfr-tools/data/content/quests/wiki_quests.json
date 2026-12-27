@@ -60864,6 +60864,59 @@
       "live_event": "lost_treasures",
       "repeatable": true,
       "repeat_hours": 24
+    },
+    {
+      "id": 2287,
+      "title_string_id": 416778,
+      "intro_text_string_id": 432125,
+      "giver_npc_id": 9500000485,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 416121,
+          "model_id": 930024,
+          "count": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "The journal record of quest 2287 (notes/Research/original-quest-coverage.json): goal 17882, Global.Text 416121 'Defeat the Pumpkin Prince'."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte wiki, FR_Quest:The_Great_Scare and fr_minigame:The_Pumpkin_Prince (search extracts of 2026-12-27): Ghost Hunter in Pixiewood Hills gives it; every half hour a message to the whole world names the town the Pumpkin Prince terrorizes, Snowhill, Bristlewood or Stillwater Crossing."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 75,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The wiki names a Prince's Treasure Chest as the reward; its contents are not recorded and no item of that name is in the client's table."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "The journal record of quest 2287: title 416778, description 432127. Global.Text 432125 (offer) and 432128 (end) stand in the same block."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte wiki, FR_Quest:The_Great_Scare and fr_minigame:The_Pumpkin_Prince (search extracts of 2026-12-27): Ghost Hunter in Pixiewood Hills gives it; every half hour a message to the whole world names the town the Pumpkin Prince terrorizes, Snowhill, Bristlewood or Stillwater Crossing. Once it is done, the Prince can still be fought."
+        }
+      ],
+      "description_string_id": 432127,
+      "enabled": true,
+      "end_text_string_id": 432128,
+      "live_event": "halloween"
     }
   ]
 }
