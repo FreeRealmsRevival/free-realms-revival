@@ -1859,7 +1859,7 @@ impl Gameplay {
         self.quest_markers.spawned.clear();
         // Login catch-up is not a new in-world celebration.
         self.achievement_session.player = None;
-        if let Some(replies) = self.housing_loaded().or_else(|| self.minigame_scene_loaded()) {
+        if let Some(replies) = self.housing_loaded().or_else(|| self.minigame_scene_loaded(now_ms)) {
             return Ok(Outcome {
                 replies,
                 ..Outcome::default()

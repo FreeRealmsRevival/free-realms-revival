@@ -387,7 +387,7 @@ impl Gameplay {
     }
 
     /// L931: the arena's held start records after its Loaded (`initialize_world`).
-    pub(super) fn derby_arena_loaded(&mut self) -> Option<Vec<Vec<u8>>> {
-        self.derby.as_mut()?.arena_loaded()
+    pub(super) fn derby_arena_loaded(&mut self, now_ms: u64) -> Option<Vec<Vec<u8>>> {
+        self.derby.as_mut()?.arena_loaded(now_ms)
     }
 }
