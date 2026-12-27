@@ -150,6 +150,11 @@ impl Gameplay {
         {
             return true;
         }
+        self.quest_step_closed(battle)
+    }
+
+    /// The quest step that opens `battle` is not the player's current one.
+    pub(super) fn quest_step_closed(&self, battle: u32) -> bool {
         let Some(engine) = self.encounter.as_ref() else { return false };
         engine.entrances().is_some_and(|table| table.entrances.iter().any(|row| {
             row.quest_gate.as_ref().is_some_and(|gate| {
