@@ -346,6 +346,15 @@ fn whole_copies_are_listed_restored_and_deleted_by_name() {
         accounts(&root); // the server's own loader
         play(&root, 100);
     }
+    // A copy of a world that the new server had already used keeps the note, so it is not taken for an older one.
+    let note = |to: &str| fs::write(root.join("state/world-format.json"), to).unwrap();
+    note("the first");
+    let used = keep();
+    play(&root, 100);
+    note("the second");
+    pc.restore(used.file_name().unwrap().to_str().unwrap()).unwrap();
+    assert_eq!(fs::read_to_string(root.join("state/world-format.json")).unwrap(), "the first");
+    accounts(&root);
     pc.forget(&own).unwrap();
     assert!(!first.exists() && theirs.exists());
     assert!(pc.forget("auto-backup-../state").is_err() && pc.forget("state").is_err() && root.join("state").exists());

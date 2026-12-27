@@ -29,7 +29,8 @@ const ASIDE_BEFORE: &str = "aside-";
 /// All that may be in the file. A name or a field that the server gains later has to be looked at
 /// and added here: until then nothing new is sealed, which the
 /// player is told.
-const FILES: [&str; 15] = [
+const FILES: [&str; 16] = [
+    "card_events.json",
     "cheats-used.json",
     "character.json",
     "character.social.json",

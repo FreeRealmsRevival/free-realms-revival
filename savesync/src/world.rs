@@ -547,7 +547,7 @@ impl World {
             }
         }
         let first = mine.is_none_or(|mine| mine.header.world != theirs.header.world);
-        self.install(theirs, tip, first)
+        self.install(theirs, tip, first, &self.state())
     }
 
     /// The player of this device gave up a world that cannot be read. If it can be by now, they did not
@@ -767,25 +767,28 @@ impl World {
         if remainder(&from) {
             return Err(Error::NoWorld);
         }
+        // A whole copy comes back with its own note of the server that wrote it, or without one: then the next server
+        // knows it for an older version's world.
+        let notes = if self.copied(name).is_some() { from.clone() } else { self.state() };
         // As it is now: it may have been played after its last revision, or never have had one.
         let kept = match self.describe(&from, 0) {
             Ok(Some((kept, ..))) => kept,
             // No server can repair this, and it would look like a world with a new character.
             Err(error @ Error::SaveMissing(_)) => return Err(error),
-            _ => return self.restore_as_it_is(&from),
+            _ => return self.restore_as_it_is(&from, &notes),
         };
         self.accepts(&kept.header)?;
         let mine = self.revise(0).ok().flatten();
         let others: Vec<&Header> = mine.iter().map(|mine| &mine.header).collect();
         let tip = settle(&kept.header, &others)?;
         let first = mine.as_ref().is_none_or(|mine| mine.header.world != kept.header.world);
-        self.install(&kept, tip, first)
+        self.install(&kept, tip, first, &notes)
     }
 
     /// File by file, since only the server can read or repair it. The app's own check is left out:
     /// it may refuse what the server repairs at its next start. The world comes back without its
     /// revision, because its files need not be those of it: the next sync then asks the player.
-    fn restore_as_it_is(&self, from: &Path) -> Result<Imported> {
+    fn restore_as_it_is(&self, from: &Path, notes: &Path) -> Result<Imported> {
         if let Some(known) = lineage(from)? {
             self.accepts(&known.tip)?;
         }
@@ -801,7 +804,7 @@ impl World {
                     never_played(&staging.join(&path))?;
                 }
             }
-            let closed = self.keep_lists(&staging, accounts.as_ref().is_none_or(Accounts::has_others), true)?;
+            let closed = self.keep_lists(&staging, accounts.as_ref().is_none_or(Accounts::has_others), true, notes)?;
             if let Some(accounts) = accounts {
                 remove(&staging.join(accounts::FILE))?;
                 write_new(&staging.join(accounts::FILE), &self.with_our_keys(accounts)?)?;
@@ -818,13 +821,14 @@ impl World {
     /// The other device's list stayed there, and hosting without one lets anyone in. So where
     /// others play in a world for the first time on this device, and it has no list, it gets an
     /// empty one: nobody new. True if so. `first`: the world here was another, or none.
-    fn keep_lists(&self, staging: &Path, others: bool, first: bool) -> Result<bool> {
+    /// `notes`: the folder whose note of the last server goes with the world.
+    fn keep_lists(&self, staging: &Path, others: bool, first: bool, notes: &Path) -> Result<bool> {
         let lists: Vec<&str> = LISTS.into_iter().filter(|name| self.state().join(name).exists()).collect();
         for name in &lists {
             write_new(&staging.join(name), &fs::read(self.state().join(name))?)?;
         }
         // Without it the server would put a copy of the world aside after each sync: the one from here is a backup already.
-        if let Ok(format) = fs::read(self.state().join(WORLD_FORMAT)) {
+        if let Ok(format) = fs::read(notes.join(WORLD_FORMAT)) {
             write_new(&staging.join(WORLD_FORMAT), &format)?;
         }
         let closed = lists.is_empty() && others && (first || !self.accounts_here().is_some_and(|here| here.has_others()));
@@ -844,8 +848,8 @@ impl World {
         Accounts::read(&fs::read(self.state().join(accounts::FILE)).ok()?).ok()
     }
 
-    /// `first`: this device had no world, or an unrelated one.
-    fn install(&self, world: &Snapshot, tip: Header, first: bool) -> Result<Imported> {
+    /// `first`: this device had no world, or an unrelated one. `notes`: see [`Self::keep_lists`].
+    fn install(&self, world: &Snapshot, tip: Header, first: bool, notes: &Path) -> Result<Imported> {
         let staging = self.root.join("state.incoming");
         let mut files: Files = tip.files.iter().map(|file| file.path.clone()).zip(world.files.iter().cloned()).collect();
         files.retain(|path, _| !is_note(path));
@@ -855,7 +859,7 @@ impl World {
 
         let staged = (|| {
             write_world(&staging, files.iter())?;
-            let closed = self.keep_lists(&staging, others, first)?;
+            let closed = self.keep_lists(&staging, others, first, notes)?;
             write_lineage(&staging, &Lineage::new(tip))?;
             match &self.check {
                 Some(check) => check(&staging).map_err(|why| Error::Refused(shown(&why, 200)))?,
