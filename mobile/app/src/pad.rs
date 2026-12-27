@@ -107,6 +107,9 @@ impl Kind {
             (Self::Switch, Button::LeftTrigger) => ("ZL", GREY),
             (Self::Switch, Button::RightTrigger) => ("ZR", GREY),
             (_, Button::Menu) => ("menu", GREY),
+            // Pressed down.
+            (Self::PlayStation, Button::RightStick) => ("R3", GREY),
+            (_, Button::RightStick) => ("RS", GREY),
             _ => ("", GREY),
         }
     }
