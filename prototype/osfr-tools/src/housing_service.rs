@@ -1666,9 +1666,9 @@ impl HousingService {
         })
     }
 
-    /// Whether the piece behind an actor stands in the lot.
-    pub(crate) fn stands(&self, house: u64, actor: u64) -> bool {
-        self.housing.has_fixture(house, actor & !FIXTURE_ACTOR_BIT)
+    /// Where the piece behind an actor stands in the lot; `None` when it was taken away.
+    pub(crate) fn place_of(&self, house: u64, actor: u64) -> Option<[f32; 3]> {
+        self.housing.fixture_position(house, actor & !FIXTURE_ACTOR_BIT)
     }
 
     /// The launch pad under `position` for a visitor who is not decorating: where it lies, and its

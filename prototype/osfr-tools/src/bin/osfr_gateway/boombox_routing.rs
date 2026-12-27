@@ -4,7 +4,7 @@
 //! who has seen it, when it ends) live in the library; this only finds the owner's pose and
 //! queues the packets. A refused queue is logged and skips only that recipient.
 use super::*;
-use osfr_tools::boombox::{Boomboxes, Catalogue, Sends};
+use osfr_tools::boombox::{Boomboxes, Catalogue, Floor, Sends};
 use osfr_tools::client_areas::unix_now_ms;
 
 /// T536: the world's permanent boxes (the extra NPC rows naming a boombox), read once at startup
@@ -65,6 +65,8 @@ pub(super) fn tick(world: &mut SharedWorld, sessions: &mut SessionMap, now_ms: u
         let (areas, unix_ms) = (&world.client_areas, unix_now_ms());
         let running = |key: &str| areas.calendar().is_running(key, areas, unix_ms);
         world.boomboxes.follow_events(&running);
+        let floors = running_floors(world, sessions);
+        world.boomboxes.follow_floors(&floors);
         // T537: the summoned pets ride along, so a dancer's pet dances too.
         let sends = world
             .boomboxes
@@ -79,6 +81,18 @@ pub(super) fn tick(world: &mut SharedWorld, sessions: &mut SessionMap, now_ms: u
         world.players.clear_temporary_models();
         event(json!({"event": "boombox_tick_failed", "reason": error.to_string()}));
     }
+}
+
+/// The dance floors that run in houses with somebody in them.
+fn running_floors(world: &SharedWorld, sessions: &SessionMap) -> Vec<Floor> {
+    let floors = osfr_tools::gameplay::dance_floors();
+    let place = |(house, guid, position)| {
+        let zone = (sessions.values())
+            .filter(|session| session.gateway.visiting_house() == Some(house))
+            .find_map(|session| Some(world.players.get(session.id)?.zone))?;
+        Some(Floor { guid, zone, position })
+    };
+    floors.into_iter().filter_map(place).collect()
 }
 
 /// Queue each packet on its recipient's session (`owner` is the session being dispatched, which

@@ -1022,8 +1022,8 @@ impl Housing {
         Ok(lot.farm.get_or_insert_default())
     }
 
-    pub(crate) fn has_fixture(&self, house: u64, fixture: u64) -> bool {
-        self.lots.get(&house).is_some_and(|lot| lot.fixtures.contains_key(&fixture))
+    pub(crate) fn fixture_position(&self, house: u64, fixture: u64) -> Option<[f32; 3]> {
+        Some(self.lots.get(&house)?.fixtures.get(&fixture)?.transform.position)
     }
 
     /// A teleporter was put down, by the owner or by somebody who may build here.

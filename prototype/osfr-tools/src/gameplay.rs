@@ -93,6 +93,7 @@ mod movie;
 mod harley;
 mod mitch;
 mod house_music;
+pub use house_music::dance_floors;
 mod house_race;
 mod noggle_pads;
 mod npc;
