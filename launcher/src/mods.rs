@@ -39,7 +39,7 @@ const DRESSED: &str = "osfr-mods";
 const MANIFEST: &str = "mod.json";
 const TOO_NEW: &str = "This mod needs a newer launcher. Open the launcher again: it offers its own update when it starts.";
 /// The newest format; the server has the same (`osfr_tools::mods::FORMAT`), and says there what needs it.
-pub const FORMAT: u32 = 3;
+pub const FORMAT: u32 = 4;
 const LIST: &str = "Assets_manifest.txt";
 const MAX_MANIFEST: u64 = 64 * 1024;
 const MAX_FILE: u64 = 64 * 1024 * 1024;

@@ -91,8 +91,41 @@ impl Rig {
         Self::build(count, true, BATTLE, job, level)
     }
 
+    /// One party of all `count` players at the marker, whose battle runs as `fight`: a fight file
+    /// laid over the content for this rig alone.
+    pub fn party_with_fight(count: usize, fight: &serde_json::Value) -> Self {
+        let mut rig = Self::build_with(count, false, BATTLE, BRAWLER, 12, Some(fight));
+        for guid in PLAYERS[1..count].iter().copied() {
+            rig.form_party_of(A, guid);
+        }
+        rig
+    }
+
     fn build(count: usize, grouped: bool, battle: u32, job: i32, level: u32) -> Self {
-        let seed = field_battle_fixture::Fixture::new();
+        Self::build_with(count, grouped, battle, job, level, None)
+    }
+
+    fn build_with(
+        count: usize,
+        grouped: bool,
+        battle: u32,
+        job: i32,
+        level: u32,
+        fight: Option<&serde_json::Value>,
+    ) -> Self {
+        let mut seed = field_battle_fixture::Fixture::new();
+        if let Some(fight) = fight {
+            let content = seed.root.join("content");
+            fs::create_dir_all(content.join("fights")).unwrap();
+            for entry in fs::read_dir(&seed.content).unwrap() {
+                let entry = entry.unwrap();
+                fs::hard_link(entry.path(), content.join(entry.file_name()))
+                    .or_else(|_| fs::copy(entry.path(), content.join(entry.file_name())).map(|_| ()))
+                    .unwrap();
+            }
+            fs::write(content.join(format!("fights/{}.json", fight["id"])), fight.to_string()).unwrap();
+            seed.content = content;
+        }
         let root = seed.root.join("server");
         fs::create_dir_all(root.join("characters")).unwrap();
         let battles = field_battle_fixture::battles();
@@ -422,8 +455,8 @@ impl Rig {
         }
     }
 
-    /// `guid` clicks the battle marker, presses Go, and loads into the arena. Returns its run.
-    pub fn starts_battle(&mut self, guid: u64) -> i32 {
+    /// `guid` clicks the battle marker and presses Go.
+    pub fn presses_go(&mut self, guid: u64) {
         let seat = Self::seat(guid);
         let battles = field_battle_fixture::battles();
         let marker = field_battle_fixture::u64_field(
@@ -446,6 +479,12 @@ impl Rig {
         self.bot(guid)
             .send_message(&bot::wrap(&field_battle_fixture::go(&details)), "41/108")
             .unwrap();
+    }
+
+    /// `guid` clicks the battle marker, presses Go, and loads into the arena. Returns its run.
+    pub fn starts_battle(&mut self, guid: u64) -> i32 {
+        let seat = Self::seat(guid);
+        self.presses_go(guid);
         self.until("the player in the arena", |rig| {
             rig.host(move |s| {
                 s.test_location(guid)

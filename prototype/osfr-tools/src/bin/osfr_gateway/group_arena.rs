@@ -9,6 +9,8 @@ use osfr_tools::encounter::{EncounterPhase, FieldParticipant, SharedArena, is_pi
 /// PB2 group play (shared credit, field parties, member jobs), ticked with the arenas.
 #[path = "group_play.rs"]
 pub(crate) mod group_play;
+#[path = "team_doors.rs"]
+mod team_doors;
 
 /// One staged action's loan of the World's arena. `enter` before the gateway runs, `leave` after
 /// it, `publish` once the commit succeeded; a refused or failed action drops the copy, so the
@@ -53,13 +55,14 @@ impl Held {
         sessions: &mut SessionMap,
         world: &SharedWorld,
         membership: &mut World,
+        now_ms: u64,
     ) {
         let Some((instance, mut arena)) = self.arena else {
             return;
         };
-        retain_present(&mut arena, membership, instance);
+        retain_present(&mut arena, membership, world, instance);
         if arena.members.is_empty() {
-            membership.remove_arena(instance);
+            close_or_keep(arena, membership, instance, now_ms);
             return;
         }
         let others = arena
@@ -130,12 +133,34 @@ fn queue_all(session: &mut Session, replies: &[Vec<u8>]) {
 }
 
 /// Members who no longer stand in the run's instance (closed, disconnected, moved) leave it.
-fn retain_present(arena: &mut SharedArena, membership: &World, instance: i32) {
-    arena.members.retain(|guid| {
-        membership
+/// A member of a team dungeon who is gone with their connection, not by leaving, is remembered.
+fn retain_present(arena: &mut SharedArena, membership: &World, world: &SharedWorld, instance: i32) {
+    let team = arena.is_team();
+    let SharedArena { members, sessions, away, .. } = arena;
+    members.retain(|guid| {
+        let here = membership
             .player_location(*guid)
-            .is_some_and(|at| at.instance_id == instance)
+            .is_some_and(|at| at.instance_id == instance);
+        let session = world.active_sessions.get(guid).map(|id| id.0);
+        if here {
+            away.remove(guid);
+            sessions.extend(session.map(|id| (*guid, id)));
+        } else if sessions.remove(guid).is_some_and(|played| team && session != Some(played)) {
+            away.insert(*guid);
+        }
+        here
     });
+}
+
+/// Nobody is in the run any more: it ends, or waits for a team that lost its connection.
+fn close_or_keep(mut arena: SharedArena, membership: &mut World, instance: i32, now_ms: u64) {
+    let kept = |id: &i32| *id != instance && membership.arena(*id).is_some_and(SharedArena::is_kept);
+    let others = membership.arena_instances().iter().filter(|id| kept(id)).count();
+    if arena.keep(now_ms, others) {
+        membership.install_arena(instance, arena);
+    } else {
+        membership.remove_arena(instance);
+    }
 }
 
 /// The arena `row.run` would put this joiner in: the live one when it still admits, else a new
@@ -161,7 +186,9 @@ pub(super) fn prepare(
 }
 
 /// The joiner's Accept committed: they are a member from their next action on.
-pub(super) fn attach(membership: &mut World, mut arena: SharedArena, run: i32, joiner: u64) {
+pub(super) fn attach(membership: &mut World, mut arena: SharedArena, run: i32, joiner: u64, now_ms: u64) {
+    arena.wake(now_ms);
+    arena.back.remove(&joiner);
     arena.members.insert(joiner);
     membership.install_arena(run, arena);
 }
@@ -186,6 +213,7 @@ pub(super) fn tick(server: &mut Server, now_ms: u64) {
         }
     }
     group_play::tick(server, now_ms);
+    team_doors::tick(server, now_ms);
 }
 
 pub(super) fn key_of(server: &Server, guid: u64) -> Option<SessionKey> {
@@ -237,9 +265,9 @@ fn tick_arena(
     let Some(mut arena) = server.membership.arena(instance).cloned() else {
         return Ok(());
     };
-    retain_present(&mut arena, &server.membership, instance);
+    retain_present(&mut arena, &server.membership, &server.world, instance);
     if arena.members.is_empty() {
-        server.membership.remove_arena(instance);
+        close_or_keep(arena, &mut server.membership, instance, now_ms);
         return Ok(());
     }
     // Members who can be acted on: placed and ready here, scene loaded.
@@ -374,6 +402,11 @@ impl Server {
         rows.iter()
             .find(|row| row.guid == enemy)
             .map(|row| (row.position, row.health))
+    }
+
+    /// Who is in the shared run of this instance, if there is one (tests only).
+    pub fn test_arena_members(&self, instance: i32) -> Option<BTreeSet<u64>> {
+        self.membership.arena(instance).map(|arena| arena.members.clone())
     }
 
     /// How many shared runs the World holds (tests only).

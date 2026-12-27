@@ -102,29 +102,35 @@ fn offer(
         {
             continue;
         }
-        let row = Pending {
-            inviter: me.character_guid,
-            run,
-            encounter,
-            deadline_ms: now_ms.saturating_add(invite::TTL_MS),
-        };
-        if !membership
-            .invites_mut()
-            .offer(guid, row, now_ms, world.max_sessions)
-        {
-            continue;
-        }
-        let packet = InvitePacket {
-            encounter,
-            run,
-            inviter: me.character_guid,
-            title_id,
-            countdown: invite::COUNTDOWN,
-        };
-        // The member's own full queue must not end the starter's session; the row just expires.
-        let _ = member.queue_shared_message(&wrap_application(&invite::encode_invite(&packet)));
+        let at = (encounter, run, title_id);
+        prompt(member, membership, world.max_sessions, me.character_guid, at, now_ms);
     }
     Ok(())
+}
+
+/// Ask `member` into the run (battle, run, title id) `inviter` is in. `false`: a prompt is open.
+pub(super) fn prompt(
+    member: &mut Session,
+    membership: &mut World,
+    most: usize,
+    inviter: u64,
+    (encounter, run, title_id): (u32, i32, i32),
+    now_ms: u64,
+) -> bool {
+    let row = Pending {
+        inviter,
+        run,
+        encounter,
+        deadline_ms: now_ms.saturating_add(invite::TTL_MS),
+    };
+    if !membership.invites_mut().offer(member.character_guid, row, now_ms, most) {
+        return false;
+    }
+    let countdown = invite::COUNTDOWN;
+    let packet = InvitePacket { encounter, run, inviter, title_id, countdown };
+    // The member's own full queue must not end the starter's session; the row just expires.
+    let _ = member.queue_shared_message(&wrap_application(&invite::encode_invite(&packet)));
+    true
 }
 
 /// The responder is this session, never the packet, and no reply field is a key (a real client's
@@ -149,6 +155,8 @@ fn answer(
         membership.invites_mut().answer(guid, now_ms); // The party is not touched.
         return Ok(());
     }
+    // Who lost the connection in that run may go back into it, party or not.
+    let back = membership.arena(row.run).is_some_and(|arena| arena.back.contains(&guid));
     let group = world
         .social
         .group_of(guid)
@@ -165,7 +173,7 @@ fn answer(
     // T441: the arena this joiner enters, when it admits; a full, won, lost or faulted arena
     // takes nobody, so the joiner plays their own run (the brief's solo fallback). A team dungeon
     // has no such second run: the player is told, and the invitation is used up.
-    let (Some(_), true, false) = (group, run_live, in_run) else {
+    let (true, false) = (back || group.is_some() && run_live, in_run) else {
         return Ok(());
     };
     let arena = match group_arena::prepare(world, sessions, membership, row.inviter, row.run) {
@@ -185,7 +193,7 @@ fn answer(
         staged, previous, outcome, world, membership, sessions, now_ms,
     )? {
         if let Some(arena) = arena {
-            group_arena::attach(membership, arena, row.run, guid);
+            group_arena::attach(membership, arena, row.run, guid, now_ms);
         }
     }
     Ok(())

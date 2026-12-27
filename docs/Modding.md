@@ -305,6 +305,13 @@ A launcher or server that is too old for your mod then says so in plain words, a
 the 3 your mod is refused with a sentence that names what needs it. Do not write 3 when you need nothing of this: 2
 works for more players.
 
+### What needs format 4
+
+These need version 0.8.0 or newer of the launcher and the server, and `"format": 4`:
+
+- a battle for more than four players (`rules.group_max` above 4);
+- a team dungeon (`rules.team`), places held together (`holds`), or a `players` condition.
+
 ### Numbers
 
 The game knows everything by a number, and each new thing needs one that nobody else uses.
@@ -566,6 +573,42 @@ one, and without it they never leave the loading screen.
 Give the scene a name of the form `<pack id>_<something>`, in small letters and with `_` for `-`: the pack
 `plus-area-bare-hill` calls its scene `plus_area_bare_hill_isle`. The game makes file names from it, and the launcher
 leaves out new files of a mod that do not begin that way.
+
+### Team dungeons
+
+A battle file (`server/fights/<id>.json`) can be a dungeon for a group of up to ten. It needs `"format": 4`.
+`packs/plus-dungeon-remembers` is a whole one. All of this goes into the battle file:
+
+```json
+"rules": {"group_max": 10, "team": {"health_per_player": 65, "lives_per_player": 2, "restarts": 10}},
+"points": {"levers": [[414, 21.2, 371], [445, 20.3, 370]]},
+"holds": {"posts": {"points": "levers", "radius": 4, "needs": [1, 2], "ms": 5000}},
+"objectives": [
+  {"id": "posts", "kind": "hold", "target": {"point": "posts"}, "text_id": 7500030, "primary": true,
+   "checkpoint": {"at": [408, 20.2, 314], "heading": [-1, 0, 0]}}
+]
+```
+
+`rules.team` makes it a team dungeon; every value has a default:
+
+| Field | Meaning | Default |
+|---|---|---|
+| `health_per_player`, `damage_per_player` | percent more for every enemy, for each player after the first | 65, 4 |
+| `lives_per_player` | how often the team may stand up again in one room, for each player in it | 2 |
+| `restarts` | how often a room may start again before the dungeon is lost | 10 |
+| `least_share` | percent of the fighting that a player must take part in to be paid | 25 |
+| `full_rewards_per_day`, `repeat_percent` | clears on one day that pay in full, and what later ones pay (coins and XP only) | 1, 25 |
+| `keep_s` | seconds the dungeon waits when everybody in it lost the connection; 0 never waits | 180 |
+
+- **Rooms.** When everybody is down, only the room starts again. A room begins at the `checkpoint` of the last goal
+  that is done; without one, at the entrance.
+- **Holding places together.** `holds` names places that must be stood on at the same time. `needs` is how many of them
+  for one player, for two, for three, and so on; the last number is for all larger groups. After `ms` the battle hears
+  the signal `held:<name>`, and again after each further `ms`; `released:<name>` when somebody steps away. A `hold` goal
+  is done at the first of them. Without the goal, use the signals in your script.
+- **By size.** The condition `{"players": {"min": 5}}` in a script rule counts the players in the dungeon.
+- A full dungeon tells the next player so. Who lost the connection is asked back in, and who left comes back with Go.
+- The server's owner can turn team dungeons off, or make their groups smaller.
 
 ### When the mod is turned off
 

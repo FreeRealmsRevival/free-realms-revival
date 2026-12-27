@@ -47,6 +47,7 @@ mod revive;
 pub mod scale;
 mod shared;
 pub mod sim;
+pub mod sim_team;
 mod skills;
 mod strikes;
 mod threat;
@@ -197,6 +198,9 @@ pub struct EncounterState {
     pub player_health: u32,
     pub rewarded: BTreeSet<u32>,
     pub next_instance_id: i32,
+    /// Team dungeons cleared, with the day of the last one (`director::team`).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub team_clears: BTreeMap<u32, director::team::Clears>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -616,7 +620,7 @@ pub struct EncounterEngine {
     #[allow(dead_code)]
     brain_state: Box<acts::BrainState>,
     #[allow(dead_code)]
-    fight_state: Box<director::FightState>,
+    pub(crate) fight_state: Box<director::FightState>,
     // The player's max health and weapon damage multiplier at the active
     // job's level (set by gameplay; level 1 = the base health and x1).
     max_health: u32,
@@ -1145,6 +1149,7 @@ impl EncounterEngine {
         self.fight_state.rehearsal.as_ref()
             .map(|r| r.dungeon.as_ref())
             .filter(|d| d.id == id)
+            .or_else(|| self.run.row.as_deref().filter(|d| d.id == id))
             .or_else(|| self.content.dungeons.iter().find(|d| d.id == id))
     }
 

@@ -4,6 +4,7 @@
 use super::super::brain::{Act, Flags, Move, Place as ActPlace, Stance, TargetRule, Who};
 use super::super::wire::{How, Line};
 use super::super::*;
+use super::team::{Checkpoint, Hold, Team};
 use serde_json::Value;
 
 /// Load limits (design 8.3 and 10). A file past one of them is refused, never trimmed.
@@ -260,11 +261,6 @@ pub struct Rules {
     /// second run, and the host may turn such dungeons off or make their groups smaller.
     pub team: Option<Team>,
 }
-
-/// (R) What makes a dungeon a team dungeon.
-#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
-#[serde(default, deny_unknown_fields)]
-pub struct Team {}
 
 impl Default for Rules {
     fn default() -> Self {
@@ -572,6 +568,13 @@ pub enum Cond {
     },
     Chance(f32),
     Phase(u8),
+    /// The players in the run now, a knocked-out one included.
+    Players {
+        #[serde(default)]
+        min: u32,
+        #[serde(default = "many")]
+        max: u32,
+    },
     PlayerHealthBelow(u32),
     FullEnergy(bool),
 }
@@ -907,6 +910,8 @@ pub enum GoalKind {
     Survive,
     Defend,
     Escort,
+    /// `target.point` names one of the fight's `holds`.
+    Hold,
 }
 
 /// Which actors (or pickup, or place) a goal is about. Several keys add up.
@@ -1004,6 +1009,8 @@ pub struct Objective {
     pub follow_m: f32,
     /// Restore this percentage of each surviving escort's maximum HP on group arrival.
     pub heal_percent: u8,
+    /// Team dungeons: a team that falls after this goal starts again here, with the goal done.
+    pub checkpoint: Option<Checkpoint>,
 }
 
 impl Objective {
@@ -1104,6 +1111,8 @@ pub struct Fight {
     pub kinds: BTreeMap<String, KindRow>,
     pub actors: BTreeMap<String, ActorRow>,
     pub points: BTreeMap<String, Vec<[f32; 3]>>,
+    /// Places several players hold at the same time (`team.rs`).
+    pub holds: BTreeMap<String, Hold>,
     pub waves: Vec<Wave>,
     pub objectives: Vec<Objective>,
     pub script: Vec<Rule>,
@@ -1467,6 +1476,26 @@ impl Fight {
             return Err(format!(
                 "/rules: knockouts 0..99, group_max 1..{MAX_MEMBERS}, recover_s 1..600, alone_damage_percent 1..100"
             ));
+        }
+        if let Some(team) = &self.rules.team {
+            team.check()?;
+            if self.rules.solo || self.place.open_world {
+                return Err("/rules/team: a team dungeon is an instance for a group".into());
+            }
+        }
+        for (name, hold) in &self.holds {
+            let places = self.points.get(&hold.points).map_or(0, Vec::len) as u32;
+            if !name_ok(name) || places == 0
+                || hold.needs.is_empty() || hold.needs.len() > MAX_MEMBERS
+                || !hold.needs.iter().all(|need| (1..=places).contains(need))
+                || !(0.5..=20.0).contains(&hold.radius)
+                || !(MIN_TIMER_MS..=120_000).contains(&hold.ms)
+                || hold.effect.is_some_and(|id| id <= 0)
+            {
+                return Err(format!(
+                    "/holds/{name}: known points, needs 1..{MAX_MEMBERS} numbers of 1..{places} places, radius 0.5..20, ms {MIN_TIMER_MS}..120000"
+                ));
+            }
         }
         if self.kind == Kind::Duel && !self.rules.solo {
             return Err("/rules/solo: a duel is one on one".into());
@@ -2004,6 +2033,9 @@ impl Fight {
             if goal.delay_ms > 60_000 || (goal.delay_ms > 0 && goal.kind != GoalKind::Defeat) {
                 return unreachable("only defeat goals can delay completion, up to a minute");
             }
+            if goal.checkpoint.is_some_and(|c| self.rules.team.is_none() || !spot_ok(c.at) || !spot_ok(c.heading)) {
+                return Err(format!("{at}/checkpoint: a finite place, in a team dungeon"));
+            }
             if goal.primary && goal.bonus {
                 return Err(format!("{at}: primary or bonus, not both"));
             }
@@ -2042,6 +2074,11 @@ impl Fight {
             }
             let set = self.targets(&goal.target);
             match goal.kind {
+                GoalKind::Hold => {
+                    if !goal.target.point.as_ref().is_some_and(|name| self.holds.contains_key(name)) {
+                        return unreachable("target.point must name one of `holds`");
+                    }
+                }
                 GoalKind::Defeat | GoalKind::Destroy | GoalKind::Free => {
                     let want = goal.kind == GoalKind::Free;
                     if set.is_empty() {

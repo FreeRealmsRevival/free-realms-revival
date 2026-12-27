@@ -24,11 +24,11 @@ pub mod named;
 use basics::{NEW_IDS, NEW_TEXT, Text, Things};
 
 /// The newest format. Format 1 has pictures, sounds and changed rows; format 2 adds new things
-/// (text, items, models), each with a number of its own (`basics`); format 3 has what [`needed`] says.
+/// (text, items, models), each with a number of its own (`basics`); formats 3 and 4 have what [`needed`] says.
 ///
 /// Whatever a mod can do that the last release cannot takes the next number: an older launcher or
 /// server then says that it is too old, where it would call an unknown file or field a mistake.
-pub const FORMAT: u32 = 3;
+pub const FORMAT: u32 = 4;
 pub const MANIFEST: &str = "mod.json";
 /// In the merged copy: how many bytes of quests and people came with mods.
 const ROOM: &str = "mods-room.json";
@@ -236,9 +236,9 @@ pub fn build(content: &Path, mods: &[PathBuf], out: &Path) -> io::Result<Vec<App
                 .map_err(|error| bad(format!("{}: {}: {error}", manifest.id, name.display())))?;
             if let Some(part) = needed(&plain, &change) {
                 let why = match part {
-                    _ if manifest.format < 3 => "needs \"format\": 3 in mod.json",
-                    Part { here: false, .. } => "needs a newer version of this program",
-                    _ => "",
+                    _ if manifest.format < part.format => format!("needs \"format\": {} in mod.json", part.format),
+                    Part { here: false, .. } => "needs a newer version of this program".into(),
+                    _ => String::new(),
                 };
                 if !why.is_empty() {
                     return Err(bad(format!("{}: {}: {} {why}", manifest.id, name.display(), part.what)));
@@ -299,19 +299,22 @@ pub fn build(content: &Path, mods: &[PathBuf], out: &Path) -> io::Result<Vec<App
     Ok(applied)
 }
 
-/// Something that a server file can have since format 3.
+/// Something that a server file can have since format 3 or a later one.
 #[derive(Clone, Copy)]
 struct Part {
     what: &'static str,
+    /// The first format with it.
+    format: u32,
     /// Whether this server reads it. The change that brings the reader says so here: until then a
     /// mod with it is refused, where it would do nothing.
     here: bool,
 }
-const AREA: Part = Part { what: "a new area", here: true };
-const EVENT: Part = Part { what: "a realm event", here: true };
-const SPEECH: Part = Part { what: "\"how\": \"speak\"", here: true };
+const AREA: Part = Part { what: "a new area", format: 3, here: true };
+const EVENT: Part = Part { what: "a realm event", format: 3, here: true };
+const SPEECH: Part = Part { what: "\"how\": \"speak\"", format: 3, here: true };
+const TEAM: Part = Part { what: "a battle for a team", format: 4, here: true };
 
-/// What in a server file only format 3 has. Earlier releases take most of it and do nothing with it.
+/// What in a server file only format 3 or 4 has. Earlier releases take most of it and do nothing with it.
 fn needed(name: &str, change: &Value) -> Option<Part> {
     fn speaks(value: &Value) -> bool {
         match value {
@@ -322,7 +325,26 @@ fn needed(name: &str, change: &Value) -> Option<Part> {
             _ => false,
         }
     }
-    if name.starts_with("areas/") {
+    /// More than four players, a team's rules, or places held together (`encounter::director::team`).
+    fn for_a_team(fight: &Value) -> bool {
+        fight["rules"]["group_max"].as_u64().is_some_and(|most| most > 4)
+            || fight["rules"].get("team").is_some()
+            || fight.get("holds").is_some()
+            || counts_players(fight)
+    }
+    fn counts_players(value: &Value) -> bool {
+        match value {
+            Value::Object(fields) => {
+                fields.get("players").is_some_and(|of| of.get("min").or(of.get("max")).is_some())
+                    || fields.values().any(counts_players)
+            }
+            Value::Array(rows) => rows.iter().any(counts_players),
+            _ => false,
+        }
+    }
+    if name.starts_with("fights/") && for_a_team(change) {
+        Some(TEAM)
+    } else if name.starts_with("areas/") {
         Some(AREA)
     } else if name == "realm_events.json" {
         Some(EVENT)
@@ -1018,20 +1040,30 @@ mod tests {
     }
 
     #[test]
-    fn what_older_releases_do_not_know_needs_format_3() {
+    fn what_older_releases_do_not_know_needs_a_later_format() {
         let scratch = Scratch::new("format-3");
         let folder = scratch.make("fresh");
         let speak = json!({"presets": {"bun": {"rules": [{"do": [{"telegraph": {"say": {"text": "Shh", "how": "speak"}}}]}]}}});
-        let rows = [("areas/attic.json", json!({}), AREA), ("realm_events.json", json!({}), EVENT), ("behaviours.json", speak, SPEECH)];
+        let rows = [
+            ("areas/attic.json", json!({}), AREA),
+            ("realm_events.json", json!({}), EVENT),
+            ("behaviours.json", speak, SPEECH),
+            ("fights/1.json", json!({"rules": {"group_max": 5}}), TEAM),
+            ("fights/2.json", json!({"rules": {"team": {}}}), TEAM),
+            ("fights/3.json", json!({"holds": {}}), TEAM),
+            ("fights/4.json", json!({"waves": [{"if": [{"players": {"min": 5}}]}]}), TEAM),
+        ];
         for (name, content, part) in rows {
             let _ = fs::remove_dir_all(folder.join("server"));
             scratch.put(&format!("mods/fresh/server/{name}"), content);
-            for format in 1..=3 {
+            for format in 1..=FORMAT {
                 scratch.put("mods/fresh/mod.json", json!({"format": format, "id": "fresh", "name": "x", "version": "1"}));
                 let built = scratch.build(std::slice::from_ref(&folder)).map_err(|error| error.to_string());
                 match built {
-                    Ok(_) => assert!(format == 3 && part.here, "{name}"),
-                    Err(error) if format < 3 => assert!(error.contains("needs \"format\": 3"), "{name} {format}: {error}"),
+                    Ok(_) => assert!(format >= part.format && part.here, "{name}"),
+                    Err(error) if format < part.format => {
+                        assert!(error.contains(&format!("needs \"format\": {}", part.format)), "{name} {format}: {error}");
+                    }
                     Err(error) => assert!(!part.here && error.contains("needs a newer version"), "{name}: {error}"),
                 }
             }

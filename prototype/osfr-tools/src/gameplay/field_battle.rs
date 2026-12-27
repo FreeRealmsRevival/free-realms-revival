@@ -13,6 +13,9 @@ mod rehearsal_tests;
 pub(super) const UNAVAILABLE_BATTLE_PRIZE: &str =
     "This battle is unavailable because one of its rewards cannot be granted.";
 
+/// (R) A team dungeon has one run for the group; the invitation into it follows.
+const GROUP_INSIDE: &str = "Your group is already inside. Accept the invitation to join them.";
+
 /// The client's own advice to a player without a fighting job (Global.Text 76893).
 const NO_COMBAT_JOB: i32 = 76893;
 
@@ -294,6 +297,11 @@ impl Gameplay {
         }
         if let Some(line) = self.battle_closed(battle) {
             self.refuse_battle(battle, profile, &line, out);
+            return Ok(true);
+        }
+        if self.group_inside() == Some(battle) {
+            self.encounter_mut()?.fight_state.asks_in = true;
+            self.refuse_battle(battle, profile, GROUP_INSIDE, out);
             return Ok(true);
         }
         if !self.battle_prizes_available(battle) {

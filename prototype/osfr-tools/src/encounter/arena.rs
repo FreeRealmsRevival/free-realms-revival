@@ -1,6 +1,7 @@
 //! One battle run's lifecycle: the shared arena, joining and leaving, the win and the knockout.
 //! The enemy tick lives in `arena_ai.rs`.
 use super::arena_ai::*;
+use super::director::team::Pay;
 use super::*;
 
 /// Most members a fight file may ask for (R): the whole of the largest party.
@@ -15,14 +16,14 @@ pub const USUAL_MEMBERS: usize = 4;
 /// member's own engine. Runtime only: never saved, so a reconnect cannot seed one.
 #[derive(Clone)]
 pub struct SharedArena {
-    sim: ArenaSim,
+    pub(super) sim: ArenaSim,
     enemies: Vec<EnemyState>,
     stuns: BTreeMap<u64, u64>,
     holds: BTreeMap<u64, super::skills::Hold>,
     target_buffs: BTreeMap<(u64, i32), SkillBuff>,
     statuses: kits::status::StatusSet,
     /// The director's run, one for the whole group.
-    run: director::RunSlot,
+    pub(super) run: director::RunSlot,
     /// The arena's own tick clock: one driver tick per interval, whoever drives it.
     last_tick: Option<u64>,
     won: bool,
@@ -33,6 +34,16 @@ pub struct SharedArena {
     team: bool,
     /// Characters whose actions run against this arena; the World keeps it current.
     pub members: BTreeSet<u64>,
+    /// The connection each member plays on, and members of a team dungeon who lost theirs: they
+    /// are asked back in. Kept by the World.
+    pub sessions: BTreeMap<u64, u64>,
+    pub away: BTreeSet<u64>,
+    /// Members who were asked back in: they need no party for it.
+    pub back: BTreeSet<u64>,
+    /// Everybody lost their connection: nothing moves since then, until one of them is back.
+    pub(super) kept_since: Option<u64>,
+    /// (battle, run, title id), as an invitation names them.
+    pub row: (u32, i32, i32),
     /// A tick of this arena faulted: its enemies stay frozen until the members leave.
     pub faulted: bool,
 }
@@ -60,6 +71,9 @@ impl SharedArena {
             self.room = self.room.min(size.max(1));
         }
     }
+    pub fn is_team(&self) -> bool {
+        self.team
+    }
     /// Why a team dungeon takes nobody new. `None` for any other battle: there a member who finds
     /// no place plays a run of their own.
     pub fn refusal(&self) -> Option<String> {
@@ -83,8 +97,16 @@ impl SharedArena {
         self.last_tick = Some(now_ms);
         Some(elapsed)
     }
+    /// The enemy of a restarted room dropped its things in an earlier try.
+    pub(super) fn looted_before(&self, guid: u64) -> bool {
+        self.run.run.as_ref().is_some_and(|run| run.bind.team.again.contains(&guid))
+    }
     pub fn enemies(&self) -> &[EnemyState] {
         &self.enemies
+    }
+    /// The director's run, as the last action left it.
+    pub fn run(&self) -> Option<&director::Run> {
+        self.run.run.as_ref()
     }
     pub fn attack_clock(&self, guid: u64) -> Option<u64> {
         self.sim.attacks.get(&guid).copied()
@@ -110,7 +132,10 @@ impl EncounterEngine {
     /// Copy this player's live field-battle run into a new shared arena, `member` first in it.
     /// `None` when the run is not a joinable battle (cave, finished, no run).
     pub fn open_arena(&self, member: u64) -> Option<SharedArena> {
-        let (encounter_id, _, _) = self.joinable_run()?;
+        self.arena_of(member, self.joinable_run()?)
+    }
+
+    pub(super) fn arena_of(&self, member: u64, row: (u32, i32, i32)) -> Option<SharedArena> {
         Some(SharedArena {
             sim: ArenaSim {
                 acting: None,
@@ -125,10 +150,15 @@ impl EncounterEngine {
             last_tick: None,
             won: false,
             lost: false,
-            encounter_id,
+            encounter_id: row.0,
+            row,
             room: self.fight_run().map_or(USUAL_MEMBERS, |run| run.def.group_max()),
             team: self.fight_run().is_some_and(|run| run.def.rules.team.is_some()),
             members: BTreeSet::from([member]),
+            sessions: BTreeMap::new(),
+            away: BTreeSet::new(),
+            back: BTreeSet::new(),
+            kept_since: None,
             faulted: false,
         })
     }
@@ -154,6 +184,9 @@ impl EncounterEngine {
         self.skills.target_buffs.clone_from(&arena.target_buffs);
         self.skills.kit.book.enemies.clone_from(&arena.statuses);
         self.run.clone_from(&arena.run);
+        if let Some(run) = &mut self.run.run {
+            run.bind.team.down.retain(|guid| arena.members.contains(guid));
+        }
         true
     }
 
@@ -267,6 +300,7 @@ impl EncounterEngine {
     /// hit path and a shared run's other members both end here.
     pub(super) fn win_run(&mut self, now_ms: u64, out: &mut EncounterOutcome) {
         let pay = self.fight_pay(now_ms);
+        let share = self.team_pay();
         // Both callers hold an active run of a content dungeon.
         let (Some(active), Some(d)) = (self.state.active.as_ref(), self.dungeon()) else {
             return;
@@ -279,7 +313,9 @@ impl EncounterEngine {
         }
         // One slot of this job's wheel (R: uniform pick), granted and shown as the loot
         // wheel's landing slot.
-        let landing = card::spin(&d.prizes, self.player_profile, d.wheel_coins, now_ms);
+        let landing = (share == Pay::Full)
+            .then(|| card::spin(&d.prizes, self.player_profile, d.wheel_coins, now_ms))
+            .flatten();
         let (prize, wheel_coins) = match &landing {
             Some(card::Landing::Item(prize)) => (Some(prize.clone()), 0),
             Some(card::Landing::Coins(coins)) => (None, *coins),
@@ -292,13 +328,13 @@ impl EncounterEngine {
             EncounterReward {
                 victory_wheel_coins: Some(wheel_coins),
                 // The cave's XP stays with the opening's own rewards.
-                job_xp: match &pay {
+                job_xp: share.of(match &pay {
                     Some((job_xp, bonus)) => job_xp + bonus.job_xp,
                     None if d.guide.is_none() => self.row_xp(d.id),
                     None => 0,
-                },
-                coins: (d.reward_coins.saturating_add(wheel_coins))
-                    .saturating_add(pay.as_ref().map_or(0, |(_, bonus)| bonus.coins)),
+                }),
+                coins: share.of((d.reward_coins.saturating_add(wheel_coins))
+                    .saturating_add(pay.as_ref().map_or(0, |(_, bonus)| bonus.coins))),
                 items: d
                     .reward_items
                     .iter()
@@ -308,6 +344,7 @@ impl EncounterEngine {
                         pay.iter()
                             .flat_map(|(_, bonus)| bonus.items.iter().copied()),
                     )
+                    .filter(|_| share == Pay::Full)
                     .collect(),
                 ..Default::default()
             },
@@ -319,14 +356,16 @@ impl EncounterEngine {
         if let Some(active) = self.state.active.as_mut() {
             active.phase = EncounterPhase::Won;
         }
-        if !self.in_rehearsal() {
+        if !self.in_rehearsal() && share != Pay::Nothing {
             // An entrance's run counts as the battle it opens.
             let fight = self.fight_state.doors.fight(id);
             out.win_completed = Some(fight);
             out.facts.push(FightFact::Won { fight });
             // Only the opening cave is recorded in the once-only reward ledger.
             if repeatable || self.state.rewarded.insert(id) {
-                reward.bonus_items = self.roll_battle_drops(id);
+                if share == Pay::Full {
+                    reward.bonus_items = self.roll_battle_drops(id);
+                }
                 out.rewards.push(reward);
             }
         }
@@ -342,7 +381,11 @@ impl EncounterEngine {
         }
         out.replies.push(rules(false));
         out.replies.push(combat_flag(133, id, instance, false));
-        out.feedback = Some(if repeatable {
+        out.feedback = Some(if share == Pay::Nothing {
+            "Battle won, but you took too little part in it for a reward.".into()
+        } else if share != Pay::Full {
+            "Battle won. You already had today's full reward here, so this one is smaller.".into()
+        } else if repeatable {
             "Battle won. Close the results to return.".into()
         } else {
             "Darkthorne's defense is complete. Close the results to return. This encounter uses reconstructed combat rules.".into()

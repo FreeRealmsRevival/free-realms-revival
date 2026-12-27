@@ -342,6 +342,9 @@ impl EncounterEngine {
             return refuse(288);
         }
         self.skills.kit.position = Some(position);
+        if !targets.is_empty() || ability.heal.is_some() {
+            self.took_part(now_ms);
+        }
         let mut out = EncounterOutcome::default();
         // The primary target's kind for a `use_ability` step, read before any hit lands: a
         // lethal blow on the last enemy ends the run and the actor no longer resolves.

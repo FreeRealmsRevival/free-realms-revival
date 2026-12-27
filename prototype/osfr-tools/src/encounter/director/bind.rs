@@ -39,8 +39,10 @@ pub(super) const WAKE_TAG: i32 = 4;
 /// A repeated cast replaces only its own visual, never a pose, marker or emergence.
 const CAST_TAG: i32 = 5;
 const PROTECTION_TAG: i32 = 6;
+/// (R) What the client's window counts down for a player whose team has no lives left.
+const NO_LIVES_S: u32 = 600;
 
-fn near(a: [f32; 3], b: [f32; 3], m: f32) -> bool {
+pub(super) fn near(a: [f32; 3], b: [f32; 3], m: f32) -> bool {
     (a[1] - b[1]).abs() <= MAX_SNAP && horizontal_distance(a, b) <= m
 }
 
@@ -478,6 +480,7 @@ impl EncounterEngine {
             return;
         };
         if active.phase == EncounterPhase::Fighting && self.armed {
+            self.landed(position);
             self.run_step(&[position], now_ms, out);
             if self.arena.acting.is_none() {
                 self.ally_attacks(now_ms, out);
@@ -630,6 +633,7 @@ impl EncounterEngine {
             }
             self.drive(&mut run, players, now_ms, out);
         }
+        self.team_step(&mut run, now_ms, out);
         let recover = u64::from(run.def.rules.recover_s) * 1000;
         let ended = self.tell(&run, out);
         self.save_run(&run, out);
@@ -816,7 +820,7 @@ impl EncounterEngine {
         });
     }
 
-    fn feed(&mut self, run: &mut Run, fact: &Signal, now_ms: u64, out: &mut EncounterOutcome) {
+    pub(super) fn feed(&mut self, run: &mut Run, fact: &Signal, now_ms: u64, out: &mut EncounterOutcome) {
         self.sample_player(run);
         let mut plain = Vec::new();
         on_fact_at(run, fact, now_ms, &mut plain);
@@ -917,6 +921,10 @@ impl EncounterEngine {
         now_ms: u64,
         out: &mut EncounterOutcome,
     ) {
+        let elapsed = now_ms.saturating_sub(*run.bind.clocks.get("drive").unwrap_or(&now_ms));
+        if self.team_drive(run, players, elapsed.min(250), now_ms, out) {
+            return;
+        }
         let def = run.def.clone();
         if let Some(&center) = players.first() {
             self.arena.pace.stand(center);
@@ -974,7 +982,6 @@ impl EncounterEngine {
                 }
             }
         }
-        let elapsed = now_ms.saturating_sub(*run.bind.clocks.get("drive").unwrap_or(&now_ms));
         run.bind.clocks.insert("drive".into(), now_ms);
         // Finish the scripted entrance before dispatching a howl due on the same tick.
         if elapsed > 0 {
@@ -991,6 +998,7 @@ impl EncounterEngine {
         let mut acts = Vec::new();
         tick(run, now_ms, &mut acts);
         self.apply_director(run, acts, now_ms, out);
+        self.team_checkpoint(run);
     }
 
     /// A guarded leader runs to its post independently of aggro, once per group.
@@ -1063,6 +1071,9 @@ impl EncounterEngine {
         for room in &def.place.rooms {
             let inside = players.iter().any(|p| room.contains(*p));
             places.push((room.id.clone(), inside));
+        }
+        if !def.holds.is_empty() {
+            self.holds(run, players, now_ms, out);
         }
         for (place, inside) in places {
             if inside != run.is_inside(&place) {
@@ -1765,7 +1776,9 @@ impl EncounterEngine {
             out.changed = true;
             self.enemies_spawned(&wake, now_ms, out);
             for guid in &wake {
-                if let Some(memory) = self.arena.brains.get_mut(guid) {
+                // Who stood there from the start still waits after the room started again.
+                let waits = run.slot_of(*guid).is_some_and(|i| def.roster[i].start);
+                if let Some(memory) = self.arena.brains.get_mut(guid).filter(|_| !waits) {
                     memory.alert = true;
                 }
             }
@@ -1842,6 +1855,7 @@ impl EncounterEngine {
         let def = &run.def;
         let me = self.arena.acting.unwrap_or_else(|| self.solo_guid());
         let pay_bonus = def.rewards.bonus_item_on_completion && !self.in_rehearsal();
+        let earned = self.team_earned(run);
         let seen = &mut self.fight_state.seen;
         if !seen.settings {
             seen.settings = true;
@@ -1889,7 +1903,7 @@ impl EncounterEngine {
                 of: goal.of,
             });
             if row.text_id > 0 {
-                if was.0 == GoalState::Waiting {
+                if seen.opened.insert(i) {
                     let opened = card::goal_row(row.text_id, row.bonus, goal.of as i32);
                     out.replies.extend(card::goal_opened(&opened));
                 }
@@ -1902,7 +1916,7 @@ impl EncounterEngine {
         }
         // The trophy appears with Goal Complete, not the results card. Replaying
         // a finished HUD row on join or restore must not award a clear.
-        if primary_completed && run.exit_is_open() {
+        if primary_completed && run.exit_is_open() && earned {
             out.facts.push(FightFact::Cleared { fight: run.fight });
             if self.arena.acting.is_some() && self.arena.party >= run.def.full_group() {
                 out.facts.push(FightFact::GroupCleared { fight: run.fight });
@@ -2123,7 +2137,7 @@ impl EncounterEngine {
         let Some(mut run) = self.run.run.take() else {
             return false;
         };
-        let recover = run.def.rules.recover_s;
+        let mut recover = run.def.rules.recover_s;
         let (lost, left) = if run.legacy {
             run.knockouts += 1;
             let allowed = self.row_knockouts(run.fight).unwrap_or(0);
@@ -2131,7 +2145,11 @@ impl EncounterEngine {
         } else {
             let guid = self.arena.acting.unwrap_or_else(|| self.solo_guid());
             self.feed(&mut run, &Signal::PlayerDown { guid }, now_ms, out);
-            let ended = (run.outcome() == Some(false), run.knockouts_left());
+            let mut ended = (run.outcome() == Some(false), run.knockouts_left());
+            if let Some((stands, left)) = self.team_fall(&mut run) {
+                ended.1 = left;
+                recover = if stands { recover } else { NO_LIVES_S };
+            }
             let _ = self.tell(&run, out);
             self.save_run(&run, out);
             ended
@@ -2147,7 +2165,11 @@ impl EncounterEngine {
         // The window lays an invisible click blocker over the whole screen (`RespawnWindow:Show`),
         // so the red X and its Leave were dead while the player lay down.
         out.replies.extend(crate::base_ui::execute_script("ClickBlockerHighZ.Hide", &[]));
-        out.feedback = Some(format!("Knocked out. Knockouts remaining: {left}."));
+        out.feedback = Some(if recover == NO_LIVES_S {
+            "Your team has no lives left. You are back when this room is done or starts again.".into()
+        } else {
+            format!("Knocked out. Knockouts remaining: {left}.")
+        });
         true
     }
 
@@ -2165,7 +2187,7 @@ impl EncounterEngine {
     /// Back on their feet where they fell, at full health (wiki combat guide), and out of the
     /// enemies' reach for the fight grace (owner 2026-11-13).
     pub(in crate::encounter) fn stand_up(&mut self, now_ms: u64, out: &mut EncounterOutcome) {
-        if !self.down_in_fight() {
+        if !self.down_in_fight() || !self.team_lets_stand() {
             return;
         }
         self.fight_state.down_since = None;
@@ -2236,6 +2258,7 @@ impl EncounterEngine {
     pub(in crate::encounter) fn run_closed(&mut self) {
         self.run = RunSlot::default();
         self.fight_state.seen = Seen::default();
+        self.fight_state.land = None;
         self.fight_state.down_since = None;
         self.fight_state.saved = None;
         if let Some(active) = &mut self.state.active {

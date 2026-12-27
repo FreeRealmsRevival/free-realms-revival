@@ -17,6 +17,7 @@ pub mod fight;
 pub(crate) mod grexan;
 mod rehearsal;
 pub mod run;
+pub mod team;
 
 pub use self::fight::{Catalogue, Fight};
 pub use self::run::{Life, Run, ScoreCard};
@@ -171,6 +172,13 @@ pub(super) struct Seen {
     goals: Vec<(fight::GoalState, u32, u32)>,
     knockouts: u32,
     settings: bool,
+    /// Goal rows this client has on its list, whatever became of the goal since.
+    opened: BTreeSet<usize>,
+    /// A team dungeon's room: told that it starts again, and the tries brought to this client.
+    pub(super) wiping: bool,
+    /// This player's first step in the run is done.
+    pub(super) inside: bool,
+    pub(super) restarts: u32,
 }
 
 /// The engine's own slot for the run in progress (session only, like the arena clocks). A
@@ -181,6 +189,8 @@ pub struct RunSlot {
     pub run: Option<Run>,
     /// Signals the fight raised for the actors' rules since the brain last took them.
     pub signals: Vec<String>,
+    /// A team dungeon's arena row with the strength for the players in it.
+    pub(super) row: Option<Arc<Dungeon>>,
 }
 
 /// What of a run is saved with the character (`ActiveEncounter::run_save`), so a relog resumes
@@ -208,6 +218,12 @@ pub struct FightState {
     pub(super) seen: Seen,
     /// When this player went down inside the fight.
     pub(super) down_since: Option<u64>,
+    /// Where a restarted room still has to put this player (`team.rs`): spot and facing.
+    pub(super) land: Option<([f32; 3], [f32; 3])>,
+    /// The team dungeon this player's group is in without them, as the host says, and whether
+    /// they pressed Go on it: the host asks them in (`team_doors.rs`).
+    pub(crate) group_inside: Option<u32>,
+    pub(crate) asks_in: bool,
     /// Enemies cannot hurt this player before then: they stood up from a knockout (the fight
     /// grace of `combat_rules.json` `revive.fight_grace_ms`).
     pub(super) guarded_until: u64,

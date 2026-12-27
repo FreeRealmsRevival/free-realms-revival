@@ -349,7 +349,8 @@ impl EncounterEngine {
         let coin_piles = reward.as_ref().is_none_or(|r| r.coins == 0);
         let Some(killer) = self.shared_sender else {
             if let Some(table) = table {
-                self.drop_power_ups(table, kill, at, now_ms, 1, coin_piles, out);
+                let first = self.first_loot(enemy);
+                self.drop_power_ups(table, kill, at, now_ms, 1, coin_piles && first, out);
             }
             self.pay_field_reward(reward.as_ref(), out);
             return;

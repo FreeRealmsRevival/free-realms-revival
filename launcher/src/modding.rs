@@ -202,7 +202,8 @@ impl Launcher {
         }
         let since = |release| osfr_launcher::local::server_release_at_least(root, release);
         let format = match () {
-            () if since(osfr_launcher::local::FORMAT_3_SINCE) => mods::FORMAT,
+            () if since(osfr_launcher::local::FORMAT_4_SINCE) => mods::FORMAT,
+            () if since(osfr_launcher::local::FORMAT_3_SINCE) => 3,
             () if since(osfr_launcher::local::NEW_THINGS_SINCE) => 2,
             () => 1,
         };
