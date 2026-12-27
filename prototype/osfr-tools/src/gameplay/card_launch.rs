@@ -194,17 +194,16 @@ impl Gameplay {
         self.pay_card_grant(character, win.coins, job_xp, &format!("card-duel-{}", win.started), out)
     }
 
-    /// The prize of a tournament, once: the save keeps the last event paid, and events only count up.
+    /// The prize of a tournament, once (`EarnedCards::claim_event`).
     pub fn pay_card_event(
         &mut self,
         character: u64,
         prize: &crate::card_events::Prize,
     ) -> io::Result<Outcome> {
         let mut out = Outcome::default();
-        if prize.session <= self.earned_cards.paid_event {
+        if !self.earned_cards.claim_event(prize.session) {
             return Ok(out);
         }
-        self.earned_cards.paid_event = prize.session;
         out.changed = true;
         let text = format!("The card event is over. You came in at place {}.", prize.place);
         out.replies.push(chat::system(&text));

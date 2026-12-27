@@ -229,8 +229,9 @@ impl Server {
         }
     }
 
-    /// Writes the events' book, then pays what it owes to those who are here. The character's own
-    /// save keeps the last event paid, so a crash between the two never pays twice.
+    /// Writes the events' book, then pays one prize it owes to each of those who are here. The
+    /// character's own save keeps the last event paid, so a crash before the book is written again
+    /// never pays twice.
     fn settle_card_events(&mut self, matches: &mut CardMatches) {
         let Some((events, book)) = &mut matches.events else {
             return;
@@ -240,10 +241,9 @@ impl Server {
             return;
         }
         for (account, window) in &matches.here {
-            while let Some(prize) = events.owed(*account).cloned() {
-                if !self.pay_card_event(*window, &prize) {
-                    break;
-                }
+            if let Some(prize) = events.owed(*account).cloned()
+                && self.pay_card_event(*window, &prize)
+            {
                 events.paid(*account);
             }
         }
