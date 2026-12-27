@@ -14,9 +14,9 @@
   "starter": {
    "definition": "mari",
    "at": [
-    -1058,
-    16.0,
-    -1167
+    -1048,
+    16.05,
+    -1165
    ],
    "roam": 0
   }
@@ -88,7 +88,7 @@
         "telegraph": {
          "say": {
           "text_id": 7489800,
-          "how": "red"
+          "how": "notice_red"
          },
          "ms": 2000,
          "attack": "tales_wither"

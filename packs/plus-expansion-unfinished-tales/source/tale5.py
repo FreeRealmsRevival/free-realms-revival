@@ -124,7 +124,7 @@ general = {
     "definition_id": foe(20), "name": "Nightmare Drahk", "name_id": label("Nightmare Drahk"), "model_id": 3956, "rank": "dungeon_boss", "boss": True,
     "max_health": 60000, "tags": ["general"], "behaviour": {"notice": 60, "chase_limit": 90, "move_speed": 4.5, "stance": {"move": "chase", "attack": "melee"}, "rules": [
         {"id": "crack", "when": {"every": {"ms": 12000, "first_ms": 9000}}, "if": [{"target_within": 9}], "do": [
-            {"telegraph": {**say("The dream is cracking! Step back from him!", "red"), "ms": 2000, "attack": "tales_crack"}}]},
+            {"telegraph": {**say("The dream is cracking! Step back from him!", "notice_red"), "ms": 2000, "attack": "tales_crack"}}]},
         {"id": "again", "when": {"health_below": {"pct": 66}}, "once": True, "do": [say("Again. From the beginning."), {"signal": {"name": "again"}}]},
         {"id": "once_more", "when": {"health_below": {"pct": 33}}, "once": True, "do": [say("Again. And again. And again."), {"signal": {"name": "again"}}]}]}}
 memory = {"definition_id": foe(21), "name": "Bad Memory", "name_id": label("Bad Memory"), "model_id": 177, "rank": "minion", "tags": ["memories"],

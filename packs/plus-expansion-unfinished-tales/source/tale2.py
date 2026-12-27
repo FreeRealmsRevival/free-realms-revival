@@ -87,7 +87,7 @@ verda = {
     "behaviour": {"notice": 60, "chase_limit": 90, "move_speed": 4.0, "stance": {"move": "chase", "attack": "melee"}, "rules": [
         {"id": "hello", "when": {"spawned": {"after_ms": 900}}, "once": True, "do": [say("WHO WRITE \"WHY\" IN QUEEN'S BOOK?")]},
         {"id": "jump", "when": {"every": {"ms": 12000, "first_ms": 8000}}, "if": [{"target_within": 9}], "do": [
-            {"telegraph": {**say("She's going to jump! Step back!", "red"), "ms": 2000, "attack": "tales_queen_jump"}}]},
+            {"telegraph": {**say("She's going to jump! Step back!", "notice_red"), "ms": 2000, "attack": "tales_queen_jump"}}]},
         {"id": "help", "when": {"health_below": {"pct": 50}}, "once": True, "do": [say("Guards! Hold Queen's stamp book! Not bend the pages!"), {"signal": {"name": "help"}}]},
         {"id": "over", "when": {"died": {}}, "once": True, "do": [say("Oof! Dat was good bonk.")]}]}}
 attacks["tales_queen_jump"] = {

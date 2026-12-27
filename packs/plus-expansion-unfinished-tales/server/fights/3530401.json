@@ -107,7 +107,7 @@
         "telegraph": {
          "say": {
           "text_id": 7488203,
-          "how": "red"
+          "how": "notice_red"
          },
          "ms": 1800,
          "attack": "tales_grave"

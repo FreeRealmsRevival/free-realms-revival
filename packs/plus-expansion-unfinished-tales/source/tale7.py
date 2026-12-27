@@ -109,7 +109,7 @@ rootfang = {
     "definition_id": foe(20), "name": "Rootfang", "name_id": label("Rootfang"), "model_id": 3958, "rank": "boss", "boss": True, "max_health": 95000, "scale": 1.6,
     "behaviour": {"notice": 60, "chase_limit": 90, "move_speed": 5.0, "stance": {"move": "chase", "attack": "melee"}, "rules": [
         {"id": "below", "when": {"every": {"ms": 11000, "first_ms": 8000}}, "if": [{"target_within": 16}], "do": [
-            {"telegraph": {**say("The ground is shaking under you! Move!", "red"), "ms": 2000, "attack": "tales_rootfang"}}]},
+            {"telegraph": {**say("The ground is shaking under you! Move!", "notice_red"), "ms": 2000, "attack": "tales_rootfang"}}]},
         {"id": "dig", "when": {"health_below": {"pct": 66}}, "once": True, "do": [
             {"relocate": {"to": "away", "min": 10, "max": 16, "effect": "smoke"}}, {"signal": {"name": "dig"}}]},
         {"id": "dig_again", "when": {"health_below": {"pct": 33}}, "once": True, "do": [
@@ -198,7 +198,7 @@ shadow = {
     "max_health": 110000, "tags": ["shadow"], "behaviour": {"notice": 60, "chase_limit": 90, "move_speed": 4.5, "stance": {"move": "chase", "attack": "melee"}, "rules": [
         {"id": "hello", "when": {"spawned": {"after_ms": 900}}, "once": True, "do": [say("The seed is MINE. I planted it. I even watered it!")]},
         {"id": "cold", "when": {"every": {"ms": 12000, "first_ms": 9000}}, "if": [{"target_within": 10}], "do": [
-            {"telegraph": {**say("It's getting cold around him! Step back!", "red"), "ms": 2000, "attack": "tales_overlord"}}]},
+            {"telegraph": {**say("It's getting cold around him! Step back!", "notice_red"), "ms": 2000, "attack": "tales_overlord"}}]},
         {"id": "first", "when": {"health_below": {"pct": 66}}, "once": True, "do": [
             say("She sent you away, Lavender. Have you forgotten?"), {"signal": {"name": "doubt_one"}}]},
         {"id": "second", "when": {"health_below": {"pct": 33}}, "once": True, "do": [

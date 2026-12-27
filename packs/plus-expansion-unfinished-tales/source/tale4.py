@@ -126,7 +126,7 @@ gripped = {
     "behaviour": {"notice": 60, "chase_limit": 90, "move_speed": 4.0, "stance": {"move": "chase", "attack": "melee"}, "rules": [
         {"id": "hello", "when": {"spawned": {"after_ms": 900}}, "once": True, "do": [say("You brought her. It'll be so pleased.")]},
         {"id": "reach", "when": {"every": {"ms": 11000, "first_ms": 8000}}, "if": [{"target_within": 16}], "do": [
-            {"telegraph": {**say("It wants you to sit down and rest.", "red"), "ms": 1800, "attack": "tales_grave"}}]},
+            {"telegraph": {**say("It wants you to sit down and rest.", "notice_red"), "ms": 1800, "attack": "tales_grave"}}]},
         {"id": "grip", "when": {"health_below": {"pct": 66}}, "once": True, "do": [
             say("It won't let me fall! I can't even fall!"), {"signal": {"name": "grip"}}]},
         {"id": "grip_again", "when": {"health_below": {"pct": 33}}, "once": True, "do": [
