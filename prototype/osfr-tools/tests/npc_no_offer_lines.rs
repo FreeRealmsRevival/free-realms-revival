@@ -191,15 +191,15 @@ fn every_quest_npc_says_a_stock_line_when_it_offers_nothing() {
     let mut failures = Vec::new();
     let mut sent = BTreeSet::new();
     let townsfolk = osfr_tools::townsfolk_lines::load(&content_dir()).expect("the lines load");
-    // The quest NPCs with neither a greeting nor a reason for none: `npc_greetings_enabled_quests.rs`
-    // takes their own lines instead. (People who stand there for one quest step have a reason.)
-    let mut unheard: BTreeSet<u64> = (placement::regional_rows().iter())
+    // The quest NPCs with neither a greeting nor a `greeting_reason`: a session can click each of them,
+    // and where they offer nothing the checks below hear their own line.
+    let mut unclicked: BTreeSet<u64> = (placement::regional_rows().iter())
         .filter(|row| row["greeting_reason"].as_str().is_none_or(str::is_empty))
         .filter_map(|row| row["npc_id"].as_u64())
         .filter(|npc| shipped.npcs.contains(npc) && townsfolk.contains_key(npc))
         .filter(|npc| !shipped.greetings.contains_key(npc))
         .collect();
-    assert!(!unheard.is_empty(), "somebody answers with their own lines");
+    assert!(!unclicked.is_empty(), "somebody answers with their own lines");
     // Every live and calendar event held on (`on`) or off (`off`), as an admin's overrides do.
     let calendar = EventCalendar::load(&content_dir()).expect("the event calendar loads");
     let on = fixture.open_live_events(shipped.engine.live_events().keys().copied());
@@ -222,7 +222,7 @@ fn every_quest_npc_says_a_stock_line_when_it_offers_nothing() {
             shipped.npcs.len(),
             pass.skipped
         );
-        unheard.retain(|npc| pass.skipped.contains(npc));
+        unclicked.retain(|npc| pass.skipped.contains(npc));
         assert!(
             pass.quiet.len() * 10 >= clicked * 9,
             "{status:?}: most Talks offered something"
@@ -259,8 +259,8 @@ fn every_quest_npc_says_a_stock_line_when_it_offers_nothing() {
     let game = gateway.gameplay_mut().unwrap();
     game.set_world_dir(Some(off)).unwrap();
     let pass = sweep(&shipped, &mut gateway);
-    unheard.retain(|npc| pass.skipped.contains(npc));
-    assert!(unheard.is_empty(), "people with their own lines whom no session could click: {unheard:?}");
+    unclicked.retain(|npc| pass.skipped.contains(npc));
+    assert!(unclicked.is_empty(), "people with their own lines whom no session could click: {unclicked:?}");
     // A fresh save has no quest line to fall back on: the greeting or the person's own first line.
     for (npc, body) in &pass.quiet {
         let own = townsfolk.get(npc).filter(|_| !shipped.greetings.contains_key(npc));

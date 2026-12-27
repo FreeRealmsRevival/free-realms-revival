@@ -40,7 +40,6 @@ use osfr_tools::{
     gameplay::Gameplay,
     npc_interaction::{NpcAction, NpcInteractionError, NpcSelection},
     quest_engine::{CharacterEligibility, QuestEngine},
-    townsfolk_lines,
     world::NpcVisibility,
     world_text::locale_hash,
 };
@@ -1085,8 +1084,6 @@ fn every_enabled_quest_giver_and_talk_target_is_bound_or_explained() {
     let index = npc_index();
     let visibility = NpcVisibility::load(&content_dir()).expect("NPC visibility loads");
     let id_to_text = locale_id_to_text();
-    // `npc_no_offer_lines.rs` clicks these people and hears the lines.
-    let own_lines = townsfolk_lines::load(&content_dir()).expect("the townsfolk lines load");
     let mut bound = 0usize;
     let mut bound_hashes = BTreeSet::new();
 
@@ -1114,9 +1111,7 @@ fn every_enabled_quest_giver_and_talk_target_is_bound_or_explained() {
             );
             bound_hashes.insert(locale_hash(i32::try_from(greeting).expect("id fits i32")));
         } else {
-            if record["greeting_reason"].as_str().is_some_and(|why| !why.is_empty())
-                || own_lines.contains_key(npc_id)
-            {
+            if record["greeting_reason"].as_str().is_some_and(|why| !why.is_empty()) {
                 continue;
             }
             let reason = BLANK_WITH_REASON
@@ -1124,7 +1119,7 @@ fn every_enabled_quest_giver_and_talk_target_is_bound_or_explained() {
                 .find(|(blank, _)| *blank == *npc_id)
                 .unwrap_or_else(|| {
                     panic!(
-                        "NPC {npc_id} ({}) is an enabled quest giver/talk target with no greeting, no line of its own and no BLANK_WITH_REASON entry",
+                        "NPC {npc_id} ({}) is an enabled quest giver/talk target with no greeting and no BLANK_WITH_REASON entry",
                         record["name"]
                     )
                 });
