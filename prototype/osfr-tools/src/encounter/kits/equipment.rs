@@ -24,7 +24,10 @@ pub(in crate::encounter) struct Tuning {
     energy_refill: u32,
     heal_pct: u32,
     spider_chance_pct: u32,
+    /// Both missing in world content from before 0.8.1, which this server must still start with.
+    #[serde(default)]
     gleam_health_pct: u32,
+    #[serde(default)]
     gloam_shield_pct: u32,
 }
 
