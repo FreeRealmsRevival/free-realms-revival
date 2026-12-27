@@ -555,6 +555,9 @@ fn an_events_match_starts_as_soon_as_both_have_a_deck() {
     }
     assert!(classes(&said, KIM).is_empty(), "nobody else sees it");
     assert!(matches.pair(0, [ANNA, KIM], 60).is_none(), "Anna is taken");
+    // Each window says it is ready before it has asked for a deck; that is no bad deck.
+    matches.command(1, ANNA, &wire::set_ready(ANNA, id, true), SEED);
+    assert!(!classes(&matches.drain().0, ANNA).contains(&107));
 
     matches.command(1, ANNA, &choose(id, "Odd"), SEED);
     assert_eq!(classes(&matches.drain().0, ANNA).last(), Some(&521), "asked again after a bad deck");

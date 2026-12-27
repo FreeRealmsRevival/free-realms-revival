@@ -866,7 +866,9 @@ impl Matches {
             return;
         };
         let deck = table.seats[seat].deck.clone();
-        let ready = ready && self.deck(account, &deck).is_some();
+        // In an event the window says it is ready as it sits down, before it asks for a deck.
+        let early = table.event.is_some() && deck.is_empty();
+        let ready = ready && !early && self.deck(account, &deck).is_some();
         self.set_ready(id, account, ready);
         let all = |table: &Table| table.seats.len() == 2 && table.seats.iter().all(|seat| seat.ready);
         if self.tables.get(&id).is_some_and(all) {
