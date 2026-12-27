@@ -119,7 +119,7 @@ const UNKNOWN: &str = "this is not a version the fixes know";
 const NO_BACKUP: &str = "the backup of the original is missing or damaged; repair the client";
 
 pub const UNKNOWN_PROGRAM: &str =
-    "The interface size stays as it is, because this FreeRealms.exe is not the one the launcher knows.";
+    "The interface size and the crash repairs are not applied, because this FreeRealms.exe is not the one the launcher knows.";
 
 /// Why the interface has not the size the player chose, for them to read.
 fn size_trouble(error: &str) -> &'static str {

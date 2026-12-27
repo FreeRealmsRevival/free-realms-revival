@@ -195,7 +195,11 @@ end there once (`GFxWrap.dll+0x23b0a8`) while a world loaded; a test program tha
 same font code in all ten runs, and in none of ten with the lock. The lock (`../tools/client-fixes/font_lock.h`) is put in only when every
 place in the library is the expected one.
 
-*Original* is the untouched program and has neither this nor any other repair of the program.
+It also puts the same kind of compare right before its jump in four more loops of that shape, which were never seen to fail, and it stops the
+game from writing into a minigame that it has already freed, which could close it when a world challenge ended.
+
+*Original* has these repairs too, without the larger interface and the wider view. Only **Use the original game files** starts
+the untouched program, which has none of them.
 
 **Fill the screen**, under Window size, opens the game maximised: all but the taskbar, or the Mac's menu bar and Dock. It is
 the first choice of a new install on a screen of more than 1920 x 1080 pixels. A size that was chosen before stays. The

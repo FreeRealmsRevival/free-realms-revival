@@ -2227,7 +2227,7 @@ impl Launcher {
     /// What the chosen size means, in one sentence.
     fn interface_size_hint(&self) -> &'static str {
         if self.original_files {
-            "The original game files are on: the untouched game of 2014, without our crash repairs."
+            "The original game files are on: the program of 2014, without our crash repairs."
         } else if self.interface_size == InterfaceSize::ORIGINAL {
             "The size and look of 2014, with our crash repairs."
         } else if self.interface_size == InterfaceSize::AUTOMATIC {
