@@ -97,7 +97,7 @@ slush = fight(
          {**KING, "effect": {"id": 5236}}, {**KING, "status": {"id": "stun", "to": "self", "ms": 5000}},
          say("Right on the crown! He can't move!", "notice_green"), {"on": f"actor:{key}", "leave": {}}]} for key in PILES),
      {"id": "over", "when": {"objective_done": {"id": "boss"}}, "once": True, "do": [say("The splinter fell off! He's just a snowman again.", "notice_green")]}],
-    {"definition": "king", "at": SNOWMAN, "roam": 0}, 3, level=8, difficulty=3, alone=60, prizes=14104)
+    {"definition": "king", "at": SNOWMAN, "roam": 0}, 3, level=8, difficulty=3, alone=25, prizes=14104)
 door(20, "The King of Slush", "King of Slush", 140, SNOWMAN, 1.1, slush, FIELD, (3, [2]))
 
 quest(3, "The King of Slush", SILVERSNOW,

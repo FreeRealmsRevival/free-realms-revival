@@ -118,7 +118,7 @@ bonk = fight(
          {**LISTENER, **say("Queen remember Long Winter. Queen count turnips every night. Is never enough."), "wait_ms": 4000},
          {**LISTENER, **say("How much is enough? Queen not know. You know?"), "wait_ms": 4500},
          {"credit": {"id": "ask"}, "wait_ms": 3500}]}],
-    {"definition": "verda", "at": IN_THE_VILLAGE, "roam": 0}, 4, level=5, difficulty=3, alone=60, prizes=14104)
+    {"definition": "verda", "at": IN_THE_VILLAGE, "roam": 0}, 4, level=5, difficulty=3, alone=25, prizes=14104)
 door(20, "First We Bonk", "Queen Verda", 408, IN_THE_VILLAGE, 0.0, bonk, FORT, (4, [1]))
 
 quest(4, "Me Not Know Why", LAGGOSH,

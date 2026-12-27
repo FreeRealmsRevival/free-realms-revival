@@ -131,7 +131,7 @@ lights = fight(
          {**TEACHER, **say("You asked the right question, Mari. I gave you no answer."), "wait_ms": 4000},
          {**LISTENER, **say("That's all? A tree? You could have told me that at breakfast!"), "wait_ms": 4000},
          {"credit": {"id": "answer"}, "wait_ms": 4000}]}],
-    {"definition": "mari", "at": AT_THE_GATE, "roam": 0}, 4, level=16, difficulty=5, alone=60, prizes=14105)
+    {"definition": "mari", "at": AT_THE_GATE, "roam": 0}, 4, level=16, difficulty=5, alone=40, prizes=14105)
 door(20, "Lights Out", "Mari Duskblade", 354, AT_THE_GATE, 3.142, lights, SHORE, (4, [1]))
 
 quest(4, "The Dojo Opens", KAI,

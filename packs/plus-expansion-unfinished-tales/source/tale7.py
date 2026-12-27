@@ -127,7 +127,7 @@ biter = fight(
     [{"id": name, "when": {"signal": {"name": name}}, "spawn": [{"definition": "young", "count": 3, "at": "holes"}]} for name in ("dig", "dig_again")],
     [{"id": "boss", "kind": "defeat", "text_id": battle("Defeat Rootfang"), "target": {"actor": "boss"}, "primary": True}],
     [{"id": name, "when": {"signal": {"name": name}}, "do": [say("It dug itself away! Go after it!", "notice_yellow")]} for name in ("dig", "dig_again")],
-    {"definition": "rootfang", "at": HOLE, "roam": 0}, 5, level=18, difficulty=5, alone=55, prizes=14104)
+    {"definition": "rootfang", "at": HOLE, "roam": 0}, 5, level=18, difficulty=5, alone=36, prizes=14104)
 door(20, "Something's Eating the Roots", "Rootfang", 3958, HOLE, 0.0, biter, BITER, (5, [3]))
 
 quest(5, "What Grows in the Dark", DARKTHORNE,

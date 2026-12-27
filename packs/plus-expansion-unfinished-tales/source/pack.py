@@ -188,6 +188,7 @@ def prizes(shipped):
 
 
 # (R) Each battle's "alone" is the share of the damage that reaches a player without a group.
+# Chosen so that a player at the battle's lowest level, who makes no mistakes, keeps about a third of their health.
 def fight(number, title, about, icon, place, kinds, actors, points, waves, goals, script, starter, quest_id, **more):
     row = {"schema_version": 1, "id": SMALL + base + number, "kind": "battle", "title_id": battle(title),
            "description_id": battle(about), "icon_id": icon, "difficulty": more.get("difficulty", 2),

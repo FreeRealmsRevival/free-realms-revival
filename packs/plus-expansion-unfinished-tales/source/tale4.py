@@ -159,7 +159,7 @@ isle = fight(
          say("Nothing can hurt him now! Click Iliya!", "notice_yellow"), {"signal": {"name": "late"}, "wait_ms": 14000}]},
      {"id": "asked", "when": {"talked": {"tag": "actor:iliya"}}, "cooldown_ms": 1000, "if": GRIP, "do": hum},
      {"id": "by_herself", "when": {"signal": {"name": "late"}}, "if": GRIP, "do": hum}],
-    {"definition": "lukov", "at": DOOR, "roam": 0}, 5, level=13, difficulty=5, alone=60, prizes=14105)
+    {"definition": "lukov", "at": DOOR, "roam": 0}, 5, level=13, difficulty=5, alone=45, prizes=14105)
 door(20, "Bring Iliya", "Lukov", 404, DOOR, 1.571, isle, "bs_random_encounter_01", (5, [1]))
 
 quest(5, "Bring Iliya", ILIYA,

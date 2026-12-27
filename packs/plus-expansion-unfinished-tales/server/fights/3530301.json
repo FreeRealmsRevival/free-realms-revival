@@ -47,7 +47,7 @@
    "quick_value": 100000,
    "quick_loss_per_s": 500
   },
-  "alone_damage_percent": 60
+  "alone_damage_percent": 25
  },
  "kinds": {
   "king": {
