@@ -18,20 +18,20 @@ vec3 screen(vec3 c) {
 export const SOLID_V = `${HEAD}
 layout(location=0) in vec3 aAt; layout(location=1) in vec3 aOut; layout(location=2) in vec3 aColour; layout(location=3) in vec4 aKind;
 uniform mat4 uView, uModel, uSun;
-out vec3 vAt, vOut, vColour; out vec4 vKind, vShade;
+out vec3 vHere, vWay; out vec3 vAt, vOut, vColour; out vec4 vKind, vShade;
 ${SWAY}
 void main() {
   vec4 kind = aKind * 2.;
   vec4 at = uModel * vec4(aAt, 1.);
   at.xyz = sway(at.xyz, max(kind.y, 0.));
-  vAt = at.xyz; vOut = mat3(uModel) * aOut; vColour = aColour * aColour; vKind = kind;
+  vHere = aAt; vWay = aOut; vAt = at.xyz; vOut = mat3(uModel) * aOut; vColour = aColour * aColour; vKind = kind;
   vShade = uSun * vec4(at.xyz + normalize(vOut) * .035, 1.);
   gl_Position = uView * at;
 }`;
 
 export const SOLID_F = `${HEAD}
 precision highp sampler2DShadow;
-in vec3 vAt, vOut, vColour; in vec4 vKind, vShade;
+in vec3 vHere, vWay; in vec3 vAt, vOut, vColour; in vec4 vKind, vShade;
 uniform sampler2DShadow uShadow;
 uniform vec3 uEye, uSunDir, uSunLight, uSky, uEarth, uLeaf;
 uniform vec4 uLamps[4];
@@ -53,14 +53,23 @@ float sunlit() {
 }
 void main() {
   vec3 n = normalize(vOut), e = normalize(uEye - vAt), base = vColour;
-  bool leaf = vKind.w < -.7;
+  bool leaf = vKind.w < -.7, fur = vKind.w > 1.2, hair = fur && vKind.w < 1.75;
+  if (hair) {
+    float at = vKind.z * 5.5 + length(vHere) * 5., a = soft(vec2(at, length(vHere.yz) * 5.)), b = soft(vec2(at * 3.1 + 7., length(vHere.yz) * 9.));
+    base *= .5 + .75 * a + .35 * b; base = mix(base, base * .45, smoothstep(.12, .0, abs(a - .42)) * .7);
+  } else if (fur) { // short strokes along y, laid with a dry brush
+    vec3 p = vHere; float turn = smoothstep(.35, .75, abs(normalize(vWay).x)), bent = soft(p.xy * 9. + p.z * 7.) * 2.;
+    float wide = mix(soft(vec2(p.x * 75. + bent, p.y * 24. + p.z * 9.)), soft(vec2(p.z * 75. + bent, p.y * 24.)), turn);
+    float thin = mix(soft(vec2(p.x * 230. + bent * 2., p.y * 46. + p.z * 20.)), soft(vec2(p.z * 230. + bent * 2., p.y * 46.)), turn);
+    base *= .79 + .26 * wide + .16 * thin;
+  }
   if (leaf && vKind.w > -1.5) base = mix(base, uLeaf * (.35 + 1.5 * dot(base, vec3(.3, .6, .1))), uSeason);
   float grain = soft(vAt.xz * 5.) * .6 + soft(vAt.xz * 17. + vAt.y * 9.) * .4;
-  float snow = uSnow * vKind.z * smoothstep(.30, .72, n.y + (grain - .5) * .5) * smoothstep(-1.2, -.2, vAt.y);
+  float snow = uSnow * (hair ? .15 : vKind.z) * smoothstep(.30, .72, n.y + (grain - .5) * .5) * smoothstep(-1.2, -.2, vAt.y);
   if (leaf) snow = uSnow * vKind.z * smoothstep(.1, .8, n.y) * .85;
   base = mix(base * (1. - uWet * .3), vec3(.86, .92, 1.), clamp(snow, 0., 1.));
   float straight = dot(n, uSunDir), sun = sunlit();
-  float light = leaf || vKind.w < -.3 ? clamp(straight * .6 + .42, 0., 1.) : smoothstep(-.12, 1., straight);
+  float light = leaf || fur || vKind.w < -.3 ? clamp(straight * .6 + .42, 0., 1.) : smoothstep(-.12, 1., straight);
   vec3 all = mix(uEarth, uSky, n.y * .5 + .5) + uSunLight * light * mix(sun, 1., .06);
   if (leaf) all += uSunLight * pow(max(dot(-e, uSunDir), 0.), 3.) * .5 * sun;
   for (int i = 0; i < 4; i++) {
@@ -68,14 +77,14 @@ void main() {
     all += vec3(1., .58, .2) * uLamps[i].w * uNight * (max(dot(n, normalize(d)), 0.) * .8 + .2) / (.12 + l * 1.6);
   }
   vec3 c = base * all;
-  float gloss = max(max(vKind.w, 0.), uWet * .35 * max(n.y, 0.));
+  float gloss = max(fur ? 0. : max(vKind.w, 0.), uWet * .35 * max(n.y, 0.));
   if (gloss > .02) {
     vec3 h = normalize(uSunDir + e), r = reflect(-e, n);
     float f = pow(1. - max(dot(n, e), 0.), 4.);
     c += uSunLight * sun * pow(max(dot(n, h), 0.), mix(12., 120., gloss)) * gloss * gloss * .8;
     c += uSky * smoothstep(.0, .9, r.y) * (.06 + f * .8) * gloss;
   }
-  c += uSky * pow(1. - max(dot(n, e), 0.), 3.) * .13;
+  c += uSky * pow(1. - max(dot(n, e), 0.), 3.) * (fur ? .05 : .13);
   float glow = vKind.x > 1. ? vKind.x - .55 : vKind.x * uNight * 1.35;
   c += vColour * glow * (vKind.x > .9 ? 1.25 : .3);
   c += uHot * vec3(1., .8, .3) * (.35 + .5 * pow(1. - max(dot(n, e), 0.), 2.));

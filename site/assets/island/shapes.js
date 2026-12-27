@@ -1,7 +1,7 @@
 // Small modelling kit: every shape on the island is made here from numbers, no model files.
 // A Mesh is a list of loose triangles: position, normal, colour and four material numbers:
 //   glow (lights up at night; above 1 always), sway (moves in the wind), snow (how much snow lies on it),
-//   kind (0 to 1 shiny; -1 a leaf that changes with the season; -2 a blossom).
+//   kind (0 to 1 shiny; 2 fur; 1.5 strands of hair, with the place across the lock in `snow`; -1 a leaf that changes with the season; -2 a blossom).
 
 export const TAU = Math.PI * 2;
 export const mix = (a, b, t) => a + (b - a) * t;
@@ -111,7 +111,7 @@ export class Mesh {
   }
 }
 
-function withNormals(p, f) {
+export function withNormals(p, f) {
   const n = p.map(() => [0, 0, 0]);
   for (const [a, b, c] of f) {
     const face = cross(sub(p[b], p[a]), sub(p[c], p[a]));
