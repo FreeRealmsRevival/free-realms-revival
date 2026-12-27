@@ -60,6 +60,10 @@ fn format_3(id: &str) -> Vec<u8> {
     String::from_utf8(manifest(id)).unwrap().replace("\"format\":1", "\"format\":3").into_bytes()
 }
 
+fn format_4(id: &str) -> Vec<u8> {
+    String::from_utf8(manifest(id)).unwrap().replace("\"format\":1", "\"format\":4").into_bytes()
+}
+
 fn png(side: u32) -> Vec<u8> {
     let mut out = Vec::new();
     image::RgbaImage::from_pixel(side, side, image::Rgba([10, 20, 30, 255]))
@@ -325,6 +329,46 @@ fn a_pack_with_anything_else_in_it_is_not_unpacked() {
         assert!(unpack(&files(bad, b"ID3xx"), &to).is_err(), "{bad}");
     }
     assert!(unpack(&files("client/bell.mp3", b"MZ"), &to).is_err());
+}
+
+/// Everything in the repository that a finished pack is made of goes through the zip check a player's
+/// copy goes through. The voices themselves are not in the repository, only their list.
+#[test]
+fn every_finished_pack_of_ours_can_be_added_and_offered() {
+    fn walk(folder: &Path, start: &str, out: &mut Vec<(String, Vec<u8>)>) {
+        for entry in fs::read_dir(folder).unwrap().map(|entry| entry.unwrap()) {
+            let name = format!("{start}{}", entry.file_name().to_string_lossy());
+            if entry.path().is_dir() {
+                walk(&entry.path(), &format!("{name}/"), out);
+            } else {
+                out.push((name, fs::read(entry.path()).unwrap()));
+            }
+        }
+    }
+    let packs = Path::new(env!("CARGO_MANIFEST_DIR")).join("../packs");
+    let scratch = Scratch::new("finished");
+    let mut added = 0;
+    for id in fs::read_to_string(packs.join("finished.txt")).unwrap().lines().filter(|line| !line.is_empty() && !line.starts_with('#')) {
+        let mut files = Vec::new();
+        walk(&packs.join(id), "", &mut files);
+        let borrowed: Vec<(&str, &[u8])> = files.iter().map(|(name, bytes)| (name.as_str(), bytes.as_slice())).collect();
+        let manifest = add(&zip(&borrowed), &scratch.mods(), None).unwrap_or_else(|error| panic!("{id}: {error}"));
+        assert_eq!(manifest.id, id);
+        // What a host offers its players is the same pack without its world.
+        let looks: Vec<_> = files.iter().filter(|(name, _)| ["client/", "tables/", "text/"].iter().any(|at| name.starts_with(at)) || name == MANIFEST).cloned().collect();
+        let to = scratch.0.join("offered").join(id);
+        fs::create_dir_all(&to).unwrap();
+        unpack(&looks, &to).unwrap_or_else(|error| panic!("{id}, offered: {error}"));
+        for folder in [scratch.mods().join(id), to] {
+            assert_eq!(folder.join("tables/voices.json").is_file(), files.iter().any(|(name, _)| name == "tables/voices.json"), "{id}");
+        }
+        added += 1;
+    }
+    assert!(added > 0);
+    let good = zip(&[(MANIFEST, &format_4("pip")), ("tables/voices.json", br#"{"voices": [{"text": 7300102, "file": "pip_7300102.mp3", "ms": 900}]}"#)]);
+    add(&good, &scratch.mods(), None).unwrap();
+    let bad = zip(&[(MANIFEST, &manifest("sky")), ("tables/voices.json", br#"{"voices": [{"text": 1}]}"#)]);
+    assert!(add(&bad, &scratch.mods(), None).unwrap_err().contains("tables/voices.json"));
 }
 
 #[test]

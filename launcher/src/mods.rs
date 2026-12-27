@@ -975,6 +975,7 @@ fn is_table(name: &str, bytes: &[u8]) -> Result<bool> {
     let (most, checked) = match name {
         "tables/models.json" => (basics::MAX_TABLE_FILE, basics::parse_models(bytes).map(drop)),
         "tables/images.json" => (basics::MAX_TABLE_FILE, basics::parse_images(bytes).map(drop)),
+        "tables/voices.json" => (basics::MAX_TABLE_FILE, basics::parse_voices(bytes).map(drop)),
         "client/clothing.json" => (basics::MAX_TABLE_FILE, basics::parse_clothing(bytes).map(drop)),
         _ if name.strip_prefix("text/").is_some_and(basics::is_text_file) => {
             (basics::MAX_TEXT_FILE, basics::parse_text(bytes).map(drop))
