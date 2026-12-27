@@ -8741,6 +8741,31 @@
         "name_id": "Global.Text 5102435 'Lost Meep'."
       },
       "name_id": 5102435
+    },
+    {
+      "key": "quest-adventurers-coin",
+      "name": "Lucky Coin",
+      "model_id": 529,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "name": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "model_id": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "scale": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "composite_effect_id": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "interact_range": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "cursor_id": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "placement_y_offset": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "drop_table": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "name_id": "Global.Text 1081 'Lucky Coin'; 5100787 calls it 'my lucky Adventurer's Coin'."
+      },
+      "name_id": 1081
     }
   ],
   "pools": [
@@ -13758,6 +13783,21 @@
         "node_type": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
         "max_active_nodes": "YouTube l7xPVbgMp7k (2013), description and preview pictures: seven spots on a circle around Snowhill and an eighth at the stage. Each player finds their own, so six never need waiting",
         "respawn_seconds": "Found Meeps came back later (the same video); (R) five minutes, so that one spot isn't used for all six"
+      }
+    },
+    {
+      "key": "quest-adventurers-coin",
+      "zone_definition_id": 1,
+      "node_type": "quest-adventurers-coin",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "zone_definition_id": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "node_type": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "max_active_nodes": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "respawn_seconds": "(R) the look of the other lost coins (quest-coins); no source shows this one"
       }
     }
   ],
@@ -33453,6 +33493,22 @@
         "position": "YouTube l7xPVbgMp7k (2013), description and preview pictures: the other side of the stage, past its steps, by a lamp post (sh_streetlight_01). (R) The exact place is ours: on ground of the terrain files that is walkable from Momma Meepster, clear of the placed objects.",
         "heading": "(R) not recorded",
         "live_event": "picked up only for quest 3959900"
+      }
+    },
+    {
+      "id": 101324,
+      "pool_key": "quest-adventurers-coin",
+      "zone_definition_id": 1,
+      "position": [
+        -969.0,
+        -52.0,
+        333.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) deep in the Memorial Caverns (5100757), on the floor beside road_graph.json node 1199; the exact spot is ours",
+        "heading": "(R) not recorded"
       }
     }
   ]

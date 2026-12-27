@@ -10904,16 +10904,16 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -1577.266122,
-        -45.37643,
-        -544.744517
+        -1976.3,
+        -34.06,
+        -417.2
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.1082126844707508,
+        -0.1790787653866561,
         0.0,
-        0.9941277658931138
+        0.9838347400796492
       ],
       "placement": "unanchored",
       "placement_source": "reconstructed_zone_center",
@@ -10926,7 +10926,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 6. This is not a recovered NPC transform.",
+      "position_reason": "(R) In Southvale Quarry (5100761) beside its road, near Mili Ironcall; the exact spot and the body, a miner's, are ours.",
       "source": [
         {
           "kind": "client",
@@ -11188,7 +11188,10 @@
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
         ]
-      }
+      },
+      "heading": -0.3601,
+      "model_id": 4598,
+      "model_file_name": "human_m_merchant_miner_cauasian.agr"
     },
     {
       "npc_id": 9500000307,

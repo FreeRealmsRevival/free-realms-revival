@@ -173,6 +173,11 @@ impl Gameplay {
             "quest_done" => Some(u32::from(
                 self.npc_quests.as_ref()?.state().is_done(arg.parse().ok()?),
             )),
+            // How many of these quests are done.
+            "quests_done_of" => {
+                let state = self.npc_quests.as_ref()?.state();
+                Some(arg.split('|').filter(|id| id.parse().is_ok_and(|id| state.is_done(id))).count() as u32)
+            }
             "quest_repeat_completions" => {
                 let id = arg.parse().ok()?;
                 let quests = self.npc_quests.as_ref()?;

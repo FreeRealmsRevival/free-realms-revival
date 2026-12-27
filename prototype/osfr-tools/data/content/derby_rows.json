@@ -2439,6 +2439,48 @@
       "goal": {
         "max_placement": 1
       }
+    },
+    {
+      "game_id": 1104,
+      "npcs": [
+        9000000391,
+        9000000289,
+        9500000731,
+        9000000183
+      ],
+      "rules": {
+        "time_limit_ms": 240000,
+        "score_target": null
+      },
+      "pickups": null,
+      "completion_reward_coins": null,
+      "completion_reward_xp": null,
+      "npc_driving": {
+        "pose_interval_ms": 50,
+        "speed_mps": 13.0,
+        "spawn_radius_m": 25.0,
+        "bump_impact": 500.0,
+        "bump_interval_ms": 5000,
+        "turn_rate_deg_s": 90.0,
+        "human_chasers": 1
+      },
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Resources/MiniGameData.txt row 1104 '1104^11^5100772^5100828^9870^1^...' is TYPE 11, Fighting for Funds, icon 9870 (Wildwood)."
+        },
+        {
+          "kind": "client",
+          "evidence": "5100771: 'Win the Demolition Derby'; 5100829 'Defeat the Gloam Derby Drivers'."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) the default arena, rivals, time and driving of the other hosted rows. The goal is server-owned (DerbyGoal): only first place credits the quest."
+        }
+      ],
+      "goal": {
+        "max_placement": 1
+      }
     }
   ]
 }

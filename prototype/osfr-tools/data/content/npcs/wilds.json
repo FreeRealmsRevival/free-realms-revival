@@ -25688,9 +25688,9 @@
           ]
         },
         {
-          "quest_id": 3958033,
+          "quest_id": 2573,
           "title": "Margin of Victory",
-          "title_string_id": 384001,
+          "title_string_id": 5100776,
           "relation": "gives",
           "source": [
             {
@@ -25706,7 +25706,7 @@
       ],
       "quest_ids_given": [
         3080003,
-        3958033
+        2573
       ],
       "quests_given_text": [
         "Unlocks the job (2067788454); the licence line \"First get your Driver's License. Then help Johnny Thunder pull off an upset against the Gloam Racers at Wildwood Speedway\" (2486626195, title not found); town referrals from Shakey (4211297395) and Ricky Danger (2454371300)."
