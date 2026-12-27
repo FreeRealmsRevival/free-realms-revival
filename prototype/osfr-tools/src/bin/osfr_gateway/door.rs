@@ -18,7 +18,8 @@ const FULL_LOAD: f64 = 0.1;
 /// logins are the load and pass: only a loop without any rest closes the door then.
 const WAVE: usize = 6;
 const FULL_IN_WAVE: f64 = 0.02;
-const ROOM_AGAIN: f64 = 0.25;
+/// (R) A server that works steadily at 80 % answers well (130 to 160 bots on a fast Mac), so it must open again there.
+const ROOM_AGAIN: f64 = 0.15;
 /// (R) Seconds in a row before the door closes, and opens again.
 const CLOSES_AFTER: u32 = 5;
 const OPENS_AFTER: u32 = 10;
@@ -177,9 +178,9 @@ mod tests {
         let closed: Vec<_> = (0..5).map(|_| load.note(0.05, 100)).collect();
         assert_eq!((closed, load.busy()), (vec![false, false, false, false, true], true));
         for _ in 0..60 {
-            assert!(!load.note(0.2, 100), "a little room is not enough");
+            assert!(!load.note(0.12, 100), "a little room is not enough");
         }
-        let opened: Vec<_> = (0..10).map(|_| load.note(0.5, 100)).collect();
+        let opened: Vec<_> = (0..10).map(|_| load.note(0.2, 100)).collect();
         assert!(opened[9] && !opened[..9].contains(&true) && !load.busy());
     }
 }
