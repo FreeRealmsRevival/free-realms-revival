@@ -55,8 +55,14 @@ impl Client {
             let mut arena = quest_battle::enter(&mut self.game, &self.at, guid, id, &mut self.now);
             assert_eq!(npc_quest_chain::active_job(&self.game), quest.job.unwrap_or(43), "quest {id}");
             loop {
+                let standing = self.game.state().encounter.unwrap().active.unwrap().enemies;
                 let lethal = quest_battle::kill(&mut self.game, &mut arena, &mut self.now);
-                kills += 1;
+                // An Archer's volley can fell the whole pack with one shot. Each body counts once.
+                let after = self.game.state().encounter.unwrap().active.unwrap().enemies;
+                let felled = standing.iter().filter(|a| a.health > 0 && !a.dormant
+                    && after.iter().any(|b| b.guid == a.guid && b.health == 0)).count() as u32;
+                assert!(felled > 0, "quest {id}: nobody fell");
+                kills = needed.min(kills + felled);
                 assert!(objective_update(&lethal, id, i as u32 + 1, kills), "quest {id} kill {kills}");
                 assert_eq!(counts(&self.game, id)[i], kills, "quest {id}");
                 if kills == needed {
