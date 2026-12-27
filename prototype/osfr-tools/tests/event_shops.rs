@@ -849,8 +849,8 @@ fn every_event_tag_and_limit_is_well_formed() {
                     .as_array()
                     .unwrap()
                     .iter()
-                    .any(|tag| tag == "B2S"),
-                "{id}: an event row names its audit (B2S)"
+                    .any(|tag| tag == "B2S" || tag == "PET"),
+                "{id}: an event row names its audit (B2S), or PET for a pet that nothing gave"
             );
         }
         if row["stock_per_event"].is_u64() {
