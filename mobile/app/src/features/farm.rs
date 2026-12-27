@@ -1,22 +1,27 @@
-//! The farm on the player's own lot: which seed goes into an empty bed. Water, harvest and clearing the soil are what
-//! the action button does on a bed, and the server says what happened.
+//! The farm on the player's own lot: which seed goes into an empty bed, and which tool of the shed is in hand. Water,
+//! harvest and clearing the soil are what the action button does on a bed, and the server says what happened.
 use super::bag::{icon, with};
 use crate::{
+    app::OPEN_WORLD,
     classic::window as old,
     feature::{Feature, Game},
     icons::Icon,
-    ui::{ROW, Ui},
+    ui::{Edge, FAINT, ROW, Ui},
 };
-use freerealms_net::wire::{
-    Op,
-    farm::{self, Seeds},
-    items::Items,
+use freerealms_net::{
+    text,
+    wire::{
+        Op,
+        farm::{self, Seeds, Tool},
+        items::Items,
+    },
 };
 use glam::Vec2;
 use std::collections::HashMap;
 
 const MAIN: &str = "seeds";
-const WANTS: [Op; Items::WANTS.len() + 1] = with([farm::SEEDS]);
+const SHED: &str = "tools";
+const WANTS: [Op; Items::WANTS.len() + 4] = with([farm::SEEDS, farm::SHED, farm::TOOLS, farm::HOLD]);
 
 /// What the game's own tables say of a crop.
 #[derive(Clone, Copy, Default, Debug, PartialEq)]
@@ -31,6 +36,10 @@ pub struct Farm {
     items: Items,
     crops: HashMap<u32, Crop>,
     open: Option<Seeds>,
+    /// What is in the shed; `None` until the server has said it.
+    tools: Option<Vec<Tool>>,
+    /// The tool in hand, 0 for none.
+    held: u32,
 }
 
 impl Farm {
@@ -40,6 +49,38 @@ impl Farm {
             self.crops = crops(&read("FactoryBlueprints"), &read("FactoryBlueprintRanks"));
         }
     }
+
+    fn shed(&mut self, game: &mut Game, ui: &mut Ui) {
+        let body = ui.window("Tool shed", Vec2::new(560.0, 400.0));
+        let mut body = old::sunk(ui, body);
+        let Some(tools) = &self.tools else { return ui.text(body.top(ROW), FAINT, "One moment…") };
+        let mut taken = None;
+        ui.list("farm.tools", body, tools.len(), ROW + 4.0, |ui, i, row| {
+            let tool = &tools[i];
+            let mut name = tool_name(tool);
+            if tool.uses != 0 {
+                name = format!("{name} ({})", self.items.owned(tool.uses));
+            }
+            let held = tool.id == self.held;
+            let right = match (held, tool.usable) {
+                (true, _) => "Put away",
+                (_, true) => "Take",
+                _ => "Needs a higher farm level",
+            };
+            if ui.choice(row, Some(&Icon::Set(tool.icon)), &name, right, held) {
+                taken = Some(if held { 0 } else { tool.id });
+            }
+        });
+        if let Some(tool) = taken {
+            // The server says so when the level is too low.
+            game.send(&farm::hold(tool));
+            game.close(SHED);
+        }
+    }
+}
+
+fn tool_name(tool: &Tool) -> String {
+    text(tool.name).unwrap_or_else(|| "Tool".into())
 }
 
 /// The seed of each crop (`ITEM_ID`), and its last stage that is complete and not withered.
@@ -86,6 +127,13 @@ impl Feature for Farm {
             self.learn(game);
             self.open = Some(seeds);
             game.open(MAIN);
+        } else if farm::SHED.matches(packet) {
+            game.send(&farm::ask_tools());
+            game.open(SHED);
+        } else if let Some(tools) = farm::tools(packet) {
+            self.tools = Some(tools);
+        } else if let Some(tool) = farm::held(packet) {
+            self.held = tool;
         } else {
             self.items.read(packet);
         }
@@ -95,7 +143,21 @@ impl Feature for Farm {
         *self = Self { crops: std::mem::take(&mut self.crops), ..Self::default() };
     }
 
+    /// Whoever holds a tool can't harvest, so putting it away is always in reach.
+    fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
+        if self.held == 0 || game.desk.zone.as_ref().is_none_or(|zone| zone.id == OPEN_WORLD) {
+            return;
+        }
+        let place = ui.slot(Edge::Right, Vec2::new(84.0, ROW));
+        if ui.button(place, "Put away") {
+            game.send(&farm::hold(0));
+        }
+    }
+
     fn screen(&mut self, game: &mut Game, screen: &'static str, ui: &mut Ui) {
+        if screen == SHED {
+            return self.shed(game, ui);
+        }
         let Some(seeds) = &self.open else { return game.close(screen) };
         let body = ui.window("Pick a seed", Vec2::new(560.0, 400.0));
         let body = old::sunk(ui, body);
