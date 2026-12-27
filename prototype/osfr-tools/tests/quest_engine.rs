@@ -764,7 +764,7 @@ fn in_the_openings_words(line: &str, stages: &[OpeningStage]) -> String {
             return goal_line(goal, count.parse().unwrap());
         }
     }
-    if line.starts_with("Opening story complete.") {
+    if line.starts_with("You finished the opening story") {
         return "You finished the opening story.".into();
     }
     line.replace(" Talk to its guide.", "")

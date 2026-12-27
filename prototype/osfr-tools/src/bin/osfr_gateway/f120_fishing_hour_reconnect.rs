@@ -555,7 +555,7 @@ fn an_hour_cap_survives_reconnect_save_reload_and_a_blocked_catch_writes_nothing
     assert!(!blocked.gameplay_changed);
     let replies = drain_replies(&mut second, blocked_at);
     assert!(
-        String::from_utf8_lossy(&replies.concat()).contains("reward limit"),
+        String::from_utf8_lossy(&replies.concat()).contains("the limit for fishing rewards"),
         "the capped catch takes the refusal path"
     );
     // The cap refusal is an in-game escape, not a transaction refusal: the fish gets away

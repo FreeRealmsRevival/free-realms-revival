@@ -85,7 +85,7 @@
               ]
             },
             {
-              "say": "One last wobble... it is the BIG one! It wants its bedtime story!",
+              "say": "One last wobble... it's the BIG one! It wants its bedtime story!",
               "enemies": [
                 {
                   "enemy": "plus_tantrum",
@@ -106,16 +106,16 @@
       "bell": {
         "prop": {"model_id": 3832, "name": "A Jar. Do Not Open.", "scale": 2.0},
         "every_minutes": 60,
-        "wait": "The jar is empty. Somebody is sure to fill it again in {minutes} minutes."
+        "wait": "The jar is empty. Somebody's sure to fill it again in {minutes} minutes."
       },
-      "reward": {"name": "A jar, properly labelled", "coins": 150, "items": [[2966, 2], [16035, 1]]},
+      "reward": {"name": "A jar, properly labeled", "coins": 150, "items": [[2966, 2], [16035, 1]]},
       "try_reward": {"name": "A jar lid, slightly bent", "coins": 40, "items": [[2957, 1]]},
       "text": {
         "soon": "Something is rattling in a jar at {place}. {minutes} minutes until the lid gives up.",
-        "start": "Somebody opened the wrong jar at {place}! Giggles and tantrums are loose. Bring a weapon, or cheer them quiet.",
-        "progress": "{done} of {target} jars filled again.",
+        "start": "Somebody opened the wrong jar at {place}! Giggles and tantrums are loose. Bring a weapon, or calm them down with a cheer.",
+        "progress": "{done} of {target} jars refilled.",
         "win": "All the laughs are back in their jars at {place}. Giggle catchers: {helpers}. Somebody buy a label maker.",
-        "lose": "The last giggles hopped home by themselves. They say thank you for the nice afternoon."
+        "lose": "The last giggles hopped home by themselves. They say thanks for the lovely afternoon."
       },
       "source": "Our own idea, nothing of the original game. (R) Every number is a first guess, tuned by play. (R) The bell: once an hour for the whole world. Name and mood shared with the optional story 'The Littlest Seed'."
     },
@@ -223,16 +223,16 @@
           "move_m": 0.6,
           "asleep": {
             "animation": 3329,
-            "say": ["Zzz... one sugar, please... zzz.", "Zzz... mind the step... zzz.", "Zzz... no running in the corridor... zzz."]
+            "say": ["Zzz... one sugar, please... zzz.", "Zzz... mind the step... zzz.", "Zzz... no running in the hallway... zzz."]
           },
           "stir": {"animation": 3334, "say": ["Mmf? Is it morning?", "Hm? Who goes... yaaawn.", "Did a biscuit just move?"]},
           "awake": {
             "animation": 3335,
-            "say": ["AHA! Nobody move! ...please.", "I am awake! I was always awake!", "I can see you! Unless you stand very still."]
+            "say": ["AHA! Nobody move! ...please.", "I'm awake! I was awake the whole time!", "I can see you! Unless you stand very still."]
           },
-          "got": "You have a biscuit! Tiptoe away, and freeze when he looks.",
-          "seen": "He saw you! Back over the line, and try again.",
-          "home": "The biscuit is safe. He will never know. (He knows.)",
+          "got": "You've got a biscuit! Tiptoe away, and freeze when he looks.",
+          "seen": "He saw you! Go back over the line and try again.",
+          "home": "The biscuit is safe. He'll never know. (He knows.)",
           "target": 4,
           "target_per_player": 2.5
         }
@@ -241,10 +241,10 @@
       "reward": {"name": "A biscuit, officially borrowed", "coins": 120, "items": [[2957, 2], [60273, 1]]},
       "try_reward": {"name": "Half a biscuit", "coins": 40, "items": [[2957, 1]]},
       "text": {
-        "soon": "The night porter at {place} is yawning already. {minutes} minutes until he drops off.",
+        "soon": "The night porter at {place} is yawning already. {minutes} minutes until he nods off.",
         "start": "The night porter dozes beside his biscuits at {place}. Tiptoe in while he sleeps, freeze while he looks, and carry {target} away.",
         "progress": "{done} of {target} biscuits borrowed.",
-        "win": "{target} biscuits, and he only woke up a little. He left out a second plate for you. Well crept! Biscuit borrowers: {helpers}.",
+        "win": "{target} biscuits, and he only woke up a little. He left out a second plate for you. Nice sneaking! Biscuit borrowers: {helpers}.",
         "lose": "The porter has gone home and taken the biscuits. He left a note: \"Nice try. Same time tomorrow?\""
       },
       "source": "Our own idea, nothing of the original game. (R) Every number is a first guess, tuned by play. (R) The bell: once an hour for the whole world. A cousin of the story's Mister Hush, who works with the story or without it."
@@ -282,7 +282,7 @@
                   "health_per_player": 0.6,
                   "cheer": 0.045,
                   "scale": 2.6,
-                  "only_noise": "Your hit makes no sound. Cheer, dance, shout: it only minds NOISE!",
+                  "only_noise": "Your hit makes no sound. Cheer, dance, shout! Only NOISE bothers it!",
                   "aggro_range": 30,
                   "leash_radius": 45
                 }
@@ -299,11 +299,11 @@
       "reward": {"name": "A bit of noise to keep", "coins": 300, "items": [[57027, 2], [3084, 1], [77439, 1]]},
       "try_reward": {"name": "A very small echo", "coins": 80, "items": [[2957, 1]]},
       "text": {
-        "soon": "It is going quiet around {place}. {minutes} minutes left to find your loudest boots.",
+        "soon": "It's getting quiet around {place}. {minutes} minutes left to find your loudest boots.",
         "start": "The Big Quiet is taking every sound at {place}! Hitting it does nothing. Cheer, dance, chat or play music beside it!",
-        "progress": "It is getting louder.",
+        "progress": "It's getting louder.",
         "win": "CRASH! BANG! TWEET! The sounds are back at {place}. Wonderfully noisy people: {helpers}.",
-        "lose": "The Big Quiet has wandered off to a library. It will be back."
+        "lose": "The Big Quiet has wandered off to a library. It'll be back."
       },
       "source": "Our own idea, nothing of the original game. (R) Every number is a first guess, tuned by play. (R) The bell: once an hour for the whole world. Name and nature shared with the optional story 'The Littlest Seed'."
     },
@@ -343,8 +343,8 @@
             {"say": "CHEER! So loud that the ducks look up!", "phrase_ids": [145], "animation": 3306},
             {"say": "DANCE! Any dance. Yes, even that one!", "phrase_ids": [168, 179, 180, 181, 182, 184], "animation": 3211},
             {"say": "LAUGH! Think of a goose in boots!", "phrase_ids": [137, 150, 175], "animation": 3316},
-            {"say": "TAKE A BOW! You have earned it!", "phrase_ids": [2465], "animation": 3342},
-            {"say": "AIR GUITAR! Mind the fairies!", "phrase_ids": [183], "animation": 3350},
+            {"say": "TAKE A BOW! You've earned it!", "phrase_ids": [2465], "animation": 3342},
+            {"say": "AIR GUITAR! Watch out for the pixies!", "phrase_ids": [183], "animation": 3350},
             {"say": "CLAP! For whoever stands next to you!", "phrase_ids": [2468], "animation": 3306}
           ]
         }
@@ -358,10 +358,10 @@
       "try_reward": {"name": "A party hat made of paper", "coins": 50, "items": [[60267, 1]]},
       "text": {
         "soon": "The Loudest Day starts in {minutes} minutes at {place}. Or turn it up at home!",
-        "start": "It's the Loudest Day! Fireworks and music at {place}. Do what the Party Captain calls. On a home lot, just cheer, dance, laugh, bow, clap or play air guitar!",
+        "start": "It's the Loudest Day! Fireworks and music at {place}. Do what the Party Captain calls out. On a home lot, just cheer, dance, laugh, bow, clap or play air guitar!",
         "progress": "{done} of {target} loud things done!",
         "win": "What a racket! The loudest day so far. Loud people: {helpers}. The ducks have complained.",
-        "lose": "The music stops, and somebody hums on. Same time tomorrow!"
+        "lose": "The music stops, but somebody keeps humming. Same time tomorrow!"
       },
       "source": "Our own idea, nothing of the original game. (R) Every number is a first guess, tuned by play. (R) The bell: once an hour for the whole world. A party night at home lots too (they read the start, the half and the end), and shared with the optional story 'The Littlest Seed'."
     }
@@ -448,7 +448,7 @@
       },
       {
         "key": "defeat",
-        "text": "Win against 6 troublemakers",
+        "text": "Beat 6 troublemakers",
         "counts": [{"deed": "defeat"}],
         "target": 6,
         "reward": {"name": "A quiet road", "coins": 60, "items": [[3084, 1]]}

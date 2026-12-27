@@ -510,7 +510,7 @@ fn job_wins(profile: i32) {
                 !out.feedback
                     .as_deref()
                     .unwrap_or("")
-                    .contains("Knocked out"),
+                    .contains("nocked out"),
                 "profile {profile}, level {level}"
             );
         }

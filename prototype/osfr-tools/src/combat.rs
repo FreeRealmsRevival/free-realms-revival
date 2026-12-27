@@ -259,7 +259,7 @@ impl Combat {
             return CombatOutcome::default();
         };
         if !self.near(content, position, content.enemy.position) {
-            return CombatOutcome::feedback("Move within 8 units of the training enemy.");
+            return CombatOutcome::feedback("Move closer to the training enemy.");
         }
         if self.state.enemy_health == 0 {
             return CombatOutcome::feedback(
@@ -271,7 +271,7 @@ impl Combat {
                 .checked_sub(last)
                 .is_none_or(|elapsed| elapsed < content.cooldown_ms)
         }) {
-            return CombatOutcome::feedback("Your training attack is cooling down.");
+            return CombatOutcome::feedback("Your training attack isn't ready yet.");
         }
         if self.state.defeats == u64::MAX {
             return CombatOutcome::feedback("Encounter defeat counter is full.");

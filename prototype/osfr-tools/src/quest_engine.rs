@@ -917,13 +917,13 @@ impl QuestDenial {
     /// they were before T382.
     pub fn message(&self) -> Option<&'static str> {
         match self {
-            Self::Limit => Some("Your quest log is full. Finish or abandon a quest to take a new one."),
-            Self::NeedSpace => Some("Your bag is full. Make room and turn the quest in again."),
+            Self::Limit => Some("Your quest journal is full. Finish or abandon a quest before you take a new one."),
+            Self::NeedSpace => Some("Your bag is full. Make room, then turn in the quest again."),
             Self::RewardData => {
-                Some("This quest's reward cannot be paid. You can abandon it from your journal.")
+                Some("There's a problem with this quest's reward. You can abandon the quest in your journal.")
             }
             Self::RewardLimit => {
-                Some("You cannot receive this reward right now. Turn the quest in again later.")
+                Some("You can't get this reward right now. Turn in the quest again later.")
             }
             _ => None,
         }
@@ -3229,7 +3229,7 @@ impl QuestEngine {
                 }
             } else {
                 outcome.messages.push(
-                    "Opening story complete. Explore your discoveries and return safely.".into(),
+                    "You finished the opening story! Explore what you've discovered.".into(),
                 );
             }
         }

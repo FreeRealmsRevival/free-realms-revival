@@ -147,7 +147,7 @@ impl Gameplay {
         // still refuses, as it does in the continent.
         self.busy_outside_housing().then(|| Outcome {
             replies: vec![chat::system(
-                "Finish the active activity before interacting.",
+                "Finish what you are doing first.",
             )],
             ..Outcome::default()
         })
@@ -775,7 +775,7 @@ impl Gameplay {
                         &self.recipe_catalog, &mut out,
                     ).inspect_err(|error| {
                         out.replies.push(chat::system(&format!(
-                            "Quest supplies not delivered: {error}. Talk to the giver to try again."
+                            "Couldn't give you the quest supplies: {error}. Talk to the quest giver to try again."
                         )));
                     })
                 })
@@ -806,7 +806,7 @@ impl Gameplay {
                     self.truffle_batch_ms = Some(now);
                     out.replies.extend(packets);
                 }
-                TruffleBatch::Full => out.replies.push(chat::system("Make room for the truffles and talk to Fenwink again.")),
+                TruffleBatch::Full => out.replies.push(chat::system("Make room in your bag for the truffles, then talk to Fenwink again.")),
                 _ => {}
             }
             // T361: an accept can complete a job-level goal the character already
@@ -1451,7 +1451,7 @@ impl Gameplay {
                 }
                 Err(crate::npc_interaction::NpcInteractionError::NeedsQuestEngine) => {
                     out.replies
-                        .push(chat::system("Quest data is unavailable in this area."));
+                        .push(chat::system("Quests aren't available in this area."));
                     npc_event(select_event_with_reason(
                         runtime_guid,
                         Some(key),
@@ -1586,7 +1586,7 @@ impl Gameplay {
                             && outcome.result_code != crate::coin_shop::RESULT_SUCCESS
                         {
                             out.replies.push(chat::system(
-                                "That was not sold. You may be wearing it, or it cannot be sold.",
+                                "Couldn't sell that. You may be wearing it, or it can't be sold.",
                             ));
                         }
                         // F3: a kart bought in a mechanic's window is a loadout at once (66/43's
@@ -1806,7 +1806,7 @@ impl Gameplay {
                 && kart.state().loadouts.active[0] != 0
                 && kart.owned_choice(&self.inventory, 1).is_none()
         }) {
-            out.replies.push(chat::system("Check your kart and its parts in the garage before racing."));
+            out.replies.push(chat::system("Check your kart and its parts in the garage before you race."));
             return Ok(out);
         }
         self.remember_job_before(48);
@@ -2194,7 +2194,7 @@ impl Gameplay {
             {
                 let with = if combat { "with a combat job" } else { "playing a job" };
                 out.replies.push(chat::system(&format!(
-                    "There is a quest here for you. Come back {with} of level {need} or higher."
+                    "There's a quest for you here. Come back {with} at level {need} or higher."
                 )));
             }
         }

@@ -447,7 +447,7 @@ fn t458_refused_commands_change_nothing() {
             let reply = rig.realm(command, T0 + 200);
             assert_eq!(reply.len(), 1, "{role:?}: {reply:?}");
             assert!(
-                reply[0].starts_with("Cannot do that"),
+                reply[0].starts_with("Can't do that"),
                 "{role:?}: {reply:?}"
             );
             assert_eq!(

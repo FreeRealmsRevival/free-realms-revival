@@ -3961,7 +3961,7 @@ impl Server {
                 let before = if rehearsal {
                     let session = &self.sessions[&key];
                     if self.world.social.group_of(session.character_guid).is_some() {
-                        return json_reply(409, json!({"error": "Leave the group before rehearsing."}));
+                        return json_reply(409, json!({"error": "Leave your group before you rehearse."}));
                     }
                     session.gateway.gameplay().map(|g| g.rehearsal_generation())
                 } else {

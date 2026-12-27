@@ -564,9 +564,9 @@ fn g3_a_moderator_cannot_write() {
     );
     let lines = rig.realm("Mona", &format!("take bravo test {STACKING} all"));
     assert_eq!(lines.len(), 1, "{lines:?}");
-    assert!(lines[0].starts_with("Cannot do that"), "{lines:?}");
+    assert!(lines[0].starts_with("Can't do that"), "{lines:?}");
     let lines = rig.realm("Mona", "coins bravo test set 0");
-    assert!(lines[0].starts_with("Cannot do that"), "{lines:?}");
+    assert!(lines[0].starts_with("Can't do that"), "{lines:?}");
     assert_eq!(rig.saved("Bravo"), before);
 }
 

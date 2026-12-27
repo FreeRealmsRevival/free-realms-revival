@@ -1033,39 +1033,39 @@ impl ServiceError {
                 | HousingError::NotPermitted,
             ) => "Only the lot owner can edit this lot.",
             Self::Housing(HousingError::LotLocked) => "This lot is locked.",
-            Self::Housing(HousingError::FixtureLimitReached) => "Fixture limit reached.",
+            Self::Housing(HousingError::FixtureLimitReached) => "You've reached the limit for items on this lot.",
             Self::Housing(HousingError::OutsideBuildArea) => {
-                "That position is outside the build area."
+                "That spot is outside the build area."
             }
             Self::Housing(HousingError::InstanceAlreadyPlaced { .. }) => {
-                "That item is already placed."
+                "You've already placed that item."
             }
-            Self::Housing(HousingError::UnknownFixture) => "That fixture is no longer on this lot.",
+            Self::Housing(HousingError::UnknownFixture) => "That item isn't on this lot anymore.",
             Self::Housing(
                 HousingError::InvalidPlacement
                 | HousingError::NonFiniteTransform
                 | HousingError::TransformOutOfBounds
                 | HousingError::NonUnitFacing,
-            ) => "That placement is not valid.",
-            Self::UnknownInstance { .. } => "That item is not in this character's inventory.",
-            Self::UnresolvedSelection { .. } => "That fixture selection is no longer available.",
+            ) => "You can't put that there.",
+            Self::UnknownInstance { .. } => "You don't have that item in your bag.",
+            Self::UnresolvedSelection { .. } => "That item isn't available anymore.",
             Self::FixtureDefinitionUnknown { .. }
             | Self::FixtureDefinitionAmbiguous { .. }
-            | Self::FixtureConfigInvalid(_) => "That item has no placeable fixture definition.",
+            | Self::FixtureConfigInvalid(_) => "You can't place that item in a house.",
             Self::HousingContentInvalid(_)
             | Self::ContentJson(_)
-            | Self::HouseSceneUnavailable { .. } => "That house is unavailable.",
-            Self::EditModeRequired => "Enter edit mode before changing fixtures.",
-            Self::NoSurface => "This lot has no customizable wall or floor.",
+            | Self::HouseSceneUnavailable { .. } => "That house isn't available.",
+            Self::EditModeRequired => "Turn on edit mode before you change anything.",
+            Self::NoSurface => "You can't change the walls or floors on this lot.",
             Self::WrongSurface => "That item doesn't match this wall or floor.",
-            Self::NotInHouse { .. } => "Enter a lot before editing it.",
-            Self::StockRejected { .. } => "The inventory could not apply that change.",
+            Self::NotInHouse { .. } => "Go to a lot before you edit it.",
+            Self::StockRejected { .. } => "Couldn't update your bag with that change.",
             Self::MalformedRequest(RequestError::UnknownOpcode { .. }) => {
-                "This house option does not work yet."
+                "This house option doesn't work yet."
             }
-            Self::MalformedRequest(_) => "The server could not read that house request.",
+            Self::MalformedRequest(_) => "The server didn't understand that. Try again.",
             Self::UnresolvedRequest { .. } | Self::Housing(_) => {
-                "Fixture placement denied."
+                "You can't place that here."
             }
         };
         text.to_string()

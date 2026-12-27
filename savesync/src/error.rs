@@ -71,7 +71,7 @@ impl fmt::Display for Error {
             Self::NeedsChoice => f.write_str("Both devices have progress the other does not. Choose which one to continue."),
             Self::Changed => f.write_str("The world changed in the meantime. Look again."),
             Self::BackupsFull(size) => write!(f, "The earlier worlds kept on this device take up {size} MB. Delete some of them first. Nothing was changed."),
-            Self::NoRoom(size) => write!(f, "There is no room for a copy of your world. It needs {size} MB of free space on this disk."),
+            Self::NoRoom(size) => write!(f, "There isn't enough room for a copy of your world. It needs {size} MB of free space on this disk."),
             Self::Declined => f.write_str("The other world was not accepted. Nothing was changed."),
             Self::OneWorld => f.write_str("This code has already brought a world. Show a new code."),
             Self::BadCode => f.write_str("That is not a Free Realms code."),

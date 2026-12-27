@@ -116,9 +116,9 @@ pub fn fetch_art(client: &Path, cancel: &AtomicBool) -> Result<()> {
     // `write` compares whole paths, and the launcher's setting is not in Windows' full form.
     let client = &client.canonicalize().map_err(|e| e.to_string())?;
     let body = patch::fetch_optional(&Url::parse(ART_URL)?, ART_SIZE, ART_FETCH_TIME, cancel)?
-        .ok_or("The card art is not on the server.")?;
+        .ok_or("Couldn't find the card art on the server.")?;
     if body.len() as u64 != ART_SIZE || patch::sha256(&body)? != ART_SHA256 {
-        return Err("The card art failed its check.".into());
+        return Err("The card art arrived damaged.".into());
     }
     write(client, ART_PACK, &body)
 }

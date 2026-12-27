@@ -43,7 +43,7 @@ impl Numbers {
     pub fn players(&self) -> String {
         match self.places {
             Some(places) if self.players == places => format!("Full ({places} of {places})"),
-            _ if self.busy => "Too busy for new players".into(),
+            _ if self.busy => "Too busy right now".into(),
             Some(places) => format!("{} of {places} players", self.players),
             None => format!("{} player{}", self.players, if self.players == 1 { "" } else { "s" }),
         }
@@ -167,7 +167,7 @@ mod tests {
         let row = |players: &str, notes: &str| Some((players.to_owned(), notes.to_owned()));
         assert_eq!(said(0, 3, 16, "0.8.0"), row("3 of 16 players", ""));
         assert_eq!(said(3, 16, 16, "0.9.0"), row("Full (16 of 16)", "Mod packs \u{b7} Newer version: 0.9.0"));
-        assert_eq!(said(1, 3, 16, "0.7.4"), row("Too busy for new players", "Older version: 0.7.4"));
+        assert_eq!(said(1, 3, 16, "0.7.4"), row("Too busy right now", "Older version: 0.7.4"));
         assert_eq!(said(0, 1, u32::MAX, ""), row("1 player", ""));
         assert_eq!(said(0, 1, 2, "<b>\u{7}"), row("1 of 2 players", ""), "a version is a version or nothing");
         for (players, places) in [(17, 16), (0, 0), (5, 2_000_000), (3_000_000, u32::MAX)] {

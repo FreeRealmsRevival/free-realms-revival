@@ -101,7 +101,7 @@ fn player_and_builder_broadcasts_are_refused_without_a_notice() {
             let texts = reply_texts(&out);
             assert_eq!(texts.len(), 1, "{role:?}/{pack}: {texts:?}");
             assert!(
-                texts[0].contains("Cannot do that"),
+                texts[0].contains("Can't do that"),
                 "{role:?}/{pack}: {texts:?}"
             );
             assert_eq!(game.state(), before, "{role:?}/{pack}: state changed");
@@ -116,8 +116,8 @@ fn empty_overlong_multibyte_or_control_text_is_refused() {
     assert_eq!((MAX_BROADCAST_CHARS, MAX_BROADCAST_BYTES), (200, 2048));
     let before = game.state();
     let cases = [
-        ("realm broadcast".to_owned(), "needs a message"),
-        ("realm broadcast    ".to_owned(), "needs a message"),
+        ("realm broadcast".to_owned(), "Type a message"),
+        ("realm broadcast    ".to_owned(), "Type a message"),
         // 201 characters is one past the bound.
         (
             format!("realm broadcast {}", "a".repeat(201)),

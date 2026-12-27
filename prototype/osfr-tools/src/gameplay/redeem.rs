@@ -64,7 +64,7 @@ impl Gameplay {
     ) -> io::Result<bool> {
         let Some(path) = redeem_codes::store() else {
             out.replies
-                .push(chat::system("This realm has no redeem codes."));
+                .push(chat::system("This realm doesn't use redeem codes."));
             return Ok(true);
         };
         // A bare `!redeem` (the gold hub tree) opens the panel's code box.
@@ -92,7 +92,7 @@ impl Gameplay {
                 out.replies.extend(replies);
                 let name = redeem_codes::normalize(code);
                 out.replies
-                    .push(chat::system(&format!("Redeemed code {name}.")));
+                    .push(chat::system(&format!("You redeemed code {name}.")));
             }
         }
         Ok(true)
@@ -101,7 +101,7 @@ impl Gameplay {
     pub(super) fn realm_code(&mut self, words: &[&str], out: &mut Outcome) -> io::Result<bool> {
         let Some(path) = redeem_codes::store() else {
             out.replies
-                .push(chat::system("This realm has no redeem codes."));
+                .push(chat::system("This realm doesn't use redeem codes."));
             return Ok(true);
         };
         let _lock = AccountStoreLock::acquire_within(path, STAFF_LOCK_WAIT)?;

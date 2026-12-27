@@ -554,13 +554,13 @@ fn refused_learn_changes_nothing() {
     );
     assert!(said(
         &bodies(&busy_click),
-        "Finish the active activity before interacting"
+        "Finish what you are doing first"
     ));
     assert_eq!(save_bytes(&gateway), before);
     let refused = choose(&mut gateway, DEWEY, choice, 2_700).unwrap();
     assert!(said(
         &bodies(&refused),
-        "Finish the active activity before interacting"
+        "Finish what you are doing first"
     ));
     assert_eq!(save_bytes(&gateway), before);
     assert!(!unlocked(&gateway).contains(&i64::from(WARRIOR)));
@@ -599,11 +599,11 @@ fn warrior_unlock_survives_reload() {
     // may not. Learning must still work and say the outfit is unavailable.
     let starter = starter_items(&content, WARRIOR);
     if starter.is_empty() {
-        assert!(said(&learned_bodies, "starter outfit is unavailable"));
+        assert!(said(&learned_bodies, "starter outfit isn't available"));
         assert_eq!(equipped(&gateway, WARRIOR), 0);
     } else {
         assert!(
-            !said(&learned_bodies, "starter outfit is unavailable"),
+            !said(&learned_bodies, "starter outfit isn't available"),
             "a package with starter items must equip the outfit"
         );
         assert!(equipped(&gateway, WARRIOR) > 0);

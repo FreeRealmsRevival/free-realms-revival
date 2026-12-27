@@ -182,7 +182,7 @@ fn clean_shaven_removes_the_beard() {
             // A duplicate request after the last card is gone is a chat refusal, not an error.
             let before = state_bytes(&game);
             let again = use_card(&mut game, opcode, by);
-            assert_eq!(chat_lines(&again), ["You do not have that style card."]);
+            assert_eq!(chat_lines(&again), ["You don't have that style card."]);
             assert!(!again.changed && again.nearby.is_empty());
             assert_eq!(state_bytes(&game), before, "42/{opcode}: duplicate");
         }
@@ -247,19 +247,19 @@ fn refused_style_card_changes_nothing() {
         (900_007, FAIRY_WINGS, 1),
     ];
     let boy_cases = [
-        (request(10, 424_242), "You do not have that style card."),
-        (request(12, FACE_TYPE), "You do not have that style card."),
-        (request(10, OTHER), "That item is not a style card."),
+        (request(10, 424_242), "You don't have that style card."),
+        (request(12, FACE_TYPE), "You don't have that style card."),
+        (request(10, OTHER), "That item isn't a style card."),
         (request(10, 900_003), "You already look like that."),
-        (request(10, 900_004), "That style card cannot be used."),
-        (request(10, 900_005), "That style card cannot be used."),
+        (request(10, 900_004), "You can't use that style card."),
+        (request(10, 900_005), "You can't use that style card."),
         (
             request(12, BUTTERFLY_WINGS),
-            "That style card is not made for your character.",
+            "That style card isn't made for your character.",
         ),
         (
             request(12, FAIRY_WINGS),
-            "That style card does not fit your character.",
+            "That style card doesn't fit your character.",
         ),
     ];
     each_content(|content| {
@@ -281,12 +281,12 @@ fn refused_style_card_changes_nothing() {
             (
                 girl(),
                 true,
-                "That style card is not made for your character.",
+                "That style card isn't made for your character.",
             ),
             (
                 boy(),
                 false,
-                "Style cards are not available on this server.",
+                "Style cards aren't available on this server.",
             ),
         ] {
             let mut game = content.game(&cards, &identity, tables);
@@ -309,7 +309,7 @@ fn a_player_with_no_look_gets_its_own_refusal() {
     let out = use_card(&mut game, 10, CARD);
     assert_eq!(
         chat_lines(&out),
-        ["Your character's look is not ready yet."]
+        ["Your character's look isn't ready yet. Try again in a moment."]
     );
     assert!(!out.changed && out.nearby.is_empty());
     assert_eq!(state_bytes(&game), before);
@@ -449,7 +449,7 @@ fn a_busy_player_is_refused_without_spending_the_card() {
         .unwrap();
     assert_eq!(
         chat_lines(&out),
-        ["Finish what you are doing before using a style card."]
+        ["Finish what you are doing before you use a style card."]
     );
     assert!(!out.changed && out.nearby.is_empty());
     assert_eq!(state_bytes(&game), before);

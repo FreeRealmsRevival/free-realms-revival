@@ -459,7 +459,7 @@ fn refusals_change_nothing() {
         let out = realm(&mut game, "realm coin place 1950", &who);
         assert!(out.dev_command_denied, "{role:?}");
         assert!(
-            said(&out).contains("role does not allow"),
+            said(&out).contains("role doesn't allow"),
             "{role:?}: {}",
             said(&out)
         );

@@ -132,9 +132,9 @@ pub(super) fn invite(
     });
     let blocked = world.social.ignores_either(owner, guest);
     let refusal = match (lot, party_routing::session_of(world, sessions, guest)) {
-        (None, _) => "Go into your own house first, then invite a player.",
+        (None, _) => "Go to your own house first, then invite a player.",
         (Some(lot), _) if lot.locked && !world.social.house_friends(owner, guest) => {
-            "Your house is locked. Unlock it in the house options, then invite the player."
+            "Your house is locked. Unlock it in the house options, then send the invitation."
         }
         (Some(lot), Some(session)) if guest != owner && !blocked => {
             let mut security = world.security.lock().unwrap_or_else(|e| e.into_inner());
@@ -154,12 +154,11 @@ pub(super) fn invite(
             }
             session.house_invites.insert(lot.lot_guid, owner);
             // The client has no window that takes a visit permission back; the lock does it.
-            let line = "Invitation sent. The player may come back while your house is unlocked. \
-                Lock it in the house options to keep out everyone but your friends.";
+            let line = "Invitation sent. The player can come back anytime while your house is unlocked. To let in only your friends, lock it in the house options.";
             party_routing::tell(me, &osfr_tools::chat::system(line));
             return false;
         }
-        _ => "That player cannot be invited right now.",
+        _ => "You can't invite that player right now.",
     };
     party_routing::tell(me, &osfr_tools::chat::system(refusal));
     true

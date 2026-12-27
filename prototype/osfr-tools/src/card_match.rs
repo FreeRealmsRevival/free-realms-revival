@@ -36,16 +36,16 @@ const LONGEST_STEP_MS: u64 = 10_000;
 /// what the rules allow, and each refusal costs the server as much work as a move.
 const MAX_REFUSED: u32 = 32;
 
-const NO_RULES: &str = "Card duels between two players are not open on this realm yet.";
-const NOT_ALLOWED: &str = "This account cannot play cards with other players.";
-const BUSY: &str = "You are already in a match.";
-const GONE: &str = "That match is gone.";
-const NO_WATCHING: &str = "This match cannot be watched now. If it says Play, click that again to join it.";
-const NO_LONGER_WATCHING: &str = "You cannot watch this match any more.";
-const ENOUGH_WATCHERS: &str = "This match has as many watchers as it can take.";
-const TOO_MANY_REFUSED: &str = "Your card window sent too many moves the rules do not allow, so it was closed. Open your cards again to go on with the match.";
-const BROKEN: &str = "This match had to be stopped because of a fault in the server. Nobody has won.";
-const NO_PASSWORDS: &str = "Matches with a password are not supported. Choose friends only instead.";
+const NO_RULES: &str = "Card duels between two players aren't available on this realm yet.";
+const NOT_ALLOWED: &str = "This account can't play cards with other players.";
+const BUSY: &str = "You're already in a match.";
+const GONE: &str = "That match is over.";
+const NO_WATCHING: &str = "You can't watch this match right now. If it says Play, click that again to join it.";
+const NO_LONGER_WATCHING: &str = "You can't watch this match anymore.";
+const ENOUGH_WATCHERS: &str = "This match already has as many watchers as it can take.";
+const TOO_MANY_REFUSED: &str = "Your card window closed because it sent too many moves that aren't allowed. Open your cards again to continue the match.";
+const BROKEN: &str = "The match ended because of a server problem. Nobody won.";
+const NO_PASSWORDS: &str = "You can't set a password for matches. Choose friends only instead.";
 
 /// The waits that end a match, tunable in `card_game.json` (`launch.matches`).
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
@@ -395,7 +395,7 @@ impl Matches {
         let bodies = match unharmed(|| running.game.resume(seat)) {
             Some(Some(bodies)) => bodies,
             Some(None) => {
-                return self.refuse(account, "Your running match cannot be taken up again.");
+                return self.refuse(account, "You can't rejoin your match.");
             }
             None => {
                 self.break_off(id);
@@ -533,7 +533,7 @@ impl Matches {
             from != to && !guest.underage && get_along(host, guest) && self.table_of(to).is_none()
         });
         if !willing {
-            return Err("They cannot play cards with you now.");
+            return Err("They can't play cards with you right now.");
         }
         if self.rules.is_none() {
             return Err(NO_RULES);
@@ -809,7 +809,7 @@ impl Matches {
             count => format!(" and {count} more"),
         };
         let text = format!(
-            "This deck cannot be used against a player yet. These cards do not work there: {}{more}.",
+            "You can't use this deck against another player yet. These cards don't work there: {}{more}.",
             shown.join(", ")
         );
         self.refuse(account, &text);

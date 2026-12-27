@@ -652,7 +652,7 @@ impl OpeningEngine {
             } else {
                 outcome
                     .messages
-                    .push("Objectives complete. Return to the guide to turn in this step.".into());
+                    .push("All done! Go back to the guide to turn in this step.".into());
                 stage.turnin_guid
             };
             if let Some(actor) = self.content.actors.iter().find(|a| a.guid == guid) {
@@ -695,7 +695,7 @@ impl OpeningEngine {
                     .on_interaction(actor)
                     .unwrap_or_else(|_| OpeningOutcome {
                         messages: vec![
-                            "Go closer to the one who has the quest.".into(),
+                            "Move closer to the person you need to talk to.".into(),
                         ],
                         ..OpeningOutcome::default()
                     });
@@ -703,7 +703,7 @@ impl OpeningEngine {
         }
         let mut outcome = self.status();
         if command == "help" {
-            outcome.messages.push("Talk to nearby guides to accept and turn in steps. Use real resource objects, equipment, classes and combat; chat cannot complete objectives.".into());
+            outcome.messages.push("Talk to nearby guides to accept and turn in steps. You'll need to gather, equip, switch jobs and fight in the world. You can't finish objectives in chat.".into());
             // A84: the same line as the world's `realm help` (`gameplay.rs`), here before the opening ends.
             outcome.messages.push("Host and testers: realm sc <amount> / realm coins <amount> / realm give <item id> [count] / realm level <1-20> / realm god / realm goto <x> <y> <z>.".into());
         }
@@ -781,7 +781,7 @@ impl OpeningEngine {
         {
             let job = crate::profiles::job_name(required).unwrap_or("the required job");
             return Ok(OpeningOutcome {
-                messages: vec![format!("Switch to {job} before using {}.", actor.name)],
+                messages: vec![format!("Switch to {job} before you use {}.", actor.name)],
                 ..OpeningOutcome::default()
             });
         }

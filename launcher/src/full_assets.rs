@@ -133,7 +133,7 @@ pub(crate) fn decode(body: Vec<u8>, packed: bool) -> Result<Vec<u8>> {
     if !packed {
         return Ok(body);
     }
-    let bad = || "The asset host sent a damaged file.".to_owned();
+    let bad = || "The download server sent a damaged file.".to_owned();
     let header = |at: usize| {
         body.get(at..at + 4)
             .map(|b| u32::from_be_bytes([b[0], b[1], b[2], b[3]]))
@@ -560,7 +560,7 @@ pub fn install(
     report.unavailable += conflicts + known_gone;
     if failed > 0 {
         return Err(format!(
-            "{failed} game assets could not be downloaded. Download again to finish."
+            "Couldn't download {failed} game files. Start the download again to finish."
         ));
     }
     Ok(report)

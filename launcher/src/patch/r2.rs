@@ -25,7 +25,7 @@ struct Chunk {
 
 fn parse_index(bytes: &[u8], pin: &str) -> Result<Index> {
     if sha256(bytes)? != pin {
-        return Err("Client index failed its SHA-256 check.".into());
+        return Err("The list of game files arrived damaged.".into());
     }
     let index: Index = serde_json::from_slice(bytes).map_err(|_| "Invalid client index.")?;
     check(&index.files, &CLIENT_LIMITS)?;
@@ -48,7 +48,7 @@ fn parse_index(bytes: &[u8], pin: &str) -> Result<Index> {
 impl Chunk {
     fn decode(&self, body: Vec<u8>) -> Result<Vec<u8>> {
         if body.len() > BLOCK || sha256(&body)? != self.key {
-            return Err("Damaged client download.".into());
+            return Err("A game file arrived damaged.".into());
         }
         let raw = if self.zlib {
             miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(&body, self.size)
@@ -57,7 +57,7 @@ impl Chunk {
             body
         };
         if raw.len() != self.size || sha256(&raw)? != self.sha256 {
-            return Err("Client chunk failed verification.".into());
+            return Err("Part of the game arrived damaged.".into());
         }
         Ok(raw)
     }
@@ -203,7 +203,7 @@ fn install_from(
             file.set_len(entry.size).map_err(io_error)?;
             file.rewind().map_err(io_error)?;
             if !verified(&mut file, entry, cancel)? {
-                return Err(format!("Client file failed verification: {}", entry.path));
+                return Err(format!("This game file is damaged: {}", entry.path));
             }
             file.sync_all().map_err(io_error)?;
             drop(file);

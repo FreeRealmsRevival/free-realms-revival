@@ -152,7 +152,7 @@ fn breadcrumb(
 pub type Crosswalk = BTreeMap<u32, u32>;
 
 /// What the player reads when a 49/15 start is refused and nothing else is answered (R).
-pub const BREADCRUMB_REFUSED: &str = "That quest can't be started from here right now.";
+pub const BREADCRUMB_REFUSED: &str = "You can't start that quest from here right now.";
 
 const CROSSWALK_FILE: &str = "breadcrumb_quests.json";
 const MAX_CROSSWALK_BYTES: u64 = 1 << 20;

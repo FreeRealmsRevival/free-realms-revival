@@ -16,7 +16,7 @@ pub const MOST: usize = 200;
 pub fn take_out(client: &Path, search: &str, to: &Path) -> Result<usize> {
     let words: Vec<String> = search.split_whitespace().map(str::to_ascii_lowercase).collect();
     if words.iter().all(|word| word.len() < 3) {
-        return Err("Type a part of the picture's name, at least three letters.".into());
+        return Err("Type at least three letters of the picture's name.".into());
     }
     fs::create_dir_all(to).map_err(io_error)?;
     let mut done = HashSet::new();
@@ -36,7 +36,7 @@ pub fn take_out(client: &Path, search: &str, to: &Path) -> Result<usize> {
             };
             image
                 .save_with_format(to.join(format!("{stem}.png")), image::ImageFormat::Png)
-                .map_err(|_| "The pictures could not be saved.".to_owned())?;
+                .map_err(|_| "Couldn't save the pictures.".to_owned())?;
             if done.len() == MOST {
                 return Ok(MOST);
             }

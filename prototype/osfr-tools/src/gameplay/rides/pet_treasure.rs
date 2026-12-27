@@ -5,9 +5,9 @@
 use super::*;
 use crate::rewards::{GrantFailure, apply_grant};
 
-const BAG_FULL: &str = "Your bag is full. Make room before opening the treasure.";
-const BUSY: &str = "Finish the active activity before opening the treasure.";
-const CANNOT: &str = "You cannot open that treasure right now.";
+const BAG_FULL: &str = "Your bag is full. Make room before you open the treasure.";
+const BUSY: &str = "Finish what you are doing before you open the treasure.";
+const CANNOT: &str = "You can't open that treasure right now.";
 
 impl Gameplay {
     /// The hunt's world tick. The find marks a save (the pet's cooldown); the chest goes to the

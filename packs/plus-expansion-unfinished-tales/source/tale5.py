@@ -97,7 +97,7 @@ quest(3, "A Little from Everybody", CAMELLIA,
       "But an open door isn't enough. Dorn has to want to come out. <b>Talk to me again.</b> I have an idea.", coins=20, stars=150)
 
 quest(4, "Louder!", CAMELLIA,
-      "Dorn has to want to wake up. Help Golmie put Dorn's motorcycle back together, so that Dorn can hear it in his dream.",
+      "Dorn has to want to wake up. Help Golmie put Dorn's motorcycle back together so Dorn can hear it in his dream.",
       "People who run in a dream are looking for something. So call him with something that he loves even more.<br><br>"
       "I'm told that it's very loud and that it drips oil. Go back to <b>Golmie in Sunstone Valley</b>, <b>north-east of here</b>. And take the flower with you!",
       [talk(GOLMIE, "Talk to Golmie in Sunstone Valley", [
@@ -147,7 +147,7 @@ dream = fight(
     [{"id": "first", "when": {"fight_started": {"after_ms": 2500}}, "spawn": [{"definition": "memory", "count": 2, "at": "dark"}]},
      {"id": "over", "when": {"signal": {"name": "again"}}, "spawn": [{"definition": "memory", "count": 3, "at": "dark"}]}],
     [{"id": "boss", "kind": "defeat", "text_id": battle("Defeat Nightmare Drahk"), "target": {"actor": "boss"}, "primary": True},
-     {"id": "goodbye", "kind": "collect", "text_id": battle("Click Gus, so that the brothers can talk"),
+     {"id": "goodbye", "kind": "collect", "text_id": battle("Click Gus so the brothers can talk"),
       "target": {"pickup": "goodbye", "actor": "gus"}, "count": 1, "primary": True}],
     [{"id": "running", "when": {"fight_started": {"after_ms": 3500}}, "once": True, "do": [{**DORN, **say("I'm almost there! Hold on, Gus! Hold on!")}]},
      {"id": "over_again", "when": {"signal": {"name": "again"}}, "do": [

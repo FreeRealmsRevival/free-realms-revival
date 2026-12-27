@@ -257,7 +257,7 @@ impl Gameplay {
             && self.busy_except(occupation::Occupation::Housing) {
             return Ok(Some(Outcome {
                 replies: vec![chat::system(
-                    "Finish the active activity before entering a house.",
+                    "Finish what you are doing before you enter a house.",
                 )],
                 ..Outcome::default()
             }));

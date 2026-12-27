@@ -220,7 +220,7 @@ fn a_model_goes_with_the_part_it_needs() {
     let mut notes = Vec::new();
     drop_unfinished(&scratch.0, &known, needs.into(), &mut put, &mut notes);
     assert!(put.keys().eq(["c.dds", "whole.adr"]));
-    assert!(notes.len() == 2 && notes[0].contains("needs gone.dds") && notes[1].contains("needs b.dme"), "{notes:?}");
+    assert!(notes.len() == 2 && notes[0].contains("gone.dds is missing") && notes[1].contains("b.dme is missing"), "{notes:?}");
 }
 
 #[test]
@@ -839,12 +839,12 @@ fn spoken_lines_go_into_the_lists_of_sounds_and_effects() {
     // A number of the game, a list that is damaged and one that is not there: silent, and said.
     fs::write(&effects, own.replace("\"2\"", "\"7300102\"")).unwrap();
     add(&voices(&pip), &mut notes);
-    assert!(notes[0].contains("1 spoken lines have a number the game already uses"), "{notes:?}");
+    assert!(notes[0].contains("1 spoken lines use numbers the game already has"), "{notes:?}");
     fs::write(&effects, "<Definitions>").unwrap();
     add(&voices(&pip), &mut notes);
     fs::remove_file(&effects).unwrap();
     add(&voices(&pip), &mut notes);
-    assert!(notes.len() == 3 && notes[1..].iter().all(|note| note.contains("stay silent")), "{notes:?}");
+    assert!(notes.len() == 3 && notes[1..].iter().all(|note| note.contains("you won't hear them")), "{notes:?}");
     assert_eq!(read(&sounds), own);
     reset();
     // Two voices for one text: the second mod is left out, and both are named.

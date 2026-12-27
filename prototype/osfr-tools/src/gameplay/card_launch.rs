@@ -135,7 +135,7 @@ impl Gameplay {
         let mut out = self.open_card_pack(item_id, coins)?;
         if out.changed {
             out.replies.push(chat::system(
-                "Your new cards join your collection the next time you open the card game.",
+                "You'll see your new cards the next time you open the card game.",
             ));
         }
         Ok(out)
@@ -158,7 +158,7 @@ impl Gameplay {
             return Ok(out);
         };
         if !self.earned_cards.has_room_for(&cards) {
-            out.replies.push(chat::system("Your card collection has no room for those."));
+            out.replies.push(chat::system("Your card collection doesn't have room for those."));
             return Ok(out);
         }
         let Ok(paid) = self.inventory.spend_coins(coins) else {
@@ -179,11 +179,11 @@ impl Gameplay {
         };
         if self.earned_cards.pay_prize(deck, prize) {
             out.replies.push(chat::system(
-                "You won new cards! They join your collection the next time you open the card game.",
+                "You won new cards! You'll see them the next time you open the card game.",
             ));
         } else if !self.earned_cards.beaten.contains(&deck) {
             out.replies.push(chat::system(
-                "Your collection has no room for the prize. This deck's cards are still unclaimed.",
+                "Your card collection doesn't have room for the prize. You can still claim this deck's cards later.",
             ));
         }
     }
@@ -267,7 +267,7 @@ impl Gameplay {
             Err(error) => {
                 eprintln!("card payout {key} refused: {error}");
                 out.replies
-                    .push(chat::system("The card game prize could not be paid right now."));
+                    .push(chat::system("Couldn't give you the card game prize right now."));
                 Ok(())
             }
         }

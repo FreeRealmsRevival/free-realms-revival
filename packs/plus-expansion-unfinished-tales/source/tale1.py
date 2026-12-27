@@ -51,7 +51,7 @@ quest(2, "The Wrong Door", FIZZI,
            [("So nobody was upstairs?", [("Nobody. Eleven guards, one pantry door, and not a single thief. We were so proud of ourselves.", "Who wrote the order?")]),
             ("Was there a jam thief?", [("No. We stood there all night. Eleven guards for eight jars of jam.", "Who wrote the order?")])]),
           ("Geoffrey. And in the morning he asked, in front of everybody: \"Where were the guards?\" We were too ashamed to say it. Jam!", "That was his plan!")]),
-       talk(TUGABOOM, "Ask Tugaboom whether anybody else remembers", [
+       talk(TUGABOOM, "Ask Tugaboom if anybody else remembers", [
            ("Everybody here remembers. We just don't talk about it. Smiles all around, that's the rule in Wugachug.", "Why not?"),
            ("If you talk about it, somebody gets homesick. Then everybody does. And then nobody dances.",
             [("Homesick isn't bad.", [("No? Huh. I've had it for years. I thought it was my stomach.", "Is there any proof?")]),
@@ -103,7 +103,7 @@ quest(3, "Overdue Paperwork", VIRTALOT,
       "Yes. She should. Give me a minute, I want to put it in an envelope. A nice one.<br><br><b>Talk to me again.</b>", coins=25, stars=100)
 
 quest(4, "Read It Out Loud", VIRTALOT,
-      "Take the old order to Queen Valerian, so that the whole city learns what happened that night.",
+      "Take the old order to Queen Valerian so the whole city learns what happened that night.",
       "Here. I've drawn a flower on the envelope, so that she isn't scared of it.<br><br>"
       "Please give it to <b>Queen Valerian</b>, <b>far to the south-east</b>. And could you say hello to <b>Fizzi</b> for me?",
       [talk(VALERIAN, "Give Queen Valerian the old order", [
@@ -118,7 +118,7 @@ quest(4, "Read It Out Loud", VIRTALOT,
       "<b>Talk to me again.</b> The letter's ready.", coins=10, stars=100)
 
 quest(5, "The Exiles' Letter", FIZZI,
-      "Carry the Queen's letter to Snorg in Briarwood, and find out whether the chugawugs want to come home.",
+      "Carry the Queen's letter to Snorg in Briarwood, and find out if the chugawugs want to come home.",
       "A postman has taken the letter to Wugachug. But the one for the soldiers in <b>Briarwood</b> has to be carried by somebody they know. That's you!<br><br>"
       "<b>Snorg</b> will read it to the others. It's a long way to the <b>east</b>. Then tell Snapdragon what he said.",
       [talk(SNORG, "Take the Queen's letter to Snorg in Briarwood", [

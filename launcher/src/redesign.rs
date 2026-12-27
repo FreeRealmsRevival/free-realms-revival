@@ -300,7 +300,7 @@ impl Launcher {
                 ui.add_space(6.0);
                 if self.news.is_empty() {
                     ui.label(
-                        RichText::new("News about new versions shows here when you are online.").color(Color32::WHITE),
+                        RichText::new("When you're online, you'll see news about new versions here.").color(Color32::WHITE),
                     );
                 }
                 // The cards scroll between the title and the GitHub bubble on the panel's own scroll bar.
@@ -697,17 +697,17 @@ impl Launcher {
                             ui,
                             &self.art,
                             &mut self.join_identity,
-                            "Comes with the join details, or Join asks the realm",
+                            "From the join details. Leave empty to ask the realm.",
                             size,
                             64,
                         ).labelled_by(name);
                         let note = match parse_server_identity(&self.join_identity) {
                             Some(identity) => format!(
-                                "Fingerprint {}: check it matches the one your host sees.",
+                                "Fingerprint {}. Check that it matches the one your host sees.",
                                 short_fingerprint(&identity)
                             ),
                             None if cut_off(&self.join_identity) => CUT_OFF.into(),
-                            None => "No identity yet: Join asks the realm for it.".into(),
+                            None => "No identity yet. Join will ask the realm for it.".into(),
                         };
                         ui.label(RichText::new(note).color(Color32::from_rgb(222, 222, 250)));
                         let name = title(ui, "Your name on that realm");
@@ -719,7 +719,7 @@ impl Launcher {
                             size,
                             32,
                         ).labelled_by(name);
-                        let name = title(ui, "Name for this realm, if you like (only you see it)");
+                        let name = title(ui, "Nickname for this realm (optional, only you see it)");
                         theme::text_field(
                             ui,
                             &self.art,
@@ -734,7 +734,7 @@ impl Launcher {
                                 ui,
                                 &self.art,
                                 &mut self.join_broker,
-                                "Your host sees it with the join details",
+                                "Your host can see it with the join details",
                                 size,
                                 261,
                             ).labelled_by(name);
@@ -825,7 +825,7 @@ impl Launcher {
         }
         // Pasted details may name any account address: only the realm's own host may see the login.
         if !same_host(&self.join_address, &self.join_broker) {
-            self.message = "The account address must be on the same computer as the realm address. Ask your host for the join details again.".into();
+            self.message = "The account address and the realm address must be on the same computer. Ask your host for the join details again.".into();
             return false;
         }
         let next = strangers::Next::Join;
@@ -841,7 +841,7 @@ impl Launcher {
                 }
                 Err(error) => {
                     self.message = if matches!(error, auth::AuthError::ServerUnreachable | auth::AuthError::Timeout) && own_ports(&self.join_address, &self.join_broker) && !self.join_broker_edited {
-                        format!("No answer at {}. This server uses ports of its own: ask your host for the whole join details, with the line \"Account address\", and paste them here.", self.join_broker)
+                        format!("No response from {}. This server uses its own ports. Ask your host for the full join details, including the \"Account address\" line, and paste them here.", self.join_broker)
                     } else {
                         auth_error_message(error)
                     };
@@ -1028,9 +1028,9 @@ impl Launcher {
                     &ed25519_dalek::SigningKey::from_bytes(&seed),
                     &self.hosted_rules(),
                 ));
-                "Copied. Press Add my server, paste it into the form, and leave your realm running."
+                "Copied. Press Add my server and paste it into the form. Keep your realm running."
             }
-            _ => "Start hosting first (HOST & PLAY), then copy the details for GitHub.",
+            _ => "Press HOST & PLAY first, then copy the details for GitHub.",
         }
         .into();
     }
@@ -1107,7 +1107,7 @@ impl Launcher {
                         true,
                         theme::ButtonSkin::Standard,
                     );
-                    if clear.on_hover_text("Forget which servers you played on. Favorites stay.").clicked() {
+                    if clear.on_hover_text("Clears the list of servers you've played on. Your favorites stay.").clicked() {
                         self.book.forget_recent();
                     }
                 }
@@ -1122,13 +1122,13 @@ impl Launcher {
                 let note = if !self.browser_search.trim().is_empty() {
                     "No servers match your search."
                 } else if self.book.tab == Tab::Recent {
-                    "Servers you play on show up here, also the ones you join with a friend's details."
+                    "Servers you play on show up here, including ones you joined with a friend's details."
                 } else if self.browser_rx.is_some() {
                     "Loading servers..."
                 } else if self.book.tab == Tab::Favorites {
-                    "No favorites yet. Press the star beside a server to keep it here."
+                    "No favorites yet. Press the star next to a server to add it."
                 } else {
-                    "No servers are listed right now. To add yours, see the Host tab."
+                    "There are no servers on the list right now. To add yours, go to the Host tab."
                 };
                 ui.label(RichText::new(note).color(Color32::WHITE));
             }
@@ -1171,12 +1171,12 @@ impl Launcher {
                         };
                         let status = match listing.online {
                             // The lists may still come in, or one of them did not.
-                            _ if !listed && (self.browser_rx.is_some() || !self.browser_problems.is_empty()) => "Not checked lately",
+                            _ if !listed && (self.browser_rx.is_some() || !self.browser_problems.is_empty()) => "Not checked recently",
                             _ if !listed => "Not on the public list",
                             _ if listing.stale => "Offline for weeks",
                             Some(true) => "Online",
                             Some(false) => "Offline",
-                            None => "Not checked lately",
+                            None => "Not checked recently",
                         };
                         let status = match listing.region.as_str() {
                             "" => status.to_owned(),
@@ -1202,15 +1202,15 @@ impl Launcher {
                             let at = egui::Rect::from_min_size(egui::pos2(left, row.top() + 58.0), said.size());
                             ui.painter().galley(at.min, said, INK);
                             ui.interact(at, ui.id().with(("rules", &listing.identity)), egui::Sense::hover())
-                                .on_hover_text("Nobody checks this. A changed server can say anything about itself.");
+                                .on_hover_text("Nobody checks this. A modified server can say anything about itself.");
                         }
                         if listed {
                             let at = egui::pos2(left, row.top() + base - 6.0);
                             let age = self.numbers.age(&listing.broker);
                             let words = match self.numbers.said(&listing.broker) {
-                                None => "Asks this server how many play. It sees your internet address.".to_owned(),
+                                None => "See how many people are playing. The server will see your internet address.".to_owned(),
                                 Some(Said::Asking) => "Asking...".to_owned(),
-                                Some(Said::Nothing) => "No numbers: it is off or runs an older version.".to_owned(),
+                                Some(Said::Nothing) => "No numbers. It's off or runs an older version.".to_owned(),
                                 Some(Said::Numbers(numbers)) => {
                                     ui.ctx().request_repaint_after(std::time::Duration::from_secs(60)); // The age goes on.
                                     match numbers.notes(env!("CARGO_PKG_VERSION")) {
@@ -1284,7 +1284,7 @@ impl Launcher {
                     ui.label(text(error));
                     ui.add_space(6.0);
                     ui.label(text(format!(
-                        "Without it, whoever runs {realm} could use a flaw in this old game to read or change the files on your computer. Only continue if you know and trust the host."
+                        "Without it, the person who runs {realm} could use a flaw in this old game to read or change files on your computer. Only continue if you know and trust them."
                     )));
                     ui.add_space(14.0);
                     ui.horizontal(|ui| {
@@ -1325,7 +1325,7 @@ impl Launcher {
                     panel_title(ui, &format!("Launcher {} is available", offer.tag));
                     ui.add_space(6.0);
                     ui.label(RichText::new(format!(
-                        "You have v{}. We recommend updating. Update now downloads the signed release, verifies it, and restarts the launcher.",
+                        "You have v{}. We recommend updating. Update now downloads the new version, checks that it's from us and restarts the launcher.",
                         env!("CARGO_PKG_VERSION")
                     )).color(Color32::WHITE));
                     ui.add_space(4.0);
@@ -1336,8 +1336,8 @@ impl Launcher {
                         let area = egui::ScrollArea::vertical().max_height(body_h).auto_shrink([false, false]);
                         scrolled(ui, salt, area, |ui| {
                                 if let UpdateState::Failed(error) = &offer.state {
-                                    ui.label(RichText::new(format!("Could not update: {error}")).strong().color(Color32::WHITE));
-                                    ui.label("Try again, or download the launcher from its official release page into a writable folder.");
+                                    ui.label(RichText::new(format!("Couldn't update: {error}")).strong().color(Color32::WHITE));
+                                    ui.label("Try again, or download the launcher from its official release page and put it in a folder where you can save files.");
                                     let link = ui.hyperlink_to("Open official release page", format!(
                                         "https://github.com/{}/releases/tag/{}", release::LAUNCHER_REPO, offer.tag
                                     ));
@@ -1345,7 +1345,7 @@ impl Launcher {
                                 }
                                 ui.label(RichText::new("Release notes").strong().color(Color32::WHITE));
                                 if offer.notes.trim().is_empty() {
-                                    ui.label("No release notes were posted for this version.");
+                                    ui.label("There are no release notes for this version.");
                                 } else {
                                     notes_text(ui, &offer.notes);
                                 }
@@ -1355,7 +1355,7 @@ impl Launcher {
                     if installing {
                         ui.horizontal(|ui| {
                             ui.spinner();
-                            ui.label(RichText::new("Updating the launcher. It will restart automatically.").color(Color32::WHITE));
+                            ui.label(RichText::new("Updating the launcher. It'll restart automatically.").color(Color32::WHITE));
                         });
                     } else {
                         ui.horizontal(|ui| {
@@ -1980,14 +1980,14 @@ impl Launcher {
             return;
         }
         let login = self.login_name(&id).unwrap_or_default();
-        let again = format!("To play there again, press Join a friend's realm and use the host's join details with the same name: {login}");
+        let again = format!("To play there again, press Join a friend's realm and enter the host's join details with the same name: {login}");
         let name = self.server_name(index);
         let buttons = [(KEEP, 150.0, true), (REMOVE, 150.0, true)];
         let pressed = self.dialog(ctx, "rd-remove", Vec2::new(560.0, 340.0), "Remove this realm?", &buttons, |ui| {
             ui.label(RichText::new(name).size(18.0).strong().color(Color32::WHITE));
             ui.add_space(6.0);
             for text in [
-                "This only takes it off your list. Your character on that server stays.",
+                "This only removes it from your list. Your character stays on that server.",
                 &again,
             ] {
                 ui.label(RichText::new(text).color(Color32::WHITE));
@@ -2137,7 +2137,7 @@ impl Launcher {
             return;
         }
         if self.host_internet {
-            ui.label(RichText::new("Everyone who joins (and everyone, if you list it) sees your home's IP address. For friends, \"Friends nearby\" with Tailscale is safer: nothing is open to the internet.").strong().color(Color32::WHITE));
+            ui.label(RichText::new("Everyone who joins can see your home's IP address. If you list your realm, everyone can. For friends, \"Friends nearby\" with Tailscale is safer because nothing is open to the internet.").strong().color(Color32::WHITE));
             ui.add_space(6.0);
             ui.horizontal(|ui| {
                 ui.label(RichText::new("Public IP").strong().color(Color32::WHITE));
@@ -2191,7 +2191,7 @@ impl Launcher {
                     ui.label(RichText::new(&ports).size(13.0).color(Color32::WHITE));
                 });
             });
-            ui.label(RichText::new("Your router sends these ports to this computer, and only these. Never open the admin page's port. Not sure how? Search your router's name + \"port forwarding\".").color(Color32::WHITE));
+            ui.label(RichText::new("Set up your router to send these ports, and only these, to this computer. Never open the admin page's port. Not sure how? Search for your router's name and \"port forwarding\".").color(Color32::WHITE));
             ui.add_space(8.0);
             let mut list = self.list_realm;
             ui.checkbox(
@@ -2205,7 +2205,7 @@ impl Launcher {
             }
             if self.list_realm {
                 ui.label(
-                    RichText::new("Everyone can see your home's IP address and how many players are on while it is listed. Only for friends? Untick this and use Tailscale with Friends nearby.")
+                    RichText::new("Everyone can see your home's IP address and how many people are playing while your realm is listed. Just playing with friends? Untick this and use Friends nearby with Tailscale.")
                         .color(Color32::from_rgb(255, 236, 160)),
                 );
                 let width = ui.available_width().min(440.0);
@@ -2238,7 +2238,7 @@ impl Launcher {
                         self.copy_for_github(ui.ctx());
                     }
                     ui.hyperlink_to("Add my server", osfr_launcher::directory::ADD_URL)
-                        .on_hover_text("Opens the form on GitHub that puts your server on the lasting list");
+                        .on_hover_text("Opens a form on GitHub that adds your server to the permanent list");
                 });
             }
         } else if self.host {
@@ -2252,7 +2252,7 @@ impl Launcher {
                 ),
                 None => ui.label(
                     RichText::new(
-                        "No LAN or VPN address found. Join a network or start Tailscale.",
+                        "This computer isn't on a network. Connect to one or start Tailscale.",
                     )
                     .color(Color32::WHITE),
                 ),
@@ -2282,7 +2282,7 @@ impl Launcher {
                 if server_ok {
                     "ready"
                 } else {
-                    "first play downloads it"
+                    "downloads when you play"
                 }
                 .to_owned(),
             ),
@@ -2300,7 +2300,7 @@ impl Launcher {
                 self.host,
                 "Hosting chosen",
                 match (self.host, self.host_internet) {
-                    (false, _) => "pick who can join",
+                    (false, _) => "choose who can join",
                     (true, true) => "Internet",
                     (true, false) => "Friends nearby",
                 }
@@ -2409,7 +2409,7 @@ impl Launcher {
                     }
                     None => {
                         self.message =
-                            "Start hosting first (HOST & PLAY), then copy the join details.".into()
+                            "Press HOST & PLAY first, then copy the join details.".into()
                     }
                 }
             }
@@ -2446,15 +2446,15 @@ impl Launcher {
                         // Also how a world with friends in it arrives from the phone.
                         ui.label(RichText::new(NOBODY_NEW).color(Color32::from_rgb(255, 236, 160)));
                     }
-                    ui.label(RichText::new("Used from the next time you host. People who already\njoined stay, even if you remove their name.").color(Color32::WHITE));
+                    ui.label(RichText::new("Applies the next time you host. People who have already\njoined stay, even if you remove their name.").color(Color32::WHITE));
                 } else {
-                    ui.label(RichText::new("Anyone who has your join details can join, as a plain player.").color(Color32::WHITE));
+                    ui.label(RichText::new("Anyone with your join details can join as a regular player.").color(Color32::WHITE));
                 }
                 if changed && self.screenshot.is_none() {
                     if let Err(error) = local.approve(self.approved.as_deref()) {
                         // The page must not claim a list the server will not see.
                         self.approved = local.approved();
-                        self.message = format!("Could not save who may join: {error}");
+                        self.message = format!("Couldn't save who can join: {error}");
                     }
                 }
                 ui.add_space(8.0);
@@ -2462,14 +2462,14 @@ impl Launcher {
             // A fixed break keeps the label inside the panel's rim at every window size.
             ui.checkbox(
                 &mut self.test_realm,
-                RichText::new("Test realm (only for one you can throw away): everyone\nwho joins can give themselves items, coins and cash").color(Color32::WHITE),
+                RichText::new("Test realm (only for a realm you don't mind losing):\neveryone who joins can give themselves items, coins and cash").color(Color32::WHITE),
             );
         }
     }
 }
 
 /// Under the empty list of names. Fixed breaks, as the texts around it.
-const NOBODY_NEW: &str = "Nobody new can join until you add names here. People who\nalready joined still can.";
+const NOBODY_NEW: &str = "Nobody new can join until you add names here. People who\nhave already joined still can.";
 
 /// The first group of a server's code, or more of them while another server's starts alike.
 fn short_code<'a>(code: &'a str, all: &[&str]) -> &'a str {
@@ -2689,40 +2689,40 @@ const WELCOME: &str = concat!("\
 Welcome back to the Realms! Free Realms Revival brings the game back on your own computer, and your friends can join you.
 
 ### Here's where we're at
-It's an early preview. Hundreds of quests, the combat jobs, battles, dungeons and minigames are in, and every update brings more. Some things are still rough, so you will find bugs.
+It's an early preview. Hundreds of quests, the combat jobs, battles, dungeons and minigames are in, and every update brings more. Some things are still rough, so you'll run into bugs.
 
 ### Get playing in three steps
 **1.** Press **Download Client** on the Play tab (about 3 GB to download, ", on_disk!(), " on your disk). Already have the Free Realms client? Choose the folder with FreeRealms.exe instead.
 
-**2.** Come back to **Play** and press **PLAY NOW!** If your own world is not here yet, the launcher downloads it first (under 1 GB). The first start can take a minute, and it makes your account.
+**2.** Come back to **Play** and press **PLAY NOW!** If you don't have your own world yet, the launcher downloads it first (under 1 GB). The first start can take a minute and creates your account.
 
 **3.** Want company? The **Host** tab sets up a realm for your friends, and the **Servers** tab lists realms you can join.
 
 ### Here's how you can help
 Tell us what breaks! Press **Report a problem** at the bottom of the launcher and write what you did and what happened. Old screenshots, videos and memories of where things stood help us put the world back together too.
 
-The **Get started** button at the bottom of the launcher has the full guide any time. Have fun!
+You can open the full guide anytime with the **Get started** button at the bottom of the launcher. Have fun!
 ");
 
 const GUIDE: &str = "\
 ## 1. Your game client
-Free Realms Revival runs on your own copy of the original Free Realms client (version 1.910.1.530630). On **Play**, press **Download Client**. You can pause and resume the download. Already installed? Paste the folder containing FreeRealms.exe in **Settings**.
+Free Realms Revival runs on your own copy of the original Free Realms client (version 1.910.1.530630). On **Play**, press **Download Client**. You can pause and resume the download. Already installed? Paste the path of the folder with FreeRealms.exe in **Settings**.
 
 ## 2. Play on this computer
-Press **Change** above PLAY NOW!, pick **Your own world** and press **PLAY NOW!**. If your own world is not here yet, the launcher downloads it first. The first start makes your account.
+Press **Change** above PLAY NOW!, pick **Your own world** and press **PLAY NOW!**. If you don't have your own world yet, the launcher downloads it first. The first start creates your account.
 
 ## 3. Host a realm for friends
 Open the **Host** tab and pick who can join:
 - **Just me**: only this computer.
 - **Friends nearby**: friends on the same Wi-Fi or on Tailscale join at the address the Host tab shows.
-- **Internet**: forward UDP 20041 and 20042 and TCP 20043 and 17782 on your router to this computer, then enter your public IP (**Find it** looks it up). If your router's internet address differs from it or starts with 100.64 to 100.127, your provider shares one address between homes and forwarding will not work: use Tailscale instead.
+- **Internet**: forward UDP 20041 and 20042 and TCP 20043 and 17782 on your router to this computer, then enter your public IP (**Find it** looks it up). If your router's internet address differs from it or starts with 100.64 to 100.127, your provider shares one address between several homes and port forwarding won't work. Use Tailscale instead.
 Press **HOST & PLAY**. If your firewall asks, allow it for private networks. Then press **Copy join details** and send the realm address and server identity to your players. The realm runs while your game is open. To choose who can join, tick **Only people I approve can join** on the Host tab and write their names.
 
 ## 4. Join a friend's realm
-Press **Change** above PLAY NOW!, then **Join a friend's realm**. Paste the join details your host copied (realm address and server identity), check the fingerprint matches theirs, pick your name and press **Join**. Your key stays on this computer and no password is ever sent. Then press **PLAY NOW!**; your first login makes your account there.
+Press **Change** above PLAY NOW!, then **Join a friend's realm**. Paste the join details your host copied (realm address and server identity), check that the fingerprint matches theirs, pick your name and press **Join**. Your key stays on this computer, and no password is ever sent. Then press **PLAY NOW!**. Your first login creates your account there.
 
 ## Controllers and handhelds
-The launcher scales to any window. A controller moves between the tabs, PLAY NOW! and the Settings fields; the Host tab is touch or mouse for now.
+The launcher scales to any window. A controller moves between the tabs, PLAY NOW! and the Settings fields; for now, the Host tab needs touch or a mouse.
 
 ## Need more help?
 Click any news card for its full release notes, or open the launcher's GitHub page for guides and bug reports.
@@ -2959,7 +2959,7 @@ pub(super) mod update_popup_tests {
         app.poll_client();
         assert!(caption(&frame(&ctx, &mut app, vec![]), "PLAY NOW!").is_some());
         assert_eq!(Path::new(&app.client), folder);
-        assert!(app.message.contains("Your own world is not yet"), "{}", app.message);
+        assert!(app.message.contains("downloads your world"), "{}", app.message);
         // The own world still comes in: it can be paused, and nobody else's server waits for it.
         let (tx, result) = mpsc::channel();
         let progress = Arc::new(Mutex::new(Progress { phase: "Downloading", ..Default::default() }));
@@ -3038,7 +3038,7 @@ pub(super) mod update_popup_tests {
         assert!(if platform::USES_WINE { wine <= 2_000_000_000 } else { wine == 0 });
         let needs = whole - 1000 + 1_000_000_000 - 1000 + wine;
         assert!(!app.warns_of_room(&root, None) && !app.warns_of_room(&root, Some(needs)));
-        assert!(app.warns_of_room(&root, Some(needs - 1)) && app.message.ends_with("Press again to download anyway."), "{}", app.message);
+        assert!(app.warns_of_room(&root, Some(needs - 1)) && app.message.ends_with("press again to download anyway."), "{}", app.message);
         assert!(!app.warns_of_room(&root, Some(needs - 1)), "the second press");
         app.client.clear();
         let small = frame_at(&ctx, &mut app, vec![], Vec2::new(640.0, 480.0));
@@ -3147,7 +3147,7 @@ pub(super) mod update_popup_tests {
         let pages: [(&str, Page); 18] = [
             ("server terms", |app| {
                 (app.host_page, app.host, app.host_internet) = (true, true, true);
-                app.operator_terms = Some(Err("Could not save your answer to the server terms: Permission denied (os error 13)".into()));
+                app.operator_terms = Some(Err("Couldn't save your answer to the server terms: Permission denied (os error 13)".into()));
             }),
             ("play", |_| ()),
             ("phone code", |_| ()),
@@ -3328,7 +3328,7 @@ pub(super) mod update_popup_tests {
         app.join_identity = "09".repeat(32);
         assert!(!app.join_realm());
         let view = frame(&ctx, &mut app, vec![]);
-        assert!(caption(&view, "Stopped: this is not the server you knew").is_some());
+        assert!(caption(&view, "Stopped: this isn't the same server as before").is_some());
         click(&ctx, &mut app, caption(&view, "Go back").unwrap().center());
         assert!(app.strangers.caution.is_none());
         assert!(!app.join_realm(), "going back does not forget the old identity");
@@ -3868,7 +3868,7 @@ pub(super) mod update_popup_tests {
     /// From 0.5.1: told once at a start and on the Host page until they accept, also after a restart.
     #[test]
     fn a_host_who_was_listed_is_told_that_the_terms_are_new() {
-        const LINE: &str = "Your server is not on the public list until you accept the new terms.";
+        const LINE: &str = "Your server won't be on the public list until you accept the new terms.";
         let ctx = egui::Context::default();
         let cc = eframe::CreationContext::_new_kittest(ctx.clone());
         let mut app = Launcher::new(&cc, None, false, Rc::new(Cell::new(false)), false, Some(1.0)).unwrap();
@@ -4010,7 +4010,7 @@ pub(super) mod update_popup_tests {
         }
         let mut all = String::new();
         shown.shapes.iter().for_each(|s| texts(&s.shape, s.clip_rect, &mut all));
-        for needed in ["your home's IP address", "Tailscale is safer", "Never open the admin page's port", "Only people I approve can join", "Anyone who has your join details"] {
+        for needed in ["your home's IP address", "Tailscale is safer", "Never open the admin page's port", "Only people I approve can join", "Anyone with your join details"] {
             assert!(all.contains(needed), "{needed} not shown in:\n{all}");
         }
         assert!(!root.exists(), "looking at the page writes nothing");
@@ -4129,7 +4129,7 @@ pub(super) mod update_popup_tests {
         assert!(caption(&waiting, "Later").is_none());
         tx.send(Err("Folder is read-only.".into())).unwrap();
         let failed = frame(&ctx, &mut app, vec![]);
-        for label in ["Could not update: Folder is read-only.", "Try again", "Later"] {
+        for label in ["Couldn't update: Folder is read-only.", "Try again", "Later"] {
             assert!(caption(&failed, label).is_some(), "not visible: {label}");
         }
         let link = caption(&failed, "Open official release page").unwrap().center();

@@ -708,7 +708,7 @@ fn a_signed_older_release_of_ours_is_never_installed() {
         for force in [false, true] {
             let error = release::sync(&server, &site.source(), force, &AtomicBool::new(false), |_| {})
                 .unwrap_err();
-            assert!(error.contains("not newer"), "{old}: {error}");
+            assert!(error.contains("isn't newer"), "{old}: {error}");
             assert_eq!(snapshot(&server), before, "{old}");
         }
     }
@@ -724,7 +724,7 @@ fn a_signed_older_release_of_ours_is_never_installed() {
 fn no_published_release_is_quiet_for_an_installed_server_and_clear_for_a_new_one() {
     let (folder, site) = (Folder::new(), Site::new()); // answers 404 to everything
     let error = site.sync(&folder.server()).unwrap_err();
-    assert!(error.contains("not published"), "{error}");
+    assert!(error.contains("no server release"), "{error}");
     assert!(snapshot(&folder.0).is_empty());
     site.publish("v1", &V1, None);
     site.sync(&folder.server()).unwrap();
@@ -992,7 +992,7 @@ fn invalid_image_and_abandoned_restart_restore_original_launcher() {
     site.publish_launcher(b"signed but not a Windows executable");
     let update = site.update(&exe).unwrap();
     assert_ne!(fs::read(&exe).unwrap(), b"previous launcher");
-    assert!(update.restart().unwrap_err().contains("original launcher was restored"));
+    assert!(update.restart().unwrap_err().contains("still have the old one"));
     assert_eq!(snapshot(&folder.0), before);
     drop(site.update(&exe).unwrap());
     assert_eq!(snapshot(&folder.0), before);
@@ -1040,7 +1040,7 @@ fn wrong_signature_corrupt_download_and_offsite_redirect_preserve_the_launcher()
     let mut source = site.source();
     source.key = SigningKey::from_bytes(&[8; 32]).verifying_key().to_bytes();
     let result = release::update_launcher(&source, TAG, CURRENT, &exe, &AtomicBool::new(false), |_| {});
-    assert!(result.err().unwrap().contains("not signed"));
+    assert!(result.err().unwrap().contains("from us"));
     assert_eq!(site.blob_hits(), 0);
     for bad in [&b"bad launcher"[..], b"short"] {
         site.route("/blob/launcher", 200, None, bad.to_vec());

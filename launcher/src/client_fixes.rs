@@ -145,14 +145,14 @@ const UNKNOWN: &str = "this is not a version the fixes know";
 const NO_BACKUP: &str = "the backup of the original is missing or damaged; repair the client";
 
 pub const UNKNOWN_PROGRAM: &str =
-    "The interface size stays as it is, because this FreeRealms.exe is not the one the launcher knows.";
+    "Can't change the interface size. This FreeRealms.exe isn't a version the launcher knows.";
 
 /// Why the interface has not the size the player chose, for them to read.
 fn size_trouble(error: &str) -> &'static str {
     match error {
         UNKNOWN => UNKNOWN_PROGRAM,
-        NO_BACKUP => "The interface size stays as it is, because the launcher's copy of the original FreeRealms.exe is missing or damaged. \"Repair downloaded client\" in the advanced settings helps.",
-        _ => "The interface size stays as it is, because FreeRealms.exe could not be changed; is another game still running?",
+        NO_BACKUP => "Can't change the interface size. The launcher's copy of the original FreeRealms.exe is missing or damaged. In Advanced settings, press \"Repair downloaded client\".",
+        _ => "Can't change the interface size. FreeRealms.exe is in use or can't be changed. Close any other copy of the game, then try again.",
     }
 }
 
@@ -1067,7 +1067,7 @@ mod tests {
         assert!(
             scripts(&folder.0, false)
                 .unwrap_err()
-                .contains("hard-linked")
+                .contains("hard link")
         );
         let root = folder.0.canonicalize().unwrap();
         // Of an older launcher, of an interrupted one, and of one that is writing at this moment.

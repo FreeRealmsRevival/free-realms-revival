@@ -268,7 +268,7 @@ impl LoginProvider for LocalLoginStub {
 }
 
 pub fn validate_endpoint(value: &str) -> Result<()> {
-    let bad = || "Use host:port, with IPv6 in brackets; port must be 1–65535.".to_owned();
+    let bad = || "Enter an address and a port, like 203.0.113.7:20042. The port must be 1–65535. Put an IPv6 address in brackets.".to_owned();
     if value.len() > 261 {
         return Err(bad());
     }
@@ -308,14 +308,14 @@ pub fn validate_endpoint(value: &str) -> Result<()> {
 }
 
 /// (R) The game takes 5 GB, a download needs the largest file once more.
-pub const DISK_FULL: &str = "The disk is full. Free some space on this computer, then try again. Nothing you already have is lost.";
+pub const DISK_FULL: &str = "The disk is full. Free up some space on this computer, then try again. You haven't lost anything.";
 
 /// The troubles of a download that a player can do something about.
-pub const NO_CONNECTION: &str = "No internet connection, or the download server does not answer. Try again.";
+pub const NO_CONNECTION: &str = "Can't reach the download server. Check your internet connection. Try again.";
 pub const WRONG_CLOCK: &str = "Your computer's date and time may be wrong. Check them and try again.";
-pub const NOT_SECURE: &str = "A secure connection was not possible. Check the computer's date and time, and whether this network needs a sign-in.";
+pub const NOT_SECURE: &str = "Couldn't make a secure connection. Check this computer's date and time, and whether your network needs you to sign in.";
 pub const TOO_SLOW: &str = "The connection is too slow or was interrupted. Try again.";
-pub const TOO_SLOW_RESUMES: &str = "The connection is too slow or was interrupted. Try again; it continues where it stopped.";
+pub const TOO_SLOW_RESUMES: &str = "The connection is too slow or was interrupted. Try again; it picks up where it left off.";
 
 pub fn disk_full(error: &io::Error) -> bool {
     matches!(error.kind(), io::ErrorKind::StorageFull | io::ErrorKind::QuotaExceeded)
@@ -342,13 +342,13 @@ pub fn room_to_play(folder: &Path) -> Result<()> {
 fn io_error(error: io::Error) -> String {
     // Local paths and auth-bearing batch/config contents do not enter UI logs.
     if error.kind() == io::ErrorKind::NotFound {
-        return "A client file is missing. Download the client again in Settings to repair it."
+        return "A game file is missing. In Settings, open Advanced settings and press Repair downloaded client."
             .into();
     }
     if disk_full(&error) {
         return DISK_FULL.into();
     }
-    "The launcher could not read or write a file. Check that you may change its folder, and that no other program uses it.".into()
+    "Couldn't read or save a file. Check that you can make changes in the launcher's folder and that no other program is using it.".into()
 }
 
 fn no_link(path: &Path) -> Result<fs::Metadata> {
@@ -368,7 +368,7 @@ fn no_link(path: &Path) -> Result<fs::Metadata> {
     };
     if linked {
         return Err(
-            "Symlinks and junctions are not allowed in the client or server folders. Put the launcher and your client in ordinary folders."
+            "The game and server folders can't contain symlinks or junctions. Put the launcher and the game in ordinary folders."
                 .into(),
         );
     }
@@ -378,7 +378,7 @@ fn no_link(path: &Path) -> Result<fs::Metadata> {
 fn regular(root: &Path, relative: &str) -> Result<PathBuf> {
     let path = root.join(relative);
     if !no_link(&path)?.is_file() || !path.canonicalize().map_err(io_error)?.starts_with(root) {
-        return Err(format!("Missing or unsafe client file: {relative}"));
+        return Err(format!("A game file is missing or isn't safe to use: {relative}"));
     }
     Ok(path)
 }
@@ -414,7 +414,7 @@ fn hard_link(path: &Path) -> Result<bool> {
     #[cfg(not(any(windows, unix)))]
     {
         let _ = path;
-        Err("Unsupported file safety checks on this platform.".into())
+        Err("This system can't run the launcher's file safety checks.".into())
     }
 }
 
@@ -423,7 +423,7 @@ fn safe_target(root: &Path, relative: &str) -> Result<PathBuf> {
     if path.try_exists().map_err(io_error)? {
         regular(root, relative)?;
         if hard_link(&path)? {
-            return Err("Refusing to replace a hard-linked client file.".into());
+            return Err("A game file is a hard link, so the launcher won't replace it.".into());
         }
     } else if fs::symlink_metadata(&path).is_ok() {
         return Err("Refusing a dangling link at a client target.".into());
@@ -681,7 +681,7 @@ impl LaunchPlan {
         settings.validate()?;
         let root = client.canonicalize().map_err(io_error)?;
         if !root.is_dir() || !no_link(&root.join("locale"))?.is_dir() {
-            return Err("Choose a client folder containing a regular locale directory.".into());
+            return Err("That isn't a complete Free Realms folder: it has no locale folder. Choose another one.".into());
         }
         let mut signature = [0; 2];
         File::open(regular(&root, "FreeRealms.exe")?)
@@ -689,7 +689,7 @@ impl LaunchPlan {
             .read_exact(&mut signature)
             .map_err(io_error)?;
         if signature != *b"MZ" {
-            return Err("FreeRealms.exe has no Windows executable signature.".into());
+            return Err("FreeRealms.exe is damaged or isn't a Windows program.".into());
         }
         for name in LOCALE {
             regular(&root, &format!("locale/{name}"))?;
@@ -895,7 +895,7 @@ impl LaunchPlan {
                 None
             };
             if current != change.original {
-                return Err("Client files changed since preparation. Prepare again.".into());
+                return Err("The game files changed while the launcher was getting ready. Press PLAY again.".into());
             }
         }
         let parent = self.backup.parent().ok_or("Missing backup parent")?;
@@ -934,7 +934,7 @@ impl LaunchPlan {
                 return Err(if rollback_ok {
                     error
                 } else {
-                    "Preparation and rollback failed. Restore .friend-launcher-backups before playing.".into()
+                    "Couldn't prepare the game or undo the changes. Restore the files from .friend-launcher-backups before you play.".into()
                 });
             }
         }
@@ -951,7 +951,7 @@ impl LaunchPlan {
         write_new(&temporary, bytes)?;
         if fs::rename(&temporary, target).is_err() {
             let _ = fs::remove_file(&temporary);
-            return Err("Could not replace a client file; existing backups were preserved.".into());
+            return Err("Couldn't replace a game file. Your backups are safe.".into());
         }
         Ok(())
     }

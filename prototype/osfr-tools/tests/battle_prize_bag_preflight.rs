@@ -41,7 +41,7 @@ const BATTLE: u32 = 12310;
 const BRAWLER: i32 = 43;
 /// The existing server refusal line; the test asserts this wording, not a new
 /// refusal.
-const REFUSAL: &str = "one of its rewards cannot be granted";
+const REFUSAL: &str = "a problem with one of its rewards";
 
 /// Which synthetic prize bundle the shared content copy carries.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]

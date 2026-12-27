@@ -424,7 +424,7 @@ fn pb3_an_invited_guest_lands_in_the_same_instance_and_a_stranger_cannot_enter()
     let nobody = osfr_tools::chat::local_request("realm party invite Nobody Here");
     assert!(said(
         &table.send(HOST, &nobody, 3_050),
-        "No player named Nobody Here"
+        "You can't invite Nobody Here"
     ));
 
     // The guest accepts: the same instance, at the next spot.
@@ -675,7 +675,7 @@ fn pb3_the_party_ends_when_the_host_leaves_and_the_guest_goes_back() {
     tick(&mut table, 3_000);
     assert!(table.server.membership.parties().get(party).is_none());
     let replies = table.drain(GUEST, 3_000);
-    assert!(said(&replies, "The host has left"), "{replies:?}");
+    assert!(said(&replies, "The host left"), "{replies:?}");
     assert_eq!(instance(&table, GUEST), Some(0));
     assert_eq!(state(&table, GUEST).position, guest_from);
 }
@@ -702,7 +702,7 @@ fn pb3_a_guest_leaves_with_a_word_and_the_host_ends_with_one() {
         2_400,
     );
     assert!(
-        zoned(&left) && said(&left, "You have left the party"),
+        zoned(&left) && said(&left, "You left the party"),
         "{left:?}"
     );
     assert_eq!(instance(&table, GUEST), Some(0));

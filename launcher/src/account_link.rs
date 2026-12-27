@@ -23,7 +23,7 @@ pub const ISSUER_URL: &str = "";
 /// What `linked_identity.rs` in the server reads: a statement for the login with this server, key and nonce.
 pub(crate) const STATEMENT_BYTES: usize = 105;
 /// `call`'s answer when the issuer no longer knows the session; `auth::login_at` looks for it.
-pub(crate) const SESSION_ENDED: &str = "Your shared ID sign-in has ended. Sign in again in Settings; press Sign out first.";
+pub(crate) const SESSION_ENDED: &str = "Your shared ID sign-in has expired. In Settings, press Sign out, then sign in again.";
 /// (R) Long enough to type a password and use a second factor.
 const BROWSER_WAIT: Duration = Duration::from_secs(300);
 const REQUEST_WAIT: Duration = Duration::from_secs(2);
@@ -71,7 +71,7 @@ fn write_session(path: &Path, base: &str, session: &Session) -> Result<()> {
 
 fn forget_file(path: &Path) -> Result<()> {
     match fs::remove_file(path) {
-        Err(error) if error.kind() != io::ErrorKind::NotFound => Err("Could not remove the saved sign-in.".into()),
+        Err(error) if error.kind() != io::ErrorKind::NotFound => Err("Couldn't remove the saved sign-in.".into()),
         _ => Ok(()),
     }
 }
@@ -87,7 +87,7 @@ pub struct SignIn {
 impl SignIn {
     pub fn begin(base: &str) -> Result<Self> {
         Url::parse(&format!("{base}/start"))?;
-        let failed = |_: io::Error| "Could not listen for the browser on this computer.".to_owned();
+        let failed = |_: io::Error| "Couldn't connect to your browser. Try again.".to_owned();
         // Only this PC can reach it, at a port Windows picks.
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).map_err(failed)?;
         listener.set_nonblocking(true).map_err(failed)?;
@@ -102,7 +102,7 @@ impl SignIn {
         let start = Instant::now();
         while start.elapsed() < limit {
             if cancel.load(Ordering::Relaxed) {
-                return Err("Sign-in stopped.".into());
+                return Err("Sign-in canceled.".into());
             }
             match self.listener.accept() {
                 Ok((mut peer, _)) => {
@@ -123,7 +123,7 @@ impl SignIn {
                 Err(_) => std::thread::sleep(Duration::from_millis(50)),
             }
         }
-        Err("The browser did not come back in time. Try again.".into())
+        Err("Sign-in took too long. Try again.".into())
     }
 
     /// `None` for a request that is not the answer to this very sign-in.
@@ -135,8 +135,8 @@ impl SignIn {
         }
         Some(match (of("code"), of("error")) {
             (Some(code), None) if random_text(code) => Ok(code.to_owned()),
-            (None, Some("stopped")) => Err("You stopped the sign-in.".into()),
-            _ => Err("The sign-in did not work. Try again.".into()),
+            (None, Some("stopped")) => Err("You canceled the sign-in.".into()),
+            _ => Err("Couldn't sign you in. Try again.".into()),
         })
     }
 
@@ -153,7 +153,7 @@ impl SignIn {
         }
         let reply = call(base, "/token", &json!({"code": code, "verifier": *self.verifier}))?;
         let new = reply["session"].as_str().filter(|text| random_text(text));
-        let new = new.ok_or("The shared ID service gave an answer the launcher does not know.")?;
+        let new = new.ok_or("The shared ID service sent something the launcher doesn't understand. Check for a launcher update.")?;
         Ok(Some(Session(Zeroizing::new(new.to_owned()))))
     }
 }
@@ -180,14 +180,14 @@ fn request_target(peer: &mut TcpStream) -> Option<String> {
 fn call(base: &str, path: &str, body: &Value) -> Result<Value> {
     let body = Zeroizing::new(body.to_string());
     let (status, reply) = post_json(&Url::parse(&format!("{base}{path}"))?, body.as_bytes())
-        .map_err(|_| "The shared ID service did not answer.".to_owned())?;
+        .map_err(|_| "The shared ID service isn't responding. Try again in a few minutes.".to_owned())?;
     match status {
-        200 => serde_json::from_slice(&reply).map_err(|_| "The shared ID service gave an odd answer.".into()),
+        200 => serde_json::from_slice(&reply).map_err(|_| "The shared ID service sent something unexpected. Try again in a few minutes.".into()),
         401 => Err(SESSION_ENDED.into()),
         403 => Err("This shared ID is blocked.".into()),
-        409 => Err("This sign-in belongs to another shared ID, or to a blocked one.".into()),
-        429 => Err("Too many tries. Wait a minute.".into()),
-        _ => Err(format!("The shared ID service answered HTTP {status}.")),
+        409 => Err("That sign-in is already used by another shared ID, or by a blocked one.".into()),
+        429 => Err("Too many tries. Wait a minute, then try again.".into()),
+        _ => Err(format!("The shared ID service had a problem (HTTP {status}). Try again in a few minutes.")),
     }
 }
 
@@ -231,12 +231,12 @@ pub(crate) fn statement(
 ) -> Result<[u8; STATEMENT_BYTES]> {
     let body = json!({"session": *session.0, "server": auth::hex(server), "key": auth::hex(key), "nonce": auth::hex(nonce)});
     let reply = call(base, "/assert", &body)?;
-    reply["assertion"].as_str().and_then(unhex).ok_or_else(|| "The shared ID service gave an odd answer.".into())
+    reply["assertion"].as_str().and_then(unhex).ok_or_else(|| "The shared ID service sent something unexpected. Try again in a few minutes.".into())
 }
 
 fn random() -> Result<String> {
     let mut bytes = [0; 32];
-    getrandom::getrandom(&mut bytes).map_err(|_| "The operating system gave no random numbers.")?;
+    getrandom::getrandom(&mut bytes).map_err(|_| "This computer couldn't create a secure code. Restart it, then try again.")?;
     Ok(base64url(&bytes))
 }
 
@@ -324,8 +324,8 @@ mod tests {
         for query in [format!("error=stopped&state={state}"), format!("code=short&state={state}"), format!("state={state}")] {
             assert!(sign_in.answer(&format!("/?{query}")).unwrap().is_err(), "{query}");
         }
-        assert!(sign_in.wait(&AtomicBool::new(true), Duration::from_secs(20)).unwrap_err().contains("stopped"));
-        assert!(sign_in.wait(&AtomicBool::new(false), Duration::ZERO).unwrap_err().contains("in time"));
+        assert!(sign_in.wait(&AtomicBool::new(true), Duration::from_secs(20)).unwrap_err().contains("canceled"));
+        assert!(sign_in.wait(&AtomicBool::new(false), Duration::ZERO).unwrap_err().contains("too long"));
     }
 
     /// One answer from an issuer on this PC, and the path and JSON it was sent.
@@ -381,10 +381,10 @@ mod tests {
         for bad in ["{}", r#"{"assertion":"ab"}"#, r#"{"assertion":7}"#] {
             assert!(issuer("200 OK", bad, ask).0.is_err());
         }
-        for (status, word) in [("401 Unauthorized", "Sign in again"), ("403 Forbidden", "blocked"), ("503 Unavailable", "503")] {
+        for (status, word) in [("401 Unauthorized", "sign in again"), ("403 Forbidden", "blocked"), ("503 Unavailable", "503")] {
             assert!(issuer(status, "{}", ask).0.unwrap_err().contains(word));
         }
-        assert!(statement("http://127.0.0.1:1", &session(), &[1; 32], &[2; 32], &[3; 32]).unwrap_err().contains("not answer"));
+        assert!(statement("http://127.0.0.1:1", &session(), &[1; 32], &[2; 32], &[3; 32]).unwrap_err().contains("isn't responding"));
     }
 
     #[test]

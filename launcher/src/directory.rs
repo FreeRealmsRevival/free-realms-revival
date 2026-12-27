@@ -75,7 +75,7 @@ pub fn all_servers(base: &str) -> Listings {
     let (live, listed) = std::thread::scope(|scope| {
         let live = scope.spawn(|| servers(base));
         let listed = community_servers(LIST_URL);
-        let failed = || Err("The server list could not be read.".to_owned());
+        let failed = || Err("Couldn't read the server list.".to_owned());
         (live.join().unwrap_or_else(|_| failed()), listed)
     });
     combine(live, listed)
@@ -85,7 +85,7 @@ fn combine(live: Result<Vec<Listing>>, listed: Result<Vec<Listing>>) -> Listings
     let mut problems = Vec::new();
     let mut take = |name: &str, result: Result<Vec<Listing>>| {
         result.unwrap_or_else(|_| {
-            problems.push(format!("The {name} list cannot be reached right now."));
+            problems.push(format!("Can't reach the {name} list right now."));
             Vec::new()
         })
     };
@@ -146,7 +146,7 @@ fn parse_live(body: &[u8]) -> Result<Vec<Listing>> {
 fn parse_community(body: &[u8], now: u64) -> Result<Vec<Listing>> {
     let value = document(body)?;
     if value["version"].as_u64() != Some(1) {
-        return Err("The community list needs a newer launcher.".into());
+        return Err("You need a newer launcher to see the community list.".into());
     }
     let fresh = value["generated"]
         .as_str()
@@ -172,13 +172,13 @@ fn parse_community(body: &[u8], now: u64) -> Result<Vec<Listing>> {
 }
 
 fn document(body: &[u8]) -> Result<serde_json::Value> {
-    serde_json::from_slice(body).map_err(|_| "The server list is unreadable.".to_owned())
+    serde_json::from_slice(body).map_err(|_| "Can't read the server list.".to_owned())
 }
 
 fn rows(value: &serde_json::Value) -> Result<&Vec<serde_json::Value>> {
     value["servers"]
         .as_array()
-        .ok_or_else(|| "The server list is unreadable.".to_owned())
+        .ok_or_else(|| "Can't read the server list.".to_owned())
 }
 
 /// The part both lists share, or `None` for a row that breaks the rules.
@@ -268,7 +268,7 @@ fn unix_time(text: &str) -> Option<u64> {
 /// Ask a listed server to prove its identity: its broker signs a fresh number with the listing key
 /// (AUTH2 type 3). The identity alone is public, so a copycat could show it.
 pub fn prove(broker: &str, identity: &[u8; 32], listing_key: &str) -> Result<()> {
-    let refused = || "This server could not prove that it is the one on the list, so the launcher did not connect. It may be switched off, or someone else may be using its address.".to_owned();
+    let refused = || "Couldn't confirm that this is the server on the list, so the launcher didn't connect. The server may be off, or someone else may be using its address.".to_owned();
     let address = crate::address::find(broker).map_err(|_| refused())?;
     let key: Vec<u8> = (0..listing_key.len())
         .step_by(2)
@@ -279,7 +279,7 @@ pub fn prove(broker: &str, identity: &[u8; 32], listing_key: &str) -> Result<()>
         .and_then(|key| VerifyingKey::from_bytes(&key).ok())
         .ok_or_else(refused)?;
     let mut nonce = [0; 32];
-    getrandom::getrandom(&mut nonce).map_err(|_| "This computer gave no random numbers.".to_owned())?;
+    getrandom::getrandom(&mut nonce).map_err(|_| "This computer couldn't create a secure code. Restart it, then try again.".to_owned())?;
     let request = [b"AUTH2\x03".as_slice(), &nonce].concat();
     let reply = crate::auth::exchange(address, &request).map_err(|_| refused())?;
     let proof = Signature::from_slice(&reply[1..65]).map_err(|_| refused())?;
@@ -354,7 +354,7 @@ fn send(base: &str, path: &str, body: &serde_json::Value) -> Result<()> {
     let error = serde_json::from_slice::<serde_json::Value>(&reply)
         .ok()
         .and_then(|v| v.get("error").and_then(|e| e.as_str()).map(str::to_owned));
-    Err(error.unwrap_or_else(|| format!("The server list answered HTTP {status}.")))
+    Err(error.unwrap_or_else(|| format!("The server list had a problem (HTTP {status}).")))
 }
 
 #[cfg(test)]
@@ -561,6 +561,6 @@ mod tests {
             rules: Rules::usual(false),
         };
         let refused = announce(DIRECTORY_URL, &key, &a).unwrap_err();
-        assert!(refused.contains("did not answer"), "{refused}");
+        assert!(refused.contains("isn't responding"), "{refused}");
     }
 }

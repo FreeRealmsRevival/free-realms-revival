@@ -112,10 +112,10 @@ impl Gameplay {
         }
         let names: Vec<&str> = owned.iter().map(|(_, name)| *name).collect();
         Ok(Some(Err(if names.is_empty() {
-            "You have no title yet. Some achievements award one, for example level 20 in a job.".into()
+            "You don't have any titles yet. You can earn them from some achievements, like reaching level 20 in a job.".into()
         } else {
             format!(
-                "Your titles: {}. Type realm title and a name to wear it, or realm title none.",
+                "Your titles: {}. Type realm title and a name to wear one, or realm title none to take it off.",
                 names.join(", ")
             )
         })))
@@ -125,8 +125,8 @@ impl Gameplay {
     pub(super) fn worn_title_line(&self) -> String {
         let worn = self.progression_extras.titles().active();
         match worn.and_then(|id| self.achievement_bindings.title_name(id)) {
-            Some(name) => format!("You now wear the title {name}."),
-            None => "You wear no title now.".into(),
+            Some(name) => format!("You're now wearing the title {name}."),
+            None => "You're not wearing a title anymore.".into(),
         }
     }
 

@@ -46,7 +46,7 @@ const ADMIN: u64 = 418_001;
 const PLAYER: u64 = 418_002;
 const OTHER: u64 = 418_003;
 const LATE: u64 = 418_004;
-const ROLE_REFUSAL: &str = "Cannot do that: your account role does not allow this command.";
+const ROLE_REFUSAL: &str = "Can't do that: your account role doesn't allow this command.";
 
 /// A private live folder shared by every session of one test.
 struct Live(PathBuf);

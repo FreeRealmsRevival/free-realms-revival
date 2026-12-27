@@ -68,7 +68,7 @@ quest(2, "The Question", KAI,
       "She left to look for the answer, and she found only the technique. <b>Talk to me again.</b> I'm done with \"one day\".", coins=20, stars=175)
 
 quest(3, "Lights On", KAI,
-      "Kai wants to open the dojo tonight. Take down the old lanterns, so that Pim can clean them and light them again.",
+      "Kai wants to open the dojo tonight. Take down the old lanterns so Pim can clean them and light them again.",
       "In a proper dojo, the lanterns burn on the first evening. Everybody who sees them may come in. That was our rule. <b>Everybody.</b><br><br>"
       "They're still hanging around up there, full of dust. Would you bring them to <b>Pim</b>? I'm going to write something down.",
       [collect("lantern", 4, "Collect dusty lanterns around the old dojo"),
@@ -120,7 +120,7 @@ lights = fight(
     [{"id": "first", "when": {"fight_started": {"after_ms": 2500}}, "spawn": [{"definition": "talon", "count": 2, "at": "shadows"}]},
      {"id": "called", "when": {"signal": {"name": "ask"}}, "spawn": [{"definition": "talon", "count": 2, "at": "shadows"}]}],
     [{"id": "boss", "kind": "defeat", "text_id": battle("Make Mari Duskblade stop and listen"), "target": {"actor": "boss"}, "primary": True},
-     {"id": "answer", "kind": "collect", "text_id": battle("Click Kai, so that he can answer her question"),
+     {"id": "answer", "kind": "collect", "text_id": battle("Click Kai so he can answer her question"),
       "target": {"pickup": "answer", "actor": "kai"}, "count": 1, "primary": True}],
     [{"id": "cheer", "when": {"fight_started": {"after_ms": 4500}}, "once": True, "do": [{**PUPIL, **say("That's my teacher's teacher! You'd better be nice!")}]},
      {"id": "called", "when": {"signal": {"name": "ask"}}, "do": [{**TEACHER, **say("She's right. I never told anybody."), "wait_ms": 2500}]},

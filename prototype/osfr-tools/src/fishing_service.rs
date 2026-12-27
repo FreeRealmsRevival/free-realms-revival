@@ -90,7 +90,7 @@ const MAX_PAID_CATCHES_PER_HOUR: u32 = 3_600;
 /// needs a lead-approved hub change.
 pub const HOUR_WINDOW_MS: u64 = 60 * 60 * 1_000;
 /// (R) Player-readable line when the optional cap refuses to pay a catch.
-const CATCH_CAP_NOTICE: &str = "The fishing reward limit has been reached, so the fish got away.";
+const CATCH_CAP_NOTICE: &str = "You've reached the limit for fishing rewards, so the fish got away.";
 /// The most new inventory stacks fishing can ever add: fish stack without limit, so a bag gains
 /// at most one stack per fish definition (40 species x 4 sizes). The payout bag floor is the
 /// player's current stacks plus this, so a catch never fails for want of a slot (R: the bag limit
@@ -1765,10 +1765,10 @@ pub enum EntryDenied {
 impl EntryDenied {
     pub fn message(self) -> &'static str {
         match self {
-            Self::NotAGate => "Nobody here can take you fishing.",
-            Self::AlreadyFishing => "You are already fishing.",
-            Self::Busy => "Finish the active activity before fishing.",
-            Self::Full => "The fishing spots are full. Try again soon.",
+            Self::NotAGate => "There's nobody here to take you fishing.",
+            Self::AlreadyFishing => "You're already fishing.",
+            Self::Busy => "Finish what you are doing before you go fishing.",
+            Self::Full => "All the fishing spots are taken. Try again soon.",
             Self::Unavailable => "Fishing isn't open yet.",
         }
     }

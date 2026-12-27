@@ -239,7 +239,7 @@ pub struct GameplayState {
 /// Farm (MiniGameData 111) under the recovered Chef job (45).
 const HARVESTING_GAME_ID: i32 = 111;
 const NO_NAMES_SOLD: &str =
-    "New names are not sold here. A pet and a house can be renamed for free.";
+    "You can't buy a new name here. You can rename pets and houses for free.";
 /// (R) Minimum gap between answered activity-portal refreshes (167/1/4).
 const PORTAL_REFRESH_MS: u64 = 250;
 
@@ -2347,7 +2347,7 @@ impl Gameplay {
             && (inner.starts_with(&[26, 0, 8, 0]) || inner.starts_with(&[26, 0, 10, 0]))
         {
             return Ok(Outcome {
-                replies: vec![chat::system("Finish the chess game before interacting.")],
+                replies: vec![chat::system("Finish your chess game first.")],
                 ..Outcome::default()
             });
         }
@@ -2660,13 +2660,13 @@ impl Gameplay {
         }
         let Some(spec) = self.type8(gather).and_then(|e| e.spec_for(game)) else {
             out.replies
-                .push(chat::system("Gathering is not available in this campaign."));
+                .push(chat::system("You can't gather here."));
             return Ok(Some(out));
         };
         if !payout_fits(&self.inventory, spec) {
             let items = spec.outputs.iter().map(|output| output.definition_id);
             out.replies.push(chat::system(
-                self.inventory.gather_refusal(items, "Your bag is full. Make room before gathering."),
+                self.inventory.gather_refusal(items, "Your bag is full. Make room before you gather."),
             ));
             return Ok(Some(out));
         }
@@ -2842,7 +2842,7 @@ impl Gameplay {
         }
         if inner.starts_with(&[26, 0, 13, 0]) || inner.starts_with(&[42, 0]) || command.is_some() {
             out.replies.push(chat::system(
-                "Exit the race before changing jobs or starting another activity.",
+                "Leave the race before you change jobs or start something else.",
             ));
         }
         Ok(out)
@@ -2971,7 +2971,7 @@ impl Gameplay {
             ["marks"] => {
                 let marks = self.load_marks();
                 let text = if marks.is_empty() {
-                    "No marks yet; realm mark <name> saves where you stand.".to_owned()
+                    "No marks yet. Type realm mark <name> to save the spot you're standing on.".to_owned()
                 } else {
                     let list: Vec<String> = marks
                         .iter()
@@ -3033,7 +3033,7 @@ impl Gameplay {
                     }
                     field_battle::BattleStart::Closed(line) => say(out, line),
                     field_battle::BattleStart::Refused(error) => {
-                        say(out, format!("Cannot start battle {battle}: {error}"));
+                        say(out, format!("Can't start battle {battle}: {error}"));
                     }
                 }
             }
@@ -3270,7 +3270,7 @@ impl Gameplay {
         {
             return Ok(Some(Outcome {
                 replies: vec![chat::system(
-                    "Finish the soccer match before changing jobs or using equipment.",
+                    "Finish the soccer match before you change jobs or equipment.",
                 )],
                 ..Outcome::default()
             }));
@@ -3447,7 +3447,7 @@ impl Gameplay {
                     "Mark {name} is in zone {}; you are in zone {zone}. Nothing changed.",
                     m.zone
                 )),
-                None => Err(format!("No mark named {name}; realm marks lists them.")),
+                None => Err(format!("No mark named {name}. Type realm marks to see them all.")),
             });
         }
         let numbers: Vec<f32> = argument
@@ -3547,9 +3547,9 @@ impl Gameplay {
         let mut message = if self.game_rules.policy.cheats {
             crate::server_rules::OWN_CHEATS_HELP
         } else if self.role_commands {
-            "Cannot do that: your account role does not allow this command."
+            "Can't do that: your account role doesn't allow this command."
         } else {
-            "Cannot do that: developer command requires --dev-tools and an authorized account role."
+            "Can't do that: developer command requires --dev-tools and an authorized account role."
         };
         let text = chat::request(inner, guid)?.unwrap_or_default();
         if own_cheats::is_shop_button(&text) {
@@ -4659,7 +4659,7 @@ impl Gameplay {
         self.teach_quest_recipes(&mut out)?;
         out.replies.push(self.recipe_replace_all_packet()?);
         out.replies.push(chat::system(
-            "Rust restoration is live. Talk to the nearby guide, or type realm help in chat.",
+            "Welcome to Free Realms Revival! Talk to the guide nearby, or type realm help in chat.",
         ));
         Ok(out)
     }

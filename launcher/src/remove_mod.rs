@@ -15,14 +15,14 @@ fn words(found: &Found, ours: bool) -> [&'static str; 3] {
     [
         "This deletes the mod's folder and everything in it from this computer.",
         if found.world || found.text + found.things > 0 {
-            "In your own worlds it is then as if it were switched off. Its items, rides, house pieces and quests in progress are hidden, but they stay in the save. They come back when you add the same mod again."
+            "In your own worlds, it'll be as if you turned it off. Its items, rides, house pieces and quests in progress are hidden, but they stay in your save and come back if you add the mod again."
         } else {
-            "It only changes how the game looks and sounds. Your characters and worlds stay as they are."
+            "It only changes how the game looks and sounds. Your characters and worlds stay the same."
         },
         if ours {
-            "You can get it again on this page, under Made by this project."
+            "You can get it again on this page under Made by this project."
         } else {
-            "The launcher cannot bring this one back. Keep its .zip or a copy of its folder if you may want it again."
+            "The launcher can't bring this one back. If you might want it again, save its .zip or a copy of its folder."
         },
     ]
 }
@@ -45,7 +45,7 @@ impl Launcher {
         if self.playing() {
             Some("Close the game first, then remove the mod.")
         } else if self.packs.busy() {
-            Some("A pack is being downloaded. Wait until it is done, then remove the mod.")
+            Some("A pack is still downloading. Wait for it to finish, then remove the mod.")
         } else {
             None
         }
@@ -73,7 +73,7 @@ impl Launcher {
             && let Some(root) = self.launcher_dir.clone()
         {
             let done = self.mods_in_use().map_or_else(|| mods::remove(&found, &root), |why| Err(why.into()));
-            self.message = done.map_or_else(|error| error, |()| format!("{} is removed.", name(&found)));
+            self.message = done.map_or_else(|error| error, |()| format!("{} was removed.", name(&found)));
             self.open_mods();
         }
         if pressed.is_some() || ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {

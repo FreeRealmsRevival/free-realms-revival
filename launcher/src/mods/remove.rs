@@ -7,8 +7,8 @@ use std::{
     path::Path,
 };
 
-const NOT_OURS: &str = "This folder is not a mod of this launcher, or it is a link. Nothing was deleted. Press Open mods folder to look at it.";
-const CHANGED: &str = "This mod was moved or changed. Nothing was deleted. Try again.";
+const NOT_OURS: &str = "This folder isn't one of the launcher's mods, or it's a link. Nothing was deleted. Press Open mods folder to take a look.";
+const CHANGED: &str = "This mod was moved or changed, so nothing was deleted. Try again.";
 
 /// The end of a folder's name while it is being deleted: one that no player picks by chance.
 const GOING: &str = ".removed-by-launcher";
@@ -39,12 +39,12 @@ pub fn remove(found: &Found, root: &Path) -> Result<()> {
     clear_leftovers(&mods);
     // `list` passes over names that begin with a dot, so half a mod is never seen.
     let aside = mods.join(format!(".{}{GOING}", found.title));
-    let failed = |error| format!("The mod could not be removed, and is as it was. Is one of its files open? ({error})");
+    let failed = |error| format!("Couldn't remove the mod, so nothing was changed. If one of its files is open, close it and try again. ({error})");
     if fs::symlink_metadata(&aside).is_ok() {
         fs::remove_dir_all(&aside).map_err(failed)?;
     }
     fs::rename(&found.folder, &aside).map_err(failed)?;
-    fs::remove_dir_all(&aside).map_err(|error| format!("The mod is removed, but some of its files are still in {}. ({error})", aside.display()))
+    fs::remove_dir_all(&aside).map_err(|error| format!("The mod was removed, but some of its files are still in {}. ({error})", aside.display()))
 }
 
 /// What an earlier removal could not delete: real folders named `.NAME.removed-by-launcher`, straight inside `mods`.

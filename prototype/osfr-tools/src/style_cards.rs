@@ -77,10 +77,10 @@ impl Refusal {
     /// The chat line a refused use sends (R: the client has no refusal packet for a style card).
     pub fn message(self) -> &'static str {
         match self {
-            Self::NotAStyleCard => "That item is not a style card.",
-            Self::UnsupportedSlot | Self::UnknownMapping => "That style card cannot be used.",
-            Self::WrongGender => "That style card is not made for your character.",
-            Self::WrongModel => "That style card does not fit your character.",
+            Self::NotAStyleCard => "That item isn't a style card.",
+            Self::UnsupportedSlot | Self::UnknownMapping => "You can't use that style card.",
+            Self::WrongGender => "That style card isn't made for your character.",
+            Self::WrongModel => "That style card doesn't fit your character.",
         }
     }
 }

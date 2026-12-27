@@ -799,7 +799,7 @@ fn refusals_change_nothing() {
     let out = raw_click(&mut game, node.guid, &who, 1_000);
     assert!(said(
         &out.replies,
-        "Your bag is full. Make room before gathering."
+        "Your bag is full. Make room before you gather."
     ));
     assert!(!out.changed);
     assert_eq!(snapshot(&game), before);
@@ -861,7 +861,7 @@ fn refusals_change_nothing() {
     assert!(click(&mut game, node.guid, &who, 1_000).changed);
     let before = snapshot(&game);
     let out = raw_click(&mut game, node.guid, &who, 2_000);
-    assert!(said(&out.replies, "That has already been gathered."));
+    assert!(said(&out.replies, "Someone already gathered that."));
     assert!(!out.changed);
     assert_eq!(snapshot(&game), before);
 }
@@ -928,7 +928,7 @@ fn a_missing_collection_catalogue_refuses_before_any_grant() {
     view(&mut game, &who);
     let before = snapshot(&game);
     let out = raw_click(&mut game, node.guid, &who, 1_000);
-    assert!(said(&out.replies, "You cannot gather that right now."));
+    assert!(said(&out.replies, "You can't gather that right now."));
     assert!(!out.changed);
     assert_eq!(snapshot(&game), before);
     assert!(!removed(&out.replies, node.guid), "the node was hidden");
@@ -963,7 +963,7 @@ fn a_drop_without_a_catalogue_entry_refuses_before_any_grant() {
         catalogue().entry_for_item(9_999_999).is_none(),
         "the fixture item must not have an entry"
     );
-    assert!(said(&out.replies, "You cannot gather that right now."));
+    assert!(said(&out.replies, "You can't gather that right now."));
     assert!(!out.changed);
     assert_eq!(snapshot(&game), before);
     assert!(!removed(&out.replies, node.guid), "the node was hidden");
@@ -992,7 +992,7 @@ fn an_explicit_drop_cannot_redirect_a_valid_item_to_a_different_entry() {
     view(&mut game, &who);
     let before = snapshot(&game);
     let out = raw_click(&mut game, node.guid, &who, 1_000);
-    assert!(said(&out.replies, "You cannot gather that right now."));
+    assert!(said(&out.replies, "You can't gather that right now."));
     assert!(!out.changed && !removed(&out.replies, node.guid));
     assert_eq!(snapshot(&game), before);
 }
@@ -1007,7 +1007,7 @@ fn an_undefined_drop_refuses_before_any_grant() {
     view(&mut game, &who);
     let before = snapshot(&game);
     let out = raw_click(&mut game, node.guid, &who, 1_000);
-    assert!(said(&out.replies, "You cannot gather that right now."));
+    assert!(said(&out.replies, "You can't gather that right now."));
     assert!(!out.changed);
     assert_eq!(snapshot(&game), before);
     assert!(!removed(&out.replies, node.guid), "the node was hidden");

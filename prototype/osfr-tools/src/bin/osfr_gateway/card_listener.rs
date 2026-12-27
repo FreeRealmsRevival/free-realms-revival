@@ -1165,10 +1165,10 @@ impl Server {
         // The client saves any deck without comment, so the player hears it here.
         let notice = match &change {
             DeckChange::Save(deck) if !game.can_keep_deck(deck) => Some(format!(
-                "Your deck was not saved. Check for conflicting deck names or the {MAX_BUILT_DECKS}-deck limit."
+                "Couldn't save your deck. You may already have a deck with that name, or you may have reached the limit of {MAX_BUILT_DECKS} decks."
             )),
             DeckChange::Save(deck) if !deck.playable() => Some(format!(
-                "Your deck is saved with {} of {MIN_DECK_CARDS} cards. It needs {MIN_DECK_CARDS} before you can duel with it.",
+                "Your deck was saved with {} of {MIN_DECK_CARDS} cards. You need {MIN_DECK_CARDS} to duel with it.",
                 deck.cards.len()
             )),
             _ => None,

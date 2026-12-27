@@ -17,13 +17,13 @@ impl Layout {
     fn load() -> Result<Self, String> {
         // One source of truth. Changes to the existing bridge layout rebuild in.
         let layout: Self = serde_json::from_str(include_str!("../assets/gamepad.json"))
-            .map_err(|_| "Controller layout could not be read.".to_owned())?;
+            .map_err(|_| "Couldn't read the controller layout.".to_owned())?;
         if !layout.deadzone.is_finite() || !(0.0..1.0).contains(&layout.deadzone) {
-            return Err("Controller deadzone must be between zero and one.".into());
+            return Err("The controller deadzone must be between 0 and 1.".into());
         }
         for name in ["up", "down", "left", "right"] {
             if !layout.left_stick.contains_key(name) {
-                return Err("Controller layout is missing a stick direction.".into());
+                return Err("The controller layout is missing a stick direction.".into());
             }
         }
         Ok(layout)
@@ -82,7 +82,7 @@ impl Controller {
     pub fn new() -> Result<Self, String> {
         let layout = Layout::load()?;
         let gilrs = Gilrs::new().map_err(|_| {
-            "Controller input is unavailable; keyboard and mouse still work.".to_owned()
+            "Controllers aren't available. Your keyboard and mouse still work.".to_owned()
         })?;
         Ok(Self {
             gilrs,

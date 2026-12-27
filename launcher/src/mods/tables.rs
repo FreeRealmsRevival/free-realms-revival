@@ -115,7 +115,7 @@ pub fn undress(client: &Path, _turn: &Turn) -> Result<()> {
     if let Some(file) = lost {
         set_aside(client, &kept)?;
         return Err(format!(
-            "The kept copy of the game's own {file} is damaged, so the changed one stays. Repair downloaded client in the settings brings the game's own back."
+            "The backup of the game's original {file} is damaged, so the changed one is still in use. To get the original back, press Repair downloaded client in Advanced settings."
         ));
     }
     if others { set_aside(client, &kept) } else { fs::remove_dir_all(&kept).map_err(io_error) }
@@ -150,7 +150,7 @@ fn put(client: &Path, turn: &Turn, files: &[(&'static str, Vec<u8>)]) -> Result<
     client_text::replace(&kept.join(LEDGER), &ledger).map_err(io_error)?;
     client_text::swap(&ours).map_err(|error| match undress(client, turn) {
         Ok(()) => io_error(error),
-        Err(back) => format!("{error}. The next start tries again to put the game's own files back: {back}"),
+        Err(back) => format!("{error}. The launcher will try again to restore the game's original files the next time you play: {back}"),
     })
 }
 
@@ -182,7 +182,7 @@ pub(super) fn things(folder: &Path, own: &str) -> Result<Things> {
     let foreign = names.find(|name| !name.starts_with(own)).cloned();
     drop(names);
     match foreign {
-        Some(name) => Err(format!("{name}: the name of a new file begins with {own}")),
+        Some(name) => Err(format!("{name}: names of new files must start with {own}")),
         None => Ok(things),
     }
 }
@@ -233,10 +233,10 @@ pub(super) fn join(mods: Vec<(String, Things)>, notes: &mut Vec<String>) -> Thin
             }
         }
         if over > 0 {
-            notes.push(format!("{title}: {over} of its new clothes are left out, all mods together have at most {}.", basics::MAX_WORLD_WEAR));
+            notes.push(format!("{title}: {over} of its new clothes weren't loaded. All your mods together can have up to {}.", basics::MAX_WORLD_WEAR));
         }
         if lost > 0 {
-            notes.push(format!("{title}: {lost} of its new things have a number that another mod uses, so they are left out."));
+            notes.push(format!("{title}: {lost} of its new things weren't loaded because another mod uses the same numbers."));
         }
     }
     all
@@ -309,7 +309,7 @@ pub(super) fn add(
             .collect();
         let (made, added) = client_text::with_rows(client, &rows).map_err(io_error)?;
         if added < rows.len() {
-            notes.push(format!("{} texts have a number the game already uses, so they are left out.", rows.len() - added));
+            notes.push(format!("{} texts weren't loaded because the game already uses their numbers.", rows.len() - added));
         }
         if added > 0 {
             files.extend(made);
@@ -377,15 +377,15 @@ pub(super) fn add(
             Ok((made, left)) => {
                 files.extend(made);
                 if left > 0 {
-                    notes.push(format!("{left} spoken lines have a number the game already uses, so they stay silent."));
+                    notes.push(format!("{left} spoken lines use numbers the game already has, so you won't hear them."));
                 }
             }
             // The lines are there to read, so the rest goes in.
-            Err(error) => notes.push(format!("The spoken lines could not be put in, so they stay silent: {error}")),
+            Err(error) => notes.push(format!("Couldn't add the spoken lines, so you won't hear them: {error}")),
         }
     }
     if let Some(one) = lost.first() {
-        notes.push(format!("{} new things are \"like\" one the game does not have ({one}), so they are left out.", lost.len()));
+        notes.push(format!("{} new things weren't loaded because they're \"like\" one the game doesn't have ({one}).", lost.len()));
     }
     if !files.is_empty() {
         put(client, turn, &files)?;

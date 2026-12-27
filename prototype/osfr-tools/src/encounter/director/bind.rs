@@ -2189,9 +2189,9 @@ impl EncounterEngine {
         }
         self.lie_down(recover, now_ms, out);
         out.feedback = Some(if recover == NO_LIVES_S {
-            "Your team has no lives left. You are back when this room is done or starts again.".into()
+            "Your team has no lives left. You'll be back when this room is cleared or starts over.".into()
         } else {
-            format!("Knocked out. Knockouts remaining: {left}.")
+            format!("You were knocked out. Knockouts left: {left}.")
         });
         true
     }

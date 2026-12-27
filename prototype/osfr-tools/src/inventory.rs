@@ -967,7 +967,7 @@ impl Inventory {
             return full;
         };
         println!("{}", serde_json::json!({"event": "gather_unknown_item", "item": item}));
-        "You cannot gather that right now."
+        "You can't gather that right now."
     }
 
     /// Whether the login 35/37 catalogue already carried this row to the client.
@@ -2026,7 +2026,7 @@ impl Inventory {
                 }
                 let (slot, profile) = (read(inner, 4)?, read(inner, 8)?);
                 if player.is_some_and(|p| !p.profile_ranks.contains_key(&profile)) {
-                    return Ok(refused("That class is not unlocked."));
+                    return Ok(refused("You haven't unlocked that job."));
                 }
                 // The client hides the body under Chest and Legs and draws nothing in its place:
                 // taking either off leaves holes (native 2026-12-23), so they are only swapped.
@@ -2246,7 +2246,7 @@ fn ineligible(
 ) -> Option<String> {
     let need = &definition.requirement;
     let Some(&rank) = player.profile_ranks.get(&profile_id) else {
-        return Some("That class is not unlocked.".into());
+        return Some("You haven't unlocked that job.".into());
     };
     if need.members_only && !player.member {
         return Some("This item is for members only.".into());
@@ -2257,7 +2257,7 @@ fn ineligible(
     }
     let min_rank = need.min_rank.max(slot_min_rank(slot));
     if rank < min_rank {
-        return Some(format!("This item needs class rank {min_rank}."));
+        return Some(format!("You need to be level {min_rank} in this job to use this item."));
     }
     let expired = item
         .rental

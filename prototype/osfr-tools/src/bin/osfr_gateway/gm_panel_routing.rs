@@ -53,7 +53,7 @@ pub(super) fn route(
         Request::Summon(name) => queue_move(session, world, &name, GmAction::Summon, now_ms),
         // (R) NPCs and houses need their name catalogs (a later slice); empty until then.
         Request::List { kind, page, search } => gm_panel::list(kind, page, &search, &[]),
-        Request::Other => vec!["The referee panel cannot do that here yet.".to_owned()],
+        Request::Other => vec!["The referee panel can't do that here yet.".to_owned()],
     };
     Some(
         lines
@@ -99,7 +99,7 @@ fn queue_move(
     // L090: the host carries out a move for an admin only, so nobody else may queue one (a
     // Tester holds the `move` key for its own realm command, not for these).
     if session.gateway.role() != osfr_tools::account_store::AccountRole::Admin {
-        return vec!["Cannot do that: admins only.".to_owned()];
+        return vec!["Can't do that: only admins can.".to_owned()];
     }
     let name = name.trim().to_lowercase();
     let mut online = world.active_sessions.keys().filter(|guid| {
@@ -113,7 +113,7 @@ fn queue_move(
             session.radial.queue_gm(*guid, action, now_ms);
             Vec::new()
         }
-        _ => vec!["Cannot do that: no single online player has that name.".to_owned()],
+        _ => vec!["Can't do that: no single online player has that name.".to_owned()],
     }
 }
 
@@ -240,7 +240,7 @@ mod tests {
         scene.session.gateway.set_role(AccountRole::Tester);
         let refused = system_lines(&scene.exchange(&options, &typed("!gm goto Referee Rae"), 700));
         assert!(
-            refused.iter().any(|line| line.contains("admins only")),
+            refused.iter().any(|line| line.contains("only admins can")),
             "{refused:?}"
         );
         assert!(scene.session.radial.take_gm().is_empty());

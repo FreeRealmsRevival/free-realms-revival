@@ -86,7 +86,7 @@ impl Rules {
         if !gifts.is_empty() {
             parts.push(format!("Start with {}", gifts.join(" and ")));
         } else if self.starting_coins == Some(0) {
-            parts.push("Fresh start".to_owned());
+            parts.push("Everyone starts fresh".to_owned());
         }
         for (rate, what) in [(self.coin_rate, "coins"), (self.xp_rate, "XP")] {
             if rate != 100 {

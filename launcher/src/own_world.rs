@@ -42,7 +42,7 @@ fn wait_at_most(root: &Path, watch: &local::StartWatch, shown: &AtomicU64, limit
             shown.store(0, Ordering::Relaxed);
             // Any other is a new one: somebody uses this world, and the start says so.
             return savesync::lock_from_the_future(&state).map_or(Ok(()), |lock| {
-                Err(format!("A file that the last game left has a date in the future, so your world cannot start. Check the clock of this computer. If it is right, delete this file, then press PLAY again: {}", lock.display()))
+                Err(format!("Your world can't start because a file from your last game has a date in the future. Check this computer's clock. If it's right, delete this file, then press PLAY again: {}", lock.display()))
             });
         }
         if seen {
@@ -119,7 +119,7 @@ impl Own {
             server: root.join("server"),
             version: local::server_release(root).parse().ok(),
             realm,
-            key: super::parse_server_identity(&key).ok_or("This computer's login key cannot be read.")?,
+            key: super::parse_server_identity(&key).ok_or("Can't read this computer's login key.")?,
         })
     }
 
@@ -139,7 +139,7 @@ impl Own {
         let check = move |state: &Path| {
             local::check_accounts(&tool, state).map_err(|error| {
                 log::warn!("the server refused a world that was to come in: {error}");
-                "the game server cannot read its players".to_owned()
+                "the game server can't read its players".to_owned()
             })
         };
         // The servers can hold these with read access alone, `savesync` cannot. A copied folder may have them so.
@@ -167,7 +167,7 @@ impl Own {
             done => done,
         });
         done.map_err(|error| {
-            format!("Your backups are kept in this folder, but the launcher cannot write there: {} ({error}). Allow it, then try again.", folder.display())
+            format!("The launcher saves your backups in this folder but can't make changes there: {} ({error}). Allow it, then try again.", folder.display())
         })
     }
 

@@ -144,7 +144,7 @@ fn ports(config: &Config, found: &mut Vec<Finding>) {
             ))),
             Err((_, error)) => {
                 let error = osfr_tools::udp_wait::in_words(address, error);
-                found.push(bad(format!("{kind} port {} cannot be opened: {error}", address.port())));
+                found.push(bad(format!("{kind} port {} can't be opened: {error}", address.port())));
             }
         }
     }

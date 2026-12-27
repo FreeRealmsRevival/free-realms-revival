@@ -32,9 +32,9 @@ pub fn install(client: &Path, cancel: &AtomicBool) -> Result<()> {
     }
     let url = Url::parse(URL)?;
     let body = patch::fetch_optional(&url, SIZE, FETCH_TIME, cancel)?
-        .ok_or("The extra game files are not on the server.")?;
+        .ok_or("Couldn't find the extra game files on the server.")?;
     if body.len() as u64 != SIZE || patch::sha256(&body)? != SHA256 {
-        return Err("The extra game files failed their check.".into());
+        return Err("The extra game files arrived damaged.".into());
     }
     let old = fs::read_to_string(client.join(MARKER)).unwrap_or_default();
     if let Some(pack) = old.lines().nth(1).filter(|name| valid_pack(name)) {

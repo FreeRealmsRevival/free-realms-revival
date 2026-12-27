@@ -219,8 +219,7 @@ pub fn is_own_cheat(command: &str) -> bool {
     }
 }
 
-pub const OWN_CHEATS_HELP: &str = "This server allows these on your own character: realm level N, realm coins N, \
-     realm give ITEM-NUMBER [COUNT], realm goto PLACE.";
+pub const OWN_CHEATS_HELP: &str = "On this server, you can use these on your own character: realm level N, realm coins N, realm give ITEM-NUMBER [COUNT], realm goto PLACE.";
 
 /// Beside the gateway's `--state` file.
 pub fn marker(state_dir: &Path) -> PathBuf {

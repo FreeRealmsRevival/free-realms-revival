@@ -158,7 +158,7 @@ impl Gameplay {
             return Ok(out);
         }
         if out.replies.is_empty() {
-            out.replies.push(chat::system("You cannot start that activity here."));
+            out.replies.push(chat::system("You can't start that activity here."));
         }
         out.replies.extend(hud_back()?);
         Ok(out)
@@ -276,11 +276,11 @@ impl Gameplay {
                     return Ok(refused(&gather.rank_refusal(game)));
                 }
                 let Some(spec) = self.type8(gather).and_then(|e| e.spec_for(Some(game))) else {
-                    return Ok(refused("Gathering is not available in this campaign."));
+                    return Ok(refused("You can't gather here."));
                 };
                 if !payout_fits(&self.inventory, spec) {
                     let items = spec.outputs.iter().map(|output| output.definition_id);
-                    return Ok(refused(self.inventory.gather_refusal(items, "Your bag is full. Make room before gathering.")));
+                    return Ok(refused(self.inventory.gather_refusal(items, "Your bag is full. Make room before you gather.")));
                 }
                 self.commit_if_changed(|staged| {
                     let mut out = Outcome::default();

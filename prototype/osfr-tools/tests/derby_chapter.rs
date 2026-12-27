@@ -961,7 +961,7 @@ fn a_refused_completion_payout_still_credits_the_finish_and_keeps_the_session() 
         .collect();
     assert_eq!(lines.len(), 1, "one bounded refusal line: {lines:?}");
     assert!(
-        String::from_utf8_lossy(lines[0]).contains("demolition derby completion reward"),
+        String::from_utf8_lossy(lines[0]).contains("demolition derby reward"),
         "the line names the refused reward"
     );
     assert!(

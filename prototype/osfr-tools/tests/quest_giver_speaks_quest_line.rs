@@ -121,9 +121,9 @@ fn a_giver_whose_quest_waits_for_a_level_names_it() {
     use osfr_tools::quest_engine::{QuestProgress, QuestStatus};
     let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
     for (giver, file, how) in [
-        (9_500_000_565, "seaside.json", "playing a job of level 3"),
+        (9_500_000_565, "seaside.json", "playing a job at level 3"),
         // Docaloc takes any trained combat job, whichever is being played.
-        (9_000_000_071, "briarwood.json", "with a combat job of level 15"),
+        (9_000_000_071, "briarwood.json", "with a combat job at level 15"),
     ] {
         // The Captain's errand to Queensfields (3958814) is open to everybody and comes first.
         // Once it is done, only the quests that want a level are left.
@@ -135,6 +135,6 @@ fn a_giver_whose_quest_waits_for_a_level_names_it() {
         let talked = talk(&mut game, &here, giver, 1_000);
         assert_eq!(offers(&talked.replies), 0);
         let said: Vec<_> = talked.replies.iter().filter_map(|p| osfr_tools::chat::system_text(p)).collect();
-        assert_eq!(said, [format!("There is a quest here for you. Come back {how} or higher.")]);
+        assert_eq!(said, [format!("There's a quest for you here. Come back {how} or higher.")]);
     }
 }

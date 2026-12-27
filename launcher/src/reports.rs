@@ -56,14 +56,14 @@ pub fn send(base: &str, kind: Kind, title: &str, text: &str) -> Result<String> {
     let body = serde_json::json!({"version": 1, "kind": kind.id(), "title": title, "text": text});
     let url = Url::parse(&format!("{}/report", base.trim_end_matches('/')))?;
     let (status, reply) = post_json(&url, body.to_string().as_bytes())
-        .map_err(|_| "The report service did not answer.".to_owned())?;
+        .map_err(|_| "Couldn't reach the report service.".to_owned())?;
     match status {
         200 | 201 => serde_json::from_slice::<Value>(&reply)
             .ok()
             .and_then(|reply| issue_link(reply["url"].as_str()?))
-            .ok_or_else(|| "The answer had no link to a report.".into()),
-        429 => Err("There are too many reports right now.".into()),
-        _ => Err(format!("The report service answered HTTP {status}.")),
+            .ok_or_else(|| "The report service didn't send back a link, so we can't tell if your report was sent.".into()),
+        429 => Err("We're getting too many reports right now.".into()),
+        _ => Err(format!("The report service had a problem (HTTP {status}).")),
     }
 }
 

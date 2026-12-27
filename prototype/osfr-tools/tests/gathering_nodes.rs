@@ -841,7 +841,7 @@ fn a_low_rank_miner_is_refused_at_the_rich_tin_and_gold_veins() {
         assert_eq!(
             chat_text(&refused).trim_end(),
             format!(
-                "Your Miner rank is too low for that game. You need Miner level {}.",
+                "You need to be a level {} Miner to play that game.",
                 mining::rank_floor(game.region.unwrap())
             ),
             "{} refusal",
@@ -865,7 +865,7 @@ fn a_rich_vein_whose_row_the_campaign_does_not_offer_is_refused_at_the_click() {
     let refused = click(&mut gateway, fixture.node.guid, 2_000);
     assert_eq!(
         chat_text(&refused).trim_end(),
-        "Gathering is not available in this campaign."
+        "You can't gather here."
     );
     assert!(!refused.gameplay_changed, "the refusal saved");
     assert_eq!(gateway.snapshot(), before);
@@ -1004,7 +1004,7 @@ fn an_ordinary_player_gathers_from_a_node_is_paid_once_and_the_node_grows_back()
         assert!(active(&gateway, game).is_none());
         // A queued client click can beat the first idle tick that hides the node.
         let replay = click(&mut gateway, guid, 3_101);
-        assert!(said(&replay, "already been gathered"), "{}", game.node);
+        assert!(said(&replay, "already gathered that"), "{}", game.node);
         assert!(active(&gateway, game).is_none());
         let gone = tick(&mut gateway, 3_200);
         assert!(removed(&gone, guid), "{} hides", game.node);
@@ -1012,7 +1012,7 @@ fn an_ordinary_player_gathers_from_a_node_is_paid_once_and_the_node_grows_back()
         // A paid node cannot be gathered again until it returns; the click changes nothing.
         let before = gateway.snapshot();
         let refused = click(&mut gateway, guid, 4_000);
-        assert!(said(&refused, "already been gathered"), "{}", game.node);
+        assert!(said(&refused, "already gathered that"), "{}", game.node);
         assert_eq!(gateway.snapshot(), before);
         assert_eq!(ore(&gateway, game), vec![1; game.goals]);
 
@@ -1209,7 +1209,7 @@ fn a_full_bag_refuses_the_start_instead_of_stranding_the_win() {
         let out = click(&mut gateway, fixture.node.guid, 2_000);
         assert_eq!(
             chat_text(&out).trim_end(),
-            "Your bag is full. Make room before gathering.",
+            "Your bag is full. Make room before you gather.",
             "{}",
             game.node
         );
@@ -1235,7 +1235,7 @@ fn an_unknown_payout_is_not_told_as_a_full_bag() {
     let mut gateway = fixture.near(fixture.state(true, true));
     let before = gateway.snapshot();
     let out = click(&mut gateway, fixture.node.guid, 2_000);
-    assert_eq!(chat_text(&out).trim_end(), "You cannot gather that right now.");
+    assert_eq!(chat_text(&out).trim_end(), "You can't gather that right now.");
     assert_eq!(gateway.snapshot(), before);
     assert!(active(&gateway, MINING).is_none());
 }
@@ -1514,7 +1514,7 @@ fn a_plant_click_opens_nothing_and_changes_nothing() {
     let clicked = click(&mut gateway, guid, 2_100);
     assert_eq!(
         chat_text(&clicked),
-        "There is nothing to gather from the Wildroot Plant right now.\n",
+        "There's nothing to gather from the Wildroot Plant right now.\n",
         "the click answers one line"
     );
     assert!(
@@ -2004,13 +2004,13 @@ fn every_placed_plant_and_node_is_clickable_and_answers() {
             {
                 faults.push(format!("{guid} {name}: the pickup did not retire and credit its goal"));
             }
-        } else if said("Your bag is full") || said("You cannot gather that right now") {
+        } else if said("Your bag is full") || said("You can't gather that right now") {
             faults.push(format!("{guid} {name}: an empty bag is refused"));
         } else if *wild && said("You gathered from the") {
             if held(&game) != before + 1 {
                 faults.push(format!("{guid} {name}: says it gave a bundle, the bag disagrees"));
             }
-        } else if *wild && !said("There is nothing to gather") {
+        } else if *wild && !said("There's nothing to gather") {
             faults.push(format!("{guid} {name}: the plant neither gives nor explains"));
         }
     }
@@ -2305,7 +2305,7 @@ fn games_window_play_starts_the_rows_gather_game_away_from_every_node() {
     assert_eq!(ore(&gateway, PLOT), vec![1; 4], "game 109 produce");
     send(&mut gateway, &CLOSE, 3_100);
     let closed = play(&mut gateway, 412, 3_200);
-    assert!(said(&closed, "not open yet"), "{}", chat_text(&closed));
+    assert!(said(&closed, "isn't open yet"), "{}", chat_text(&closed));
 
     let fixture = Fixture::new(MINING).with_shipped_mining();
     let mut gateway = fixture.gateway_at(fixture.state(true, true), &fixture.node, 60.0);
@@ -2571,7 +2571,7 @@ fn games_window_play_opens_a_feeling_the_beat_song() {
     // The open song is an occupation, so the shared gate refuses another activity.
     assert_eq!(
         chat_text(&again).trim_end(),
-        "Finish what you are doing before starting an activity."
+        "Finish what you are doing before you start an activity."
     );
     let started = send(&mut gateway, &frame(5, id, -1), 2_100);
     assert!(said(&started, "game_music.gfx"), "the music movie launches");
@@ -3352,7 +3352,7 @@ fn games_window_play_zones_into_a_pirates_arena() {
     let again = play(&mut gateway, 1059, 2_200);
     assert_eq!(
         chat_text(&again).trim_end(),
-        "Finish what you are doing before starting an activity."
+        "Finish what you are doing before you start an activity."
     );
     let exiting: &[u8] = &[94, 0, 2, 0, 13, 0, 0, 0];
     let (mut exited, mut board, mut landing) = (None, 0, None);
@@ -3713,7 +3713,7 @@ fn games_window_play_opens_a_tower_defense_map() {
     let again = play(&mut gateway, 195, 2_050);
     assert_eq!(
         chat_text(&again).trim_end(),
-        "Finish what you are doing before starting an activity."
+        "Finish what you are doing before you start an activity."
     );
     let started = send(&mut gateway, &frame(5, id, -1), 2_100);
     assert!(said(&started, "towerdefense.gfx"), "the movie launches");
@@ -3810,7 +3810,7 @@ fn a_campaign_without_plot_games_refuses_the_plot_and_keeps_the_mushrooms() {
     let refused = click(&mut gateway, fixture.node.guid, 2_000);
     assert_eq!(
         chat_text(&refused).trim_end(),
-        "Gathering is not available in this campaign."
+        "You can't gather here."
     );
     assert!(!refused.gameplay_changed, "the refusal saved");
     assert_eq!(gateway.snapshot(), before);
@@ -3870,7 +3870,7 @@ fn games_window_ore_rows_pay_their_own_ore_at_their_miner_rank() {
         let before = novice.snapshot();
         let refused = play(&mut novice, row, 2_000);
         assert!(
-            said(&refused, "Miner rank is too low"),
+            said(&refused, "Miner to play that game"),
             "row {row}: {}",
             chat_text(&refused)
         );

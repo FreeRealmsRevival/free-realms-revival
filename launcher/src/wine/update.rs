@@ -173,7 +173,7 @@ fn rest(data: &Path, kind: Kind) -> std::io::Result<()> {
     let Some(wine) = Wine::new(private_wine(data, kind), data, kind) else { return Ok(()) };
     wine.finish();
     match used(&wine.prefix(), 0) {
-        Some(running) if !running.is_empty() => Err(std::io::Error::other("the game still runs. Close it, then try again")),
+        Some(running) if !running.is_empty() => Err(std::io::Error::other("the game is still running. Close it, then try again")),
         _ => Ok(()),
     }
 }
@@ -217,12 +217,12 @@ pub fn go_back() -> Result<()> {
     let kind = kind_in(&base, &choice).unwrap_or(Kind::Normal);
     let data = data(&base, kind);
     if !ours(&choice, &data, kind) {
-        return Err("The game uses a Wine of your own now, so nothing was changed.".into());
+        return Err("The game now uses your own copy of Wine, so nothing was changed.".into());
     }
     match back(&data, kind) {
         Ok(true) => Ok(()),
-        Ok(false) => Err("The older one is not here any more.".into()),
-        Err(error) => Err(format!("Could not go back: {error}")),
+        Ok(false) => Err("The older one isn't here anymore.".into()),
+        Err(error) => Err(format!("Couldn't go back: {error}")),
     }
 }
 
@@ -255,7 +255,7 @@ fn copy(from: &Path, to: &Path) -> std::io::Result<()> {
     let done = Command::new("cp").args(options).arg(from).arg(to).stdin(Stdio::null()).output()?;
     match done.status.success() {
         true => Ok(()),
-        false => Err(std::io::Error::other(format!("the Windows folder could not be copied: {}", String::from_utf8_lossy(&done.stderr).trim()))),
+        false => Err(std::io::Error::other(format!("couldn't copy the Windows folder: {}", String::from_utf8_lossy(&done.stderr).trim()))),
     }
 }
 

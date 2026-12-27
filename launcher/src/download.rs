@@ -48,7 +48,7 @@ fn left(seconds: f64) -> String {
     match seconds / 60.0 {
         minutes if minutes < 1.0 => "1 min left".into(),
         minutes if minutes < 90.0 => format!("{} min left", minutes.ceil()),
-        minutes => format!("{} hours left", (minutes / 60.0).round()),
+        minutes => format!("about {} hours left", (minutes / 60.0).round()),
     }
 }
 

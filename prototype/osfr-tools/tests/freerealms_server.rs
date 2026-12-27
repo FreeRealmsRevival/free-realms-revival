@@ -300,7 +300,7 @@ fn a_host_sets_up_runs_uses_and_stops_a_server() {
     assert!(host.ok(&["say", "Hello", "all"]).contains("Sent to 1 players."));
     // Only an admin's character can cheat.
     assert!(host.refused(&["cheat", "coins 1000"]).contains("no admin is playing"));
-    assert!(host.refused(&["cheat", "coins 1000", "--as", "Robin Tester"]).contains("does not belong to an admin"));
+    assert!(host.refused(&["cheat", "coins 1000", "--as", "Robin Tester"]).contains("doesn't belong to an admin"));
     host.ok(&["admin", "add", "hosty"]);
     assert!(host.ok(&["admin", "list"]).contains("Robin Tester"));
     let cheat = host.ok(&["cheat", "coins 1000"]);
@@ -363,7 +363,7 @@ fn a_host_sets_up_runs_uses_and_stops_a_server() {
     // Reports outlive a restart of the server, and no backup holds them.
     let told = host.ok(&["reports"]);
     assert!(told.contains(&format!("Mean Test (number 8, account {account})")) && told.contains("Reported by Pip Test (number 7") && told.contains("Reason: bullying"), "{told}");
-    assert!(told.contains(&format!("That character is deleted. Account {account} has now: Robin Tester")), "{told}");
+    assert!(told.contains(&format!("That character was deleted. Account {account} now has: Robin Tester")), "{told}");
     assert!(told.contains("[tell]\n    > go [31maway") && told.contains("They follow me"), "{told}");
     assert!(!backup.join("reports").exists());
     let mark = host.data.join("state/cheats-used.json");

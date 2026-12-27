@@ -45,9 +45,9 @@ pub enum Refusal {
 impl Refusal {
     pub fn message(self) -> &'static str {
         match self {
-            Self::SoldOut => "That item is sold out until its event comes round again.",
-            Self::PlayerLimit => "You have bought as many of that item as this event allows.",
-            Self::Busy => "The shop is busy. Please try again.",
+            Self::SoldOut => "That item is sold out until its event comes back.",
+            Self::PlayerLimit => "You've bought as many of that item as you can during this event.",
+            Self::Busy => "The shop is busy. Try again in a moment.",
             Self::NoModel => crate::inventory::missing_models::MESSAGE,
         }
     }

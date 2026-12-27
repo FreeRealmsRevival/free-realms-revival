@@ -66,7 +66,7 @@ impl Gameplay {
         let Some(room) = &self.soccer_room else { return Ok(None) };
         if room.lost {
             let mut out = Outcome::default();
-            out.replies.push(chat::system("Your soccer match is no longer available."));
+            out.replies.push(chat::system("Your soccer match isn't available anymore."));
             out.replies.push(crate::kart_gateway::player_status(character.guid, 1));
             self.exit_soccer(character, &mut out)?;
             return Ok(Some(out));
@@ -117,7 +117,7 @@ impl Gameplay {
     ) -> io::Result<()> {
         let Some(content) = self.soccer_content.clone() else {
             out.replies
-                .push(chat::system("Soccer is not available right now."));
+                .push(chat::system("Soccer isn't available right now."));
             return Ok(());
         };
         // L936: the match switches the player into Soccer Star (client 101319), staged so a
@@ -145,7 +145,7 @@ impl Gameplay {
             }
             Err(_) => out
                 .replies
-                .push(chat::system("You cannot start that activity here.")),
+                .push(chat::system("You can't start that activity here.")),
         }
         Ok(())
     }

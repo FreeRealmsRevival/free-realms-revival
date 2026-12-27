@@ -154,9 +154,9 @@ fn copy(
 /// Begins with [`NO_ROOM`], by which the launcher knows it.
 fn no_room(into: &Path, bytes: u64) -> String {
     let megabytes = bytes / 1_000_000 + 10;
-    format!("{NO_ROOM} Your world was last used by an older version, and a copy of it must be kept first. That needs {megabytes} MB free where this folder is: {}. Nothing was changed. Make room, then start again.", into.display())
+    format!("{NO_ROOM} Your world was last used by an older version, so a copy of it has to be saved first. That needs {megabytes} MB of free space on the disk with this folder: {}. Nothing was changed. Free up some space, then start again.", into.display())
 }
-pub const NO_ROOM: &str = "There is no room for a copy of your world.";
+pub const NO_ROOM: &str = "There isn't enough room for a copy of your world.";
 
 /// `same`: a backup with the very same files. It is never changed, so the copy can share them and takes no room.
 fn copy_files(world: &Path, files: &[(PathBuf, u64)], same: Option<&Path>, to: &Path) -> io::Result<()> {

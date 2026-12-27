@@ -759,7 +759,7 @@ pub fn unsupported_cast_failure() -> Vec<u8> {
 /// cast gets the client's own cast failure.
 pub fn non_combat_refusal(from_menu: bool) -> Vec<u8> {
     if from_menu {
-        crate::chat::system("Switch to a combat job before attacking.")
+        crate::chat::system("Switch to a combat job before you attack.")
     } else {
         unsupported_cast_failure()
     }

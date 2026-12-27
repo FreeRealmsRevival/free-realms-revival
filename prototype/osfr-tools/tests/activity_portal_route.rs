@@ -419,14 +419,14 @@ fn forged_and_unlisted_ids_neither_zone_nor_change_anything() {
             "id {id}"
         );
         assert!(!out.changed, "id {id}");
-        assert!(chat_text(&out).contains("not available"), "id {id}");
+        assert!(chat_text(&out).contains("isn't available"), "id {id}");
     }
     // L095: a listed live row nothing here runs (a harvesting row) is refused and changes nothing.
     let closed = game
         .handle_in_world(&play(411), &character(), 2_000)
         .unwrap();
     assert!(closed.zoning.is_none() && closed.scene_zoning.is_none() && !closed.changed);
-    assert!(chat_text(&closed).contains("not open yet"));
+    assert!(chat_text(&closed).contains("isn't open yet"));
     // Malformed Play is an error, not a start.
     assert!(
         game.handle_in_world(&[167, 0, 1, 2, 96, 0, 0, 0], &character(), 2_500)
@@ -452,7 +452,7 @@ fn play_is_refused_away_from_the_open_world() {
         .handle_in_world(&play(BATTLE), &elsewhere, 2_000)
         .unwrap();
     assert!(out.zoning.is_none());
-    assert!(chat_text(&out).contains("cannot start that activity here"));
+    assert!(chat_text(&out).contains("can't start that activity here"));
 }
 
 #[test]
@@ -577,7 +577,7 @@ fn playing_a_card_row_says_unavailable_and_changes_nothing() {
         let out = send(&mut gateway, &portal_play(id), 1_000 + 10_000 * n as u64);
         let text = only_chat(&out);
         if id == 1078 {
-            assert_eq!(text, "Treasure War is not open yet.");
+            assert_eq!(text, "Treasure War isn't open yet.");
         } else {
             assert!(
                 text.contains("Trading Card Game is currently unavailable"),
@@ -593,7 +593,7 @@ fn playing_a_card_row_says_unavailable_and_changes_nothing() {
 
     // An unlisted id is refused first, whatever the player is doing.
     let unknown = send(&mut gateway, &portal_play(9_999), 90_000);
-    assert!(only_chat(&unknown).contains("not available"));
+    assert!(only_chat(&unknown).contains("isn't available"));
 
     // A busy player gets the Busy refusal before the card one (the gateway drops packets while
     // the arena loads, so this phase drives `Gameplay` directly); the unlisted id still wins.
@@ -620,7 +620,7 @@ fn playing_a_card_row_says_unavailable_and_changes_nothing() {
     let still_unknown = game
         .handle_in_world(&play(9_999), &character(), 4_000)
         .unwrap();
-    assert!(chat_text(&still_unknown).contains("not available"));
+    assert!(chat_text(&still_unknown).contains("isn't available"));
 }
 
 /// The catalogue is assembled by one function: after `realm reload battles` the lists still hold the

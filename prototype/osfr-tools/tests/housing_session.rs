@@ -1114,7 +1114,7 @@ fn a_full_bag_refuses_the_whole_grant_and_a_retry_gets_the_kit() {
         "no house list"
     );
     let text = String::from_utf8_lossy(&out.replies.concat()).into_owned();
-    assert!(text.contains("The inventory could not apply that change."));
+    assert!(text.contains("Couldn't update your bag with that change."));
     let after = serde_json::to_vec(&game.state()).unwrap();
     assert_eq!(after, before, "nothing changes");
 
@@ -1236,7 +1236,7 @@ fn a_new_127_1_retires_the_previous_selection() {
     place_item(&mut game, back);
     // Only the latest 127/1 stays bound, so a place/pickup loop cannot grow the bindings.
     let reason = refused(&mut game, "127/2 with the retired id", &place(first));
-    assert_eq!(reason, "That fixture selection is no longer available.");
+    assert_eq!(reason, "That item isn't available anymore.");
 }
 
 #[test]

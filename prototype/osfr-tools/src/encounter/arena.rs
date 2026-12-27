@@ -83,7 +83,7 @@ impl SharedArena {
     pub fn refusal(&self) -> Option<String> {
         (self.team && !self.admits()).then(|| {
             if self.won || self.lost || self.faulted {
-                "This battle is already over. Join your group in the next one.".into()
+                "This battle is already over. You can join your group in the next one.".into()
             } else {
                 format!("This battle is full: {} of {} players.", self.members.len(), self.room)
             }
@@ -395,13 +395,13 @@ impl EncounterEngine {
         out.replies.push(rules(false));
         out.replies.push(combat_flag(133, id, instance, false));
         out.feedback = Some(if share == Pay::Nothing {
-            "Battle won, but you took too little part in it for a reward.".into()
+            "Your team won, but you didn't do enough in this battle to earn a reward.".into()
         } else if share != Pay::Full {
-            "Battle won. You already had today's full reward here, so this one is smaller.".into()
+            "You won the battle! You already got today's full reward here, so this one is smaller.".into()
         } else if repeatable {
-            "Battle won. Close the results to return.".into()
+            "You won the battle! Close the results to go back.".into()
         } else {
-            "Darkthorne's defense is complete. Close the results to return. This encounter uses reconstructed combat rules.".into()
+            "You defended Darkthorne! Close the results to go back.".into()
         });
         self.run_end(true, now_ms, out);
     }
@@ -422,7 +422,7 @@ impl EncounterEngine {
         out.replies.push(rules(false));
         out.replies
             .push(combat_flag(133, a.encounter_id, a.instance_id, false));
-        out.feedback = Some("Knocked out. Close the results to leave.".into());
+        out.feedback = Some("You were knocked out. Close the results to leave.".into());
         out.facts.push(FightFact::Lost {
             fight: self.fight_state.doors.fight(a.encounter_id),
         });
@@ -486,7 +486,7 @@ impl EncounterEngine {
                     z.position = self.content.world.position;
                     out.zoning = Some(z);
                     out.feedback =
-                        Some("Knocked out; returning to the local opening checkpoint.".into());
+                        Some("You were knocked out. Taking you back to the start.".into());
                 } else {
                     // (R) Overworld knockout: stay down and show the recovered
                     // respawn window; 41/122 (`resume`) revives the player.

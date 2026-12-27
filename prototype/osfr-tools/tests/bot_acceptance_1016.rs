@@ -802,7 +802,7 @@ fn builder_realm_command_runs_without_dev_tools_and_player_is_refused() {
         1,
         &[
             "chat realm here",
-            "expect-text your account role does not allow this command",
+            "expect-text your account role doesn't allow this command",
             "quit",
         ],
     );
@@ -837,7 +837,7 @@ fn builder_realm_command_runs_without_dev_tools_and_player_is_refused() {
         0,
         &[
             "chat realm god",
-            "expect-text your account role does not allow this command",
+            "expect-text your account role doesn't allow this command",
             "quit",
         ],
     );
@@ -998,7 +998,7 @@ fn eligible_equip_succeeds_and_ineligible_equip_is_refused_without_state_change(
         );
     };
     refusal(&mut bot, GIRLS_ONLY, 1, 3, "This item is only for girls.");
-    refusal(&mut bot, RANK_4, 43, 3, "This item needs class rank 4.");
+    refusal(&mut bot, RANK_4, 43, 3, "You need to be level 4 in this job to use this item.");
     assert_eq!(
         rig.save(0)["gameplay"]["inventory"]["equipment"],
         before["gameplay"]["inventory"]["equipment"],
@@ -1085,7 +1085,7 @@ fn travel(id: i32) -> Vec<u8> {
 #[test]
 fn warpstone_attunes_by_walking_travel_relocates_and_locked_ids_do_not() {
     let _serial = serial();
-    const NOT_ATTUNED: &str = "have not attuned";
+    const NOT_ATTUNED: &str = "haven't attuned";
     let rig = Rig::start(&[AccountRole::Builder], false);
     let guid = rig.accounts[0].guid;
     let goto = |bot: &mut bot::Bot, at: [f32; 3]| {
@@ -1833,7 +1833,7 @@ fn moderator_mute_and_ban_land_while_login_runs_and_lapse() {
             1,
             &[
                 "chat l042 muted line",
-                "expect-text cannot chat right now",
+                "expect-text can't chat right now",
                 "quit",
             ],
         )

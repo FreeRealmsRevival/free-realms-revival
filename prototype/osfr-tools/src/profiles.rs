@@ -436,10 +436,10 @@ impl LearnDenied {
     pub fn message(&self) -> String {
         match self {
             Self::Busy => "Finish what you are doing first.".into(),
-            Self::Unavailable => "Job training is not available here.".into(),
+            Self::Unavailable => "You can't train for a job here.".into(),
             Self::AlreadyKnown => "You already know that job.".into(),
             Self::NeedsRank { job, rank } => {
-                format!("Come back when you are a level {rank} {job}.")
+                format!("Come back when you're a level {rank} {job}.")
             }
         }
     }
@@ -504,7 +504,7 @@ pub(crate) fn wrong_job(slot: i32, jobs: &[i32]) -> String {
         Some([one]) => format!("Only {one} can {verb} this."),
         Some([one, two]) => format!("Only {one} and {two} can {verb} this."),
         Some([one, two, three]) => format!("Only {one}, {two} and {three} can {verb} this."),
-        _ => format!("Your job cannot {verb} this."),
+        _ => format!("Your job can't {verb} this."),
     }
 }
 
@@ -905,7 +905,7 @@ impl Profiles {
     /// Every real job change also takes a worn staff job off (L052).
     pub fn activate(&mut self, id: i32) -> io::Result<()> {
         if !self.state.unlocked.contains(&id) {
-            return Err(invalid("that class has not been unlocked"));
+            return Err(invalid("you haven't unlocked that job"));
         }
         self.state.active = id;
         self.staff.worn = None;

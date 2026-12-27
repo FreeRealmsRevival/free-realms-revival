@@ -680,7 +680,7 @@ impl Gameplay {
             super::crafting::give_quest_supplies(
                 grant, &mut self.inventory, &mut self.learned_recipes, &self.recipe_catalog, out,
             ).inspect_err(|error| {
-                out.replies.push(chat::system(&format!("Quest supplies not delivered: {error}. Relog to try again.")));
+                out.replies.push(chat::system(&format!("Couldn't give you the quest supplies: {error}. Log out and back in to try again.")));
                 npc_event(serde_json::json!({"event":"quest_supplies_refused","quest_id":id,"reason":error.to_string()}));
             }).is_ok()
         });

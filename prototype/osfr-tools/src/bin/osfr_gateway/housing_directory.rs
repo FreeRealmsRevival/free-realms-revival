@@ -392,7 +392,7 @@ pub(super) fn route(
         resolve(me, options, world, sessions))?;
     if locked {
         replies.push(osfr_tools::chat::system(
-            "Your house is locked, so it was not published. Unlock it in the house options, then publish it again.",
+            "Your house wasn't published because it's locked. Unlock it in the house options, then publish it again.",
         ));
     }
     let replies: Vec<_> = replies.iter().map(|packet| wrap_application(packet)).collect();

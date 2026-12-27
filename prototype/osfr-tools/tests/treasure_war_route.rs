@@ -209,7 +209,7 @@ fn the_shipped_row_stays_closed() {
     };
     let mut gateway = player(&fixture, 5_301);
     let refused = send(&mut gateway, &portal_play(ROW), 1_000);
-    assert_eq!(chat_text(&refused), "Treasure War is not open yet.");
+    assert_eq!(chat_text(&refused), "Treasure War isn't open yet.");
     // No lobby seat either, and nothing to deal a lobby game from.
     let service = gateway.gameplay_mut().unwrap();
     assert!(

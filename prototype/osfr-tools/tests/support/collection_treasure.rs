@@ -71,7 +71,7 @@ fn a_refused_completion_keeps_the_chest_item_coins_and_ledger_uncommitted() {
     for now in [at + 1, at + 2] {
         let refused = game.handle_in_world(&click(spawn.actor_id), &owner, now).unwrap();
         assert!(!refused.changed);
-        assert_eq!(refused.replies, [chat::system("You cannot open that treasure right now.")]);
+        assert_eq!(refused.replies, [chat::system("You can't open that treasure right now.")]);
         assert_eq!(game.state(), before);
     }
 }

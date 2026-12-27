@@ -439,7 +439,7 @@ impl Gameplay {
         // left in the bag; say so. A coin buy and `realm give` are refused before they grant.
         if wanted > room_before - self.pets.room() {
             out.replies
-                .push(chat::system("Your pet list is full; use the item later."));
+                .push(chat::system("Your pet list is full. Use this item later."));
         }
         Ok(())
     }

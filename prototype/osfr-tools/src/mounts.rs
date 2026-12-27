@@ -1608,13 +1608,13 @@ impl MountService {
 /// The system-chat line for a refused ride request. (R) No refusal packet was recovered.
 pub fn refusal_text(error: MountError) -> &'static str {
     match error {
-        MountError::NotOwned => "You do not own that ride.",
-        MountError::NotUpgradable => "That ride cannot learn Gliding.",
+        MountError::NotOwned => "You don't own that ride.",
+        MountError::NotUpgradable => "That ride can't learn Gliding.",
         MountError::AlreadyUpgraded => "That ride already knows Gliding.",
-        MountError::NotUpgradeItem => "That item cannot train a ride.",
-        MountError::UpgradeItemNotOwned => "You do not have that training saddle.",
-        MountError::Restricted => "You cannot use a ride here right now.",
-        _ => "That ride is not available.",
+        MountError::NotUpgradeItem => "You can't train a ride with that item.",
+        MountError::UpgradeItemNotOwned => "You don't have that training saddle.",
+        MountError::Restricted => "You can't use a ride here right now.",
+        _ => "That ride isn't available.",
     }
 }
 

@@ -946,7 +946,7 @@ fn lost_student_abandon_restores_the_home_student_and_closes_the_search() {
     let details = card.replies.iter().find(|p| p.starts_with(&[41, 0, 114, 0])).unwrap();
     let go = send(&mut other, &fork, &quest_battle::battle::go(details), 1200);
     assert!(go.zoning.is_none());
-    assert!(npc_quest_chain::said(&go, "not available"));
+    assert!(npc_quest_chain::said(&go, "isn't available"));
     assert_eq!(counts(&other, 3160014), [1, 1, 0, 0, 0, 0, 0]);
     seed_quest(&mut state, 3160015, QuestStatus::Active, &[1, 0, 0, 0]);
     let mut game = fixture.game(Some(state));
@@ -961,7 +961,7 @@ fn lost_student_abandon_restores_the_home_student_and_closes_the_search() {
     arena.position = chest.position;
     game.update_npc_visibility(&arena).unwrap();
     let refused = send(&mut game, &arena, &npc_interact(chest.guid), now + 10);
-    assert!(npc_quest_chain::said(&refused, "mission and job"));
+    assert!(npc_quest_chain::said(&refused, "right quest and job"));
     assert_eq!(counts(&game, 3160015), [1, 0, 0, 0]);
     send(&mut game, &arena, &quest_abandon(3160015), now + 20);
     assert_eq!(game.npc_model(chest.guid), None);

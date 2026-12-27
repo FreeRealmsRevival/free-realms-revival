@@ -264,7 +264,7 @@ fn short_hand_in_changes_nothing() {
     let lines = s6::chat_texts(&refused.replies);
     assert_eq!(lines.len(), 1, "exactly one chat line: {lines:?}");
     assert!(
-        lines[0].contains("items this step needs"),
+        lines[0].contains("items you need for this step"),
         "the line is the delivery refusal: {lines:?}"
     );
     assert!(

@@ -3,7 +3,7 @@
 Read [Rent a server for your realm](README.md) first and do its steps 1 to 3.
 
 > **Never tried.** Nobody has set up a server at a provider that has no page here. This page says what the installer needs,
-> so that you can check it before you pay. If it worked, or did not, please
+> so that you can check it before you pay. Whether it works for you or not, please
 > [tell us](https://github.com/Thomasc33/free-realms-revival/issues).
 
 ## Before you pay
@@ -39,8 +39,8 @@ connection after a few minutes, ask the provider about UDP 20041 and 20042.
    | TCP | 17782 | everyone |
    | TCP | 22 | your own home address ([what is it?](https://checkip.amazonaws.com)) |
 
-5. Copy its IPv4 address and go on with [step 5](README.md#5-start-your-realm). Which name you sign in with differs: `root`, `ubuntu` or
-   `debian` are usual, and the provider shows it.
+5. Copy its IPv4 address and go on with [step 5](README.md#5-start-your-realm). The name you sign in with depends on the provider. It's usually `root`, `ubuntu` or
+   `debian`, and the provider shows it.
 
 ## It runs, but nobody can join
 
@@ -63,5 +63,5 @@ router, send the four ports ("port forwarding") to that computer, but **never po
 
 ## Delete everything
 
-Fetch a last backup. Then delete the computer, its disk, its snapshots and its address: each of them can cost money by itself. Look
-at the bill a few days later.
+Download one last backup. Then delete the computer, its disk, its snapshots, and its address, because each one can cost money on its own. Check
+the bill a few days later.

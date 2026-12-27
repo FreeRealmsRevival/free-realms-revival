@@ -492,7 +492,7 @@ fn wrong_or_locked_chef_profile_is_refused() {
     let mut gateway = fixture.gateway(locked, true);
     let outcome = say(&mut gateway, "realm harvest", 2_000);
     assert!(
-        chat_text(&outcome).contains("not unlocked"),
+        chat_text(&outcome).contains("haven't unlocked"),
         "an unlocked Chef is required even with dev tools on"
     );
     assert!(active_instance(&gateway).is_none());
@@ -546,7 +546,7 @@ fn the_reachable_harvesting_strings_are_byte_identical() {
     let mut gateway = fixture.gateway(locked, true);
     assert_eq!(
         chat_text(&say(&mut gateway, "realm harvest", 2_000)).trim_end(),
-        "The Chef job is not unlocked in this save."
+        "You haven't unlocked the Chef job."
     );
 
     // Unlocked but not the active job.
@@ -706,7 +706,7 @@ fn active_harvesting_blocks_other_games_and_unrelated_actions() {
         let outcome = send(&mut gateway, &blocked, 2_100);
         assert_eq!(
             chat_text(&outcome).trim_end(),
-            "Close the harvesting game before changing jobs, equipment or interacting.",
+            "Close the harvesting game first.",
             "frame {blocked:?} must be blocked while harvesting is active"
         );
         assert_eq!(gateway.snapshot(), before);
@@ -718,7 +718,7 @@ fn active_harvesting_blocks_other_games_and_unrelated_actions() {
     let outcome = say(&mut gateway, "realm status", 2_150);
     assert_eq!(
         chat_text(&outcome).trim_end(),
-        "Close the harvesting game before other opening actions."
+        "Close the harvesting game first."
     );
     assert_eq!(gateway.snapshot(), before);
 
@@ -728,7 +728,7 @@ fn active_harvesting_blocks_other_games_and_unrelated_actions() {
         let outcome = say(&mut gateway, command, 2_200);
         assert_eq!(
             chat_text(&outcome).trim_end(),
-            "Close the harvesting game before other opening actions.",
+            "Close the harvesting game first.",
             "{command} must be blocked while harvesting is active"
         );
         assert_eq!(gateway.snapshot(), before);

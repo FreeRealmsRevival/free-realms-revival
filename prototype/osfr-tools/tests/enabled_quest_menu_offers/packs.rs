@@ -144,7 +144,7 @@ fn a_tale_begins_at_the_level_of_its_battle() {
             assert!(said.is_empty(), "{said:?}");
         } else {
             assert!(offered.is_err(), "offered at level {level}");
-            assert_eq!(said, ["There is a quest here for you. Come back playing a job of level 13 or higher."]);
+            assert_eq!(said, ["There's a quest for you here. Come back playing a job at level 13 or higher."]);
         }
     }
 }

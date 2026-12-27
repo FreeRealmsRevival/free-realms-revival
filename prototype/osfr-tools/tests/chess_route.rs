@@ -712,7 +712,7 @@ fn active_chess_refuses_a_real_crafting_interaction_and_remains_playable() {
     assert!(!refused.changed);
     assert!(!cooking_active(&game));
     assert_eq!(game.state(), before);
-    assert!(chat_text(&refused).contains("Finish the chess game before interacting"));
+    assert!(chat_text(&refused).contains("Finish your chess game first"));
     assert!(packets(&refused, &[39, 0, 16]).is_empty());
     let live = human_move(&mut game, instance, 52, 36, 2_100);
     assert!(has_event(&live, "OnChessEventMsg\t31"), "MOVE_DATA");
@@ -730,7 +730,7 @@ fn refusals_and_illegal_traffic_change_nothing() {
         let out = game.handle_in_world(&play(id), &who, 1_000).unwrap();
         assert!(packets(&out, &[39, 0, 16]).is_empty(), "id {id}");
         assert!(!out.changed && out.replies.len() == 3, "id {id}: a line, then the HUD's way back");
-        assert!(chat_text(&out).contains("not available"), "id {id}");
+        assert!(chat_text(&out).contains("isn't available"), "id {id}");
     }
     assert_eq!(coins(&game), before);
 

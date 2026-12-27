@@ -1417,7 +1417,7 @@ fn driven_row_finishes_on_the_clock_and_credits_its_own_id() {
         finished
             .replies
             .iter()
-            .any(|reply| String::from_utf8_lossy(reply).contains("didn't meet this derby's goal")),
+            .any(|reply| String::from_utf8_lossy(reply).contains("didn't reach this derby's goal")),
         "the results say the goal was missed"
     );
     let (coins_after, xp_after) = money(&gateway);
@@ -1452,7 +1452,7 @@ fn a_met_goal_row_credits_its_quest_from_its_own_arena() {
     assert!(
         !results
             .iter()
-            .any(|reply| String::from_utf8_lossy(reply).contains("didn't meet")),
+            .any(|reply| String::from_utf8_lossy(reply).contains("didn't reach")),
         "score 22 in first place meets the goal"
     );
     assert_eq!(
