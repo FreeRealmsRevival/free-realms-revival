@@ -278,6 +278,8 @@ impl Person {
         let walking = self.elapsed < self.length + LATE_S;
         let speed = if walking { self.from.0.distance(self.to.0) / self.length } else { 0.0 };
         let Some(body) = &mut self.body else { return };
+        // It may have been told before the body was there.
+        self.once.take_if(|slot| !body.rig.has(slot));
         body.advance(dt);
         let moves = |slot: &str| slot == WALK || slot == RUN;
         let gait = if speed > WALK_SPEED { [RUN, WALK] } else { [WALK, RUN] };
@@ -544,7 +546,7 @@ impl Cast {
         };
         if base {
             person.base = slot.clone();
-        } else if person.body.as_ref().is_some_and(|b| b.rig.has(slot)) {
+        } else if person.body.as_ref().is_none_or(|b| b.rig.has(slot)) {
             person.once = Some(slot.clone());
         }
     }

@@ -242,9 +242,11 @@ pub(super) fn left(game: &Game, chosen: u64) -> bool {
     pick(false, with(chosen), near.and_then(with)) != Some(chosen)
 }
 
+/// How far off somebody stands, on the ground; `None` for what is out of reach above or below, like the shut door of
+/// a house while the open one stands in its place.
 fn away(game: &Game, guid: u64) -> Option<f32> {
-    let person = game.person(guid)?;
-    Some(Vec2::new(person.feet.x - game.player.feet.x, person.feet.z - game.player.feet.z).length())
+    let way = game.person(guid)?.feet - game.player.feet;
+    (way.y.abs() <= REACH).then(|| Vec2::new(way.x, way.z).length())
 }
 
 impl Talk {
@@ -630,11 +632,12 @@ fn elsewhere(desk: &Desk) -> Elsewhere {
     (newest, desk.modes.now().0)
 }
 
-/// What to say of somebody or something that does not answer; nothing of what is gone meanwhile.
+/// What to say of somebody or something that does not answer; nothing of what is gone meanwhile, as a shut door that
+/// made room for the open one.
 fn silent(game: &Game, guid: u64) -> String {
     /// How near the server wants the player to a teleporter, `Teleporters::travel`.
     const PAD: f32 = 5.0;
-    let Some(person) = game.person(guid) else { return String::new() };
+    let Some(person) = game.person(guid).filter(|_| away(game, guid).is_some()) else { return String::new() };
     let file = game.cast.file(person.actor.model);
     if file.starts_with("hsg_teleport_") && game.distance(guid).is_some_and(|away| away > PAD) {
         return "Move closer.".into();
