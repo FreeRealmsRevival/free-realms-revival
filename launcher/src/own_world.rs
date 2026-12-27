@@ -83,15 +83,18 @@ impl Own {
     /// With this computer's login key, which is made if there is none. The world is not touched.
     pub fn of(root: &Path) -> Result<Self, String> {
         let realm = auth::ensure_profile_directory(LOCAL_PROFILE).map_err(auth_error_message)?.join("realm");
-        let known = auth::load_profile(LOCAL_PROFILE).is_ok();
+        let mut known = auth::load_profile(LOCAL_PROFILE).is_ok();
         if !known {
             // Older launchers could end between making a file and filling it. The login's text can be written
             // again at any time, but a world that is here may need the very key and id that were lost.
             let folder = realm.parent().unwrap_or(&realm);
             drop_empty(&folder.join("profile.json"));
-            if !bring::has_world(root) {
+            if bring::has_world(root) {
+                osfr_launcher::world_backup::bring_lost_keys(root, folder);
+            } else {
                 [folder.join("key.ed25519"), realm.join("server.id")].iter().for_each(|file| drop_empty(file));
             }
+            known = auth::load_profile(LOCAL_PROFILE).is_ok();
         }
         let key = if known {
             auth::print_public_key(LOCAL_PROFILE).map_err(auth_error_message)?
@@ -162,7 +165,7 @@ impl Own {
             done => done,
         });
         done.map_err(|error| {
-            format!("Earlier worlds are kept in this folder, but the launcher cannot write there: {} ({error}). Allow it, then try again.", folder.display())
+            format!("Your backups are kept in this folder, but the launcher cannot write there: {} ({error}). Allow it, then try again.", folder.display())
         })
     }
 

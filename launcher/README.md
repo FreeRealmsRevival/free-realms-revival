@@ -247,13 +247,23 @@ Publish `osfr-launcher.exe`, `launcher-manifest.json`, and `launcher-manifest.js
 in a draft GitHub launcher release with the exact printed tag. Add player-facing release notes,
 then publish it as the latest stable release. Never edit the manifest after signing.
 
+## Backups of the own world
+
+Before a server update takes the place of the installed one, and before the launcher updates itself, `world_backup.rs`
+copies the world and its keys to `server/auto-backup-<date>/`: all of `server/state`, `server/keys`, and this
+computer's login, `server.id` and `listing.key` from the profile of the own world. The last five stay. If the copy fails (no room, or
+the world is being played), nothing is updated and the message says why. **Restore a backup** on the Host page lists them
+with the copies that a newer server made at its first start (`server/world-from-...`) and the worlds that others replaced; it
+always asks first and keeps the present world. The launcher never deletes a copy the player made. `savesync` does the
+work, see [its README](../savesync/README.md).
+
 ## The world on the phone
 
-**Hidden in release builds until the phone app can be downloaded:** set `PHONE_APP_IS_OUT` in `src/moving.rs` to `true` then. Development
+**The phone button is hidden in release builds until the phone app can be downloaded:** set `PHONE_APP_IS_OUT` in `src/moving.rs` to `true` then. Development
 builds and tests have it.
 
-On the Host page, with **Just me** chosen, **Continue on your phone** shows a code for the phone app, and **Earlier
-worlds** goes back to a world that was replaced. `src/moving.rs` has the windows, `src/own_world.rs` the order of a
+On the Host page, with **Just me** chosen, **Continue on your phone** shows a code for the phone app, and **Restore a
+backup** goes back to a world that was replaced. `src/moving.rs` has the windows, `src/own_world.rs` the order of a
 start, and `../savesync` everything else; `../savesync/README.md` says what travels. Rules to keep:
 
 - `World::open` comes before anything that may make an account, or an empty world takes the place of one that is on its

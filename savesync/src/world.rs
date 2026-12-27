@@ -7,11 +7,13 @@
 //! state.ready/         an import, whole and checked (finished after a crash, see `recover`)
 //! state.replaced/      the world it replaces, on its way to:
 //! state-backups/<time>-<revision>/
+//! auto-backup-<date>/  a whole copy with the keys, see `copies`
 //! ```
 //! Two files beside these never move. `savesync.lock` lets one operation run at a time, and
 //! `state.lock`, which the gateway holds while it runs (`osfr_tools::save_lease`), keeps a server
 //! out for all of it, also while there is no `state/`. The order of all locks, the same as the
 //! gateway's: `savesync.lock`, `state.lock`, then the two inside `state/` (see [`World::inside`]).
+mod copies;
 #[path = "../../prototype/osfr-tools/src/save_moves.rs"]
 mod save_moves;
 
@@ -22,6 +24,7 @@ use crate::{
     snapshot::{Entry, FORMAT, Kind, LINEAGE, MAX_BYTES, MAX_HEADER, is_json, kind},
     stats::{self, Curves},
 };
+pub use copies::{Copied, kept_keys};
 pub use save_moves::{left_locks_go, lock_from_the_future};
 use save_moves::{ACCOUNTS_LOCK, ACCOUNTS_WAIT, LOCK, PREVIOUS, READY, REPLACED, beside, drop_left_locks, open_lock};
 use serde::{Deserialize, Serialize};
@@ -717,23 +720,27 @@ impl World {
             if !entry.file_type()?.is_dir() || name == PROBE || remainder(&entry.path()) {
                 continue;
             }
-            // As it is now. One that a cut off save keeps from being read still says what it was.
-            let known = || lineage(&entry.path()).ok().flatten().map(|known| known.tip);
-            let (header, without) = match self.describe(&entry.path(), 0) {
-                Ok(world) => world.map(|(world, _, without)| (Some(world.header), without)).unwrap_or_default(),
-                Err(Error::SaveMissing(name)) => (known(), vec![name]),
-                Err(_) => (known(), Vec::new()),
-            };
-            found.push(Backup { name, header, without, size: size(&entry.path())? });
+            found.push(self.listed(name, &entry.path(), size(&entry.path())?));
         }
         found.sort_by(|a, b| b.name.cmp(&a.name));
         Ok(found)
     }
 
-    /// Delete one earlier world, because the player asked for it. Nothing else ever does.
+    fn listed(&self, name: String, state: &Path, size: u64) -> Backup {
+        // As it is now. One that a cut off save keeps from being read still says what it was.
+        let known = || lineage(state).ok().flatten().map(|known| known.tip);
+        let (header, without) = match self.describe(state, 0) {
+            Ok(world) => world.map(|(world, _, without)| (Some(world.header), without)).unwrap_or_default(),
+            Err(Error::SaveMissing(name)) => (known(), vec![name]),
+            Err(_) => (known(), Vec::new()),
+        };
+        Backup { name, header, without, size }
+    }
+
+    /// Delete one earlier world or whole copy, because the player asked for it.
     pub fn forget(&self, name: &str) -> Result<()> {
         let _guard = self.guard()?;
-        let kept = self.backup(name)?;
+        let kept = self.copied(name).map_or_else(|| self.backup(name), Ok)?;
         #[cfg(unix)]
         writable(&kept);
         Ok(remove(&kept).map_err(|error| named(&kept, error))?)
@@ -741,6 +748,9 @@ impl World {
 
     /// The folder of one backup: only a name that is really in there.
     fn backup(&self, name: &str) -> Result<PathBuf> {
+        if let Some(copy) = self.copied(name) {
+            return Ok(copy.join("state"));
+        }
         let mut entries = fs::read_dir(self.backups_dir()).map_err(|_| Error::NoWorld)?.flatten();
         let found = entries.find(|entry| entry.file_name() == name && entry.file_type().is_ok_and(|kind| kind.is_dir()));
         found.map(|entry| entry.path()).ok_or(Error::NoWorld)

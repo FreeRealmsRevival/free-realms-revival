@@ -28,6 +28,7 @@ pub mod reports;
 pub mod rules;
 pub mod scrub;
 pub mod wine;
+pub mod world_backup;
 mod game;
 #[cfg(windows)]
 mod sandbox;

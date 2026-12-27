@@ -290,3 +290,42 @@ fn a_real_world_goes_there_and_back() {
     pc.import(&snapshot(&phone), Replace::IfNewer).unwrap();
     assert_eq!(coins(&from), coins(&scratch.join("phone")));
 }
+
+/// The copy before an update, and the one that a newer server keeps, come back like any earlier world.
+#[test]
+fn whole_copies_are_listed_restored_and_deleted_by_name() {
+    let scratch = Scratch::new();
+    let root = scratch.join("pc");
+    new_world(&root, key(1));
+    let keep = || World::keep_copy(&root, "v0.7.3", &[], 3, |_| None).unwrap().unwrap();
+    let before = coins(&root);
+    let first = keep();
+    // As the server names and fills its own: with everything but the locks.
+    let theirs = root.join("world-from-0.7-or-older-2026-12-27-061500");
+    fs::create_dir_all(theirs.join("state/characters")).unwrap();
+    for (path, bytes) in everything(&root.join("state")) {
+        fs::write(theirs.join("state").join(path.strip_prefix(root.join("state")).unwrap()), bytes).unwrap();
+    }
+    play(&root, 100);
+    fs::write(root.join("state/world-format.json"), r#"{"format":1,"server":"0.8.0"}"#).unwrap();
+    let pc = open(&root, "PC", 1);
+    let copies = pc.copies().unwrap();
+    let mut told: Vec<_> = copies.iter().map(|one| (one.backup.name.clone(), one.server.clone().unwrap(), one.backup.header.is_some())).collect();
+    told.sort();
+    let own = first.file_name().unwrap().to_str().unwrap().to_owned();
+    let server = theirs.file_name().unwrap().to_str().unwrap().to_owned();
+    assert_eq!(told, [(own.clone(), "v0.7.3".into(), true), (server.clone(), "0.7 or older".into(), true)]);
+    assert!(pc.backups().unwrap().is_empty(), "they are no earlier worlds");
+    for (name, folder) in [(&own, &first), (&server, &theirs)] {
+        let kept = everything(folder);
+        let done = pc.restore(name).unwrap();
+        assert_eq!((coins(&root), done.account, everything(folder) == kept), (before, Some(1), true));
+        assert!(!root.join("state/world-format.json").exists(), "nothing of the newer world is left");
+        assert_eq!(coins_in(&done.backup.unwrap()), before + 100, "the present one is kept");
+        accounts(&root); // the server's own loader
+        play(&root, 100);
+    }
+    pc.forget(&own).unwrap();
+    assert!(!first.exists() && theirs.exists());
+    assert!(pc.forget("auto-backup-../state").is_err() && pc.forget("state").is_err() && root.join("state").exists());
+}

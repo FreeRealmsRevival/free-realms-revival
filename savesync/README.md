@@ -18,6 +18,13 @@ This crate is the core. It has no user interface. The launcher (`launcher/src/mo
 | Phone screens on iOS, QR scanning | built, tested in the simulator; the camera not yet |
 | Saves whose game content differs ([design](#when-the-game-content-changes)) | designed, not built |
 
+**Whole copies.** `World::keep_copy` puts all of `state/` and the key files it is given into `auto-backup-<date>/`, whole
+or not at all; the launcher calls it before every update. It keeps the newest few and deletes older ones, but only
+folders whose own mark, `auto-backup.json`, names them. A newer server that finds an older version's world makes a copy
+of its own at its first start, `world-from-<version>-<date>/`, which nothing here ever deletes. `World::copies()` lists
+both kinds; `restore`, `access_to`, `without_in` and `forget` take their names too. Keys are not part of a restore: the
+launcher brings back only key files that are lost (`kept_keys`).
+
 ## What travels
 
 The solo world is `server/` in the launcher's folder (`%LOCALAPPDATA%\FreeRealmsExpanded\server`).
@@ -448,7 +455,7 @@ world, for the device that decides; the PC gets the same in `Incoming`. Ask the 
 > [New code] [Close]
 
 Then, in place of the code: *Connected to Anna's phone.* → *Your world is on Anna's phone. You can close this window.* or
-*Your PC now has the progress from Anna's phone. Your earlier world is kept under Earlier worlds.* When the time is up:
+*Your PC now has the progress from Anna's phone. Your earlier world is kept: "Restore a backup" shows it.* When the time is up:
 *This code has run out.* [New code]
 
 Before the PC takes the phone's world (`accept`):
@@ -456,7 +463,7 @@ Before the PC takes the phone's world (`accept`):
 > **Use the world from Anna's phone?**
 > There: Ari Vale, level 9 Brawler.
 > Here now: Ari Vale, level 7 Brawler.
-> Your present world is kept under Earlier worlds.
+> Your present world is kept: "Restore a backup" shows it.
 > [Use it] [Keep mine]
 
 For each entry of `Incoming::access` add a line, and do not preselect a button. `before` is `None`: *New player who can
@@ -514,8 +521,8 @@ played" or "played": the snapshot has both, but only as the other device's word.
 Afterwards one line: *Synced today at 18:20.* / *Waiting for your cloud: one saved copy has not arrived yet.* (`unreadable`) /
 *You played on both devices.* [Choose]
 
-**Settings, on both: Earlier worlds:** a list from `World::backups()` with date, device, character and level, and
-[Go back to this] and [Delete], which asks once more. *Your present world is kept here too.* One without a `header` is *A
+**Earlier worlds** (on the PC: **Restore a backup** on the Host page): a list from `World::backups()` and `World::copies()` with date, device, character and level, and
+[Go back to this] (on the PC [Restore], which always asks first) and [Delete], which asks once more. *Your present world is kept here too.* One without a `header` is *A
 world that cannot be read* with its date and size, and has the same two buttons. The list needs the game closed.
 
 Errors: show the text of `savesync::Error`. It is written for players.

@@ -151,6 +151,9 @@ impl Default for ReleaseSource {
     }
 }
 
+/// How the error begins when the world could not be copied before an update.
+pub const NOT_UPDATED: &str = "Your own world was not updated.";
+
 #[derive(Debug)]
 pub struct Outcome {
     pub tag: String,
@@ -548,11 +551,17 @@ fn stage_files(
 /// verified first, then swapped in; any failure leaves the previous `server/` as it was.
 /// An installed release of ours is never replaced by an older one, whatever GitHub answers: old
 /// releases stay validly signed. Upstream's versions (v0.1.x) are another line and always give way.
-pub fn sync(
+pub fn sync(server: &Path, source: &ReleaseSource, force: bool, cancel: &AtomicBool, progress: impl FnMut(&Progress)) -> Result<Outcome> {
+    sync_after(server, source, force, cancel, || Ok(()), progress)
+}
+
+/// [`sync`], and `keep` right before another release takes the place of what is here: its error stops the update.
+pub fn sync_after(
     server: &Path,
     source: &ReleaseSource,
     force: bool,
     cancel: &AtomicBool,
+    keep: impl FnOnce() -> Result<()>,
     mut progress: impl FnMut(&Progress),
 ) -> Result<Outcome> {
     cancelled(cancel)?;
@@ -666,6 +675,9 @@ pub fn sync(
         }
     }
     cancelled(cancel)?;
+    if previous.as_ref().and_then(|manifest| manifest.tag.as_deref()) != Some(tag.as_str()) {
+        keep().map_err(|why| format!("{NOT_UPDATED} {why}"))?;
+    }
     status.phase = "Installing";
     status.current_file.clear();
     progress(&status);

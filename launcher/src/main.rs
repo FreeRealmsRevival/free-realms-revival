@@ -166,6 +166,7 @@ fn server_message(
             outcome.tag
         ),
         Some(Err(error)) if error == osfr_launcher::DISK_FULL => error.clone(),
+        Some(Err(error)) if error.starts_with(release::NOT_UPDATED) => format!("{error} You can play what is installed; the next start tries the update again."),
         Some(Err(error)) if had_server => format!(
             "Could not check for an update of your own world ({}). You can play what is installed.",
             reason(error)
@@ -1375,7 +1376,8 @@ impl Launcher {
         let (sender, result) = mpsc::channel();
         let (stopping, state, source) = (cancel.clone(), progress.clone(), self.release.clone());
         std::thread::spawn(move || {
-            let outcome = release::sync(&root.join("server"), &source, force, &stopping, |p| {
+            let keep = || osfr_launcher::world_backup::before_update(&root);
+            let outcome = release::sync_after(&root.join("server"), &source, force, &stopping, keep, |p| {
                 if let Ok(mut state) = state.lock() {
                     *state = p.clone();
                 }
@@ -1426,13 +1428,13 @@ impl Launcher {
             return;
         }
         let Some(offer) = self.launcher_update.as_mut() else { return };
-        let tag = offer.tag.clone();
+        let (tag, root) = (offer.tag.clone(), self.launcher_dir.clone());
         let (tx, rx) = mpsc::channel();
         let ctx = ctx.clone();
         offer.state = UpdateState::Installing(rx);
         std::thread::spawn(move || {
-            let result = std::env::current_exe()
-                .map_err(|e| format!("Could not locate the running launcher: {e}"))
+            let result = root.map_or(Ok(()), |root| osfr_launcher::world_backup::before_update(&root))
+                .and_then(|()| std::env::current_exe().map_err(|e| format!("Could not locate the running launcher: {e}")))
                 .and_then(|exe| release::update_launcher(
                     &ReleaseSource::launcher(),
                     &tag,
