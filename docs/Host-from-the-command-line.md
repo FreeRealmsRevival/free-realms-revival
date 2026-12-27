@@ -302,7 +302,8 @@ If a world hangs instead of crashing, it is ended after about a minute and start
 hangs at the very moment it hands out a gift, a letter or a code, the other worlds stop too until it is ended.
 
 **Going back to one world:** stop the server and type `freerealms-server setup --yes --worlds 1`. Your players and their things stay as they are. **Do this before you
-go back to version 0.8.0 or older.** Those versions don't know the two lines and won't start with them.
+go back to version 0.8.0 or older.** Those versions don't know the two lines and won't start with them. If you
+have already installed the older version, delete `worlds` and `worlds_port` from `server.conf` by hand. That does the same.
 
 ## Rude words
 

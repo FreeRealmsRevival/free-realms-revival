@@ -7,6 +7,8 @@ Each FOLDER has the programs in `bin/` (`freerealms-server`, `osfr-gateway`, `os
 minute, on this computer only, with made-up players in a throwaway folder:
   1. old: a world is made and played.   2. new: the same folder, with everything that only the new one has.
   3. old again, after what the release notes say about going back.   4. new again.
+With `--worlds 2` everybody plays in the second world of the new version, two of them are still there when the server is
+killed and later when it stops, and in the end the host goes back to one world without changing the version.
 What a program did and what this script wrote into the folder itself ("planted") is said in the report.
 SPDX-License-Identifier: AGPL-3.0-or-later
 """
@@ -15,9 +17,12 @@ from __future__ import annotations
 import argparse
 import collections
 import concurrent.futures
+import hashlib
 import json
+import os
 import re
 import shutil
+import signal
 import struct
 import subprocess
 import time
@@ -43,6 +48,7 @@ class Realm:
         self.checks: list[tuple[str, bool, object]] = []
         self.now, self.run, self.turn = old, None, ""
         self.notes: dict[str, object] = {}
+        self.worlds, self.copy, self.second = 1, 1, 0
         folder.mkdir(parents=True)
         self.data.mkdir()
 
@@ -65,6 +71,8 @@ class Realm:
         for _ in range(1200):
             said = log.read_text("utf-8", "replace")
             if "  Ready " in said:
+                # As `osfr_tools::playing::ticket_key` does it; every run has a new key.
+                (self.at / "key-2").write_bytes(hashlib.sha256(b"copy" + struct.pack("<I", 2) + (self.data / "keys/handoff.key").read_bytes()).digest())
                 self.host("players")  # signs in to the admin service
                 return True
             if self.run.poll() is not None:
@@ -86,12 +94,28 @@ class Realm:
 
     ask = Hosted.ask
 
-    def play(self, guid: int, *steps: object) -> str:
-        """One character comes in, does this and leaves."""
-        words = [str(self.now / "bin/osfr-bot"), "--gateway", f"127.0.0.1:{self.port}", "--account-store",
-                 str(self.data / "state/identity.accounts.json"), "--handoff-key-file", str(self.data / "keys/handoff.key"), "--guid", str(guid)]
+    def player(self, guid: int, *steps: object) -> list[str]:
+        key = self.data / "keys/handoff.key"
+        if self.copy > 1:
+            key = self.at / "key-2"
+        words = [str(self.now / "bin/osfr-bot"), "--gateway", f"127.0.0.1:{self.port if self.copy == 1 else self.second}", "--account-store",
+                 str(self.data / "state/identity.accounts.json"), "--handoff-key-file", str(key), "--guid", str(guid)]
         for step in steps:
             words += ["--cmd", f"raw {step.hex()}" if isinstance(step, bytes) else str(step)]
+        return words
+
+    def more_worlds(self) -> None:
+        """As the guide says it; the port is a free one."""
+        if self.worlds > 1:
+            code, said = self.host("setup", "--yes", "--worlds", self.worlds)
+            config = self.data / "server.conf"
+            config.write_text(re.sub(r"(?m)^worlds_port = .*", f"worlds_port = {self.second}", config.read_text("utf-8")))
+            self.check(f"several worlds are turned on ({self.turn})", code == 0, None if code == 0 else said[-300:])
+            self.copy = 2
+
+    def play(self, guid: int, *steps: object) -> str:
+        """One character comes in, does this and leaves."""
+        words = self.player(guid, *steps)
         done = subprocess.run(words, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120)
         with (self.at / "players.log").open("a") as log:
             log.write(f"$ [{self.turn}] {guid} {words[9:]}\n{done.stdout[-6000:]}{done.stderr[-2000:]}\nexit {done.returncode}\n")
@@ -198,7 +222,7 @@ def make(realm: Realm) -> None:
     for name, content in (("client/locale/en_us_data.dat", b"1\tucdt\tBriarwood\n"), ("keys/client-login-key.bin", bytes(16))):
         (realm.data / name).parent.mkdir(exist_ok=True)
         (realm.data / name).write_bytes(content)
-    realm.port, login, accounts, *_ = Hosted.ports()
+    realm.port, login, accounts, realm.second, *_ = Hosted.ports()
     realm.turn = "1-old"
     code, said = realm.host("setup", "--yes", "--name", "Test Realm", "--private", "--cheats", "on", "--game-port", realm.port, "--login-port",
                             login, "--account-port", accounts, "--content", realm.old / "content")
@@ -297,6 +321,40 @@ def lost(before: dict, after: dict) -> dict:
     return {part: [value, after[part]] for part, value in before.items() if value != after[part]}
 
 
+def place(realm: Realm, guid: int) -> list:
+    who = realm.save(guid)["character"]
+    return [who["zone_id"], *(round(value, 1) for value in who["position"])]
+
+
+def leave(realm: Realm, way: float) -> list:
+    """Everybody walks to a place of their own in the second world. GUILD and MATE stay there until the server goes; the
+    others have left."""
+    def walk(guid: int, wait: int) -> list:
+        x, y, z = realm.save(guid)["character"]["position"]
+        return [step for n in range(1, 6) for step in (f"move {x + way * n / 5 * (1 + guid % 5 / 5)} {y} {z + n / 5}", "wait 400")] + [f"wait {wait}"]
+
+    out = [guid for guid in ALL if guid != BANNED]
+    realm.stood = {guid: place(realm, guid) for guid in out}
+    together(*(lambda guid=guid: realm.play(guid, "wait 300", *walk(guid, 300)) for guid in out if guid not in (GUILD, MATE)))
+    stay = [subprocess.Popen(realm.player(guid, "wait 300", *walk(guid, 60_000)), stdout=subprocess.DEVNULL) for guid in (GUILD, MATE)]
+    time.sleep(10)  # A position is saved within five seconds.
+    realm.check("two players are in the second world as the server goes", all(one.poll() is None for one in stay)
+                and {GUILD, MATE} <= set(json.loads((realm.data / "state/identity.accounts.places-2.json").read_text()).get("characters", [])))
+    return stay
+
+
+def moved(realm: Realm) -> None:
+    realm.places = {guid: place(realm, guid) for guid in ALL}
+    still = {guid: at for guid, at in realm.stood.items() if at == realm.places[guid]}
+    realm.check(f"everybody's save has the place where they left the second world ({realm.turn})", not still, still or realm.places)
+
+
+def same_places(realm: Realm, what: str) -> None:
+    now = {guid: place(realm, guid) for guid in ALL}
+    other = {guid: [at, now[guid]] for guid, at in realm.places.items() if at != now[guid]}
+    realm.check(what, not other, other or None)
+
+
 def everybody(realm: Realm, guids: list[int], what: str) -> None:
     """All of them, eight at a time, each with the bot of the version that runs."""
     told: dict[int, str] = {}
@@ -363,6 +421,7 @@ def second_turn(realm: Realm) -> None:
     realm.check("a throwaway world's terms are accepted", code == 0 and (realm.data / "operator-terms.txt").exists())
     config.write_text(re.sub(r"(?m)^duels = .*", "duels = even", usual))
     more_accounts(realm, PLAYERS, LATER)
+    realm.more_worlds()
     fresh = new_things(realm.old, realm.new)
     ready = realm.begin("2-new", realm.new)
     realm.check("the new version starts", ready)
@@ -426,6 +485,21 @@ def second_turn(realm: Realm) -> None:
         str(PET): [{"session": 144_001, "place": 1, "coins": 500, "pack": 0}]}}))
     realm.check("the new version takes what was planted", realm.begin("2-new-again", realm.new))
     everybody(realm, [guid for guid in ALL if guid != BANNED], "everybody but the banned player gets in")
+    if realm.worlds > 1:
+        stay = leave(realm, 8)
+        # Everything at once, the servers before the one that would start them again.
+        rows = subprocess.run(["ps", "-axo", "pid=,ppid="], capture_output=True, text=True).stdout.split("\n")
+        servers = [int(row.split()[0]) for row in rows if row.split()[1:] == [str(realm.run.pid)]]
+        realm.check("two game servers and a login server are killed", len(servers) == 3 and min(servers) > 1, len(servers))
+        os.kill(realm.run.pid, signal.SIGSTOP)
+        for pid in servers:
+            if pid > 1:
+                os.kill(pid, signal.SIGKILL)
+        realm.run.kill()
+        for one in stay:
+            one.kill()
+            one.wait()
+        moved(realm)
     realm.end()
     shutil.copytree(realm.data, realm.at / "restored")
 
@@ -434,7 +508,7 @@ def restored(realm: Realm) -> None:
     """The other way back, that the new version itself names: the copy from before the update."""
     usual, realm.data = realm.data, realm.at / "restored"
     try:
-        realm.turn, realm.now = "3-restored", realm.old
+        realm.turn, realm.now, realm.copy = "3-restored", realm.old, 1
         copy = next(iter(sorted((realm.data / "backups").glob("freerealms-from-*"))))
         code, said = realm.host("restore", copy, "--yes")
         realm.check("the old version restores the copy, with server.conf as the new version left it", code == 0, said.strip()[-500:])
@@ -460,7 +534,7 @@ def third_turn(realm: Realm) -> None:
     realm.check("quests that the old version has switched off are running for one player and finished for another", bool(realm.running) and not out,
                 out or f"{len(realm.running)} running, {len(realm.finished)} finished")
     realm.accounts = json.loads((realm.data / "state/identity.accounts.json").read_text("utf-8"))["store"]
-    realm.turn, realm.now = "3-old", realm.old
+    realm.turn, realm.now, realm.copy = "3-old", realm.old, 1
 
     def tries(why: str) -> bool:
         code, said = realm.host("setup", "--yes", "--content", realm.old / "content")
@@ -474,7 +548,7 @@ def third_turn(realm: Realm) -> None:
     tries("server.conf as it is")
     without(NOTES_SAY)
     good = tries(f"the lines {', '.join(NOTES_SAY)} deleted")
-    realm.check("the release notes name every line that has to go", good)
+    realm.check("the release notes name every line that has to go", good == (realm.worlds == 1))
     for _ in range(9):  # What is missing in the notes, one after the other.
         refusal = realm.host("config")[1] if not good else ""
         found = re.search(r"line (\d+) is not a setting", refusal + str(realm.host("status")[1]))
@@ -484,6 +558,8 @@ def third_turn(realm: Realm) -> None:
         realm.notes.setdefault("lines that the notes forget", []).append(name)
         without((name,))
         good = tries(f"{name} deleted too")
+    if realm.worlds > 1:
+        realm.check("with several worlds these two lines more", realm.notes.get("lines that the notes forget") == ["worlds", "worlds_port"])
     left = {line.split("=")[0].strip() for line in config.read_text("utf-8").splitlines() if "=" in line and not line.startswith("#")}
     realm.notes["settings that only the new version writes"] = sorted(keys - left)
     ready = good and realm.begin("3-old", realm.old)
@@ -491,6 +567,8 @@ def third_turn(realm: Realm) -> None:
     if not ready:
         return
     everybody(realm, [guid for guid in ALL if guid != BANNED], "every character gets into the old version")
+    if realm.worlds > 1:
+        same_places(realm, "and stands there where they left the second world")
     realm.check("the banned player stays out", realm.play(BANNED, "wait 100").startswith("FAILED"))
     # Whoever plays there earns something, and it has to be there in the new version.
     for guid in ALL:
@@ -537,6 +615,7 @@ def fourth_turn(realm: Realm) -> None:
     realm.notes["copies of the world"] = [path.name for path in sorted((realm.data / "backups").glob("freerealms-from-*"))]
     realm.check("the old version kept every account", {k: len(v) for k, v in json.loads(old_book)["store"].items() if isinstance(v, dict)}
                 == {k: len(v) for k, v in realm.accounts.items() if isinstance(v, dict)})
+    realm.more_worlds()
     ready = realm.begin("4-new", realm.new)
     realm.check("the new version starts again", ready, None if ready else realm.said()[-600:])
     if ready:
@@ -554,14 +633,45 @@ def fourth_turn(realm: Realm) -> None:
         realm.check("the dropped quests can be started again, and the finished ones stay finished", not out, out or None)
 
 
+def fifth_turn(realm: Realm) -> None:
+    """Back to one world, in the new version."""
+    realm.begin("5-new", realm.new)
+    for guid in ALL:
+        realm.did("coins", realm.ask(f"/players/{guid}/coins", {"op": "give", "amount": 3}))
+    pieces = len(seen(realm, HOME)["houses"]["34"])
+    furnish(realm, HOME, BLOCK, {34: [(1396, 0, 750)]})
+    realm.check("a block is put on the farm in the second world", len(seen(realm, HOME)["houses"]["34"]) == pieces + 1)
+    stay = leave(realm, -6)
+    realm.check("the server stops with players in both worlds", realm.end() == 0)
+    for one in stay:
+        one.kill()
+        one.wait()
+    moved(realm)
+    before = {guid: seen(realm, guid) for guid in ALL}
+    code, said = realm.host("setup", "--yes", "--worlds", 1)
+    left = [line for line in (realm.data / "server.conf").read_text("utf-8").splitlines() if line.startswith("worlds")]
+    realm.check("one world again: the two lines are gone", code == 0 and not left, left or said[-200:])
+    realm.copy = 1
+    ready = realm.begin("5-one", realm.new)
+    realm.check("the server starts with one world", ready, None if ready else realm.said()[-600:])
+    if ready:
+        everybody(realm, [guid for guid in ALL if guid != BANNED], "everybody gets into the one world")
+        realm.check("the banned player stays out there", realm.play(BANNED, "wait 100").startswith("FAILED"))
+        realm.end()
+        differences(realm, before, {guid: seen(realm, guid) for guid in ALL}, "with one world again", 0)
+        same_places(realm, "with one world again: everybody stands where they left the second world")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for name in ("--old", "--new", "--out"):
         parser.add_argument(name, type=Path, required=True)
+    parser.add_argument("--worlds", type=int, choices=(1, 2), default=1)
     args = parser.parse_args()
     realm = Realm(args.out.resolve(), args.old.resolve(), args.new.resolve())
+    realm.worlds = args.worlds
     try:
-        for turn in (first_turn, second_turn, restored, third_turn, fourth_turn):
+        for turn in (first_turn, second_turn, restored, third_turn, fourth_turn) + ((fifth_turn,) if args.worlds > 1 else ()):
             print(f"-- {turn.__doc__}")
             turn(realm)
             realm.end()
