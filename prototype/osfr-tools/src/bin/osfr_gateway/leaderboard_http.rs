@@ -7,7 +7,8 @@
 //! The question names nobody (its `guids` is a number built into the client), so the players who
 //! play from the asking address stand for it. An address nobody plays from gets no names.
 use super::*;
-use osfr_tools::leaderboards::Question;
+use osfr_tools::leaderboards::{Leaderboards, Question};
+use osfr_tools::quest_engine::MinigameResult;
 use std::net::IpAddr;
 
 /// What a card connection that asks for a page starts with.
@@ -62,18 +63,11 @@ impl Server {
         let local = self.options.account_store.is_none();
         for session in self.sessions.values_mut() {
             let results = session.gateway.gameplay_mut().map(Gameplay::take_minigame_results).unwrap_or_default();
-            if !open || results.is_empty() || !session.plays(session.character_guid, local) {
+            if results.is_empty() || !session.plays(session.character_guid, local) {
                 continue;
             }
             let Some(identity) = self.world.identities.get(&session.character_guid) else { continue };
-            for (game, result) in results {
-                let name = identity.name.display();
-                if let Err(error) =
-                    card.boards.record(game, session.character_guid, &name, result.score, result.elapsed_seconds)
-                {
-                    event(json!({"event":"leaderboard_not_saved","game":game,"reason":error.to_string()}));
-                }
-            }
+            keep(&mut card.boards, open, session.character_guid, &identity.name.display(), results);
         }
         let sessions = &self.sessions;
         let people = card.people.index.clone();
@@ -100,6 +94,69 @@ impl Server {
     }
 }
 
+/// What a player finished goes on the boards, unless the host closed them.
+fn keep(boards: &mut Leaderboards, open: bool, guid: u64, name: &str, results: Vec<(u32, MinigameResult)>) {
+    for (game, result) in results.into_iter().filter(|_| open) {
+        if let Err(error) = boards.record(game, guid, name, result.score, result.elapsed_seconds) {
+            event(json!({"event":"leaderboard_not_saved","game":game,"reason":error.to_string()}));
+        }
+    }
+}
+
 fn same_address(a: IpAddr, b: IpAddr) -> bool {
     a.to_canonical() == b.to_canonical()
+}
+
+#[cfg(test)]
+#[path = "../../../tests/common/gateway_reference.rs"]
+mod gateway_reference;
+#[cfg(test)]
+#[path = "../../../tests/common/style_card_fixture.rs"]
+#[allow(dead_code)]
+mod style_card_fixture;
+
+#[cfg(test)]
+mod tests {
+    use super::super::tests::test_support::{self, Scratch};
+    use super::*;
+    use std::io::{Read, Write};
+
+    /// A host who switches the boards off closes the page and keeps no new run; with them on, an
+    /// address nobody plays from still gets no names.
+    #[test]
+    fn a_closed_board_answers_closed_and_keeps_nothing() {
+        if !test_support::bin_test_target("leaderboard") {
+            return;
+        }
+        let scratch = Scratch::new("leaderboard-closed");
+        let reference = gateway_reference::Reference::new("1.910.1.530630", None);
+        let mut options = test_support::options(scratch.state());
+        options.reference.clone_from(&reference.directory);
+        options.content = None;
+        let identity = scratch.path().join("identity.json");
+        osfr_tools::identity::save(&identity, &style_card_fixture::boy()).unwrap();
+        options.identity = Some(identity);
+        let mut server = Server::new(options).unwrap();
+        let mut card = card_listener::CardListener::new(None, String::new(), 0);
+        for (open, body, kept) in [(false, "closed", false), (true, "", true)] {
+            server.options.rules.leaderboards = open;
+            let run = MinigameResult {
+                won: true, elapsed_seconds: Some(60), score: Some(400), placement: None, knocked_out: false,
+            };
+            keep(&mut card.boards, open, 7, "Ann", vec![(91, run)]);
+            let question = Question::parse(b"GET /leaderboard?leaderboardId=91").unwrap();
+            let page = card.boards.page(&question, &[], |_, name| Some(name.to_owned()));
+            assert_eq!(page.contains("Ann"), kept);
+
+            let (mut client, line) = card_line::line();
+            card.join(line, 1);
+            client.write_all(b"GET /leaderboard?leaderboardId=91 HTTP/1.1\r\n\r\n").unwrap();
+            card.poll(2, |_, _| Err("unknown"));
+            server.serve_leaderboards(&mut card, 2);
+            let mut reply = String::new();
+            client.read_to_string(&mut reply).unwrap();
+            assert!(reply.starts_with("HTTP/1.1 403 "), "{reply}");
+            assert_eq!(reply.split_once("\r\n\r\n").unwrap().1, body);
+        }
+    }
 }

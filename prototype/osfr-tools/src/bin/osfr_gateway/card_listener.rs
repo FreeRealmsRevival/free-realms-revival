@@ -278,7 +278,7 @@ impl CardListener {
         Ok(Self::new(Some(listener), local.ip().to_string(), local.port()))
     }
 
-    fn new(listener: Option<TcpListener>, host: String, port: u16) -> Self {
+    pub(super) fn new(listener: Option<TcpListener>, host: String, port: u16) -> Self {
         Self {
             listener,
             host,
@@ -369,7 +369,7 @@ impl CardListener {
 
     /// Accept and answer what has arrived. `redeem(ticket, character_id)` names the character a
     /// login's launch ticket was minted for, once, else the refusal word.
-    fn poll(
+    pub(super) fn poll(
         &mut self,
         now_ms: u64,
         mut redeem: impl FnMut(&str, &str) -> Redeemed,
