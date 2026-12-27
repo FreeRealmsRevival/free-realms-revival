@@ -589,7 +589,9 @@ mod login_tests {
         #[cfg(unix)]
         let root = root.canonicalize().unwrap(); // links are refused on the way to a key
         let mut child = std::process::Command::new(std::env::current_exe().unwrap());
-        child.args(["--exact", "own_world::login_tests::a_key_without_its_login_is_used", "--nocapture"]);
+        // Another test program has this module at another place.
+        let module = module_path!().split_once("::").unwrap().1;
+        child.args(["--exact", &format!("{module}::a_key_without_its_login_is_used"), "--nocapture"]);
         let out = child.env(HOME, &root).env("APPDATA", &root).env("HOME", &root).env("XDG_CONFIG_HOME", &root).output().unwrap();
         let said = String::from_utf8_lossy(&out.stdout);
         assert!(out.status.success() && said.contains("1 passed"), "{said}{}", String::from_utf8_lossy(&out.stderr));
