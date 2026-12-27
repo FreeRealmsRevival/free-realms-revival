@@ -110,6 +110,7 @@ const VENDOR_STOCK_SPAWNS: &[u64] = &[
     9_500_000_749,
     9_500_000_750,
     9_500_000_751,
+    9_500_000_757, // Momma Meepster, the Meep pet after her quest.
     9_500_000_774,
     9_500_000_811,
     9_500_000_878,
