@@ -52,17 +52,10 @@ impl Server {
     /// The runs finished since the last step, and the questions that came in.
     pub(super) fn serve_leaderboards(&mut self, card: &mut card_listener::CardListener, now_ms: u64) {
         let open = self.options.rules.leaderboards;
-        let people = &mut card.people;
-        if people.looked_ms.is_none_or(|at| now_ms.saturating_sub(at) >= REFRESH_MS) {
-            people.looked_ms = Some(now_ms);
-            // Accounts that can't be read now leave the last look as it was.
-            if let Some(index) = self.world.friend_store.as_mut().and_then(|store| store.index()) {
-                if let Err(error) = card.boards.forget(|guid| !index.identities.contains_key(&guid)) {
-                    event(json!({"event":"leaderboard_not_saved","reason":error.to_string()}));
-                }
-                people.index = Some(index);
-            }
+        if card.people.looked_ms.is_none_or(|at| now_ms.saturating_sub(at) >= REFRESH_MS) {
+            self.look_at_the_accounts(card, now_ms);
         }
+        let mut news = false;
         let local = self.options.account_store.is_none();
         for session in self.sessions.values_mut() {
             let results = session.gateway.gameplay_mut().map(Gameplay::take_minigame_results).unwrap_or_default();
@@ -71,6 +64,11 @@ impl Server {
             }
             let Some(identity) = self.world.identities.get(&session.character_guid) else { continue };
             keep(&mut card.boards, open, session.character_guid, &identity.name.display(), results);
+            news = true;
+        }
+        if news {
+            // A new row learns at once whose it is.
+            self.look_at_the_accounts(card, now_ms);
         }
         let sessions = &self.sessions;
         let people = card.people.index.clone();
@@ -94,6 +92,18 @@ impl Server {
                 None => response("404 Not Found", ""),
             }
         });
+    }
+}
+
+impl Server {
+    fn look_at_the_accounts(&mut self, card: &mut card_listener::CardListener, now_ms: u64) {
+        card.people.looked_ms = Some(now_ms);
+        // Accounts that can't be read now leave the last look as it was.
+        let Some(index) = self.world.friend_store.as_mut().and_then(|store| store.index()) else { return };
+        if let Err(error) = card.boards.settle(osfr_tools::moderation::unix_now(), |guid| index.owner(guid)) {
+            event(json!({"event":"leaderboard_not_saved","reason":error.to_string()}));
+        }
+        card.people.index = Some(index);
     }
 }
 

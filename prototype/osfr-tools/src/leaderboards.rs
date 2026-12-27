@@ -23,6 +23,19 @@ struct Best {
     score: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     seconds: Option<u32>,
+    /// Which character the number stands for ([`Owner::Made`]). A row without it takes the next one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    made: Option<String>,
+}
+
+/// What the accounts say about the number of a row. Every world counts its characters from 1, so
+/// after another world came in its place, a number can be somebody else.
+pub enum Owner {
+    /// Something that stays with this character and is another one in another world.
+    Made(String),
+    Deleted,
+    /// This world never gave the number to anybody.
+    Never,
 }
 
 type Board = BTreeMap<u64, Best>;
@@ -151,6 +164,7 @@ impl Leaderboards {
             name: name.to_owned(),
             score: before.score.max(score),
             seconds: before.seconds.into_iter().chain(seconds).min(),
+            made: before.made.clone(),
         };
         if best == before {
             return Ok(false);
@@ -175,18 +189,42 @@ impl Leaderboards {
         crate::character_store::replace_bytes(&folder.join(format!("{game}.json")), &bytes)
     }
 
-    /// Take the rows of deleted characters away. A board that can't be saved is tried again after
-    /// the next start.
-    pub fn forget(&mut self, gone: impl Fn(u64) -> bool) -> io::Result<()> {
-        let mut changed = Vec::new();
+    /// Take the rows of deleted characters away. A board with rows of another world is set aside
+    /// first, whole, and goes on with the rows that belong here. One that can't be saved is tried
+    /// again after the next start. `now`: unix seconds.
+    pub fn settle(&mut self, now: u64, owner: impl Fn(u64) -> Owner) -> io::Result<()> {
+        let (mut changed, mut result) = (Vec::new(), Ok(()));
         for (game, board) in &mut self.boards {
-            let before = board.len();
-            board.retain(|guid, _| !gone(*guid));
-            if board.len() != before {
+            let (before, mut others) = (board.clone(), false);
+            board.retain(|guid, row| match owner(*guid) {
+                Owner::Made(made) => {
+                    let same = row.made.as_ref().is_none_or(|known| *known == made);
+                    others |= !same;
+                    row.made = Some(made);
+                    same
+                }
+                Owner::Deleted => false,
+                Owner::Never => {
+                    others = true;
+                    false
+                }
+            });
+            if others && let Some(folder) = &self.folder {
+                let aside = folder.join(format!("{game}.{now}.other-world"));
+                match fs::rename(folder.join(format!("{game}.json")), aside) {
+                    Err(error) if error.kind() != io::ErrorKind::NotFound => {
+                        *board = before;
+                        result = Err(error);
+                        continue;
+                    }
+                    _ => {}
+                }
+            }
+            if *board != before {
                 changed.push(*game);
             }
         }
-        changed.into_iter().map(|game| self.save(game)).fold(Ok(()), Result::and)
+        changed.into_iter().map(|game| self.save(game)).fold(result, Result::and)
     }
 
     /// The answer to `question` from one of the players `asking`; `name` as in [`ranked`]. Only
@@ -273,6 +311,29 @@ mod tests {
         assert_eq!(again.boards, boards.boards);
         again.record(93, 1, "Ann", Some(5), None).unwrap();
         assert_eq!(fs::read(folder.join("93.damaged")).unwrap(), b"{");
+        fs::remove_dir_all(&folder).unwrap();
+    }
+
+    /// Number 1 is somebody else after another world came in this one's place.
+    #[test]
+    fn a_board_of_another_world_is_set_aside_whole() {
+        let folder = std::env::temp_dir().join(format!("osfr-leaderboards-world-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&folder);
+        let mut boards = Leaderboards::open(folder.clone());
+        for guid in 1..=3 {
+            boards.record(91, guid, "Ann", Some(400), None).unwrap();
+        }
+        let here = |guid| if guid == 2 { Owner::Deleted } else { Owner::Made(format!("here-{guid}")) };
+        boards.settle(5, here).unwrap();
+        boards.record(91, 1, "Ann", Some(500), None).unwrap();
+        let rows = |boards: &Leaderboards| boards.boards[&91].keys().copied().collect::<Vec<_>>();
+        assert_eq!((rows(&boards), fs::read_dir(&folder).unwrap().count()), (vec![1, 3], 1), "a deletion sets nothing aside");
+        let old = fs::read(folder.join("91.json")).unwrap();
+
+        let mut boards = Leaderboards::open(folder.clone());
+        boards.settle(6, |guid| if guid == 1 { Owner::Made("there-1".into()) } else { Owner::Never }).unwrap();
+        assert!(rows(&boards).is_empty() && rows(&Leaderboards::open(folder.clone())).is_empty());
+        assert_eq!(fs::read(folder.join("91.6.other-world")).unwrap(), old);
         fs::remove_dir_all(&folder).unwrap();
     }
 
