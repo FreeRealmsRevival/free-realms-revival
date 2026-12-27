@@ -807,6 +807,13 @@ impl Match {
         self.since_ms.filter(|_| self.state == PLAYING)
     }
 
+    /// How long a player still has to come aboard; `None` before the match's clock runs.
+    pub fn boarding_left(&self, now_ms: u64) -> Option<u64> {
+        let since = self.since_ms?;
+        let open = if self.state == WAITING_FOR_CLIENTS { self.timeout_ms } else { 0 };
+        Some(since.saturating_add(open).saturating_sub(now_ms))
+    }
+
     pub fn state(&self) -> u32 {
         self.state
     }

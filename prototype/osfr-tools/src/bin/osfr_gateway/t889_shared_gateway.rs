@@ -684,6 +684,22 @@ fn two_clients_start_one_derby_from_the_lobby() {
 /// One driver alone in a derby room, in the arena with the match offered and started, its race not
 /// yet begun: the table, the room and the client's own quit.
 fn start_a_derby_alone(tag: &str) -> Option<(Table, u32, Vec<u8>)> {
+    let (mut table, room) = zone_to_a_derby_alone(tag)?;
+    let loaded = load_scene(&mut table, 0, 8_400);
+    let offer = loaded.iter().find(|r| r.starts_with(&[39, 0, 16])).expect("the offer on load");
+    let quit = [&[39, 0, 6], &offer[3..7], &[255; 8]].concat();
+    assert!(derby_active(&table));
+    Some((table, room, quit))
+}
+
+fn load_scene(table: &mut Table, index: usize, now: u64) -> Vec<Vec<u8>> {
+    let mut loaded = table.exchange_complete(index, &[13, 0], now);
+    loaded.extend(table.exchange_complete(index, &[10, 0], now + 1));
+    loaded
+}
+
+/// A room of one, its match begun and its driver on the way into the arena.
+fn zone_to_a_derby_alone(tag: &str) -> Option<(Table, u32)> {
     let mut table = table(tag, MAD_JACK_AT, [BRAWLER, BRAWLER])?;
     let id = table.server.sessions[&table.keys[0]].id;
     let name = SocialName::new("Alpha", "Tester").unwrap();
@@ -699,12 +715,7 @@ fn start_a_derby_alone(tag: &str) -> Option<(Table, u32, Vec<u8>)> {
     room_routing::tick(&mut table.server, 8_300);
     tick_client(&mut table, 0, 8_350);
     table.drain(0, 8_350);
-    let mut loaded = table.exchange_complete(0, &[13, 0], 8_400);
-    loaded.extend(table.exchange_complete(0, &[10, 0], 8_401));
-    let offer = loaded.iter().find(|r| r.starts_with(&[39, 0, 16])).expect("the offer on load");
-    let quit = [&[39, 0, 6], &offer[3..7], &[255; 8]].concat();
-    assert!(derby_active(&table));
-    Some((table, room, quit))
+    Some((table, room))
 }
 
 fn derby_active(table: &Table) -> bool {
@@ -747,6 +758,38 @@ fn a_derby_left_before_its_race_gives_the_bars_back() {
 
 /// A client's UpdateShipPhysics (94/16, 113 bytes after the header): its ship at `at`, bow north,
 /// standing still, as `00ca7350` writes it.
+/// The seat went while the arena loaded: an offer and its removal in one breath left the client
+/// half in the game, so neither is sent.
+#[test]
+fn a_seat_lost_in_the_load_sends_no_game() {
+    let family39 = |replies: &[Vec<u8>]| replies.iter().any(|p| p.starts_with(&[39, 0]));
+    let Some((mut derby, _)) = zone_to_a_derby_alone("t889-derby-slow") else { return };
+    room_routing::tick(&mut derby.server, 8_500);
+    room_routing::tick(&mut derby.server, 8_500 + 120_000);
+    assert!(!family39(&load_scene(&mut derby, 0, 129_000)));
+    tick_client(&mut derby, 0, 129_100);
+    assert!(!family39(&derby.drain(0, 129_100)));
+    assert!(!derby_active(&derby));
+
+    // Past the boarding time, and in its last moments.
+    for (tag, waited) in [("t889-pirates-slow", 30_000), ("t889-pirates-brink", 19_000)] {
+        let Some(mut table) = table(tag, MAD_JACK_AT, [BRAWLER; 2]) else { return };
+        let formed = form_a_pirates_match(&mut table);
+        tick_client(&mut table, 1, formed + 50);
+        table.drain(1, formed + 50);
+        let arrived = formed + waited;
+        let mut heard = load_scene(&mut table, 1, arrived);
+        let line = b"The match started without you.";
+        assert!(heard.iter().any(|p| p.windows(line.len()).any(|w| w == line.as_slice())), "told why");
+        for now in (arrived + 50..arrived + 5_000).step_by(50) {
+            tick_client(&mut table, 1, now);
+            heard.extend(table.drain(1, now));
+        }
+        assert!(!family39(&heard), "{tag}");
+        assert!(table.server.sessions[&table.keys[1]].gateway.hosted_table().is_none(), "home");
+    }
+}
+
 fn ship_report(guid: u64, at: [f32; 3]) -> Vec<u8> {
     let mut packet = vec![94, 0, 16, 0];
     packet.extend(guid.to_le_bytes());
@@ -992,9 +1035,8 @@ fn sail_one_pirates_match<const N: usize>(tag: &str) {
     }
 }
 
-/// Two players the World seated in one match; the first pressed Go, the second never did. Up to
-/// the tick that gives the second's seat away: what they were told, and the Go they did not send.
-fn lose_a_pirates_seat(table: &mut Table) -> (Vec<Vec<u8>>, Vec<u8>, u64) {
+/// Two players line up and the World seats them; when.
+fn form_a_pirates_match(table: &mut Table) -> u64 {
     for index in 0..2 {
         let (guid, id) = (index as u64 + 1, table.server.sessions[&table.keys[index]].id);
         table.server.world.active_sessions.insert(guid, id);
@@ -1004,12 +1046,18 @@ fn lose_a_pirates_seat(table: &mut Table) -> (Vec<Vec<u8>>, Vec<u8>, u64) {
     }
     let formed = 60_000;
     room_routing::tick(&mut table.server, formed);
+    formed
+}
+
+/// Two players the World seated in one match; the first pressed Go, the second never did. Up to
+/// the tick that gives the second's seat away: what they were told, and the Go they did not send.
+fn lose_a_pirates_seat(table: &mut Table) -> (Vec<Vec<u8>>, Vec<u8>, u64) {
+    let formed = form_a_pirates_match(table);
     let mut go = Vec::new();
     for index in 0..2 {
         tick_client(table, index, formed + 50);
         table.drain(index, formed + 50);
-        let mut loaded = table.exchange_complete(index, &[13, 0], formed + 100);
-        loaded.extend(table.exchange_complete(index, &[10, 0], formed + 101));
+        let loaded = load_scene(table, index, formed + 100);
         let offer = loaded.iter().find(|r| r.starts_with(&[39, 0, 16])).expect("the offer on load");
         go = [&[39, 0, 5], &offer[3..7], &[255; 8]].concat();
         if index == 0 {
