@@ -26,6 +26,7 @@ it yet, so choose Intel or AMD.
 | [Google Cloud](Google-Cloud.md) | e2-small, 2 GB | $18 + traffic | many settings |
 | [Oracle Cloud](Oracle-Cloud.md) | E4 Flex, 1 OCPU, 2 GB | $21 | its free computers are too small, or ARM |
 | [Azure](Azure.md) | B1ms, 2 GB | $21 + traffic | many settings |
+| [Any other](Other-provider.md) | see there what it must have | | never tried |
 
 Prices were looked up on 23 December 2026, without tax. Each page names its source. **They change: trust the price that
 the provider shows you before you click.** You pay for as long as the computer exists, also when it is switched off.
@@ -54,6 +55,10 @@ made by an older version, players are told that card duels are not open on this 
 once at the start (`card_rules_unavailable`). Make the file again and install it as before. You can also copy the folder
 `tcg/data/archetypes` from your game (six files, under 2 MB) to any place the server may read, and name that place in the
 server's environment: `FREEREALMS_CARD_SCRIPTS=/path/to/archetypes`.
+
+The **card tournaments** (the Events button) keep `card_events.json` beside the character saves: names and results of the
+running event, the two-week Top Duelist board and the prizes that still wait. Within a minute a deleted character is taken
+out of it, and a banned one is hidden until the ban ends and gets no place in an event that ends during the ban.
 
 ## 3. Make your key
 
@@ -93,13 +98,18 @@ cloud-init status --wait
 sudo free-realms-install --game-files game-files.frgame
 ```
 
+It shows the **terms for running a server**. Read them, and type `yes` if you accept them; without that the server does not start.
+In short: this is an unofficial fan project, you pay for your server and are responsible for it, you sell nothing, donations only
+cover what it costs, and you shut it down when a rights holder asks. All of it: [server operator terms](../Server-operator-terms.md).
+
 When it says **Your server runs**, invite yourself and your friends, each with their own name:
 
 ```sh
 freerealms-server invite pip
 ```
 
-Send each friend what it prints. They paste it in the launcher under **Join**. Do more than three friends share one internet
+Send each friend what it prints. In the launcher they press **Change**, then **Join a friend's realm**, and paste it.
+Do more than three friends share one internet
 connection? If only invited names can join, which is the usual setting here, all of them get in. Ten failed tries
 with new names, such as mistyped ones, make that connection wait: then one more try every 20 minutes.
 
@@ -133,7 +143,8 @@ new_accounts_per_address = 10
 ```
 
 A file without this line means three. Players who already have an account never wait. If you ever go back to version
-0.7.1 or older by hand, delete this line first: those versions do not know it and do not start with it.
+0.7.1 or older by hand, delete this line first: those versions do not know it and do not start with it. The same goes
+for the line `listed` and version 0.7.3 or older.
 
 All other commands are in [Host a server from the command line](../Host-from-the-command-line.md).
 
@@ -141,7 +152,34 @@ All other commands are in [Host a server from the command line](../Host-from-the
 settings. If the new version does not start, or the update is cut off by a lost connection or a restart, the old one comes back with your players.
 One case needs you: if the power fails in the first minutes after a new version was started, and that version never runs, it stays. Your players are safe
 in the backup, and the next release repairs it.
+**The first update from 0.7.4 or older to 0.8.0 needs the new installer,** because the new version asks you to accept the
+[terms for running a server](../Server-operator-terms.md) and your old update command does not know that. Type this once:
+
+```sh
+curl -fLO https://raw.githubusercontent.com/Thomasc33/free-realms-revival/main/packaging/cloud/install.sh
+sudo bash install.sh
+```
+
+It shows the terms and asks before it stops anything. If you do not accept, the old version runs on. After that,
+`sudo free-realms-install` does the same at every update. Did you use the old command first? Then your server was off for some minutes and
+the old version came back with your players. Nothing is lost: type the two lines above. In a script, without a window to type in, add
+`--accept-terms` and the date of the terms, after you have read them.
+
+The first start of 0.8.0 keeps one more copy of your world as the older version left it: `backups/freerealms-from-0.7-or-older-...`. It is
+never deleted by itself. If you ever go back to 0.7.4 or older by hand, bring back that whole folder as described below, never single
+files. A server with more than about 150 accounts can only go back with this copy: the older versions cannot read a larger list of accounts.
+What was played since then is lost.
 An update never changes this computer's firewall. If you want it set up again, add `--firewall`.
+
+**Watch it.** There is no web page for this: you look when you want to, or let your provider look.
+
+- `freerealms-server status` says how many play and whether something is wrong. `freerealms-server doctor` checks more, and says what to do.
+- `journalctl -u free-realms-server --since today` shows what happened. Look for these: "turned away" (full, or too much load), "could not
+  be saved" (usually a full disk) and "memory".
+- `free -m` shows the memory and `df -h /` the disk. Under 1 GB of free disk, delete old copies in
+  `/var/lib/free-realms-server/backups`, but fetch them first.
+- If your provider has an alarm for the processor or for "the computer does not answer", turn it on.
+- After a crash or a restart of the computer the server starts again by itself.
 
 **Backups.** Every night at 04:30 (the server's clock, usually UTC) the server stops for a moment and copies its players, settings and keys. Players who are online
 are told one minute before. It keeps the newest 14 copies, but on the same computer. **If that is gone, they are gone too.** So
@@ -189,20 +227,33 @@ firewall.
 
 ## How much it needs
 
-Measured on 23 December 2026 with this version and the real world content, **on a Mac with an M4 Pro, not on a rented computer**. The
-players were ten test programs that walked and chatted for nine minutes. They did not fight or play minigames, and real players may need more.
-
-| | Nobody playing | Ten players |
+| Players at once | Computer | How sure |
 |---|---|---|
-| Memory | about 800 MB, and 940 MB for a moment at the start | about 850 MB |
-| Processor | at most a few percent of one core | about 20% of one core |
-| Traffic to the players | almost none | about 20 to 40 MB per player for each hour |
+| up to 40 (the setting of a new server) | 2 processors, 2 GB | an estimate: tried on a Mac slowed down to about a quarter of its speed, never on a rented computer |
+| up to 100 | 2 fast full processors, 4 GB | 100 simulated players on a fast Mac; the rented computer is an estimate |
+| more | - | not promised |
 
-- **Memory:** 1 GB is too small. 2 GB is right, also for ten players: the system needs its part too.
-- **Processor:** the core of a cheap rented computer is several times slower than the one we measured on. Such computers also share their
-  processor, and slow down when they are busy for hours. We expect them to be fine for a few friends (this is a guess, not a measurement). If the game
-  stutters with ten players, change to a type with 2 full processors. Your players and settings stay.
-- **Traffic:** ten players for three hours every day come to about 20 to 40 GB per month. That fits in what most providers include.
+Measured on 27 December 2026 with the coming version 0.8.0, **on a Mac with an M4 Pro, not on a rented computer**. The players were test programs that walked,
+chatted, fought, travelled and entered battles. They did not play minigames, visit houses or trade.
+There were three runs, each with one minute of measuring after all 100 were in. **We have not tried it with real people,** and they may need more.
+
+| | Nobody playing | 100 simulated players |
+|---|---|---|
+| Memory of the game server | about 830 MB | about 1.4 GB |
+| Processor | at most a few percent of one core | about 40% of one fast core |
+
+- **Memory:** 1 GB is too small. Count about 830 MB for the server, 6 MB more for each player, and leave the system its part.
+- **Processor:** the game server does its work on one core, so **a faster core helps and more cores hardly do**. The core of a cheap rented computer
+  is several times slower than the one we measured on. Such computers also often share their processor, and slow down when they are busy for hours.
+  If the game stutters, change to a type with full (dedicated) processors. Your players and settings stay.
+- **When it is too much:** a full or overloaded server tells new players so in the launcher, before the game starts. Those who are inside play on.
+- **To change the number of players,** set `max_players` in `server.conf` and start the server again. Raise it in small steps, and look at the server
+  while people play.
+  A file without this line means 40 players, and one without `max_accounts` means 1000 accounts (up to 0.7.4 it was 16 and 64). Numbers you have
+  set yourself stay as they are.
+- **Traffic to the players:** about 12 MB per player for each hour in the same test with 100 simulated players. An older test, on 23 December with ten
+  who walked and chatted, gave 20 to 40 MB, so count with 40. Ten players for three hours every day then come to about 40 GB per month. That
+  fits in what most providers include. Google Cloud charges for all of it, AWS and Azure when it is much.
 - **Disk:** about 0.7 GB for the server and its world, plus Ubuntu and the backups.
 
 ## Stop paying

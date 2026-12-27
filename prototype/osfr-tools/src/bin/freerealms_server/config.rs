@@ -41,6 +41,8 @@ pub struct Config {
     pub address: Option<Ipv4Addr>,
     /// Only handles added with `invite NAME` may make an account.
     pub invited_only: bool,
+    /// On a public list: the server then tells anybody its version and how many play.
+    pub listed: bool,
     pub max_players: u16,
     pub max_accounts: u16,
     /// New accounts from one internet address at once; then one more every 20 minutes.
@@ -59,8 +61,11 @@ impl Default for Config {
             access: Access::Private,
             address: None,
             invited_only: false,
-            max_players: 16,
-            max_accounts: 64,
+            listed: false,
+            // (R) About 1.1 GB of memory with all of them. Above what the computer can do, the door closes by itself.
+            max_players: 40,
+            // (R) About 1.4 MB of accounts. Players come and go, and their accounts stay.
+            max_accounts: 1000,
             new_accounts_per_address: NEW_ACCOUNTS,
             ports: PORTS,
             programs: None,
@@ -125,6 +130,11 @@ impl Config {
             None => config.access == Access::Public,
             Some(_) => return Err("accounts must be anyone or invited.".into()),
         };
+        config.listed = match get("listed") {
+            None | Some("no") => false,
+            Some("yes") => true,
+            Some(_) => return Err("listed must be yes or no.".into()),
+        };
         let number = |key: &str, default: u16, least: u16, most: u16| match get(key) {
             None => Ok(default),
             Some(text) => text
@@ -158,7 +168,7 @@ impl Config {
 
     pub fn text(&self) -> String {
         let [game, login, accounts] = self.ports;
-        let [cheats, coins, station_cash, coin_rate, xp_rate] = self.rules.values();
+        let [cheats, coins, station_cash, coin_rate, xp_rate, team_dungeons, team_size, duels, leaderboards] = self.rules.values();
         format!(
             "# Free Realms Revival server settings (unofficial fan project).\n\
              # Change a line and start the server again, or run: freerealms-server setup\n\
@@ -172,7 +182,13 @@ impl Config {
              \n\
              # Who may make an account: anyone, or invited (only names added with: freerealms-server invite NAME)\n\
              accounts = {}\n\
+             # yes: this server is on the public list (registry-entry). Anybody can then see how many players\n\
+             # are on it, how many it takes and its version, but no names. Only with access = public.\n\
+             listed = {}\n\
+             # How many can play at once: about 820 MB of memory, and 6 MB more for each. When the computer cannot\n\
+             # keep up, newcomers are asked to try again later, whatever stands here.\n\
              max_players = {}\n\
+             # Accounts are kept when players stop playing. When there are this many, no new player can join.\n\
              max_accounts = {}\n\
              # With accounts = anyone: new accounts from one internet connection at once, 1 to 50.\n\
              # Then one more every 20 minutes. Raise it for a large family or a club.\n\
@@ -187,6 +203,14 @@ impl Config {
              # Coins and XP earned, in percent of the usual game: 100 to 1000 (200 is double).\n\
              coin_rate = {coin_rate}\n\
              xp_rate = {xp_rate}\n\
+             # Dungeons a whole group enters together: on or off, and the most players in one, 1 to 10.\n\
+             team_dungeons = {team_dungeons}\n\
+             team_size = {team_size}\n\
+             # Whether players may challenge each other to a duel (both have to agree): on, off or even.\n\
+             # With even, a low level has the same chance as a high one.\n\
+             duels = {duels}\n\
+             # Whether the High Scores pages keep and show the best runs of your players: on or off.\n\
+             leaderboards = {leaderboards}\n\
              \n\
              # Leave the ports alone unless you must: other launchers expect these.\n\
              game_port = {game}\n\
@@ -199,6 +223,7 @@ impl Config {
             self.access.word(),
             self.address.map(|ip| ip.to_string()).unwrap_or_default(),
             if self.invited_only { "invited" } else { "anyone" },
+            if self.listed { "yes" } else { "no" },
             self.max_players,
             self.max_accounts,
             self.new_accounts_per_address,
@@ -225,11 +250,12 @@ impl Config {
     }
 }
 
-const KEYS: [&str; 11] = [
+const KEYS: [&str; 12] = [
     "name",
     "access",
     "address",
     "accounts",
+    "listed",
     "max_players",
     "max_accounts",
     "new_accounts_per_address",
@@ -297,11 +323,15 @@ mod tests {
             access: Access::Public,
             address: Some("8.8.4.4".parse().unwrap()),
             invited_only: true,
+            listed: true,
             max_players: 40,
             new_accounts_per_address: 50,
             ports: [21041, 21042, 21043],
             programs: Some(std::env::temp_dir()),
-            rules: ServerRules { cheats: true, starting_coins: Some(0), starting_station_cash: Some(1_000_000), coin_rate: 250, xp_rate: 1000 },
+            rules: ServerRules {
+                cheats: true, starting_coins: Some(0), starting_station_cash: Some(1_000_000), coin_rate: 250, xp_rate: 1000,
+                team_dungeons: false, team_size: 5, duels: osfr_tools::server_rules::DuelRule::Off, leaderboards: false,
+            },
             ..Config::default()
         };
         assert_eq!(Config::parse(&public.text()).unwrap(), public);

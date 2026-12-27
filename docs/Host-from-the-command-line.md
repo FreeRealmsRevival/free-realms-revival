@@ -66,12 +66,13 @@ to check the file and how to allow the programs. Nobody has tried those steps wi
 in the unpacked folder:
 
 ```sh
-./freerealms-server setup --game "/path/to/your/game/folder"
+./freerealms-server setup
 ./freerealms-server run
 ```
 
-The game folder is the one with `FreeRealms.exe`; `setup` does not find it by itself on a Mac. The land is left out, as
-in the Windows download. A Mac that sleeps stops the realm; `caffeinate -i ./freerealms-server run` keeps it awake.
+`setup` finds the game of the launcher on this Mac by itself, and copies the land from it, too. Is your game somewhere
+else? Then name the folder with `FreeRealms.exe`: `--game "/path/to/your/game/folder"`. Without the launcher's copy the
+land is missing, as in the Windows download. A Mac that sleeps stops the realm; `caffeinate -i ./freerealms-server run` keeps it awake.
 
 ## Linux
 
@@ -127,9 +128,35 @@ Before you go public, know this:
 - Use a rented server or a spare computer, not the one with your photos and passwords.
 
 Open only these ports, and nothing else: **UDP 20041**, **UDP 20042**, **TCP 20043** and **TCP 17782**. The last one is for the
-card game: if it stays closed, players who join cannot play cards, and the rest works.
+card game and the High Scores pages: if it stays closed, players who join have neither, and the rest works.
+
+A second world on the same computer, or another program, may already use TCP 17782. Then the server starts without card
+games and says so, and players who try one are told. The card games start by themselves once the port is free.
 
 On a public server only people you invited can make an account. `setup --anyone` changes that.
+
+## Accept the terms
+
+Before other people can join, you accept the [server operator terms](Server-operator-terms.md) once. In short: this is an
+unofficial fan project, you pay for your server and are responsible for it, you sell nothing, donations only cover
+what it costs and bring no benefit in the game, and you shut it down when a rights holder asks.
+
+`setup` asks you. Without that, `run` writes the file `operator-terms.txt` beside `server.conf`, says what to do, and stops
+without starting the server. When you have read them and accept them, change `accepted = false` to `accepted = true` in that
+file, or type:
+
+```sh
+freerealms-server terms accept
+```
+
+**You already have a server from 0.7.4 or older?** After the update to 0.8.0 it stops once at its start until you do this. Your
+players and settings stay as they are. Going back to 0.7.4 works too: it does not look at the file. When a later version
+changes the terms, you are asked again.
+
+Where you cannot edit a file, set the environment variable `FREEREALMS_ACCEPT_TERMS` to the date of the version you accept, for
+example `2026-12-27`. A script must not do this for somebody who has not read them.
+
+A server only for your own computer never asks.
 
 ## Invite a friend
 
@@ -181,6 +208,14 @@ freerealms-server setup --yes --cheats on --starting-coins 500 --starting-statio
 | `starting_coins` | `--starting-coins N` | Coins of a new character, 0 to 1000000. Empty, or `game`: the usual game (none). |
 | `starting_station_cash` | `--starting-station-cash N` | The same for Station Cash. Empty, or `game`: the usual small welcome. |
 | `coin_rate`, `xp_rate` | `--coin-rate N`, `--xp-rate N` | Coins and XP earned by playing, in percent: 100 is the usual game, 200 is double, 1000 is the most. Trades, sales, refunds and codes stay as they are. |
+| `team_dungeons` | `--team-dungeons on` or `off` | `on` (the start): the dungeons a group enters together are open. `off`: nobody can start one. |
+| `team_size` | `--team-size N` | The most players in one team dungeon, 1 to 10 (10 at the start). A dungeon made for fewer keeps its own number. |
+| `duels` | `--duels on`, `off` or `even` | `on` (the start): a player can challenge another one to a duel from the click wheel. Both have to agree, and nothing is won or lost. `off`: nobody can. `even`: they can, and a low level has the same chance as a high one. |
+| `leaderboards` | `--leaderboards on` or `off` | `on` (the start): the High Scores page of a minigame shows the best scores and times of your players. The server shows them to any device that shares an internet address with somebody who is playing on it at that moment, and to nobody else. `off`: the pages are closed and no new runs are kept. What was saved stays in the `leaderboards` folder beside the character saves until you delete it. |
+
+To clear old leaderboards, stop the server and delete the files in the `leaderboards` folder that end in `.other-world`
+(boards of a world that was here before this one) or `.damaged` (boards the server couldn't read). Deleting a character
+takes it off the boards in use, but not out of those files.
 
 A character gets its start once, when it first enters the world. That includes a character made before you set the
 numbers that never entered. A character that already played never gets it, also when its old save holds only pets or
@@ -292,6 +327,11 @@ example by a power cut, `run` or `setup` finishes it or puts the earlier world b
 folder, it changes nothing and prints the steps to keep either. `doctor` only looks: it never moves a world.
 Do not go back to an older version while a restore is unfinished: its `restore` deletes the earlier world in `state.previous`.
 
+**Going back from 0.8.0 to 0.7.3 or older:**
+
+Before you start an older `freerealms-server`, delete the lines `team_dungeons` and `team_size` from `server.conf`.
+An older version refuses to start with them.
+
 ## Bring your launcher world along (Windows)
 
 Close the game, then import into a new server:
@@ -330,9 +370,8 @@ details are in the `logs` folder.
 
 Only for public servers. Your address and your GitHub name become public.
 
-First read the [server operator terms](Server-operator-terms.md): you sell nothing, and donations go only towards
-the real hosting costs and bring no benefit in the game. They are a condition of the list, not of the program.
-`--accept-terms` says that you accept them.
+The [server operator terms](Server-operator-terms.md) are a condition of the list too, and your entry names the version you
+accept, where everyone can see it. `--accept-terms` says that you do.
 
 ```sh
 freerealms-server registry-entry --owner YOUR-GITHUB-NAME --region EU --accept-terms --description "Everyone is welcome"
@@ -342,3 +381,8 @@ It prints a file for the `servers` folder of this repository. Add it with a pull
 
 The file also says your rules: cheats, the start and the rates. Players see them in the launcher as "The host says".
 When you change the rules, make the file again and send the change.
+
+With `listed = yes` in `server.conf`, a player who presses Check in the list also sees how many are on your server,
+how many it takes, its version and whether it has mod packs. Anybody can ask for these numbers then, but no names are
+given. Before you go back by hand to version 0.7.3 or older, delete this line: those versions do not know it and do not
+start with it.

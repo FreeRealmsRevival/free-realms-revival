@@ -23,12 +23,14 @@ pub mod basics;
 mod looks;
 mod ours;
 mod pictures;
+mod remove;
 #[path = "../../prototype/osfr-tools/src/scene_files.rs"]
 mod scene_files;
 mod tables;
 mod turn;
 mod zip;
 pub use ours::{Ours, Trouble, missing, ours};
+pub use remove::{removable, remove};
 pub use pictures::{MOST as MOST_PICTURES, take_out};
 pub use tables::undress;
 pub use turn::Turn;
@@ -39,7 +41,7 @@ const DRESSED: &str = "osfr-mods";
 const MANIFEST: &str = "mod.json";
 const TOO_NEW: &str = "This mod needs a newer launcher. Open the launcher again: it offers its own update when it starts.";
 /// The newest format; the server has the same (`osfr_tools::mods::FORMAT`), and says there what needs it.
-pub const FORMAT: u32 = 3;
+pub const FORMAT: u32 = basics::FORMAT;
 const LIST: &str = "Assets_manifest.txt";
 const MAX_MANIFEST: u64 = 64 * 1024;
 const MAX_FILE: u64 = 64 * 1024 * 1024;
@@ -98,6 +100,9 @@ impl Manifest {
         if self.format < 2 && !things.is_empty() {
             return Err("New things need \"format\": 2 in mod.json.".into());
         }
+        if self.format < basics::VOICES_FORMAT && !things.voices.is_empty() {
+            return Err(format!("voices.json needs \"format\": {} in mod.json.", basics::VOICES_FORMAT));
+        }
         if self.format < 3 && !things.wear.is_empty() {
             return Err("\"models\" in clothing.json needs \"format\": 3 in mod.json.".into());
         }
@@ -149,7 +154,7 @@ pub struct Found {
     pub looks: usize,
     /// Lines of new text.
     pub text: usize,
-    /// New models, icons and looks for clothes.
+    /// New models, icons, looks for clothes and spoken lines.
     pub things: usize,
     pub world: bool,
     pub problem: Option<String>,
@@ -176,6 +181,7 @@ pub fn list(mods: &Path) -> Vec<Found> {
                 .and_then(|bytes| Manifest::parse(&bytes));
             let looks = files(&folder.join("client"));
             let things = read.as_ref().map_or_else(|_| Ok(basics::Things::default()), |manifest| manifest.things(&folder));
+            let things = things.and_then(|things| voices_fit(&things, looks.as_deref().unwrap_or_default()).map(|()| things));
             let problem = read.as_ref().err().or(looks.as_ref().err()).or(things.as_ref().err()).map(|error| plain(error, MAX_NOTE));
             let things = things.unwrap_or_default();
             // As `one` finds them in the game: a .png stands for the .dds of its name.
@@ -187,7 +193,7 @@ pub fn list(mods: &Path) -> Vec<Found> {
                 manifest: read.ok(),
                 looks: looks.map_or(0, |files| files.len()),
                 text: things.text.len(),
-                things: things.models.len() + things.images.len() + things.looks.len() + things.wear.len(),
+                things: things.models.len() + things.images.len() + things.looks.len() + things.wear.len() + things.voices.len(),
                 world: folder.join("server").is_dir(),
                 problem,
                 beaten: None,
@@ -248,6 +254,11 @@ fn folders(mods: &Path, wanted: impl Fn(&Found) -> bool) -> Vec<PathBuf> {
         .collect()
 }
 
+/// What Windows and macOS leave in folders by themselves, and so in the zip of one: it is passed over.
+fn left_by_the_system(name: &str) -> bool {
+    matches!(name, "Thumbs.db" | "desktop.ini" | ".DS_Store")
+}
+
 /// The files under a mod's `client` folder. No links, no odd names.
 fn files(root: &Path) -> Result<Vec<PathBuf>> {
     fn walk(at: &Path, depth: usize, out: &mut Vec<PathBuf>, total: &mut u64) -> Result<()> {
@@ -255,8 +266,7 @@ fn files(root: &Path) -> Result<Vec<PathBuf>> {
             let entry = entry.map_err(io_error)?;
             let (kind, path) = (entry.file_type().map_err(io_error)?, entry.path());
             let name = entry.file_name();
-            // What Windows and macOS leave in folders by themselves.
-            if matches!(name.to_str(), Some("Thumbs.db" | "desktop.ini" | ".DS_Store")) {
+            if name.to_str().is_some_and(left_by_the_system) {
                 continue;
             }
             no_link(&path)?;
@@ -292,6 +302,30 @@ fn files(root: &Path) -> Result<Vec<PathBuf>> {
     }
     out.sort();
     Ok(out)
+}
+
+/// Whether the spoken lines among `files` are of a size for one line.
+fn voices_fit(things: &basics::Things, files: &[PathBuf]) -> Result<()> {
+    let spoken: HashSet<&str> = things.voices.iter().map(|voice| voice.file.as_str()).collect();
+    for path in files {
+        let name = path.file_name().and_then(|name| name.to_str()).unwrap_or_default();
+        if spoken.contains(name) && fs::metadata(path).map_err(io_error)?.len() > basics::MAX_VOICE_FILE {
+            return Err(format!("{name}: a spoken line is at most {} MB.", basics::MAX_VOICE_FILE >> 20));
+        }
+    }
+    Ok(())
+}
+
+/// Whether no other mod has another voice for the same text. The server's row, which may be of a newer
+/// version of the same mod, goes before a mod's without a word (`tables::join`).
+fn voices_free(things: &basics::Things, others: &[(String, basics::Things)]) -> Result<()> {
+    for voice in &things.voices {
+        let other = |(_, other): &&(String, basics::Things)| other.voices.iter().any(|old| old.text == voice.text && old != voice);
+        if let Some((title, _)) = others.iter().find(other) {
+            return Err(format!("{title} has another voice for the text number {}.", voice.text));
+        }
+    }
+    Ok(())
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -477,6 +511,8 @@ pub fn dress(client: &Path, turn: &Turn, folders: &[PathBuf], server: basics::Th
         let (manifest, things, files) = match read
             .and_then(|manifest| Ok((manifest.things(folder)?, manifest)))
             .and_then(|(things, manifest)| Ok((manifest, things, files(&folder.join("client"))?)))
+            .and_then(|read| voices_fit(&read.1, &read.2).map(|()| read))
+            .and_then(|read| voices_free(&read.1, &new[1..]).map(|()| read))
         {
             Ok(read) => read,
             Err(error) => {
@@ -960,6 +996,8 @@ pub fn add_zip(zip: &Path, mods: &Path) -> Result<Manifest> {
 /// The same, or in the place of `old`, which stays as it is if anything fails.
 fn add(zip: &[u8], mods: &Path, old: Option<&Found>) -> Result<Manifest> {
     let mut files = unzip(zip)?;
+    // The Mac's Finder keeps its own notes about each file in this folder.
+    files.retain(|(name, _)| !name.starts_with("__MACOSX/"));
     let at = files
         .iter()
         .filter_map(|(name, _)| name.strip_suffix(MANIFEST))
@@ -977,13 +1015,14 @@ fn add(zip: &[u8], mods: &Path, old: Option<&Found>) -> Result<Manifest> {
     let manifest = Manifest::parse(&manifest.1)?;
     let folder = mods.join(&manifest.id);
     if old.is_none() && (folder.exists() || mods.join(format!("{}.off", manifest.id)).exists()) {
-        return Err(format!("You already have {}. Delete its folder first to put this one in.", manifest.name));
+        return Err(format!("You already have {}. Remove it first to put this one in.", manifest.name));
     }
     let half = mods.join(format!(".{}.new", manifest.id));
     let _ = fs::remove_dir_all(&half);
     let written = (|| {
         fs::create_dir_all(&half).map_err(io_error)?;
-        for (name, bytes) in files.iter().filter(|(name, _)| !name.starts_with(SOURCE)) {
+        let ours = |name: &str| !name.starts_with(SOURCE) && !left_by_the_system(name.rsplit('/').next().unwrap_or(name));
+        for (name, bytes) in files.iter().filter(|(name, _)| ours(name)) {
             let world = name.starts_with("server/") && name.to_ascii_lowercase().ends_with(".json");
             let kind = Kind::of(Path::new(name)).filter(|_| name.starts_with("client/"));
             let look = kind.map(|kind| manifest.check(kind, name, bytes)).transpose().map_err(|error| format!("{error} Nothing was added."))?.is_some();

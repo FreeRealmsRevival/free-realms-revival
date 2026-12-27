@@ -1,6 +1,7 @@
 //! Local client preparation and per-server key-pair authentication.
 
 pub mod account_link;
+pub mod address;
 pub mod age;
 pub mod assets;
 pub mod card_art;
@@ -16,6 +17,7 @@ pub mod full_assets;
 pub mod gm_tools;
 pub mod local;
 pub mod mods;
+pub mod numbers;
 pub mod patch;
 mod pattern;
 pub mod platform;
@@ -28,7 +30,9 @@ pub mod reports;
 pub mod rules;
 pub mod scrub;
 pub mod wine;
+pub mod world_backup;
 mod game;
+mod parting;
 #[cfg(windows)]
 mod sandbox;
 mod welcome;
@@ -636,6 +640,13 @@ fn card_hosts(endpoint: &str) -> Vec<u8> {
     }
 }
 
+/// Where the client asks for the High Scores pages: the same port. No page for an IPv6 realm, like
+/// the card window. The client appends its question right after the `?`.
+fn leaderboard_url(endpoint: &str) -> Option<String> {
+    let (host, _) = endpoint.rsplit_once(':').filter(|(host, _)| !host.starts_with('['))?;
+    Some(format!("http://{host}:{CARD_PORT}/leaderboard?"))
+}
+
 struct Change {
     relative: String,
     contents: Vec<u8>,
@@ -723,6 +734,12 @@ impl LaunchPlan {
             replace_setting(&baseline, "TcgServerAddress", card_art::SET_ADDRESS)?
         } else {
             baseline
+        };
+        let scores = leaderboard_url(endpoint)
+            .filter(|_| baseline.lines().any(|line| line.starts_with("GameLeaderBoardUrl=")));
+        let baseline = match scores {
+            Some(url) => replace_setting(&baseline, "GameLeaderBoardUrl", &url)?,
+            None => baseline,
         };
         // Launchers before 0.4.0 muted the game at every start. Undo that once; after that the
         // volume, also a volume of 0, is the player's.

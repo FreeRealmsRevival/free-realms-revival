@@ -36,9 +36,9 @@ pub const BRAWLER: i32 = 43;
 pub const ARCHER: i32 = 35;
 pub const BATTLE: u32 = 96;
 /// A battle with a level floor (`required_combat_level`).
-const FLOOR_BATTLE: u32 = 12340;
+pub const FLOOR_BATTLE: u32 = 12340;
 /// The players a rig can seat, in seat order.
-pub const PLAYERS: [u64; 4] = [101, 202, 303, 404];
+pub const PLAYERS: [u64; 6] = [101, 202, 303, 404, 505, 606];
 pub const A: u64 = PLAYERS[0];
 pub const B: u64 = PLAYERS[1];
 pub const C: u64 = PLAYERS[2];
@@ -91,8 +91,44 @@ impl Rig {
         Self::build(count, true, BATTLE, job, level)
     }
 
+    /// One party of all `count` players at the marker, whose battle runs as `fight`: a fight file
+    /// laid over the content for this rig alone.
+    pub fn party_with_fight(count: usize, fight: &serde_json::Value) -> Self {
+        let battle = field_battle_fixture::u32_field(fight, "id");
+        let battles = field_battle_fixture::battles();
+        let floor = field_battle_fixture::u32_field(field_battle_fixture::battle(&battles, battle), "required_combat_level");
+        let mut rig = Self::build_with(count, false, battle, BRAWLER, floor.max(12), Some(fight));
+        for guid in PLAYERS[1..count].iter().copied() {
+            rig.form_party_of(A, guid);
+        }
+        rig
+    }
+
     fn build(count: usize, grouped: bool, battle: u32, job: i32, level: u32) -> Self {
-        let seed = field_battle_fixture::Fixture::new();
+        Self::build_with(count, grouped, battle, job, level, None)
+    }
+
+    fn build_with(
+        count: usize,
+        grouped: bool,
+        battle: u32,
+        job: i32,
+        level: u32,
+        fight: Option<&serde_json::Value>,
+    ) -> Self {
+        let mut seed = field_battle_fixture::Fixture::new();
+        if let Some(fight) = fight {
+            let content = seed.root.join("content");
+            fs::create_dir_all(content.join("fights")).unwrap();
+            for entry in fs::read_dir(&seed.content).unwrap() {
+                let entry = entry.unwrap();
+                fs::hard_link(entry.path(), content.join(entry.file_name()))
+                    .or_else(|_| fs::copy(entry.path(), content.join(entry.file_name())).map(|_| ()))
+                    .unwrap();
+            }
+            fs::write(content.join(format!("fights/{}.json", fight["id"])), fight.to_string()).unwrap();
+            seed.content = content;
+        }
         let root = seed.root.join("server");
         fs::create_dir_all(root.join("characters")).unwrap();
         let battles = field_battle_fixture::battles();
@@ -315,11 +351,14 @@ impl Rig {
     pub fn place(&self, guid: u64) -> Place {
         let (location, views) =
             self.host(move |s| (s.test_location(guid), s.test_membership(guid)));
+        let path = self.root.join(format!("characters/{guid}.json"));
+        // Writes a position that still waits for the disk.
+        osfr_tools::game_store::read_snapshot(&path).unwrap();
         (
             location,
             views,
             self.group(guid),
-            fs::read(self.root.join(format!("characters/{guid}.json"))).unwrap(),
+            fs::read(path).unwrap(),
         )
     }
 
@@ -422,8 +461,24 @@ impl Rig {
         }
     }
 
-    /// `guid` clicks the battle marker, presses Go, and loads into the arena. Returns its run.
-    pub fn starts_battle(&mut self, guid: u64) -> i32 {
+    /// `guid` clicks the battle marker and presses Go.
+    pub fn presses_go(&mut self, guid: u64) {
+        let go = self.opens_card(guid);
+        self.bot(guid).send_message(&go, "41/108").unwrap();
+    }
+
+    /// Everybody has the start screen open, and all their Go arrive in one step of the server.
+    pub fn press_go_together(&mut self, players: &[u64]) {
+        let gos: Vec<_> = players.iter().map(|guid| self.opens_card(*guid)).collect();
+        let pause: HostAction = Box::new(|_| thread::sleep(Duration::from_millis(300)));
+        self.tx.as_ref().unwrap().send(pause).unwrap();
+        for (guid, go) in players.iter().zip(&gos) {
+            self.bot(*guid).send_message(go, "41/108").unwrap();
+        }
+    }
+
+    /// `guid` clicks the battle's marker and gets the start screen. Returns the Go to it.
+    pub fn opens_card(&mut self, guid: u64) -> Vec<u8> {
         let seat = Self::seat(guid);
         let battles = field_battle_fixture::battles();
         let marker = field_battle_fixture::u64_field(
@@ -443,9 +498,13 @@ impl Rig {
             .into_iter()
             .find(|m| is_sub(m, 41, 114))
             .unwrap();
-        self.bot(guid)
-            .send_message(&bot::wrap(&field_battle_fixture::go(&details)), "41/108")
-            .unwrap();
+        bot::wrap(&field_battle_fixture::go(&details))
+    }
+
+    /// `guid` clicks the battle marker, presses Go, and loads into the arena. Returns its run.
+    pub fn starts_battle(&mut self, guid: u64) -> i32 {
+        let seat = Self::seat(guid);
+        self.presses_go(guid);
         self.until("the player in the arena", |rig| {
             rig.host(move |s| {
                 s.test_location(guid)
@@ -460,6 +519,15 @@ impl Rig {
         });
         self.drain(guid);
         self.host(move |s| s.test_location(guid).unwrap().1)
+    }
+
+    /// Wait until `guid` was sent a message with these words, then empty that inbox.
+    pub fn reads(&mut self, guid: u64, words: &str) {
+        let seat = Self::seat(guid);
+        self.until(words, |rig| {
+            rig.inbox[seat].iter().any(|m| m.windows(words.len()).any(|part| part == words.as_bytes()))
+        });
+        self.take(seat);
     }
 
     /// `guid` hits `target` with the basic attack: 36/10, bar 1, slot 0, an entity target.

@@ -4,9 +4,10 @@ use super::*;
 use crate::players::PlayerPresentation;
 
 /// Requests accepted and discarded before gameplay (W174). 109 text can hold local paths, so
-/// nothing is stored and nothing is relayed.
+/// nothing is stored and nothing is relayed. The closed Hero's Journal is the one UI event
+/// gameplay answers.
 pub(super) fn quiet_application(body: &[u8]) -> bool {
-    matches!(
+    !crate::quest_journal::closes_book(body) && matches!(
         application_handler(body),
         "client_metrics"
             | "client_log"

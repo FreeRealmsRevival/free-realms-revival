@@ -32,6 +32,7 @@ use crate::{
     rewards::{RewardDisplay, RewardGrant},
     zone_transition::ZoneTransition,
 };
+use crate::staged::Staged;
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -281,7 +282,7 @@ pub struct DerbyGateway {
     content: Arc<DerbyGatewayContent>,
     gates: Option<Arc<DerbyGates>>,
     /// The default package's row first, then `derby_rows.json` in file order.
-    rows: Vec<DerbyRow>,
+    rows: Staged<Vec<DerbyRow>>,
     service: Option<DerbyService>,
     owner: Option<ParticipantKey>,
     next_instance: u32,
@@ -293,7 +294,7 @@ pub struct DerbyGateway {
     /// L931: the arena visit of the live match.
     arena: Option<ArenaVisit>,
     /// MiniGameData name ids by row, so each offer shows its own game.
-    row_names: BTreeMap<i32, i32>,
+    row_names: Staged<BTreeMap<i32, i32>>,
     /// The player's chosen car for the next match (`vehicle_looks.json`); never saved.
     player_vehicle: Option<Vec<u8>>,
     /// `derby_lobby.json`: the game lobby's rooms; none keeps the derby solo.
@@ -743,7 +744,7 @@ impl DerbyGateway {
         Ok(Self {
             content,
             gates: gates.map(Arc::new),
-            rows: hosted,
+            rows: hosted.into(),
             service: None,
             owner: None,
             next_instance: FIRST_DERBY_INSTANCE,

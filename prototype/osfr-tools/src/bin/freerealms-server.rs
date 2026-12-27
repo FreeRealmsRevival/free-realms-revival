@@ -28,6 +28,8 @@ mod run;
 mod setup;
 #[path = "freerealms_server/system.rs"]
 mod system;
+#[path = "freerealms_server/terms.rs"]
+mod terms;
 
 use files::World;
 use std::collections::BTreeMap;
@@ -62,6 +64,7 @@ Any time:
   restore FOLDER        bring a backup back
   export-game [FILE]    on your home PC: the few game files a rented server needs, as one file
   doctor                find out why something does not work
+  terms [accept]        what whoever runs a server for other people agrees to
   registry-entry --owner GITHUB-NAME --region EU --accept-terms [--description TEXT] [--website URL]
                         a file for the public server list; its terms:
                         docs/Server-operator-terms.md
@@ -75,6 +78,11 @@ Flags for setup:
   --starting-coins N | --starting-station-cash N
                         what a new character starts with, 0 to 1000000 (or: game)
   --coin-rate N | --xp-rate N         percent of the usual game, 100 to 1000
+  --team-dungeons on|off | --team-size N
+                        dungeons for a whole group, and the most players in one, 1 to 10
+  --duels on|off|even   whether players may challenge each other to a duel;
+                        with even, a low level has the same chance as a high one
+  --leaderboards on|off               whether the High Scores pages show the best runs of your players
   --game DIR            your game folder, the one with FreeRealms.exe (it is only read),
                         or the file that export-game made
   --content DIR         the server's world content, if it is not found by itself
@@ -111,6 +119,10 @@ const SETUP_FLAGS: &[Flag] = &[
     ("--starting-station-cash", true),
     ("--coin-rate", true),
     ("--xp-rate", true),
+    ("--team-dungeons", true),
+    ("--team-size", true),
+    ("--duels", true),
+    ("--leaderboards", true),
 ];
 const REGISTRY_FLAGS: &[Flag] =
     &[("--owner", true), ("--region", true), ("--description", true), ("--website", true), ("--accept-terms", false)];
@@ -220,7 +232,7 @@ fn command(arguments: &[String]) -> Result<u8, String> {
     let (flags, least, most): (&[Flag], usize, usize) = match name {
         "setup" => (SETUP_FLAGS, 0, 0),
         "run" | "status" | "stop" | "doctor" => (&[], 0, 0),
-        "invite" | "backup" => (&[], 0, 1),
+        "invite" | "backup" | "terms" => (&[], 0, 1),
         "export-game" => (&[("--game", true)], 0, 1),
         "restore" => (&[("--yes", false)], 1, 1),
         "players" | "reports" => (&[("--all", false)], 0, 0),
@@ -272,6 +284,7 @@ fn command(arguments: &[String]) -> Result<u8, String> {
         "registry-entry" => admin::registry_entry(&world, &args),
         "export-game" => game::export(&args),
         "doctor" => check(&world),
+        "terms" => terms::command(&world, &args),
         "mods" => mods::command(&world, &args),
         op => admin::moderate(&world, op, &args),
     }
@@ -279,7 +292,10 @@ fn command(arguments: &[String]) -> Result<u8, String> {
 
 fn check(world: &World) -> Result<u8, String> {
     let config = world.load_config().map_err(|error| world.unfinished().unwrap_or(error))?;
-    let found = doctor::examine(world, &config, world.is_running());
+    let mut found = doctor::examine(world, &config, world.is_running());
+    if !terms::settled(world, &config)? {
+        found.push(doctor::Finding { level: doctor::Level::Bad, text: terms::what_to_do(world) });
+    }
     for finding in &found {
         let mark = match finding.level {
             doctor::Level::Good => "ok     ",

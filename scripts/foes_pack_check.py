@@ -13,12 +13,15 @@ from pathlib import Path
 import story_pack_check as story
 
 CONTENT = story.CONTENT
-story.RANGES = {"text": (7070000, 7079999), "small": (3515000, 3517999), "quest": (4105000, 4105999),
-                "npc": (9790060000, 9790069999)}
+story.STRETCHES["plus-foes-big-nap"] = {"text": (7070000, 7079999), "small": (3515000, 3517999), "quest": (4105000, 4105999),
+                                        "npc": (9790060000, 9790069999)}
+TEAM = {"text": (7500000, 7599999), "small": (3540000, 3549999), "quest": (4130000, 4139999),
+        "npc": (9790300000, 9790399999)}
 story.MAX_ENEMY_LEVEL = 8  # (R) a quest may ask for the middle foes; it must then say the level
 story.GOALS["complete_dungeon"] = {"encounter_id"}
 MAX_SAY = 80  # (R) letters in a speech bubble or a notice that must be read during a fight
-EMPTY = {"quest_nodes.json": {"node_types": [], "pools": [], "spawns": []}}
+EMPTY = {"quest_nodes.json": {"node_types": [], "pools": [], "spawns": []},
+         "jobs.json": {"records": [{"quest_ids": {"$append": []}}]}}
 
 MOST_STEPS = 8  # steps of one behaviour rule (brain/program.rs)
 NO_PICTURE = 189  # "Undefined Image Set" in the client's ImageSets.txt
@@ -51,16 +54,19 @@ def said(value):
 class Checker(story.Checker):
     def __init__(self, pack, client):
         plain = story.read
+        team = pack.resolve().name.startswith("plus-dungeon-")
+        if team:
+            story.STRETCHES[pack.resolve().name], story.FORMATS = TEAM, (4,)
         story.read = lambda path: EMPTY[Path(path).name] if not Path(path).exists() and Path(path).name in EMPTY else plain(path)
         server = pack / "server"
         super().__init__(pack, client)
         self.foes = rows(server / "enemies.json", "definitions")
         self.camps = rows(server / "field_camps.json", "camps")
-        self.bodies = {row["spawn_guid"]: row for row in rows(server / "npc_spawns_extra.json", "records")["$append"]}
+        self.bodies = {row["spawn_guid"]: row for row in dict(rows(server / "npc_spawns_extra.json", "records")).get("$append", [])}
         self.fights = [plain(path) for path in sorted((server / "fights").glob("*.json"))]
         self.doors = rows(server / "entrances.json", "entrances")
         self.new_items = rows(server / "items.json", "items")
-        self.presets = plain(server / "behaviours.json")["presets"]
+        self.presets = rows(server / "behaviours.json", "presets")
         kinds = {foe["id"]: foe["actor_kind_id"] for foe in self.foes}
         for camp in self.camps:
             kind = kinds.get(camp["definition"])
@@ -93,16 +99,20 @@ class Checker(story.Checker):
             self.in_range(f"body {guid}", "npc", guid)
             if guid in base:
                 self.fail(f"body {guid}", "is already in the world")
-        if sorted(homes) != sorted(self.bodies):
+        if (self.foes or self.camps) and sorted(homes) != sorted(self.bodies):
             self.fail("camps", "must use every body exactly once")
-        if len(bands) != 3:
+        if self.camps and len(bands) != 3:
             self.fail("camps", "need foes for beginners (to 5), the middle (to 9) and the strong")
 
     def battles(self):
         shipped = [story.read(path) for path in (CONTENT / "fights").glob("*.json")]
-        most = {key: max(fight["rewards"].get(key) or 0 for fight in shipped if fight["kind"] == "battle")
-                for key in ("coins", "job_xp", "wheel_coins")}
+        most = {kind: {key: max(fight.get("rewards", {}).get(key) or 0 for fight in shipped if fight["kind"] == kind)
+                       for key in ("coins", "job_xp", "wheel_coins")} for kind in ("battle", "dungeon")}
         doors = {door["fight"]: door for door in self.doors}
+        taken = {*self.npc_ids, *self.bodies}
+        for door in self.doors:
+            if door["guid"] in taken:
+                self.fail(f"door {door['guid']}", "has the number of somebody who stands in the world")
         for fight in self.fights:
             where = f"fight {fight['id']}"
             self.in_range(where, "small", fight["id"])
@@ -119,15 +129,15 @@ class Checker(story.Checker):
                 self.model(where, door["model_id"])
                 if door["at"] != fight["entry"]["starter"]["at"]:
                     self.fail(where, "the fight and its entrance name different places")
-            for key, value in most.items():
+            for key, value in most[fight["kind"]].items():
                 if (fight["rewards"].get(key) or 0) > value:
-                    self.fail(where, f"pays {fight['rewards'][key]} {key}, more than any battle of the game ({value})")
+                    self.fail(where, f"pays {fight['rewards'][key]} {key}, more than any {fight['kind']} of the game ({value})")
             for name, kind in fight["kinds"].items():
                 self.model(f"{where} {name}", kind["model_id"])
                 for rule in kind.get("behaviour", {}).get("rules", []):
                     if not 1 <= len(rule["do"]) <= MOST_STEPS:
                         self.fail(f"{where} {name}", f"rule {rule['id']} has {len(rule['do'])} steps, the server takes 1 to {MOST_STEPS}")
-            for prize in fight["rewards"]["wheel"]:
+            for prize in fight["rewards"].get("wheel", []):
                 if prize["item_id"] not in self.items:
                     self.fail(where, f"prize {prize['item_id']} does not exist")
                 if prize["icon_id"] == NO_PICTURE:

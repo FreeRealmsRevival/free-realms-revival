@@ -1036,14 +1036,17 @@ impl KartGateway {
     /// main menu stays grey. `None` once the race has started, for another race's 41/124 (its last
     /// word is the 41/107 instance, as in the quit) and for anything else.
     pub fn close_offer(&self, inner: &[u8]) -> Option<Vec<u8>> {
-        use crate::kart_service::RacePhase::{Idle, Preparing};
         let context = &self.state.active.as_ref()?.context;
-        let waiting = (self.race.as_ref()).is_none_or(|r| matches!(r.phase(), Idle | Preparing));
         let closes = inner == [26, 0, 42, 0]
             || (inner.len() == 12
                 && inner.starts_with(&[41, 0, 124, 0])
                 && le::u32(inner, 8) == Some(context.instance_id));
-        (waiting && closes).then(|| terminate(context))
+        (self.waits_for_go() && closes).then(|| terminate(context))
+    }
+    /// The start window is up, or still to come: the race itself has not begun.
+    pub fn waits_for_go(&self) -> bool {
+        use crate::kart_service::RacePhase::{Idle, Preparing};
+        self.race.as_ref().is_none_or(|race| matches!(race.phase(), Idle | Preparing))
     }
     pub fn scene(&self) -> Option<&zone_transition::ZoneTransition> {
         self.state.active.as_ref().map(|a| &a.context.scene)
@@ -1323,7 +1326,10 @@ impl KartGateway {
             for word in [id as i32, -1, -1] {
                 started.extend(word.to_le_bytes());
             }
-            return Ok(vec![started]);
+            let row = self.row();
+            let lesson = row.and_then(|row| self.rows.as_ref()?.lesson(row));
+            let lesson = lesson.map(|script| crate::base_ui::execute_script(script, &[]));
+            return Ok([Some(started), lesson.transpose()?].into_iter().flatten().collect());
         }
         let (subtype, _) = crate::kart_entry::decode_inner(inner).map_err(invalid)?;
         let replies = if matches!(subtype, 9 | 2) {

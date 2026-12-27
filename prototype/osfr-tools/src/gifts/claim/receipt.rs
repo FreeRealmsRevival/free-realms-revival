@@ -150,6 +150,9 @@ fn transact(
             return Err(invalid("claim changed before settlement"));
         }
     }
+    // A position still to be written would change the file, and after a crash an unpaid claim would
+    // look paid.
+    crate::game_store::position_saves::write_waiting(path)?;
     let undo = Undo { payout, prior: fingerprint(path)?, changes };
     let dir = gifts::gifts_dir(store);
     fs::create_dir_all(&dir)?;

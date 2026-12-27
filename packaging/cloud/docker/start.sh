@@ -19,4 +19,14 @@ if [ -f /import/game-files.frgame ]; then
 fi
 freerealms-server setup "$@"
 echo "$version" >/data/run/world-version
+# The person who runs this container accepts the operator terms, never this script. It waits for that here: Docker would
+# start a container that has ended again and again.
+if ! freerealms-server terms; then
+    echo 'This container waits until you have. Type:  docker compose exec server freerealms-server terms accept'
+    trap 'exit 0' TERM INT
+    until freerealms-server terms >/dev/null; do
+        sleep 10 &
+        wait $!
+    done
+fi
 exec freerealms-server run

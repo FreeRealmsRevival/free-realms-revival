@@ -32,6 +32,7 @@ use crate::{
     rewards::RewardState,
     smelting::{Smelting, SmeltingState},
 };
+use crate::staged::Staged;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
@@ -42,6 +43,7 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
+mod voices;
 mod achievement_events;
 mod admin_move;
 mod areas;
@@ -71,10 +73,13 @@ mod dance_off;
 mod derby_rows;
 mod derby_room;
 mod derby_session;
+mod duel;
+pub use duel::NoDuel;
 mod encounter_rewards;
 mod field_battle;
 mod fishing_scene;
 mod group_arena;
+mod farming;
 mod housing;
 mod item_requests;
 mod item_use;
@@ -254,6 +259,7 @@ pub struct Gameplay {
     creation_clothes: Vec<(i32, i32)>,
     /// The packs whose files this player's client has (`crate::mods::named`).
     packs: BTreeSet<String>,
+    voices: voices::Voices,
     opening: Option<OpeningEngine>,
     encounter: Option<EncounterEngine>,
     world: Option<OpeningWorld>,
@@ -293,12 +299,14 @@ pub struct Gameplay {
     /// Optional native five-table test catalogue. Not character progression.
     kart_lobby_reply: Option<Arc<[u8]>>,
     /// W150 (R): battles published in the activity portal (167/1/1). Not persisted.
-    activities: crate::activity_portal::Catalogue,
+    activities: Staged<crate::activity_portal::Catalogue>,
     /// Soccer content and one live session-only match; neither is saved (a reconnect drops it).
     soccer_content: Option<Arc<crate::soccer_entry::Content>>,
     /// Boxed, as the Tower Defense run is: `Gameplay` is cloned on the stack per packet.
     soccer: Option<Box<crate::soccer_entry::Session>>,
     soccer_room: Option<Box<soccer_session::SoccerRoom>>,
+    /// The job a race or match switched the player out of, for a start window closed before Go.
+    job_before_game: Option<i32>,
     /// T022 (R): single-player chess rows and this session's table. The table
     /// is session-only, but its daily reward ledger is restored from
     /// `GameplayState::chess`, so a reconnect cannot reset the cap.
@@ -349,7 +357,7 @@ pub struct Gameplay {
     noggle_flight: Option<noggle_pads::Flight>,
     /// (R) World-model station rules. Opening actors and current placements are
     /// resolved at use so a placement reload cannot leave stale coordinates.
-    world_station_rules: Vec<crate::recipe_book::WorldStationRule>,
+    world_station_rules: Staged<Vec<crate::recipe_book::WorldStationRule>>,
     /// The authored content directory (data/content), for developer reloads.
     content_dir: PathBuf,
     /// Derby loads from the session's package, not the NPC catalogue fallback.
@@ -388,11 +396,11 @@ pub struct Gameplay {
     npc_quests: Option<crate::quest_engine::QuestEngine>,
     saved_npc_quests: Option<crate::quest_engine::QuestState>,
     /// Quests a player may start remotely with 49/15 (R), each with its giver NPC.
-    breadcrumb_quests: std::collections::BTreeMap<u32, u64>,
+    breadcrumb_quests: Staged<std::collections::BTreeMap<u32, u64>>,
     /// Original breadcrumb quest id -> regional quest (`data/content/breadcrumb_quests.json`).
-    breadcrumb_crosswalk: crate::quest_journal::Crosswalk,
+    breadcrumb_crosswalk: Staged<crate::quest_journal::Crosswalk>,
     /// The 147/1 Jobs-window list (`data/content/job_browser.json`), built at bind; empty = none.
-    job_browser_packet: Vec<u8>,
+    job_browser_packet: Staged<Vec<u8>>,
     /// Client-reported goals the client has been told to watch; not saved.
     client_objectives: crate::quest_engine::ClientObjectives,
     /// T499 quest-marker content and the per-player render revision; not saved.
@@ -430,6 +438,8 @@ pub struct Gameplay {
     achievement_bindings: Arc<crate::progression_extras::AchievementBindings>,
     /// The last overworld region the player stood in (`gameplay/progression.rs`); never saved.
     achievement_session: Box<progression::AchievementSession>,
+    /// Won runs with the server's own facts, for the leaderboards; never saved.
+    minigame_results: Vec<(u32, crate::quest_engine::MinigameResult)>,
     /// The paid name-change window was opened, and nothing else was ordered since; never saved.
     name_window: bool,
     /// T450 exploration coins and their catalogue; `None` unless both files exist.
@@ -1241,9 +1251,9 @@ impl Gameplay {
             npc_coin_shop,
             npc_quests: None,
             saved_npc_quests,
-            breadcrumb_quests: std::collections::BTreeMap::new(),
+            breadcrumb_quests: Staged::default(),
             breadcrumb_crosswalk: Default::default(),
-            job_browser_packet: Vec::new(),
+            job_browser_packet: Staged::default(),
             client_objectives: Default::default(),
             quest_markers: Default::default(),
             tracked_pin: crate::quest_journal::Tracker::default(),
@@ -1272,6 +1282,7 @@ impl Gameplay {
             gift_settlement: None,
             achievement_bindings,
             achievement_session: Box::default(),
+            minigame_results: Vec::new(),
             name_window: false,
             collections,
             housing,
@@ -1290,6 +1301,7 @@ impl Gameplay {
             gender: 0,
             creation_clothes: Vec::new(),
             packs: BTreeSet::new(),
+            voices: content_cache::cloned(directory, "voices", || voices::load(directory))?,
             opening,
             encounter,
             world,
@@ -1318,10 +1330,11 @@ impl Gameplay {
             role: crate::account_store::AccountRole::Player,
             role_commands: false,
             kart_lobby_reply,
-            activities,
+            activities: activities.into(),
             soccer_content,
             soccer: None,
             soccer_room: None,
+            job_before_game: None,
             chess,
             checkers: crate::checkers::CheckersTable::fresh()?.with_rewards(cloned(
                 directory,
@@ -1353,7 +1366,7 @@ impl Gameplay {
             quest_escort: None,
             grexan: None,
             noggle_flight: None,
-            world_station_rules: population.station_rules.clone(),
+            world_station_rules: population.station_rules.clone().into(),
             game_clock: crate::game_clock::GameClock::load(npc_content)?,
             group_credit: None,
             consumable_effects: Default::default(),
@@ -2053,6 +2066,7 @@ impl Gameplay {
         self.tick_snowman(now_ms, &mut out)?;
         self.tick_gathering_nodes(now_ms, &mut out)?;
         self.tick_live_placements(now_ms, &mut out); // world visibility only, never saved
+        self.tick_farm(character.guid, &mut out)?;
         self.tick_live_coin_edits(now_ms, &mut out); // T525 coin overlay; never saved
         self.tick_consumable_effects(character.guid, now_ms, &mut out);
         self.tick_area(character, now_ms, &mut out);
@@ -2173,6 +2187,7 @@ impl Gameplay {
             encounter.enter_zone(character.zone_id);
             let profiles = self.profiles.as_ref().ok_or_else(|| unloaded("profiles"))?;
             encounter.set_player_guid(character.guid);
+            encounter.stands(character.position, character.rotation, now_ms);
             let result = encounter.tick(character.position, profiles.active(), now_ms)?;
             self.apply_encounter(result, &mut out)?;
             self.tick_quest_escort(character, now_ms, &mut out)?;
@@ -2249,6 +2264,11 @@ impl Gameplay {
     /// selected quest changed: after selecting, progress, a zone change or login (R trigger
     /// rules in `quest_journal::Tracker`). No place known means nothing is sent.
     fn sync_tracked_target(&mut self, character: &CharacterState, out: &mut Outcome) {
+        // A running world challenge points at its own goals and clears the pin when it ends.
+        if self.world_challenge.playing() {
+            self.tracked_pin.forget();
+            return;
+        }
         let Some(engine) = &self.npc_quests else {
             return;
         };
@@ -2644,8 +2664,9 @@ impl Gameplay {
             return Ok(Some(out));
         };
         if !payout_fits(&self.inventory, spec) {
+            let items = spec.outputs.iter().map(|output| output.definition_id);
             out.replies.push(chat::system(
-                "Your bag is full. Make room before gathering.",
+                self.inventory.gather_refusal(items, "Your bag is full. Make room before gathering."),
             ));
             return Ok(Some(out));
         }
@@ -2779,7 +2800,8 @@ impl Gameplay {
             || kart.accepts_close(inner)?;
         if exit {
             out.replies.extend(quit);
-            let previous_job = kart.previous_job();
+            let closed = command.is_none() && kart.waits_for_go();
+            let previous_job = self.job_before_game.take().filter(|_| closed).or(kart.previous_job());
             let return_location = kart.exit().ok_or_else(|| invalid("no kart race"))?;
             self.leave_activity_job(previous_job, character.guid, &mut out)?;
             // Captured return frame44446 clears racing bit10 (0x401 ->1).
@@ -3224,6 +3246,7 @@ impl Gameplay {
             if self.soccer_room.as_ref().is_some_and(|room| room.entering || room.lost || room.lent.is_none()) {
                 return Ok(Some(Outcome::default()));
             }
+            let waited = soccer.run_state() == Some(crate::minigame::RunState::Offered);
             let result = soccer.handle_lifecycle(character.guid, inner, now_ms)?;
             let mut out = Outcome {
                 replies: result.replies,
@@ -3234,6 +3257,9 @@ impl Gameplay {
                 Some(crate::minigame::RunState::Cancelled)
                     | Some(crate::minigame::RunState::Closed)
             ) {
+                if let Some(job) = self.job_before_game.take().filter(|_| waited) {
+                    self.restore_job(job, character.guid, &mut out)?;
+                }
                 self.exit_soccer(character, &mut out)?;
             }
             return Ok(Some(out));
@@ -3458,6 +3484,10 @@ impl Gameplay {
 
     pub fn set_role(&mut self, role: crate::account_store::AccountRole) {
         self.role = role;
+    }
+
+    pub(crate) fn role(&self) -> crate::account_store::AccountRole {
+        self.role
     }
 
     /// Developer commands need `--dev-tools` or a server-owned role
@@ -4049,6 +4079,7 @@ impl Gameplay {
                                 if *actor_guid == guid
                         )
                     {
+                        out.replies.extend(OpeningWorld::page(&actor));
                         self.npc_quest_event(
                             crate::quest_engine::QuestEvent::InteractNpc { npc_id: guid },
                             &mut out,

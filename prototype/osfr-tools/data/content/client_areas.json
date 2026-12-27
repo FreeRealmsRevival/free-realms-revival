@@ -119,6 +119,15 @@
       "end_day": 11,
       "area_ids": [],
       "source": "(R) Annual shop window using the 2010 tournament dates, June 11 through July 11. The archived sale was World Cup only; no client area switches."
+    },
+    {
+      "name": "8-Bit Month",
+      "start_month": 9,
+      "start_day": 1,
+      "end_month": 10,
+      "end_day": 7,
+      "area_ids": [],
+      "source": "Global.Text 510259: 'September is 8-bit Month!'. Fandom wiki, 8-Bit Month: September 1 to October 7, 2013. (R) Every year; no client area switches."
     }
   ]
 }

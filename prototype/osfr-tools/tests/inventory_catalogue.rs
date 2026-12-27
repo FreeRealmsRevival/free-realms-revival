@@ -133,6 +133,24 @@ fn captured_rows_win_and_optional_catalogue_fails_closed() {
     assert!(Inventory::load(&f.0, None).is_err());
 }
 
+/// Windows gives two quick writes the same time. Here the time is set, so that every system sees it.
+#[test]
+fn a_second_write_of_the_same_size_and_time_is_read_again() {
+    let f = Fixture::new();
+    let path = f.0.join("item-catalogue.json");
+    f.catalogue(vec![row(200, 8)]);
+    let first = fs::metadata(&path).unwrap();
+    assert!(Inventory::load(&f.0, None).unwrap().has_definition(200));
+    f.catalogue(vec![row(300, 8)]);
+    let file = fs::File::options().write(true).open(&path).unwrap();
+    file.set_modified(first.modified().unwrap()).unwrap();
+    drop(file);
+    let second = fs::metadata(&path).unwrap();
+    assert_eq!((second.len(), second.modified().unwrap()), (first.len(), first.modified().unwrap()));
+    let inventory = Inventory::load(&f.0, None).unwrap();
+    assert!(inventory.has_definition(300) && !inventory.has_definition(200));
+}
+
 #[test]
 fn definition_requests_reject_malformed_and_oversized_input_without_mutating_state() {
     let f = Fixture::new();

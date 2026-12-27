@@ -1898,7 +1898,7 @@
         "greeting_string_id": [
           {
             "kind": "client",
-            "evidence": "T378: en_us_data.dat Global.Text.9800, JenkinsLookup2 hash 2441571970, line 64292; The line names and identifies the speaker ('I'm Carlos Brazenfist', hash 2441571970); the Cobblestone NPC row quotes the same hash. notes/Build Guides/Content/NPCs/NPCs - Cobblestone Village.md line 46."
+            "evidence": "T378: en_us_data.dat Global.Text.140533, JenkinsLookup2 hash 317487775, line 8407; Carlos's own closing line of 'Brawler: Bringing Back Brazenfist'. It replaces 9800, whose lesson, gear, potions and 'talk to me again' the server does not give. notes/Build Guides/Content/Jobs/Brawler.md line 90."
           },
           {
             "kind": "reconstructed",
@@ -1906,7 +1906,7 @@
           }
         ]
       },
-      "greeting_string_id": 9800
+      "greeting_string_id": 140533
     },
     {
       "npc_id": 9500000245,
@@ -5641,11 +5641,29 @@
         "\"Majorie is near the Pet Adoption Center in Cobblestone Village.\" (2385252622); \"across the street, in front of the Pet Adoption Center\" (2418930055). Not seen in video."
       ],
       "quests_given": [],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3120002,
+        3120003,
+        3120004,
+        3120005,
+        3120006
+      ],
       "quests_given_text": [
         "Become a Pet Trainer, Pet Tutorial: Basics, Pet Tutorial: Happiness, Pet Tutorial: Training (instance \"Pet Tutorial - Cobblestone Village\" 985862161); an untitled town introduction (\"you should introduce yourself\", 3294784671). Spot starts each lesson (\"Click on Majorie's dog, Spot, to start the pet tutorial.\", 729282658). Other NPCs' hooks name her with Mercy and Zachery: \"Did Majorie, Mercy, or Zachery send you to learn some new tricks?\" (4191996113)."
       ],
-      "quests_accepted": [],
+      "quests_accepted": [
+        {
+          "quest_id": 3120001,
+          "title": "Become a Pet Trainer",
+          "title_string_id": 415141,
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The tutorials after it are Majorie's, so the quest ends with her."
+            }
+          ]
+        }
+      ],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",

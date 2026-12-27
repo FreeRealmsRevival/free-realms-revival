@@ -9,6 +9,8 @@ use osfr_tools::encounter::{EncounterPhase, FieldParticipant, SharedArena, is_pi
 /// PB2 group play (shared credit, field parties, member jobs), ticked with the arenas.
 #[path = "group_play.rs"]
 pub(crate) mod group_play;
+#[path = "team_doors.rs"]
+mod team_doors;
 
 /// One staged action's loan of the World's arena. `enter` before the gateway runs, `leave` after
 /// it, `publish` once the commit succeeded; a refused or failed action drops the copy, so the
@@ -41,7 +43,11 @@ impl Held {
         self.public = outcome
             .replies
             .iter()
-            .filter(|reply| combat && reply.get(7..).is_some_and(public_reply))
+            .filter(|reply| combat && reply.get(7..).is_some_and(|inner| {
+                public_reply(inner) || actor_look(inner).is_some_and(|actor| {
+                    arena.run().is_some_and(|run| run.definition().is_actor(actor))
+                })
+            }))
             .cloned()
             .collect();
     }
@@ -53,13 +59,14 @@ impl Held {
         sessions: &mut SessionMap,
         world: &SharedWorld,
         membership: &mut World,
+        now_ms: u64,
     ) {
         let Some((instance, mut arena)) = self.arena else {
             return;
         };
-        retain_present(&mut arena, membership, instance);
+        retain_present(&mut arena, membership, world, instance);
         if arena.members.is_empty() {
-            membership.remove_arena(instance);
+            close_or_keep(arena, membership, instance, now_ms);
             return;
         }
         let others = arena
@@ -79,14 +86,14 @@ impl Held {
 
 /// An enemy-side packet every member's client needs, and no packet about the acting player
 /// (the arena names the player's own actor 1, which is a different character on each client):
-/// enemy health, spawn, removal, effects, motion, animation and the boss bar, and the objective
-/// count. Window dressing for one member (damage popups, results, wheel) is not.
+/// enemy health, spawn, removal, effects, motion, animation and the boss bar, what an actor says,
+/// an enemy that gives up (35/28, and 35/11 for its map dot), and the objective count. Window dressing for one member (damage popups, results, wheel) is not.
 fn public_reply(inner: &[u8]) -> bool {
     let (offset, listed) = match inner.get(..4) {
         Some([125, 0, ..]) => (2, true),
         Some([35, 0, 3, 0]) => (6, true),
-        Some([35, 0, 12, 0]) => (8, true), // after the i32 count
-        Some([35, 0, 2 | 5 | 8 | 16, 0] | [32, 0, 9, 0]) => (4, true),
+        Some([35, 0, 11 | 12, 0]) => (8, true), // after the i32 count
+        Some([35, 0, 2 | 5 | 8 | 16 | 28, 0] | [32, 0, 9, 0] | [15, 0, 4, 0]) => (4, true),
         Some([45, 0, 1 | 2, _]) => return true,
         _ => (0, false),
     };
@@ -97,6 +104,18 @@ fn public_reply(inner: &[u8]) -> bool {
             .map(u64::from_le_bytes)
             .is_some_and(|actor| actor != 1 && !is_pickup_guid(actor)
                 && !osfr_tools::gameplay::Gameplay::personal_quest_actor(actor))
+}
+
+/// Whose look a packet changes: map dot (35/10), state bits (20), speed (23), attached effect
+/// (41, 42). A member's hit that wakes a ring or stuns a guard changes it for the group; the same
+/// packets about a player or their own pickup do not, so the run must own the actor.
+fn actor_look(inner: &[u8]) -> Option<u64> {
+    let at = match inner.get(..4)? {
+        [35, 0, 10, 0] => 8, // after the i32 count
+        [35, 0, 20 | 23 | 41 | 42, 0] => 4,
+        _ => return None,
+    };
+    Some(u64::from_le_bytes(inner.get(at..at + 8)?.try_into().ok()?))
 }
 
 /// A member's own hit feedback is private. A wolf biting a shared NPC is not.
@@ -130,34 +149,63 @@ fn queue_all(session: &mut Session, replies: &[Vec<u8>]) {
 }
 
 /// Members who no longer stand in the run's instance (closed, disconnected, moved) leave it.
-fn retain_present(arena: &mut SharedArena, membership: &World, instance: i32) {
-    arena.members.retain(|guid| {
-        membership
+/// A member of a team dungeon who is gone with their connection, not by leaving, is remembered.
+fn retain_present(arena: &mut SharedArena, membership: &World, world: &SharedWorld, instance: i32) {
+    let team = arena.is_team();
+    let SharedArena { members, sessions, away, .. } = arena;
+    members.retain(|guid| {
+        let here = membership
             .player_location(*guid)
-            .is_some_and(|at| at.instance_id == instance)
+            .is_some_and(|at| at.instance_id == instance);
+        let session = world.active_sessions.get(guid).map(|id| id.0);
+        if here {
+            away.remove(guid);
+            sessions.extend(session.map(|id| (*guid, id)));
+        } else if sessions.remove(guid).is_some_and(|played| team && session != Some(played)) {
+            away.insert(*guid);
+        }
+        here
     });
 }
 
+/// Nobody is in the run any more: it ends, or waits for a team that lost its connection.
+fn close_or_keep(mut arena: SharedArena, membership: &mut World, instance: i32, now_ms: u64) {
+    let kept = |id: &i32| *id != instance && membership.arena(*id).is_some_and(SharedArena::is_kept);
+    let others = membership.arena_instances().iter().filter(|id| kept(id)).count();
+    if arena.keep(now_ms, others) {
+        membership.install_arena(instance, arena);
+    } else {
+        membership.remove_arena(instance);
+    }
+}
+
 /// The arena `row.run` would put this joiner in: the live one when it still admits, else a new
-/// one copied from the inviter's own run. `None`: the run takes no member, so the joiner plays
-/// their own (over, frozen or full); the join itself is T440's.
+/// one copied from the inviter's own run. `Ok(None)`: the run takes no member, so the joiner plays
+/// their own (over, frozen or full); the join itself is T440's. `Err`: a team dungeon that takes
+/// no member; the player is told why and stays where they are.
 pub(super) fn prepare(
     world: &SharedWorld,
     sessions: &mut SessionMap,
     membership: &World,
     inviter: u64,
     run: i32,
-) -> Option<SharedArena> {
-    match membership.arena(run) {
-        Some(arena) => arena.admits().then(|| arena.clone()),
-        None => encounter_invites::session_of(world, sessions, inviter)?
-            .gateway
-            .open_arena(),
+) -> Result<Option<SharedArena>, String> {
+    let arena = match membership.arena(run) {
+        Some(arena) => Some(arena.clone()),
+        None => encounter_invites::session_of(world, sessions, inviter)
+            .and_then(|session| session.gateway.open_arena()),
+    };
+    match arena.as_ref().and_then(SharedArena::refusal) {
+        Some(line) => Err(line),
+        None => Ok(arena.filter(SharedArena::admits)),
     }
 }
 
 /// The joiner's Accept committed: they are a member from their next action on.
-pub(super) fn attach(membership: &mut World, mut arena: SharedArena, run: i32, joiner: u64) {
+pub(super) fn attach(membership: &mut World, mut arena: SharedArena, run: i32, joiner: u64, now_ms: u64) {
+    arena.wake(now_ms);
+    arena.back.remove(&joiner);
+    arena.missed.remove(&joiner);
     arena.members.insert(joiner);
     membership.install_arena(run, arena);
 }
@@ -182,6 +230,7 @@ pub(super) fn tick(server: &mut Server, now_ms: u64) {
         }
     }
     group_play::tick(server, now_ms);
+    team_doors::tick(server, now_ms);
 }
 
 pub(super) fn key_of(server: &Server, guid: u64) -> Option<SessionKey> {
@@ -233,9 +282,9 @@ fn tick_arena(
     let Some(mut arena) = server.membership.arena(instance).cloned() else {
         return Ok(());
     };
-    retain_present(&mut arena, &server.membership, instance);
+    retain_present(&mut arena, &server.membership, &server.world, instance);
     if arena.members.is_empty() {
-        server.membership.remove_arena(instance);
+        close_or_keep(arena, &mut server.membership, instance, now_ms);
         return Ok(());
     }
     // Members who can be acted on: placed and ready here, scene loaded.
@@ -372,6 +421,11 @@ impl Server {
             .map(|row| (row.position, row.health))
     }
 
+    /// Who is in the shared run of this instance, if there is one (tests only).
+    pub fn test_arena_members(&self, instance: i32) -> Option<BTreeSet<u64>> {
+        self.membership.arena(instance).map(|arena| arena.members.clone())
+    }
+
     /// How many shared runs the World holds (tests only).
     pub fn test_arena_count(&self) -> usize {
         self.membership.arena_instances().len()
@@ -467,6 +521,26 @@ mod public_reply_tests {
         let step = osfr_tools::world_events::piece_052::movement_packet;
         assert!(!public_reply(&step(acade, [0.; 3], [0., 0., 1.])));
         assert!(public_reply(&step(0x4f50_454e_0000_0007, [0.; 3], [0., 0., 1.])));
+    }
+
+    /// Ten bots freed Lukov on a real server: only the one with the last hit heard him.
+    #[test]
+    fn last_words_and_giving_up_reach_the_whole_group() {
+        let enemy = 0x4f50_454e_0000_0007;
+        for (head, pad) in [([15, 0, 4, 0], 0), ([35, 0, 28, 0], 0), ([35, 0, 11, 0], 4)] {
+            assert!(public_reply(&packet(head, pad, enemy)), "enemy {head:?}");
+            assert!(!public_reply(&packet(head, pad, 1)), "the acting player {head:?}");
+        }
+    }
+
+    #[test]
+    fn a_look_names_its_actor_and_other_packets_none() {
+        let ring = 0x4647_0000_0000_0007;
+        for (sub, pad) in [(10, 4), (20, 0), (23, 0), (41, 0), (42, 0)] {
+            assert_eq!(actor_look(&packet([35, 0, sub, 0], pad, ring)), Some(ring), "35/{sub}");
+        }
+        assert_eq!(actor_look(&packet([32, 0, 7, 0], 0, ring)), None);
+        assert_eq!(actor_look(&[35, 0, 41, 0, 1]), None, "too short");
     }
 
     #[test]

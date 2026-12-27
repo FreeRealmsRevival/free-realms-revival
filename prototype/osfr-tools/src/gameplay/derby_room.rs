@@ -89,6 +89,8 @@ impl Gameplay {
             }
         };
         *self = tried;
+        // A room's match has no start window to close.
+        self.job_before_game = None;
         let Some(derby) = self.derby.as_mut() else {
             return Ok(Some(out));
         };

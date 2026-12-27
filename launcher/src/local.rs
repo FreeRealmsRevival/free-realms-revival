@@ -29,9 +29,14 @@ pub const LOCAL_HANDLE: &str = "local";
 const START_TIMEOUT: Duration = Duration::from_secs(300);
 /// (R) After this long the player hears that it takes longer, and may cancel.
 const SLOW_START: Duration = Duration::from_secs(20);
-/// (R) How long a server may take to save and end by itself before it is ended.
+/// (R) How long a server that is to stop may be silent before it is ended. It writes a line for each player it has
+/// saved, so a slow disk or many players take the time they need.
 const STOP_TIMEOUT: Duration = Duration::from_secs(10);
-/// The last servers stop, and then those of a start that was cancelled.
+/// (R) And how long it may take in all, for one that goes on writing but never ends.
+const STOP_AT_MOST: Duration = Duration::from_secs(180);
+/// When a server that is to stop was last heard, so that [`StartWatch::close`] gives it its time.
+static LAST_HEARD: std::sync::Mutex<Option<Instant>> = std::sync::Mutex::new(None);
+/// The last servers stop, and then those of a start that was cancelled. Counted from [`LAST_HEARD`].
 const CLOSE_TIMEOUT: Duration = Duration::from_secs(2 * STOP_TIMEOUT.as_secs() + 5);
 /// SHA-256 of the client's 16-byte login protocol key. Every Free Realms client holds the key in
 /// FreeRealms.exe as a NUL-terminated base64 string; the launcher copies it from the player's own
@@ -482,6 +487,8 @@ const REPORTS_SINCE: (u32, u32, u32) = (0, 5, 2);
 pub const NEW_THINGS_SINCE: (u32, u32, u32) = (0, 6, 0);
 /// And format 3. 0.6.1 only repairs 0.6.0. A server that does not know the format starts without those mods.
 pub const FORMAT_3_SINCE: (u32, u32, u32) = (0, 7, 0);
+/// And format 4, the battles for a team and the spoken lines.
+pub const FORMAT_4_SINCE: (u32, u32, u32) = (0, 8, 0);
 
 /// The login command line in key-pair mode: the launcher's own profile key is the credential.
 pub fn login_args(settings: &LocalSettings, client: &Path, plan: &RunPlan) -> Vec<String> {
@@ -536,6 +543,9 @@ pub fn login_args(settings: &LocalSettings, client: &Path, plan: &RunPlan) -> Ve
     }
     if let Some(key) = &settings.listing_key {
         args.extend(["--listing-key-file".into(), path(key)]);
+        if root.is_some_and(|root| server_release_at_least(root, (0, 8, 0))) {
+            args.push("--listed".into());
+        }
     }
     if settings.test_realm && settings.host.is_some() {
         args.extend(["--new-account-role".into(), "tester".into()]);
@@ -758,12 +768,21 @@ fn admin_address(startup: &[u8]) -> Option<SocketAddr> {
     None
 }
 
+/// The server has just kept a copy of the world as an older version left it, in this folder.
+fn kept_world(startup: &[u8]) -> Option<PathBuf> {
+    let events = startup.split(|&b| b == b'\n').filter_map(|line| serde_json::from_slice::<serde_json::Value>(line).ok());
+    events.take(200).find(|event| event["event"] == "older_world_kept")?["folder"].as_str().map(PathBuf::from)
+}
+
 /// PLAY, while a game has the world: that of another launcher window, as a rule.
 pub const PLAYED_ELSEWHERE: &str = "Free Realms is already running from another launcher window. Close that game first.";
 
 /// The player's own world, while something else has its ports. Whoever answers there is not a stranger's server that
 /// pretends to be it: it is on this computer.
 pub const PORTS_TAKEN: &str = "Another Free Realms server is already running on this computer. Close the other launcher or server first, then press PLAY again.";
+
+/// Windows sets ranges of ports aside, other ones after most starts of the computer (`udp_wait::in_words` in the server).
+const PORT_KEPT: &str = "Windows keeps a port that your world needs for itself or for another program. Restart the computer, then press PLAY again.";
 
 /// Before our login server starts: only it may answer on `broker`, or [`LocalRealm::start`] takes another for it.
 fn nobody_answers(broker: SocketAddr) -> io::Result<()> {
@@ -773,13 +792,25 @@ fn nobody_answers(broker: SocketAddr) -> io::Result<()> {
     }
 }
 
+/// Whether the card games of a gateway that just started have no port (its `card_listener`).
+fn cards_are_shut(log: &[u8]) -> bool {
+    let log = String::from_utf8_lossy(log);
+    let event = |line: &str| serde_json::from_str::<serde_json::Value>(line).ok()?["event"].as_str().map(str::to_owned);
+    let mut events = log.lines().rev().filter(|line| line.contains("card_")).filter_map(event);
+    events.find(|event| ["card_listening", "card_unavailable"].contains(&event.as_str())).is_some_and(|event| event == "card_unavailable")
+}
+
 /// The gateway's own reasons that a player can do something about, in the player's words.
 fn why_refused(log: &str) -> Option<&'static str> {
+    // The card game and the portraits may have lost their port before, and the server went on without them.
+    let end = last_words(log.as_bytes());
     if log.contains("a world is still being moved in here") {
         Some("A move of your world was cut off. Press PLAY again: the launcher finishes the move first, then starts the game.")
-    } else if ["(os error 48)", "(os error 98)", "(os error 10048)"].iter().any(|taken| log.contains(taken)) {
+    } else if ["(os error 48)", "(os error 98)", "(os error 10048)"].iter().any(|taken| end.contains(taken)) {
         // "Address already in use" on macOS, Linux and Windows; its words are in the system's language.
         Some(PORTS_TAKEN)
+    } else if end.contains("(os error 10013)") {
+        Some(PORT_KEPT)
     } else if log.contains("account store lock") && log.contains("is held") {
         Some("The last start of your world was cut off. Wait a minute, then press PLAY again.")
     } else {
@@ -787,11 +818,14 @@ fn why_refused(log: &str) -> Option<&'static str> {
     }
 }
 
+/// How the server's own words begin when it cannot keep an older version's world (`osfr_tools::older_world`).
+const NO_ROOM: &str = "There is no room for a copy of your world.";
+
 /// The error that a server ends with, on its last line behind its own name.
 fn last_words(log: &[u8]) -> String {
     let log = String::from_utf8_lossy(log);
     let last = log.lines().rev().find_map(|line| line.strip_prefix("osfr-")?.split_once(": "));
-    last.map_or_else(String::new, |(_, error)| format!(": {}", error.chars().take(300).collect::<String>()))
+    last.map_or_else(String::new, |(_, error)| format!(": {}", error.chars().take(600).collect::<String>()))
 }
 
 /// What the window and a start of the local realm tell each other while the servers load.
@@ -847,11 +881,13 @@ impl StartWatch {
         Servers(self.clone())
     }
 
-    /// The launcher ends: no more servers, and those that run get the time to save, but no more than [`CLOSE_TIMEOUT`].
+    /// The launcher ends: no more servers, and those that run get the time to save, but no more than [`CLOSE_TIMEOUT`]
+    /// after the last sign of life.
     pub fn close(&self) {
         self.cancel.store(true, Ordering::SeqCst);
         let since = Instant::now();
-        while self.servers.load(Ordering::SeqCst) && since.elapsed() < CLOSE_TIMEOUT {
+        let last = || LAST_HEARD.lock().ok().and_then(|heard| *heard).map_or(since, |heard| heard.max(since));
+        while self.servers.load(Ordering::SeqCst) && last().elapsed() < CLOSE_TIMEOUT {
             std::thread::sleep(Duration::from_millis(20));
         }
     }
@@ -885,14 +921,18 @@ pub struct LocalRealm {
     pub broker: SocketAddr,
     /// Only the loopback listener announced by this gateway child.
     pub admin_addr: Option<SocketAddr>,
+    /// Another program has the port of the card games. The gateway tries again until it is free.
+    pub cards_shut: bool,
     pub log_dir: PathBuf,
     /// The server identity friends compare with what their launcher shows.
     pub identity: [u8; 32],
+    /// Where this start has kept the world as an older version left it.
+    pub kept_world: Option<PathBuf>,
 }
 
-/// Too slow, cancelled, or another server has the ports ([`PORTS_TAKEN`]): trying without some mods would not help.
+/// Too slow, cancelled, no room on the disk, or another server has the ports ([`PORTS_TAKEN`]): trying without some mods would not help.
 fn no_mods_fault(error: &io::Error) -> bool {
-    matches!(error.kind(), io::ErrorKind::TimedOut | io::ErrorKind::Interrupted | io::ErrorKind::AddrInUse)
+    matches!(error.kind(), io::ErrorKind::TimedOut | io::ErrorKind::Interrupted | io::ErrorKind::AddrInUse | io::ErrorKind::StorageFull)
 }
 
 /// Start with all of `mods`, or else without those that keep the server from starting, which are
@@ -994,8 +1034,10 @@ impl LocalRealm {
             login: reach(plan.login),
             broker: reach(plan.broker),
             admin_addr: None,
+            cards_shut: false,
             log_dir,
             identity,
+            kept_world: None,
         };
         let saves = settings.server_stops_with_stdin();
         let gateway = gateway_args(settings, client, &plan);
@@ -1027,6 +1069,8 @@ impl LocalRealm {
         } else {
             realm.wait(|| udp_taken(plan.gateway), "gateway", watch)?;
         }
+        realm.kept_world = fs::read(realm.log_dir.join("gateway.log")).ok().and_then(|log| kept_world(&log));
+        realm.cards_shut = cards_are_shut(&fs::read(realm.log_dir.join("gateway.log")).unwrap_or_default());
         // Not earlier: for a second window with the same world the gateway has the better answer.
         nobody_answers(realm.broker)?;
         let login = login_args(settings, client, &plan);
@@ -1093,6 +1137,10 @@ impl LocalRealm {
                     let log = self.log_dir.join(format!("{name}.log"));
                     let said = fs::read(&log).unwrap_or_default();
                     let what = format!("The local {name} stopped ({status}){}; see {}", last_words(&said), log.display());
+                    if let Some(at) = what.find(NO_ROOM) {
+                        let why = what[at..].split("; see ").next().unwrap_or_default();
+                        return Err(io::Error::new(io::ErrorKind::StorageFull, why));
+                    }
                     return Err(match why_refused(&String::from_utf8_lossy(&said)) {
                         Some(why) => {
                             log::warn!("{what}");
@@ -1112,6 +1160,11 @@ impl LocalRealm {
                 self.log_dir.join(format!("{name}.log")).display()
             ),
         ))
+    }
+
+    fn log_length(&self) -> u64 {
+        let length = |name: &str| fs::metadata(self.log_dir.join(name)).map_or(0, |log| log.len());
+        length("gateway.log") + length("login.log")
     }
 
     /// Whether every server is still running.
@@ -1138,21 +1191,43 @@ fn udp_taken(address: SocketAddr) -> bool {
 
 impl Drop for LocalRealm {
     fn drop(&mut self) {
+        self.stop();
+    }
+}
+
+impl LocalRealm {
+    /// Stops the servers. If one did not end by itself and without an error, so with everything saved: its log.
+    pub fn stop(&mut self) -> Result<(), PathBuf> {
         // Only the handles this launcher started; never a process found by name.
         // A server with a pipe stops by itself when that closes, and saves first: the gateway may
         // still hold some seconds of a player's way.
         let asked = self.children.iter_mut().filter_map(|child| child.stdin.take()).count() > 0;
         let started = Instant::now();
+        let (mut heard, mut said) = (started, 0);
         while asked
-            && started.elapsed() < STOP_TIMEOUT
+            && started.elapsed() < STOP_AT_MOST
+            && heard.elapsed() < STOP_TIMEOUT
             && self.children.iter_mut().any(|child| matches!(child.try_wait(), Ok(None)))
         {
+            let now = self.log_length();
+            if now != said {
+                (heard, said) = (Instant::now(), now);
+                if let Ok(mut last) = LAST_HEARD.lock() {
+                    *last = Some(heard);
+                }
+            }
             std::thread::sleep(Duration::from_millis(20));
         }
-        for child in self.children.iter_mut().rev() {
+        let mut saved = Ok(());
+        // The gateway comes last here, and its log says more about saves.
+        for (mut child, name) in self.children.drain(..).zip(["gateway", "login"]).rev() {
+            if !matches!(child.try_wait(), Ok(Some(ending)) if ending.success()) {
+                saved = Err(self.log_dir.join(format!("{name}.log")));
+            }
             let _ = child.kill();
             let _ = child.wait();
         }
+        saved
     }
 }
 
@@ -1191,6 +1266,14 @@ mod tests {
         assert_eq!(adopt_install(&old, &home), home);
         assert_eq!(adopt_install(&home, &home), home);
         fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn the_copy_of_an_older_world_is_found_in_the_servers_log() {
+        let log = br#"{"event":"older_world_kept","folder":"/home/x/server/world-from-0.7"}
+{"event":"listening"}"#;
+        assert_eq!(kept_world(log), Some("/home/x/server/world-from-0.7".into()));
+        assert_eq!(kept_world(br#"{"event":"listening"}"#), None);
     }
 
     #[test]
@@ -1257,6 +1340,14 @@ mod tests {
         nobody_answers(held.local_addr().unwrap()).unwrap();
         // A server that found the port taken by itself, and no second try without the mods.
         assert_eq!(why_refused("osfr-login: Address already in use (os error 48)\n"), Some(PORTS_TAKEN));
+        assert_eq!(why_refused("osfr-gateway: Windows keeps port 20042 (... (os error 10013))\n"), Some(PORT_KEPT));
+        let other = "{\"event\":\"card_unavailable\",\"reason\":\"... (os error 10013)\"}\nosfr-gateway: the content is damaged\n";
+        assert_eq!(why_refused(other), None);
+        // Only the card games are without a port: that is told, and a mod's mistake stays the mod's.
+        let cards = "{\"event\":\"card_unavailable\",\"port\":17782,\"reason\":\"Address already in use (os error 48)\"}\n";
+        assert_eq!(why_refused(&format!("{cards}osfr-gateway: the quest number 4100001 is there twice\n")), None);
+        assert!(cards_are_shut(cards.as_bytes()));
+        assert!(!cards_are_shut(format!("{cards}{{\"event\":\"card_listening\",\"port\":17782}}\n").as_bytes()));
         let mut tries = 0;
         let failed = without_faulty::<()>(&["one".into()], |_| {
             tries += 1;
@@ -1278,17 +1369,22 @@ mod tests {
             let any = SocketAddr::from(([127, 0, 0, 1], 9));
             let mut realm = LocalRealm {
                 children: Vec::new(), gateway: any, login: any, broker: any, admin_addr: None,
-                log_dir: dir.clone(), identity: [0; 32],
+                log_dir: dir.clone(), identity: [0; 32], kept_world: None, cards_shut: false,
             };
             let _ = fs::remove_file(dir.join("gateway.log"));
             realm.spawn(&exe, &[], "gateway", true).unwrap();
             let started = Instant::now();
-            drop(realm);
-            started.elapsed()
+            (realm.stop(), started.elapsed())
         };
         let quick = stop(&format!("sleep 1; echo saved >'{}/saved'", dir.display()));
-        assert!(dir.join("saved").is_file() && quick < STOP_TIMEOUT);
-        assert!(stop("exec sleep 60") < STOP_TIMEOUT + Duration::from_secs(5));
+        assert!(dir.join("saved").is_file() && quick.0.is_ok() && quick.1 < STOP_TIMEOUT);
+        let hung = stop("exec sleep 60");
+        assert!(hung.0.is_err() && hung.1 < STOP_TIMEOUT + Duration::from_secs(5));
+        assert_eq!(stop("exit 1").0, Err(dir.join("gateway.log")), "a save failed");
+        // Longer than the limit, but it goes on saving.
+        fs::remove_file(dir.join("saved")).unwrap();
+        stop(&format!("for n in 1 2 3; do sleep 4; echo $n; done; echo saved >'{}/saved'", dir.display()));
+        assert!(dir.join("saved").is_file());
         // The launcher closes while a start still waits for the last servers: they save too.
         fs::remove_file(dir.join("saved")).unwrap();
         let watch = Arc::new(StartWatch::default());
@@ -1594,7 +1690,7 @@ mod tests {
             let any = SocketAddr::from(([127, 0, 0, 1], 9));
             let mut realm = LocalRealm {
                 children: Vec::new(), gateway: any, login: any, broker: any, admin_addr: None,
-                log_dir: dir.clone(), identity: [0; 32],
+                log_dir: dir.clone(), identity: [0; 32], kept_world: None, cards_shut: false,
             };
             let _ = fs::remove_file(dir.join("gateway.log"));
             realm.spawn(&exe, &[], "gateway", false).unwrap();
@@ -1647,11 +1743,13 @@ mod tests {
         let realm = LocalRealm {
             children: vec![child],
             admin_addr: None,
+            cards_shut: false,
             gateway: "127.0.0.1:1".parse().unwrap(),
             login: "127.0.0.1:1".parse().unwrap(),
             broker: "127.0.0.1:1".parse().unwrap(),
             log_dir: PathBuf::new(),
             identity: [0; 32],
+            kept_world: None,
         };
         drop(realm);
         assert_ne!(id, 0);

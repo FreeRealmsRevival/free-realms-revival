@@ -19967,7 +19967,9 @@
         "Right outside Sanctuary near the warpstone (373916122)"
       ],
       "quests_given": [],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3190001
+      ],
       "quests_given_text": [
         "Harvesting tutorial step (1908284621)"
       ],
@@ -23373,7 +23375,8 @@
       "quest_ids_given": [
         3130006,
         3130007,
-        3130008
+        3130008,
+        2575
       ],
       "quests_given_text": [
         "Birthday Invitation (Birthday Bash daily; client title 1512697018, wiki); Sanctuary Mail Sorting minigame (262167511); tutorial walk of Sunrise and Sunset Boulevards (403291592)"
@@ -36704,7 +36707,19 @@
       "quests_given_text": [
         "Pet Trainer: Nearly Departed; Pet Trainer: Show Off! (Pet Trainer)"
       ],
-      "quests_accepted": [],
+      "quests_accepted": [
+        {
+          "quest_id": 3120024,
+          "title": "Pet Trainer: Seek the Master",
+          "title_string_id": 90102,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90103 'Find Kirill Moonrunner the Master Pet Trainer in Sanctuary.': the quest ends with this trainer."
+            }
+          ]
+        }
+      ],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
@@ -46573,7 +46588,8 @@
         "Gear merchant"
       ],
       "roles": [
-        "vendor"
+        "vendor",
+        "quest_giver"
       ],
       "enemy_kind": null,
       "location_evidence": [
@@ -46795,6 +46811,10 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A giver, so that quests may name this person; the expansion The Unfinished Tales does."
           }
         ],
         "enemy_kind": [
@@ -49758,7 +49778,19 @@
       "quests_given_text": [
         "Pet Trainer: Sit Up and Take Notice; Pet Trainer: Jump High!; Pet Trainer: Mosey On Up; Pet Trainer: Spread the Word; Pet Trainer: Rousing Rex; Pet Trainer: Problems at the Pet Park; Pet Trainer: Adoption Audition (Pet Trainer)"
       ],
-      "quests_accepted": [],
+      "quests_accepted": [
+        {
+          "quest_id": 3120006,
+          "title": "Pet Trainer: To Sanctuary!",
+          "title_string_id": 90027,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90028 'Find Roscoe the Pet Trainer in Sanctuary.': the quest ends with this trainer."
+            }
+          ]
+        }
+      ],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
@@ -52659,7 +52691,8 @@
         3040005,
         3040006,
         3040007,
-        3040002
+        3040002,
+        2574
       ],
       "quests_given_text": [
         "Card Duelist: Practice Makes Perfect (bare title 1645470343); Card Duelist: 52 Card Pick-Up; Card Duelist: So Over Archery; Card Duelist: Cardie 4 Life (Card Duelist); target of Card Duelist: Sam I Am"

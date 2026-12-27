@@ -11,6 +11,7 @@ mod replay;
 mod moves;
 mod reveal;
 pub mod run;
+mod feats;
 pub mod script;
 pub mod table;
 pub mod world;

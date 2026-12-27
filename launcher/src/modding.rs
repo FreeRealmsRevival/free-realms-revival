@@ -24,6 +24,8 @@ pub(crate) struct Modding {
     asking: Option<(String, mpsc::Receiver<Answer>)>,
     /// On screen: the server's packs, waiting for yes or no.
     pub offer: Option<(String, Offer)>,
+    /// On screen: the question before this mod is deleted.
+    pub removing: Option<Found>,
     /// Words of a picture's name, and the search for it.
     search: String,
     taking: Option<mpsc::Receiver<Result<usize, String>>>,
@@ -95,6 +97,18 @@ impl Modding {
             ask(broker.to_owned(), sender);
         }
         None
+    }
+
+    /// For the Play page: that the last start had something to say. The Mods page has it in full.
+    pub fn told(&self) -> &'static str {
+        match self.notes.lock() {
+            Ok(notes) if !notes.is_empty() => " Something about your mods needs a look: the Mods page says what.",
+            _ => "",
+        }
+    }
+
+    pub fn asks(&self) -> bool {
+        self.offer.is_some() || self.removing.is_some()
     }
 
     pub fn busy(&self) -> bool {
@@ -202,7 +216,8 @@ impl Launcher {
         }
         let since = |release| osfr_launcher::local::server_release_at_least(root, release);
         let format = match () {
-            () if since(osfr_launcher::local::FORMAT_3_SINCE) => mods::FORMAT,
+            () if since(osfr_launcher::local::FORMAT_4_SINCE) => mods::FORMAT,
+            () if since(osfr_launcher::local::FORMAT_3_SINCE) => 3,
             () if since(osfr_launcher::local::NEW_THINGS_SINCE) => 2,
             () => 1,
         };
@@ -277,15 +292,31 @@ impl Launcher {
     fn mods_rows(&mut self, ui: &mut egui::Ui) {
         let soft = Color32::from_rgb(214, 210, 250);
         let warn = Color32::from_rgb(255, 236, 160);
+        let notes = self.modding.notes.lock().map(|notes| notes.clone()).unwrap_or_default();
+        if !notes.is_empty() {
+            ui.label(RichText::new("When you last pressed Play").strong().color(Color32::WHITE));
+            for note in notes {
+                ui.label(RichText::new(note).size(14.0).color(warn));
+            }
+            ui.add_space(8.0);
+        }
         if self.modding.found.is_empty() {
             ui.label(RichText::new("You have no mods yet.").color(Color32::WHITE));
         }
-        let mut turned = None;
+        let (mut turned, mut unwanted) = (None, None);
         for (at, found) in self.modding.found.iter().enumerate() {
             let name = found.manifest.as_ref().map_or(found.title.as_str(), |m| m.name.as_str());
-            if ui.add_enabled_ui(self.child.is_none(), |ui| on_off(ui, name, found.on)).inner {
-                turned = Some((at, !found.on));
-            }
+            ui.horizontal(|ui| {
+                if ui.add_enabled_ui(self.child.is_none(), |ui| on_off(ui, name, found.on)).inner {
+                    turned = Some((at, !found.on));
+                }
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    ui.add_space(14.0);
+                    if self.remove_button(ui, found) {
+                        unwanted = Some(found.clone());
+                    }
+                });
+            });
             ui.indent(("mod", at), |ui| {
                 if let Some(manifest) = &found.manifest {
                     let mut about = format!("Version {}", manifest.version);
@@ -317,19 +348,14 @@ impl Launcher {
             });
             ui.add_space(8.0);
         }
+        if let Some(found) = unwanted {
+            self.ask_to_remove(found);
+        }
         if let Some((at, on)) = turned {
             if let Err(error) = mods::turn(&self.modding.found[at], on) {
                 self.message = error;
             }
             self.open_mods();
-        }
-        let notes = self.modding.notes.lock().map(|notes| notes.clone()).unwrap_or_default();
-        if !notes.is_empty() {
-            ui.label(RichText::new("When you last pressed Play").strong().color(Color32::WHITE));
-            for note in notes {
-                ui.label(RichText::new(note).size(14.0).color(warn));
-            }
-            ui.add_space(8.0);
         }
         let found = std::mem::take(&mut self.modding.found);
         self.packs_rows(ui, &found);
@@ -454,7 +480,7 @@ impl Launcher {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     fn pack(hash: char) -> Pack {
@@ -492,6 +518,14 @@ mod tests {
     }
 
     #[test]
+    fn the_play_page_says_that_there_is_something_to_read() {
+        let modding = Modding::default();
+        assert_eq!(modding.told(), "");
+        modding.notes.lock().unwrap().push("Hats was left out: ...".into());
+        assert!(modding.told().contains("Mods page"));
+    }
+
+    #[test]
     fn a_server_that_does_not_answer_still_lets_you_play() {
         let mut modding = Modding::default();
         assert!(ask(&mut modding, "a:1", Err("old server".into())));
@@ -502,7 +536,7 @@ mod tests {
     use osfr_launcher::Protection::{Off, Required};
 
     /// Two realms of other people, with the first one selected.
-    fn launcher(ctx: &egui::Context, client: &Path) -> Launcher {
+    pub(crate) fn launcher(ctx: &egui::Context, client: &Path) -> Launcher {
         std::fs::create_dir_all(client).unwrap();
         for file in ["FreeRealms.exe", "d3dx9_31.dll"] {
             std::fs::write(client.join(file), "").unwrap();
@@ -524,7 +558,7 @@ mod tests {
         app
     }
 
-    fn press(ctx: &egui::Context, app: &mut Launcher, label: &str) {
+    pub(crate) fn press(ctx: &egui::Context, app: &mut Launcher, label: &str) {
         frame(ctx, app, vec![]); // Let egui center its newly measured modal.
         let at = caption(&frame(ctx, app, vec![]), label).unwrap_or_else(|| panic!("{label} is not on screen"));
         click(ctx, app, at.center());

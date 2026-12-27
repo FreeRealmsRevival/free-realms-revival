@@ -21,8 +21,13 @@ from content_check import jenkins_lookup2  # noqa: E402
 
 TOOLS = Path(__file__).resolve().parents[1] / "prototype" / "osfr-tools" / "data"
 CONTENT = TOOLS / "content"
-RANGES = {"text": (7300000, 7499999), "small": (3512000, 3514999), "quest": (4110000, 4119999),
-          "npc": (9790100000, 9790199999)}
+STRETCHES = {  # the numbers each story pack keeps to
+    "plus-story-littlest-seed": {"text": (7300000, 7399999), "small": (3512000, 3514999), "quest": (4110000, 4119999),
+                                 "npc": (9790100000, 9790199999)},
+    "plus-expansion-unfinished-tales": {"text": (7400000, 7499999), "small": (3530000, 3539999), "quest": (4120000, 4129999),
+                                        "npc": (9790200000, 9790299999)},
+}
+RANGES = {}
 # Mod format 2 (prototype/osfr-tools/src/mods.rs and mods/basics.rs hold a pack to the same numbers).
 MAX_STORY_BYTES = 4 << 20  # quests, NPCs and jobs.json of one pack, apart from the world's own
 MAX_TEXTS, MAX_LETTERS, MAX_TEXT_BYTES = 5000, 1000, 1 << 20
@@ -30,13 +35,16 @@ TAKEN_TEXT = {7009498, 7063109, 7081077, 7164032, 7204182, 7238629, 7257356, 728
               7533989, 7552530, 7617981, 7649613, 7681115, 7791623, 7810730}
 TAG = re.compile(r'</?[biu]>|<br>|<font color="#[0-9a-fA-F]{6}">|</font>')
 ODD = re.compile("[\x00-\x1f\x7f-\x9f\u2028-\u202e\u2066-\u2069\ufffe-\U0010ffff]")
-GATES = ({"after_completed"}, {"until_completed"}, {"after_completed", "until_completed"}, {"quest", "objectives"})
+GATES = ({"after_completed"}, {"until_completed"}, {"after_completed", "until_completed"}, {"quest", "objectives"},
+         {"unless_quest", "objectives"})
 MAX_LINES, MAX_CHOICES, MAX_DEPTH = 16, 5, 2  # quest_dialogue.rs
 # The longest texts the shipped quests and trainers show: an answer has 26 letters, a line 420, an introduction 534.
 MAX_ANSWER, MAX_LINE, MAX_BODY, MAX_LABEL, MAX_GOAL = 26, 420, 534, 49, 60
+MAX_TOPICS = 4  # npc_interaction.rs MAX_EXPLAIN_TOPICS: the dialog has five buttons, one of them says goodbye
 MAX_SENTENCE = 25  # (R) words; for readers of ten years
 MAX_ENEMY_LEVEL = 5  # (R) a level 1 Brawler has 500 health and needs about three blows
-MAX_LEG = 2600  # (R) metres in a straight line from one step to the next; five and a half minutes on foot
+MAX_LEG = 2600  # (R) metres in a straight line from one step to the next; five and a half minutes on foot. Further needs a word about the map
+IN_SIGHT = 12  # (R) metres; a giver this near is not absent when the next offer opens
 QUEST_FIELDS = {
     "id", "title_string_id", "giver_npc_id", "prerequisite_quest_ids", "prerequisite_any_quest_ids",
     "excludes_quest_ids", "min_level", "job", "members_only", "enabled", "live_event", "repeatable", "repeat_hours",
@@ -67,10 +75,13 @@ def read(path):
 def records(folder):
     return [row for path in sorted(folder.glob("*.json")) for row in read(path)["records"]]
 
+FORMATS = (2, 3, 4)  # a check of another kind of pack sets its own
+
 
 class Checker:
     def __init__(self, pack, client, show=False):
         self.show = show
+        RANGES.update(STRETCHES.get(read(pack / "mod.json")["id"], {}))
         self.pack, self.client, self.errors, self.used = pack, client, [], set()
         self.text = {int(k): v for k, v in read(pack / "text" / "en_us.json").items()}
         self.quests, self.npcs = records(pack / "server" / "quests"), records(pack / "server" / "npcs")
@@ -78,7 +89,8 @@ class Checker:
         self.base_quests = {q["id"]: q for q in records(CONTENT / "quests")}
         self.base_npcs = {n["npc_id"]: n for n in records(CONTENT / "npcs")}
         self.base_nodes = read(CONTENT / "quest_nodes.json")
-        self.items = {row[0] for row in read(TOOLS / "release" / "item-table.json")["rows"]}
+        self.items = {row[0] for name in ("item-table.json", "item-table-supplement.json")
+                      for row in read(TOOLS / "release" / name)["rows"]}
         enemies = read(CONTENT / "enemies.json")
         self.enemies = {row["id"]: row["actor_kind_id"] for value in enemies.values() if isinstance(value, list)
                         for row in value if isinstance(row, dict) and "actor_kind_id" in row}
@@ -89,6 +101,8 @@ class Checker:
             kind = self.enemies.get(camp["definition"])
             self.in_field[kind] = max(self.in_field.get(kind, 0), camp["level"])
             self.camp_places.setdefault(kind, []).extend(bodies[m] for m in camp.get("members", []) if m in bodies)
+        doors = pack / "server" / "entrances.json"
+        self.doors = read(doors)["entrances"] if doors.exists() else []
         self.minigames = self.open_games()
         self.tricks = [(model["adr"].split("_")[0], {trick["id"] for trick in model.get("tricks", [])})
                        for model in read(CONTENT / "pets.json")["models"]]
@@ -96,6 +110,11 @@ class Checker:
         self.rows, self.names = self.games_window(), {}
         self.races = {row["game_id"] for row in read(CONTENT / "kart_rows.json")["rows"]}
         self.stand_ins, self.legs = [], []
+        # Someone whose body is a row of npc_spawns_extra.json stands in the world although the own row has no place.
+        for row in read(CONTENT / "npc_spawns_extra.json")["records"]:
+            if row.get("content_key") in self.base_npcs:
+                npc = self.base_npcs[row["content_key"]]
+                npc.update({key: row[key] for key in ("model_id", "position") if not npc.get(key)}, placement="extra")
         self.npc_ids = {**self.base_npcs, **{n["npc_id"]: n for n in self.npcs}}
         self.client_keys, self.models = self.read_client() if client else (None, None)
 
@@ -247,33 +266,67 @@ class Checker:
             elif can != {species for species, tricks in self.tricks if tricks} and not all(re.search(rf"\b{species}\b", text) for species in can):
                 self.fail(where, f"only some pets have this trick, and the goal does not say so: {sorted(can)}")
 
-    def compass(self, where, text_id, giver):
-        """A direction in a text must fit the map: 'south of X' is seen from X, any other from the place named first or from the giver."""
+    def compass(self, where, text_id, giver, legs=()):
+        """A direction in a text must fit the map: 'south of X' is seen from X, any other from the place named first or from the giver.
+        Without a place of the map it must fit one of the `legs`, the walks from step to step that the text can mean."""
         for sentence in re.split(r"(?<=[.!?])\s", self.text.get(text_id, "")):
             for word in re.findall(rf"\b({'|'.join(sorted(WINDS, key=len, reverse=True))})\b", sentence.lower()):
                 named = [name for name in MAP if name in sentence]
                 start = next((name for name in named if f"{word} of {name}" in sentence), None)
                 target = next((name for name in named if name != start), None)
+                if not target and any(self.off(word, *leg) <= 45 for leg in legs):
+                    continue
                 if not target:
                     self.fail(where, f"says {word}, but names no place that is on the checker's map: {sentence[:70]!r}")
                     continue
                 here = MAP[start] if start else giver
                 north, east = MAP[target][0] - here[0], MAP[target][1] - here[1]
-                off = abs((math.degrees(math.atan2(east, north)) - 45 * WINDS.index(word) + 180) % 360 - 180)
-                if off > 30:
+                if self.off(word, here, MAP[target]) > 30:
                     real = WINDS[round(math.degrees(math.atan2(east, north)) / 45) % 8]
                     self.fail(where, f"says {word}, but {target} is {real}")
 
+    @staticmethod
+    def off(word, here, there):
+        """Degrees between a compass word and the way from here to there."""
+        way = math.degrees(math.atan2(there[1] - here[1], there[0] - here[0]))
+        return abs((way - 45 * WINDS.index(word) + 180) % 360 - 180)
+
+    @staticmethod
+    def parts(gate):
+        """A person has one gate, or a list of gates that must all be open."""
+        return gate if isinstance(gate, list) else [gate]
+
     def together(self, first, second, done_before):
         """Whether two people with these gates can stand in the world at the same time."""
+        return not any(self.apart(one, other, done_before) for one in self.parts(first) for other in self.parts(second))
+
+    def apart(self, first, second, done_before):
         for one, other in ((first, second), (second, first)):
             end, start = one.get("until_completed"), other.get("after_completed", other.get("quest"))
-            if end and start and (start == end or end in done_before(start)):
-                return False
+            if end and start and (end == other.get("after_completed") or end in done_before(start)):
+                return True
+            if one.get("unless_quest") and one["unless_quest"] == other.get("quest") and {*other["objectives"]} <= {*one["objectives"]}:
+                return True
+            if one.get("quest") and one.get("quest") == other.get("quest") and not {*one["objectives"]} & {*other["objectives"]}:
+                return True
+            if one.get("quest") and other.get("quest") and one["quest"] in done_before(other["quest"]):
+                return True
             if "quest" in one and other.get("after_completed") and (
                     other["after_completed"] == one["quest"] or one["quest"] in done_before(other["after_completed"])):
-                return False
-        return True
+                return True
+        return False
+
+    def level_wanted(self, quest):
+        """The level at which this quest may begin: a story that starts here must not stop a player before a battle."""
+        ours = {q["id"]: q["prerequisite_quest_ids"] for q in self.quests}
+        if any(need in ours for need in quest["prerequisite_quest_ids"]):
+            return 1
+        story, size = {quest["id"]}, 0
+        while size != len(story):
+            size = len(story)
+            story |= {i for i, needs in ours.items() if story & {*needs}}
+        return max([fight["entry"]["min_combat_level"] for fight in getattr(self, "fights", [])
+                    if story & {*fight["entry"].get("quest_ids", [])}], default=1)
 
     def two_places(self, done_before):
         """One person seen twice needs a line that says so; the row names it."""
@@ -327,17 +380,19 @@ class Checker:
             self.fail(where, f"model {model} is not in the client")
 
     def format(self):
-        """What the server and the launcher ask of a format 2 pack."""
+        """What the server and the launcher ask of a pack with new things."""
         pack, manifest = self.pack, read(self.pack / "mod.json")
-        if manifest["format"] != 2 or manifest["id"] != pack.name:
-            self.fail("mod.json", "needs format 2, and the folder's name as its id")
+        if manifest["format"] not in FORMATS or manifest["id"] != pack.name:
+            self.fail("mod.json", f"needs format {' or '.join(map(str, FORMATS))}, and the folder's name as its id")
+        if manifest["format"] < 4 and any(re.search(r'"job_xp": \{[^}]*"0":', json.dumps(quest)) for quest in self.quests):
+            self.fail("mod.json", "needs format 4: a quest pays job XP to whatever job is being played")
         story = [pack / "server" / "jobs.json"]
         for part in ("quests", "npcs"):
             found = sorted((pack / "server" / part).glob("*.json"))
             story += found
-            if [path.name for path in found] != [f"{pack.name}.json"]:
+            if [path.name for path in found] != [f"{pack.name}.json"] and (found or 2 in FORMATS):
                 self.fail(part, f"must be one file called {pack.name}.json, so that it never meets another pack's")
-        self.size = sum(path.stat().st_size for path in story)
+        self.size = sum(path.stat().st_size for path in story if path.exists())
         if self.size > MAX_STORY_BYTES:
             self.fail("size", "quests, NPCs and jobs.json are over 4 MB")
         if len(self.text) > MAX_TEXTS or (pack / "text" / "en_us.json").stat().st_size > MAX_TEXT_BYTES:
@@ -368,22 +423,22 @@ class Checker:
                     before[quest_id] |= {need} | done_before(need)
             return before[quest_id]
 
-        gates = {n["npc_id"]: n["quest_gate"] for n in self.npcs if "quest_gate" in n}
-        for npc, gate in list(gates.items()):
-            named = {gate[k] for k in ("after_completed", "until_completed", "quest") if k in gate}
-            goals = {goal["id"] for goal in quests.get(gate.get("quest"), {}).get("objectives", [])}
+        gates = {n["npc_id"]: list(self.parts(n["quest_gate"])) for n in self.npcs if "quest_gate" in n}
+        for npc, gate in ((npc, gate) for npc, parts in gates.items() for gate in list(parts)):
+            named = {gate[k] for k in ("after_completed", "until_completed", "quest", "unless_quest") if k in gate}
+            goals = {goal["id"] for goal in quests.get(gate.get("quest", gate.get("unless_quest")), {}).get("objectives", [])}
             if set(gate) not in GATES or not named <= quests.keys() or not set(gate.get("objectives", [])) <= goals:
                 self.fail(f"npc {npc}", "has a quest_gate the format does not know, or one for a quest or goal that is not here")
-                del gates[npc]
+                gates[npc].remove(gate)
         for quest in self.quests:
             needs = [(quest["giver_npc_id"], None)] + [(g["npc_id"], g["id"]) for g in quest["objectives"] if "npc_id" in g]
-            for npc, goal in needs:
-                gate = gates.get(npc, {})
-                if "quest" in gate and (gate["quest"] != quest["id"] or goal not in gate["objectives"]):
+            for npc, goal, gate in ((npc, goal, gate) for npc, goal in needs for gate in gates.get(npc, [])):
+                if "quest" in gate and (gate["quest"] != quest["id"] or goal not in gate["objectives"]) or (
+                        gate.get("unless_quest") == quest["id"] and goal in gate["objectives"]):
                     self.fail(f"quest {quest['id']}", f"npc {npc} is not there for it")
                 if "after_completed" in gate and gate["after_completed"] not in done_before(quest["id"]):
                     self.fail(f"quest {quest['id']}", f"npc {npc} may not have come yet")
-                if "until_completed" in gate and (quest.get("repeatable") or quest["id"] not in done_before(gate["until_completed"])):
+                if "until_completed" in gate and (quest.get("repeatable") or quest["id"] not in {gate["until_completed"], *done_before(gate["until_completed"])}):
                     self.fail(f"quest {quest['id']}", f"npc {npc} may already have left")
         self.two_places(done_before)
         self.next_offer(done_before)
@@ -395,6 +450,9 @@ class Checker:
             last = quest["objectives"][-1].get("npc_id") if quest["objectives"] else None
             for other in self.quests if last != quest["giver_npc_id"] else []:
                 if other["giver_npc_id"] != quest["giver_npc_id"] or other is quest or other["id"] in done_before(quest["id"]):
+                    continue
+                ends = [self.npc_ids.get(npc, {}).get("position") for npc in (last, quest["giver_npc_id"])]
+                if all(ends) and math.dist(*ends) < IN_SIGHT:
                     continue
                 if not any(quest["id"] in done_before(need) for need in done_before(other["id"])):
                     self.fail(f"quest {quest['id']}", f"ends at npc {last}, but quest {other['id']} of its absent giver may open there")
@@ -420,6 +478,8 @@ class Checker:
                 spots.append(self.npc_ids.get(goal["npc_id"], {}).get("position"))
             elif "position" in goal:
                 spots.append(goal["position"])
+            elif goal["kind"] == "complete_dungeon":
+                spots += [door["at"] for door in self.doors if door["fight"] == goal["encounter_id"]]
             elif goal["kind"] == "collect_node":
                 spots += [s["position"] for s in self.nodes["spawns"] if pools.get(s["pool_key"]) == goal["node_type"]][:1]
             elif goal["kind"] == "defeat":
@@ -432,15 +492,20 @@ class Checker:
         for quest in self.quests:
             where = f"quest {quest['id']}"
             if spots := [(spot[0], spot[2]) for spot in self.places(quest)]:
-                self.compass(where, quest["intro_text_string_id"], spots[0])
-                self.compass(where, quest["end_text_string_id"], spots[-1])
+                walks = list(zip(spots, spots[1:])) + [(spots[0], spot) for spot in spots[1:]]
+                self.compass(where, quest["intro_text_string_id"], spots[0], walks)
+                self.compass(where, quest["end_text_string_id"], spots[-1], [
+                    (spots[-1], (place[0], place[2])) for other in self.quests if quest["id"] in other["prerequisite_quest_ids"]
+                    for place in self.places(other)[:1]])
                 for goal in quest["objectives"]:
-                    self.compass(where, goal["text_string_id"], spots[0])
+                    self.compass(where, goal["text_string_id"], spots[0], walks)
                     here = self.npc_ids.get(goal.get("npc_id"), {}).get("position")
                     for text_id in re.findall(r'"text_id": (\d+)', json.dumps(goal.get("lines", []))):
                         self.compass(where, int(text_id), (here[0], here[2]) if here else spots[0])
-            if quest.get("job") or quest.get("members_only") or quest.get("min_level", 1) > 1 or quest.get("live_event"):
+            if quest.get("job") or quest.get("members_only") or quest.get("live_event"):
                 self.fail(where, "is closed to a new player")
+            if quest.get("min_level", 1) != (level := self.level_wanted(quest)):
+                self.fail(where, f"must have min_level {level}: only a story's first quest asks for a level, that of its hardest battle")
             if quest.get("repeatable", False) != ("repeat_hours" in quest):
                 self.fail(where, "repeatable and repeat_hours go together")
             if odd := quest.get("acceptance", {}).keys() - ACCEPTANCE_FIELDS:
@@ -465,12 +530,12 @@ class Checker:
                     self.leg(where, self.npc_ids[last]["position"], self.npc_ids[quest["giver_npc_id"]]["position"])
             spots = self.places(quest)
             for start, stop in zip(spots, spots[1:]):
-                self.leg(where, start, stop)
+                self.leg(where, start, stop, re.search(r"\bmap\b", self.text.get(quest["intro_text_string_id"], "")))
 
-    def leg(self, where, start, stop):
+    def leg(self, where, start, stop, told=False):
         metres = round(math.dist(start[::2], stop[::2]))
         self.legs.append((metres, where))
-        if metres > MAX_LEG:
+        if metres > MAX_LEG and not told:
             self.fail(where, f"{metres} metres from one step to the next")
 
     def run(self):
@@ -484,6 +549,11 @@ class Checker:
                 self.fail(where, "is already in the world")
             self.say(where, npc["name_string_id"], MAX_LABEL)
             self.say(where, npc["greeting_string_id"])
+            if len(npc.get("explainer_topics", [])) > MAX_TOPICS:
+                self.fail(where, f"more than {MAX_TOPICS} explainer topics; the server refuses the whole pack")
+            for topic in npc.get("explainer_topics", []):
+                self.say(where, topic["label_string_id"], MAX_LABEL)
+                self.say(where, topic["body_string_id"])
             if self.text.get(npc["name_string_id"]) != npc["name"]:
                 self.fail(where, "name and name text differ")
             given = {q["id"] for q in self.quests if q["giver_npc_id"] == npc["npc_id"]}
@@ -492,6 +562,8 @@ class Checker:
         for quest in self.quests:
             where = f"quest {quest['id']}"
             self.in_range(where, "quest", quest["id"])
+            if "quest_giver" not in self.npc_ids.get(quest["giver_npc_id"], {}).get("roles", ["quest_giver"]):
+                self.fail(where, f"npc {quest['giver_npc_id']} has no role quest_giver; the server never offers this quest")
             if quest["id"] in seen:
                 self.fail(where, "id used twice")
             seen.add(quest["id"])

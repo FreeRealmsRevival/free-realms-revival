@@ -774,6 +774,68 @@ fn quest_end_reply_49_14_uses_six_byte_header_and_quest_id() {
     );
 }
 
+/// The "!" row of a running quest beside Talk: there when a talk with this person is an open
+/// goal, alone or beside others, and not before.
+#[test]
+fn a_running_quest_has_a_row_only_when_a_talk_here_is_open() {
+    use osfr_tools::quest_engine::QuestEvent::TalkToNpc;
+    // Carlos takes "Bringing Back Brazenfist" back; its goals here are ours.
+    const CARLOS: u64 = 9_000_000_042;
+    const QUEST: u32 = 3_030_004;
+    let data = content_dir();
+    let mut service = NpcInteraction::load(&data.join("npcs"), &data.join("stores.json")).unwrap();
+    let (zone, position) = service.location(CARLOS).unwrap();
+    let mut listed = |engine: &QuestEngine| {
+        let menu = service.interact(CARLOS, zone, position, Some(engine)).unwrap();
+        menu.options.iter().any(|option| option.action == NpcAction::TurnInQuest { quest_id: QUEST })
+    };
+    for ordered in [true, false] {
+        let talk = |id, npc_id| QuestObjective {
+            id,
+            required: 1,
+            description: "Talk".into(),
+            kind: ObjectiveKind::TalkToNpc { npc_id },
+        };
+        let definition = QuestDefinition {
+            id: QUEST,
+            title: "Synthetic quest".into(),
+            description: "Two talks".into(),
+            giver_npc_id: SAMANTHA,
+            turnin_npc_id: CARLOS,
+            prerequisite_quest_ids: Vec::new(),
+            requirements: QuestRequirements::default(),
+            ordered,
+            objectives: vec![talk(1, RICKY_DANGER), talk(2, CARLOS)],
+            reward: RewardGrant {
+                coins: 0,
+                items: Vec::new(),
+                job_xp: BTreeMap::new(),
+                sc: 0,
+                display: RewardDisplay {
+                    source_guid: CARLOS,
+                    player_guid: 7,
+                    reward_kind: 0,
+                    icon_id: 0,
+                    name_id: 0,
+                    rows: Vec::new(),
+                },
+            },
+        };
+        let limits = CharacterEligibility {
+            nonmember_quest_limit: 20,
+            member_quest_limit: 30,
+            ..Default::default()
+        };
+        let mut engine = QuestEngine::new(7, vec![definition], limits, None).unwrap();
+        assert!(engine.offer(QUEST, SAMANTHA).changed);
+        assert!(!listed(&engine), "not accepted yet");
+        assert!(engine.accept(QUEST).changed);
+        assert_eq!(listed(&engine), !ordered, "Ricky's talk is open, ordered: {ordered}");
+        assert!(engine.on_event(TalkToNpc { npc_id: RICKY_DANGER }).unwrap().changed);
+        assert!(listed(&engine), "the last goal is this talk, ordered: {ordered}");
+    }
+}
+
 #[test]
 fn named_target_npc_matches_active_quest_content_and_starts_turnin() {
     let data = content_dir();

@@ -169,7 +169,7 @@ impl Header {
         let mut seen = BTreeSet::new();
         for file in &self.files {
             // Without case: two names may be one file on Windows, Android and iOS.
-            if kind(&file.path) != Kind::Progress || !seen.insert(file.path.to_ascii_lowercase()) {
+            if !(kind(&file.path) == Kind::Progress || is_note(&file.path)) || !seen.insert(file.path.to_ascii_lowercase()) {
                 return Err(Error::Damaged("a file name"));
             }
         }
@@ -284,7 +284,8 @@ fn number(bytes: &[u8]) -> Result<(u32, &[u8])> {
 pub(crate) enum Kind {
     /// Travels.
     Progress,
-    /// Belongs to this device and stays: who may join, staff logs, developer and damaged copies.
+    /// Belongs to this device and stays: who may join, staff logs, leaderboards (they name the other
+    /// players of this server), developer and damaged copies.
     Local,
     /// Locks and leftovers.
     Junk,
@@ -300,12 +301,12 @@ pub(crate) fn kind(path: &str) -> Kind {
     let parts: Vec<&str> = plain.split('/').collect();
     let name = parts[parts.len() - 1];
     let folder = |name: &str| parts[..parts.len() - 1].contains(&name);
-    // `PACKS`: which mods the game of this device has. Every login writes it anew.
-    if name.ends_with(".lock") || name.ends_with(".tmp") || plain == PACKS
+    // `PACKS`: which mods the game of this device has. Every login writes it anew. The other two are no progress either.
+    if name.ends_with(".lock") || name.ends_with(".tmp") || [PACKS, PLACES, WORLD_FORMAT].contains(&plain.as_str())
         || matches!(name, "thumbs.db" | "desktop.ini" | ".ds_store" | LINEAGE) {
         return Kind::Junk;
     }
-    if folder("admin-audit") || folder("admin-backups") || folder("savestates")
+    if folder("admin-audit") || folder("admin-backups") || folder("savestates") || folder("leaderboards")
         || matches!(plain.as_str(), "whitelist.txt" | "whitelist-off.txt")
         || name.contains(".corrupt-")
     {
@@ -332,8 +333,19 @@ pub(crate) fn kind(path: &str) -> Kind {
     if saved && ours && parts.len() <= 4 && parts.iter().all(safe) { Kind::Progress } else { Kind::Unknown }
 }
 
+/// Servers before 0.8.0 do not know these two and send them with a world that a newer one has used. They are taken for
+/// what they are, and stay behind: a device has its own.
+pub(crate) fn is_note(path: &str) -> bool {
+    [PLACES, WORLD_FORMAT].contains(&path.to_ascii_lowercase().as_str())
+}
+
 /// What the server notes at a login beside the accounts (`osfr_tools::mods::named`).
 const PACKS: &str = "identity.accounts.packs.json";
+/// Who is inside just now (`osfr_tools::places`).
+const PLACES: &str = "identity.accounts.places.json";
+/// Which servers can read the world on this device (`osfr_tools::older_world`). Written by the first start of a new
+/// server, so with it two devices that were only updated would seem played on both.
+pub(crate) const WORLD_FORMAT: &str = "world-format.json";
 /// Beside the progress, so that both always move together.
 pub(crate) const LINEAGE: &str = "savesync.json";
 
@@ -346,10 +358,11 @@ mod tests {
         for path in ["identity.json", "characters/1.json", "characters/1.json.last-good", "gifts/1.json", "guilds.json"] {
             assert_eq!(kind(path), Kind::Progress, "{path}");
         }
-        for path in ["whitelist.txt", "admin-audit/1.json", "characters/savestates/a.json", "characters/1.json.corrupt-5"] {
+        for path in ["whitelist.txt", "admin-audit/1.json", "characters/savestates/a.json", "characters/1.json.corrupt-5",
+            "leaderboards/91.json", "leaderboards/91.damaged"] {
             assert_eq!(kind(path), Kind::Local, "{path}");
         }
-        for path in ["characters/.osfr-gateway.lock", "character.json.gateway.lock", "savesync.json", "Savesync.JSON", "a.json.1.2.tmp", PACKS] {
+        for path in ["characters/.osfr-gateway.lock", "character.json.gateway.lock", "savesync.json", "Savesync.JSON", "a.json.1.2.tmp", PACKS, PLACES, WORLD_FORMAT] {
             assert_eq!(kind(path), Kind::Junk, "{path}");
         }
         for path in [
@@ -427,6 +440,31 @@ mod tests {
             odd.header = odd.header.seal().unwrap();
             assert!(refused(&odd), "{name:?}");
         }
+    }
+
+    /// What a server before 0.8.0 sends after it went back to a world of a newer one.
+    #[test]
+    fn the_notes_of_a_newer_server_are_let_through_and_stay_behind() {
+        use osfr_tools::{account::{AccountFlags, SlotPolicy}, account_store::AccountStore};
+        let mut sent = world(&[(PLACES, b"{}"), (WORLD_FORMAT, b"{}"), ("marketplace.json", b"{}")]);
+        let mut store = AccountStore::new();
+        store.create_account(sha256(b"local"), AccountFlags::NEW_ACCOUNT, SlotPolicy { max_characters: 6 }).unwrap();
+        let path = std::env::temp_dir().join(format!("savesync-notes-{}.json", std::process::id()));
+        store.save(&path).unwrap();
+        let accounts = Accounts::read(&std::fs::read(&path).unwrap()).unwrap();
+        sent.files[0] = accounts.with_owner_keys(Vec::new()).unwrap();
+        std::fs::remove_file(&path).unwrap();
+        (sent.header.files[0].size, sent.header.files[0].sha256) = (sent.files[0].len() as u32, hex(&sha256(&sent.files[0])));
+        sent.header = sent.header.seal().unwrap();
+        let sent = Snapshot::decode(&sent.encode().unwrap()).unwrap();
+        let root = std::env::temp_dir().join(format!("savesync-notes-{}", std::process::id()));
+        let device = crate::Device { name: "PC".into(), server: Version(0, 8, 0), login_key: [1; 32] };
+        let here = crate::World::open(&root, device, None).unwrap();
+        here.import(&sent, crate::Replace::IfNewer).unwrap();
+        let there = |name: &str| root.join("state").join(name).exists();
+        assert!(there("marketplace.json") && there(accounts::FILE) && !there(PLACES) && !there(WORLD_FORMAT));
+        assert!(crate::world::whole(&root.join("state")).unwrap(), "one cut off at its last step can be finished");
+        std::fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]

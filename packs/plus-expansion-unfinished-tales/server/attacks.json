@@ -1,0 +1,92 @@
+{
+ "attacks": {
+  "tales_ink": {
+   "kind": "burst",
+   "at": "target",
+   "range": 18,
+   "radius": 3,
+   "hit": 1.2,
+   "windup_ms": 400,
+   "land_effect": 15194,
+   "note": "(R) The Unfinished Tales: the clerk's inkwell lands where the player stood. Timing and size chosen by us; the effect is the client's."
+  },
+  "tales_queen_jump": {
+   "kind": "burst",
+   "at": "self",
+   "radius": 5,
+   "hit": 1.2,
+   "windup_ms": 500,
+   "land_effect": 5336,
+   "note": "(R) The Unfinished Tales: Queen Verda lands with both feet. Timing and size chosen by us; the effect is the client's, as verda_fall has it."
+  },
+  "tales_slush": {
+   "kind": "burst",
+   "at": "target",
+   "range": 18,
+   "radius": 3,
+   "hit": 1.2,
+   "windup_ms": 400,
+   "land_effect": 16116,
+   "note": "(R) The Unfinished Tales: a load of slush lands where the player stood. Timing and size chosen by us; the effect is the client's."
+  },
+  "tales_grave": {
+   "kind": "burst",
+   "at": "target",
+   "range": 18,
+   "radius": 3,
+   "hit": 1.6,
+   "windup_ms": 500,
+   "animation": 1111,
+   "land_effect": 15194,
+   "note": "(R) The Unfinished Tales: the thing in the ground reaches for the spot where the player stood. Timing and size chosen by us; the animation and the effect are the client's."
+  },
+  "tales_crack": {
+   "kind": "burst",
+   "at": "self",
+   "radius": 6,
+   "hit": 1.6,
+   "windup_ms": 500,
+   "animation": 1133,
+   "effect": 5622,
+   "land_effect": 15626,
+   "note": "(R) The Unfinished Tales: the dream cracks around the General. Timing and size chosen by us; the animation and the effects are the client's, as geoffrey_dark_burst has them."
+  },
+  "tales_wither": {
+   "kind": "burst",
+   "at": "self",
+   "radius": 6,
+   "hit": 1.6,
+   "windup_ms": 500,
+   "animation": 1011,
+   "land_effect": 15194,
+   "riders": [
+    {
+     "status": "slow",
+     "ms": 3000
+    }
+   ],
+   "note": "(R) The Unfinished Tales: Mari's Withering Touch around her. Timing, size and the slow step after it are chosen by us; the animation and the effect are the client's."
+  },
+  "tales_rootfang": {
+   "kind": "burst",
+   "at": "target",
+   "range": 16,
+   "radius": 3.5,
+   "hit": 1.4,
+   "windup_ms": 400,
+   "land_effect": 15626,
+   "note": "(R) The Unfinished Tales: Rootfang breaks out of the ground where the player stood. Timing and size chosen by us; the effect is the client's."
+  },
+  "tales_overlord": {
+   "kind": "burst",
+   "at": "self",
+   "radius": 6.5,
+   "hit": 1.6,
+   "windup_ms": 500,
+   "animation": 1133,
+   "effect": 5622,
+   "land_effect": 15626,
+   "note": "(R) The Unfinished Tales: the shadow lets go of all its cold at once. Timing and size chosen by us; the animation and the effects are the client's, as geoffrey_dark_burst has them."
+  }
+ }
+}

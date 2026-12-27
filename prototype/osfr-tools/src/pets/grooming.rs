@@ -15,7 +15,7 @@
 //! values are reconstructed (R) and live in the `pets.json` `care.groom` block.
 
 use super::{
-    KitRole, NOTIFY_GROOM, NOTIFY_GROOM_END, NOTIFY_UNLOCK, Need, PetBusy, PetNeeds, PetService,
+    CareWork, KitRole, NOTIFY_GROOM, NOTIFY_GROOM_END, NOTIFY_UNLOCK, Need, PetBusy, PetNeeds, PetService,
     PetWire, SourceTag, add_need, decayed, fitted_item, pet_status_packet,
     pet_utility_notify_packet, spend_one,
 };
@@ -338,6 +338,7 @@ impl PetService {
             return wire;
         };
         self.earn_bump("pet_groom", 1);
+        self.note_care(CareWork::Groom, now_ms / 1_000);
         let needs = self
             .pet(active.pet_id)
             .and_then(|pet| decayed(&self.content.need_policy, pet, true, now_ms / 1_000));

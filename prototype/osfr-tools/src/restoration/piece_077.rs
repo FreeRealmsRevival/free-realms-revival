@@ -36,6 +36,7 @@
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 /// `PacketPointOfInterestDefinitionRequest` (client asks for the destination list).
 pub const POINT_OF_INTEREST_DEFINITION_REQUEST_OPCODE: u16 = 56;
@@ -1030,8 +1031,8 @@ impl WarpState {
 /// "Warpstones"). The request layouts and the destination rows are recovered.
 #[derive(Clone, Debug, Default)]
 pub struct WarpRegistry {
-    destinations: Vec<WarpDestination>,
-    definitions: Vec<PointOfInterestDefinition>,
+    destinations: Arc<Vec<WarpDestination>>,
+    definitions: Arc<Vec<PointOfInterestDefinition>>,
     attuned: BTreeSet<i32>,
     rules: WarpRules,
     last_travel_ms: Option<u64>,
@@ -1045,7 +1046,7 @@ pub struct WarpRegistry {
     /// EV: marker id -> the `event_calendar.json` event it is listed for (Halloween Harry or
     /// Candi Ivy), and the events running now; a row whose event is not running is neither in
     /// the `57` table nor travelled to.
-    events: BTreeMap<i32, String>,
+    events: Arc<BTreeMap<i32, String>>,
     running: BTreeSet<String>,
 }
 
@@ -1076,7 +1077,7 @@ const INTERIOR_DEPTH_M: f32 = 3.0;
 impl WarpRegistry {
     pub fn new(destinations: Vec<WarpDestination>) -> Self {
         Self {
-            destinations,
+            destinations: destinations.into(),
             ..Self::default()
         }
     }
@@ -1084,8 +1085,8 @@ impl WarpRegistry {
     /// The curated warpstone set with its client-visible rows.
     pub fn curated() -> Self {
         Self {
-            destinations: CURATED.iter().map(curated_destination).collect(),
-            definitions: curated_definitions(),
+            destinations: CURATED.iter().map(curated_destination).collect::<Vec<_>>().into(),
+            definitions: curated_definitions().into(),
             ..Self::default()
         }
     }
@@ -1100,8 +1101,8 @@ impl WarpRegistry {
         requires: BTreeMap<i32, i32>,
     ) -> Self {
         Self {
-            destinations,
-            definitions,
+            destinations: destinations.into(),
+            definitions: definitions.into(),
             requires: Box::new(requires),
             atlas: Some(undiscovered),
             ..Self::default()
@@ -1124,7 +1125,7 @@ impl WarpRegistry {
 
     /// EV: the markers that exist only for an event (marker id -> event key).
     pub fn set_event_rows(&mut self, events: BTreeMap<i32, String>) {
-        self.events = events;
+        self.events = events.into();
     }
 
     /// EV: follow the events running now (`EventCalendar::active_at`, the one gate). True when a

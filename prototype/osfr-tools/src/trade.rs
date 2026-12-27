@@ -907,6 +907,11 @@ impl TradeService {
         Err(TradeError::UnknownSession)
     }
 
+    /// Nothing for [`Self::maintain`] to look at.
+    pub fn is_idle(&self) -> bool {
+        self.pending.is_empty() && self.sessions.is_empty()
+    }
+
     /// Housekeeping, safe to call after every routed message and on a timer: closes invites
     /// and sessions whose player left the game (status 2), moved to another zone instance (this
     /// covers a battle instance), walked out of reach, or ran out of time (status 8, toast

@@ -390,9 +390,16 @@ impl Session {
     /// player's clothes goes out through here.
     pub(super) fn queue(&mut self, message: &[u8]) -> Result<(), Box<dyn std::error::Error>> {
         let inner = message.strip_prefix(&[5, 0, 1]).and_then(|rest| rest.get(4..));
+        let [before, after] = self.voice_around(inner);
+        if let Some(stop) = before {
+            self.queue_shared_message(&wrap_application(&stop))?;
+        }
         match inner.and_then(|inner| self.gateway.as_seen(inner)) {
             Some(seen) => self.sender.queue_message(&wrap_application(&seen))?,
             None => self.sender.queue_message(message)?,
+        }
+        if let Some(start) = after {
+            self.queue_shared_message(&wrap_application(&start))?;
         }
         Ok(())
     }

@@ -27,7 +27,8 @@ impl Client {
             let distance = position.iter().zip(self.at.position).map(|(a, b)| (a-b).powi(2)).sum::<f32>();
             (t["npc"].as_u64().unwrap(), position, distance)
         }).min_by(|a, b| a.2.total_cmp(&b.2)).unwrap();
-        assert!(distance < 15.0_f32.powi(2), "quest {quest}: no nearby board");
+        // A goal that names the Games window needs no board near its giver.
+        assert!(packs::OURS.contains(&quest) || distance < 15.0_f32.powi(2), "quest {quest}: no nearby board");
         if let Some(i) = click {
             assert_eq!(q.objectives[i]["actor_guid"], table);
             assert_eq!(counts(&self.game, quest)[i], 0);

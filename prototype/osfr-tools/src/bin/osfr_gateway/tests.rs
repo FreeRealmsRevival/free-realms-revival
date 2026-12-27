@@ -240,6 +240,8 @@ fn pose_only_saves_are_coalesced_and_flushed_by_tick() {
     session.gateway.handle(&wrap(&[10, 0])).unwrap();
     let start = session.gateway.state().clone();
     let saved_x = || -> f32 {
+        // Through the store first: a position is written behind the loop.
+        osfr_tools::game_store::read_snapshot(&session_path(&scratch)).unwrap();
         let text = fs::read_to_string(&session_path(&scratch)).unwrap();
         let doc: serde_json::Value = serde_json::from_str(&text).unwrap();
         doc["character"]["position"][0].as_f64().unwrap() as f32

@@ -11,10 +11,12 @@ mod download;
 mod hosted_reports;
 mod modding;
 mod moving;
+mod operator_terms;
 mod own_world;
 mod packs;
 mod problem;
 mod redesign;
+mod remove_mod;
 mod runner;
 mod shared_id;
 mod strangers;
@@ -25,6 +27,7 @@ mod theme;
 
 use controller::{Controller, Navigation};
 use eframe::egui::{self, Color32, RichText, Vec2};
+use osfr_launcher::address::Address;
 use osfr_launcher::{
     Ending, Game, LaunchPlan, LaunchSettings, LocalLoginStub, LoginProvider, Protection, SessionToken,
     UNPROTECTED,
@@ -52,6 +55,15 @@ use std::{
 };
 
 const AUTH_BROKER_PORT: u16 = 20043;
+
+/// For the title bar and the taskbar. On a Mac an empty one: the app's own icon stays in the Dock, where eframe would put
+/// this one, or without any its own "e".
+fn window_icon() -> egui::IconData {
+    if cfg!(target_os = "macos") {
+        return egui::IconData::default();
+    }
+    eframe::icon_data::from_png_bytes(include_bytes!("../../packaging/icon/icon-256.png")).unwrap_or_default()
+}
 
 fn load_banner(ctx: &egui::Context) -> Result<egui::TextureHandle, String> {
     // (R) Fit bundled art to the current limit, including before the first frame.
@@ -166,6 +178,7 @@ fn server_message(
             outcome.tag
         ),
         Some(Err(error)) if error == osfr_launcher::DISK_FULL => error.clone(),
+        Some(Err(error)) if error.starts_with(release::NOT_UPDATED) => format!("{error} You can play what is installed; the next start tries the update again."),
         Some(Err(error)) if had_server => format!(
             "Could not check for an update of your own world ({}). You can play what is installed.",
             reason(error)
@@ -227,13 +240,11 @@ pub(crate) fn short_fingerprint(identity: &[u8; 32]) -> String {
         .join("-")
 }
 
-pub(crate) const BAD_ADDRESS: &str = "Use an address like 203.0.113.7:20042.";
+pub(crate) const BAD_ADDRESS: &str = "Use an address like 203.0.113.7:20042 or friend.example.org:20042.";
 
-/// A realm or account address a login can go to: a literal IP with its port. The login never looks
-/// up a host name, so such a realm could be listed but never played.
-pub(crate) fn realm_address(address: &str) -> Option<std::net::SocketAddr> {
-    let address: std::net::SocketAddr = address.trim().parse().ok()?;
-    (address.port() != 0 && auth::broker_ip_allowed(address.ip())).then_some(address)
+/// A realm or account address a login can go to: an IP address or a host name, with its port.
+pub(crate) fn realm_address(address: &str) -> Option<Address> {
+    Address::parse(address)
 }
 
 /// The broker listens on the realm host's address, by default one port above the login; a host with ports of its own is
@@ -241,10 +252,8 @@ pub(crate) fn realm_address(address: &str) -> Option<std::net::SocketAddr> {
 /// a host on loopback or a LAN/VPN address shares it (Security Model decision 2).
 /// Nothing for an address that cannot be read, never this computer instead.
 pub(crate) fn default_broker(address: &str) -> String {
-    address
-        .trim()
-        .parse::<std::net::SocketAddr>()
-        .map(|realm| std::net::SocketAddr::new(realm.ip(), realm.port().checked_add(1).unwrap_or(AUTH_BROKER_PORT)).to_string())
+    realm_address(address)
+        .map(|realm| Address { port: realm.port.checked_add(1).unwrap_or(AUTH_BROKER_PORT), ..realm }.to_string())
         .unwrap_or_default()
 }
 
@@ -389,6 +398,7 @@ fn start_local(
     let mut login = Box::new(RealmLogin {
         profile_id: LOCAL_PROFILE.into(),
         broker: Some(realm.broker),
+        realm: None,
     });
     let plan = LaunchPlan::build(
         client,
@@ -480,6 +490,8 @@ struct RealmLogin {
     profile_id: String,
     /// L070: this PC's own realm, logged in at the address the launcher started it on.
     broker: Option<std::net::SocketAddr>,
+    /// The address of a friend's realm, and where it was found.
+    realm: Option<(Address, std::net::IpAddr)>,
 }
 
 impl RealmLogin {
@@ -501,7 +513,10 @@ impl LoginProvider for RealmLogin {
     fn session(&mut self, endpoint: &str) -> osfr_launcher::Result<SessionToken> {
         match self.broker {
             Some(broker) => auth::login_local(&self.profile_id, broker).map_err(auth_error_message),
-            None => self.session_with(endpoint, auth::load_profile, auth::login),
+            None => {
+                let realm = self.realm.as_ref().map(|(address, ip)| (address, *ip));
+                self.session_with(endpoint, auth::load_profile, |profile| auth::login_beside(profile, realm))
+            },
         }
     }
 }
@@ -509,7 +524,7 @@ impl LoginProvider for RealmLogin {
 pub(crate) fn auth_error_message(error: AuthError) -> String {
     match error {
         AuthError::Refused => {
-            "The server refused the login. Another player may have that name, or the host only lets in people on a list. Join again with another name, or ask the host to add yours.".into()
+            "The server refused the login. Another player may have that name, the host may only let in people on a list, or the server may want a shared ID (sign in under Advanced settings). Try another name, or ask the host.".into()
         }
         AuthError::WrongServerIdentity => {
             "Stopped: this server shows a different identity than the one you joined. Someone else may be pretending to be it. Ask the person who runs it, outside the game, before you join it again.".into()
@@ -601,6 +616,13 @@ fn take_reply<T>(slot: &mut Option<mpsc::Receiver<T>>) -> Option<T> {
     reply
 }
 
+fn not_saved(log: &Path) -> String {
+    format!("The game has closed, but the last moments in your world may not be saved. This file says more: {}", log.display())
+}
+
+/// The game is over and the world on this computer still saves.
+const SAVING: &str = "The game has closed. Your world is being saved...";
+
 pub(crate) struct Launcher {
     banner: egui::TextureHandle,
     art: theme::UiArt,
@@ -646,6 +668,7 @@ pub(crate) struct Launcher {
     /// Server browser: the Servers tab, its list and search.
     servers_page: bool,
     browser: Vec<osfr_launcher::directory::Listing>,
+    numbers: osfr_launcher::numbers::Asker,
     browser_rx: Option<mpsc::Receiver<osfr_launcher::directory::Listings>>,
     /// Which of the two server lists failed, for the Servers tab.
     browser_problems: Vec<String>,
@@ -659,6 +682,8 @@ pub(crate) struct Launcher {
     shared_id: shared_id::SharedId,
     /// Who may play with others (`age_gate.rs`): the answer, and the question on screen.
     age: age_gate::Age,
+    /// Whether the host accepted the terms for running a server (`operator_terms.rs`). `None`: not looked yet.
+    operator_terms: Option<Result<bool, String>>,
     counting: counting::Counting,
     /// The host has read that listing shows their home address.
     list_warned: bool,
@@ -718,13 +743,16 @@ pub(crate) struct Launcher {
     pending_local: Option<mpsc::Receiver<Result<(Game, Option<Responder>, LocalRealm), String>>>,
     /// Of the start in `pending_local`.
     start_watch: Arc<StartWatch>,
+    /// The log of a server that ended badly while PLAY already waited for its end.
+    last_unsaved: Arc<std::sync::Mutex<Option<PathBuf>>>,
     /// Seconds until a start goes on that waits for a leftover lock (`own_world::wait_for_left_locks`).
     lock_wait: Arc<AtomicU64>,
     lock_told: bool,
     /// The player has heard that it takes longer.
     slow_told: bool,
     /// The last realm's servers, while they save and end.
-    stopping: Option<std::thread::JoinHandle<()>>,
+    /// Says when everything was saved, or else which log tells more.
+    stopping: Option<std::thread::JoinHandle<Result<(), PathBuf>>>,
     /// The folder holding `server/` (the launcher's own), and where its releases come from.
     launcher_dir: Option<PathBuf>,
     release: ReleaseSource,
@@ -833,8 +861,10 @@ impl Launcher {
             problem: problem::Problem::new(cc),
             shared_id: shared_id::SharedId::default(),
             age: age_gate::Age::default(),
+            operator_terms: None,
             counting: counting::Counting::default(),
             browser: Vec::new(),
+            numbers: Default::default(),
             browser_rx: None,
             browser_problems: Vec::new(),
             browser_search: String::new(),
@@ -865,6 +895,7 @@ impl Launcher {
             local: None,
             pending_local: None,
             start_watch: Arc::default(),
+            last_unsaved: Arc::default(),
             lock_wait: Arc::default(),
             lock_told: false,
             slow_told: false,
@@ -1146,21 +1177,26 @@ impl Launcher {
                 let _ = sender.send(Err(error));
                 return;
             }
+            // The game gets the IP address, the very one that the login goes to.
+            let realm = realm_address(&address).ok_or(AuthError::InvalidProfile).and_then(|realm| Ok((realm.resolve()?, realm)));
+            let (place, realm) = match realm {
+                Ok(found) => found,
+                Err(error) => {
+                    let _ = sender.send(Err(auth_error_message(error)));
+                    return;
+                }
+            };
             let mut login: Box<dyn LoginProvider + Send> = Box::new(RealmLogin {
                 profile_id,
                 broker: None,
+                realm: Some((realm, place.ip())),
             });
             // L071: a hosted realm (login on 20042) takes portraits on its gateway port, 20041.
-            let gateway = address
-                .parse::<std::net::SocketAddr>()
-                .ok()
-                .filter(|login| login.port() == osfr_launcher::local::LOGIN_PORT)
-                .map(|login| {
-                    std::net::SocketAddr::new(login.ip(), osfr_launcher::local::GATEWAY_PORT)
-                });
+            let gateway = (place.port() == osfr_launcher::local::LOGIN_PORT)
+                .then(|| std::net::SocketAddr::new(place.ip(), osfr_launcher::local::GATEWAY_PORT));
             let result = LaunchPlan::build(
                 &client,
-                &address,
+                &place.to_string(),
                 locale.as_deref(),
                 settings,
                 login.as_mut(),
@@ -1191,7 +1227,7 @@ impl Launcher {
         {
             return;
         }
-        if self.host && !self.age.allows(age_gate::Next::HostAndPlay) {
+        if self.host && !(self.age.allows(age_gate::Next::HostAndPlay) && self.may_host()) {
             return;
         }
         if self.client_job.is_some() {
@@ -1276,13 +1312,18 @@ impl Launcher {
         let watch = self.start_watch.clone();
         self.lock_wait = Arc::default();
         let wait = self.lock_wait.clone();
+        let unsaved = self.last_unsaved.clone();
         self.starting = self.servers.iter().find(|s| s.is_local()).map(|s| s.address.clone()).unwrap_or_default();
         self.message = starting("Starting your own world...");
         // Before the thread runs: a launcher that closes at once must wait for the last servers too.
         let last = watch.servers();
         std::thread::spawn(move || {
             // The last servers still hold the ports and the characters.
-            drop(stopping.map(std::thread::JoinHandle::join));
+            if let Some(Ok(Err(log))) = stopping.map(std::thread::JoinHandle::join)
+                && let Ok(mut last) = unsaved.lock()
+            {
+                *last = Some(log);
+            }
             drop(last);
             let cancelled = || watch.cancelled().map_err(|error| error.to_string());
             let ready = cancelled().and_then(|()| osfr_launcher::room_to_play(&root)).and_then(|()| ready_to_run()).and_then(|()| cancelled()).and_then(|()| {
@@ -1322,11 +1363,12 @@ impl Launcher {
 
     /// Stop the local realm away from the window: its servers save first (`LocalRealm`'s `drop`).
     fn stop_local(&mut self, ctx: &egui::Context) {
-        let Some(realm) = self.local.take() else { return };
+        let Some(mut realm) = self.local.take() else { return };
         let ctx = ctx.clone();
         self.stopping = Some(std::thread::spawn(move || {
-            drop(realm);
+            let saved = realm.stop();
             ctx.request_repaint();
+            saved
         }));
     }
 
@@ -1375,7 +1417,8 @@ impl Launcher {
         let (sender, result) = mpsc::channel();
         let (stopping, state, source) = (cancel.clone(), progress.clone(), self.release.clone());
         std::thread::spawn(move || {
-            let outcome = release::sync(&root.join("server"), &source, force, &stopping, |p| {
+            let keep = || osfr_launcher::world_backup::before_update(&root);
+            let outcome = release::sync_after(&root.join("server"), &source, force, &stopping, keep, |p| {
                 if let Ok(mut state) = state.lock() {
                     *state = p.clone();
                 }
@@ -1426,13 +1469,13 @@ impl Launcher {
             return;
         }
         let Some(offer) = self.launcher_update.as_mut() else { return };
-        let tag = offer.tag.clone();
+        let (tag, root) = (offer.tag.clone(), self.launcher_dir.clone());
         let (tx, rx) = mpsc::channel();
         let ctx = ctx.clone();
         offer.state = UpdateState::Installing(rx);
         std::thread::spawn(move || {
-            let result = std::env::current_exe()
-                .map_err(|e| format!("Could not locate the running launcher: {e}"))
+            let result = root.map_or(Ok(()), |root| osfr_launcher::world_backup::before_update(&root))
+                .and_then(|()| std::env::current_exe().map_err(|e| format!("Could not locate the running launcher: {e}")))
                 .and_then(|exe| release::update_launcher(
                     &ReleaseSource::launcher(),
                     &tag,
@@ -2097,7 +2140,7 @@ impl Launcher {
             ui,
             &self.art,
             &mut self.join_address,
-            "Realm address, for example 192.0.2.42:20042",
+            "Realm address, for example 192.0.2.42:20042 or friend.example.org:20042",
             Vec2::new(ui.available_width(), height),
             261,
         );
@@ -2676,12 +2719,20 @@ impl eframe::App for Launcher {
                     match result {
                         Ok((child, responder, realm)) => {
                             self.child = Some((child, responder));
+                            self.message = match realm.kept_world {
+                                Some(_) => "Your world now runs on a newer version.".into(),
+                                None => "Playing on this computer. Your own world stops when you close the game.".into(),
+                            };
+                            if realm.cards_shut {
+                                self.message += &format!(" Card games are closed for now, because another program uses port {}. They open by themselves once it's free.", osfr_launcher::CARD_PORT);
+                            }
+                            self.message += self.modding.told();
+                            if let Some(copy) = &realm.kept_world {
+                                self.message += &format!(" A copy from before the update is kept in {}", copy.display());
+                            }
                             self.local = Some(realm);
                             self.count_start();
                             self.start_announcer();
-                            self.message =
-                                "Playing on this computer. Your own world stops when you close the game."
-                                    .into();
                             self.tell_size_trouble();
                         }
                         Err(error) if self.runner.takes(&error, &self.starting) => self.message = "The game was not started.".into(),
@@ -2717,12 +2768,14 @@ impl eframe::App for Launcher {
                     match result {
                         Ok(child) => {
                             self.child = Some(child);
+                            self.runner.since = Some(Instant::now());
                             self.note_played();
                             self.count_start();
                             self.message = match self.packs.hint() {
                                 Some(hint) => format!("The game is starting. Keep the launcher open while you play. {hint}"),
                                 None => "The game is starting. Keep the launcher open while you play.".into(),
                             };
+                            self.message += self.modding.told();
                             self.tell_size_trouble();
                         }
                         Err(error) if error.starts_with(UNPROTECTED) => {
@@ -2742,24 +2795,35 @@ impl eframe::App for Launcher {
                 Err(mpsc::TryRecvError::Empty) => (),
             }
         }
-        if self.stopping.as_ref().is_some_and(std::thread::JoinHandle::is_finished) {
-            self.stopping = None;
+        if let Some(stopping) = self.stopping.take_if(|stopping| stopping.is_finished()) {
+            match stopping.join() {
+                Ok(Ok(())) if self.message == SAVING => self.message = "The game has closed. Your world is saved.".into(),
+                Ok(Err(log)) => self.message = not_saved(&log),
+                _ => (),
+            }
+        }
+        if let Some(log) = self.last_unsaved.lock().ok().and_then(|mut last| last.take()) {
+            self.message = format!("{} Your world starts again now.", not_saved(&log));
         }
         if let Some((child, _)) = self.child.as_mut() {
             match child.try_wait() {
                 Ok(Some(ending)) => {
                     self.problem.last_exit = child.exit_code();
+                    let parting = child.parting().map(|why| format!("The game has closed. {why}"));
                     self.stop_announcer();
                     self.child = None;
+                    self.wine_ran(self.problem.last_exit);
                     self.staff = admin::Panel::default();
                     self.stop_local(ctx);
                     self.message = match ending {
-                        Ending::Closed => "The game has closed.",
+                        Ending::Closed => parting.unwrap_or_else(|| {
+                            if self.stopping.is_some() { SAVING.into() } else { "The game has closed.".into() }
+                        }),
                         Ending::NeverStarted => {
-                            "Free Realms closed while starting. Please press Play again."
+                            "Free Realms closed while starting. Please press Play again.".into()
                         }
-                    }
-                    .into();
+                    };
+                    self.offer_newer_wine(); // never before PLAY
                 }
                 // Keep the client and its responder: it may still be running.
                 Err(_) => self.message = "The launcher cannot tell whether the game still runs.".into(),
@@ -3029,6 +3093,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             // A screenshot run must not take the keyboard from whoever is at the PC.
             .with_active(screenshot.is_none())
             .with_title("Free Realms Revival")
+            .with_icon(window_icon())
             .with_app_id("free-realms-revival"), // the name of the Linux menu entry
         renderer: eframe::Renderer::Glow,
         ..Default::default()
@@ -3499,7 +3564,7 @@ mod tests {
             ),
             (
                 AuthError::Refused,
-                "The server refused the login. Another player may have that name, or the host only lets in people on a list. Join again with another name, or ask the host to add yours.",
+                "The server refused the login. Another player may have that name, the host may only let in people on a list, or the server may want a shared ID (sign in under Advanced settings). Try another name, or ask the host.",
             ),
             (
                 AuthError::TryLater,
@@ -3532,6 +3597,7 @@ mod tests {
             let login = RealmLogin {
                 profile_id: "fixture".into(),
                 broker: None,
+                realm: None,
             };
             let result = login.session_with(
                 "127.0.0.1:20042",

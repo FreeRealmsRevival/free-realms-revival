@@ -173,7 +173,7 @@ fn hero_as(fixture: &Fixture, job: i32, first: u32, level: u32) -> Client {
     Client::new(fixture.game(Some(state)), at)
 }
 
-fn world(base: Fixture) -> Fixture {
+pub(super) fn world(base: Fixture) -> Fixture {
     let fixture = base.with_bulk_quests();
     quest_battle::add_battles(&fixture);
     battles::add_combat_kits(&fixture);
@@ -602,6 +602,9 @@ impl Client {
             .filter(|(_, a)| a.interact.as_ref().is_some_and(|i| i.single_use)).collect();
         let places: Vec<_> = fight.objectives.iter().filter(|o| o.kind == GoalKind::Reach)
             .filter_map(|o| fight.points.get(o.target.point.as_ref()?)?.first().copied()).collect();
+        // A friend who can be clicked again and again helps when asked.
+        let friends: Vec<_> = fight.roster.iter().enumerate()
+            .filter(|(_, a)| a.side == Side::Ally && packs::battles(fight.id) && a.interact.is_some()).collect();
         let mut target = None;
         for round in 0..1500 {
             let run = self.game.state().encounter.unwrap().active.unwrap();
@@ -611,6 +614,10 @@ impl Client {
             for _ in 0..3 {
                 self.now += 233;
                 out.push(self.game.tick(arena, self.now).unwrap());
+            }
+            if round % 20 == 0 && let Some((n, friend)) = friends.first() {
+                arena.position = friend.spot;
+                out.push(send(&mut self.game, arena, &npc_interact(fight.guid(Some(*n))), self.now));
             }
             let from = charge.map_or(arena.position, |c| c.1);
             let near = if fight.id == 14128 { 26.0 } else { f32::MAX };
@@ -701,6 +708,11 @@ fn merry_vale_is_rid_of_the_kidnappers() {
 fn red_sends_her_apprentice_after_jarvus() {
     let fixture = world(gathering::fixture());
     fixture.copy_content("mining_nodes.json");
+    // The Sunstones are ours, so the client's item table does not know them. The release carries both tables.
+    std::fs::copy(
+        content_dir().with_file_name("release").join("item-table-supplement.json"),
+        fixture.path().join("item-table-supplement.json"),
+    ).unwrap();
     let mut client = hero(&fixture, world_hunts::HAMMERING, 20);
     let mut state = client.game.state();
     gathering::train(&mut state, std::iter::once(&shipped().records[&world_hunts::HAMMERING]), &fixture);

@@ -144,9 +144,9 @@ impl Drop for Control {
 }
 
 impl Server {
-    /// What `shutdown` writes, with everyone still playing. Only poses wait to be written
+    /// What `shutdown` writes, with everyone still playing. Only poses and wounds wait to be written
     /// (`POSITION_SAVE_MS`); every other change was saved when it happened.
-    fn save_all(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+    pub(super) fn save_all(&mut self) -> Result<(), Box<dyn std::error::Error>> {
         let now_ms = self.start.elapsed().as_millis() as u64;
         let mut failed = 0;
         for session in self.sessions.values_mut() {
@@ -172,9 +172,11 @@ impl Server {
         }
         self.world.pending_placements.retain(|path, pose| retry_placement(path, pose).is_err());
         self.flush_security();
-        failed += self.world.pending_placements.len() + self.world.lost_placements;
+        let lost = std::mem::take(&mut self.world.untold).len();
+        failed += (self.world.pending_placements.len() + self.world.lost_placements).max(lost);
         if failed != 0 {
-            return Err(format!("{failed} characters could not be saved").into());
+            let who = if failed == 1 { "character" } else { "characters" };
+            return Err(format!("{failed} {who} could not be saved").into());
         }
         Ok(())
     }

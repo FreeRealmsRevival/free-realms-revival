@@ -58,6 +58,8 @@ const SMITTY: u64 = 9_000_000_206;
 const LAVARIUS: u64 = 9_000_000_376;
 const ORB: i32 = 49_605;
 const BULLSEYE: u64 = 9_600_000_003;
+/// Sells the Meep, but only after her quest.
+const MOMMA_MEEPSTER: u64 = 9_500_000_757;
 const BLUE: i32 = 45_090;
 const RED: i32 = 45_091;
 /// The NPC file that carries Mr. Twinkle's row.
@@ -212,6 +214,8 @@ fn every_vendor_shop_the_menu_offers_lists_its_priced_stock() {
     assert!(declared.remove(&LAVARIUS));
     assert_eq!(priced_stock(&vendors, &prices, LAVARIUS), BTreeSet::from([ORB]));
     assert!(declared.remove(&BULLSEYE));
+    assert!(declared.remove(&MOMMA_MEEPSTER));
+    assert_eq!(priced_stock(&vendors, &prices, MOMMA_MEEPSTER), BTreeSet::from([910_311]));
     assert_eq!(priced_stock(&vendors, &prices, BULLSEYE), BTreeSet::from([45_094]));
     assert_eq!(priced_stock(&vendors, &prices, CALLAHAN), BTreeSet::from([DIPLOMA]));
     assert_eq!(priced_stock(&vendors, &prices, SMITTY), BTreeSet::from([48_327]));
@@ -326,7 +330,7 @@ fn every_vendor_shop_the_menu_offers_lists_its_priced_stock() {
     assert_eq!(shops, declared, "every eligible shop must open on its own NPC");
     println!("{} shops, {purchases} verified regular and member purchases", shops.len());
     let pinned: BTreeSet<_> = NO_SHOP.iter().copied().chain(TICKET_ONLY)
-        .chain([THERIN, CALLAHAN, SMITTY, LAVARIUS, BULLSEYE]).collect();
+        .chain([THERIN, CALLAHAN, SMITTY, LAVARIUS, BULLSEYE, MOMMA_MEEPSTER]).collect();
     assert_eq!(no_shop, pinned, "the set of vendors without sellable stock changed");
 }
 
@@ -342,7 +346,9 @@ fn check_sale(
     let merchant = u64::from(window.fields[3]) | (u64::from(window.fields[4]) << 32);
     let old = buyer.inventory_state();
     let coins = old.coins;
-    let count = count_definition(old, item);
+    // A pack of topsoil arrives as its pieces, everything else as itself.
+    let (piece, pieces) = osfr_tools::farm::bought(item);
+    let count = count_definition(old, piece);
     let adoptions = |game: &Gameplay| {
         game.pets_document().iter().flat_map(|r| r["pets"].as_array()).flatten()
             .filter(|p| p["adoption_item_definition_id"] == item).count()
@@ -360,9 +366,9 @@ fn check_sale(
     assert_eq!(after.coins, coins - price, "{merchant} item {item}: wrong debit");
     if let Some(before) = pets {
         assert_eq!(adoptions(buyer), before + 1, "{merchant}: adoption {item}");
-        assert_eq!(count_definition(after, item), count, "unconsumed adoption {item}");
+        assert_eq!(count_definition(after, piece), count, "unconsumed adoption {item}");
     } else {
-        assert_eq!(count_definition(after, item), count + 1, "{merchant} item {item}: delivery");
+        assert_eq!(count_definition(after, piece), count + pieces, "{merchant} item {item}: delivery");
     }
 }
 

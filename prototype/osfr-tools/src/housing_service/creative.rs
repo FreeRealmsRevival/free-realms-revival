@@ -83,6 +83,7 @@ struct Settings {
     /// Pictures: models that lie on their back and are hung upright on a wall (`upright`).
     #[serde(default)]
     upright_models: BTreeSet<i32>,
+    piece_limit: Option<usize>,
 }
 
 /// `creative_catalog` from `directory/housing_settings.json`; off without that file. A file that
@@ -95,6 +96,16 @@ pub fn catalog_setting(directory: &Path) -> Result<bool, ServiceError> {
 /// `upright_models` from the same file; empty without it.
 pub fn upright_models(directory: &Path) -> Result<BTreeSet<i32>, ServiceError> {
     Ok(settings(directory)?.upright_models)
+}
+
+/// (R) The pieces one character's lots may hold together. All of a character is one save of at most
+/// 1 MiB, and a piece takes up to 816 bytes of it (measured), so 800 pieces with 500 crops among
+/// them stay below 700 KB.
+pub(super) const PIECE_LIMIT: usize = 800;
+
+/// `piece_limit` from the same file; `PIECE_LIMIT` without it.
+pub fn piece_limit(directory: &Path) -> Result<usize, ServiceError> {
+    Ok(settings(directory)?.piece_limit.unwrap_or(PIECE_LIMIT))
 }
 
 /// The rotation that hangs a picture straight on the wall it was dropped on, or `None` when it

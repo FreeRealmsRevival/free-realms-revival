@@ -239,6 +239,11 @@ impl Gameplay {
         self.lent_friend = lend.map(Box::new);
     }
 
+    /// An answer lent for an earlier message is still here.
+    pub fn has_lent_friend(&self) -> bool {
+        self.lent_friend.is_some()
+    }
+
     /// The login side of a save in a zone nothing claims: the reference's open-world start for
     /// this character, remembered so `recover_login_pose` reports it and the host saves at once.
     pub fn rescue_unclaimed_zone(

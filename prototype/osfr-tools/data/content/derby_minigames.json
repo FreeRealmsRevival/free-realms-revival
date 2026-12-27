@@ -390,6 +390,19 @@
           "evidence": "Resources/MiniGameData.txt row 626 is TYPE 11, NAME_ID 393330, DESCRIPTION_ID 394481."
         }
       ]
+    },
+    {
+      "id": 1104,
+      "game_type_id": 11,
+      "name_string_id": 5100772,
+      "dungeon_id": null,
+      "rewards": [],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Resources/MiniGameData.txt row 1104 is TYPE 11, NAME_ID 5100772 (Fighting for Funds), DESCRIPTION_ID 5100828."
+        }
+      ]
     }
   ]
 }

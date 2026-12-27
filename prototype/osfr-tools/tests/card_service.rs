@@ -284,6 +284,7 @@ fn the_lobby_bodies_match_the_client_readers() {
         role: 2,
         collection: Vec::new(),
         matches: Default::default(),
+        events: None,
     };
     let [groups, join] = card_service::lobby_entry(7, &lobby, "Tester");
     // 94 v1 (`101583f0`): headers, account, one group (`10158350`), then the `Lobby` (`10155710`):
@@ -322,6 +323,33 @@ fn the_lobby_bodies_match_the_client_readers() {
     );
 }
 
+/// The menu's Events button needs the account's flag "ShowEventIcon" (`104b9e70`): property 0xFC5, a
+/// list of texts, in the root group's 92. The events lobby is group 8 of type 8 (`1037c67b`).
+#[test]
+fn a_server_with_events_shows_their_button_and_has_their_lobby() {
+    let events = serde_json::from_value(serde_json::json!({
+        "utc_offset_minutes": -480, "first_start_minutes": 240, "length_minutes": 180, "pause_minutes": 15,
+        "per_day": 7, "pairing_seconds": 10, "deck_seconds": 60, "place_coins": [500],
+        "taking_part_coins": 50, "winner_pack": 0
+    }));
+    let root = osfr_tools::card_game::Lobby {
+        group_id: 1,
+        lobby_type: 1,
+        role: 1,
+        collection: Vec::new(),
+        matches: Default::default(),
+        events: Some(events.unwrap()),
+    };
+    let [_, join] = card_service::lobby_entry(7, &root, "Tester");
+    let property = [int(0xFC5), int(22), int(4), int(7), int(1), int(1), text("ShowEventIcon")].concat();
+    let end = [&text("Tester")[..], &[0x00, 0x27, 0x01, 0x01, 0x01], &property, &[0x00]].concat();
+    assert!(join.ends_with(&end));
+    assert_eq!(join, card_service::root_join(7, &root, "Tester"));
+    let [groups, _, display] = card_service::events_lobby(7, &root, "Tester");
+    assert_eq!(groups[groups.len() - 6..], [0x01, 0x08, 0x08, 0x01, 0x00, 0x00]);
+    assert_eq!(display, [&headers(&[0x23, 0x12], 1)[..], &[0x07, 0x08]].concat());
+}
+
 /// "Play a Game" joins group 2: a group in the root, of the type the lobby screen gives its
 /// buttons to, and the client joins and shows it as it did the root.
 #[test]
@@ -332,6 +360,7 @@ fn the_casual_lobby_sits_in_the_root_as_a_group_with_buttons() {
         role: 1,
         collection: Vec::new(),
         matches: Default::default(),
+        events: None,
     };
     let [groups, join, display] = card_service::casual_lobby(7, &root, "Tester");
     // Containing group 1, group 2, type 2, no deck, tournament round 0, sub-state 0.

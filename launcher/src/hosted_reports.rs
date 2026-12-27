@@ -193,6 +193,7 @@ mod tests {
         std::fs::write(LocalSettings::packaged(&root).account_store(), accounts.to_string()).unwrap();
         app.launcher_dir = Some(root.clone());
         (app.host_page, app.host) = (true, true);
+        app.operator_terms = Some(Ok(true)); // or they push the count below the edge
         let size = Vec2::new(940.0, 790.0);
         let page = frame_at(&ctx, &mut app, vec![], size);
         let at = caption(&page, "2 player reports").expect("the count").center();

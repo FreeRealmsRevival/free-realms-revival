@@ -6,6 +6,7 @@
 //!   was new, and has text once the player has used it. Only a marked folder is ever closed or removed.
 //! - `prefix/made-by-wine`: the Wine that made it, [`PRIVATE`] or a path. No other Wine opens it.
 //! - `wine/`: the Wine we downloaded. `wine-ok`: the Wine that last worked, "PROGRAM VERSION".
+//! - `wine.before/`, `prefix.before/` and `wine-asked`: see [`update`].
 //! - `which-wine` and `lock` in the normal folder: the player's choice on a Mac, and one setup at a time.
 //!
 //! Mach9 has a whole folder of its own (" arm64"). CrossOver has a bottle of its own, which stays as
@@ -14,6 +15,8 @@
 //! Wine shares this computer's network, so the client reaches the native servers and the launcher's
 //! asset responder on 127.0.0.1 as in Windows. It is no safety cage: the game can read and change
 //! the player's files.
+pub mod update;
+
 use crate::{Result, patch, platform};
 use std::{
     fs::{self, File},
@@ -233,6 +236,11 @@ fn home() -> PathBuf {
 
 fn private_wine(data: &Path, kind: Kind) -> PathBuf {
     data.join("wine").join(if cfg!(target_os = "macos") && kind == Kind::Normal { IN_APP[0] } else { "bin/wine" })
+}
+
+/// The Wine in use is the one that we downloaded, or would be.
+fn ours(choice: &Path, data: &Path, kind: Kind) -> bool {
+    choice.as_os_str().is_empty() || choice == private_wine(data, kind)
 }
 
 /// A Mac program for Intel and nothing else, by its Mach-O header. A script is none: it could start any Wine.
@@ -924,8 +932,27 @@ pub fn ready() -> Result<Wine> {
     let _lock = Lock::take(&base)?;
     let disk = |error: std::io::Error| format!("Could not prepare the Windows folder for the game: {error}");
     fs::create_dir_all(&data).map_err(disk)?;
+    // With a Wine of the player's own, the folder and what is kept of ours stay as they are.
+    let ours = ours(&choice, &data, kind);
+    if ours {
+        update::recover(&data).map_err(disk)?;
+    }
+    let first = ready_in(&base, &choice, kind, &data);
+    // A newer build that does not work here goes, and the one before it comes back.
+    if ours
+        && let Err(error) = &first
+        && update::back(&data, kind).map_err(disk)?
+    {
+        log::warn!("wine: the newer build does not work, so the one before it is back: {error}");
+        return ready_in(&base, &choice, kind, &data);
+    }
+    first
+}
+
+fn ready_in(base: &Path, choice: &Path, kind: Kind, data: &Path) -> Result<Wine> {
+    let disk = |error: std::io::Error| format!("Could not prepare the Windows folder for the game: {error}");
     let mut tried = Vec::new();
-    let (found, mut stuck) = usable(&data, kind, &choice);
+    let (found, mut stuck) = usable(data, kind, choice);
     for (wine, version) in found {
         if !wine.worked(&version) {
             log::info!("wine: trying {version}");
@@ -952,7 +979,7 @@ pub fn ready() -> Result<Wine> {
     if stuck {
         return Err(STUCK.into());
     }
-    if let Some(maker) = maker(&data, kind).filter(|maker| tried.is_empty() && (maker != PRIVATE || !choice.as_os_str().is_empty())) {
+    if let Some(maker) = maker(data, kind).filter(|maker| tried.is_empty() && (maker != PRIVATE || !choice.as_os_str().is_empty())) {
         let maker = if maker == PRIVATE { "the one that was downloaded for it".into() } else { maker };
         return Err(format!(
             "The game's Windows folder was made with another Wine: {maker}. A different one could damage it, so nothing was changed. Install or choose that Wine again. To start with a new folder instead, move this one away: {}",
@@ -1014,6 +1041,7 @@ pub fn download(kind: Kind, cancel: &AtomicBool) -> Result<()> {
     let _lock = Lock::take(&base)?;
     let disk = |error: std::io::Error| format!("Could not unpack Wine: {error}");
     fs::create_dir_all(&data).map_err(disk)?;
+    update::room(&data)?;
     let limit = u64::from(build.megabytes + 50) << 20;
     let url = patch::Url::release(build.url)?;
     let bytes = patch::fetch_optional(&url, limit, Duration::from_secs(3600), cancel)?
@@ -1021,7 +1049,7 @@ pub fn download(kind: Kind, cancel: &AtomicBool) -> Result<()> {
     if patch::sha256(&bytes)? != build.sha256 {
         return Err("The Wine download was not the expected file. Nothing was installed.".into());
     }
-    let (archive, new, wine) = (data.join("wine.tar.xz"), data.join("wine.new"), data.join("wine"));
+    let (archive, new) = (data.join("wine.tar.xz"), data.join("wine.new"));
     fs::write(&archive, bytes).map_err(disk)?;
     if new.exists() {
         fs::remove_dir_all(&new).map_err(disk)?;
@@ -1033,10 +1061,10 @@ pub fn download(kind: Kind, cancel: &AtomicBool) -> Result<()> {
         let _ = fs::remove_dir_all(&new);
         return Err("Could not unpack Wine. Is the disk full, or is the program xz missing?".into());
     }
-    if wine.exists() {
-        fs::remove_dir_all(&wine).map_err(disk)?;
-    }
-    fs::rename(&new, &wine).map_err(disk)
+    update::mark(&new, build).map_err(disk)?;
+    update::put(&data, kind, &new).inspect_err(|_| {
+        let _ = fs::remove_dir_all(&new);
+    }).map_err(disk)
 }
 
 #[cfg(test)]

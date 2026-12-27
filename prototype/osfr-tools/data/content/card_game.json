@@ -612,6 +612,18 @@
       "matches": {
         "idle_seconds": 300,
         "lost_line_seconds": 180
+      },
+      "events": {
+        "utc_offset_minutes": -480,
+        "first_start_minutes": 240,
+        "length_minutes": 180,
+        "pause_minutes": 15,
+        "per_day": 7,
+        "pairing_seconds": 10,
+        "deck_seconds": 60,
+        "place_coins": [500, 300, 200],
+        "taking_part_coins": 50,
+        "winner_pack": 55340
       }
     },
     "duel": {
@@ -630,6 +642,14 @@
       {
         "kind": "client",
         "evidence": "duel.game_types: AccountCommand_RecordSinglePlayerGame (class 487, writer 10010300) names the game type: 3 Skirmish, 2 Scenario, 1 Tutorial (setter 1000ff10, game-screen setup 104ab920 / game-over handler 104ae280). The DLL plays those games itself (its own rules engine and AI), so a win is the client's report."
+      },
+      {
+        "kind": "client",
+        "evidence": "lobby.events: the rules text in FreeRealmsTCG.dll gives the event day (4:00 AM to 2:30 AM PST), about three hours an event, pairing again after each game, the deck choice before it, and the three kinds. Seven events of three hours with a quarter of an hour between them fill that day exactly."
+      },
+      {
+        "kind": "reconstructed",
+        "evidence": "lobby.events (R): the pauses, the order of the kinds, the seconds for pairing and for the deck, the coins and the winner's booster are server choices. The client names loot cards, coins, promo cards and badges as prizes, but no numbers for coins."
       },
       {
         "kind": "reconstructed",

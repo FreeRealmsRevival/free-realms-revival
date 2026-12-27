@@ -384,6 +384,9 @@ pub struct EarnedCards {
     pub decks: Vec<BuiltDeck>,
 }
 
+/// Set on the number of a card event in [`EarnedCards::beaten`]; deck numbers are far below it.
+const EVENT_PRIZE: u32 = 1 << 31;
+
 impl EarnedCards {
     pub fn is_empty(&self) -> bool {
         self.copies.is_empty() && self.beaten.is_empty() && self.decks.is_empty()
@@ -468,6 +471,18 @@ impl EarnedCards {
         self.beaten.insert(deck)
     }
 
+    /// Notes the prize of this event as paid; false when it already was. The last one is enough, as
+    /// prizes are paid one by one. It is kept in `beaten`, because servers up to 0.7.4 refuse a
+    /// character whose save has a field they do not know.
+    pub fn claim_event(&mut self, session: i32) -> bool {
+        let prize = EVENT_PRIZE | session.unsigned_abs();
+        if self.beaten.contains(&prize) {
+            return false;
+        }
+        self.beaten.retain(|paid| paid & EVENT_PRIZE == 0);
+        self.beaten.insert(prize)
+    }
+
     /// One row per card, each count bounded: the save is a file, and a sync sends every copy.
     pub fn rows(&self) -> Vec<StarterCard> {
         self.copies
@@ -532,6 +547,9 @@ pub struct Lobby {
     /// How long a match between two players waits for one who does nothing or lost their line.
     #[serde(default)]
     pub matches: crate::card_match::Limits,
+    /// The tournaments; without them the card window has no Events button.
+    #[serde(default)]
+    pub events: Option<crate::card_events::Settings>,
 }
 
 /// T825: one card archetype of the starter collection and how many copies of it the player owns.
@@ -581,6 +599,8 @@ pub struct Launches {
     /// L935: the newest game start accepted; a start record must be newer, so a replayed record
     /// of an earlier game pays nothing.
     last_started: Option<i32>,
+    /// The card service has no port, so no game starts (`Gameplay::card_games_are`).
+    pub shut: bool,
 }
 
 impl Launches {
@@ -593,6 +613,7 @@ impl Launches {
             entered: None,
             playing: None,
             last_started: None,
+            shut: false,
         })
     }
 
@@ -934,10 +955,11 @@ impl Content {
                     || !(1..=5).contains(&lobby.role)
                     || !(0..=255).contains(&lobby.lobby_type)
                     || !lobby.matches.valid()
+                    || lobby.events.as_ref().is_some_and(|events| !events.valid())
             })
         {
             return Err(invalid(
-                "card lobby needs the root group 1, a role 1 to 5, a type 0 to 255 and match waits in bounds",
+                "card lobby needs the root group 1, a role 1 to 5, a type 0 to 255, match waits and an event timetable in bounds",
             ));
         }
         // (R) bounds: distinct positive archetypes (at most 100, so one SendInstances stays
@@ -1216,6 +1238,22 @@ mod tests {
                 StarterCard { archetype_id: 7, copies: 1 }
             ]
         );
+    }
+
+    /// Servers up to 0.7.4 read these saves too: no field but the three they know.
+    #[test]
+    fn an_event_pays_once_and_adds_no_field_to_the_save() {
+        let mut earned = EarnedCards::default();
+        assert!(earned.pay_prize(504, &[7]));
+        assert!(earned.claim_event(144_000));
+        assert!(!earned.claim_event(144_000), "once per event");
+        assert!(earned.claim_event(144_001));
+        assert_eq!(earned.beaten, BTreeSet::from([504, EVENT_PRIZE | 144_001]), "decks stay, one event");
+        let save = serde_json::to_value(&earned).unwrap();
+        let fields: Vec<_> = save.as_object().unwrap().keys().map(String::as_str).collect();
+        assert!(fields.iter().all(|field| ["beaten", "copies", "decks"].contains(field)), "{fields:?}");
+        let mut back: EarnedCards = serde_json::from_value(save).unwrap();
+        assert!(!back.claim_event(144_001));
     }
 
     #[test]

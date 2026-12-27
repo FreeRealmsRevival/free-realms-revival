@@ -1,0 +1,1 @@
+{ "name": "runes_out", "gltf": "runes_out.gltf", "materials": { "paint": { "definition": "SimpleRigid", "diffuse": "island.dds" } } }

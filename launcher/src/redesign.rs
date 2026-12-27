@@ -3,6 +3,7 @@
 //! Host = mode cards and fields beside a setup check; Settings in the same woodland panel.
 use super::*;
 use book::{Row, Tab};
+use osfr_launcher::numbers::Said;
 use theme::Piece;
 
 const INK: Color32 = theme::DARK_INK;
@@ -15,7 +16,7 @@ const GAP: f32 = 10.0;
 #[cfg(windows)]
 macro_rules! on_disk { () => { "6.5 GB" } }
 #[cfg(not(windows))]
-macro_rules! on_disk { () => { "8 GB" } }
+macro_rules! on_disk { () => { "8.5 GB" } }
 const DOWNLOAD_SIZE: &str = concat!("About 3 GB to download, ", on_disk!(), " on your disk");
 /// Keep the original content inset inside the brass corner caps.
 pub(super) const PANEL_PAD: f32 = 36.0;
@@ -164,13 +165,14 @@ impl Launcher {
                 && self.removing.is_none()
                 && !self.welcome_open
                 && self.strangers.caution.is_none()
-                && self.modding.offer.is_none();
+                && !self.modding.asks();
             self.notes_window(ctx);
             self.join_window(ctx);
             self.remove_window(ctx);
             self.welcome_window(ctx);
             self.caution_window(ctx);
             self.offer_window(ctx);
+            self.remove_mod_window(ctx);
             if free && self.host_internet && self.unlisted == Some(false) {
                 self.unlisted_window(ctx);
             } else if free {
@@ -211,6 +213,9 @@ impl Launcher {
                 ui.painter()
                     .image(self.banner.id(), logo, theme::unit_uv(), Color32::WHITE);
                 ui.add_space(14.0);
+                if !self.servers_page {
+                    self.numbers.leave();
+                }
                 let current = if self.admin_page {
                     4
                 } else if self.settings_page {
@@ -662,7 +667,7 @@ impl Launcher {
                             ui,
                             &self.art,
                             &mut self.join_address,
-                            "For example 203.0.113.7:20042",
+                            "For example 203.0.113.7:20042 or friend.example.org:20042",
                             size,
                             4096, // everything `freerealms-server invite` prints
                         ).labelled_by(name);
@@ -677,7 +682,7 @@ impl Launcher {
                                 Pasted::Details => self.join_broker_edited = false,
                                 // Another computer's address: the account address before it is of no use.
                                 Pasted::Address => {
-                                    let other = self.join_address.trim().parse::<std::net::SocketAddr>().is_ok()
+                                    let other = realm_address(&self.join_address).is_some()
                                         && !same_host(&self.join_address, &self.join_broker);
                                     self.join_broker_edited &= !other;
                                 }
@@ -842,6 +847,12 @@ impl Launcher {
                     };
                     return false;
                 }
+            }
+        }
+        // A name has one spelling, so that a server is on the list once.
+        for field in [&mut self.join_address, &mut self.join_broker] {
+            if let Some(name) = realm_address(field).filter(Address::is_name) {
+                *field = name.to_string();
             }
         }
         let address = self.join_address.trim().to_owned();
@@ -1043,6 +1054,14 @@ impl Launcher {
         self.browser_rx = Some(rx);
     }
 
+    /// The player pressed Check on a server's row.
+    pub(super) fn ask_server(&mut self, ctx: &egui::Context) {
+        if self.age.allows(age_gate::Next::AskServer) {
+            let ctx = ctx.clone();
+            self.numbers.ask(move || ctx.request_repaint());
+        }
+    }
+
     /// The Servers tab: listed realms, favorites and recently played ones, search, Join.
     fn servers_screen(&mut self, ui: &mut egui::Ui) {
         let rect = ui.available_rect_before_wrap();
@@ -1117,11 +1136,14 @@ impl Launcher {
                 themed_scroll(ui);
                 egui::ScrollArea::vertical().auto_shrink([false, true]).show(ui, |ui| {
                     for Row { listing, favorite, played, listed } in rows {
+                        // Name and address, then the host's words, then what the server itself says when asked.
+                        let base = if listing.rules.is_some() { 84.0 } else { 64.0 };
                         let (row, _) =
-                            ui.allocate_exact_size(Vec2::new(ui.available_width(), if listing.rules.is_some() { 84.0 } else { 64.0 }), egui::Sense::hover());
+                            ui.allocate_exact_size(Vec2::new(ui.available_width(), if listed { base + 40.0 } else { base }), egui::Sense::hover());
+                        let middle = row.top() + base / 2.0;
                         self.art.piece(ui.painter(), Piece::Card, row);
                         let dot = egui::Rect::from_center_size(
-                            egui::pos2(row.left() + 32.0, row.center().y),
+                            egui::pos2(row.left() + 32.0, middle),
                             Vec2::splat(32.0),
                         );
                         let star = ui.interact(dot, ui.id().with(("favorite", &listing.identity)), egui::Sense::click());
@@ -1182,8 +1204,35 @@ impl Launcher {
                             ui.interact(at, ui.id().with(("rules", &listing.identity)), egui::Sense::hover())
                                 .on_hover_text("Nobody checks this. A changed server can say anything about itself.");
                         }
+                        if listed {
+                            let at = egui::pos2(left, row.top() + base - 6.0);
+                            let age = self.numbers.age(&listing.broker);
+                            let words = match self.numbers.said(&listing.broker) {
+                                None => "Asks this server how many play. It sees your internet address.".to_owned(),
+                                Some(Said::Asking) => "Asking...".to_owned(),
+                                Some(Said::Nothing) => "No numbers: it is off or runs an older version.".to_owned(),
+                                Some(Said::Numbers(numbers)) => {
+                                    ui.ctx().request_repaint_after(std::time::Duration::from_secs(60)); // The age goes on.
+                                    match numbers.notes(env!("CARGO_PKG_VERSION")) {
+                                        notes if notes.is_empty() => format!("{} \u{b7} {age}", numbers.players()),
+                                        notes => format!("{} \u{b7} {age} \u{b7} {notes}", numbers.players()),
+                                    }
+                                }
+                            };
+                            let words = line(&words, small(), INK, row.right() - 16.0 - left - 98.0);
+                            // As high as the button's words need, else it grows out of its place.
+                            let size = Vec2::new(88.0, 38.0);
+                            ui.painter().galley(at + Vec2::new(98.0, (size.y - words.size().y) / 2.0), words, INK);
+                            let check = ui.put(egui::Rect::from_min_size(at, size), |ui: &mut egui::Ui| {
+                                theme::button(ui, &self.art, "Check", size, true, theme::ButtonSkin::Standard)
+                            });
+                            if check.clicked() {
+                                self.numbers.want(&listing.broker);
+                                self.ask_server(ui.ctx());
+                            }
+                        }
                         let join_rect = egui::Rect::from_min_size(
-                            egui::pos2(row.right() - 134.0, row.center().y - 21.0),
+                            egui::pos2(row.right() - 134.0, middle - 21.0),
                             Vec2::new(116.0, 42.0),
                         );
                         let join = ui.put(join_rect, |ui: &mut egui::Ui| {
@@ -1206,6 +1255,8 @@ impl Launcher {
                                 .then(|| (listing.identity.clone(), listing.listing_key.clone()));
                             self.open_join();
                         }
+                        // `put` leaves the cursor under the button it placed, not under the row.
+                        ui.advance_cursor_after_rect(row);
                         ui.add_space(6.0);
                     }
                 });
@@ -2081,6 +2132,9 @@ impl Launcher {
         ui.add_space(10.0);
         if mode == 0 {
             self.moving_buttons(ui);
+        } else if !self.operator_terms_accepted() {
+            self.operator_terms_text(ui);
+            return;
         }
         if self.host_internet {
             ui.label(RichText::new("Everyone who joins (and everyone, if you list it) sees your home's IP address. For friends, \"Friends nearby\" with Tailscale is safer: nothing is open to the internet.").strong().color(Color32::WHITE));
@@ -2151,7 +2205,7 @@ impl Launcher {
             }
             if self.list_realm {
                 ui.label(
-                    RichText::new("Everyone can see your home's IP address while it is listed. Only for friends? Untick this and use Tailscale with Friends nearby.")
+                    RichText::new("Everyone can see your home's IP address and how many players are on while it is listed. Only for friends? Untick this and use Tailscale with Friends nearby.")
                         .color(Color32::from_rgb(255, 236, 160)),
                 );
                 let width = ui.available_width().min(440.0);
@@ -2203,6 +2257,10 @@ impl Launcher {
                     .color(Color32::WHITE),
                 ),
             };
+        }
+        if self.host {
+            ui.add_space(8.0);
+            self.operator_terms_box(ui);
         }
     }
 
@@ -2306,12 +2364,16 @@ impl Launcher {
             Some(_) => "DOWNLOADING...",
             None => "HOST & PLAY",
         };
+        let accepted = !self.host || self.operator_terms_accepted();
+        if !accepted {
+            self.operator_terms_box(ui);
+        }
         let go = theme::button(
             ui,
             &self.art,
             host_label,
             Vec2::new(250.0, 70.0),
-            idle && self.host,
+            idle && self.host && accepted,
             theme::ButtonSkin::Play,
         );
         if go.clicked() {
@@ -2668,16 +2730,14 @@ Click any news card for its full release notes, or open the launcher's GitHub pa
 
 /// Whether a realm listens on ports of its own, so that its account address cannot be guessed.
 fn own_ports(address: &str, broker: &str) -> bool {
-    address
-        .trim()
-        .parse::<std::net::SocketAddr>()
-        .is_ok_and(|realm| realm.port() != 20042 || broker.trim() != default_broker(address))
+    realm_address(address)
+        .is_some_and(|realm| realm.port != 20042 || broker.trim() != default_broker(address))
 }
 
 /// Whether the account address is on the realm's own computer. Only the port may differ.
 fn same_host(address: &str, broker: &str) -> bool {
-    let host = |text: &str| text.trim().parse::<std::net::SocketAddr>().ok().map(|a| a.ip());
-    host(address).is_some_and(|ip| host(broker) == Some(ip))
+    let host = |text: &str| realm_address(text).map(|address| address.host);
+    host(address).is_some_and(|there| host(broker) == Some(there))
 }
 
 /// What stood in the address field.
@@ -3082,8 +3142,13 @@ pub(super) mod update_popup_tests {
         let hosting: Page = |app| {
             (app.host_page, app.host, app.host_internet, app.list_realm, app.list_warned) = (true, true, true, true, true);
             app.host_public = "203.0.113.200".into();
+            app.operator_terms = Some(Ok(true));
         };
-        let pages: [(&str, Page); 17] = [
+        let pages: [(&str, Page); 18] = [
+            ("server terms", |app| {
+                (app.host_page, app.host, app.host_internet) = (true, true, true);
+                app.operator_terms = Some(Err("Could not save your answer to the server terms: Permission denied (os error 13)".into()));
+            }),
             ("play", |_| ()),
             ("phone code", |_| ()),
             ("phone question", |_| ()),
@@ -3158,6 +3223,29 @@ pub(super) mod update_popup_tests {
             }
         }
         assert!(bad.is_empty(), "\n{}", bad.join("\n"));
+    }
+
+    #[test]
+    fn a_row_ends_before_the_next_one_begins() {
+        let ctx = egui::Context::default();
+        let cc = eframe::CreationContext::_new_kittest(ctx.clone());
+        let mut app = Launcher::new(&cc, Some("preview.png".into()), false, Rc::new(Cell::new(false)), false, Some(1.0)).unwrap();
+        app.age.answer = Some(osfr_launcher::age::Answer { allowed: true, day: (2026, 12, 23) });
+        app.servers_page = true;
+        for rules in [None, Some(osfr_launcher::rules::Rules::usual(false))] {
+            app.browser = [("Kart Night", "ab"), ("Older Realm", "cd")]
+                .map(|(name, identity)| osfr_launcher::directory::Listing {
+                    name: name.into(),
+                    address: "203.0.113.7:20042".into(),
+                    identity: identity.repeat(32),
+                    rules,
+                    ..Default::default()
+                })
+                .into();
+            let view = frame_at(&ctx, &mut app, vec![], Vec2::new(940.0, 822.0));
+            let [first, check, second] = ["Kart Night", "Check", "Older Realm"].map(|text| caption(&view, text).unwrap());
+            assert!(first.bottom() < check.top() && check.bottom() + 12.0 < second.top(), "{first} {check} {second}");
+        }
     }
 
     #[test]
@@ -3258,7 +3346,7 @@ pub(super) mod update_popup_tests {
         let own = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         own.set_nonblocking(true).unwrap();
         let broker = own.local_addr().unwrap();
-        for address in ["203.0.113.7", "friend.example.org:20042", "203.0.113.7:0"] {
+        for address in ["203.0.113.7", "friend.example.org", "localhost:20042", "127.1:20042", "203.0.113.7:0"] {
             for identity in [String::new(), "07".repeat(32)] {
                 (app.join_address, app.join_identity) = (address.into(), identity);
                 app.join_broker = broker.to_string();
@@ -3285,6 +3373,17 @@ pub(super) mod update_popup_tests {
         app.join_broker = default_broker(&app.join_address);
         assert!(!app.join_realm() && app.message != BAD_ADDRESS);
         assert!(matches!(&app.strangers.caution, Some(strangers::Caution::Stranger { broker, .. }) if broker == "203.0.113.7:20043"));
+        // A name is a stranger's too, is not looked up before the yes, and its account address must have the same one.
+        app.strangers.caution = None;
+        app.join_address = "Friend.example.org:20042".into();
+        app.join_broker = default_broker(&app.join_address);
+        assert!(!app.join_realm() && app.message != BAD_ADDRESS);
+        assert!(matches!(&app.strangers.caution, Some(strangers::Caution::Stranger { broker, .. }) if broker == "friend.example.org:20043"));
+        for elsewhere in ["203.0.113.7:20043", "other.example.org:20043"] {
+            app.strangers.caution = None;
+            app.join_broker = elsewhere.into();
+            assert!(!app.join_realm() && app.message.contains("same computer") && app.strangers.caution.is_none());
+        }
     }
 
     /// The login folder is the process's own, so this runs in a child process with a home of its own.
@@ -3894,6 +3993,7 @@ pub(super) mod update_popup_tests {
         let root = std::env::temp_dir().join(format!("osfr-host-page-{}", std::process::id()));
         app.launcher_dir = Some(root.clone());
         (app.host_page, app.host, app.host_internet, app.test_realm) = (true, true, true, true);
+        app.operator_terms = Some(Ok(true));
         let shown = (0..2).map(|_| ctx.run(egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, Vec2::new(940.0, 790.0))),
             ..Default::default()

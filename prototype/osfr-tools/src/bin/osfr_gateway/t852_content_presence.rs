@@ -147,6 +147,7 @@ fn a_skipped_modules_saved_state_survives_login_and_the_module_stays_inactive() 
         player_health: 0,
         rewarded: BTreeSet::new(),
         next_instance_id: 1,
+        team_clears: Default::default(),
     };
     let mut saved: GameplayState = Gameplay::load(&content, None)
         .expect("shipped content loads")

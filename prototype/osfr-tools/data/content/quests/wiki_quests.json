@@ -38813,68 +38813,6 @@
       "intro_text_string_id": 72554
     },
     {
-      "id": 3958033,
-      "title_string_id": 384001,
-      "giver_npc_id": 9500000911,
-      "prerequisite_quest_ids": [],
-      "objectives": [
-        {
-          "kind": "finish_minigame",
-          "id": 1,
-          "text_string_id": 5100902,
-          "source": [
-            {
-              "kind": "wiki",
-              "evidence": "Beat the Gloam Racers (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_margin_of_victory_5114b6)."
-            },
-            {
-              "kind": "wiki",
-              "evidence": "client 5100777 'help Johnny Thunder pull off an upset against the Gloam Racers at Wildwood Speedway'; 5100797 'Win the Margin of Victory race'"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) MiniGameData has no Margin of Victory row: a finish of Wildwood Kart Racing (28) stands for it"
-            }
-          ],
-          "minigame_id": 28,
-          "count": 1
-        }
-      ],
-      "rewards": [
-        {
-          "coins": 25,
-          "items": [],
-          "job_xp": {},
-          "source": [
-            {
-              "kind": "wiki",
-              "evidence": "Margin of Victory (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_margin_of_victory_5114b6)."
-            }
-          ]
-        }
-      ],
-      "source": [
-        {
-          "kind": "wiki",
-          "evidence": "Margin of Victory (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_margin_of_victory_5114b6)."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) This quest stays disabled (L1202, 2026-11-13): its title id 384001 is the card game's stat label 'Margin of Victory' (between 384000 'Number of Turns' and 384002 'Number of Heroes Played'), and the client's locale holds none of the quest's own text (the wiki's 'the Gloam seems to have its own racing team now'), so its card would show a stat label. On again with a client title and offer line."
-        }
-      ],
-      "enabled": false,
-      "end_text_string_id": 416261
-    },
-    {
       "id": 3958574,
       "title_string_id": 418605,
       "intro_text_string_id": 418604,
@@ -54139,6 +54077,567 @@
         {
           "kind": "client",
           "evidence": "Global.Text 5100107 to 5100110: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3959900,
+      "title_string_id": 5102406,
+      "intro_text_string_id": 5102408,
+      "giver_npc_id": 9500000757,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5102410,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5102405-5102412: Momma Meepster, Misplaced Meeps and its lines; 5102498 (8-Bit Hero) names her quest and the 8-Bit Meep pet."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): find six, reward Black Meep (5102415), and then a Meep is for sale (coin_shop.rs stock_after_quest). (R) Our own quest id; no source has the original one."
+            }
+          ],
+          "node_type": "quest-lost-meep",
+          "quantity": 6
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5102412,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5102405-5102412: Momma Meepster, Misplaced Meeps and its lines; 5102498 (8-Bit Hero) names her quest and the 8-Bit Meep pet."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): find six, reward Black Meep (5102415), and then a Meep is for sale (coin_shop.rs stock_after_quest). (R) Our own quest id; no source has the original one."
+            }
+          ],
+          "npc_id": 9500000757
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 910310,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 5102405-5102412: Momma Meepster, Misplaced Meeps and its lines; 5102498 (8-Bit Hero) names her quest and the 8-Bit Meep pet."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): find six, reward Black Meep (5102415), and then a Meep is for sale (coin_shop.rs stock_after_quest). (R) Our own quest id; no source has the original one."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5102405-5102412: Momma Meepster, Misplaced Meeps and its lines; 5102498 (8-Bit Hero) names her quest and the 8-Bit Meep pet."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): find six, reward Black Meep (5102415), and then a Meep is for sale (coin_shop.rs stock_after_quest). (R) Our own quest id; no source has the original one."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5102405-5102412: Momma Meepster, Misplaced Meeps and its lines; 5102498 (8-Bit Hero) names her quest and the 8-Bit Meep pet."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): find six, reward Black Meep (5102415), and then a Meep is for sale (coin_shop.rs stock_after_quest). (R) Our own quest id; no source has the original one."
+        }
+      ],
+      "description_string_id": 5102407,
+      "enabled": true,
+      "end_text_string_id": 5102409,
+      "live_event": "eight_bit_month"
+    },
+    {
+      "id": 2568,
+      "title_string_id": 5100756,
+      "intro_text_string_id": 5100755,
+      "description_string_id": 5100757,
+      "end_text_string_id": 5100758,
+      "giver_npc_id": 9500000379,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "text_string_id": 5100805,
+          "node_type": "quest-adventurers-coin",
+          "quantity": 1,
+          "id": 1,
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) one coin (5100755: 'my Adventurer's Coin')."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5100807,
+          "npc_id": 9500000379,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100755 to 5100758 (offer, title, description, end) and the block after 5100803, 'Region 2 - Sticker - Hero Rises'; the journal's sticker page names quest 2568 (data/content/startup/snapshot.json)."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 25,
+          "items": [],
+          "job_xp": {
+            "1": 100
+          },
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) the pay of Margin of Victory, the only one of these quests the wiki has: wiki:fr_quest_margin_of_victory (25 coins, 100 stars)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100755 to 5100758 (offer, title, description, end) and the block after 5100803, 'Region 2 - Sticker - Hero Rises'; the journal's sticker page names quest 2568 (data/content/startup/snapshot.json)."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 2569,
+      "title_string_id": 5100760,
+      "intro_text_string_id": 5100759,
+      "description_string_id": 5100761,
+      "end_text_string_id": 5100762,
+      "giver_npc_id": 9500000306,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "gather_resource",
+          "text_string_id": 5100811,
+          "resource_id": 2752,
+          "quantity": 10,
+          "id": 1,
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) ten, as Cleetus' Copper Collection asks for ten ore; no source has the number. Turquoise is the Copper Mining board's output 2752 (mining.json game 91)."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5100813,
+          "npc_id": 9500000306,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100759 to 5100762 (offer, title, description, end) and the block after 5100803, 'Region 2 - Sticker - Hero Rises'; the journal's sticker page names quest 2569 (data/content/startup/snapshot.json)."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 25,
+          "items": [],
+          "job_xp": {
+            "14": 100
+          },
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) the pay of Margin of Victory, the only one of these quests the wiki has: wiki:fr_quest_margin_of_victory (25 coins, 100 stars)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100759 to 5100762 (offer, title, description, end) and the block after 5100803, 'Region 2 - Sticker - Hero Rises'; the journal's sticker page names quest 2569 (data/content/startup/snapshot.json)."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 2570,
+      "title_string_id": 5100764,
+      "intro_text_string_id": 5100763,
+      "description_string_id": 5100765,
+      "end_text_string_id": 5100766,
+      "giver_npc_id": 9000000405,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "craft_recipe",
+          "text_string_id": 5100817,
+          "recipe_id": 184,
+          "quantity": 1,
+          "id": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Recipe 184 is Medic's Forged Scalpel of Vitals; the quest teaches it, as her closing line 5100766 says."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5100819,
+          "npc_id": 9000000405,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100763 to 5100766 (offer, title, description, end) and the block after 5100803, 'Region 2 - Sticker - Hero Rises'; the journal's sticker page names quest 2570 (data/content/startup/snapshot.json)."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 25,
+          "items": [],
+          "job_xp": {
+            "16": 100
+          },
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) the pay of Margin of Victory, the only one of these quests the wiki has: wiki:fr_quest_margin_of_victory (25 coins, 100 stars)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100763 to 5100766 (offer, title, description, end) and the block after 5100803, 'Region 2 - Sticker - Hero Rises'; the journal's sticker page names quest 2570 (data/content/startup/snapshot.json)."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 2571,
+      "title_string_id": 5100768,
+      "intro_text_string_id": 5100767,
+      "description_string_id": 5100769,
+      "end_text_string_id": 5100770,
+      "giver_npc_id": 9500000497,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "craft_recipe",
+          "text_string_id": 5100823,
+          "recipe_id": 166,
+          "quantity": 1,
+          "id": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Recipe 166 is Jacque's Dinner Rolls; the quest teaches it, as his offer 5100767 says."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5100825,
+          "npc_id": 9500000497,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100767 to 5100770 (offer, title, description, end) and the block after 5100803, 'Region 2 - Sticker - Hero Rises'; the journal's sticker page names quest 2571 (data/content/startup/snapshot.json)."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 25,
+          "items": [],
+          "job_xp": {
+            "45": 100
+          },
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) the pay of Margin of Victory, the only one of these quests the wiki has: wiki:fr_quest_margin_of_victory (25 coins, 100 stars)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100767 to 5100770 (offer, title, description, end) and the block after 5100803, 'Region 2 - Sticker - Hero Rises'; the journal's sticker page names quest 2571 (data/content/startup/snapshot.json)."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 2572,
+      "title_string_id": 5100772,
+      "intro_text_string_id": 5100771,
+      "description_string_id": 5100773,
+      "end_text_string_id": 5100774,
+      "giver_npc_id": 9000000391,
+      "job": 49,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "finish_minigame",
+          "text_string_id": 5100829,
+          "minigame_id": 1104,
+          "count": 1,
+          "id": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "MiniGameData row 1104 is named Fighting for Funds. 5100771 'Win the Demolition Derby' is first place (derby_rows.json row 1104). 'First get your Derby License' (5100773): only a Demolition Derby Driver is offered it."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5100831,
+          "npc_id": 9000000391,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100771 to 5100774 (offer, title, description, end) and the block after 5100803, 'Region 2 - Sticker - Hero Rises'; the journal's sticker page names quest 2572 (data/content/startup/snapshot.json)."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 25,
+          "items": [],
+          "job_xp": {
+            "49": 100
+          },
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) the pay of Margin of Victory, the only one of these quests the wiki has: wiki:fr_quest_margin_of_victory (25 coins, 100 stars)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100771 to 5100774 (offer, title, description, end) and the block after 5100803, 'Region 2 - Sticker - Hero Rises'; the journal's sticker page names quest 2572 (data/content/startup/snapshot.json)."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 2573,
+      "title_string_id": 5100776,
+      "intro_text_string_id": 5100775,
+      "description_string_id": 5100777,
+      "end_text_string_id": 5100778,
+      "giver_npc_id": 9500000911,
+      "job": 48,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "finish_minigame",
+          "text_string_id": 5100835,
+          "minigame_id": 1103,
+          "count": 1,
+          "require": {
+            "max_placement": 1
+          },
+          "id": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "MiniGameData row 1103 is named Margin of Victory. 5100797 'Win the race' is first place. 'First get your Driver's License' (5100777): only a Kart Driver is offered it."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5100837,
+          "npc_id": 9500000911,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100775 to 5100778 (offer, title, description, end) and the block after 5100803, 'Region 2 - Sticker - Hero Rises'; the journal's sticker page names quest 2573 (data/content/startup/snapshot.json)."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 25,
+          "items": [],
+          "job_xp": {
+            "48": 100
+          },
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "wiki:fr_quest_margin_of_victory (25 coins, 100 stars)"
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100775 to 5100778 (offer, title, description, end) and the block after 5100803, 'Region 2 - Sticker - Hero Rises'; the journal's sticker page names quest 2573 (data/content/startup/snapshot.json)."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 2574,
+      "title_string_id": 5100780,
+      "intro_text_string_id": 5100779,
+      "description_string_id": 5100781,
+      "end_text_string_id": 5100782,
+      "giver_npc_id": 9000000187,
+      "prerequisite_quest_ids": [
+        3040006
+      ],
+      "objectives": [
+        {
+          "kind": "finish_minigame",
+          "text_string_id": 5100841,
+          "minigame_id": 503,
+          "count": 1,
+          "id": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Row 503 is Sam's Tournament Deck. 5100779 'the last time you played my Tournament Deck' is So Over Archery (3040006)."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5100843,
+          "npc_id": 9000000187,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100779 to 5100782 (offer, title, description, end) and the block after 5100803, 'Region 2 - Sticker - Hero Rises'; the journal's sticker page names quest 2574 (data/content/startup/snapshot.json)."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 25,
+          "items": [],
+          "job_xp": {
+            "120": 100
+          },
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) the pay of Margin of Victory, the only one of these quests the wiki has: wiki:fr_quest_margin_of_victory (25 coins, 100 stars)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100779 to 5100782 (offer, title, description, end) and the block after 5100803, 'Region 2 - Sticker - Hero Rises'; the journal's sticker page names quest 2574 (data/content/startup/snapshot.json)."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 2575,
+      "title_string_id": 5100784,
+      "intro_text_string_id": 5100783,
+      "description_string_id": 5100785,
+      "end_text_string_id": 5100786,
+      "giver_npc_id": 9000000091,
+      "prerequisite_quest_ids": [
+        3130007
+      ],
+      "objectives": [
+        {
+          "kind": "finish_minigame",
+          "text_string_id": 5100847,
+          "minigame_id": 376,
+          "count": 1,
+          "id": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Row 376 is Sanctuary Mail Sorting. 5100783 'I'm glad you came back' follows Sort of a Mess (3130007)."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5100849,
+          "npc_id": 9000000091,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100783 to 5100786 (offer, title, description, end) and the block after 5100803, 'Region 2 - Sticker - Hero Rises'; the journal's sticker page names quest 2575 (data/content/startup/snapshot.json)."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 25,
+          "items": [],
+          "job_xp": {
+            "4": 100
+          },
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) the pay of Margin of Victory, the only one of these quests the wiki has: wiki:fr_quest_margin_of_victory (25 coins, 100 stars)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100783 to 5100786 (offer, title, description, end) and the block after 5100803, 'Region 2 - Sticker - Hero Rises'; the journal's sticker page names quest 2575 (data/content/startup/snapshot.json)."
         }
       ],
       "enabled": true

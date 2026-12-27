@@ -767,7 +767,28 @@ fn pb3_party_requests_inside_a_bundle_are_answered_and_the_others_go_on() {
     }
     bundled(&mut table, STRANGER, &[&housing(16, party)], 3_100);
     assert!(said(&table.drain(HOST, 3_100), "Gamma Tester declined your party invitation"));
-    let accepted = bundled(&mut table, GUEST, &[&housing(19, party)], 3_200);
+    // What the guest did just before in the same frame is answered too, and first.
+    let accepted = bundled(&mut table, GUEST, &[&housing(19, HOUSE), &housing(19, party)], 3_200);
     assert!(zoned(&accepted) && said(&accepted, "Welcome to"), "{accepted:?}");
+    let place = |reply: &[u8]| accepted.iter().position(|sent| sent == reply);
+    let left = accepted.iter().position(|sent| sent.starts_with(&[31, 0]));
+    assert!(house.iter().all(|reply| place(reply).is_some() && place(reply) < left), "{accepted:?}");
     assert_eq!(instance(&table, GUEST), Some(venue));
+}
+
+#[test]
+fn a_declined_house_invitation_is_told_to_the_owner_once() {
+    let Some(mut table) = table("house-decline") else {
+        return;
+    };
+    const HOUSE: u64 = 77;
+    let told = |table: &mut Table, who, now| {
+        table.send(who, &housing(16, HOUSE), now);
+        said(&table.drain(HOST, now), "Beta Tester declined the invitation to your house.")
+    };
+    assert!(!told(&mut table, GUEST, 1_500), "nobody invited them");
+    let session = table.server.sessions.get_mut(&table.keys[GUEST]).unwrap();
+    session.house_invites.insert(HOUSE, guid(HOST));
+    assert!(told(&mut table, GUEST, 1_600));
+    assert!(!told(&mut table, GUEST, 1_700), "said once");
 }

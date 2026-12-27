@@ -82,6 +82,8 @@ impl Gameplay {
         }
         let mut staged = self.clone();
         let mut out = Outcome::default();
+        // A room's match has no start window to close.
+        staged.job_before_game = None;
         let xp = staged.soccer_job(character.guid, &mut out)?;
         let content = staged.soccer_content.as_deref().ok_or_else(|| unloaded("soccer"))?;
         let seat = staged.soccer.as_mut().ok_or_else(|| unloaded("soccer"))?;
@@ -123,6 +125,7 @@ impl Gameplay {
         // is unlocked (the payout refuses an XP row for a locked job whole).
         let mut staged = self.clone();
         let mut switch = Outcome::default();
+        staged.remember_job_before(crate::soccer_entry::SOCCER_STAR_PROFILE);
         let xp = staged.soccer_job(character.guid, &mut switch)?;
         // L932: the match credits the open quest objective's row (a Games window row otherwise).
         let open = self

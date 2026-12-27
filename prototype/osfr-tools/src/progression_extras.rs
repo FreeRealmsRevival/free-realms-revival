@@ -998,6 +998,20 @@ impl AchievementProgression {
         })
     }
 
+    /// The best of all games so far: a counter only moves when `value` beats it.
+    pub fn best(
+        &mut self,
+        counter_key: &str,
+        value: u32,
+        reward_state: &RewardState,
+    ) -> io::Result<AchievementTransition> {
+        self.advance(counter_key, reward_state, |state, rule| {
+            let best = state.counters.get(&rule.key).copied().unwrap_or(0);
+            let value = value.min(MAX_COUNTER);
+            Ok((value > best && !state.completed.contains(&rule.key)).then_some(value))
+        })
+    }
+
     /// Set a counter to an authoritative absolute value. This is used for
     /// values already stored by gameplay (job rank, completed quest count).
     /// A completed rule keeps its stored counter current but emits nothing.
@@ -1765,6 +1779,14 @@ pub struct ProgressionExtrasState {
     /// [`apply_collected_flags`]. `load` bounds both sets.
     #[serde(default)]
     pub collections: CollectionLedger,
+}
+
+impl ProgressionExtrasState {
+    /// The achievement counters. Every release since 0.7.0 passes a key that it does not know
+    /// through its save, so newer state that must survive an older release is written here.
+    pub(crate) fn notes(&mut self) -> &mut BTreeMap<String, u32> {
+        &mut self.achievements.counters
+    }
 }
 
 #[derive(Clone, Default)]

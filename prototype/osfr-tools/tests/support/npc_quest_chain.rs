@@ -127,12 +127,14 @@ fn reward_item_table() -> &'static str {
                 wanted.extend(prize.as_i64().or_else(|| prize["item"].as_i64()));
             }
         }
-        let mut table =
-            read_json(&Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release/item-table.json"));
-        table["rows"]
-            .as_array_mut()
-            .unwrap()
-            .retain(|row| row[0].as_i64().is_some_and(|id| wanted.contains(&id)));
+        let release = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release");
+        let mut table = read_json(&release.join("item-table.json"));
+        // Our own items (Farmer Chug's topsoil) stand in the supplement, in the same columns.
+        let mut own = read_json(&release.join("item-table-supplement.json"));
+        table["wield_by_class"] = own["wield_by_class"].take();
+        let rows = table["rows"].as_array_mut().unwrap();
+        rows.append(own["rows"].as_array_mut().unwrap());
+        rows.retain(|row| row[0].as_i64().is_some_and(|id| wanted.contains(&id)));
         table.to_string()
     })
 }

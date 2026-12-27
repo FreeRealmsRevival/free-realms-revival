@@ -1,0 +1,1 @@
+{ "name": "fence", "gltf": "fence.gltf", "materials": { "paint": { "definition": "SimpleRigid", "diffuse": "island.dds" } } }

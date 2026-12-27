@@ -1048,7 +1048,7 @@ fn busy_derby_refusal_keeps_the_exact_menu_for_a_retry() {
 }
 
 #[test]
-fn offer_cancel_through_gameplay_keeps_the_derby_job_and_keeps_stale_quit_inert() {
+fn offer_cancel_through_gameplay_gives_the_old_job_back_and_keeps_stale_quit_inert() {
     let fixture = GameplayFixture::new();
     let mut game = Gameplay::load(&fixture.path, None).unwrap();
     let character = CharacterState {
@@ -1071,15 +1071,21 @@ fn offer_cancel_through_gameplay_keeps_the_derby_job_and_keeps_stale_quit_inert(
         .map(|packet| i32::from_le_bytes(packet[3..7].try_into().unwrap()))
         .unwrap();
     assert!(game.derby_active());
+    let entered_job = game.active_profile();
 
     let cancelled = game
         .handle_in_world(&[26, 0, 42, 0], &character, 1_200)
         .unwrap();
     assert!(cancelled.changed);
     assert!(!game.derby_active());
-    // L936: the cancel keeps the job the entry switched to (client 101319).
+    // The match never started, and starting it is what switches the job (client 101319).
     assert_ne!(before_job, DEMO_DERBY_DRIVER_PROFILE);
-    assert_eq!(game.active_profile(), Some(DEMO_DERBY_DRIVER_PROFILE));
+    assert_eq!(entered_job, Some(DEMO_DERBY_DRIVER_PROFILE));
+    assert_eq!(game.active_profile(), Some(before_job));
+    assert!(
+        cancelled.replies.iter().any(|packet| packet.starts_with(&[38, 0, 21])),
+        "the client is told of the job and what is worn in it"
+    );
     assert_eq!(game.state().inventory.coins, before_coins);
     assert!(
         cancelled

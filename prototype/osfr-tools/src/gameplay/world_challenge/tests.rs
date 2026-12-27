@@ -318,6 +318,52 @@ fn leaving_the_game_removes_the_course_without_a_verdict_or_pay() {
     assert!(!game.world_challenge.is_active());
 }
 
+/// The fifth flag of the 39/16 asks for the client's end dialog, which frees the game's state while
+/// 39/19 still uses it (`00e41833`). Without it the client sends its own 39/6 after the end: it must
+/// not settle, pay or remove anything again.
+#[test]
+fn the_offer_asks_for_no_end_screen_and_a_late_leave_changes_nothing() {
+    let mut game = ready(ARCHER, ARCHER_TEST);
+    let rows = game.world_challenge.content.clone().unwrap();
+    assert_eq!(rows.get(ARCHER_TEST).unwrap().run_spec(0).flags, [1, 1, 1, 1, 0]);
+    let (player, instance, _) = offer(&mut game, LUGABOW, 22_102, T0);
+    let go = send(&mut game, &player, &lifecycle(5, instance), T0 + 100);
+    let won = take_every_thing(&mut game, &spawns(&go.replies), T0 + 1_000);
+    assert_eq!(find(&won.replies, &[39, 0, 18]).expect("the result")[15], 1, "won");
+    let coins = game.inventory.state().coins;
+    let late = send(&mut game, &player, &lifecycle(6, instance), T0 + 60_000);
+    assert!(late.replies.is_empty(), "{:?}", late.replies);
+    assert_eq!(game.inventory.state().coins, coins);
+    assert!(!game.world_challenge.is_active());
+    let (_, again, _) = offer(&mut game, LUGABOW, 22_102, T0 + 61_000);
+    assert_ne!(again, instance, "the next run starts at once");
+}
+
+#[test]
+fn the_tracked_quests_pin_comes_back_however_the_game_ends() {
+    let pins = |out: &Outcome| -> Vec<Vec<u8>> {
+        out.replies.iter().filter(|p| p.starts_with(&[47, 0, 14])).cloned().collect()
+    };
+    for end in ["won", "lost", "left"] {
+        let mut game = ready(ARCHER, ARCHER_TEST);
+        install(&mut game, ObjectiveKind::TalkToNpc { npc_id: HONEY }, 1);
+        let giver = where_is(&game, LUGABOW);
+        let selected = send(&mut game, &giver, &[47, 0, 12, 1, 0, 0, 0], T0 - 1);
+        let [quest_pin] = pins(&selected).try_into().expect("the quest's pin");
+        let (player, instance, _) = offer(&mut game, LUGABOW, 22_102, T0);
+        let go = send(&mut game, &player, &lifecycle(5, instance), T0 + 100);
+        assert!(!pins(&go).contains(&quest_pin), "{end}: the game points at its own goals");
+        let out = match end {
+            "won" => take_every_thing(&mut game, &spawns(&go.replies), T0 + 1_000),
+            "lost" => game.pet_tick(&player, T0 + 100 + 91_000).unwrap(),
+            _ => send(&mut game, &player, &lifecycle(6, instance), T0 + 200),
+        };
+        assert!(!game.world_challenge.playing(), "{end}");
+        assert_eq!(pins(&out).last(), Some(&quest_pin), "{end}");
+        assert!(pins(&send(&mut game, &player, &[47, 0, 12, 1, 0, 0, 0], T0 + 95_000)).is_empty());
+    }
+}
+
 #[test]
 fn a_reconnect_drops_a_live_run_unpaid() {
     let mut game = ready(ARCHER, ARCHER_TEST);

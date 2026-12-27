@@ -71,7 +71,7 @@ impl Gameplay {
         self.settle_opening_twins(finished);
         self.load_live_events(); // T418: before any Talk, not on the first tick
         self.register_breadcrumb_crosswalk(crosswalk.clone());
-        self.job_browser_packet.clone_from(job_browser_packet);
+        self.job_browser_packet = job_browser_packet.clone().into();
         self.refresh_npc_quest_eligibility(current_unix_seconds());
         // Bind is the load-time level-change notification. The login packet sync
         // (`append_npc_quest_login_sync`) rebuilds the 49/3 + completion frames from
@@ -116,7 +116,7 @@ impl Gameplay {
     /// lists, and only quests with a definition can be started (R).
     pub fn register_breadcrumb_crosswalk(&mut self, crosswalk: crate::quest_journal::Crosswalk) {
         self.register_breadcrumb_quests(crosswalk.values().copied());
-        self.breadcrumb_crosswalk = crosswalk;
+        self.breadcrumb_crosswalk = crosswalk.into();
     }
 
     /// A message that shows somebody's clothes, for this player's client (`Inventory::as_seen`).
@@ -650,6 +650,7 @@ impl Gameplay {
         let Some(id) = game_over_game_id(packet) else {
             return Ok(());
         };
+        self.note_minigame_result(id, game_over_result(packet));
         self.npc_quest_event(
             crate::quest_engine::QuestEvent::MinigameResult {
                 minigame_id: id,
@@ -685,7 +686,7 @@ impl Gameplay {
         });
         // The Jobs window's Become-a list: the same static rows for everyone (R).
         if !self.job_browser_packet.is_empty() {
-            out.replies.push(self.job_browser_packet.clone());
+            out.replies.push(self.job_browser_packet.to_vec());
         }
         self.npc_quests_synced = true;
         Ok(())

@@ -38,6 +38,34 @@ fn with_coins(session: &mut Session, coins: u32) -> InventoryState {
     state
 }
 
+/// The snapshot with one lot on which a watered crop grows.
+fn with_farm(mut snapshot: osfr_tools::game_store::Snapshot) -> osfr_tools::game_store::Snapshot {
+    use osfr_tools::farm::{Bed, Farm};
+    let bed = Bed { crop: 2, points: 40, watered: true, fallow: false };
+    let lot = osfr_tools::housing::LotSnapshot {
+        owner_guid: snapshot.character.guid,
+        property_id: 34,
+        lot_guid: 0xA,
+        zone_id: 34,
+        name_id: 1,
+        max_fixtures: 1,
+        max_landmarks: 0,
+        count: 0,
+        build_areas: Vec::new(),
+        fixtures: Vec::new(),
+        surfaces: Default::default(),
+        farm: Some(Farm { farm_points: 30, seen: 1_000, beds: [(7, bed)].into() }),
+        permissions: Vec::new(),
+        locked: false,
+        options: Default::default(),
+    };
+    snapshot.gameplay.as_mut().unwrap().housing = Some(osfr_tools::housing_service::HousingServiceState {
+        schema_version: osfr_tools::housing_service::SERVICE_SCHEMA_VERSION,
+        lots: vec![lot],
+    });
+    snapshot
+}
+
 /// A gives B 10 coins.
 fn settlement(a: &InventoryState, b: &InventoryState) -> TradeSettlement {
     let side = |guid, before: &InventoryState, delta: i64| {
@@ -145,9 +173,22 @@ fn an_interrupted_trade_is_finished_from_its_journal_at_start() {
     if !super::tests::test_support::bin_test_target("lead-trade") {
         return;
     }
+    for saves_written in 0..=2 {
+        finish_a_trade_killed_after(saves_written);
+    }
+}
+
+/// The server died with the journal on the disk and `saves_written` of the two saves done.
+fn finish_a_trade_killed_after(saves_written: usize) {
     let dir = Scratch::new("trade-recover");
     let mut a = party(&dir, 5, 101);
     let mut b = party(&dir, 6, 202);
+    // What both saves held before the trade: A gives B 10 coins.
+    with_coins(&mut a, 25);
+    with_coins(&mut b, 5);
+    for party in [&a, &b] {
+        save(&party.state_path, &party.gateway.snapshot()).unwrap();
+    }
     with_coins(&mut a, 15);
     with_coins(&mut b, 15);
     // S17: A owns a pet, so its entry carries the roster; B's entry has none, which is the
@@ -158,12 +199,11 @@ fn an_interrupted_trade_is_finished_from_its_journal_at_start() {
     pets.adopt_vendor_grant(1, &definition, 0).unwrap();
     let roster = pets.document_value().unwrap();
     a.gateway.adopt_pets(Some(roster.clone())).unwrap();
-    // The crash happened after the journal and before either save.
     let journal: Vec<TradeJournalEntry> = [&a, &b]
         .iter()
         .map(|party| TradeJournalEntry {
             path: party.state_path.clone(),
-            snapshot: party.gateway.snapshot(),
+            snapshot: with_farm(party.gateway.snapshot()),
         })
         .collect();
     let written = serde_json::to_value(&journal).unwrap();
@@ -174,6 +214,11 @@ fn an_interrupted_trade_is_finished_from_its_journal_at_start() {
         serde_json::to_vec(&journal).unwrap(),
     )
     .unwrap();
+    for party in [&a, &b].into_iter().take(saves_written) {
+        save(&party.state_path, &party.gateway.snapshot()).unwrap();
+    }
+    let expected = [[25, 5], [15, 5], [15, 15]][saves_written];
+    assert_eq!([saved_coins(&a.state_path), saved_coins(&b.state_path)], expected);
     // A half-written journal means the trade never started writing saves.
     fs::write(dir.path().join("trade-8-2.tmp"), b"{ half").unwrap();
     let mut pending = BTreeMap::new();
@@ -184,6 +229,14 @@ fn an_interrupted_trade_is_finished_from_its_journal_at_start() {
     let saved: serde_json::Value =
         serde_json::from_slice(&fs::read(&a.state_path).unwrap()).unwrap();
     assert_eq!(saved["pets"], roster, "the journal carried the roster");
+    for (party, entry) in [&a, &b].iter().zip(&journal) {
+        let read = osfr_tools::game_store::read_snapshot(&party.state_path).unwrap();
+        let farm = |snapshot: &osfr_tools::game_store::Snapshot| {
+            snapshot.gameplay.as_ref().unwrap().housing.as_ref().unwrap().lots[0].farm.clone()
+        };
+        assert!(farm(&read).is_some_and(|farm| farm.beds[&7].crop == 2));
+        assert_eq!(farm(&read), farm(&entry.snapshot), "the journal carried the farm");
+    }
     assert!(
         leftovers(dir.path()).is_empty(),
         "{:?}",

@@ -1106,8 +1106,8 @@ impl NpcInteraction {
                     .as_deref_mut()
                     .ok_or(NpcInteractionError::NeedsQuestEngine)?;
                 let turnin = engine.begin_turnin(quest_id, npc_id);
-                // The menu lists every active quest this person takes back. Before its goals are
-                // done (the last is often this very talk), its row talks instead of staying silent.
+                // The row also stands while this very talk is the open goal: then it talks
+                // instead of staying silent.
                 if turnin.denial == Some(QuestDenial::Incomplete) {
                     return Ok(NpcSelection::Talk(self.dialogue_context(npc)));
                 }
@@ -1547,6 +1547,7 @@ impl NpcInteraction {
                     || engine
                         .progress(quest_id)
                         .is_none_or(|progress| progress.status != QuestStatus::Active)
+                    || !is_next_with(engine, quest_id, npc.npc_id)
                 {
                     continue;
                 }
@@ -1813,6 +1814,13 @@ fn the_buy_back_predicate_matches_only_the_165_12_header() {
 /// sender `00c76600`; the 12-byte layout is checked by `check_coin_store`.
 pub(crate) fn is_coin_store_buy_back(packet: &[u8]) -> bool {
     packet.starts_with(&[COIN_STORE_FAMILY as u8, 0, COIN_STORE_BUY_BACK as u8, 0])
+}
+
+/// Whether a running quest's next step is with this person: all goals are done, or an open
+/// one is a talk here. Otherwise a "!" row would only repeat Talk.
+fn is_next_with(engine: &QuestEngine, quest_id: u32, npc_id: u64) -> bool {
+    let open = engine.current_objectives(quest_id);
+    open.is_empty() || open.iter().any(|goal| goal.kind.talks_to(npc_id))
 }
 
 fn has_role(npc: &NpcRecord, role: NpcRole) -> bool {
@@ -2167,6 +2175,11 @@ pub fn decode_quest_end_reply_49_14(packet: &[u8]) -> Result<u32, NpcInteraction
 /// final fields retain their native order. The first trailing dword is forwarded
 /// as Lua's `undeclinable` value; the second dword, float and two final booleans
 /// have no resolved meaning.
+///
+/// An offer that arrives while the last end screen still slides out (0.4 s) has no decline
+/// button, whatever we send. That is the original's own fault: ScriptsBase `QuestStartHandler`
+/// `Show` keeps four arguments and drops `undeclinable`, `AfterHideEndTween` replays them, and
+/// `AddDialogResponseNodes` adds "No" only for exactly `false`. Left as it was.
 ///
 /// Wire layout verified natively (Frida, run 142216): the client's
 /// `ReadQuestPacketPrefix` (`00c7acd0`) reads u16 family + u32 subtype, then

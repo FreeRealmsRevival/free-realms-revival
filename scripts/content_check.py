@@ -1297,6 +1297,7 @@ class Checker:
         "collect_item": ("item_id", 0x7fffffff),
         "gather_resource": ("resource_id", 0xffffffff),
         "complete_dungeon": ("encounter_id", 0xffffffff),
+        "perform_pet_trick": ("trick_id", 0xffffffff),
     }
 
     def check_any_of(self, field, alternatives, error):
@@ -1415,7 +1416,8 @@ class Checker:
             "client_reported": ("client_id", None), "job_level": ("profile_id", None),
             "deliver_item": ("npc_id", "quantity"),
             "use_ability": ("ability_id", "count"), "use_item": ("item_id", "count"),
-            "any_of": (None, "count"),
+            "any_of": (None, "count"), "farm_work": ("work", "count"),
+            "pet_care": (None, "count"),
         }
         seen = set()
         for index, goal in enumerate(goals):
@@ -1436,7 +1438,7 @@ class Checker:
                 error(field, goal, "the same talk goal twice in a row")
             if goal["kind"] == "any_of":
                 self.check_any_of(field, goal.get("alternatives"), error)
-            else:
+            elif key:
                 target = goal.get(key)
                 valid_target = identity(target)
                 if key == "zone_id":
@@ -1450,6 +1452,8 @@ class Checker:
                 elif key == "node_type":
                     valid_target = (isinstance(target, str) and 1 <= len(target) <= 64
                                     and not any(ord(c) < 32 for c in target))
+                elif key == "work":
+                    valid_target = target in ("place_soil", "plant", "water", "harvest", "clear_soil")
                 elif key == "profile_id":
                     valid_target = (type(target) is int and 1 <= target <= 0x7fffffff
                                     and target in self.job_profiles)

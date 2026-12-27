@@ -15,6 +15,10 @@ const COMMON: [&str; 21] = [
     "launcher", "local", "owner", "player", "public", "realm", "server", "test", "user", "windows",
 ];
 
+/// What computers are called by themselves, such as "Sams-MacBook-Pro". A report says "Apple M4 Pro". (R)
+const DEVICES: [&str; 12] =
+    ["air", "apple", "book", "imac", "linux", "mac", "macbook", "mini", "pro", "studio", "surface", "ubuntu"];
+
 /// Words that reports and logs are full of. A realm called one of them says nothing about the player. (R)
 const ORDINARY: [&str; 40] = [
     "account", "address", "auth", "battle", "character", "client", "closed", "connection", "download", "error", "exit",
@@ -70,11 +74,12 @@ impl Known {
     pub fn from_this_pc() -> Self {
         let mut known = Self::default();
         for key in ["USERNAME", "USERDOMAIN", "COMPUTERNAME", "USERDNSDOMAIN", "LOGNAME", "USER"] {
-            known.name(&std::env::var(key).unwrap_or_default());
+            let name = std::env::var(key).unwrap_or_default();
+            if matches!(key, "COMPUTERNAME" | "USERDOMAIN") { known.computer(&name) } else { known.name(&name) }
         }
         #[cfg(unix)]
         if let Some((_, computer)) = crate::platform::uname() {
-            known.name(&computer);
+            known.computer(&computer);
         }
         for key in ["USERPROFILE", "HOME"] {
             let home = std::env::var(key).unwrap_or_default();
@@ -85,7 +90,17 @@ impl Known {
 
     /// A name, and each longer word of it.
     pub fn name(&mut self, name: &str) {
+        self.name_but(name, &[]);
+    }
+
+    /// The name of a computer: the words that only say what computer it is stay.
+    fn computer(&mut self, name: &str) {
+        self.name_but(name, &DEVICES);
+    }
+
+    fn name_but(&mut self, name: &str, ordinary: &[&str]) {
         let words = name.split(|c: char| !c.is_alphanumeric()).filter(|w| w.chars().count() > 2);
+        let words = words.filter(|w| !ordinary.contains(&w.to_lowercase().as_str()));
         for part in std::iter::once(name.trim()).chain(words) {
             let part = part.to_lowercase();
             let short = part.chars().count() < 2 || part.chars().all(|c| c.is_ascii_digit());
@@ -288,6 +303,9 @@ mod tests {
         ] {
             assert_eq!(public_text(from, &known), to);
         }
+        let mut mac = Known::default();
+        mac.computer("Rowans-MacBook-Pro.local");
+        assert_eq!(public_text("Apple M4 Pro of Rowans, Rowans-MacBook-Pro.local", &mac), "Apple M4 Pro of [name], [name]");
         let mut odd = Known::default();
         odd.name("name");
         assert_eq!(public_text("name", &odd), "[name]");

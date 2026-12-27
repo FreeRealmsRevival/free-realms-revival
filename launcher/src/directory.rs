@@ -24,7 +24,7 @@ pub const ADD_URL: &str =
 /// The terms for using either list, and the version a host accepts here (`scripts/servers.py` `TERMS`).
 pub const TERMS_URL: &str =
     "https://github.com/Thomasc33/free-realms-revival/blob/main/docs/Server-operator-terms.md";
-pub const TERMS: &str = "2026-12-23";
+pub const TERMS: &str = savesync::operator_terms::VERSION;
 /// More rows than this from one list are ignored.
 const MAX_ROWS: usize = 500;
 /// The community list is checked every half hour; an older "online" says nothing any more.
@@ -203,7 +203,7 @@ fn listing(row: &serde_json::Value) -> Option<Listing> {
 
 /// A stranger's text as we show it: plain ASCII on one line. Both lists allow nothing else, so control
 /// characters, right-to-left overrides and look-alike letters have no business here.
-fn clean(text: &str, limit: usize) -> String {
+pub(crate) fn clean(text: &str, limit: usize) -> String {
     let plain: String = text
         .chars()
         .map(|c| if c.is_whitespace() { ' ' } else { c })
@@ -269,7 +269,7 @@ fn unix_time(text: &str) -> Option<u64> {
 /// (AUTH2 type 3). The identity alone is public, so a copycat could show it.
 pub fn prove(broker: &str, identity: &[u8; 32], listing_key: &str) -> Result<()> {
     let refused = || "This server could not prove that it is the one on the list, so the launcher did not connect. It may be switched off, or someone else may be using its address.".to_owned();
-    let address: SocketAddr = broker.trim().parse().map_err(|_| refused())?;
+    let address = crate::address::find(broker).map_err(|_| refused())?;
     let key: Vec<u8> = (0..listing_key.len())
         .step_by(2)
         .map_while(|i| u8::from_str_radix(listing_key.get(i..i + 2)?, 16).ok())

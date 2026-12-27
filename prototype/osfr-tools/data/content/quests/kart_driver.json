@@ -179,7 +179,7 @@
         {
           "kind": "finish_minigame",
           "id": 1,
-          "minigame_id": 28,
+          "minigame_id": 277,
           "count": 1,
           "text_string_id": 139383,
           "source": [
@@ -193,7 +193,7 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) Bind completion to MiniGameData row 28 (Wildwood Kart Racing), the row the current paid kart entry credits (L930; it was the speedway POI id 31, which is not a MiniGameData row). That is the normal Wildwood race in the play package, not the retail tutorial row: the client's own Racing Tutorial row is 277 (its description is this goal's text 139383), but its track is unrecovered, so the normal race is the explicit stand-in."
+              "evidence": "(R) Completion is a finished race of MiniGameData row 277, the client's own Racing Tutorial (its description is this goal's text 139383), on the Frost Ridge speedway (kart_rows.json)."
             },
             {
               "kind": "client",
@@ -292,6 +292,71 @@
         }
       ],
       "enabled": true
+    },
+    {
+      "id": 3080051,
+      "job": 48,
+      "title_string_id": 117324,
+      "intro_text_string_id": 117343,
+      "description_string_id": 117345,
+      "end_text_string_id": 117346,
+      "giver_npc_id": 9500000759,
+      "prerequisite_quest_ids": [
+        3080002
+      ],
+      "objectives": [
+        {
+          "kind": "finish_minigame",
+          "id": 1,
+          "minigame_id": 278,
+          "count": 1,
+          "text_string_id": 139419,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 139419 'Complete the advanced racing tutorial' is the description of MiniGameData row 278, Advanced Racing Tutorial (kart_rows.json)."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9500000759,
+          "text_string_id": 139204,
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The return to Mustang Alli (Global.Text 139204) follows the Racing Tutorial 3080002."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {
+            "48": 30
+          },
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Advanced lesson: no source we have records this quest's reward, so its 5 coins and 30 Kart Driver XP repeat the Racing Tutorial's (3080002)."
+            }
+          ]
+        }
+      ],
+      "enabled": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 117324 title, 117343 offer 'So you know the basics now...', 117345 'Learn everything there is to know about racing.', 117346 'Congratulations! You're an official racer...'; the end text 117330 of the Racing Tutorial sends the player to it."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Advanced lesson: quest id 3080051 is a stable batch key. Giver Mustang Alli, who sends the player to this tutorial; no source names the giver. The Kart Driver gate is the Racing Tutorial's (3080002)."
+        }
+      ]
     },
     {
       "id": 3080003,

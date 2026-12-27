@@ -10,6 +10,7 @@ fn source(guid: u64) -> Option<Owner> {
         name: "Alice Oak".into(),
         friend: false,
         open: BTreeMap::from([(41, 1), (42, 2)]),
+        pictures: BTreeMap::from([(42, "yacht_lot".into())]),
     })
 }
 
@@ -142,6 +143,7 @@ fn published_permission_is_bound_to_the_current_lot_and_fails_closed_on_corrupti
         build_areas: Vec::new(),
         fixtures: Vec::new(),
         surfaces: Default::default(),
+        farm: None,
         permissions: Vec::new(),
         locked: false,
         options: Default::default(),
@@ -186,6 +188,7 @@ fn popular_and_featured_track_votes_new_tracks_publication_and_search_checks_all
     let featured = Request::Featured { correlation: 8 };
     let (reply, _) = handle(&mut directory, guest, featured, source).unwrap();
     assert_eq!(&reply[0][26..28], b"42");
+    assert!(reply[0].windows(9).any(|text| text == b"yacht_lot"), "the row names its picture");
     for (query, expected) in [("ALICE", 2), ("tree", 2), ("FoReSt", 2), ("ideaw", 1), ("absent", 0)] {
         let request = Request::Search { correlation: 17, query };
         let (reply, _) = handle(&mut directory, guest, request, source).unwrap();

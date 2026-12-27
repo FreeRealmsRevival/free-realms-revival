@@ -217,7 +217,7 @@ impl LoginService {
         let login_name_hash: [u8; 32] = Sha256::digest(login_name.as_bytes()).into();
         // L042: a login whose account the file already holds only reads it, without the writer
         // lock; every broker login is one, since osfr-login checks the account first.
-        let (store, account_id) = match AccountStore::load(&self.config.account_store_file) {
+        let (store, account_id) = match AccountStore::load_shared(&self.config.account_store_file).map(|store| (*store).clone()) {
             Ok(store) => match store.account_id_by_login_hash(&login_name_hash) {
                 Some(id) => (store, id),
                 None => self.add_account(login_name_hash)?,

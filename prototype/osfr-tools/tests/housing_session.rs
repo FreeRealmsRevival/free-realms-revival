@@ -15,6 +15,7 @@ mod item_catalogue;
 
 use osfr_tools::{
     character_store::CharacterState,
+    game_store::Snapshot,
     gameplay::Gameplay,
     gateway::Gateway,
     housing::{FixtureTransform, LotPermission, SavedFixture},
@@ -2264,4 +2265,190 @@ fn a_ride_works_on_a_lot_and_edit_mode_ends_and_refuses_it() {
         .unwrap();
     game.handle_in_world(&spawn, &character(), 18_000).unwrap();
     assert!(game.ride_view(OWNER).is_some(), "allowed again after edit mode");
+}
+
+const SOIL: i32 = 911_400;
+const SEED: i32 = 38_715;
+const CROP: i32 = 38_753;
+
+fn farm_content(soil_limit: usize) -> Content {
+    let content = Content::with_fixtures();
+    let shipped = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content/farm.json");
+    let mut farm: serde_json::Value = serde_json::from_slice(&fs::read(shipped).unwrap()).unwrap();
+    farm["soil_limit"] = soil_limit.into();
+    fs::write(content.0.join("farm.json"), farm.to_string()).unwrap();
+    item_catalogue::write(
+        &content.0,
+        &[KIT_BLOCK, SOIL, SEED, CROP].map(|id| item_catalogue::sized_row(id as u32, 64)),
+    );
+    content
+}
+
+/// Stand on the free Wilds Farm in edit mode and lay the first piece of topsoil in the bag.
+fn lay_soil(game: &mut Gameplay) -> osfr_tools::gameplay::Outcome {
+    let list = only_list(&game.handle_in_world(&GRANT, &character(), 1_000).unwrap().replies);
+    let farm = list.records.iter().find(|lot| lot.name_id == WILDS_FARM).unwrap().instance_guid;
+    game.handle_in_world(&enter(farm), &character(), 2_000).unwrap();
+    game.initialize_world(&character(), 3_000).unwrap();
+    game.handle_in_world(&edit(true), &character(), 4_000).unwrap();
+    let soil = owned(game, SOIL)[0].0 as u32;
+    game.handle_in_world(&ask(soil), &character(), 5_000).unwrap();
+    let mut placing = place(soil);
+    for (at, value) in [(8, 1_380.0f32), (12, 0.0), (16, 750.0)] {
+        placing[at..at + 4].copy_from_slice(&value.to_le_bytes());
+    }
+    game.handle_in_world(&placing, &character(), 6_000).unwrap()
+}
+
+/// The save has room for so much topsoil only. A piece too many stays in the bag, and a farm that
+/// already holds more than the limit still loads.
+#[test]
+fn topsoil_above_the_limit_stays_in_the_bag() {
+    let mut game = owning(&farm_content(1), &[SOIL, SOIL]);
+    assert_eq!(updates(&lay_soil(&mut game).replies).len(), 1);
+    let refused = lay_soil(&mut game);
+    assert!(!refused.changed && updates(&refused.replies).is_empty());
+    let text = refused.replies.iter().find_map(|reply| osfr_tools::chat::broadcast_text(reply));
+    assert!(text.unwrap().contains("any more topsoil"));
+    assert_eq!(owned(&game, SOIL).len(), 1);
+
+    let lower = farm_content(0);
+    let mut game = Gameplay::load(&lower.0, Some(game.state())).unwrap();
+    assert!(!lay_soil(&mut game).changed);
+    let lots = game.state().housing.unwrap().lots;
+    let laid = lots.iter().flat_map(|lot| &lot.fixtures).filter(|f| f.fixture_definition_id == 10_226);
+    assert_eq!((laid.count(), owned(&game, SOIL).len()), (1, 1));
+}
+
+/// All pieces of a character share one save. At the limit nothing leaves the bag; who is above it
+/// still enters, and can take pieces away.
+#[test]
+fn a_piece_above_the_limit_stays_in_the_bag_and_pieces_can_still_be_taken_away() {
+    let limited = |pieces: usize| {
+        let content = farm_content(500);
+        let settings = format!(r#"{{"schema_version":1,"creative_catalog":false,"piece_limit":{pieces}}}"#);
+        fs::write(content.0.join("housing_settings.json"), settings).unwrap();
+        content
+    };
+    let mut game = owning(&limited(usize::MAX), &[SOIL, SOIL]);
+    let bed = updates(&lay_soil(&mut game).replies)[0].instance.guid;
+    let mut game = Gameplay::load(&limited(0).0, Some(game.state())).unwrap();
+    let refused = lay_soil(&mut game);
+    assert!(!refused.changed);
+    let text = refused.replies.iter().find_map(|reply| osfr_tools::chat::broadcast_text(reply));
+    assert!(text.unwrap().contains("place any more items"));
+    assert_eq!(owned(&game, SOIL).len(), 1);
+    assert!(game.handle_in_world(&pickup(bed), &character(), 7_000).unwrap().changed);
+    let soil = owned(&game, SOIL).iter().map(|item| item.1).sum::<u32>();
+    assert_eq!(soil, 2, "picked up");
+}
+
+/// A click on an empty bed at the moment another bed grows: the visitors see the growth, and the
+/// seed browser is for the player who clicked.
+#[test]
+fn visitors_do_not_get_the_seed_browser_of_the_owner() {
+    let content = farm_content(500);
+    let mut game = owning(&content, &[SOIL, SOIL, SEED]);
+    let beds = [(); 2].map(|()| updates(&lay_soil(&mut game).replies)[0].instance.guid);
+    game.handle_in_world(&edit(false), &character(), 7_000).unwrap();
+    let click = |bed: u64| [vec![26, 0, 8, 0], fixture_actor_guid(bed).to_le_bytes().to_vec(), vec![0]].concat();
+    let plant = [vec![188, 0, 2, 0], SEED.to_le_bytes().to_vec(), beds[0].to_le_bytes().to_vec()].concat();
+    assert!(game.handle_in_world(&plant, &character(), 8_000).unwrap().changed);
+    assert!(game.handle_in_world(&click(beds[0]), &character(), 9_000).unwrap().changed, "watered");
+
+    // One second before the first stage; the farm was last seen "now" when it is entered.
+    let mut state = game.state();
+    let lots = &mut state.housing.as_mut().unwrap().lots;
+    let lot = lots.iter_mut().find(|lot| lot.farm.as_ref().is_some_and(|farm| !farm.beds.is_empty())).unwrap();
+    let (house, farm) = (lot.lot_guid, lot.farm.as_mut().unwrap());
+    farm.seen = u64::MAX;
+    farm.beds.get_mut(&beds[0]).unwrap().points = 74;
+    let mut game = Gameplay::load(&content.0, Some(state)).unwrap();
+    game.handle_in_world(&enter(house), &character(), 10_000).unwrap();
+    game.initialize_world(&character(), 11_000).unwrap();
+    std::thread::sleep(std::time::Duration::from_millis(1_100));
+
+    let clicked = game.handle_in_world(&click(beds[1]), &character(), 12_000).unwrap();
+    let count = |packets: &[Vec<u8>], start: [u8; 4]| packets.iter().filter(|p| p.starts_with(&start)).count();
+    let (browser, look) = ([188, 0, 24, 0], [35, 0, 14, 0]);
+    assert_eq!((count(&clicked.replies, browser), count(&clicked.replies, look)), (1, 1));
+    let seen = clicked.house_broadcast.expect("the visitors see the growth").packets;
+    assert_eq!((count(&seen, browser), count(&seen, look)), (0, 1));
+}
+
+/// One bed on the free Wilds Farm through the real packets: placed, planted, watered, grown while
+/// the world is closed, and harvested once.
+#[test]
+fn a_seed_grows_on_the_farm_while_the_world_is_closed() {
+    let content = farm_content(500);
+    let farm_packets = |replies: &[Vec<u8>], sub: u8| {
+        replies.iter().filter(|r| r.starts_with(&[188, 0, sub, 0])).count()
+    };
+    let mut game = owning(&content, &[SOIL, SEED]);
+    let list = only_list(&game.handle_in_world(&GRANT, &character(), 1_000).unwrap().replies);
+    let farm = list.records.iter().find(|lot| lot.name_id == WILDS_FARM).unwrap().instance_guid;
+    let visit = |game: &mut Gameplay| {
+        game.handle_in_world(&enter(farm), &character(), 2_000).unwrap();
+        game.initialize_world(&character(), 3_000).unwrap().replies
+    };
+    assert_eq!(farm_packets(&visit(&mut game), 1), 1);
+
+    let soil = owned(&game, SOIL)[0].0 as u32;
+    game.handle_in_world(&edit(true), &character(), 4_000).unwrap();
+    game.handle_in_world(&ask(soil), &character(), 5_000).unwrap();
+    let mut placing = place(soil);
+    for (at, value) in [(8, 1_380.0f32), (12, 0.0), (16, 750.0)] {
+        placing[at..at + 4].copy_from_slice(&value.to_le_bytes());
+    }
+    let placed = game.handle_in_world(&placing, &character(), 6_000).unwrap();
+    assert_eq!(farm_packets(&placed.replies, 1), 1, "the client learns of the bed");
+    let bed = updates(&placed.replies)[0].instance.guid;
+    game.handle_in_world(&edit(false), &character(), 7_000).unwrap();
+
+    let click = [vec![26, 0, 8, 0], fixture_actor_guid(bed).to_le_bytes().to_vec(), vec![0]].concat();
+    let empty = game.handle_in_world(&click, &character(), 8_000).unwrap();
+    assert_eq!(farm_packets(&empty.replies, 24), 1, "an empty bed opens the seed browser");
+    let at = |start: [u8; 4]| empty.replies.iter().position(|r| r.starts_with(&start)).unwrap();
+    assert!(at([35, 0, 37, 0]) < at([188, 0, 24, 0]), "the client learns the seeds before the browser lists them");
+    let new_model = |outcome: &osfr_tools::gameplay::Outcome| {
+        let actor = fixture_actor_guid(bed).to_le_bytes();
+        assert!(!outcome.replies.contains(&removal(fixture_actor_guid(bed))), "the bed stays");
+        outcome.replies.iter().find(|r| r.starts_with(&[35, 0, 14, 0]) && r[8..] == actor)
+            .map(|r| u32::from_le_bytes(r[4..8].try_into().unwrap()))
+    };
+    let plant = [vec![188, 0, 2, 0], SEED.to_le_bytes().to_vec(), bed.to_le_bytes().to_vec()].concat();
+    let planted = game.handle_in_world(&plant, &character(), 9_000).unwrap();
+    assert!(planted.changed && new_model(&planted).is_none(), "a seed looks like bare soil");
+    assert!(owned(&game, SEED).is_empty(), "the seed is in the ground");
+    let again = game.handle_in_world(&plant, &character(), 9_500).unwrap();
+    assert!(!again.changed && again.replies.len() == 1, "nothing left to plant");
+    assert!(game.handle_in_world(&click, &character(), 10_000).unwrap().changed, "watered");
+    assert!(!game.handle_in_world(&click, &character(), 11_000).unwrap().changed, "not ripe yet");
+
+    // An hour passes while the world is closed.
+    let mut state = game.state();
+    let lots = &mut state.housing.as_mut().unwrap().lots;
+    let saved = lots.iter_mut().find(|lot| lot.lot_guid == farm).unwrap();
+    saved.farm.as_mut().unwrap().seen -= 3_600;
+    // Saves and the trade journal write a snapshot. It keeps the farm where a release up to 0.7.4,
+    // which knows no farms, passes it through.
+    let snapshot = Snapshot { character: character(), gameplay: Some(state), pets: None };
+    let file = serde_json::to_value(&snapshot).unwrap();
+    assert!(file["gameplay"]["housing"]["lots"].as_array().unwrap().iter().all(|lot| lot.get("farm").is_none()));
+    let read: Snapshot = serde_json::from_value(file).unwrap();
+    let lots = |saved: &Snapshot| saved.gameplay.clone().unwrap().housing;
+    assert_eq!(lots(&read), lots(&snapshot), "the farm came back");
+    let mut game = Gameplay::load(&content.0, read.gameplay).unwrap();
+    let ripe = actors(&visit(&mut game));
+    let model = |spawns: &[NpcSpawn]| {
+        spawns.iter().find(|npc| npc.actor_id == fixture_actor_guid(bed)).map(|npc| npc.model_id)
+    };
+    assert_eq!(model(&ripe), Some(3_445), "a ripe Bumbleberry bush");
+    let harvest = game.handle_in_world(&click, &character(), 12_000).unwrap();
+    assert_eq!(new_model(&harvest), Some(3_453), "used-up soil");
+    let crops = |game: &Gameplay| owned(game, CROP).iter().map(|item| item.1).sum::<u32>();
+    assert_eq!(crops(&game), 5);
+    let cleared = game.handle_in_world(&click, &character(), 13_000).unwrap();
+    assert!(cleared.replies.contains(&removal(fixture_actor_guid(bed))), "cleared away");
+    assert_eq!((crops(&game), owned(&game, SOIL).len()), (5, 0), "harvested once, soil spent");
 }

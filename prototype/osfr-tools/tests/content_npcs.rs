@@ -43,6 +43,9 @@ fn referenced_items(quests: &[Value]) -> Value {
                 ids.extend(item["definition_id"].as_i64());
             }
         }
+        for item in quest["acceptance"]["items"].as_array().into_iter().flatten() {
+            ids.extend(item["definition_id"].as_i64());
+        }
         for goal in quest["objectives"].as_array().into_iter().flatten() {
             ids.extend(goal["item_id"].as_i64().or(goal["definition_id"].as_i64()));
             for leaf in goal["alternatives"].as_array().into_iter().flatten() {
@@ -387,7 +390,8 @@ fn regional_npc_batch_and_resolved_job_references_validate() {
     // T498 added quests/zone_wilds.json (four records); T500 added quests/zone_sanctuary.json (three);
     // T501 added quests/zone_merry_vale.json (five); T502 added zone_wugachug_briarwood.json (five).
     // tower_defense.json holds the table chains, board_games.json the game table quests.
-    assert_eq!(quest_files.len(), 26);
+    // farming.json holds the farmer's lessons.
+    assert_eq!(quest_files.len(), 27);
     let mut quest_records = Vec::new();
     let mut quest_ids_by_giver = BTreeMap::<u64, Vec<u32>>::new();
     let mut resolved_giver_occurrences = 0usize;

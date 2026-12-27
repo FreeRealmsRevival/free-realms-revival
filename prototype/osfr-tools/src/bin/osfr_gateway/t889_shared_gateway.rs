@@ -308,6 +308,29 @@ fn a_waiting_pose_from_the_old_zone_never_refuses_the_next_login() {
     assert!(server.world.pending_placements.is_empty());
     let saved = osfr_tools::game_store::read_snapshot(&path).unwrap();
     assert_eq!(saved.character.zone_id, 48000001, "the saved zone change stays");
+    assert!(server.shutdown().is_err(), "the rest of that save is still missing");
+}
+
+/// The next visit loads the old file, so the full save at its end brings nothing back.
+#[test]
+fn a_later_good_save_does_not_hide_what_a_failed_one_lost() {
+    let Some(mut table) = table("t889-lost", TURNSTILE_AT, [BRAWLER, BRAWLER]) else {
+        return;
+    };
+    let [first, next] = [table.keys[0], table.keys[1]];
+    let server = &mut table.server;
+    let session = server.sessions.remove(&first).unwrap();
+    let path = session.state_path.clone();
+    fs::remove_file(&path).unwrap();
+    fs::create_dir(&path).unwrap();
+    server.end_session(first, session, "test");
+    fs::remove_dir(&path).unwrap();
+    let mut later = server.sessions.remove(&next).unwrap();
+    later.state_path = path;
+    server.end_session(next, later, "test");
+    assert!(server.save_all().is_err(), "a save on request tells of it");
+    server.save_all().expect("once, or the world could not be copied until the server ends");
+    assert!(server.shutdown().is_err());
 }
 
 /// L096 (owner 2026-11-01: the speedway gates, not NPCs, let you into the races): the two actors

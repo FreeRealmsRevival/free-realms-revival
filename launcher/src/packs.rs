@@ -28,6 +28,15 @@ impl Default for Packs {
 }
 
 impl Packs {
+    pub(crate) fn busy(&self) -> bool {
+        self.job.is_some()
+    }
+
+    /// Whether `found` is one of ours, which can be got again.
+    pub(crate) fn has(&self, found: &Found) -> bool {
+        self.list.iter().any(|pack| pack.installed(std::slice::from_ref(found)).is_some())
+    }
+
     /// PLAY on a server with these new things in its world.
     pub(crate) fn server_has(&mut self, things: &mods::basics::Things, root: Option<&Path>) {
         let missing = root.filter(|_| !things.is_empty()).map(|root| mods::missing(&self.list, things, &mods::list(&root.join("mods"))));
@@ -75,7 +84,15 @@ impl Launcher {
         match done {
             Ok(()) => {
                 let name = self.packs.list.iter().find(|pack| pack.id == id).map_or(id.as_str(), |pack| pack.name.as_str());
-                self.message = format!("{name} is ready. It counts from the next time you press Play.");
+                // New shapes without a world part: nobody in the game wears them yet.
+                let root = self.launcher_dir.as_deref().map(|root| root.join("mods")).unwrap_or_default();
+                let parts = |own: &Found| own.things > 0 && !own.world && own.manifest.as_ref().is_some_and(|about| about.id == id);
+                let then = if mods::list(&root).iter().any(parts) {
+                    "You won't see it in the game by itself: it holds shapes and sounds for people who make mods."
+                } else {
+                    "It counts from the next time you press Play."
+                };
+                self.message = format!("{name} is ready. {then}");
             }
             Err(trouble) => self.packs.trouble = Some((id, trouble)),
         }

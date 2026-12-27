@@ -1,0 +1,33 @@
+{
+ "entrances": [
+  {
+   "id": "plus_dungeon_tears",
+   "kind": "starter",
+   "title": "Under the Isle of Tears",
+   "guid": 9790300030,
+   "encounter_id": 3540022,
+   "name": "Under the Isle of Tears",
+   "name_id": 7520045,
+   "model_id": 251,
+   "scale": 1.0,
+   "at": [
+    -2026,
+    -32.6,
+    1180.5
+   ],
+   "heading": 1.6,
+   "roam": 0,
+   "fight": 3540021,
+   "scene": "sg_haunted_mines_150",
+   "quest_gate": {
+    "after_completed": 3958535
+   },
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Under the Isle of Tears: new content by this project, not part of the original game."
+    }
+   ]
+  }
+ ]
+}

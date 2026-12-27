@@ -1,0 +1,322 @@
+use super::*;
+use crate::card_service::{Reader, put_int, sync_command};
+
+const ANNA: i32 = 11;
+const BEN: i32 = 22;
+const KIM: i32 = 33;
+/// 2026-12-27, 4:00 AM PST.
+const MORNING: i64 = 1_798_372_800;
+const HOUR: i64 = 3_600;
+
+fn settings() -> Settings {
+    Settings {
+        utc_offset_minutes: -480,
+        first_start_minutes: 240,
+        length_minutes: 180,
+        pause_minutes: 15,
+        per_day: 7,
+        pairing_seconds: 10,
+        deck_seconds: 60,
+        place_coins: vec![500, 300],
+        taking_part_coins: 50,
+        winner_pack: 55_340,
+    }
+}
+
+/// Events in which the first one from [`start`] on has this kind.
+fn start_of(kind: impl Fn(Kind) -> bool) -> i64 {
+    let settings = settings();
+    let first = i64::from(settings.at(MORNING).id);
+    (first..first + 12).map(|id| settings.session(id)).find(|session| kind(session.kind)).unwrap().start
+}
+
+fn lobby(now: i64, names: &[(i32, &str)]) -> Events {
+    let mut events = Events::new(settings());
+    events.tick(now);
+    for (account, name) in names {
+        events.enter(now, *account, name);
+    }
+    events
+}
+
+fn play(events: &mut Events, now: i64, id: i32, players: [i32; 2], winner: i32, spheres: [i32; 2]) {
+    events.started(id, players);
+    let over = Outcome { match_id: id, players, spheres, winner: Some(winner), broken: false };
+    events.finished(now, &over);
+}
+
+fn ask(id: i32, values: &[i32]) -> Vec<u8> {
+    let mut body = sync_command(id, 1, [0]);
+    for value in values {
+        put_int(&mut body, *value);
+    }
+    body
+}
+
+#[test]
+fn seven_events_fill_the_day_the_rules_name() {
+    let settings = settings();
+    assert!(settings.valid());
+    let first = settings.at(MORNING);
+    assert_eq!((first.start, first.end), (MORNING, MORNING + 3 * HOUR));
+    assert_eq!(settings.at(MORNING - 1).id, first.id - 1, "the last event of the day before");
+    let last = settings.session(i64::from(first.id) + 6);
+    assert_eq!(last.end, MORNING + 22 * HOUR + HOUR / 2, "2:30 AM");
+    assert_eq!(settings.at(last.end + 60), last);
+    assert!(!last.runs(last.end) && last.runs(last.start));
+    let ids: Vec<i32> = (0..7).map(|slot| first.id + slot).collect();
+    assert_eq!(settings.on_day([2026, 12, 27]), ids);
+    for no_day in [[2026, 13, 1], [0, 1, 1], [i32::MAX, 1, 1], [2026, 1, -4]] {
+        assert!(settings.on_day(no_day).is_empty(), "{no_day:?}");
+    }
+    assert_eq!(days_since_1970(1970, 1, 1), Some(0));
+    assert_eq!(days_since_1970(2000, 3, 1), Some(11_017));
+}
+
+#[test]
+fn a_timetable_that_does_not_fit_a_day_is_refused() {
+    assert!(!Settings { per_day: 8, ..settings() }.valid());
+    assert!(!Settings { per_day: 0, ..settings() }.valid());
+    assert!(!Settings { length_minutes: 0, ..settings() }.valid());
+}
+
+#[test]
+fn everybody_in_the_lobby_is_paired_again_and_again_but_not_with_the_same_one() {
+    let now = MORNING;
+    let mut events = lobby(now, &[(ANNA, "Anna"), (BEN, "Ben"), (KIM, "Kim")]);
+    let all = |events: &mut Events, now| events.pairs(now, |_| true, |_, _| true);
+    let first = all(&mut events, now);
+    assert_eq!(first.len(), 1);
+    assert!(all(&mut events, now + 1).is_empty(), "the next look is ten seconds later");
+    events.started(1_000, first[0]);
+    let second = all(&mut events, now + 10);
+    assert_eq!(second.len(), 1);
+    assert_ne!(BTreeSet::from(second[0]), BTreeSet::from(first[0]));
+
+    events.command(now, ANNA, &ask(479, &[0]));
+    assert!(events.pairs(now + 20, |_| true, |one, two| one != ANNA && two != ANNA).len() == 1);
+    events.leave(KIM);
+    assert!(all(&mut events, now + 30).is_empty(), "Anna is not ready");
+    events.command(now, ANNA, &ask(479, &[1]));
+    assert_eq!(all(&mut events, now + 40).len(), 1);
+    assert!(events.pairs(now + 50, |account| account != BEN, |_, _| true).is_empty(), "Ben still plays");
+    assert!(events.pairs(now + 60, |_| true, |_, _| false).is_empty(), "they ignore each other");
+    assert!(all(&mut events, now + 3 * HOUR).is_empty(), "between two events nobody is paired");
+}
+
+#[test]
+fn two_who_just_played_meet_again_when_nobody_else_is_there() {
+    let mut events = lobby(MORNING, &[(ANNA, "Anna"), (BEN, "Ben")]);
+    for round in 0..3 {
+        let pairs = events.pairs(MORNING + round * 10, |_| true, |_, _| true);
+        assert_eq!(pairs.len(), 1, "round {round}");
+        events.started(1_000 + round as i32, pairs[0]);
+    }
+}
+
+#[test]
+fn each_kind_counts_its_own_points() {
+    // Anna wins two, loses one, wins one.
+    let games = [ANNA, ANNA, BEN, ANNA];
+    let points = |start: i64, spheres: [i32; 2]| {
+        let mut events = lobby(start, &[(ANNA, "Anna"), (BEN, "Ben")]);
+        for (at, winner) in games.into_iter().enumerate() {
+            play(&mut events, start + 60, 1_000 + at as i32, [ANNA, BEN], winner, spheres);
+        }
+        [ANNA, BEN].map(|account| events.book.scores[&account].points)
+    };
+    assert_eq!(points(start_of(|kind| kind == Kind::HotStreak), [0, 0]), [2, 1]);
+    assert_eq!(points(start_of(|kind| kind == Kind::Wins), [0, 0]), [3, 1]);
+    let start = start_of(|kind| matches!(kind, Kind::Sphere(_)));
+    let Kind::Sphere(sphere) = settings().at(start).kind else { panic!("a sphere event") };
+    assert_eq!(points(start, [sphere, 0]), [9, 1], "three points with a deck of the sphere");
+}
+
+#[test]
+fn a_deck_belongs_to_a_sphere_with_more_than_half_of_its_cards() {
+    let deck = |chaos: usize| (0..40).map(move |at| if at < chaos { 90_006 } else { 90_002 + at as i32 % 2 });
+    assert_eq!(deck_sphere(deck(21).collect::<Vec<_>>().into_iter()), 90_006);
+    assert_eq!(deck_sphere(deck(20).collect::<Vec<_>>().into_iter()), 0);
+    assert_eq!(deck_sphere(Vec::new().into_iter()), 0);
+}
+
+#[test]
+fn two_with_the_same_points_are_ordered_by_who_beat_whom() {
+    let start = start_of(|kind| kind == Kind::Wins);
+    let mut events = lobby(start, &[(ANNA, "Anna"), (BEN, "Ben"), (KIM, "Kim")]);
+    // One win and one loss for Anna and Ben, and Ben beat Anna.
+    play(&mut events, start, 1_000, [ANNA, BEN], BEN, [0; 2]);
+    play(&mut events, start, 1_001, [ANNA, KIM], ANNA, [0; 2]);
+    play(&mut events, start, 1_002, [BEN, KIM], KIM, [0; 2]);
+    play(&mut events, start, 1_003, [KIM, 44], KIM, [0; 2]);
+    assert_eq!(events.ranking(), [KIM, BEN, ANNA, 44]);
+}
+
+#[test]
+fn the_end_of_an_event_owes_its_prizes_once_and_they_outlive_a_restart() {
+    let folder = std::env::temp_dir().join(format!("card-events-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    let book = folder.join("card_events.json");
+    let start = start_of(|kind| kind == Kind::Wins);
+    let mut events = lobby(start, &[(ANNA, "Anna"), (BEN, "Ben"), (KIM, "Kim")]);
+    play(&mut events, start, 1_000, [ANNA, BEN], ANNA, [0; 2]);
+    play(&mut events, start, 1_001, [ANNA, KIM], ANNA, [0; 2]);
+    play(&mut events, start, 1_002, [BEN, KIM], BEN, [0; 2]);
+    events.started(1_003, [ANNA, BEN]);
+    let end = start + 3 * HOUR;
+    events.tick(end);
+    assert!(events.owed(ANNA).is_none(), "a game still runs");
+    let over = Outcome { match_id: 1_003, players: [ANNA, BEN], spheres: [0; 2], winner: Some(BEN), broken: true };
+    events.finished(end + 60, &over);
+    events.tick(end + 61);
+    events.tick(end + 62);
+    let session = events.book.session;
+    assert_eq!(events.owed(ANNA), Some(&Prize { session, place: 1, coins: 500, pack: 55_340 }));
+    assert_eq!(events.owed(BEN), Some(&Prize { session, place: 2, coins: 300, pack: 0 }));
+    assert_eq!(events.owed(KIM), None, "no game won");
+    events.paid(ANNA);
+    events.save(&book).unwrap();
+
+    let mut again = Events::new(settings());
+    again.load(&book).unwrap();
+    again.tick(end + 100);
+    assert!(again.owed(ANNA).is_none() && again.owed(BEN).is_some());
+    assert_eq!(again.book, events.book);
+    again.tick(end + 15 * 60);
+    assert!(again.book.scores.is_empty(), "the next event begins anew");
+    assert_eq!(again.book.owed[&BEN].len(), 1);
+    std::fs::write(&book, "{").unwrap();
+    assert!(again.load(&book).is_err());
+    std::fs::remove_dir_all(&folder).unwrap();
+    assert!(again.load(&book).is_ok(), "no book is an empty book");
+}
+
+#[test]
+fn who_closed_the_window_before_the_end_of_the_game_is_named_on_the_boards() {
+    let mut events = lobby(MORNING, &[(ANNA, "Anna"), (BEN, "Ben")]);
+    events.started(1_000, [ANNA, BEN]);
+    events.leave(ANNA);
+    // The draw swapped the seats.
+    let over = Outcome { match_id: 1_000, players: [BEN, ANNA], spheres: [0; 2], winner: Some(BEN), broken: false };
+    events.finished(MORNING + 60, &over);
+    for board in [events.standings(), events.duelists()] {
+        assert_eq!(board.iter().map(|row| row.name).collect::<Vec<_>>(), ["Ben", "Anna"]);
+    }
+}
+
+#[test]
+fn a_game_nobody_won_counts_for_nobody() {
+    let mut events = lobby(MORNING, &[(ANNA, "Anna"), (BEN, "Ben")]);
+    events.started(1_000, [ANNA, BEN]);
+    let over = Outcome { match_id: 1_000, players: [ANNA, BEN], spheres: [0; 2], winner: None, broken: false };
+    events.finished(MORNING + 60, &over);
+    assert!(events.book.scores.is_empty() && events.book.ratings.is_empty() && events.playing.is_empty());
+}
+
+#[test]
+fn a_deleted_character_leaves_nothing_and_a_banned_one_is_hidden_until_the_ban_ends() {
+    let start = start_of(|kind| kind == Kind::Wins);
+    let mut events = lobby(start, &[(ANNA, "Anna"), (BEN, "Ben"), (KIM, "Kim")]);
+    play(&mut events, start, 1_000, [ANNA, BEN], ANNA, [0; 2]);
+    play(&mut events, start, 1_001, [ANNA, KIM], ANNA, [0; 2]);
+    play(&mut events, start, 1_002, [BEN, KIM], BEN, [0; 2]);
+    let old = Prize { session: 1, place: 1, coins: 500, pack: 0 };
+    events.book.owed.insert(KIM, vec![old]);
+    let names = |events: &Events| {
+        let named = |rows: Vec<wire::Row<'_>>| rows.iter().map(|row| row.name.to_owned()).collect::<Vec<_>>();
+        assert_eq!(named(events.standings()), named(events.duelists()));
+        named(events.standings())
+    };
+    let name = |name: &str| Some(name.to_owned());
+    let mut people = BTreeMap::from([(ANNA, None), (BEN, name("Benno")), (KIM, name("Kim"))]);
+    events.follow(&people);
+    assert_eq!(names(&events), ["Benno", "Kim"]);
+    people.insert(ANNA, name("Anna"));
+    events.follow(&people);
+    assert_eq!(names(&events), ["Anna", "Benno", "Kim"]);
+
+    events.unsaved = false;
+    events.follow(&people);
+    assert!(!events.unsaved, "nothing new");
+    people.remove(&KIM);
+    events.follow(&people);
+    assert!(events.unsaved);
+    let saved = serde_json::to_value(&events.book).unwrap();
+    for part in ["scores", "ratings", "owed"] {
+        assert!(saved[part].get(KIM.to_string()).is_none(), "{part}");
+    }
+    assert_eq!((&events.book.scores[&ANNA].met, &events.book.scores[&BEN].beaten), (&vec![BEN], &vec![]));
+
+    // The place of a banned player goes to the next one.
+    people.insert(ANNA, None);
+    events.follow(&people);
+    events.tick(start + 3 * HOUR);
+    assert!(events.owed(ANNA).is_none());
+    assert_eq!(events.owed(BEN).map(|prize| prize.place), Some(1));
+}
+
+#[test]
+fn only_the_first_three_games_of_a_day_are_rated() {
+    let start = MORNING;
+    let mut events = lobby(start, &[(ANNA, "Anna"), (BEN, "Ben")]);
+    for (at, winner) in [ANNA, BEN, ANNA, ANNA].into_iter().enumerate() {
+        play(&mut events, start, 1_000 + at as i32, [ANNA, BEN], winner, [0; 2]);
+    }
+    let rating = &events.book.ratings[&ANNA];
+    assert_eq!((rating.points, rating.extra, rating.wins, rating.games), (7, 1, 3, 4));
+    events.tick(start + 24 * HOUR);
+    play(&mut events, start + 24 * HOUR, 2_000, [ANNA, BEN], BEN, [0; 2]);
+    assert_eq!(events.book.ratings[&ANNA].points, 8, "a new day, a new count");
+    events.tick(start + 15 * 24 * HOUR);
+    assert!(events.book.ratings.is_empty(), "two weeks later the board starts again");
+}
+
+#[test]
+fn the_screen_gets_an_answer_to_each_question() {
+    let mut events = lobby(MORNING, &[(ANNA, "Anna"), (BEN, "Ben")]);
+    play(&mut events, MORNING, 1_000, [ANNA, BEN], ANNA, [0; 2]);
+    events.drain();
+    let session = settings().at(MORNING).id;
+    for (question, values, answer) in [
+        (479, &[1][..], 529),
+        (515, &[1], 518),
+        (515, &[3], 518),
+        (516, &[session], 519),
+        (517, &[], 520),
+        (527, &[], 528),
+        (532, &[], 533),
+        (534, &[2026, 12, 27], 535),
+    ] {
+        events.command(MORNING, ANNA, &ask(question, values));
+        let said = events.drain();
+        assert_eq!(said.len(), 1, "{question}");
+        assert_eq!((said[0].0, class_id(&said[0].1).unwrap()), (ANNA, answer));
+    }
+    // A stranger, a damaged command and an event of no day are answered by silence.
+    events.command(MORNING, 99, &ask(532, &[]));
+    events.command(MORNING, ANNA, &ask(515, &[]));
+    events.command(MORNING, ANNA, &ask(516, &[-1]));
+    assert!(events.drain().is_empty());
+}
+
+/// 518 as the client's reader takes it: the kind, a list, the names, ten empty fields, and for each
+/// name a table of numbers.
+#[test]
+fn a_board_names_its_columns_by_number() {
+    let mut events = lobby(MORNING, &[(ANNA, "Anna"), (BEN, "Ben")]);
+    play(&mut events, MORNING, 1_000, [ANNA, BEN], ANNA, [0; 2]);
+    let body = wire::board(ANNA, wire::THIS_EVENT, &events.standings());
+    let mut reader = Reader::new(&body);
+    assert_eq!(reader.headers(518).unwrap(), 4);
+    let ints = |reader: &mut Reader<'_>, count: usize| -> Vec<i32> {
+        (0..count).map(|_| reader.int().unwrap()).collect()
+    };
+    assert_eq!(ints(&mut reader, 4), [ANNA, 1, 0, 2]);
+    assert_eq!([reader.string().unwrap(), reader.string().unwrap()], ["Anna", "Ben"]);
+    assert_eq!(ints(&mut reader, 10), [0; 10]);
+    // Position 1, points 10, wins 4, games 3.
+    assert_eq!(ints(&mut reader, 1), [2]);
+    assert_eq!(ints(&mut reader, 9), [4, 1, 1, 10, 1, 4, 1, 3, 1]);
+    assert_eq!(ints(&mut reader, 9), [4, 1, 2, 10, 0, 4, 0, 3, 1]);
+    assert!(reader.finished());
+}

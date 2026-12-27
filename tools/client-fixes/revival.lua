@@ -8,6 +8,8 @@
 -- 7. The welcome window's "Update Notes" are ours instead of the hotfix of February 2014.
 -- 8. The welcome window's "Daily Activity" and the calendar's chest start the Daily Wheel.
 -- 9. The bars come back when the window for picking a pet, house or mount closes.
+-- 10. A game menu opened with Escape while a game loads goes away when that game's start window comes.
+-- 11. A quest offered right after another was handed in keeps its "No! I decline." button.
 local CASH, closing = "realm sc 5000", 0
 
 -- "Buy" and "Add Station Cash" enter the same state, so the pointer tells them apart.
@@ -258,6 +260,24 @@ local pick = BrowserV2.OnUserEvent
 function BrowserV2.OnUserEvent(self, event, ...)
   if event == "SelectPet" then back = 60 end -- about a second (R), so the bars do not flash up before the pet comes
   return pick(self, event, ...)
+end
+
+-- The game menu opened during the loading picture stayed on top of the start window. Its X then closed
+-- the start window's entry in Context instead of its own, and Escape was dead. ScoreScreen does it this way too.
+for window, name in pairs({ [VehicleGarage] = "Start", [MinigameStartScreen] = "Show" }) do
+  local before = window[name]
+  window[name] = function(self, ...)
+    if ExitPanel.mIsUp then ExitPanel:Hide() end
+    return before(self, ...)
+  end
+end
+
+-- An offer that comes while the last quest window still slides out waits for it. The client then shows
+-- it without saying whether it may be declined, and leaves the button out. The first call kept the answer.
+local offer = QuestStartHandler.Show
+function QuestStartHandler.Show(self, dialog, name, description, members, undeclinable)
+  if undeclinable == nil then undeclinable = self.undeclinable or false end
+  return offer(self, dialog, name, description, members, undeclinable)
 end
 
 -- No version number and nothing about a single release: this text stays in every later version.

@@ -268,6 +268,7 @@ pub fn migrate(
                 build_areas,
                 fixtures: lot.fixtures,
                 surfaces: Default::default(),
+                farm: None,
                 permissions: lot.permissions,
                 locked: lot.locked,
                 options: Default::default(),

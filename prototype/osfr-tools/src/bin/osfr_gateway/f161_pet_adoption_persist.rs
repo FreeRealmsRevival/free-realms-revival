@@ -308,6 +308,8 @@ fn the_roster_rides_in_every_document_save_and_a_refusal_writes_nothing() {
     );
 
     scene.tick(&options, 17_000);
+    // Through the store first: a position is written behind the loop.
+    osfr_tools::game_store::read_snapshot(&state).unwrap();
     let flushed = document(&state);
     assert_ne!(
         flushed["character"]["position"], adopted["character"]["position"],

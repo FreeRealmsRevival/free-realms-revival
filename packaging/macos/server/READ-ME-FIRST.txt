@@ -20,7 +20,7 @@ does and you trust the project:
  1. Double-click the zip in the Finder. In Terminal, go to the new folder and start the setup:
 
         cd ~/Downloads/free-realms-server
-        ./freerealms-server setup --game "/path/to/your/game/folder"
+        ./freerealms-server setup
 
  2. macOS says that it could not verify the program. Click Done. Not "Move to Trash".
  3. Open System Settings, then Privacy & Security. Scroll down to Security.
@@ -33,11 +33,14 @@ macOS may stop osfr-login, osfr-gateway and osfr-account in the same way, becaus
 its own. Do steps 2 to 4 for each, then start the server again. Do not turn Gatekeeper off. If your
 browser unpacked the zip by itself, download it again in a way that keeps the zip, to check it.
 
-The game folder is the one with FreeRealms.exe, copied from a PC where the launcher installed it.
-The Mac app keeps it in Library/Application Support/Free Realms Revival/prefix/drive_c, or with Mach9
-in "Free Realms Revival arm64" instead.
-The world content is in this folder already. The shape of the land is not (570 MB): without it
-creatures may walk through hills.
+The setup needs your own copy of the game. If the launcher on this Mac has installed it, the setup
+finds it by itself, in Library/Application Support/Free Realms Revival/client in your home folder.
+Otherwise name the folder with FreeRealms.exe, copied from a computer that has it:
+
+    ./freerealms-server setup --game "/path/to/your/game/folder"
+
+The world content is in this folder already. The shape of the land is not (570 MB): the setup copies
+it from the launcher once that has played on this Mac. Without it creatures may walk through hills.
 
 Your players and settings are in Library/Application Support/FreeRealmsServer in your home folder.
 Everything else is in Host-from-the-command-line.md. Type the commands as in the Windows examples,

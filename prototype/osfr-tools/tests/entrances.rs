@@ -1664,7 +1664,9 @@ fn every_entrance_routes_go_at_its_level_and_returns_to_its_own_marker() {
             // Continue the level and return checks from the real entry step.
             let mut saved = gateway.snapshot().gameplay.unwrap();
             let record = quest_records::shipped_quest(quest);
-            if let Some(job) = record.job {
+            // A crafter's quest (Hammering It Out) sends them to the fight in a combat job, and that job's level
+            // counts at the door: stay in the one the levels below are set for.
+            if let Some(job) = record.job.filter(|job| [2, 11, 12, 32, 35, BRAWLER].contains(job)) {
                 let profiles = saved.profiles.as_mut().unwrap();
                 profiles.active = job;
                 profiles.unlocked.insert(job);

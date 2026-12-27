@@ -286,6 +286,8 @@
   {"npc_id": 9000000143, "name": "Mayor Crystalline", "town": "snowhill", "string_ids": [6300473, 6300474]},
   {"npc_id": 9500000756, "name": "Milo", "town": "snowhill", "string_ids": [6300475, 6300476]},
   {"npc_id": 9500000699, "name": "Little J", "town": "snowhill", "string_ids": [6300477, 6300478]},
+  {"npc_id": 9500000379, "name": "Diana Jones", "town": "merry_vale", "string_ids": [6303780, 6303781]},
+  {"npc_id": 9500000306, "name": "Gerald Gemcutter", "town": "greenwood", "string_ids": [6303782, 6303783]},
   {"npc_id": 9500000757, "name": "Momma Meepster", "town": "snowhill", "string_ids": [6300479]},
   {"npc_id": 9000000154, "name": "Morgulg", "town": "snowhill", "string_ids": [6300480, 6300481]},
   {"npc_id": 9600000315, "name": "Morgulg", "town": "snowhill", "string_ids": [6300482, 6300483]},
@@ -1275,7 +1277,11 @@
   {"npc_id": 9500006056, "name": "Hyper Dog", "town": "spawned", "string_ids": [5125]},
   {"npc_id": 9500006057, "name": "Lazy Cat", "town": "spawned", "string_ids": [70097]},
   {"npc_id": 9500006058, "name": "Dalmation", "town": "spawned", "string_ids": [5079]},
-  {"npc_id": 9500006059, "name": "Dark-Haired Cat", "town": "spawned", "string_ids": [387386]}
+  {"npc_id": 9500006059, "name": "Dark-Haired Cat", "town": "spawned", "string_ids": [387386]},
+  {"npc_id": 9500006031, "name": "Holly Singsong", "town": "spawned", "string_ids": [6303784]},
+  {"npc_id": 9500006032, "name": "Lika", "town": "spawned", "string_ids": [6303785]},
+  {"npc_id": 9500006033, "name": "Kronk", "town": "spawned", "string_ids": [6303786]},
+  {"npc_id": 9500006034, "name": "Grick", "town": "spawned", "string_ids": [6303787]}
  ],
  "texts": {
   "6300000": "I hide the eggs, I count the eggs, and I still find one in my shoe every spring.",
@@ -3149,6 +3155,14 @@
   "6303772": "This bridge is safe. I've checked it nine times today.",
   "6303773": "I polish my helmet every morning. You never know who might ask.",
   "6303774": "One day, somebody's going to need a guard. I'll be the one who's already standing here.",
-  "6303775": "Nomnomalug taste breakfast. Nomnomalug taste it again, just to be sure."
+  "6303775": "Nomnomalug taste breakfast. Nomnomalug taste it again, just to be sure.",
+  "6303780": "I had a pocket full of coins this morning. Now it's full of pocket.",
+  "6303781": "A real adventurer never gets lost. Her coins do.",
+  "6303782": "Measure twice, cut once, sweep up the sparkles.",
+  "6303783": "That isn't glitter in my hair. That's a day's work.",
+  "6303784": "I hum on the way to work, I hum on the way home, and at lunch I whistle.",
+  "6303785": "Prank? What prank? Lika was napping. All day. In three places.",
+  "6303786": "Kronk did nothing. Kronk did it very quietly, too.",
+  "6303787": "Who told on us? It was the ants, wasn't it?"
  }
 }

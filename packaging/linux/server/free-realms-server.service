@@ -49,8 +49,9 @@ SystemCallArchitectures=native
 SystemCallFilter=@system-service
 SystemCallFilter=~@privileged @resources
 SystemCallErrorNumber=EPERM
-# For the supervisor and both servers together. With nobody playing they use well under 1 GB.
-MemoryMax=2560M
+# For the supervisor and both servers together, of the memory of this computer; the rest is for the system. The servers take
+# about 0.9 GB and 6 MB for each player. With less than a tenth of this left they turn new players away.
+MemoryMax=85%
 TasksMax=256
 LimitNOFILE=4096
 

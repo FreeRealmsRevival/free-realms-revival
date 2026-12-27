@@ -34,8 +34,9 @@ PUBLISHED = "https://thomasc33.github.io/free-realms-revival/servers.json"
 REQUIRED = ("name", "description", "address", "broker", "identity", "listing_key", "owner", "region")
 # `terms` is newer than the list: an older entry without it stays listed, a new or changed one needs it.
 OPTIONAL = ("website", "terms", "rules")
-# docs/Server-operator-terms.md: the versions an entry may have accepted; the form writes the last one.
-TERMS = ("2026-12-23",)
+# docs/Server-operator-terms.md: the versions an entry may have accepted. The form writes the last one, and a new or
+# changed entry needs it; the others stay here, because one refused entry stops the whole list.
+TERMS = ("2026-12-23", "2026-12-27")
 # What the host says about the server; missing means not said. (type, least, most); the same as
 # prototype/osfr-tools/src/server_rules.rs.
 RULES = {
@@ -131,8 +132,8 @@ def check_entry(entry):
         raise Refused("There is a field that the list does not have. See servers/README.md.")
     if not all(isinstance(v, str) for k, v in entry.items() if k != "rules"):
         raise Refused("Every value except the rules must be text in quotes.")
-    if "terms" in entry:
-        check_terms(entry)
+    if entry.get("terms", TERMS[-1]) not in TERMS:
+        raise Refused(NEW_TERMS)
     if "rules" in entry:
         check_rules(entry["rules"])
     for field, pattern, rule in (
@@ -166,10 +167,13 @@ def check_entry(entry):
             raise Refused("The website must be a plain https:// address, or left out.")
 
 
+NEW_TERMS = "Read docs/Server-operator-terms.md; the terms field names the version you accept: " + TERMS[-1] + "."
+
+
 def check_terms(entry):
-    """For every new or changed entry; `check_entry` alone lets an older one be without."""
-    if entry.get("terms") not in TERMS:
-        raise Refused("Read docs/Server-operator-terms.md; the terms field names the version you accept: " + TERMS[-1] + ".")
+    """For every new or changed entry; `check_entry` lets an older one be without, or with an earlier version."""
+    if entry.get("terms") != TERMS[-1]:
+        raise Refused(NEW_TERMS)
 
 
 def check_rules(rules):
@@ -530,7 +534,7 @@ def write_entry(folder, slug, entry):
 
 NOT_PROVEN = (
     "did not prove that it is this server. Is it running, is TCP port 20043 open to the internet, and is "
-    '"List my realm" ticked in the launcher?'
+    '"List my realm" ticked in the launcher? With freerealms-server, it must be set up with --public.'
 )
 NOT_REACHABLE = "has an IPv6 address, which GitHub cannot reach. A maintainer has to check it by hand."
 

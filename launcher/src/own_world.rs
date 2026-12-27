@@ -83,13 +83,18 @@ impl Own {
     /// With this computer's login key, which is made if there is none. The world is not touched.
     pub fn of(root: &Path) -> Result<Self, String> {
         let realm = auth::ensure_profile_directory(LOCAL_PROFILE).map_err(auth_error_message)?.join("realm");
+        let folder = realm.parent().unwrap_or(&realm);
+        // First, as a login without its key or its server's id loads too.
+        let world = bring::has_world(root);
+        if world {
+            osfr_launcher::world_backup::bring_lost_keys(root, folder);
+        }
         let known = auth::load_profile(LOCAL_PROFILE).is_ok();
         if !known {
             // Older launchers could end between making a file and filling it. The login's text can be written
             // again at any time, but a world that is here may need the very key and id that were lost.
-            let folder = realm.parent().unwrap_or(&realm);
             drop_empty(&folder.join("profile.json"));
-            if !bring::has_world(root) {
+            if !world {
                 [folder.join("key.ed25519"), realm.join("server.id")].iter().for_each(|file| drop_empty(file));
             }
         }
@@ -162,7 +167,7 @@ impl Own {
             done => done,
         });
         done.map_err(|error| {
-            format!("Earlier worlds are kept in this folder, but the launcher cannot write there: {} ({error}). Allow it, then try again.", folder.display())
+            format!("Your backups are kept in this folder, but the launcher cannot write there: {} ({error}). Allow it, then try again.", folder.display())
         })
     }
 
@@ -426,6 +431,47 @@ pub(crate) mod tests {
         fs::remove_dir_all(root).unwrap();
     }
 
+    /// The launcher ends between the two markers of a world in which the player is no admin.
+    #[test]
+    fn a_role_that_came_with_a_world_survives_a_cut_off_note() {
+        let (root, own) = played("role", "Ari");
+        let enrolled = own.realm.join("enrolled");
+        fs::create_dir(&enrolled).unwrap(); // the write of it fails
+        let world = own.open().unwrap();
+        let _ = fs::remove_file(own.realm.join("admin"));
+        assert!(own.mark(&world, true).is_err());
+        assert!(own.realm.join("admin").is_file());
+        fs::remove_dir(&enrolled).unwrap();
+        own.prepare().unwrap();
+        assert_eq!(asked(&root), "");
+        assert_eq!(fs::read_to_string(enrolled).unwrap(), "7");
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    /// The launcher ended while the first world of a computer came in. PLAY must go on with that world, not
+    /// make an empty one, and must leave the player's account and role in it as they are.
+    #[test]
+    fn play_finishes_a_cut_off_move_before_it_looks_for_an_account() {
+        let (there, theirs) = played("phone", "Ari");
+        let world = theirs.open().unwrap().snapshot().unwrap().unwrap();
+
+        let (here, own) = launcher("cut-off");
+        own.open().unwrap().import(&world, Replace::IfNewer).unwrap();
+        fs::rename(own.server.join("state"), own.server.join("state.ready")).unwrap();
+        fs::remove_file(here.join("asked")).unwrap(); // the check of the world that came in
+        own.prepare().unwrap();
+        assert_eq!(asked(&here), "");
+        assert_eq!(fs::read_to_string(own.realm.join("enrolled")).unwrap(), "7");
+        assert!(own.realm.join("admin").is_file() && own.server.join("state/savesync.json").is_file());
+        [there, here].into_iter().for_each(|root| fs::remove_dir_all(root).unwrap());
+    }
+}
+
+/// Also on Windows, where a login file needs permissions of its own.
+#[cfg(test)]
+mod login_tests {
+    use super::*;
+
     /// The launcher ended after it made the key and before it saved the login. In a process of its own, with
     /// folders of its own.
     #[test]
@@ -476,6 +522,66 @@ pub(crate) mod tests {
                 fs::write(file, before).unwrap();
                 Own::of(&home).map(drop).unwrap();
             }
+            // With a copy of the world they come back, and this computer may read them.
+            let now = Own::of(&home).unwrap().key; // the first one was made again above
+            osfr_launcher::world_backup::before_update(&home).unwrap();
+            let same = || assert_eq!(Own::of(&home).map(|again| again.key), Ok(now));
+            fs::remove_file(&login).unwrap();
+            same();
+            fs::remove_file(&login).unwrap();
+            fs::remove_file(&key).unwrap();
+            same();
+            fs::remove_file(&login).unwrap();
+            empty(&key);
+            same();
+            // The login itself is still there.
+            fs::remove_file(&key).unwrap();
+            same();
+            let before = fs::read(&id).unwrap();
+            fs::remove_file(&id).unwrap();
+            same();
+            assert_eq!(fs::read(&id).unwrap(), before);
+            // Lost before a backup: it is back before the copy is made, so it never goes with the oldest ones.
+            let backup = |n: u32| {
+                fs::write(home.join("server/state/identity.accounts.json"), n.to_string()).unwrap();
+                osfr_launcher::world_backup::before_update(&home).unwrap();
+            };
+            for n in 0..7 {
+                fs::remove_file(&key).unwrap();
+                backup(n);
+                assert_eq!(fs::metadata(&key).unwrap().len(), 32);
+            }
+            // The newest copy has neither, as one of an older launcher can.
+            let newest = savesync::kept_keys(&home.join("server"))[0].join("profile");
+            for (file, name) in [(&key, "key.ed25519"), (&id, "realm/server.id")] {
+                fs::remove_file(newest.join(name)).unwrap();
+                fs::remove_file(file).unwrap();
+                same();
+            }
+            assert_eq!(fs::read(&id).unwrap(), before);
+            // No copy has the server's id, but the login names it.
+            for keys in savesync::kept_keys(&home.join("server")) {
+                let _ = fs::remove_file(keys.join("profile/realm/server.id"));
+            }
+            fs::remove_file(&id).unwrap();
+            same();
+            assert_eq!(fs::read(&id).unwrap(), before);
+            // Copies of an earlier login: this one is for another server, or the world knows another key.
+            let mine = fs::read(&login).unwrap();
+            let other = auth::Profile { server_identity: [9; 32], ..auth::load_profile(LOCAL_PROFILE).unwrap() };
+            let other = serde_json::to_vec(&other).unwrap();
+            let store = home.join("server/state/identity.accounts.json");
+            let knows = |key: [u8; 32]| serde_json::json!({"store": {"public_keys": {"1": [key]}}}).to_string();
+            fs::remove_file(&key).unwrap();
+            for (login_here, id_here, world) in [(&other, &vec![9; 32], knows(now)), (&mine, &before, knows([9; 32]))] {
+                fs::write(&login, login_here).unwrap();
+                fs::write(&id, id_here).unwrap();
+                fs::write(&store, world).unwrap();
+                assert!(Own::of(&home).is_err() && !key.exists());
+                assert!(fs::read(&login).unwrap() == *login_here && fs::read(&id).unwrap() == *id_here);
+            }
+            fs::write(&store, knows(now)).unwrap();
+            same();
             // What is left beside a file of a start that was ended is no obstacle.
             fs::remove_dir_all(home.join("server/state")).unwrap();
             for file in [&login, &key] {
@@ -485,47 +591,18 @@ pub(crate) mod tests {
             Own::of(&home).map(drop).unwrap();
             return;
         }
-        let root = launcher("key").0.canonicalize().unwrap(); // links are refused on the way to a key
-        fs::create_dir_all(root.join("Library/Application Support")).unwrap();
+        let root = std::env::temp_dir().join(format!("osfr-own-key-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&root).unwrap();
+        #[cfg(unix)]
+        let root = root.canonicalize().unwrap(); // links are refused on the way to a key
         let mut child = std::process::Command::new(std::env::current_exe().unwrap());
-        child.args(["--exact", "own_world::tests::a_key_without_its_login_is_used", "--nocapture"]);
-        let out = child.env(HOME, &root).env("HOME", &root).env("XDG_CONFIG_HOME", &root).output().unwrap();
-        assert!(out.status.success(), "{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+        // Another test program has this module at another place.
+        let module = module_path!().split_once("::").unwrap().1;
+        child.args(["--exact", &format!("{module}::a_key_without_its_login_is_used"), "--nocapture"]);
+        let out = child.env(HOME, &root).env("APPDATA", &root).env("HOME", &root).env("XDG_CONFIG_HOME", &root).output().unwrap();
+        let said = String::from_utf8_lossy(&out.stdout);
+        assert!(out.status.success() && said.contains("1 passed"), "{said}{}", String::from_utf8_lossy(&out.stderr));
         fs::remove_dir_all(root).unwrap();
-    }
-
-    /// The launcher ends between the two markers of a world in which the player is no admin.
-    #[test]
-    fn a_role_that_came_with_a_world_survives_a_cut_off_note() {
-        let (root, own) = played("role", "Ari");
-        let enrolled = own.realm.join("enrolled");
-        fs::create_dir(&enrolled).unwrap(); // the write of it fails
-        let world = own.open().unwrap();
-        let _ = fs::remove_file(own.realm.join("admin"));
-        assert!(own.mark(&world, true).is_err());
-        assert!(own.realm.join("admin").is_file());
-        fs::remove_dir(&enrolled).unwrap();
-        own.prepare().unwrap();
-        assert_eq!(asked(&root), "");
-        assert_eq!(fs::read_to_string(enrolled).unwrap(), "7");
-        fs::remove_dir_all(root).unwrap();
-    }
-
-    /// The launcher ended while the first world of a computer came in. PLAY must go on with that world, not
-    /// make an empty one, and must leave the player's account and role in it as they are.
-    #[test]
-    fn play_finishes_a_cut_off_move_before_it_looks_for_an_account() {
-        let (there, theirs) = played("phone", "Ari");
-        let world = theirs.open().unwrap().snapshot().unwrap().unwrap();
-
-        let (here, own) = launcher("cut-off");
-        own.open().unwrap().import(&world, Replace::IfNewer).unwrap();
-        fs::rename(own.server.join("state"), own.server.join("state.ready")).unwrap();
-        fs::remove_file(here.join("asked")).unwrap(); // the check of the world that came in
-        own.prepare().unwrap();
-        assert_eq!(asked(&here), "");
-        assert_eq!(fs::read_to_string(own.realm.join("enrolled")).unwrap(), "7");
-        assert!(own.realm.join("admin").is_file() && own.server.join("state/savesync.json").is_file());
-        [there, here].into_iter().for_each(|root| fs::remove_dir_all(root).unwrap());
     }
 }

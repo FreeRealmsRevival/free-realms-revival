@@ -49,11 +49,17 @@ jobs:
         with:
           name: cloud-checks-server
           path: dist
+      - name: The real 0.7.4, which many hosts update from
+        run: |
+          git fetch --depth 1 origin tag v0.7.4
+          mkdir old
+          git archive v0.7.4 prototype/osfr-tools/data/content | tar -x -C old
+          curl -fLo old/server.tar.gz --retry 3 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/v0.7.4/free-realms-server-linux-x86_64.tar.gz"
       - name: Install, update, break, undo, back up
         if: runner.environment == 'github-hosted' # never on somebody's own computer
         run: |
           sudo cp /etc/machine-id /etc/free-realms-throwaway
-          sudo bash packaging/cloud/test-linux.sh dist/free-realms-server-linux-x86_64.tar.gz
+          sudo bash packaging/cloud/test-linux.sh dist/free-realms-server-linux-x86_64.tar.gz old
 
   container:
     needs: archive
@@ -100,7 +106,14 @@ jobs:
         run: |
           docker compose run --rm --no-deps --volume "$GITHUB_WORKSPACE/packaging/cloud/test-linux.sh:/test.sh:ro" \
               --entrypoint bash server /test.sh --plant /data
-          docker compose up --detach --wait --wait-timeout 1200
+          docker compose up --detach
+          for _ in $(seq 120); do
+              if docker compose logs --no-color | grep -q 'This container waits'; then break; fi
+              sleep 10
+          done
+          docker compose ps --status running --services | grep server # it waits, and Docker does not start it again and again
+          docker compose exec -T server freerealms-server terms accept
+          docker compose up --detach --wait --wait-timeout 300
           docker compose exec -T server freerealms-server status | tee status.txt
           grep 'Test Realm is running' status.txt
           docker compose exec -T server freerealms-server invite pip

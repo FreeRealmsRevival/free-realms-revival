@@ -49,7 +49,12 @@ and whether it changes your own world too. Press **Get** to download one. It is 
 launcher brings a newer one, the button says **Update**, and the pack stays on or off as it was.
 
 **To add a mod somebody sent you** as a `.zip`, drop the file on the launcher window while the Mods page is open. To
-replace a mod you already have, delete its old folder first.
+replace a mod you already have, remove the old one first.
+
+**To remove a mod**, close the game and press **Remove** beside its name. The launcher asks first, because the mod's whole
+folder is deleted. Your worlds keep what they have of the mod, as when it is off: its items and quests in progress
+are hidden, and come back with the mod. You can download this project's packs again on the same page. If you made the mod
+yourself, keep a copy.
 
 ## What is in a mod
 
@@ -59,7 +64,7 @@ my-first-mod/
   client/        pictures and sounds, and the files of new things
   server/        changes to the world
   text/          names and words of new things
-  tables/        numbers for new models and small pictures
+  tables/        numbers for new models and small pictures, and the list of spoken lines
   source/        what the files were made from: drawings, scripts. The launcher and the server pass over it
 ```
 
@@ -296,8 +301,6 @@ These need version 0.7.0 or newer of the launcher and the server. A mod that has
 - a [place](#places) (`server/areas/`);
 - a realm event (`server/realm_events.json`);
 - an enemy that speaks (`"how": "speak"` in a `say`);
-- a quest that pays job XP to whatever job is being played (`"job_xp": {"0": 60}` in its `rewards`). The first servers
-  with format 3 do not know job 0 yet and refuse the quest, so this one needs a newer server too;
 - [new clothes](#new-clothes) with a model of their own (`models` in `client/clothing.json`);
 - a model with sounds of its own (`sounds` in a recipe for `tools/fr-models`);
 - a model with several materials, when one of them that is not the last has more than one group of triangles. The
@@ -306,6 +309,19 @@ These need version 0.7.0 or newer of the launcher and the server. A mod that has
 A launcher or server that is too old for your mod then says so in plain words, and players know what to do. Without
 the 3 your mod is refused with a sentence that names what needs it. Do not write 3 when you need nothing of this: 2
 works for more players.
+
+### What needs format 4
+
+These need version 0.8.0 or newer of the launcher and the server, and `"format": 4`:
+
+- a battle for more than four players (`rules.group_max` above 4);
+- a team dungeon (`rules.team`), places held together (`holds`), or a `players` condition;
+- a battle that grows with the level (`rules.grow_with_level`);
+- a battle that is easier for a player alone only while a quest says so (`rules.alone_damage_gate`);
+- a quest that pays job XP to whatever job is being played (`"job_xp": {"0": 60}` in its `rewards`);
+- [spoken lines](#spoken-lines) (`tables/voices.json`).
+
+The rest of this page works with a lower one.
 
 ### Numbers
 
@@ -481,6 +497,31 @@ Clothes with a model of their own need `"format": 3`. Your item's `model` is `yo
 
 `like` is the number of a model of the game. Everything the game wants to know about a model is copied from it.
 
+### Spoken lines
+
+A person can say the words of a quest window aloud. Put the sound in `client/`, and name it in `tables/voices.json`:
+
+```json
+{ "voices": [ { "text": 7612304, "file": "my_mod_voice_7612304.mp3", "ms": 5200, "speaker": "Pip" } ] }
+```
+
+| Field | What it is |
+|---|---|
+| `text` | the number of one of your own texts, from this mod's `text/en_us.json`. Each text has one voice |
+| `file` | an `.mp3` in `client/`, or in a folder in it. Its name begins with the name of your mod, like every new file |
+| `ms` | how long it is, in thousandths of a second: up to 90000 |
+| `speaker` | who says it. Only for people who read the list, and you can leave it out |
+
+- The line plays when a window opens with that text: a quest offer, a page of a talk or the thanks at the end. In an
+  offer that is the text in the speech bubble (`intro_text_string_id`).
+- Only the player who is talking hears it. It stops when they answer, close the window, walk away, go to another place
+  or start a battle.
+- Whoever does not have your mod reads the line and hears nothing. So does everybody if the file is missing.
+- Mono, 24 kHz and 64 kbit/s is plenty for a voice, and keeps your mod small.
+- Two mods cannot both have a voice for one text. The server does not start and names both, and a launcher leaves the
+  second one out.
+- To play without the voices of a mod, a player turns the mod off on the Mods page.
+
 ### People and quests
 
 New people go in `server/npcs/your-mod.json` and new quests in `server/quests/your-mod.json`, written like the game's own
@@ -489,6 +530,75 @@ files in those folders. A quest also needs a place in a job's list, in `server/j
 ```json
 { "records": [ { "id": "adventurer", "quest_ids": { "$append": [4100001] } } ] }
 ```
+
+A whole small mod: Testa Teapot stands in Sanctuary, and you say hello to her. Beside `mod.json` (with `"format": 2`) and
+the `server/jobs.json` above it has three files. `text/en_us.json`:
+
+```json
+{
+  "7612300": "Testa Teapot",
+  "7612301": "Hello! Mind the teapot.",
+  "7612302": "The Lost Teapot",
+  "7612303": "I found my teapot again! Say hello to me once more, and we have a party.",
+  "7612304": "Talk to Testa Teapot",
+  "7612305": "Splendid! Here is something for the way."
+}
+```
+
+`server/npcs/your-mod.json`:
+
+```json
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "npc_id": 9790123401,
+      "name": "Testa Teapot",
+      "name_string_id": 7612300,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "roles": ["quest_giver"],
+      "model_id": 24,
+      "position": [-1257.0, -14.5, 410.0],
+      "heading": 0.0,
+      "scale": 1.0,
+      "greeting_string_id": 7612301,
+      "quest_ids_given": [4100001]
+    }
+  ]
+}
+```
+
+`server/quests/your-mod.json`:
+
+```json
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": 4100001,
+      "title_string_id": 7612302,
+      "giver_npc_id": 9790123401,
+      "prerequisite_quest_ids": [],
+      "description_string_id": 7612303,
+      "intro_text_string_id": 7612303,
+      "end_text_string_id": 7612305,
+      "objectives": [
+        { "kind": "talk_to_npc", "id": 1, "text_string_id": 7612304, "npc_id": 9790123401, "source": [] }
+      ],
+      "rewards": [
+        { "coins": 25, "items": [], "job_xp": {}, "source": [] }
+      ],
+      "enabled": true,
+      "source": []
+    }
+  ]
+}
+```
+
+Leave none of these fields out, or the server does not start with your mod. `source` is where this project notes how it
+knows something about the original game: leave it empty. In your own world you
+get to her by typing `realm goto -1257 -14 414` in the chat, or through the launcher's **Cheats**.
 
 A person can come and go with a player's own story. Others see them, or not, by their own quests:
 
@@ -555,7 +665,7 @@ z and where it faces. The rest is optional:
 - **Always give a place a door with `"to": "home"`.**
 - People who talk, sell or give quests are ordinary [people](#people-and-quests), with your place's `id` as their `house_zone_id`.
 - A goal of a quest may be to go there: `visit_zone` with your place's `id`.
-- As the host you can go there without the door. Type `/realm area my_cellar`, and `/realm area home` to come back.
+- As the host you can go there without the door. Type `realm area my_cellar` in the chat, without a slash, and `realm area home` to come back.
 - Some models of the game have a name and no shape, and stay invisible. Look at each thing in the game.
 - Who logs off inside, or comes back when the mod is off, stands outside where they went in.
 
@@ -568,6 +678,54 @@ one, and without it they never leave the loading screen.
 Give the scene a name of the form `<pack id>_<something>`, in small letters and with `_` for `-`: the pack
 `plus-area-bare-hill` calls its scene `plus_area_bare_hill_isle`. The game makes file names from it, and the launcher
 leaves out new files of a mod that do not begin that way.
+
+### Team dungeons
+
+A battle file (`server/fights/<id>.json`) can be a dungeon for a group of up to ten. It needs `"format": 4`.
+`packs/plus-dungeon-remembers` is a whole one. All of this goes into the battle file:
+
+```json
+"rules": {"group_max": 10, "team": {"health_per_player": 65, "lives_per_player": 2, "restarts": 10}},
+"points": {"levers": [[414, 21.2, 371], [445, 20.3, 370]]},
+"holds": {"posts": {"points": "levers", "radius": 4, "needs": [1, 2], "ms": 5000}},
+"objectives": [
+  {"id": "posts", "kind": "hold", "target": {"point": "posts"}, "text_id": 7500030, "primary": true,
+   "checkpoint": {"at": [408, 20.2, 314], "heading": [-1, 0, 0]}}
+]
+```
+
+`rules.team` makes it a team dungeon; every value has a default:
+
+| Field | Meaning | Default |
+|---|---|---|
+| `health_per_player`, `damage_per_player` | percent more for every enemy, for each player after the first | 65, 4 |
+| `lives_per_player` | how often the team may stand up again in one room, for each player in it | 2 |
+| `restarts` | how often a room may start again before the dungeon is lost | 10 |
+| `least_share` | percent of the fighting that a player must take part in to be paid | 25 |
+| `full_rewards_per_day`, `repeat_percent` | clears on one day that pay in full, and what later ones pay (coins and XP only) | 1, 25 |
+| `keep_s` | seconds the dungeon waits when everybody in it lost the connection; 0 never waits | 180 |
+
+- **Rooms.** When everybody is down, only the room starts again. A room begins at the `checkpoint` of the last goal
+  that is done; without one, at the entrance.
+- **Holding places together.** `holds` names places that must be stood on at the same time. `needs` is how many of them
+  for one player, for two, for three, and so on; the last number is for all larger groups. After `ms` the battle hears
+  the signal `held:<name>`, and again after each further `ms`; `released:<name>` when somebody steps away. A `hold` goal
+  is done at the first of them. Without the goal, use the signals in your script.
+  An enemy that is stunned hears a signal once it can act again. If two signals undo each other, give their rules a
+  `phase` in `if`: signals that waited are all heard at once, and the order of the rules decides.
+- **By size.** The condition `{"players": {"min": 5}}` in a script rule counts the players in the dungeon. Like
+  `holds` (at most 16 of them), it needs `rules.team`.
+- **Paid once.** A chest, the item for a bonus goal and coins that the script drops are paid once in a run, however often
+  a room starts again. After the day's full clears a chest pays `repeat_percent`, and the other two pay nothing. Hearts
+  and power-ups come every time.
+- **Nobody left to fight.** When a team has no lives left and whoever still stands does nothing for about 40 seconds, the
+  room starts again.
+- A player alone in the dungeon gets the same wait (`keep_s`) after a lost connection as a team.
+- **By level.** `"grow_with_level": true` in `rules` works in every battle, not only here. Players above the battle's own
+  level (`min_combat_level`, or that of its difficulty when it is higher) meet enemies with more health, by the highest
+  level in the run. Each hit grows with the level of the player it meets, so a beginner can come along with strong friends.
+- A full dungeon tells the next player so. Who lost the connection is asked back in, and who left comes back with Go.
+- The server's owner can turn team dungeons off, or make their groups smaller.
 
 ### When the mod is turned off
 
@@ -667,7 +825,7 @@ and the Mods page says why.
 | *is damaged, or not what its name says* | Changing the end of a name does not change the kind of file. Save it again from your drawing program |
 | *is one of the few files a mod cannot change* | This project uses that file itself. Choose another |
 | *Mods need the game's own file list* | `Assets_manifest.txt` is missing from your game folder. Download the game again with the launcher |
-| *You already have ...* | Delete the old folder in the mods folder, then drop the new `.zip` again |
+| *You already have ...* | Press **Remove** beside the old one, then drop the new `.zip` again |
 | *does not belong in a mod, so nothing was added* | A `.zip` for the launcher may hold only pictures and sounds in `client`, `.json` files in `server`, and `.json`, `.txt` and `.md` files beside `mod.json` |
 | World changes do nothing | Your server may be older than 0.5.0. Update it. On someone else's server they never count |
 | *was left out* | The mod has a mistake, and the rest of the line names it. Your world starts without it, and what it has of the mod waits, as if the mod were off |
@@ -698,6 +856,7 @@ and the Mods page says why.
 | Quests, people and `jobs.json` | 4 MB in one mod, and 16 MB in all mods together |
 | New items | 2,000 in one mod |
 | New models, small pictures and looks | 2,000 of each in one mod, and 8,000 in all mods together |
+| Spoken lines | 90 seconds and 2 MB each, and 2,000 in one mod |
 | New text | 1,000 letters each, 5,000 texts and 1 MB in one mod, and 512 KB packed for all mods together, with the numbers of new things |
 | Folders inside folders | 6 deep in `client` and `server`, 5 deep in a pack for players |
 | A pack for players | 1,999 files and 256 MB before zipping, and 30 seconds to download |
@@ -719,7 +878,8 @@ New text is checked letter by letter, and cannot hold links or pictures.
   it says, the whole pack is refused. A model or a place gets in only when our own tools could have written it.
 - The launcher puts the files in a folder of their own, `osfr-mods`, in your game folder, and empties it
   before each start. The game's own files stay as they are, but for its lists of texts, models and small pictures
-  (`locale/en_us_data`, `Resources/Models.txt` and three in `Resources/Images`): a new thing needs a place there. The
+  (`locale/en_us_data`, `Resources/Models.txt` and three in `Resources/Images`), and for spoken lines its lists of sounds
+  and effects (`custom/ActorSoundEmitterDefinitions.xml` and `Resources/ActorCompositeEffectDefinitions.xml`): a new thing needs a place there. The
   launcher keeps the originals in `osfr-mods-originals` and puts them back, byte for byte, at the next start.
 - At the login your launcher tells the server which of its packs you have, so that it does not send you to a place your
   game cannot show.

@@ -19,6 +19,8 @@ pub(crate) enum Next {
     /// The card on the Host tab.
     Host(usize),
     List,
+    /// How full the server is whose Check was pressed.
+    AskServer,
     /// The switch of the player count in Settings.
     Count,
 }
@@ -173,6 +175,7 @@ impl Launcher {
             Next::SignIn { add } => self.shared_id.browser(ctx, osfr_launcher::account_link::ISSUER_URL, add, &mut self.age),
             Next::Host(card) => self.host_for(ctx, card),
             Next::List => self.list_my_realm(),
+            Next::AskServer => self.ask_server(ctx),
             Next::Count => self.choose_count(true),
         }
     }
@@ -192,7 +195,7 @@ mod tests {
     }
 
     /// Everything that involves other players; the ones with a button are pressed on the screen.
-    const ROUTES: [Route; 13] = [
+    const ROUTES: [Route; 14] = [
         ("play on a server", Next::Play, |app, _| app.play()),
         ("play without the sandbox", Next::Play, |app, _| app.play_with(true)),
         ("PLAY NOW! on the last server", Next::Play, |app, ctx| press(app, ctx, "PLAY NOW!")),
@@ -204,6 +207,11 @@ mod tests {
             app.servers_page = true;
             app.browser = vec![osfr_launcher::directory::Listing { name: "Kart Night".into(), ..Default::default() }];
             press(app, ctx, "Join");
+        }),
+        ("Check in the Servers tab", Next::AskServer, |app, ctx| {
+            app.servers_page = true;
+            app.browser = vec![osfr_launcher::directory::Listing { name: "Kart Night".into(), ..Default::default() }];
+            press(app, ctx, "Check");
         }),
         ("Join a friend's realm", Next::OpenJoin, |app, ctx| {
             app.realm_popup = true;

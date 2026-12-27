@@ -12,6 +12,7 @@
 #   --address IP           the internet address, when it is not the one this script finds
 #   --game-files FILE      made on your home PC with: freerealms-server export-game
 #   --version vX.Y.Z       this release instead of the newest one
+#   --accept-terms DATE    you have read docs/Server-operator-terms.md of that date and accept it; without this it asks
 #   --no-firewall          leave this computer's own firewall alone, now and at every update
 #   --firewall             set it up again; without this an update never changes it
 #   --fetch-only DIR       only download and check the release, into DIR (for the container image)
@@ -44,14 +45,14 @@ fail() {
 say() { printf '\n== %s\n' "$*"; }
 
 self="$(readlink -f "$0")"
-name='' access='' address='' game='' tag='' firewall='' fetch_only='' recover=no
+name='' access='' address='' game='' tag='' firewall='' fetch_only='' accept='' recover=no
 while [ $# -gt 0 ]; do
     case "$1" in
         --public | --friends) access="${1#--}" ;;
         --no-firewall) firewall=no ;;
         --firewall) firewall=yes ;;
         --recover) recover=yes ;;
-        --name | --address | --game-files | --version | --fetch-only)
+        --name | --address | --game-files | --version | --fetch-only | --accept-terms)
             [ $# -ge 2 ] || fail "$1 needs a value after it."
             case "$1" in
                 --name) name="$2" ;;
@@ -59,6 +60,7 @@ while [ $# -gt 0 ]; do
                 --game-files) game="$2" ;;
                 --version) tag="$2" ;;
                 --fetch-only) fetch_only="$2" ;;
+                --accept-terms) accept="$2" ;;
             esac
             shift
             ;;
@@ -146,6 +148,24 @@ trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
 trap '' PIPE # a closed connection without a terminal: the next message fails, and that ends in finish
+
+# Whether the operator terms are accepted, or need not be. Only a person says yes: at the question, or with the option.
+terms_accepted() { # PROGRAM
+    local answer='' version
+    [[ "$("$1" help)" == *$'\n  terms '* ]] || return 0 # a release from before the terms
+    ! as_account "$1" terms --data "$DATA" >"$work/terms.txt" || return 0
+    cat "$work/terms.txt"
+    version="$(sed -n 's/^The terms for .* version \([0-9-]*\),.*/\1/p' "$work/terms.txt")"
+    [ -n "$version" ] || return 1
+    if [ -z "$accept" ] && [ -t 0 ]; then
+        read -r -p 'Do you accept them? Type yes or no: ' answer || true
+    fi
+    if [ "$answer" != yes ] && [ "$accept" != "$version" ]; then
+        echo "When you have read them and accept them: sudo free-realms-install --accept-terms $version"
+        return 1
+    fi
+    as_account "$1" terms accept --data "$DATA" >/dev/null
+}
 
 update_command() { # the script of the installed release, for the next update
     [ ! -f "$APP/install.sh" ] || install -m 755 "$APP/install.sh" "$COMMAND"
@@ -257,6 +277,11 @@ old="$(cat "$APP/VERSION" 2>/dev/null || true)"
 new="${tag#v}"
 if [ -n "$old" ] && [ "$(printf '%s\n%s\n' "$old" "$new" | sort -V | tail -n 1)" != "$new" ]; then
     fail "Version $old is installed, and $new is older. A server never goes back: its saves may not fit."
+fi
+
+# A server that runs keeps running on its old version until its host has answered.
+if [ -f "$DATA/server.conf" ] && systemctl is-active --quiet "$SERVICE"; then
+    terms_accepted "$work/free-realms-server/bin/freerealms-server" || fail 'The operator terms are not accepted. Nothing was changed.'
 fi
 
 # ---- the programs, under their own user
@@ -457,6 +482,13 @@ Almost done. One step is left: the server needs a few files from your own copy o
   2. Copy the file game-files.frgame to this server (scp).
   3. On this server:    sudo free-realms-install --game-files game-files.frgame
 END
+    exit 0
+fi
+
+if ! terms_accepted "$APP/bin/freerealms-server"; then
+    forget
+    update_command
+    printf '\nEverything is installed. The server starts when you have accepted the operator terms, with the command above.\n'
     exit 0
 fi
 
