@@ -293,7 +293,7 @@ impl Catalogue {
     /// Objective kinds whose target this gate resolves. Everything else is only
     /// bounded by the split loader; the target test prints the gap.
     fn unchecked_objective_kinds(&self) -> BTreeSet<&str> {
-        const CHECKED: [&str; 20] = [
+        const CHECKED: [&str; 21] = [
             "enter_fight",
             "fight_goal",
             "talk_to_npc",
