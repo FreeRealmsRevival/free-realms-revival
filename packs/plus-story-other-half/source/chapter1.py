@@ -17,7 +17,7 @@ tally_garden = person(4, TALLY, 4201, [-1190, 4.5, 400], 0, "Four hundred and si
                       gate={"quest": 3, "objectives": [3]}, scale=0.7)
 tally = [person(5 + i, TALLY, 4201, at, 0, "Ha! You are fast. I am faster.", gate={"quest": 4, "objectives": [i + 1]}, scale=0.7)
          for i, at in enumerate([[-1094, 5.5, 419], [-1115, 4.12, 299], [-1209, -14.6, 445], [-1298, -15.0, 336.5]])]
-mumble = person(9, "Corporal Mumble", 65, [48, -30.75, 2795], 0, "Shhh. We whisper here.", ("Briarwood", 2))
+mumble = person(9, "Corporal Mumble", 65, [42, -31.3, 2808], 2.5, "Shhh. We whisper here.", ("Briarwood", 2))
 
 quest(1, "The Runaway Pages", penny,
       "The wind tore four pages out of the Queen's Big Book. They are on the plaza in Sanctuary.",
@@ -162,6 +162,6 @@ quest(7, "A Letter for the Quiet Castle", penny_up,
            [("Nobody sent me.", [("(whispering) Nobody? Then it is urgent!", "It is!")]),
             ("I have a letter!", [("(whispering) Wrong. But it is a very nice letter.", "Thank you.")])]),
           ("(whispering) Keep your voice down. The whole castle whispers. Captain's orders.", "(whispering) Why?"),
-          ("(whispering) Lady Darkthorne must not lose her place. She has not left her chair for weeks!", "What is she doing?")])],
+          ("(whispering) Lady Darkthorne must not lose her place. She has not moved a foot for weeks!", "What is she doing?")])],
       "(whispering) She is counting.<br><br>Nobody told me why. I mean: no person told me. "
       "<b>Talk to me again</b>. But quietly!", coins=20)

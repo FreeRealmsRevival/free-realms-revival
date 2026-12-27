@@ -29,17 +29,17 @@ for i, (name, model, at, heading, hello) in enumerate([
 
 quest(26, "Friends of Nobody", mumble,
       "The families of the five heroes have come to Briarheart. Each of them brings something against the machine.",
-      "HELLO! THEY ARE ALL HERE! Up at the castle, around the lady's chair. Five families, one goat, and it is eating our flag.<br><br>"
+      "HELLO! THEY ARE ALL HERE! Up at the castle, around the lady. Five families, one goat, and it is eating our flag.<br><br>"
       "<b>Talk to all five.</b> They brought you things!",
       [talk(friends[0], "Talk to Grandma Ladle at the castle", [
           ("Cold porridge. From my great-great-grandmother's recipe. Pour it into the wheels. NOT into yourself.", "Thank you!")]),
        talk(friends[1], "Talk to Peck Quickstamp beside her", [
            ("A letter for the machine. It says: we are late. It will hate that!", "Thank you!")]),
-       talk(friends[2], "Talk to Hedda on the other side of the chair", [
+       talk(friends[2], "Talk to Hedda on the other side of the lady", [
            ("One goat bell. Ring it, and all numbers feel silly.", "Thank you!")]),
        talk(friends[3], "Talk to Captain Bess beside her", [
            ("My map. Hold it upside down. If you get lost, you are right.", "Thank you!")]),
-       talk(friends[4], "Talk to Dumdum near the chair", [
+       talk(friends[4], "Talk to Dumdum near the lady", [
            ("Boom! Drum for you. No, small one. Big one is mine. When machine goes tick, you go BOOM.", "BOOM!"),
            ("Boom boom boom! That means: come back, friend.", "I will!")]),
        talk(mumble, "Go back to Corporal Mumble", [
@@ -50,14 +50,14 @@ quest(26, "Friends of Nobody", mumble,
 quest(27, "Cross It Out", mumble,
       "Darkthorne cannot hold the count much longer. Ask her how you can walk past the machine.",
       "The lady's voice is getting quiet. She is at ten thousand and something, and she yawned! TWICE!<br><br>"
-      "<b>Go to her</b>, quickly. And then to the dark stone below the caverns, where the way down begins.",
-      [talk(DARKTHORNE, "Speak to Darkthorne on her chair", [
+      "<b>Go to her</b>, quickly. And then to the glowing stone below the caverns, where the way down begins.",
+      [talk(DARKTHORNE, "Speak to Darkthorne", [
           ("Ten thousand and ninety. It pulls, my friend. I can hold the wheel until evening. Not longer.", "I am going down."),
           ("Then it must not see you. The Book is open on my knees. Penny sent it. Your name stands there, near the bottom.", "Mine?"),
           ("Since the day you came. Cross it out, and the machine sees Nobody. But then no book will tell what you do tonight.",
            [("Cross it out.", [("Done. How do you do, Nobody?", "Lighter!")]),
             ("Will you remember it?", [("I will. That is the only book that counts. How do you do, Nobody?", "Lighter!")])])]),
-       talk(voice, "Speak to the dark stone near the caverns, south-east", [
+       talk(voice, "Speak to the glowing stone near the caverns, south-east", [
            ("WHO IS THERE? I HEAR STEPS, BUT I SEE NOBODY!", "Correct."),
            ("AGAIN? OH NO. ALL RIGHT. LISTEN, NOBODY. BELOW ME IS THE ROOM THAT COUNTS. IT COUNTS ME TOO.", "Do you want us to win?"),
            ("I DID NOT SAY THAT! ... THE CRACK IS ON THE LEFT. MIND YOUR HEAD.", "Thank you, Overlord."),
@@ -110,16 +110,16 @@ door(24, "The Room That Counts", "The Crack in the Seal", 3965, SEAL, 0.8, last,
 
 quest(28, "The Room That Counts", mumble,
       "Go down below the seal with Tally, stop the Last Councillor and bring back the stolen half of the Heartseed.",
-      "THIS IS IT! I am not crying. I am sweating, from the eyes.<br><br>The crack is <b>beside the dark stone, below the caverns</b>. Go in a <b>fighting job</b>. "
+      "THIS IS IT! I am not crying. I am sweating, from the eyes.<br><br>The crack is <b>beside the glowing stone, below the caverns</b>. Go in a <b>fighting job</b>. "
       "Tally is coming with you. He knows a lot of wrong numbers.",
-      [win(3530005, "Go through the crack beside the dark stone, south-east"),
+      [win(3530005, "Go through the crack beside the glowing stone, south-east"),
        talk(tally_down, "Go back up to Tally at the castle", [
            ("Did you hear me? I said FORTY! It did not know what to do with a forty!", "You were wonderful."),
            ("And the seed! It was the heart of the whole machine. I took it out. By myself. It hums again. Do you hear it?", "I hear it."),
            ("I am going to give it back now. I took it, so I must bring it. That is the rule. I made it up just now.", "It is a good rule.")]),
        talk(mumble, "Tell Corporal Mumble that it is over", [
            ("IT STOPPED? IT STOPPED! NOBODY WON! I mean, YOU! I mean, NOBODY!", "Exactly!")])],
-      "And the lady? She said: ten thousand, one hundred and... and then nothing. She stopped counting. She is <b>standing up</b>!<br><br>"
+      "And the lady? She said: ten thousand, one hundred and... and then nothing. She stopped counting. She is <b>walking about</b>!<br><br>"
       "<b>Talk to me again</b> when you have your breath back.", coins=50)
 
 quest(29, "Two Halves", mumble,
@@ -138,7 +138,7 @@ quest(29, "Two Halves", mumble,
            ("We held the two halves together, only for a moment. Did you see it? Every flower in Briarwood opened.", "I saw it!")]),
        talk(DARKTHORNE, "Say goodbye to the two sisters", [
            ("We have had our quarrels, and we will have more. But each half goes home now, and so do we.", "And the seal?"),
-           ("It holds. It does not count any more. It just holds. And I may leave my chair whenever I like. I shall fetch a sandwich.", "Enjoy it!"),
+           ("It holds. It does not count any more. It just holds. And I may leave my place whenever I like. I shall fetch a sandwich.", "Enjoy it!"),
            ("Go home, friend. They are putting something on that empty stone in Sanctuary. I was told not to tell you.", "I heard nothing.")]),
        talk(penny_up, "Go home to Penny in Sanctuary", [
            ("You are back! Do not look at the stone! Look at me! What a nice day! What a very normal day!", "What is behind you?"),

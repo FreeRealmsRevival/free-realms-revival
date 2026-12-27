@@ -338,11 +338,11 @@
    ],
    "model_id": 65,
    "position": [
-    48,
-    -30.75,
-    2795
+    42,
+    -31.3,
+    2808
    ],
-   "heading": 0,
+   "heading": 2.5,
    "scale": 1.0,
    "placement": "reference_data",
    "placement_source": "plus-story",

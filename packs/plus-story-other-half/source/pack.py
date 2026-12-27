@@ -81,10 +81,10 @@ def thing(number, name, model, file, at, heading=0.0):
                    "capture_match": None, "source": why("Place chosen by us.")})
 
 
-def pickup(key, name, model, number, spots, effect=5386):
+def pickup(key, name, model, number, spots, effect=5386, scale=1.0):
     """Things to pick up, each player their own."""
     nodes.append({
-        "key": f"{ID}-{key}", "name": name, "name_id": label(name), "model_id": model, "scale": 1.0,
+        "key": f"{ID}-{key}", "name": name, "name_id": label(name), "model_id": model, "scale": scale,
         "composite_effect_id": effect, "interact_range": 6, "cursor_id": 17, "hide_nameplate": False,
         "notifications": [{"image_id": 6, "name_id": label(name), "hide_overhead": True}],
         "placement_y_offset": 0.0, "drop_table": [], "source_tag": "reconstructed", "source_tags": {"key": SOURCE},

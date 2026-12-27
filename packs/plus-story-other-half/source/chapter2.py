@@ -1,4 +1,4 @@
-"""Chapter 2, The Quiet Castle: Briarwood. Why Darkthorne never leaves her chair, and who was at the shrine that night."""
+"""Chapter 2, The Quiet Castle: Briarwood. Why Darkthorne never leaves her place, and who was at the shrine that night."""
 from pack import *
 from chapter1 import mumble, nobody
 
@@ -7,13 +7,13 @@ BRIAR = ("Briarwood", 2)
 
 voice = person(10, "Voice Behind the Seal", 3965, [-30, -3.3, 2892], 0.8, "WHO KNOCKS? NOBODY EVER KNOCKS.", BRIAR,
                gate={"after_completed": 9})
-pickup("clue-print", "Tiny Footprint", 584, 10, [[70, -30.0, 2806]])
-pickup("clue-hand", "Clock Hand", 584, 11, [[60, -30.0, 2845]])
-pickup("clue-biscuit", "Biscuit With Sixty Bites", 584, 12, [[29, -34.02, 2801]])
+pickup("clue-print", "Paper With a Tiny Footprint", 584, 10, [[70, -30.0, 2806]])
+pickup("clue-hand", "Stopped Little Clock", 4611, 11, [[60, -30.0, 2845]], scale=0.35)
+pickup("clue-biscuit", "Biscuit With Sixty Bites", 4752, 12, [[29, -34.02, 2801]])
 
 quest(8, "Please Whisper", mumble,
       "Find out why everybody in Briarheart whispers, and why Darkthorne does not answer letters.",
-      "(whispering) She sits on her chair and counts. Day and night! And nobody may ask.<br><br>"
+      "(whispering) She stands there and counts. Day and night! And nobody may ask.<br><br>"
       "(whispering) Ask <b>Captain Chugug</b>. He will say that nothing is wrong. Then you know that something is wrong.",
       [talk(CHUGUG, "Ask Captain Chugug why the castle whispers", [
           ("(whispering) Nothing is wrong! Who says that something is wrong?",
@@ -25,7 +25,7 @@ quest(8, "Please Whisper", mumble,
             [("Seven!", [("SEVEN? No! Six. SIX. Do not do that again, my friend.", "Sorry!")]),
              ("(Say nothing.)", [("Six. Thank you. Most people shout seven. It is terrible.", "You are welcome.")])]),
            ("Behind the seal something counts down. So I count up. As long as we disagree, the seal stays shut.", "And if you stop?"),
-           ("Then it gets to zero. I cannot leave this chair. Not for a letter, not for a sandwich.", "I will help you!"),
+           ("Then it gets to zero. I cannot leave this spot. Not for a letter, not for a sandwich.", "I will help you!"),
            ("Then find my half of the Heartseed. The counting began the night it was stolen. Nine thousand and seven...", "I will find it.")]),
        talk(mumble, "Go back to Corporal Mumble", [
            ("(whispering) You look pale. Did she say it? She said it. I stood guard at the shrine that night.", "What did you see?")])],
@@ -39,7 +39,7 @@ quest(9, "Three Small Clues", mumble,
        collect("clue-hand", 1, "Find the clue behind the castle, north-east"),
        collect("clue-biscuit", 1, "Find the clue on the south side of the castle"),
        talk(mumble, "Tell Corporal Mumble who the thief was", [
-           ("(whispering) A tiny footprint, the hand of a clock, and a biscuit with exactly sixty bites. So, who was it?",
+           ("(whispering) A tiny footprint, a stopped clock, and a biscuit with exactly sixty bites. So, who was it?",
             [("The Gloam Overlord!", None), ("Tally!", None), ("The cook!", None)]),
            ("(whispering) Think of the feet. Tiny! And who counts his bites?", "Tally counts everything."),
            ("(whispering) So the seed was already gone when the Gloam Overlord came! He never had it!", "But he shouted it!")])],
@@ -49,9 +49,9 @@ quest(9, "Three Small Clues", mumble,
 
 quest(10, "The Loudest Prisoner", mumble,
       "Ask the Gloam Overlord through the crack in the seal whether he has the Heartseed.",
-      "(whispering) Go <b>south-east, to the big dark stone</b> below the Briarheart Caverns. That is the seal. He cannot come out.<br><br>"
+      "(whispering) Go <b>south-east, to the big stone that floats and glows</b> below the Briarheart Caverns. That is the seal. He cannot come out.<br><br>"
       "(whispering) But he can shout. My ears still hurt from last week.",
-      [talk(voice, "Speak to the dark stone near the caverns, south-east", [
+      [talk(voice, "Speak to the glowing stone near the caverns, south-east", [
           ("I AM THE GLOAM OVERLORD! WHO ARE YOU?",
            [("Nobody!", [("NOBODY? AGAIN? THE LAST TIME NOBODY CAME, I LOST EVERYTHING!", "Oh, really?")]),
             ("A friend of Darkthorne.", [("THE ONE WHO COUNTS? TELL HER SHE COUNTS TOO LOUD!", "You shout too loud.")])]),
@@ -114,7 +114,7 @@ quest(12, "The Shush", mumble,
       "(whispering) It sits just <b>south of here</b>, below the castle. I can see it from here. It can hear me from there.<br><br>"
       "(whispering) Go in a <b>fighting job</b>. And when you win: could you please shout something? I miss shouting.",
       [win(3530002, "Fight the Shush below the castle, south"),
-       emote(145, [48, -30.75, 2795], "Cheer beside Corporal Mumble: type /cheer"),
+       emote(145, [42, -31.3, 2808], "Cheer beside Corporal Mumble: type /cheer"),
        talk(mumble, "Talk to Corporal Mumble. Loudly!", [
            ("HELLO! HELLO! I AM A CORPORAL! Oh, that feels good.", "HELLO!"),
            ("It dropped a little bell. There is writing on it. Property of the Last Councillor. Who is that?", "I do not know."),
@@ -124,7 +124,7 @@ quest(12, "The Shush", mumble,
 
 quest(13, "What Nobody Did", mumble,
       "Ask Darkthorne who the Last Councillor is, and how the heroes beat him.",
-      "Show her the bell! She sits <b>north-east of here, on her chair</b>. She will not run away.<br><br>That was a joke. My first loud one in weeks!",
+      "Show her the bell! She stands <b>north-east of here, where she always stands</b>. She will not run away.<br><br>That was a joke. My first loud one in weeks!",
       [talk(DARKTHORNE, "Show Darkthorne the bell of the Last Councillor", [
           ("The Last Councillor. So that is who I argue with! The old machine had many parts. One could not be broken.", "Why not?"),
           ("Because it had already counted who would come. But it never counted the five heroes. They are not in its book.", "They took out their names!"),
