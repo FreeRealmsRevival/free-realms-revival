@@ -435,6 +435,10 @@ impl Challenge {
     pub fn run_spec(&self, stars: u32) -> crate::minigame::RunSpec {
         use crate::minigame::{Goal, RunMode, RunSpec};
         let mut spec = RunSpec::empty(self.id as i32, TYPE_ID, RunMode::InWorld);
+        // No end screen. With this flag set, 39/19 runs `ShowMiniGameEndDialog` (`009b7170`), whose
+        // script leaves at once for type 2 and frees the state that `009bf190` still writes to: the
+        // client then crashed in its script engine (`00e41833`), most often after a walk.
+        spec.flags[4] = 0;
         spec.name_id = self.name_id as i32;
         spec.icon_id = self.icon_id as i32;
         spec.description_id = self.description_id as i32;
