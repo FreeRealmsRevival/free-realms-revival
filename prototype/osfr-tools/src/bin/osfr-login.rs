@@ -516,7 +516,8 @@ impl Broker {
                     };
                     let report = Report::read(path, time);
                     self.coming.expire(report.as_ref().map_or(&BTreeSet::new(), |report| &report.here), now);
-                    let closed = report.filter(|_| !admin).and_then(|report| report.refuses(account, &self.coming));
+                    let staff = account.and_then(|id| store.account_role(id)).is_some_and(|role| role.is_staff());
+                    let closed = report.filter(|_| !staff).and_then(|report| report.refuses(account, &self.coming));
                     // Before a new name makes an account or uses up a try.
                     if let Some(closed) = closed.filter(|_| account.is_none()) {
                         self.auth.discard_challenge(nonce);
@@ -603,7 +604,7 @@ impl Broker {
                                     }
                                 }
                             }
-                            if let Some(account) = account {
+                            if let Some(account) = account.filter(|_| !staff) {
                                 self.coming.let_in(account, now);
                             }
                             reply[1..33].copy_from_slice(token.as_bytes());

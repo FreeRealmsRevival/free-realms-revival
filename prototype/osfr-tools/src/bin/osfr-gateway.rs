@@ -475,6 +475,8 @@ struct Session {
     /// Open player radial menu / inspect for this session (W143).
     radial: PlayerRadial,
     selected_character: bool,
+    /// As the account's role was at the login: staff take no player's place (`door`).
+    staff: bool,
     spam_gate: SpamGate,
     last_housing_search_ms: Option<u64>,
     session_start: Instant,
@@ -1191,6 +1193,7 @@ impl Session {
             emote: social_chat::piece_093::EmoteContext::standing(),
             radial: PlayerRadial::default(),
             selected_character,
+            staff: false,
             spam_gate: SpamGate::default(),
             last_housing_search_ms: None,
             session_start: Instant::now(),
@@ -1278,7 +1281,8 @@ impl Session {
         }
         // L042: checked after the ticket, so an unverified peer learns nothing about bans.
         moderation::refuse_banned(&store, account.id)?;
-        door::refuse_full(world, sessions, account.id, store.account_role(account.id) == Some(osfr_tools::account_store::AccountRole::Admin))?;
+        self.staff = store.account_role(account.id).is_some_and(|role| role.is_staff());
+        door::refuse_full(world, sessions, account.id, self.staff)?;
         // (R) First selected session owns the account and character, including
         // before Ready/Loaded. Reject duplicates before reading or writing a
         // save; a snapshot loaded here could otherwise outlive its active owner
@@ -3959,7 +3963,9 @@ impl Server {
             let waiting = (!session.selected_character).then_some(session.session_start);
             (*key, key.peer.ip(), waiting)
         });
-        let caps = (self.world.max_sessions, MAX_SESSIONS_PER_IP);
+        // A family or a school plays behind one address: only those who have not said yet who they are count.
+        let playing = self.sessions.iter().filter(|(key, session)| session.selected_character && key.peer.ip() == peer.ip()).count();
+        let caps = (self.world.max_sessions, playing + MAX_SESSIONS_PER_IP);
         match osfr_tools::net_policy::admission(held, caps, peer.ip(), now) {
             Admission::Free => {}
             Admission::Evict(idle) => {

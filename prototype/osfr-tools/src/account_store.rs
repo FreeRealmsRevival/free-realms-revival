@@ -54,6 +54,11 @@ impl AccountRole {
         }
     }
 
+    /// (R) Moderators and admins come in on a full server too, and take no player's place there.
+    pub fn is_staff(self) -> bool {
+        matches!(self, Self::Moderator | Self::Admin)
+    }
+
     /// (R) Moderation hierarchy: Admin > Moderator > Builder = Player. Staff act only on a
     /// strictly lower role, so equals (and admins) cannot moderate each other.
     pub fn outranks(self, target: Self) -> bool {
