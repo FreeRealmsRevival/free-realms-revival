@@ -4,7 +4,7 @@
 //! a piece taken from a stack comes after all that stand already; the messages, the time limit and
 //! the reach of an arch are ours. Not here yet: a race of a group against each other.
 use super::*;
-use crate::housing_service::Checkpoint;
+use crate::housing_service::{Checkpoint, fixture_actor_guid};
 
 /// (R) Nobody races longer; a player who forgot the race isn't timed for ever.
 const LONGEST_MS: u64 = 600_000;
@@ -58,7 +58,7 @@ impl Gameplay {
     ) -> Option<Outcome> {
         let house = self.visiting_house()?;
         let mut course = self.housing.as_ref()?.service.course(character.guid, house, target)?;
-        let number = course.iter().position(|arch| arch.actor == target)? + 1;
+        let number = course.iter().position(|arch| fixture_actor_guid(arch.fixture) == target)? + 1;
         let mut out = Outcome::default();
         if self.busy_outside_housing() {
             return Some(out);
@@ -89,6 +89,12 @@ impl Gameplay {
             tell(out, "The race is over.");
             return;
         }
+        let service = self.housing.as_ref().map(|session| &session.service);
+        if !service.is_some_and(|service| service.course_stands(c.guid, race.house, &race.course)) {
+            self.house_race = None;
+            tell(out, "The race is over because a checkpoint was moved.");
+            return;
+        }
         let from = std::mem::replace(&mut race.at, c.position);
         let Some(arch) = race.course.get(race.next) else { return };
         if !passes(arch, from, c.position) {
@@ -112,7 +118,7 @@ mod tests {
     #[test]
     fn an_arch_counts_when_the_way_goes_through_it() {
         let arch =
-            Checkpoint { actor: 1, order: 1, circular: false, position: [10.0, 0.0, 0.0], scale: 1.0 };
+            Checkpoint { fixture: 1, order: 1, circular: false, position: [10.0, 0.0, 0.0], scale: 1.0 };
         assert!(passes(&arch, [10.0, 0.2, -8.0], [10.0, 0.2, 8.0]), "past it between two reports");
         assert!(!passes(&arch, [15.0, 0.2, -8.0], [15.0, 0.2, 8.0]), "beside it");
         assert!(!passes(&arch, [10.0, 9.0, -8.0], [10.0, 9.0, 8.0]), "over it");

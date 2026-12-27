@@ -298,6 +298,10 @@ impl Gameplay {
                 && done.changed
             {
                 session.service.start_plants(character.guid, house, current_unix_seconds());
+                if let Some(before) = &self.housing {
+                    let pads = &session.teleporters;
+                    pads.note_new(&before.service, &mut session.service, character.guid, house);
+                }
             }
             result
         };
@@ -392,6 +396,9 @@ impl Gameplay {
         let placed_soil = matches!(request, Ok(Request::Place { .. }))
             && session.service.soil_count(character.guid) > soil;
         self.housing = Some(session);
+        if out.changed && let Some(house) = self.visiting_house() {
+            self.forget_songs(house);
+        }
         if let Some(interaction) = self.npc_interaction.as_mut() {
             interaction.set_in_house(in_house);
         }

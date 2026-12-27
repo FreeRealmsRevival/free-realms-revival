@@ -51,11 +51,17 @@ impl Gameplay {
         Some(out)
     }
 
-    /// What plays in the house just entered; forgets the pieces that are gone.
+    /// A piece that was taken away and is put down again starts with its first song.
+    pub(super) fn forget_songs(&self, house: u64) {
+        let Some(session) = &self.housing else { return };
+        playing().retain(|&(at, actor), _| at != house || session.service.stands(house, actor));
+    }
+
+    /// What plays in the house just entered.
     pub(super) fn house_songs(&self) -> Vec<Vec<u8>> {
         let Some(house) = self.visiting_house() else { return Vec::new() };
-        let mut playing = playing();
-        playing.retain(|&(at, actor), _| at != house || self.lot_fixture(actor).is_some());
+        self.forget_songs(house);
+        let playing = playing();
         (playing.range((house, 0)..=(house, u64::MAX)))
             .map(|(&(_, actor), &animation)| play(actor, animation))
             .collect()

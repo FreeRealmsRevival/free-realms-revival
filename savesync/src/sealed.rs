@@ -326,7 +326,6 @@ mod tests {
         }
     }
 
-    /// A save file that the list lacks would end the sealing of every world that has it.
     /// The save names the one of the three that counts, so all of them go along or none.
     #[test]
     fn the_rest_of_a_large_house_goes_with_its_save() {
@@ -340,6 +339,7 @@ mod tests {
         }
     }
 
+    /// A save file that the list lacks would end the sealing of every world that has it.
     #[test]
     fn every_file_that_the_server_names_is_sealed_or_known_to_be_no_save() {
         let server = Path::new(env!("CARGO_MANIFEST_DIR")).join("../prototype/osfr-tools");

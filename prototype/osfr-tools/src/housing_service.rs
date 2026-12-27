@@ -157,7 +157,7 @@ pub fn fixture_actor_guid(fixture_guid: u64) -> u64 {
 /// A placed checkpoint of a house race (`gameplay/house_race.rs`).
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Checkpoint {
-    pub(crate) actor: u64,
+    pub(crate) fixture: u64,
     /// The piece's item id: rising in the order in which pieces left their stacks.
     pub(crate) order: u32,
     pub(crate) circular: bool,
@@ -1631,19 +1631,15 @@ impl HousingService {
             return None;
         }
         let (fixtures, _) = self.housing.visit_fixtures(actor, house)?;
+        let definition = |item| Some(self.config.row_for_item_definition(item).ok()?.fixture_definition_id);
+        let kinds = [(definition(9118), false), (definition(10398), false), (definition(10357), true)];
         let read = |fixture: &SavedFixture| {
-            let row = self.config.row_for_fixture_definition(fixture.fixture_definition_id).ok()?;
-            let circular = match row.item_definition_id {
-                9118 | 10398 => false,
-                10357 => true,
-                _ => return None,
-            };
-            let [x, y, z, ..] = fixture.transform.position;
+            let (_, circular) = kinds.iter().find(|(id, _)| *id == Some(fixture.fixture_definition_id))?;
             Some(Checkpoint {
-                actor: fixture_actor_guid(fixture.fixture_guid),
+                fixture: fixture.fixture_guid,
                 order: fixture.item_instance_id,
-                circular,
-                position: [x, y, z],
+                circular: *circular,
+                position: fixture.transform.position,
                 scale: fixture.transform.scale,
             })
         };
@@ -1653,6 +1649,22 @@ impl HousingService {
             fixtures.values().filter_map(read).filter(|arch| arch.circular == circular).collect();
         course.sort_by_key(|arch| arch.order);
         Some(course)
+    }
+
+    /// Whether every checkpoint of a race still stands where it stood at the start.
+    pub(crate) fn course_stands(&self, actor: u64, house: u64, course: &[Checkpoint]) -> bool {
+        self.housing.visit_fixtures(actor, house).is_some_and(|(fixtures, _)| {
+            course.iter().all(|arch| {
+                fixtures.get(&arch.fixture).is_some_and(|now| {
+                    now.transform.position == arch.position && now.transform.scale == arch.scale
+                })
+            })
+        })
+    }
+
+    /// Whether the piece behind an actor stands in the lot.
+    pub(crate) fn stands(&self, house: u64, actor: u64) -> bool {
+        self.housing.has_fixture(house, actor & !FIXTURE_ACTOR_BIT)
     }
 
     /// The launch pad under `position` for a visitor who is not decorating: where it lies, and its

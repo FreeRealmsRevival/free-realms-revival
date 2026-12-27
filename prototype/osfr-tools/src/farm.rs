@@ -129,6 +129,10 @@ pub struct Farm {
     /// farm's note and would drop them from it.
     #[serde(skip)]
     pub plants: BTreeMap<u64, Plant>,
+    /// The teleporters of the lot in the order in which they were put down, a note too. Those from
+    /// before 0.8.1, or put down with an older release, are not in it.
+    #[serde(skip)]
+    pub pads: Vec<u64>,
 }
 
 impl Farm {
@@ -195,6 +199,10 @@ fn note(lot: u64) -> String {
     format!("farm:{lot}:")
 }
 
+fn pads_note(lot: u64) -> String {
+    format!("teleporters:{lot}:")
+}
+
 fn plants_note(lot: u64) -> String {
     format!("coin-plants:{lot}:")
 }
@@ -212,7 +220,13 @@ pub(crate) fn stow(game: &mut GameplayState) {
         let text = serde_json::to_string(plants).ok().filter(|_| !plants.is_empty())?;
         Some((plants_note(lot.lot_guid) + &text, 1))
     });
-    let farms: Vec<(String, u32)> = farms.chain(plants).collect();
+    let lots = game.housing.iter().flat_map(|housing| &housing.lots);
+    let pads = lots.filter_map(|lot| {
+        let pads = &lot.farm.as_ref()?.pads;
+        let text = serde_json::to_string(pads).ok().filter(|_| !pads.is_empty())?;
+        Some((pads_note(lot.lot_guid) + &text, 1))
+    });
+    let farms: Vec<(String, u32)> = farms.chain(plants).chain(pads).collect();
     if !farms.is_empty() {
         game.progression_extras.get_or_insert_default().notes().extend(farms);
     }
@@ -238,6 +252,15 @@ pub(crate) fn unstow(game: &mut GameplayState) {
             let read = plants.is_some();
             if let Some(plants) = plants {
                 lot.farm.get_or_insert_default().plants = plants;
+            }
+            !read
+        });
+        let key = pads_note(lot.lot_guid);
+        extras.notes().retain(|saved, _| {
+            let pads = saved.strip_prefix(&key).and_then(|text| serde_json::from_str(text).ok());
+            let read = pads.is_some();
+            if let Some(pads) = pads {
+                lot.farm.get_or_insert_default().pads = pads;
             }
             !read
         });

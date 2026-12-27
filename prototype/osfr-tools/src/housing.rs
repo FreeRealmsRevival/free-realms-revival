@@ -1022,6 +1022,17 @@ impl Housing {
         Ok(lot.farm.get_or_insert_default())
     }
 
+    pub(crate) fn has_fixture(&self, house: u64, fixture: u64) -> bool {
+        self.lots.get(&house).is_some_and(|lot| lot.fixtures.contains_key(&fixture))
+    }
+
+    /// A teleporter was put down, by the owner or by somebody who may build here.
+    pub(crate) fn note_pad(&mut self, house: u64, fixture: u64) {
+        if let Some(lot) = self.lots.get_mut(&house) {
+            lot.farm.get_or_insert_default().pads.push(fixture);
+        }
+    }
+
     /// Clear used-up topsoil or an old Jackpot Plant away: the piece is gone, and its bed with it.
     pub(crate) fn clear_soil(&mut self, actor: u64, house: u64, fixture: u64) -> Result<(), HousingError> {
         let farm = self.owner_farm(actor, house)?;
@@ -1193,6 +1204,7 @@ impl Housing {
         if let Some(farm) = &mut lot.farm {
             farm.beds.remove(&fixture_guid);
             farm.plants.remove(&fixture_guid);
+            farm.pads.retain(|pad| *pad != fixture_guid);
         }
         *inventory = staged_inventory;
         Ok(PickupOutcome {

@@ -1058,7 +1058,7 @@ fn a_jackpot_plant_lives_in_the_house_and_cannot_go_back_into_the_bag() {
     game.handle_in_world(&edit(true), &character(), 4_000).unwrap();
     let item = owned(&game, PLANT)[0].0 as u32;
     let plant = place_item(&mut game, item);
-    let kept = game.handle_in_world(&pickup(plant), &character(), 7_000).unwrap().unwrap();
+    let kept = game.handle_in_world(&pickup(plant), &character(), 7_000).unwrap();
     assert_eq!(
         osfr_tools::chat::broadcast_text(&kept.replies[0]).as_deref(),
         Some("You can move a Jackpot Plant, but you can't put it back in your bag.")
@@ -1070,7 +1070,7 @@ fn a_jackpot_plant_lives_in_the_house_and_cannot_go_back_into_the_bag() {
 
     let click = [&[26, 0, 8, 0][..], &fixture_actor_guid(plant).to_le_bytes(), &[0]].concat();
     let said = |game: &mut Gameplay| {
-        let out = game.handle_in_world(&click, &character(), 10_000).unwrap().unwrap();
+        let out = game.handle_in_world(&click, &character(), 10_000).unwrap();
         out.replies.iter().find_map(|packet| osfr_tools::chat::system_text(packet)).unwrap()
     };
     assert!(said(&mut game).starts_with("You just watered this plant."), "fresh from the bag");
