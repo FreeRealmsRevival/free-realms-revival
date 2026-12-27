@@ -343,6 +343,7 @@ fn the_answers_have_the_bytes_the_original_window_takes() {
 #[test]
 fn a_player_sees_the_rated_games_left_today_and_the_losses() {
     let mut events = lobby(MORNING, &[(ANNA, "Anna"), (BEN, "Ben")]);
+    events.drain();
     let left = |events: &mut Events, now| {
         events.command(now, ANNA, &ask(527, &[]));
         let said = events.drain();
