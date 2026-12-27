@@ -1296,7 +1296,8 @@
   {"npc_id": 9500006079, "name": "Chopper", "town": "spawned", "string_ids": [6303803]},
   {"npc_id": 9500006080, "name": "Squirrel", "town": "spawned", "string_ids": [6303804]},
   {"npc_id": 9500006081, "name": "Squirrel", "town": "spawned", "string_ids": [6303805]},
-  {"npc_id": 9500006082, "name": "Squirrel", "town": "spawned", "string_ids": [6303806]}
+  {"npc_id": 9500006082, "name": "Squirrel", "town": "spawned", "string_ids": [6303806]},
+  {"npc_id": 9500006083, "name": "Madam Zelda", "town": "spawned", "string_ids": [6302848]}
  ],
  "texts": {
   "6300000": "I hide the eggs, I count the eggs, and I still find one in my shoe every spring.",

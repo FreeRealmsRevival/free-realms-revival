@@ -54,17 +54,17 @@ def problems_in(lines):
     texts = {int(key): text for key, text in lines["texts"].items()}
     recovered = {int(key) for key in lines["recovered"]}
     found = []
-    used = collections.Counter()
+    used = collections.defaultdict(set)  # who says it; one person may stand in two places
     for person in lines["people"]:
         for text_id in person["string_ids"]:
-            used[text_id] += 1
+            used[text_id].add(person["name"])
             if text_id not in texts and text_id not in recovered:
                 found.append(f"{person['name']}: text {text_id} is neither ours nor recovered")
     for text_id, text in texts.items():
         if not FIRST_ID <= text_id <= LAST_ID:
             found.append(f"{text_id}: outside our range")
-        if used[text_id] != 1:
-            found.append(f"{text_id}: used {used[text_id]} times")
+        if len(used[text_id]) != 1:
+            found.append(f"{text_id}: said by {len(used[text_id])} people")
         if not text.isascii() or text != text.strip() or not 0 < len(text) <= MAX_CHARS:
             found.append(f"{text_id}: empty, too long or not plain text")
     found += [f"recovered text {text_id} is not used" for text_id in recovered - set(used)]

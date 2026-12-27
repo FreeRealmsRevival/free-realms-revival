@@ -256,6 +256,10 @@
         ],
         "position": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 116078 'Glenn should be somewhere around the zoo.' and 116073, his love of frogs: the place, not the spot."
+          },
+          {
             "kind": "reconstructed",
             "evidence": "(R) By the zoo's frog pond, halfway between Gus Galewind and Vicki of Animal Investigation, 6.5 m from each; Vicki's spot is dry ground on the visitors' side of the rail. The height is between theirs. The client says only 'Glenn should be somewhere around the zoo.' (116078) and lets him love frogs (116073). The exact spot is unknown; look owed."
           }
