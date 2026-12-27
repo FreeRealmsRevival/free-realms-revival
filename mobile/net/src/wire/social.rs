@@ -20,6 +20,7 @@ pub const OPS: &[Op] = &[
     Op::Family(59),
     Op::Kind(68, 101),
     Op::Kind(68, 103),
+    Op::Family(103),
     Op::Family(74),
     Op::Family(112),
     Op::Family(129),
@@ -221,6 +222,8 @@ pub enum News {
     DuelAsks(u64),
     /// Our challenge got a no.
     DuelRefused,
+    /// A line by its number in the game's own texts: a duel begins, or why there is none.
+    Told(i32),
     /// The group now; its first member leads it (R). Empty or alone: no group.
     Group(Vec<Mate>),
     GroupLeft(Mate),
@@ -289,6 +292,7 @@ pub fn news(packet: &[u8]) -> Option<News> {
             _ => return None,
         },
         59 => trade(r)?,
+        103 => News::Told(r.i32()?),
         68 => match r.u16()? {
             101 => News::TakesReports,
             103 => {
@@ -769,6 +773,8 @@ mod tests {
         assert_eq!(news(&encode_question(7, 9)), Some(News::DuelAsks(7)));
         assert_eq!(decode_answer(&answer_duel(7, true)), Some((7, true)));
         assert_eq!((news(&encode_answer(9, false)), news(&encode_answer(9, true))), (Some(News::DuelRefused), None));
+        use osfr_tools::duel::text::{OTHER_HAS_NO_COMBAT_JOB, line};
+        assert_eq!(news(&line(OTHER_HAS_NO_COMBAT_JOB)), Some(News::Told(16998)));
     }
 
     #[test]

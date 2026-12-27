@@ -297,6 +297,7 @@ impl Social {
                 }
                 None
             }
+            News::Told(line) => text(*line).filter(|line| !line.is_empty()),
             News::DuelRefused => Some("They don't want to duel right now.".into()),
             News::Guild(GuildNews::Invite { guild, name, from, guid }) => {
                 let ask = format!("{} invites you to the guild {name}.", from.shown());
