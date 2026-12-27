@@ -488,6 +488,75 @@ files in those folders. A quest also needs a place in a job's list, in `server/j
 { "records": [ { "id": "adventurer", "quest_ids": { "$append": [4100001] } } ] }
 ```
 
+A whole small mod: Testa Teapot stands in Sanctuary, and you say hello to her. Beside `mod.json` (with `"format": 2`) and
+the `server/jobs.json` above it has three files. `text/en_us.json`:
+
+```json
+{
+  "7612300": "Testa Teapot",
+  "7612301": "Hello! Mind the teapot.",
+  "7612302": "The Lost Teapot",
+  "7612303": "I found my teapot again! Say hello to me once more, and we have a party.",
+  "7612304": "Talk to Testa Teapot",
+  "7612305": "Splendid! Here is something for the way."
+}
+```
+
+`server/npcs/your-mod.json`:
+
+```json
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "npc_id": 9790123401,
+      "name": "Testa Teapot",
+      "name_string_id": 7612300,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "roles": ["quest_giver"],
+      "model_id": 24,
+      "position": [-1257.0, -14.5, 410.0],
+      "heading": 0.0,
+      "scale": 1.0,
+      "greeting_string_id": 7612301,
+      "quest_ids_given": [4100001]
+    }
+  ]
+}
+```
+
+`server/quests/your-mod.json`:
+
+```json
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": 4100001,
+      "title_string_id": 7612302,
+      "giver_npc_id": 9790123401,
+      "prerequisite_quest_ids": [],
+      "description_string_id": 7612303,
+      "intro_text_string_id": 7612303,
+      "end_text_string_id": 7612305,
+      "objectives": [
+        { "kind": "talk_to_npc", "id": 1, "text_string_id": 7612304, "npc_id": 9790123401, "source": [] }
+      ],
+      "rewards": [
+        { "coins": 25, "items": [], "job_xp": {}, "source": [] }
+      ],
+      "enabled": true,
+      "source": []
+    }
+  ]
+}
+```
+
+Leave none of these fields out, or the server does not start with your mod. `source` is where this project notes how it
+knows something about the original game: leave it empty. In your own world you
+get to her by typing `realm goto -1257 -14 414` in the chat, or through the launcher's **Cheats**.
+
 A person can come and go with a player's own story. Others see them, or not, by their own quests:
 
 | In the person's row | They are there |
