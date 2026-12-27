@@ -165,13 +165,13 @@ a:hover { color: #c44d00; }
 .play:active { box-shadow: inset 0 3px 8px rgba(0, 0, 0, .4), 0 0 0 4px #fff, 0 0 0 6px #245f08; }
 .play.waiting { background-color: #5c6f80; border-color: #34434f; }
 
-/* ---- Pictures of Sprig and the lost things: one sheet, five by five ---- */
-.face { --n: 0; display: inline-block; width: var(--size, 4rem); height: var(--size, 4rem); background: url("img/sprig.webp") calc(var(--x, 0) * 25%) calc(var(--y, 0) * 25%) / 500% 500% no-repeat; }
+/* ---- Pictures of Chatty and the lost things: one sheet, five by five ---- */
+.face { --n: 0; display: inline-block; width: var(--size, 4rem); height: var(--size, 4rem); background: url("img/faces.webp") calc(var(--x, 0) * 25%) calc(var(--y, 0) * 25%) / 500% 500% no-repeat; }
 .face.big { --size: 7.5rem; }
 .f-adventurer { --x: 1; } .f-archer { --x: 2; } .f-blacksmith { --x: 3; } .f-brawler { --x: 4; }
 .f-card_duelist { --y: 1; } .f-chef { --x: 1; --y: 1; } .f-demo_derby_driver { --x: 2; --y: 1; } .f-fisherman { --x: 3; --y: 1; } .f-kart_driver { --x: 4; --y: 1; }
 .f-medic { --y: 2; } .f-miner { --x: 1; --y: 2; } .f-ninja { --x: 2; --y: 2; } .f-postman { --x: 3; --y: 2; } .f-soccer_star { --x: 4; --y: 2; }
-.f-warrior { --y: 3; } .f-wizard { --x: 1; --y: 3; } .f-snail { --x: 2; --y: 3; } .f-sock { --x: 3; --y: 3; } .f-duck { --x: 4; --y: 3; }
+.f-warrior { --y: 3; } .f-wizard { --x: 1; --y: 3; } .f-kart { --x: 2; --y: 3; } .f-sock { --x: 3; --y: 3; } .f-duck { --x: 4; --y: 3; }
 .f-jar { --y: 4; } .f-clock { --x: 1; --y: 4; } .f-umbrella { --x: 2; --y: 4; } .f-button { --x: 3; --y: 4; } .f-biscuit { --x: 4; --y: 4; }
 
 /* ---- Cards, tags, code, tables ---- */

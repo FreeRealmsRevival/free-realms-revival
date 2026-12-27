@@ -23,12 +23,12 @@ export function ground(x, z) {
 }
 const on = (x, z, lift = 0) => [x, ground(x, z) + lift, z];
 
-const TREE = [-1.65, -1.35], POT = [1.45, -1.75];
+const TREE = [-1.65, -1.35], HUT = [1.45, -1.75], STONE = [-.02, -1.32], CHEST = [-2.2, .55];
 const CROWN = [[-1.75, 4.1, -1.35, 1.22], [-2.95, 3.35, -1.1, .92], [-.55, 3.45, -1.45, .95], [-1.45, 3.3, -.35, .82], [-2.1, 3.35, -2.35, .9], [-1.0, 4.45, -1.95, .8]];
 const ROCKS = [[-3.0, .75, .42], [-2.62, 1.12, .24], [3.02, -.5, .36], [.28, -2.95, .4], [2.75, 2.05, .3], [.62, 1.55, .2], [2.72, -.15, .2]];
 
 // How much open sky a point sees, from a few balls that stand for the big things
-const SHADERS = [...CROWN.map(([x, y, z, r]) => [x, y, z, r * .8]), [TREE[0], .8, TREE[1], .5], [TREE[0], 1.6, TREE[1], .4], [POT[0], .75, POT[1], .85],
+const SHADERS = [...CROWN.map(([x, y, z, r]) => [x, y, z, r * .8]), [TREE[0], .8, TREE[1], .5], [TREE[0], 1.6, TREE[1], .4], [HUT[0], .75, HUT[1], .85], [STONE[0], .7, STONE[1], .4], [CHEST[0], .15, CHEST[1], .22],
   ...ROCKS.map(([x, z, r]) => [x, ground(x, z) + r * .3, z, r])];
 function open(p, n) {
   let light = 1;
@@ -187,43 +187,119 @@ function buildTree(mesh) {
   for (const c of CROWN) leafy(mesh, c, Math.round(1150 * c[3] ** 1.6), "#1f8a5a", "#c5e84a");
 }
 
-function buildPot(mesh) {
-  // The house is a teapot. Nobody has said why.
-  const [x, z] = POT, y = ground(x, z) - .05, at = all(move(x, y, z), ry(-.28), size(1.08));
-  const paint = (q) => {
-    const l = sub(q, [x, y, z]), a = Math.atan2(l[2], l[0]), band = Math.abs(l[1] - .84);
-    if (band < .055) return hex("#fff3d2");
-    if (Math.abs(band - .1) < .017) return hex("#2f7fae");
-    const u = a * 20 / TAU, v = l[1] * 4.4 + .3, s = Math.round(v) % 2 ? .5 : 0;
-    const du = (u + s) - Math.round(u + s), dv = v - Math.round(v);
-    return l[1] < .72 && du * du + dv * dv * .7 < .05 ? hex("#fff3d2") : blend("#ff8b2b", "#f2612f", smooth(1.2, 0, l[1]));
-  };
-  const glaze = [0, 0, 1, .85];
-  const side = curve([[.0, 0, 0], [.62, 0, 0], [.66, .06, 0], [.82, .22, 0], [.95, .5, 0], [.95, .74, 0], [.86, 1.02, 0], [.66, 1.24, 0], [.5, 1.32, 0], [.0, 1.33, 0]], 90).map(([r, h]) => [Math.max(0, r), h]);
-  mesh.put(lathe(side, 150), at, paint, glaze);
-  mesh.put(lathe([[.56, 1.3], [.58, 1.36], [.46, 1.5], [.24, 1.62], [.1, 1.67], [.08, 1.74]], 40), at, "#2f7fae", glaze);
-  mesh.put(ball(2), all(at, move(0, 1.84, 0), size(.14)), "#ffd24a", glaze);
-  mesh.put(tube([[.78, .42, 0], [1.12, .55, 0], [1.3, .92, 0], [1.52, 1.18, 0]], (t) => mix(.2, .085, t), 14, 22), at, "#ff8b2b", glaze);
-  mesh.put(lathe([[.08, 0], [.115, .03], [.1, .06]], 16), all(at, move(1.5, 1.15, 0), rz(-.75)), "#fff3d2", glaze);
-  mesh.put(tube([[-.78, 1.02, 0], [-1.2, 1.12, 0], [-1.38, .78, 0], [-1.2, .42, 0], [-.84, .36, 0]], .075, 12, 26), at, "#2f7fae", glaze);
-  const door = all(at, ry(.12));
-  mesh.put(brick(.46, .78, .12, .4), all(door, move(-.12, .37, .9), rx(-.13)), "#fff3d2", MATT);
-  mesh.put(brick(.35, .66, .12, .4), all(door, move(-.12, .35, .935), rx(-.13)), "#8a4b2a", MATT);
-  mesh.put(ball(2), all(door, move(0, .35, 1.0), size(.028)), "#ffd24a", SHINY);
-  for (const [a, h] of [[.62, .62], [-.72, .6]]) {
-    const w = all(at, ry(a), move(0, h, .935), rx(-.02));
-    mesh.put(lathe([[.12, 0], [.18, .03], [.17, .06], [.12, .07]], 24), all(w, rx(Math.PI / 2)), "#fff3d2", MATT);
-    mesh.put(ball(2), all(w, move(0, 0, .035), size(.13, .13, .02)), "#ffe28a", WINDOW);
-    mesh.put(brick(.25, .018, .02, .5), all(w, move(0, 0, .058)), "#fff3d2", MATT);
-    mesh.put(brick(.018, .25, .02, .5), all(w, move(0, 0, .058)), "#fff3d2", MATT);
+// Large leaves laid in a ring, tip outwards, as a roof
+function leafRoof(mesh, at, { count, long, wide, top, drop, turn = 0, dark, light }) {
+  const along = 12, across = 8;
+  for (let i = 0; i < count; i++) {
+    const p = [], f = [], n = [];
+    for (let j = 0; j <= along; j++) for (let k = 0; k <= across; k++) {
+      const u = j / along, v = (k / across) * 2 - 1, w = wide * Math.sin(Math.PI * (.1 + .9 * u)) ** .75 + .002;
+      p.push([v * w, top - drop * u ** 1.7 - .16 * w * v * v + .045 * wide * Math.cos(v * 9) * (1 - Math.abs(v)) + (i % 2) * .025, u * long]);
+      n.push([v * .45 - Math.sin(v * 9) * .12, 1, .35 + u * .75]);
+    }
+    for (let j = 0; j < along; j++) for (let k = 0; k < across; k++) { const a = j * (across + 1) + k, b = a + across + 1; f.push([a, b, a + 1], [a + 1, b, b + 1]); }
+    mesh.put({ p, n: n.map(unit), f }, all(at, ry(turn + i / count * TAU)), (q, m, o) => {
+      const u = o[2] / long, w = wide * Math.sin(Math.PI * (.1 + .9 * u)) ** .75 + .002, v = Math.abs(o[0]) / w;
+      const vein = Math.abs(((u * 7 + v * 1.6) % 1) - .5) < .07 ? .35 : 0;
+      return blend(blend(dark, light, clamp(.3 + u * .45 - v * .25 + vein)), "#e6f58a", smooth(.1, .03, v) * .7);
+    }, [.04, 0, 1, .3]);
+  }
+}
+
+// A round house under a roof of leaves, with a small tower, as people build them in Sanctuary
+const HUT_AT = all(move(HUT[0], ground(...HUT) - .05, HUT[1]), ry(-.3), size(1.08));
+function buildHut(mesh) {
+  const at = HUT_AT, wood = (q) => blend("#7a4c2c", "#a8703c", .5 + .5 * Math.sin(q[0] * 40 + q[1] * 6)), y0 = at[13];
+  mesh.put(lathe([[.84, 0], [.86, .1], [.8, .16]], 40), at, (q) => blend("#8d8a96", "#b9b2a4", .5 + .5 * Math.sin(Math.atan2(q[2] - HUT[1], q[0] - HUT[0]) * 17)), MATT);
+  mesh.put(lathe([[.79, .1], [.76, .5], [.8, 1.0]], 40), at, (q) => blend("#f0c479", "#ffe6b4", smooth(0, .8, q[1] - y0)), [.05, 0, 1, .06]);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + .39, c = Math.cos(a), s = Math.sin(a); mesh.put(tube([[c * .83, .05, s * .83], [c * .78, .5, s * .78], [c * .86, 1.02, s * .86]], .045, 7, 10), at, wood, MATT); }
+  leafRoof(mesh, at, { count: 9, long: 1.3, wide: .47, top: 1.4, drop: .62, turn: .35, dark: "#1f7a34", light: "#7fc83a" });
+  leafRoof(mesh, at, { count: 7, long: .92, wide: .38, top: 1.52, drop: .4, dark: "#2a8c3a", light: "#97d844" });
+  mesh.put(lathe([[.33, 1.2], [.3, 1.5], [.33, 1.86]], 26), at, "#fff0cd", MATT);
+  leafRoof(mesh, at, { count: 7, long: .66, wide: .26, top: 2.14, drop: .4, turn: .2, dark: "#1f7a34", light: "#8fd23f" });
+  mesh.put(tube([[0, 2.08, 0], [.01, 2.24, 0], [.1, 2.36, 0], [.17, 2.3, 0], [.12, 2.25, 0]], (t) => .05 * (1 - t) + .014, 8, 20), at, "#7a4c2c", MATT);
+  // The round sign on the tower: a golden sun in a ring
+  const sun = all(at, move(0, 1.7, .31));
+  mesh.put(lathe([[.0, 0], [.145, 0], [.15, .03], [.12, .04], [.0, .035]], 28), all(sun, rx(Math.PI / 2)), "#2c8f9b", MATT);
+  mesh.put(star(8, .105, .055, .03), all(sun, move(0, 0, .04)), "#ffd24a", [.5, 0, 0, .7]);
+  const door = all(at, ry(-.12));
+  mesh.put(brick(.52, .86, .12, .45), all(door, move(0, .44, .77)), wood, MATT);
+  mesh.put(brick(.39, .73, .12, .45), all(door, move(0, .41, .8)), (q) => blend("#2c8f9b", "#1d6b86", .5 + .5 * Math.sin(q[0] * 60)), [0, 0, 0, .4]);
+  mesh.put(ball(2), all(door, move(.12, .4, .87), size(.028)), "#ffd24a", SHINY);
+  for (const a of [.75, -.85]) {
+    const w = all(at, ry(a), move(0, .6, .76));
+    mesh.put(lathe([[.12, 0], [.18, .03], [.17, .07], [.12, .08]], 24), all(w, rx(Math.PI / 2)), "#8a5a30", MATT);
+    mesh.put(ball(2), all(w, move(0, 0, .04), size(.13, .13, .02)), "#ffe28a", WINDOW);
+    for (const turn of [0, Math.PI / 2]) mesh.put(brick(.25, .018, .02, .5), all(w, move(0, 0, .064), rz(turn)), "#8a5a30", MATT);
+  }
+  mesh.put(tube([[-.42, .95, -.42], [-.42, 1.4, -.42], [-.45, 1.6, -.44], [-.42, 1.8, -.42]], (t) => .095 + (t > .9 ? .03 : 0), 9, 20), at, "#8f879a", MATT);
+}
+
+// The warpstone: a standing stone with a hole, a light in it, and lines that glow
+function buildWarpstone(mesh) {
+  const at = all(move(...on(STONE[0], STONE[1], -.04)), ry(.06)), glow = [1.55, 0, 0, .4], blue = "#2fb4ff";
+  const rock = (q) => blend("#7d4a22", "#c98f45", clamp(.5 + .55 * lumps(q[0] * 7, q[1] * 6, q[2] * 7)));
+  mesh.put(lathe([[.0, 0], [.54, 0], [.57, .07], [.5, .13], [.42, .14], [.4, .21], [.0, .22]], 34, (v) => [v[0], v[1] * (1 + .1 * Math.sin(v[0] * 9)), v[2] * .86]), at, rock, MATT);
+  for (let i = 0; i < 9; i++) { const a = i / 8 * Math.PI; mesh.put(ball(1), all(at, move(Math.cos(a) * .53, .1, Math.sin(a) * .46), size(.028, .028, .02)), blue, glow); }
+  // Its outline goes once round, and a second one round the hole; the stone is what lies between them
+  const hole = [.0, 1.06], shape = [[-.13, .16], [.12, .16], [.2, .42], [.3, .8], [.29, 1.1], [.16, 1.42], [.02, 1.58], [-.12, 1.44], [-.27, 1.14], [-.3, .82], [-.2, .42]];
+  const line = curve([...shape, shape[0]].map(([x, y]) => [x, y, 0]), 66), sides = line.length, p = [], f = [];
+  const rows = [[0, .0], [.1, .1], [.55, .13], [.92, .1], [1, .0], [.92, -.1], [.55, -.13], [.1, -.1], [0, 0]];
+  for (const [u, z] of rows) for (const q of line) {
+    const d = [q[0] - hole[0], q[1] - hole[1]], l = Math.hypot(...d), e = [hole[0] + d[0] / l * .125, hole[1] + d[1] / l * .125];
+    p.push([mix(e[0], q[0], u), mix(e[1], q[1], u), z + .012 * lumps(q[0] * 14, q[1] * 9 + u * 4, z * 9)]);
+  }
+  for (let j = 0; j < rows.length - 1; j++) for (let i = 0; i < sides - 1; i++) { const a = j * sides + i, b = a + sides; f.push([a, b, a + 1], [a + 1, b, b + 1]); }
+  mesh.put({ p, n: null, f }, at, rock, MATT);
+  mesh.put(ball(3), all(at, move(hole[0], hole[1], 0), size(.085)), "#5fd8ff", [1.9, 0, 0, .8]);
+  const lines = [[[-.09, .94], [-.15, .84], [-.17, .66], [-.1, .52], [.0, .5], [.09, .56], [.12, .7], [.07, .82]], [[.1, .98], [.19, .86], [.21, .66], [.14, .42]], [[.07, 1.18], [.12, 1.3], [.08, 1.42]], [[-.1, 1.16], [-.2, 1.2]]];
+  for (const l of lines) for (const s of [1, -1]) mesh.put(tube(l.map(([x, y]) => [x, y, s * .128]), .013, 6, l.length * 5), at, blue, glow);
+  for (const s of [1, -1]) mesh.put(tube([0, 1, 2, 3, 4, 5, 6].map((i) => [-.06 + Math.cos(i / 6 * TAU) * .045, .38 + Math.sin(i / 6 * TAU) * .045, s * .118]), .012, 6, 20), at, blue, glow);
+}
+
+function buildChest(mesh) {
+  const at = all(move(...on(CHEST[0], CHEST[1], -.02)), ry(.5), size(1.05)), red = "#a8322a", gold = [.1, 0, .4, .9];
+  mesh.put(brick(.5, .27, .32, .16), all(at, move(0, .14, 0)), (q) => blend("#8f2622", "#c2473a", .5 + .5 * Math.sin(q[1] * 60)), MATT);
+  for (const x of [-.19, .19]) mesh.put(brick(.055, .285, .335, .2), all(at, move(x, .14, 0)), "#ffcf4a", gold);
+  mesh.put(brick(.52, .05, .34, .3), all(at, move(0, .265, 0)), "#ffcf4a", gold);
+  // The lid stands open
+  const lid = all(at, move(0, .28, -.15), rx(-1.15));
+  const arch = [], f = [], n = 14;
+  for (const x of [-.25, .25]) for (let i = 0; i <= n; i++) { const a = i / n * Math.PI; arch.push([x, Math.sin(a) * .13, .16 + Math.cos(a) * -.16]); }
+  for (let i = 0; i < n; i++) f.push([i, i + 1, n + 1 + i], [i + 1, n + 2 + i, n + 1 + i]);
+  arch.push([-.25, 0, .16], [.25, 0, .16]);
+  for (let i = 0; i < n; i++) f.push([2 * n + 2, i, i + 1], [2 * n + 3, n + 1 + i, n + 2 + i]);
+  mesh.put({ p: arch, n: null, f }, lid, red, MATT);
+  for (const x of [-.19, .19]) mesh.put(tube([0, 1, 2, 3, 4, 5, 6].map((i) => { const a = i / 6 * Math.PI; return [x, Math.sin(a) * .135, .16 - Math.cos(a) * .165]; }), .022, 6, 18), lid, "#ffcf4a", gold);
+  mesh.put(brick(.09, .1, .03, .3), all(at, move(0, .23, .175)), "#ffcf4a", gold);
+  for (let i = 0; i < 26; i++) mesh.put(drum(.038, .012, 10), all(at, move(rnd(-.19, .19), .275 + rnd(.05), rnd(-.11, .11)), rx(rnd(-.7, .7)), rz(rnd(-.7, .7))), "#ffd24a", [.5, 0, 0, 1]);
+  for (const [x, z, c] of [[-.1, .04, "#38d6e8"], [.12, -.03, "#ff5d8a"], [.02, .08, "#7be04a"]]) mesh.put(ball(0), all(at, move(x, .34, z), rx(.5), size(.042)), c, [.9, 0, 0, 1]);
+}
+
+// A few letters in single strokes, for the signpost
+const STROKES = {
+  A: [[[0, 0], [.35, 1], [.7, 0]], [[.13, .35], [.57, .35]]], C: [[[.65, .85], [.35, 1], [.05, .75], [.05, .25], [.35, 0], [.65, .15]]], H: [[[0, 0], [0, 1]], [[.6, 0], [.6, 1]], [[0, .5], [.6, .5]]],
+  I: [[[.1, 0], [.1, 1]]], L: [[[0, 1], [0, 0], [.5, 0]]], N: [[[0, 0], [0, 1], [.6, 0], [.6, 1]]], O: [[[.35, 1], [.03, .72], [.03, .28], [.35, 0], [.67, .28], [.67, .72], [.35, 1]]],
+  R: [[[0, 0], [0, 1], [.5, .95], [.5, .55], [0, .5]], [[.25, .5], [.6, 0]]], S: [[[.6, .85], [.3, 1], [.03, .76], [.57, .27], [.3, 0], [0, .15]]], T: [[[0, 1], [.7, 1]], [[.35, 1], [.35, 0]]],
+  U: [[[0, 1], [.03, .25], [.32, 0], [.6, .25], [.63, 1]]], W: [[[0, 1], [.22, 0], [.45, .75], [.68, 0], [.9, 1]]], Y: [[[0, 1], [.33, .5], [.66, 1]], [[.33, .5], [.33, 0]]],
+};
+function write(mesh, text, at, high, colour) {
+  const wide = (c) => Math.max(...STROKES[c].flat().map((q) => q[0])) + .3, all_ = [...text].reduce((sum, c) => sum + wide(c), -.3), s = high * .8;
+  let x = -all_ / 2;
+  for (const c of text) {
+    for (const stroke of STROKES[c]) for (let i = 1; i < stroke.length; i++) {
+      const [a, b] = [stroke[i - 1], stroke[i]], d = [(b[0] - a[0]) * s, (b[1] - a[1]) * high], l = Math.hypot(...d);
+      mesh.put(brick(l + .012, .0155, .012, .3), all(at, move((x + (a[0] + b[0]) / 2) * s, ((a[1] + b[1]) / 2 - .5) * high, 0), rz(Math.atan2(d[1], d[0]))), colour, MATT);
+    }
+    x += wide(c);
   }
 }
 
 function lamp(mesh, x, z, h = 1.05) {
   const at = move(...on(x, z, -.05));
-  mesh.put(tube([[0, 0, 0], [.02, h * .5, 0], [0, h, 0], [.1, h + .16, 0], [.2, h + .08, 0]], (t) => .035 - t * .014, 8, 20), at, "#33506e", SHINY);
+  mesh.put(tube([[0, 0, 0], [.02, h * .5, 0], [0, h, 0], [.1, h + .16, 0], [.2, h + .08, 0]], (t) => .035 - t * .014, 8, 20), at, "#7a4c2c", SHINY);
   mesh.put(ball(2), all(at, move(.2, h - .06, 0), size(.095, .115, .095)), "#ffd873", [1, 0, 0, .3]);
-  mesh.put(cone(.13, .1, 14), all(at, move(.2, h + .02, 0)), "#33506e", SHINY);
+  mesh.put(cone(.13, .1, 14), all(at, move(.2, h + .02, 0)), "#7a4c2c", SHINY);
   return M.point(at, [.2, h - .06, 0]);
 }
 
@@ -231,16 +307,18 @@ export function buildWorld() {
   reseed(20081);
   const mesh = new Mesh(), toPath = buildLand(mesh);
   buildTree(mesh);
-  buildPot(mesh);
+  buildHut(mesh);
+  buildWarpstone(mesh);
+  buildChest(mesh);
   const lamps = [lamp(mesh, .62, .3), lamp(mesh, -1.95, 2.5, .95)];
   const hang = [TREE[0] + 1.37, ground(...TREE) + 1.12, TREE[1] + .8];
   mesh.put(tube([add(hang, [0, .3, 0]), add(hang, [0, .1, 0])], .012, 5, 3), null, "#33506e", MATT);
   mesh.put(ball(2), all(move(...hang), size(.12, .14, .12)), "#ffd873", [1, 0, 0, .3]);
   mesh.put(cone(.14, .1, 14), move(hang[0], hang[1] + .09, hang[2]), "#c8452f", SHINY);
-  lamps.push(hang, [POT[0] - .1, .55, POT[1] + 1.25]);
+  lamps.push(hang, [HUT[0] - .1, .55, HUT[1] + 1.25]);
 
   const free = (x, z, room) => Math.hypot(x, z) < edge(Math.atan2(z, x)) - .12 && toPath(x, z) > room && Math.hypot(x - POND[0], z - POND[1]) > 1.14 && streamDistance(x, z) > .42 &&
-    Math.hypot(x - POT[0], z - POT[1]) > 1 && Math.hypot(x - TREE[0], z - TREE[1]) > .62;
+    Math.hypot(x - HUT[0], z - HUT[1]) > 1 && Math.hypot(x - TREE[0], z - TREE[1]) > .62 && Math.hypot(x - STONE[0], z - STONE[1]) > .62 && Math.hypot(x - CHEST[0], z - CHEST[1]) > .36;
   const spots = (amount, room, make) => { for (let i = 0, t = 0; i < amount && t < amount * 9; t++) { const x = rnd(-4.2, 4.2), z = rnd(-4.2, 4.2); if (free(x, z, room)) { make(x, z, i); i++; } } };
   spots(5200, .3, (x, z) => { if (lumps(x * 1.3, 5, z * 1.3) > -.42) { const c = blend("#4da627", "#c4e64c", clamp(.45 + lumps(x * 1.9, 1, z * 1.9) * .5 + rnd(-.25, .25))); blade(mesh, x, z, rnd(.06, .17), rnd(.012, .022), scale(c, open([x, ground(x, z), z], [0, 1, 0])), .4); } });
   spots(64, .42, (x, z, i) => flower(mesh, x, z, ["#ff6fa8", "#ffffff", "#ffb02e", "#9b7bff", "#ff5d4a"][i % 5], i % 5 === 2 ? "#a3491f" : "#ffd84a"));
@@ -261,13 +339,13 @@ export function buildWorld() {
     mesh.put(drum(.05, .46, 9), all(move(...on(x, z, -.06)), rz(rnd(-.08, .08))), "#b98046", MATT);
     if (i) for (const h of [.18, .32]) { const q = posts[i - 1]; mesh.put(tube([on(q[0], q[1], h), on((q[0] + x) / 2, (q[1] + z) / 2, h + .02), on(x, z, h)], .026, 7, 6), null, "#cf9656", MATT); }
   });
-  const sign = move(...on(.78, 2.6, -.05));
-  mesh.put(drum(.045, .82, 9), sign, "#8a5a30", MATT);
-  for (const [h, turn, c] of [[.68, .3, "#ffd24a"], [.48, -.45, "#54c0ea"]]) {
-    const board = all(sign, move(0, h, .03), ry(turn));
-    mesh.put(brick(.46, .15, .05, .3), all(board, move(turn > 0 ? .1 : -.1, 0, 0)), c, MATT);
-    mesh.put(brick(.106, .106, .049, .2), all(board, move(turn > 0 ? .33 : -.33, 0, 0), rz(Math.PI / 4)), c, MATT);
-    for (const s of [-.1, 0, .1]) mesh.put(brick(.05, .02, .02, .4), all(board, move(s + (turn > 0 ? .1 : -.1), 0, .026)), "#5a3a1e", MATT);
+  const sign = move(...on(.72, 2.56, -.05));
+  mesh.put(tube([[0, 0, 0], [.015, .5, 0], [-.01, 1.0, 0], [.03, 1.12, 0], [.09, 1.1, 0], [.08, 1.04, 0]], (t) => .05 - .03 * t, 9, 26), sign, "#7a4c2c", MATT);
+  for (const [h, turn, c, name] of [[.86, .2, "#ffd24a", "SANCTUARY"], [.61, -.22, "#8fdcff", "SNOWHILL"]]) {
+    const way = turn > 0 ? 1 : -1, board = all(sign, move(way * .1, h, .06), ry(turn), rz(way * .04));
+    mesh.put(brick(.74, .2, .05, .3), board, c, MATT);
+    mesh.put(brick(.142, .142, .049, .2), all(board, move(way * .37, 0, 0), rz(Math.PI / 4)), c, MATT);
+    write(mesh, name, all(board, move(-way * .01, 0, .028)), .105, "#4a2c14");
   }
   return { mesh, lamps };
 }
@@ -300,34 +378,7 @@ export function buildCloud(which) {
   return mesh;
 }
 
-// ---- Sprig, the littlest seed, from our own pack of that name ----
-const PEA = "#7fd13b";
-export function buildSprig() {
-  const body = new Mesh();
-  body.put(ball(4), all(move(0, .4, 0), size(.36, .37, .34)), (q, n) => blend("#4fa62a", "#b4ec5a", clamp(.5 + n[1] * .5)), [.05, 0, .2, .75]);
-  for (const s of [-1, 1]) {
-    body.put(ball(2), all(move(s * .215, .33, .245), rx(0), ry(s * .7), size(.06, .04, .02)), "#ff9aa2", [.1, 0, 0, .1]);
-    body.put(ball(3), all(move(s * .125, .47, .245), ry(s * .3), size(.105, .125, .085)), "#ffffff", [.12, 0, 0, .9]);
-  }
-  body.put(tube([[-.085, .315, .322], [-.045, .28, .335], [.0, .27, .338], [.045, .28, .335], [.085, .315, .322]], .012, 7, 12), null, "#2c5a1c", MATT);
-  const pupil = new Mesh();
-  pupil.put(ball(3), size(.058, .072, .03), "#25304a", [0, 0, 0, 1]);
-  pupil.put(ball(2), all(move(-.018, .026, .024), size(.02)), "#ffffff", [1.4, 0, 0, 0]);
-  pupil.put(ball(1), all(move(.018, -.024, .026), size(.009)), "#ffffff", [1.4, 0, 0, 0]);
-  const lid = new Mesh();
-  lid.put(ball(3), size(.112, .13, .092), "#6abf32", [.05, 0, 0, .5]);
-  const foot = new Mesh();
-  foot.put(ball(3), all(move(0, .045, .04), size(.1, .06, .14)), "#4d9c2f", [0, 0, 0, .5]);
-  const arm = new Mesh();
-  arm.put(tube([[0, 0, 0], [.07, -.05, .02], [.13, -.05, .05]], .02, 7, 8), null, "#4d9c2f", MATT);
-  arm.put(ball(2), all(move(.17, -.04, .06), rz(.3), size(.07, .035, .05)), PEA, [0, 0, 0, .5]);
-  const leaves = new Mesh();
-  leaves.put(tube([[0, 0, 0], [.01, .07, 0], [0, .13, 0]], .018, 7, 6), null, "#4d9c2f", MATT);
-  for (const s of [-1, 1]) leaves.put(ball(3), all(move(0, .12, 0), rz(s * -.55), move(0, .13, 0), size(.075, .15, .022)), (q) => blend("#4fa62a", "#d8f56a", clamp(q[1] * 2.5)), [.1, .2, .4, .5]);
-  return { body, pupil, lid, foot, arm, leaves };
-}
-
-// A hat for each job. Each sits on top of the pea, whose top is at (0, .77, 0).
+// A hat for each job, made for a head whose top is at (0, .77, 0); chatty.js seats them on his.
 // A lathe with the corners of its outline rounded off
 const spun = (outline, sides, bend) => lathe(curve(outline.map(([r, y]) => [r, y, 0]), (outline.length - 1) * 5).map(([r, y]) => [Math.max(0, r), y]), sides, bend);
 const HATS = {
@@ -383,9 +434,10 @@ const HATS = {
     m.put(ball(2), all(move(0, .835, .305), size(.055, .055, .02)), "#fff6c2", [1.6, 0, 0, 0]);
   },
   ninja(m) {
-    m.put(ball(4), all(move(0, .4, -.012), size(.38, .392, .362)), (q) => hex("#2b3358"), [0, 0, 0, .1]);
-    m.put(spun([[.345, .6], [.362, .635], [.34, .68]], 32), null, "#d53c4c", MATT);
-    for (const s of [-1, 1]) m.put(ball(2), all(move(.07 * s + .02, .56, -.43), rz(s * .6), rx(.6), size(.03, .17, .012)), "#d53c4c", [0, .3, 0, 0]);
+    m.put(ball(3), all(move(0, .655, -.025), size(.33, .215, .335)), "#2b3358", [0, 0, 0, .1]);
+    m.put(spun([[.322, .6], [.35, .635], [.325, .69]], 32), null, "#d53c4c", MATT);
+    m.put(brick(.2, .075, .02, .3), move(0, .64, .345), "#dfe7ee", SHINY);
+    for (const s of [-1, 1]) m.put(ball(2), all(move(.07 * s + .02, .56, -.41), rz(s * .6), rx(.6), size(.035, .19, .012)), "#d53c4c", [0, .3, 0, 0]);
   },
   postman(m) {
     m.put(spun([[.0, .72], [.255, .69], [.265, .76], [.33, .86], [.3, .91], [.0, .93]], 32), null, "#2f6fd0", MATT);
@@ -413,30 +465,27 @@ export function buildHat(job) {
   (HATS[job] || HATS.adventurer)(mesh);
   return mesh;
 }
-export function buildAcorn() {
-  const m = new Mesh();
-  m.put(lathe([[.0, .735], [.27, .665], [.3, .69], [.275, .77], [.17, .85], [.0, .875]], 32), null, (q) => blend("#8a5528", "#c58a48", .5 + .5 * Math.sin(Math.atan2(q[2], q[0]) * 12 + q[1] * 60)), MATT);
-  return m;
-}
-
-export function buildSnail() {
-  const m = new Mesh();
-  m.put(tube([[-.42, .03, 0], [-.1, .055, 0], [.2, .07, 0], [.36, .17, 0], [.4, .34, 0]], (t) => mix(.03, .085, smooth(0, .45, t)), 12, 26), null, "#f3c98b", [.05, 0, 0, .7]);
-  m.put(ball(3), all(move(.42, .39, 0), size(.105, .1, .1)), "#f3c98b", [.05, 0, 0, .7]);
+// A kart that waits at the edge for somebody to say go. It drives towards +x.
+export function buildKart() {
+  const m = new Mesh(), paint = [.03, 0, .5, .9], tyre = [0, 0, .3, .25];
+  m.put(brick(.74, .1, .3, .3), move(0, .13, 0), "#2a3a7a", paint);
+  m.put(ball(3), all(move(.25, .2, 0), size(.25, .11, .16)), (q) => hex(Math.abs(q[2]) < .035 ? "#fff3d2" : "#ff8420"), paint);
   for (const s of [-1, 1]) {
-    m.put(tube([[.43, .44, s * .04], [.45, .55, s * .06], [.47, .6, s * .075]], .014, 6, 6), null, "#f3c98b", MATT);
-    m.put(ball(2), all(move(.475, .63, s * .08), size(.042)), "#ffffff", [.1, 0, 0, .9]);
-    m.put(ball(1), all(move(.51, .635, s * .083), size(.018)), "#25304a", SHINY);
+    m.put(ball(3), all(move(-.08, .2, s * .17), size(.3, .085, .06)), "#ff8420", paint);
+    for (const [x, r, w] of [[.3, .105, .09], [-.26, .14, .12]]) {
+      const hub = all(move(x, r, s * .23), rx(Math.PI / 2));
+      m.put(lathe([[0, -w / 2], [r * .8, -w / 2], [r, -w * .3], [r, w * .3], [r * .8, w / 2], [0, w / 2]], 22), hub, "#2b2f3f", tyre);
+      m.put(drum(r * .52, w + .02, 14), all(hub, move(0, -w / 2 - .01, 0)), "#ffd24a", paint);
+    }
+    // Pipes, with blue fire behind
+    m.put(tube([[-.2, .22, s * .09], [-.36, .27, s * .1], [-.47, .33, s * .1]], .035, 8, 10), null, "#c5ced8", [0, 0, 0, 1]);
+    m.put(cone(.035, .15, 8), all(move(-.47, .33, s * .1), rz(1.05)), (q) => blend("#8fdcff", "#1f62ff", clamp((-.47 - q[0]) * 9)), [1.25, 0, 0, 0]);
   }
-  const spiral = [];
-  for (let i = 0; i <= 26; i++) { const t = i / 26, a = t * TAU * 2.1 + .6, r = .27 * (1 - t) ** .8 + .015; spiral.push([Math.cos(a) * r, Math.sin(a) * r, 0]); }
-  m.put(ball(3), all(move(-.06, .33, 0), size(.27, .27, .15)), "#a9486c", [0, 0, .4, .8]);
-  for (const s of [-1, 1]) m.put(tube(spiral, (t) => .055 * (1 - t) + .02, 8, 60), all(move(-.06, .33, s * .11), size(1, 1, s)), "#ff8fb4", [0, 0, .4, .8]);
-  // The suitcase
-  m.put(brick(.26, .17, .15, .22), all(move(-.08, .68, 0), rz(.06)), "#c9803c", MATT);
-  for (const s of [-.07, .07]) m.put(brick(.026, .178, .158, .3), all(move(-.08 + s, .68, 0), rz(.06)), "#6d3f1e", MATT);
-  m.put(tube([[-.13, .76, 0], [-.08, .81, 0], [-.03, .765, 0]], .013, 6, 10), null, "#6d3f1e", MATT);
-  m.put(star(5, .035, .016, .01), move(-.08, .68, .08), "#ffe27a", MATT);
+  m.put(brick(.1, .26, .25, .35), all(move(-.2, .32, 0), rz(.2)), "#2f6fd0", paint);
+  m.put(brick(.2, .06, .24, .35), move(-.1, .21, 0), "#2f6fd0", paint);
+  m.put(tube([[.12, .24, 0], [.05, .34, 0]], .014, 6, 5), null, "#2b2f3f", tyre);
+  m.put(tube([0, 1, 2, 3, 4, 5, 6].map((i) => [.04 - Math.sin(i / 6 * TAU) * .025, .35 + Math.sin(i / 6 * TAU) * .055, Math.cos(i / 6 * TAU) * .075]), .014, 6, 20), null, "#2b2f3f", tyre);
+  m.put(brick(.03, .06, .42, .3), move(.47, .12, 0), "#ffd24a", paint);
   return m;
 }
 
@@ -488,8 +537,8 @@ export const LOST = {
 for (const thing of Object.values(LOST)) {
   if (thing.at[1] === 0) thing.at[1] = ground(thing.at[0], thing.at[2]);
 }
-export const SPRIG = [-.62, ground(-.62, 1.7) - .01, 1.7];
-export const STEAM = M.point(all(move(POT[0], ground(...POT) - .05, POT[1]), ry(-.28), size(1.08)), [1.56, 1.24, 0]);
+export const HOST = [-.62, ground(-.62, 1.7) - .01, 1.7]; // where Chatty stands
+export const SMOKE = M.point(HUT_AT, [-.42, 1.78, -.42]);
 export const BLOCKS = SHADERS;
 
 // Water: the pond as rings around its middle, then the stream, then the fall. uv = (across, along).

@@ -12,7 +12,7 @@ const stage = $("stage"), bubble = $("bubble"), slider = $("hour"), root = docum
 let island = null, byHand = false, hushed = 0, shownHour = -1;
 let weather = seasonOf(new Date());
 
-// ---- Sprig speaks ----
+// ---- Chatty speaks ----
 function speak(text, seconds = 3.4) {
   if (!island) return;
   bubble.textContent = text;
@@ -23,11 +23,12 @@ function speak(text, seconds = 3.4) {
 }
 function place() {
   if (!island || !bubble.classList.contains("on")) return;
-  const [x, y] = island.where("sprig"), canvas = $("island").getBoundingClientRect(), box = stage.getBoundingClientRect();
+  const [x, y] = island.where("chatty"), canvas = $("island").getBoundingClientRect(), box = stage.getBoundingClientRect();
   const left = Math.min(box.width - bubble.offsetWidth - 8, Math.max(8, x + canvas.left - box.left - bubble.offsetWidth / 2));
   bubble.style.transform = `translate(${left}px, ${Math.max(4, y + canvas.top - box.top - bubble.offsetHeight - 10)}px)`;
 }
-const LINES = ["Hmm?", "Good feet!", "Again!", "More.", "I am a pea. Were you expecting somebody taller?", "Boing.", "Have you seen a sock?", "That tickles!", "I live here. You can visit.", "The snail is late. Do not tell the snail."];
+const LINES = ["Whee!", "Again! Again!", "My hair does this by itself.", "It is snowing in Snowhill. It is always snowing in Snowhill.", "Psst. The warpstone hums. I hum back.",
+  "Race you round the lake at Camp Chatty! Guess who it is named after.", "Have you seen a sock?", "That kart has no brakes. I checked. Twice.", "Meet me in Sanctuary. I am the orange one.", "That tickles!"];
 let line = 0;
 
 // ---- Time of day ----
@@ -220,8 +221,8 @@ function heard(what, id) {
     for (const name of ["--sky1", "--sky2", "--sky3", "--night"]) root.style.removeProperty(name);
   }
   else if (what === "touch") {
-    if (id === "sprig") { speak(LINES[line++ % LINES.length]); blip(720); }
-    else if (id === "snail") { speak("Express Snail! Never late."); blip(300); }
+    if (id === "chatty") { speak(LINES[line++ % LINES.length]); blip(720); }
+    else if (id === "kart") { speak("Three, two, one, GO!"); blip(300); }
     else if (id === "pond") blip(440);
     else { pickUp(id); blip(880); }
   }
@@ -248,7 +249,7 @@ async function start() {
   if (calm.matches) $("stop").hidden = true;
   run();
   requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add("awake")));
-  setTimeout(() => { if (island && !bubble.classList.contains("on")) { island.wave(); speak("Hello! Poke me."); } }, 1600);
+  setTimeout(() => { if (island && !bubble.classList.contains("on")) { island.wave(); speak("Hi, I am Chatty! Poke me."); } }, 1600);
 }
 new IntersectionObserver(([seen]) => {
   onScreen = seen.isIntersecting;

@@ -59,9 +59,9 @@ export const JOBS = [
 export const LOST = [
   ["sock", "Left sock, one", "It hangs where the leaves are.", "One of nineteen. The right ones are fine."],
   ["duck", "Duck, yellow", "Look where it is wet.", "It says it was on duty."],
-  ["jar", "Jar with a giggle, slightly used", "Something behind the teapot laughs.", "Please keep the lid on."],
+  ["jar", "Jar with a giggle, slightly used", "Something behind the leaf house laughs.", "Please keep the lid on."],
   ["clock", "Clock, runs", "It is hiding by the big stone on the left.", "It ran away. It had its reasons."],
   ["umbrella", "Umbrella, one", "Have you looked under the island?", "Nobody knows how it got down there."],
-  ["button", "Button, blue", "It is on the way, right at the front.", "Sprig says it tastes of blue."],
+  ["button", "Button, blue", "It is on the way, right at the front.", "Chatty says it tastes of blue."],
   ["biscuit", "Biscuit, one", "Somebody balanced it on a lamp.", "One at a time. Those are the rules."],
 ];

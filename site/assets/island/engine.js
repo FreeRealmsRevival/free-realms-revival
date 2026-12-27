@@ -1,9 +1,12 @@
 // Draws the island and answers the pointer. The page around it (home.js) owns every word and button.
 import { M, Mesh, TAU, add, clamp, dot, hex, length, mix, scale, smooth, sub, unit } from "./shapes.js";
-import { BLOCKS, LOST, POND, SPRIG, STEAM, WATER, buildAcorn, buildCloud, buildHat, buildIslet, buildSnail, buildSprig, buildWater, buildWorld, ground } from "./models.js";
+import { BLOCKS, HOST, LOST, POND, SMOKE, WATER, buildCloud, buildHat, buildIslet, buildKart, buildWater, buildWorld, ground } from "./models.js";
+import { buildChatty, hatSeat, poseChatty } from "./chatty.js";
 import { DARK_F, DARK_V, DOT_F, DOT_V, SOLID_F, SOLID_V, WATER_F, WATER_V } from "./shaders.js";
 
-const FOV = .5, MAX_DOTS = 900;
+const FOV = .5, MAX_DOTS = 900, GLIDE = 1.9, TALL = 1.4; // seconds that a glide lasts, and how large Chatty stands
+
+const HELMETS = new Set(["kart_driver", "demo_derby_driver", "ninja", "warrior"]);
 
 // The colours of a day, hour by hour: light of sun or moon, light from the sky and from below, and the page's own sky.
 const DAY = [
@@ -81,8 +84,8 @@ export async function openIsland({ canvas, stage, calm = false, small = false, s
   await wait();
   const world = upload(gl, mesh);
   await wait();
-  const parts = Object.fromEntries(Object.entries(buildSprig()).map(([k, m]) => [k, upload(gl, m)]));
-  const hats = { acorn: upload(gl, buildAcorn()) }, snailMesh = upload(gl, buildSnail());
+  const parts = Object.fromEntries(Object.entries(buildChatty()).map(([k, m]) => [k, upload(gl, m)]));
+  const hats = {}, kart = upload(gl, buildKart());
   const clouds = [0, 1, 2].map((i) => upload(gl, buildCloud(i))), islets = [0, 1].map((i) => upload(gl, buildIslet(i)));
   await wait();
   const lost = Object.entries(LOST).map(([id, thing]) => { const m = new Mesh(); thing.build(m); return { id, ...thing, mesh: upload(gl, m), found: 0 }; });
@@ -112,8 +115,8 @@ export async function openIsland({ canvas, stage, calm = false, small = false, s
   // ---- What is going on right now ----
   const now = {
     t: 0, hour: 12, hourTo: 12, turn: -.12, turnTo: -.12, tilt: .3, tiltTo: .3, near: 1, nearTo: 1,
-    snow: 0, wet: 0, season: 0, leaf: hex("#ff9a2e"), weather: "clear", party: 0, hat: "acorn", hatPop: 9,
-    hop: 9, look: [0, 0], lookTo: [0, 0], blink: 2, rings: [0, 1, 2, 3].map(() => [0, 0, 9, 0]), ring: 0, rush: 0, snail: .35, snailWay: 1, turnSnail: 0,
+    snow: 0, wet: 0, season: 0, leaf: hex("#ff9a2e"), weather: "clear", party: 0, hat: "", hatPop: 9,
+    hop: 9, look: [0, 0], lookTo: [0, 0], blink: 2, rings: [0, 1, 2, 3].map(() => [0, 0, 9, 0]), ring: 0, rush: 0, lap: .2, kartWay: 1, turnKart: 0,
   };
   const falling = Array.from({ length: small ? 170 : 330 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random(), s: Math.random(), a: Math.random() * TAU }));
   const sparks = [];
@@ -129,8 +132,8 @@ export async function openIsland({ canvas, stage, calm = false, small = false, s
     }
   }
 
-  const snailAt = () => {
-    const a = mix(1.62, 4.3, now.snail), x = Math.cos(a) * 3.5, z = Math.sin(a) * 3.45;
+  const kartAt = () => {
+    const a = mix(1.62, 4.3, now.lap), x = Math.cos(a) * 3.5, z = Math.sin(a) * 3.45;
     return { at: [x, ground(x, z), z], face: -a - Math.PI / 2 };
   };
   const lostMatrix = (one) => {
@@ -152,8 +155,8 @@ export async function openIsland({ canvas, stage, calm = false, small = false, s
     let best = { id: "", l: Infinity };
     for (const [x, y, z, r] of BLOCKS) { const l = hit(way, [x, y, z], r * .85); if (l < best.l) best = { id: "", l }; }
     const offer = (id, at, r) => { const l = hit(way, at, r); if (l < best.l) best = { id, l, at }; };
-    offer("sprig", add(SPRIG, [0, .42, 0]), .5);
-    offer("snail", add(snailAt().at, [0, .35, 0]), .48);
+    offer("chatty", add(HOST, [0, .45, 0]), .46); offer("chatty", add(HOST, [0, 1.12, 0]), .5);
+    offer("kart", add(kartAt().at, [0, .35, 0]), .48);
     for (const one of lost) if (!one.found) offer(one.id, add(one.at, [0, one.id === "sock" || one.id === "umbrella" ? 0 : .12, 0]), one.r);
     if (best.l === Infinity && way[1] < 0) {
       const l = (WATER - eye[1]) / way[1], p = add(eye, scale(way, l));
@@ -176,7 +179,7 @@ export async function openIsland({ canvas, stage, calm = false, small = false, s
       return;
     }
     const way = line(event), box = canvas.getBoundingClientRect();
-    const head = toScreen(add(SPRIG, [0, .47, 0]));
+    const head = toScreen(add(HOST, [0, 1.06, 0]));
     now.lookTo = [clamp((event.clientX - box.left - head[0]) / (box.width * .3), -1, 1), clamp((event.clientY - box.top - head[1]) / (box.height * .4), -1, 1)];
     const next = under(way).id;
     if (next !== hover) { hover = next; stage.style.cursor = hover && hover !== "pond" ? "pointer" : ""; say("over", hover); }
@@ -191,8 +194,8 @@ export async function openIsland({ canvas, stage, calm = false, small = false, s
     return [(v[0] / v[2] * .5 + .5) * box.width, (.5 - v[1] / v[2] * .5) * box.height];
   }
   function act(id, at) {
-    if (id === "sprig") { now.hop = 0; burst(add(SPRIG, [0, .9, 0]), 14); }
-    if (id === "snail") { now.rush = 2.2; burst(add(snailAt().at, [0, .2, 0]), 8, [[.95, .95, .9]], .5); }
+    if (id === "chatty") { if (now.hop > GLIDE) now.hop = 0; burst(add(HOST, [0, 1.2, 0]), 14); }
+    if (id === "kart") { now.rush = 2.2; burst(add(kartAt().at, [0, .2, 0]), 8, [[.95, .95, .9]], .5); }
     if (id === "pond" && at) { now.rings[now.ring++ % 4] = [at[0], at[2], 0, 1]; }
     const one = lost.find((x) => x.id === id);
     if (one) {
@@ -239,26 +242,24 @@ export async function openIsland({ canvas, stage, calm = false, small = false, s
 
     // Who stands where
     const list = [[world, M.one()]];
-    const lift = now.hop < .75 ? Math.sin(now.hop / .75 * Math.PI) * .55 : 0;
-    const squash = now.hop < .75 ? 1 + .16 * Math.cos(now.hop / .75 * TAU) * -1 : now.hop < 1.05 ? 1 - .14 * Math.sin((now.hop - .75) / .3 * Math.PI) : 1 + (calm ? 0 : Math.sin(t * 2.1) * .014);
-    const dance = party ? Math.sin(t * 7) * .16 : 0;
-    const base = M.all(M.move(SPRIG[0], SPRIG[1] + lift + (party ? Math.abs(Math.sin(t * 7)) * .12 : 0), SPRIG[2]), M.size(1.32), M.ry(-.02 + now.look[0] * .55 + (now.hop < .75 && now.spin ? now.hop / .75 * TAU : 0)), M.rz(dance), M.rx(now.look[1] * .13), M.size(1 / Math.sqrt(squash), squash, 1 / Math.sqrt(squash)));
-    list.push([parts.body, base]);
+    // Poked, he leaps, opens his arms and glides down again
+    const since = now.hop, up = since < GLIDE ? smooth(.12, .5, since) * (1 - smooth(.6, GLIDE, since) ** 1.15) : 0, air = smooth(.3, .55, since) * (1 - smooth(GLIDE - .35, GLIDE - .05, since));
+    now.lift = up * .95;
+    const crouch = since < .12 ? since / .12 : since > GLIDE && since < GLIDE + .3 ? Math.sin((since - GLIDE) / .3 * Math.PI) : 0;
+    const squash = 1 - .12 * crouch + .07 * smooth(.12, .2, since) * (1 - smooth(.2, .5, since)) + (calm ? 0 : Math.sin(t * 2.1) * .008);
+    const step = party ? Math.abs(Math.sin(t * 7)) * .1 : 0, rock = party ? Math.sin(t * 7) * .1 : Math.sin(since * 4.2) * .1 * air;
+    const stand = M.all(M.move(HOST[0] + Math.sin(since * 3.3) * .16 * air, HOST[1] + now.lift + step, HOST[2]), M.size(TALL), M.ry(.12 + now.look[0] * .3 + Math.sin(since * 3.3) * .35 * air), M.rz(rock), M.size(1 / Math.sqrt(squash), squash, 1 / Math.sqrt(squash)));
+    const arms = [-1, 1].map((s) => {
+      const rest = party ? .55 + Math.sin(t * 14 + s) * .45 : now.wave > 0 && s > 0 ? mix(-.75, 1.05 + Math.sin(t * 12) * .35, smooth(0, .3, now.wave) * smooth(1.8, 1.5, now.wave)) : -.75 + (calm ? 0 : Math.sin(t * 2.1) * .03);
+      return mix(rest, .16 + Math.sin(since * 9) * .06, air);
+    });
     const shut = now.blink < .16 ? Math.sin(now.blink / .16 * Math.PI) : 0;
-    for (const s of [-1, 1]) {
-      const eyeAt = [s * .125 + now.look[0] * .03, .47 - now.look[1] * .04, .322];
-      list.push([parts.pupil, M.all(base, M.move(...eyeAt), M.ry(s * .22))]);
-      list.push([parts.lid, M.all(base, M.move(s * .125, .47 + .125 * (1 - shut), .24 - .06 * (1 - shut)), M.ry(s * .3), M.size(1, Math.max(.05, shut), 1))]);
-      const step = lift ? .06 : 0;
-      list.push([parts.foot, M.all(M.move(SPRIG[0], SPRIG[1] + lift - step, SPRIG[2]), M.size(1.32), M.ry(now.look[0] * .25), M.move(s * .15, 0, .06), M.ry(s * .25))]);
-      const wave = lift ? 1.5 : party ? 1 + Math.sin(t * 14 + s) * .5 : (now.wave > 0 && s > 0 ? 1.3 + Math.sin(t * 13) * .45 : -.35);
-      list.push([parts.arm, M.all(base, M.move(s * .335, .38, .06), s < 0 ? M.size(-1, 1, 1) : M.one(), M.rz(wave))]);
-    }
-    if (now.hat === "acorn") list.push([parts.leaves, M.all(base, M.move(0, .86, 0), M.rz(Math.sin(t * 1.4) * .05))]);
+    const host = poseChatty(parts, stand, { t, look: now.look, shut, arms, air, hat: hats[now.hat] && (HELMETS.has(now.hat) ? "helmet" : true), calm });
+    list.push(...host);
     const pop = 1 + (now.hatPop < .5 ? Math.sin(now.hatPop / .5 * Math.PI) * .22 : 0);
-    if (hats[now.hat]) list.push([hats[now.hat], M.all(base, M.move(0, .72 + (now.hatPop < .3 ? (.3 - now.hatPop) * 1.6 : 0), 0), M.size(pop), M.move(0, -.72, 0))]);
-    const s = snailAt(), crawl = Math.sin(t * (now.rush > 0 ? 22 : 5)) * .05;
-    list.push([snailMesh, M.all(M.move(...s.at), M.ry(s.face + now.turnSnail * Math.PI), M.size(1.05 * (1 + crawl), 1.05 * (1 - crawl * .5), 1.05))]);
+    if (hats[now.hat]) list.push([hats[now.hat], hatSeat(host.head, now.hatPop < .3 ? (.3 - now.hatPop) * 1.3 : 0, pop)]);
+    const s = kartAt(), shake = now.rush > 0 ? Math.sin(t * 40) * .012 : 0;
+    list.push([kart, M.all(M.move(...s.at), M.ry(s.face + now.turnKart * Math.PI), M.rx(shake * 2), M.size(1, 1 + shake, 1))]);
     for (const one of lost) if (!one.found || t - one.found < 1) list.push([one.mesh, lostMatrix(one), one.id === now.hint ? .5 + .5 * Math.sin(t * 6) : hover === one.id ? .35 : 0]);
     const drift = calm ? 0 : t;
     if (!now.hint) islets.forEach((m, i) => list.push([m, M.all(M.move(i ? 5.0 : -5.25, (i ? .95 : -.55) + Math.sin(drift * .6 + i * 2) * .1, i ? -1.6 : .5), M.ry(i + drift * .05), M.size(i ? .95 : .82))]));
@@ -300,7 +301,7 @@ export async function openIsland({ canvas, stage, calm = false, small = false, s
       }
     }
     for (const u1 of mist) { const q = (u1 + t * .16) % 1, a = u1 * 40; put([foot[0] + Math.cos(a) * q * .5, foot[1] + .5 + q * .35, foot[2] + Math.sin(a) * q * .5], white, .2 * Math.sin(q * Math.PI) * mix(1, .4, light.night), 1.1 + q * .9, 5); }
-    for (const u1 of puffs) { const q = (u1 + t * .13) % 1; put(add(STEAM, [q * .35 + Math.sin(q * 5 + t) * .06, q * 1.15, 0]), white, .5 * Math.sin(Math.min(1, q * 1.3) * Math.PI), .2 + q * .62, 5); }
+    for (const u1 of puffs) { const q = (u1 + t * .13) % 1; put(add(SMOKE, [q * .35 + Math.sin(q * 5 + t) * .06, q * 1.15, 0]), white, .5 * Math.sin(Math.min(1, q * 1.3) * Math.PI), .2 + q * .62, 5); }
     const jar = lost.find((x) => x.id === "jar");
     if (!jar.found) put(add(jar.at, [0, .15, 0]), [1, .5, .85], .22 + .18 * Math.sin(t * 3), .8, 0);
     if (now.weather !== "clear") {
@@ -338,10 +339,10 @@ export async function openIsland({ canvas, stage, calm = false, small = false, s
     now.wave = Math.max(0, (now.wave || 0) - dt); now.party = Math.max(0, now.party - dt); now.rush = Math.max(0, now.rush - dt);
     for (const r of now.rings) r[2] += dt;
     if (!calm) {
-      now.snail += now.snailWay * dt * (now.rush > 0 ? .19 : .006);
-      if (now.snail > 1 || now.snail < 0) { now.snail = clamp(now.snail); now.snailWay *= -1; }
-      now.turnSnail = near(now.turnSnail, now.snailWay > 0 ? 0 : 1, 5);
-      if (now.rush > 0 && Math.random() < .5) spark(add(snailAt().at, [0, .08, 0]), { kind: 5, colour: [.95, .92, .85], size: .22, life: .5, fall: -.4 });
+      if (now.rush > 0) now.lap += now.kartWay * dt * .27;
+      if (now.lap > 1 || now.lap < 0) { now.lap = clamp(now.lap); now.kartWay *= -1; }
+      now.turnKart = near(now.turnKart, now.kartWay > 0 ? 0 : 1, 5);
+      if (now.rush > 0 && Math.random() < .5) spark(add(kartAt().at, [0, .08, 0]), { kind: 5, colour: [.55, .8, 1], size: .24, life: .5, fall: -.4 });
       if (now.party > 0 && Math.random() < .09) burst([(Math.random() - .5) * 7, 3 + Math.random() * 2.4, (Math.random() - .5) * 3], 26, [[Math.random(), .6, 1], [1, .85, .3], [1, .45, .65]], 1.3);
     }
     for (let i = sparks.length - 1; i >= 0; i--) {
@@ -374,7 +375,7 @@ export async function openIsland({ canvas, stage, calm = false, small = false, s
     run(on) { reachable = on; running = on && !calm; if (!running) { cancelAnimationFrame(frame); frame = 0; } wake(); },
     setHour(hour, at = false) { now.hourTo = hour; if (at) now.hour = hour; wake(); },
     setWeather(kind, at = false) { now.weather = kind; if (at) { now.snow = +(kind === "snow"); now.wet = +(kind === "rain"); now.season = +(kind === "leaves"); } wake(); },
-    setHat(job) { if (!hats[job]) hats[job] = upload(gl, buildHat(job)); now.hat = job; now.hatPop = 0; burst(add(SPRIG, [0, 1.2, 0]), 10); wake(); },
+    setHat(job) { if (!hats[job]) hats[job] = upload(gl, buildHat(job)); now.hat = job; now.hatPop = 0; burst(add(HOST, [0, 1.45, 0]), 10); wake(); },
     setShift(x, y) { now.shiftX = x; now.shiftY = y; wake(); },
     turnBy(x, y = 0) { now.turnTo += x; now.tiltTo = clamp(now.tiltTo + y, .08, .85); wake(); },
     wave() { now.wave = 1.8; wake(); },
@@ -386,6 +387,6 @@ export async function openIsland({ canvas, stage, calm = false, small = false, s
       wake();
     },
     act, party(seconds = 9) { now.party = seconds; now.hop = 0; wake(); },
-    where: (id) => toScreen(id === "sprig" ? add(SPRIG, [0, 1.35, 0]) : (lost.find((x) => x.id === id) || { at: SPRIG }).at),
+    where: (id) => toScreen(id === "chatty" ? add(HOST, [0, 1.8 + (now.lift || 0), 0]) : (lost.find((x) => x.id === id) || { at: HOST }).at),
   };
 }
