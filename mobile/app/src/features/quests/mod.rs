@@ -182,12 +182,16 @@ impl Quests {
     }
 
     /// Answer the card on the screen. `yes` is the button that goes on.
-    fn answer(&mut self, game: &Game, yes: bool) {
+    fn answer(&mut self, game: &mut Game, yes: bool) {
         self.up = false;
         match self.cards.pop_front() {
             Some(Card::Offer(offer)) => {
                 self.taken = yes.then_some((offer.quest, 0.0));
                 game.send(&talk::answer_quest(offer.quest, yes));
+                // A later offer can come from nobody the player talked to.
+                if !self.cards.iter().any(|card| matches!(card, Card::Offer(_))) {
+                    game.desk.offers = None;
+                }
             }
             // However it is closed, the reward is the player's.
             Some(Card::End(end)) => {

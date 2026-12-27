@@ -719,16 +719,20 @@ impl App {
     /// The warning that nothing is saved, for as long as that is so, or for a while that something was lost.
     /// Another warning stays without it.
     fn warn_unsaved(&mut self, dt: f32) {
-        // Only what is in front of the player was read.
-        let there = !self.hidden && self.play.as_ref().is_some_and(|play| play.placed);
+        // Only what is in front of the player was read: a window lies over it, and it isn't drawn while a place loads
+        // or a failure is told. A frame that took long was not read for long.
+        let world = self.settled && self.play.as_ref().is_some_and(|play| play.placed && play.entered);
+        let there = world && !self.hidden && self.desk.screens.window().is_none() && self.failure().is_none();
+        let dt = if there { dt.min(0.25) } else { 0.0 };
         let warning = &mut self.desk.warning;
-        if let Some((fault, still)) = self.play.as_ref().and_then(|play| play.session.read_fault(if there { dt } else { 0.0 })) {
-            let words = match (still, fault == SILENT) {
+        if let Some((fault, still)) = self.play.as_ref().and_then(|play| play.session.read_fault(dt)) {
+            let why = fault.chars().take(90).collect::<String>();
+            *warning = Some(match (still, fault == SILENT) {
+                // The reason is over, too.
                 (false, _) => LOST.to_owned(),
-                (true, true) => UNSAVED.to_owned(),
-                (true, false) => format!("{UNSAVED} Is this device out of space?"),
-            };
-            *warning = Some(format!("{words} ({})", fault.chars().take(90).collect::<String>()));
+                (true, true) => format!("{UNSAVED} ({why})"),
+                (true, false) => format!("{UNSAVED} Is this device out of space? ({why})"),
+            });
         } else if warning.as_ref().is_some_and(|words| words.starts_with(UNSAVED) || words.starts_with(LOST)) {
             *warning = None;
         }

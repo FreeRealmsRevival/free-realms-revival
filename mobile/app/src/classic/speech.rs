@@ -217,7 +217,7 @@ fn about(ui: &mut Ui, rect: Rect, quest: &Quest) -> bool {
     ui.scroll("speech.about", body, about_high(ui, quest, rect.size().x) - RIM - HEAD, |ui, mut body| {
         if quest.open {
             for goal in quest.goals {
-                let lines = ui.hud.wrap(Face::Bold, 14.0, goal, body.size().x - 14.0);
+                let lines = goal_lines(ui, goal, rect.size().x);
                 for (line, i) in lines.iter().zip(0..) {
                     let mut row = body.top(GOAL);
                     let dot = row.left(14.0);
@@ -260,8 +260,14 @@ const HEAD: f32 = 36.0;
 const GOAL: f32 = 19.0;
 const PAY: f32 = 35.0;
 
+/// A goal in a panel so wide: beside the edges, the dash and the bar that shows where it scrolls. That bar may not
+/// be there, but only the height, which these lines make, tells.
+fn goal_lines(ui: &Ui, goal: &str, wide: f32) -> Vec<String> {
+    ui.hud.wrap(Face::Bold, 14.0, goal, wide - 18.0 - 14.0 - 8.0)
+}
+
 fn about_high(ui: &Ui, quest: &Quest, wide: f32) -> f32 {
-    let rows = |goal: &String| ui.hud.wrap(Face::Bold, 14.0, goal, wide - 18.0 - 14.0).len() as f32 * GOAL;
+    let rows = |goal: &String| goal_lines(ui, goal, wide).len() as f32 * GOAL;
     let goals = if quest.open { quest.goals.iter().map(rows).sum() } else { 0.0 };
     let pay = if quest.open { quest.pay.len() } else { quest.pay.len().min(FEW) };
     RIM + HEAD + goals + pay.div_ceil(FEW) as f32 * PAY
