@@ -289,6 +289,101 @@ fn who_is_left_alone_in_the_soup_can_go_on() {
     one_of_five_stays("plus-dungeon-soup", 3_540_011, 4);
 }
 
+/// Where the last movement packet among `replies` puts `guid`.
+fn moved(replies: &[Vec<u8>], guid: u64) -> Option<[f32; 3]> {
+    let packet = replies.iter().rfind(|p| p.len() >= 22 && p.starts_with(&[125, 0]) && p[2..10] == guid.to_le_bytes())?;
+    Some(std::array::from_fn(|i| f32::from_le_bytes(packet[10 + 4 * i..14 + 4 * i].try_into().unwrap())))
+}
+
+/// Guard Reli walks her own way down. She stands until somebody asks her, however many ask she sets off
+/// once, she waits when everybody is far away, and nobody who left, came late or fell holds her up.
+#[test]
+fn guard_reli_walks_her_way_when_she_is_asked() {
+    let world = world("plus-dungeon-remembers");
+    let jobs = jobs(&world, 10, 18);
+    let bars: Vec<_> = jobs.iter().map(|job| bar(&world.abilities, *job)).collect();
+    let mut rig = TeamRig::enter(&world.engine, 3_540_001, &home(), &jobs).unwrap();
+    while rig.run().unwrap().goal("clerk").unwrap().0 != GoalState::Done {
+        assert!(!rig.play(&bars, &Skill::GOOD, 100).unwrap().won && rig.now < 3_600_000);
+    }
+    let def = rig.run().unwrap().definition().clone();
+    let slot = def.roster.iter().position(|slot| slot.key == "pim").unwrap();
+    let (guid, start) = (def.guid(Some(slot)), def.roster[slot].spot);
+    let way = &def.points["way_down"];
+    let far = [start[0] - 200.0, start[1], start[2]];
+    let stand = |rig: &mut TeamRig, at: [f32; 3]| rig.seats.iter_mut().for_each(|seat| seat.at = at);
+    // Steps of a tenth of a second; the last place she was sent to, and how often she says that she comes.
+    let walk = |rig: &mut TeamRig, ms: u64| {
+        let (mut at, mut said) = (None, 0);
+        for _ in 0..ms / 100 {
+            rig.step(100).unwrap();
+            at = moved(&rig.seats[9].replies, guid).or(at);
+            said += rig.seats[9].replies.iter().filter(|p| p.windows(4).any(|w| w == 7_500_031_u32.to_le_bytes())).count();
+        }
+        (at, said)
+    };
+
+    // Nobody has asked: she stands, also with everybody beside her.
+    stand(&mut rig, start);
+    assert_eq!(walk(&mut rig, 10_000), (None, 0), "she went before anybody asked");
+
+    // All ten ask. She says so once and goes once.
+    (0..10).for_each(|i| rig.click(i, guid, start).unwrap());
+    let (at, said) = walk(&mut rig, 3_000);
+    let first = at.expect("she never set off");
+    assert_eq!(said, 1);
+    (0..10).for_each(|i| rig.click(i, guid, first).unwrap());
+
+    // Whoever comes late sees her where she is now.
+    let scene = redrawn(&rig, 4);
+    let drawn = scene.iter().find(|p| p.starts_with(&[35, 0, 2, 0]) && p[4..12] == guid.to_le_bytes()).unwrap();
+    let place: Vec<u8> = first.iter().flat_map(|v| v.to_le_bytes()).collect();
+    assert!(drawn.windows(12).any(|w| w == place), "a late player sees her somewhere else than {first:?}");
+
+    // Everyone falls until the room starts over: she stands at its beginning and can be asked again.
+    let mut again = rig.clone();
+    for _ in 0..600 {
+        if again.run().unwrap().team_restarts() > rig.run().unwrap().team_restarts() {
+            break;
+        }
+        (0..10).for_each(|i| again.act(i, |engine, now| Ok(engine.receive_arena_damage(u32::MAX, now))).unwrap());
+        again.step(100).unwrap();
+    }
+    assert!(again.run().unwrap().team_restarts() > rig.run().unwrap().team_restarts(), "the room never started over");
+    walk(&mut again, 15_000);
+    stand(&mut again, start);
+    assert_eq!(walk(&mut again, 5_000), (None, 0), "after a new start she went before anybody asked");
+    again.click(3, guid, start).unwrap();
+    let (at, said) = walk(&mut again, 3_000);
+    assert!(at.is_some() && said == 1, "after a new start nobody could ask her: {at:?}, said {said}");
+
+    // Everybody far away: she waits where she is. One of them comes back: she goes on.
+    stand(&mut rig, far);
+    let (stopped, said) = walk(&mut rig, 5_000);
+    assert_eq!((stopped, said), (None, 0), "she went on alone");
+    assert_eq!(rig.run().unwrap().goal("pim").unwrap().0, GoalState::Active);
+    // The one who comes back is not the one who drives the run, who has gone.
+    rig.drop_member(0);
+    let mut here = first;
+    let mut last = 0;
+    for _ in 0..600 {
+        if rig.run().unwrap().goal("pim").unwrap().0 == GoalState::Done {
+            break;
+        }
+        rig.seats[9].at = here;
+        if let (Some(at), _) = walk(&mut rig, 100) {
+            here = at;
+            // Never back, and always on her way.
+            let near = |i: usize| (0..3).map(|a| (way[i][a] - here[a]).powi(2)).sum::<f32>();
+            let leg = (0..way.len()).min_by(|a, b| near(*a).total_cmp(&near(*b))).unwrap();
+            assert!(leg >= last, "she turned round at {here:?}");
+            last = leg;
+        }
+    }
+    assert_eq!(rig.run().unwrap().goal("pim").unwrap().0, GoalState::Done, "she stopped at {here:?}");
+    assert_eq!(last, way.len() - 1);
+}
+
 /// What member `who` is sent when their client asks for the whole scene again.
 fn redrawn(rig: &TeamRig, who: usize) -> Vec<Vec<u8>> {
     let mut rig = rig.clone();
