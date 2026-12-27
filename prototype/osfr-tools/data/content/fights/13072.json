@@ -8,7 +8,7 @@
   "difficulty": 3,
   "entry": {"interact": {"npc_guid": 100003000064}, "min_combat_level": 5},
   "place": {"zone": 1229, "arena": "bs_bone_bog_cemetery", "arrive": [547.48, -32.4, 568.49], "exit_door": [401.5, 18.4, 659.7], "exit_requires_use": true, "heading": [0.8461, 0, 0.533], "fall_below": -52},
-  "rules": {"knockouts": 5, "group_max": 4, "time_limit_s": 0, "retry": true, "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}, "wire": {"lives": true}},
+  "rules": {"knockouts": 5, "alone_damage_percent": 40, "group_max": 4, "time_limit_s": 0, "retry": true, "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}, "wire": {"lives": true}},
   "kinds": {
     "banshee": {"definition_id": 930026, "name": "Banshee", "name_id": 3082, "model_id": 5, "rank": "dungeon_boss", "max_health": 46800, "damage": 190, "boss": true, "boss_bar_hit_to_results": true, "nameplate": "normal", "overhead_effect_id": 5486, "scale": 1.35},
     "skeleton": {"definition_id": 930054, "name": "Bone Bog Skeleton", "name_id": 430428, "model_id": 1692, "rank": "tough", "max_health": 11205, "damage": 90, "behaviour": "bone_bog_skeleton"},
@@ -285,6 +285,7 @@
     {"kind": "reconstructed", "evidence": "(R) East caster: use a separate four-bat pool, two concurrent flights and the western cast visual. Approximate the first delay, 5.5 s cadence, pursuit, tint and facing from both routes. The fence marker identifies a caster, not the exact trigger or timing of the adjacent optional skeleton."},
     {"kind": "wiki", "evidence": "Bone Bog Cemetery: level 5, three skeletons, five wraiths with Banshee, 306 stars or less, 112-coin wheel slot and profession equipment."},
     {"kind": "reference", "evidence": "Community Sanctuary Npcs.json 46088–91 for Digger, Raven and Necromancer model references. The normal final boss is the recorded Banshee."},
-    {"kind": "reconstructed", "evidence": "(R) L1410: manual scripts/dungeon_fights.py mapping. 141/144 minimaps registered in 60–352 s. Last two skeleton positions inferred from matching grave props; packs inferred from red clusters, not individual spawn proof. Approach trigger and balance reconstructed. XP uses the cap. No unbound Mystery Pack, gender-only items or unverified member bonus. Not a seasonal script or native signoff. North_2 sits 1 m farther along Z, clear of the bs_gravestone_02 collision at 578,630."}
+    {"kind": "reconstructed", "evidence": "(R) L1410: manual scripts/dungeon_fights.py mapping. 141/144 minimaps registered in 60–352 s. Last two skeleton positions inferred from matching grave props; packs inferred from red clusters, not individual spawn proof. Approach trigger and balance reconstructed. XP uses the cap. No unbound Mystery Pack, gender-only items or unverified member bonus. Not a seasonal script or native signoff. North_2 sits 1 m farther along Z, clear of the bs_gravestone_02 collision at 578,630."},
+    {"kind": "reconstructed", "evidence": "(R) alone_damage_percent 40: tests/battle_count.rs, a careful simulated Brawler alone at level 5. At 100 it won 0 of 4 tries without potions and 0 of 4 with five; at 40, 19 of 20 and 20 of 20. A shared run keeps the full damage; allowed knockouts, XP and rewards are unchanged. Local balance."}
   ]
 }

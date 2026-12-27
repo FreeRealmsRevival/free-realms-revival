@@ -18,6 +18,7 @@
   },
   "rules": {
     "knockouts": 5,
+    "alone_damage_percent": 45,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -642,6 +643,7 @@
     {
       "kind": "reconstructed",
       "evidence": "(R) The final 10-second farewell is timed from the first lines to the main check, not from the last optional kill. The interaction prompt is visible; its click response is unknown, so talking only plays a short speech motion. The star cap and job clothing from matching wheel sets are estimates; no unconditional member coins."
-    }
+    },
+    {"kind": "reconstructed", "evidence": "(R) alone_damage_percent 45: tests/battle_count.rs, a careful simulated Brawler alone at level 9. At 100 it won 0 of 4 tries without potions and 0 of 4 with five; at 45, 14 of 20 and 20 of 20. A shared run keeps the full damage; allowed knockouts, XP and rewards are unchanged. Local balance."}
   ]
 }
