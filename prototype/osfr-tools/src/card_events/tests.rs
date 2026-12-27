@@ -146,7 +146,7 @@ fn two_with_the_same_points_are_ordered_by_who_beat_whom() {
     play(&mut events, start, 1_001, [ANNA, KIM], ANNA, [0; 2]);
     play(&mut events, start, 1_002, [BEN, KIM], KIM, [0; 2]);
     play(&mut events, start, 1_003, [KIM, 44], KIM, [0; 2]);
-    assert_eq!(events.ranking(), [KIM, BEN, ANNA, 44]);
+    assert_eq!(events.book.ranking(&events.hidden), [KIM, BEN, ANNA, 44]);
 }
 
 #[test]
