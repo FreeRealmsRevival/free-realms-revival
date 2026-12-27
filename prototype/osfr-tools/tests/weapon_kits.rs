@@ -785,6 +785,9 @@ fn a_hit_shows_one_impact_on_its_victim() {
     for (job, kit, slot, launch, own) in [
         (35, "archer/ember_arrow+firebomb", 0, Some(5415), None), // the launch carries it
         (2, "ninja/flame_flash+dragonstrike", 1, None, Some(16186)), // the ability plays it
+        (35, "archer/multi_shot+splitting_arrow", 1, None, Some(5246)),
+        (35, "archer/power_shot+stunning_shot", 1, None, Some(16054)),
+        (2, "ninja/ninja_s_slash+shuriken_toss", 1, None, Some(15254)),
         (11, "medic/incision+triage", 0, None, None),             // nothing else shows
     ] {
         let mut e = f.load(job, 20);

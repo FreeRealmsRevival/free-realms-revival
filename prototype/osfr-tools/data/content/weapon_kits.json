@@ -309,7 +309,7 @@
    "range": 15.0,
    "power5": 3522,
    "hits": 4,
-   "effect": 16084,
+   "impact_effect": 16084,
    "icon_id": 22927,
    "source": [
     {
@@ -323,6 +323,10 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) reach, radius and target cap of the shape; ability id in our own range"
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) ActorCompositeEffectDefinitions.xml 16084 PFX_brawler_pummel_land_level-5: a landing effect, for each victim and not for the attacker. The choice follows the name; no capture shows this skill."
     }
    ]
   },
@@ -1131,6 +1135,7 @@
    "shape": "front",
    "range": 15.0,
    "power5": 8302,
+   "impact_effect": 5246,
    "icon_id": 22915,
    "source": [
     {
@@ -1148,6 +1153,10 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) legacy_ids: credits the 2009 skill 62019 that quest 3010011 names"
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) ActorCompositeEffectDefinitions.xml 5246 PFX_hit-flash_blue_skel_split-arrow-land, for each victim. The choice follows the name; no capture shows this skill."
     }
    ],
    "legacy_ids": [62019]
@@ -1195,7 +1204,7 @@
      "status": "stun"
     }
    ],
-   "effect": 16054,
+   "impact_effect": 16054,
    "icon_id": 11631,
    "source": [
     {
@@ -1213,6 +1222,10 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) legacy_ids: credits the 2009 skill 62019 that quest 3010011 names"
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) ActorCompositeEffectDefinitions.xml 16054 PFX_hit-flash_stunning_shot_cog_level-4: a landing effect, for each victim and not for the attacker. The choice follows the name; no capture shows this skill."
     }
    ],
    "legacy_ids": [62019]
@@ -3193,6 +3206,7 @@
    "description_id": 5101092,
    "power5": 8302,
    "effect": 4007,
+   "impact_effect": 15254,
    "icon_id": 44,
    "source": [
     {
@@ -3206,6 +3220,10 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) damage: the wiki gives no number; reach, radius and target cap of the shape; ability id in our own range"
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) ActorCompositeEffectDefinitions.xml 15254 PFX_hit-flash_red_head_shuriken-level-5, for each victim. The choice follows the name; no capture shows this skill."
     }
    ]
   },
@@ -4826,6 +4844,7 @@
    "name": "Sniper Shot",
    "name_id": 5101079,
    "description_id": 428974,
+   "impact_effect": 15388,
    "icon_id": 22575,
    "class": "super_standard",
    "power5": 8302,
@@ -4848,6 +4867,10 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) Higher critical chance: +10 points as for a vulnerable victim; original amount unknown."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) ActorCompositeEffectDefinitions.xml 15388 PFX_hit-flash_red_head_sniper-shot-land-5, for each victim. The choice follows the name; no capture shows this skill."
     }
    ]
   },
@@ -5029,7 +5052,7 @@
    "shape": "front",
    "hits": 4,
    "animation": 1011042,
-   "effect": 16084,
+   "impact_effect": 16084,
    "job": 11,
    "kind": "super",
    "ability_id": 62661,
@@ -5042,6 +5065,10 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) ActorCompositeEffectDefinitions.xml 16084 PFX_brawler_pummel_land_level-5: a landing effect, for each victim and not for the attacker. The choice follows the name; no capture shows this skill."
     }
    ]
   },
@@ -6972,7 +6999,7 @@
    "shape": "front",
    "range": 10.0,
    "power5": 3391,
-   "effect": 5408,
+   "impact_effect": 5408,
    "icon_id": 14458,
    "source": [
     {
@@ -6982,6 +7009,10 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) ActorCompositeEffectDefinitions.xml 5408 PFX_magic-sparkles_blue_cog_land: a landing effect, for each victim and not for the attacker. The choice follows the name; no capture shows this skill."
     }
    ],
    "animation": 1113
