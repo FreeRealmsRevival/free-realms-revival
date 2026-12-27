@@ -12,11 +12,12 @@ const KEPT: Duration = Duration::from_secs(3 * 60);
 /// (R) Below this many players a slow computer turns nobody away.
 const FEW: usize = 8;
 /// (R) A loop that rests less than this share of its time is nearly full. At 5 % datagrams queue up already, and those
-/// who came in meanwhile stay: on a slow computer 44 bots then waited two seconds for each answer.
-const FULL_LOAD: f64 = 0.15;
+/// who came in meanwhile stay: on a slow computer 44 bots then waited two seconds for each answer. But a hundred players
+/// who come back at once after a restart keep the loop busy for some seconds, too, and are welcome.
+const FULL_LOAD: f64 = 0.1;
 const ROOM_AGAIN: f64 = 0.25;
 /// (R) Seconds in a row before the door closes, and opens again.
-const CLOSES_AFTER: u32 = 3;
+const CLOSES_AFTER: u32 = 5;
 const OPENS_AFTER: u32 = 10;
 
 #[derive(Default)]
@@ -122,12 +123,12 @@ mod tests {
         for _ in 0..60 {
             assert!(!load.note(0.0, FEW - 1), "a slow computer with few players stays open");
         }
-        for _ in 0..2 {
+        for _ in 0..4 {
             assert!(!load.note(0.0, 100));
         }
         assert!(!load.note(0.3, 100), "one good second starts the count again");
-        let closed: Vec<_> = (0..3).map(|_| load.note(0.1, 100)).collect();
-        assert_eq!((closed, load.busy()), (vec![false, false, true], true));
+        let closed: Vec<_> = (0..5).map(|_| load.note(0.05, 100)).collect();
+        assert_eq!((closed, load.busy()), (vec![false, false, false, false, true], true));
         for _ in 0..60 {
             assert!(!load.note(0.2, 100), "a little room is not enough");
         }
