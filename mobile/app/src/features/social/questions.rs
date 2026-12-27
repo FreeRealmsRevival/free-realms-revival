@@ -1,4 +1,4 @@
-//! What other players ask: be my friend, join my group or guild, trade with me. A question keeps its
+//! What other players ask: be my friend, join my group or guild, trade with me, fight a duel with me. A question keeps its
 //! place while it stands, and an answer counts only for the question the finger came down on and that
 //! was there long enough to be read: whoever asks twice, or whose question runs out, must not put
 //! another one under a finger that is on its way.
@@ -24,6 +24,14 @@ pub enum Kind {
     /// With the guild's number: two of them can have the same name on the screen.
     Guild(u64),
     Trade,
+    Duel,
+}
+
+impl Kind {
+    fn answer_s(self) -> f32 {
+        // The original's own window for a duel closes after 40 seconds, and the server waits 45.
+        if self == Self::Duel { 40.0 } else { ANSWER_S }
+    }
 }
 
 /// Another player asks something. No answer is an answer too.
@@ -53,7 +61,7 @@ pub struct Questions {
 impl Questions {
     pub fn ask(&mut self, asker: u64, kind: Kind, text: String, yes: Vec<u8>, no: Vec<u8>) {
         self.last += 1;
-        let new = Question { id: self.last, asker, kind, text, yes, no, left: ANSWER_S, seen: 0.0, drawn: false };
+        let new = Question { id: self.last, asker, kind, text, yes, no, left: kind.answer_s(), seen: 0.0, drawn: false };
         let same = |one: &&mut Question| {
             one.asker == asker && std::mem::discriminant(&one.kind) == std::mem::discriminant(&kind)
         };

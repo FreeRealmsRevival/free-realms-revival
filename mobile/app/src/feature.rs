@@ -525,10 +525,11 @@ mod tests {
     fn packets_go_to_those_who_want_them() {
         assert!(wants(&Listener, &[33, 0]) && wants(&Listener, &[26, 0, 3, 0, 9]));
         assert!(!wants(&Listener, &[26, 0, 4, 0]) && !wants(&Listener, &[]));
-        // The registered ones: a talk's menu has one reader, and every name is its own.
+        // The registered ones: a menu is for a talk, but `social` looks whether a player's has a duel. Every name is
+        // its own.
         let all = features::all();
         let readers: Vec<_> = all.iter().filter(|f| wants(f.as_ref(), &[26, 0, 9, 0])).map(|f| f.name()).collect();
-        assert_eq!(readers, ["talk"]);
+        assert_eq!(readers, ["social", "talk"]);
         let mut names: Vec<_> = all.iter().map(|f| f.name()).collect();
         names.sort_unstable();
         names.dedup();

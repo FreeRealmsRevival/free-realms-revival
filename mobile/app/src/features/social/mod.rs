@@ -189,6 +189,8 @@ pub struct Social {
     sure: Option<Sure>,
     /// Whom the window about a player is about.
     who: (u64, String),
+    /// The server lets them be challenged to a duel. A server before 0.8.0 has no duels.
+    can_duel: bool,
     look: Option<Look>,
     reports: Reports,
     /// This server said that it keeps reports.
@@ -207,6 +209,8 @@ impl Social {
             self.reports.draft = Draft::default();
         }
         self.who = (guid, name);
+        self.can_duel = false;
+        game.send(&social::ask_menu(game.me(), guid));
         if !self.takes_reports {
             game.send(&social::ask_for_reports());
         }
@@ -248,6 +252,7 @@ impl Social {
         let asker = match &news {
             News::FriendAsks { guid, .. } => Some(*guid),
             News::GroupAsks(invite) => Some(invite.guid),
+            News::DuelAsks(guid) => Some(*guid),
             News::Guild(GuildNews::Invite { guid, .. }) | News::Trade { news: TradeNews::Invite { guid, .. }, .. } => Some(*guid),
             _ => None,
         };
@@ -280,6 +285,19 @@ impl Social {
                 self.questions.ask(invite.guid, Kind::Group, ask, answer(true), answer(false));
                 None
             }
+            News::CanDuel(guid) => {
+                self.can_duel |= *guid == self.who.0;
+                None
+            }
+            News::DuelAsks(guid) => {
+                // Nobody fights somebody they cannot see; the original asks nothing then either.
+                if let Some(name) = game.person(*guid).map(|person| person.actor.shown()) {
+                    let answer = |yes| social::answer_duel(*guid, yes);
+                    self.questions.ask(*guid, Kind::Duel, format!("{name} challenges you to a duel."), answer(true), answer(false));
+                }
+                None
+            }
+            News::DuelRefused => Some("They don't want to duel right now.".into()),
             News::Guild(GuildNews::Invite { guild, name, from, guid }) => {
                 let ask = format!("{} invites you to the guild {name}.", from.shown());
                 let answer = |yes| social::answer_guild(*guild, yes);
@@ -396,6 +414,7 @@ impl Social {
         }
         if near {
             labels.extend(["Trade", "Give a gift", "Inspect"]);
+            labels.extend(self.can_duel.then_some("Duel"));
         }
         if self.hall.may_invite(me) && self.hall.member(guid).is_none() {
             labels.push("Invite to guild");
@@ -444,6 +463,7 @@ impl Social {
             }
             Some("Invite to guild") => game.send(&social::invite_to_guild(self.hall.guid(), guid, &name)),
             Some("Trade") => self.trade.ask(game, guid, &name, false),
+            Some("Duel") => social::ask_duel(me, guid).iter().for_each(|request| game.send(request)),
             Some("Give a gift") => self.trade.ask(game, guid, &name, true),
             Some("Inspect") => social::look_at(me, guid).iter().for_each(|request| game.send(request)),
             Some("Mute") => {

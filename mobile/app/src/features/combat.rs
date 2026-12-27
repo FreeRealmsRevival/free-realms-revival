@@ -529,7 +529,8 @@ impl Combat {
     /// While they are chosen it is also for who starts a battle, and in somebody else's world for a player however
     /// far away.
     fn asked_for(&self, game: &Game, guid: u64) -> bool {
-        let player = || game.person(guid).is_some_and(|person| person.actor.kind == ActorKind::Player);
+        let fought = || self.foe(guid).is_some_and(Foe::fights);
+        let player = || !fought() && game.person(guid).is_some_and(|person| person.actor.kind == ActorKind::Player);
         let starts = || self.foe(guid).is_some_and(Foe::starts) && !left(game, guid);
         game.desk.selected == Some(guid) && (starts() || worlds::visiting().is_some() && player())
     }
@@ -649,6 +650,10 @@ impl Feature for Combat {
                     }
                     let known = self.foes.entry(guid).or_insert(Foe { cursor, health: None });
                     known.cursor = cursor;
+                    // The other one of a duel: the server first tells their health with the first hit.
+                    if cursor == Cursor::Opponent && game.person(guid).is_some_and(|person| person.actor.kind == ActorKind::Player) {
+                        known.health.get_or_insert((1, 1));
+                    }
                     if cursor == Cursor::Opponent {
                         self.lull.get_or_insert(0.0);
                     }

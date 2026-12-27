@@ -1,5 +1,5 @@
 //! Other players: chat channels (15/1), friends (74 and 26/14 to 26/30), ignoring (112), groups (40),
-//! guilds (129), looking at somebody (149), trading (59) and reports (68, ours: `player_reports.rs` of the server).
+//! guilds (129), looking at somebody (149), trading (59), duels (41/104, 41/105) and reports (68, ours: `player_reports.rs` of the server).
 //!
 //! [`news`] reads what the server says and gives `None` for bytes that do not fit; the functions
 //! below it make the requests. Layouts: `osfr_tools::{social_chat, social_lists, guilds, player_radial,
@@ -12,8 +12,11 @@ pub use osfr_tools::social_chat::ChatChannel as Channel;
 pub const OPS: &[Op] = &[
     Op::Kind(15, 1),
     Op::Family(22),
+    super::talk::MENU,
     Op::Kind(26, 16),
     Op::Family(40),
+    Op::Kind(41, 104),
+    Op::Kind(41, 105),
     Op::Family(59),
     Op::Kind(68, 101),
     Op::Kind(68, 103),
@@ -212,6 +215,12 @@ pub enum News {
     IgnoreAdded(u64, String),
     IgnoreRemoved(u64),
     GroupAsks(GroupInvite),
+    /// This player can be challenged: the server's menu for them has that row ([`ask_menu`]).
+    CanDuel(u64),
+    /// This player challenges ours.
+    DuelAsks(u64),
+    /// Our challenge got a no.
+    DuelRefused,
     /// The group now; its first member leads it (R). Empty or alone: no group.
     Group(Vec<Mate>),
     GroupLeft(Mate),
@@ -261,8 +270,24 @@ pub fn news(packet: &[u8]) -> Option<News> {
             }
         }
         22 => News::Away(r.text()?),
-        26 if r.u16()? == 16 => News::FriendAsks { guid: r.u64()?, name: name(r)? },
+        26 => match r.u16()? {
+            9 => {
+                let menu = super::talk::menu(packet)?;
+                menu.choices.iter().find(|row| row.id == osfr_tools::player_radial::DUEL_ENTRY_ID)?;
+                News::CanDuel(menu.guid)
+            }
+            16 => News::FriendAsks { guid: r.u64()?, name: name(r)? },
+            _ => return None,
+        },
         40 => group(r, packet)?,
+        41 => match r.u16()? {
+            104 => {
+                r.skip(8)?;
+                News::DuelAsks(r.u64()?)
+            }
+            105 => (!osfr_tools::duel::decode_answer(packet)?.1).then_some(News::DuelRefused)?,
+            _ => return None,
+        },
         59 => trade(r)?,
         68 => match r.u16()? {
             101 => News::TakesReports,
@@ -543,7 +568,21 @@ pub fn remove_from_group(mate: &Mate) -> Vec<u8> {
 
 /// Open the player's menu on the server and pick from it. The menu itself (26/9) need not be read.
 fn wheel(me: u64, other: u64, entry: i32) -> [Vec<u8>; 2] {
-    [Writer::new(26, 19).u64(me).u64(other).done(), super::talk::select(other, entry)]
+    [ask_menu(me, other), super::talk::select(other, entry)]
+}
+
+/// Ask what can be done with a player: [`News::CanDuel`], or something this app has its own buttons for.
+pub fn ask_menu(me: u64, other: u64) -> Vec<u8> {
+    Writer::new(26, 19).u64(me).u64(other).done()
+}
+
+/// Challenge a player. The server tells in the chat what comes of it, and a no is [`News::DuelRefused`].
+pub fn ask_duel(me: u64, other: u64) -> [Vec<u8>; 2] {
+    wheel(me, other, osfr_tools::player_radial::DUEL_ENTRY_ID)
+}
+
+pub fn answer_duel(challenger: u64, yes: bool) -> Vec<u8> {
+    osfr_tools::duel::encode_answer(challenger, yes)
 }
 
 /// Ask for a player's [`Look`]; [`stop_looking`] ends it.
@@ -722,6 +761,14 @@ mod tests {
         let body = invite_to_guild(7, 9, "Rowan Fern");
         let wanted = guilds::GuildRequest::Invite { player_guid: 9, guild_guid: 7, player_name: "Rowan Fern".into() };
         assert_eq!(guilds::decode_request(&body).unwrap(), wanted);
+    }
+
+    #[test]
+    fn a_challenge_is_read_and_answered_as_the_server_does_it() {
+        use osfr_tools::duel::{decode_answer, encode_answer, encode_question};
+        assert_eq!(news(&encode_question(7, 9)), Some(News::DuelAsks(7)));
+        assert_eq!(decode_answer(&answer_duel(7, true)), Some((7, true)));
+        assert_eq!((news(&encode_answer(9, false)), news(&encode_answer(9, true))), (Some(News::DuelRefused), None));
     }
 
     #[test]
