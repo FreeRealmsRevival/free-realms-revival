@@ -1358,6 +1358,10 @@ class Checker:
         if job is not None and not (type(job) is int and 0 < job <= 0x7fffffff
                                     and job in self.job_profiles):
             error("job", job, "quest job must be a positive profile_id from jobs.json")
+        # QuestAcceptance (src/content.rs) refuses any other field, and with it the whole content.
+        accepted = quest.get("acceptance", {})
+        if not isinstance(accepted, dict) or accepted.keys() - {"recipe_ids", "items"}:
+            error("acceptance", accepted, "quest acceptance may hold only recipe_ids and items")
         # T202 reward rows: the split loader rejects an unknown job_xp profile and a
         # per-grant total over the reward bundle's i32 XP field; audit the same rule
         # here so --strict cannot pass content the server will refuse at bind.
