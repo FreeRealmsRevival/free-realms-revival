@@ -803,9 +803,7 @@ fn shipped_achievement_rules_join_every_title_by_name() {
 /// Why each `waiting:<event>` row has no trigger yet: the game, hook or data it needs does not
 /// exist. The first segment after `waiting:` is the key; a new waiting row must be listed here.
 const WAITING: &[(&str, &str)] = &[
-    ("quest_disabled", "the quest is not open yet; Sticker Fever I needs ten and has nine without Mae Farnum's stew and Cleetus' second"),
     ("enemy_missing", "no enemy of that name exists in the enemy or fight files"),
-    ("questline", "the client holds only the achievement's own text (Global.Text 441609 to 441612)"),
     ("pvp_duel_won_with_gleam", "the Gleam Strength buff is not in the game"),
     ("pvp_duel_won_with_gloam", "the Gloam Power buff is not in the game"),
     ("pvp_duel_won_with_buff", "neither the Gleam Strength nor the Gloam Power buff is in the game"),

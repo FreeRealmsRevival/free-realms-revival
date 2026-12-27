@@ -866,4 +866,47 @@ mod tests {
         game.sync_achievement_at_login(&mut again).unwrap();
         assert!(!again.replies.iter().any(|p| p.starts_with(&[150, 0, 3, 0])));
     }
+
+    /// Sticker Fever I and A True Hero opened after their quests: nine stickers or three books are
+    /// not enough, the next one is, and who has them already gets the row at login, once.
+    #[test]
+    fn ten_sticker_quests_and_four_story_books_count_at_login() {
+        use crate::quest_engine::{CharacterEligibility, QuestEngine, QuestProgress, QuestStatus};
+
+        let mut game = game();
+        let content = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        let load = |saved| {
+            QuestEngine::from_split_content(&content, 1, CharacterEligibility::default(), saved).unwrap()
+        };
+        let mut saved = load(None).state().clone();
+        let mut finish = |game: &mut Gameplay, quests: &[u32]| {
+            for id in quests {
+                saved.quests.insert(*id, QuestProgress { status: QuestStatus::Completed, counts: Vec::new() });
+            }
+            game.npc_quests = Some(load(Some(saved.clone())));
+            game.sync_achievement_at_login(&mut Outcome::default()).unwrap();
+        };
+        finish(&mut game, &[2568, 2569, 2570, 2571, 2572, 2573, 2574, 2575, 2587]);
+        assert!(!done(&game, 1018), "nine stickers");
+        finish(&mut game, &[3_000_016]);
+        assert!(done(&game, 1018), "ten stickers");
+
+        let books: Vec<u32> = (3_958_791..=3_958_814).chain(3_958_727..=3_958_737).collect();
+        finish(&mut game, &books);
+        finish(&mut game, &[3_958_749]);
+        assert!(done(&game, 1005) && done(&game, 1042) && done(&game, 1021));
+        assert!(!done(&game, 234), "the tutorial is missing");
+        let mut state = game.progression_extras.achievement_state();
+        let tutorial = (game.achievement_bindings.rules().iter())
+            .find(|rule| key_number(&rule.key) == Some(243))
+            .unwrap();
+        state.completed.insert(tutorial.key.clone());
+        game.progression_extras.set_achievement_state(state);
+        finish(&mut game, &[]);
+        assert!(done(&game, 234), "all four books");
+
+        let mut again = Outcome::default();
+        game.sync_achievement_at_login(&mut again).unwrap();
+        assert!(!again.replies.iter().any(|p| p.starts_with(&[150, 0, 3, 0])));
+    }
 }
