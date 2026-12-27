@@ -96,6 +96,13 @@ fn quest_id(body: &[u8]) -> Result<u32, Malformed> {
         .ok_or(Malformed)
 }
 
+/// The client closed the Hero's Journal: `StoryBook.lua` `Hide` ends with the UI event
+/// `StoryBook`, `Hide` and an empty value. 194/4 `WallOfDataUIEventPacket` (sender `00ade4f0`,
+/// writer `00addeb0`): u16, u8, then three i32-counted strings.
+pub fn closes_book(inner: &[u8]) -> bool {
+    inner == b"\xc2\0\x04\x09\0\0\0StoryBook\x04\0\0\0Hide\0\0\0\0"
+}
+
 /// Apply a decoded request. `breadcrumbs` maps each quest the server lets a
 /// player start remotely to the NPC that gives it (R); a quest outside it can
 /// only be offered by talking to its giver. The caller persists the state when
@@ -377,9 +384,18 @@ pub fn tracked_pin(
 #[derive(Clone, Debug, Default)]
 pub struct Tracker {
     sent: Option<Pin>,
+    /// The client's own selection is a quest the player does not hold (a refused 47/12).
+    pub stray: bool,
+    /// The opening quest the player chose last. The quest engine does not know those quests.
+    pub opening: Option<u32>,
 }
 
 impl Tracker {
+    /// Something else sent its own 47/14, so what was sent here is no longer shown.
+    pub fn forget(&mut self) {
+        self.sent = None;
+    }
+
     pub fn update(&mut self, wanted: Option<Pin>) -> Option<Vec<u8>> {
         if wanted == self.sent {
             return None;

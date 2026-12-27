@@ -58,6 +58,28 @@ fn status(game: &Gameplay, quest_id: u32) -> Option<QuestStatus> {
     engine.progress(quest_id).map(|p| p.status.clone())
 }
 
+/// A save that holds `quest_id` with nothing done yet.
+fn taken(quest_id: u32, goals: usize, selected_quest_id: Option<u32>) -> QuestState {
+    let active = QuestProgress { status: QuestStatus::Active, counts: vec![0; goals] };
+    let quests = BTreeMap::from([(quest_id, active)]);
+    QuestState {
+        version: 1,
+        character_id: 1,
+        quests,
+        pending_offer: None,
+        pending_turnin: None,
+        pending_turnin_actor: None,
+        selected_quest_id,
+        auto_switch_selected: false,
+        repeats: Default::default(),
+        rescues: Vec::new(),
+        provisioned: Default::default(),
+        treats: None,
+        aside: Default::default(),
+        aside_selected: None,
+    }
+}
+
 /// The first shipped stage that has an enabled regional twin, and that twin.
 fn first_twinned_stage(game: &Gameplay) -> (OpeningStage, u32) {
     let engine = game.npc_quests.as_ref().unwrap();
@@ -136,25 +158,38 @@ fn a_twin_the_player_already_took_stays_in_the_journal() {
     // The record's goal count, from the copy a finished stage settles.
     let settled = game_with(opening_through(stage.id + 1), None);
     let goals = settled.npc_quests.as_ref().unwrap().progress(twin).unwrap().counts.len();
-    let mut quests = BTreeMap::new();
-    let active = QuestProgress { status: QuestStatus::Active, counts: vec![0; goals] };
-    quests.insert(twin, active.clone());
-    let saved = QuestState {
-        version: 1,
-        character_id: 1,
-        quests,
-        pending_offer: None,
-        pending_turnin: None,
-        pending_turnin_actor: None,
-        selected_quest_id: None,
-        auto_switch_selected: false,
-        repeats: Default::default(),
-        rescues: Vec::new(),
-        provisioned: Default::default(),
-        treats: None,
-        aside: Default::default(),
-        aside_selected: None,
-    };
+    let saved = taken(twin, goals, None);
+    let active = saved.quests[&twin].clone();
     let game = game_with(opening_through(stage.id + 1), Some(saved));
     assert_eq!(game.npc_quests.as_ref().unwrap().progress(twin), Some(&active));
+}
+
+#[test]
+fn the_journal_gives_a_chosen_opening_quest_back() {
+    let probe = game_with(OpeningEngine::load(&release(), None).unwrap(), None);
+    let (stage, twin) = first_twinned_stage(&probe);
+    let settled = game_with(opening_through(stage.id + 1), None);
+    let goals = settled.npc_quests.as_ref().unwrap().progress(twin).unwrap().counts.len();
+    // The next stage is open beside a tracked regional quest.
+    let opening = opening_through(stage.id + 1);
+    let next = opening.stages().iter().map(|s| s.id).filter(|id| *id > stage.id).min().unwrap();
+    let mut state = opening.state().clone();
+    state.stages.get_mut(&next).unwrap().accepted = true;
+    let opening = OpeningEngine::load(&release(), Some(state)).unwrap();
+    let mut game = game_with(opening, Some(taken(twin, goals, Some(twin))));
+
+    let character = CharacterState { guid: 1, zone_id: 0, position: [0.0; 3], rotation: [1.0, 0.0, 0.0] };
+    let closed = [&[194, 0, 4, 9, 0, 0, 0][..], b"StoryBook", &[4, 0, 0, 0], b"Hide", &[0; 4]].concat();
+    let fill = |id: u32| crate::base_ui::execute_script("QuestHelper.PopulateHelper", &[id as i32]).unwrap();
+    // The player chooses `id`, then a page of the journal selects a quest not held.
+    let mut read_after = |id: u32| -> Vec<Vec<u8>> {
+        for quest in [id, 2513] {
+            let select = [&[47, 0, 12][..], &quest.to_le_bytes()].concat();
+            game.handle_in_world(&select, &character, 1_000).unwrap();
+        }
+        let out = game.handle_in_world(&closed, &character, 1_000).unwrap();
+        out.replies.into_iter().filter(|p| p.starts_with(&[47, 0, 7])).collect()
+    };
+    assert_eq!(read_after(next), [fill(next)]);
+    assert_eq!(read_after(twin), [fill(twin)]);
 }

@@ -141,6 +141,10 @@ fn telemetry_and_benign_requests_are_a_named_quiet_list() {
         "ui_telemetry"
     );
     assert_eq!(application_handler(&[194, 0, 3, 5, 0]), "ui_telemetry");
+    // The closed Hero's Journal is the one UI event gameplay answers.
+    let book = |event: &[u8]| [&[194, 0, 4, 9, 0, 0, 0][..], b"StoryBook", &[4, 0, 0, 0], event, &[0; 4]].concat();
+    assert!(super::application_preload::quiet_application(&book(b"Show")));
+    assert!(!super::application_preload::quiet_application(&book(b"Hide")));
     // 193/1 is the client's AnnouncementDataRequestPacket; 193/2 and 193/4 are server sends.
     assert_eq!(application_handler(&[193, 0, 1]), "announcements_request");
     assert_eq!(
