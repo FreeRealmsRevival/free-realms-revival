@@ -306,7 +306,7 @@ impl Rig {
         (
             self.server.sessions[&self.admin].gateway.snapshot(),
             fs::read(&self.server.options.state).ok(),
-            self.server.world.world_events.clone(),
+            (*self.server.world.world_events).clone(),
         )
     }
 }
@@ -635,7 +635,7 @@ fn t460_say_broadcast_and_area_reach_the_viewers_through_the_tick() {
     let switchable = json!({"schema_version": 1,
         "switchable": {"area_ids": [4299], "source": "T460 test"}});
     fs::write(areas.join("client_areas.json"), switchable.to_string()).unwrap();
-    rig.server.world.client_areas = osfr_tools::client_areas::ClientAreas::load(&areas).unwrap();
+    rig.server.world.client_areas = osfr_tools::client_areas::ClientAreas::load(&areas).unwrap().into();
     let area = |on: bool| bytes(&[&[89, 0], &4299_i32.to_le_bytes(), &[u8::from(on)], &[0; 4]]);
     let broadcast = osfr_tools::chat::system(line);
 

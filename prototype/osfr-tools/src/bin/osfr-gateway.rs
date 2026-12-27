@@ -8,6 +8,7 @@ use osfr_tools::character_store::CharacterState;
 use osfr_tools::fotomat;
 use osfr_tools::game_rules::{GameRuleSet, MembershipState};
 use osfr_tools::game_store::{load_or_create, position_saves};
+use osfr_tools::staged::Staged;
 use osfr_tools::gameplay::Gameplay;
 use osfr_tools::gateway::{Gateway, GatewayOutcome};
 use osfr_tools::mods::named;
@@ -507,16 +508,18 @@ struct Session {
     portrait_crc: Option<u32>,
 }
 
+/// Every message and tick is tried on a copy, so what grows with the number of players is `Staged`:
+/// a copy costs nothing until something writes to it. Look before you write in the hot path.
 #[derive(Clone, Debug)]
 struct SharedWorld {
     max_sessions: usize,
     players: PlayerRegistry,
     /// What a stranger may see of each joined character, keyed by character guid (W143).
     /// Filled at join and on profile/equipment change; empty means no Inspect entry (R).
-    public_looks: BTreeMap<u64, PublicLook>,
+    public_looks: Staged<BTreeMap<u64, PublicLook>>,
     /// Player trade sessions (W163). Staged with the world, so a message that is rolled back
     /// leaves no trade behind.
-    trades: TradeService,
+    trades: Staged<TradeService>,
     /// Settlements produced while staging. They are committed only after the staged world is
     /// installed (`settle_trades`), never inside the staging step (R).
     trade_settlements: Vec<TradeSettlement>,
@@ -525,50 +528,50 @@ struct SharedWorld {
     /// Characters whose save the loaders refused at the last login; see `control::Handle::refused`.
     unloadable: BTreeSet<u64>,
     // Failed final writes retain a pose, never a copy of the owner's inventory.
-    pending_placements: BTreeMap<PathBuf, CharacterState>,
+    pending_placements: Staged<BTreeMap<PathBuf, CharacterState>>,
     lost_placements: usize,
     /// W162: each mounted or ride-summoning character's ride, keyed by character guid.
-    rides: BTreeMap<u64, RideView>,
+    rides: Staged<BTreeMap<u64, RideView>>,
     /// W177: each summoned pet, keyed by its owner's character guid.
-    pets: BTreeMap<u64, PetPresence>,
+    pets: Staged<BTreeMap<u64, PetPresence>>,
     /// (R) Rolling-hour fishing payout timestamps keyed by character. Server-owned and shared
     /// across reconnects; durable persistence is a save-schema decision for the lead.
-    fishing_hours: BTreeMap<u64, Vec<u64>>,
-    social: SocialService,
-    identities: BTreeMap<u64, SocialIdentity>,
-    social_paths: BTreeMap<u64, PathBuf>,
+    fishing_hours: Staged<BTreeMap<u64, Vec<u64>>>,
+    social: Staged<SocialService>,
+    identities: Staged<BTreeMap<u64, SocialIdentity>>,
+    social_paths: Staged<BTreeMap<u64, PathBuf>>,
     /// Friends: where a character who is not logged in is found (account-store mode only).
     friend_store: Option<friends_routing::OfflineStore>,
-    session_keys: BTreeMap<SessionId, SessionKey>,
-    active_sessions: BTreeMap<u64, SessionId>,
+    session_keys: Staged<BTreeMap<SessionId, SessionKey>>,
+    active_sessions: Staged<BTreeMap<u64, SessionId>>,
     /// Lockstep: `joined` ⇔ player registry row ⇔ chat member; `join_player`/`leave_player` keep all three.
-    joined: BTreeSet<SessionId>,
-    chat_sessions: BTreeMap<SessionId, ChatMember>,
+    joined: Staged<BTreeSet<SessionId>>,
+    chat_sessions: Staged<BTreeMap<SessionId, ChatMember>>,
     reports: report_routing::Reports,
     /// W173: each joined character's channel switches and bubble colour (26/32, 26/33, 26/18).
-    chat_settings: social_chat::ChatSettingsBook,
+    chat_settings: Staged<social_chat::ChatSettingsBook>,
     guilds: t006_guilds::GuildWorld,
     /// T457: opcode-89 client areas (always-on, seasons, event toggles); never saved.
-    client_areas: osfr_tools::client_areas::ClientAreas,
+    client_areas: Staged<osfr_tools::client_areas::ClientAreas>,
     security: Arc<Mutex<Security>>,
     /// T458: live world-event runs; changed only after a commit and by the 20 Hz tick.
-    world_events: osfr_tools::world_events::WorldEvents,
+    world_events: Staged<osfr_tools::world_events::WorldEvents>,
     /// Realm events, boards and goals; every staged clone shares them, only the tick runs them.
     realm: world_event_routing::realm_routing::Shared,
     /// The game lobby's rooms. Session-only: a restart ends every open game.
-    rooms: osfr_tools::game_room::Rooms,
+    rooms: Staged<osfr_tools::game_room::Rooms>,
     /// Each running lobby game's table, by room id.
     tables: BTreeMap<u32, osfr_tools::hosted_table::HostedTable>,
     /// When each running game last moved, for the idle limit.
     table_moved: BTreeMap<u32, u64>,
     pirate_queue: osfr_tools::ship_combat::Queue,
     /// T461: the boxes pressed from the item bar; session-only.
-    boomboxes: osfr_tools::boombox::Boomboxes,
+    boomboxes: Staged<osfr_tools::boombox::Boomboxes>,
     /// T557: the placed cakes; session-only.
-    cakes: cake_routing::Cakes,
+    cakes: Staged<cake_routing::Cakes>,
     /// L071: the uploaded portraits folder (`portrait_http.rs`); 156/2 answers with its images.
     portraits: Option<Arc<Path>>,
-    gm: Box<osfr_tools::gm_powers::GmPowers>, // G5: staff powers, never inside a commit.
+    gm: Staged<osfr_tools::gm_powers::GmPowers>, // G5: staff powers, never inside a commit.
 }
 
 /// Live chat identity for one session. Zone, position and group are derived from the player
@@ -654,40 +657,40 @@ impl SharedWorld {
         // (R) Local runner defaults; native visibility radius and group cap are unknown.
         Self {
             max_sessions,
-            trades: TradeService::new(),
+            trades: TradeService::new().into(),
             trade_settlements: Vec::new(),
             trade_recovery: BTreeMap::new(),
             unloadable: BTreeSet::new(),
-            pending_placements: BTreeMap::new(),
+            pending_placements: Staged::default(),
             lost_placements: 0,
             players: PlayerRegistry::new(InterestPolicy::new(100.0, 64).unwrap()),
-            public_looks: BTreeMap::new(),
-            rides: BTreeMap::new(),
-            pets: BTreeMap::new(),
-            fishing_hours: BTreeMap::new(),
-            social: SocialService::new(17).unwrap(),
-            identities: BTreeMap::new(),
-            social_paths: BTreeMap::new(),
+            public_looks: Staged::default(),
+            rides: Staged::default(),
+            pets: Staged::default(),
+            fishing_hours: Staged::default(),
+            social: SocialService::new(17).unwrap().into(),
+            identities: Staged::default(),
+            social_paths: Staged::default(),
             friend_store: None,
-            session_keys: BTreeMap::new(),
-            active_sessions: BTreeMap::new(),
-            joined: BTreeSet::new(),
-            chat_sessions: BTreeMap::new(),
+            session_keys: Staged::default(),
+            active_sessions: Staged::default(),
+            joined: Staged::default(),
+            chat_sessions: Staged::default(),
             reports: None,
-            chat_settings: social_chat::ChatSettingsBook::default(),
+            chat_settings: Staged::default(),
             guilds: Default::default(),
-            client_areas: Default::default(),
+            client_areas: Staged::default(),
             security: Arc::new(Mutex::new(Security::with_limit(max_sessions))),
-            world_events: Default::default(),
+            world_events: Staged::default(),
             realm: Default::default(),
-            rooms: Default::default(),
+            rooms: Staged::default(),
             tables: BTreeMap::new(),
             table_moved: BTreeMap::new(),
             pirate_queue: Default::default(),
-            boomboxes: Default::default(),
-            cakes: Default::default(),
+            boomboxes: Staged::default(),
+            cakes: Staged::default(),
             portraits: None,
-            gm: Default::default(),
+            gm: Staged::default(),
         }
     }
 
@@ -2032,10 +2035,12 @@ impl Session {
             outcome.state_changed |= bound;
             let mut staged_world = world.clone();
             let cutoff = now_ms.saturating_sub(osfr_tools::fishing_service::HOUR_WINDOW_MS);
-            staged_world.fishing_hours.retain(|_, hours| {
-                hours.retain(|at| *at > cutoff);
-                !hours.is_empty()
-            });
+            if staged_world.fishing_hours.values().any(|hours| hours.is_empty() || hours.iter().any(|at| *at <= cutoff)) {
+                staged_world.fishing_hours.retain(|_, hours| {
+                    hours.retain(|at| *at > cutoff);
+                    !hours.is_empty()
+                });
+            }
             // Lead (security): only an owning session publishes a non-empty history; the retain
             // above expires it. A handshake session's template guid must not erase an hour cap.
             let owns_character = self.selected_character
@@ -2051,6 +2056,7 @@ impl Session {
                         .collect::<Vec<_>>()
                 })
                 && !hours.is_empty()
+                && staged_world.fishing_hours.get(&self.character_guid) != Some(&hours)
             {
                 staged_world
                     .fishing_hours
@@ -2117,19 +2123,27 @@ impl Session {
                 match staged_gateway.ride_view() {
                     Some(view) => {
                         staged_world.players.set_mount(self.id, view.tail());
-                        staged_world.rides.insert(current.guid, view);
+                        if staged_world.rides.get(&current.guid) != Some(&view) {
+                            staged_world.rides.insert(current.guid, view);
+                        }
                     }
                     None => {
                         staged_world.players.set_mount(self.id, MountTail::NONE);
-                        staged_world.rides.remove(&current.guid);
+                        if staged_world.rides.contains_key(&current.guid) {
+                            staged_world.rides.remove(&current.guid);
+                        }
                     }
                 }
                 match staged_gateway.pet_view() {
                     Some(view) => {
-                        staged_world.pets.insert(current.guid, view);
+                        if staged_world.pets.get(&current.guid) != Some(&view) {
+                            staged_world.pets.insert(current.guid, view);
+                        }
                     }
                     None => {
-                        staged_world.pets.remove(&current.guid);
+                        if staged_world.pets.contains_key(&current.guid) {
+                            staged_world.pets.remove(&current.guid);
+                        }
                     }
                 }
                 for application in &outcome.applications {
@@ -2186,11 +2200,13 @@ impl Session {
             }
             // W163: a trade ends when a player walks out of reach, changes zone instance (a
             // battle runs in its own), leaves, or lets it run out.
-            deliveries.extend(trade_deliveries(staged_world.trades.maintain(
-                &staged_world.players,
-                &staged_world.social,
-                now_ms,
-            )));
+            if !staged_world.trades.is_idle() {
+                deliveries.extend(trade_deliveries(staged_world.trades.maintain(
+                    &staged_world.players,
+                    &staged_world.social,
+                    now_ms,
+                )));
+            }
 
             // (R) A pose-only change (no gameplay change, zone transfer or run binding) is
             // written at most every POSITION_SAVE_MS; `tick` and logout flush it. One save per
@@ -2215,8 +2231,14 @@ impl Session {
                     save(&self.state_path, &staged_gateway.snapshot())?;
                 }
             }
-            timed("friends", || persist_social_changes(world, &staged_world))?;
-            timed("chat_settings", || staged_world.chat_settings.save_changed(&world.chat_settings))?;
+            if !(staged_world.social.untouched_since(&world.social)
+                && staged_world.social_paths.untouched_since(&world.social_paths))
+            {
+                timed("friends", || persist_social_changes(world, &staged_world))?;
+            }
+            if !staged_world.chat_settings.untouched_since(&world.chat_settings) {
+                timed("chat_settings", || staged_world.chat_settings.save_changed(&world.chat_settings))?;
+            }
             timed("guilds", || staged_world.guilds.save_changed())?;
             // No later pre-commit failure may abandon a character whose claim was debited.
             if let Some(settlement) = gift {
@@ -3047,10 +3069,10 @@ impl Server {
             friends_routing::OfflineStore::new(accounts.clone(), options.state.clone())
         });
         world.guilds = t006_guilds::GuildWorld::load(&options.state, options.guild_invite_ttl_ms)?;
-        world.client_areas = client_area_routing::load(&options)?;
+        world.client_areas = client_area_routing::load(&options)?.into();
         world_event_routing::schedule(&mut world, &options);
-        world.boomboxes = boombox_routing::load(&options)?;
-        world.cakes = cake_routing::load(&options)?;
+        world.boomboxes = boombox_routing::load(&options)?.into();
+        world.cakes = cake_routing::load(&options)?.into();
         if let Some(path) = &options.security_log {
             // Logging is best effort: an unusable file disables it, never the server.
             match SecurityLog::open(path) {
@@ -3879,7 +3901,8 @@ impl Server {
     }
 
     fn session_key_for_peer(&self, peer: SocketAddr) -> Option<SessionKey> {
-        self.sessions.keys().find(|key| key.peer == peer).copied()
+        let first = SessionKey { peer, connection_id: 0 };
+        self.sessions.range(first..).next().map(|(key, _)| *key).filter(|key| key.peer == peer)
     }
 
     fn accept_handshake(
