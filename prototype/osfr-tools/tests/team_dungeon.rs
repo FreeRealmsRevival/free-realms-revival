@@ -585,6 +585,10 @@ fn coins(rig: &TeamRig, i: usize) -> u32 {
     rig.seats[i].rewards.iter().filter(|r| r.victory_wheel_coins.is_some()).map(|r| r.coins).sum()
 }
 
+fn job_xp(rig: &TeamRig, i: usize) -> u32 {
+    rig.seats[i].rewards.iter().filter(|r| r.victory_wheel_coins.is_some()).map(|r| r.job_xp).sum()
+}
+
 #[test]
 fn who_stands_idle_is_paid_nothing_and_everybody_else_in_full() {
     let (dir, _, mut rig) = group(json!({"least_share": 25, "health_per_player": 0}), 3);
@@ -646,6 +650,8 @@ fn the_second_clear_of_a_day_pays_the_smaller_part() {
     };
     clear(&mut rig);
     assert_eq!(coins(&rig, 0), 100);
+    let full = job_xp(&rig, 0);
+    assert!(full >= 4, "{full}");
     // The same character, home again and back in: their own engine carries the count.
     let mut again = rig.seats.remove(0).engine;
     again.exit().unwrap();
@@ -653,6 +659,7 @@ fn the_second_clear_of_a_day_pays_the_smaller_part() {
     rig.wait(300).unwrap();
     clear(&mut rig);
     assert_eq!(coins(&rig, 0), 25);
+    assert_eq!(job_xp(&rig, 0), full * 25 / 100);
     let _ = std::fs::remove_dir_all(dir);
 }
 
