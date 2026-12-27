@@ -99,6 +99,17 @@ fn the_room_that_remembers_is_won_by_every_size_of_group() {
     }
 }
 
+#[test]
+fn soup_for_everyone_is_won_by_every_size_of_group() {
+    let world = world("plus-dungeon-soup");
+    for players in [1, 3, 5] {
+        for (care, slow) in [(0.8, 2_000), (0.3, 6_000)] {
+            let clear = play(&world, 3_540_011, players, 4, care, slow);
+            assert!(clear.won, "{players} players");
+        }
+    }
+}
+
 /// Posy Almost's quest: only a win in the room itself counts, not the number of its door.
 #[test]
 fn a_win_counts_for_the_quest_about_the_room() {
