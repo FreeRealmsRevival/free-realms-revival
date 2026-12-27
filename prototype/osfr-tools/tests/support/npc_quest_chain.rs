@@ -759,7 +759,8 @@ pub fn has_family(packet: &[u8], family: u16, subtype: u16, id: Option<u32>) -> 
 /// `0x008d6830`): after the four-byte header it reads the actor guid as two dwords
 /// (`4..12`), then three i32s: percent, maximum and current hitpoints (`20..24`).
 pub fn enemy_hp(replies: &[Vec<u8>], guid: u64) -> Option<u32> {
-    replies.iter().find_map(|packet| {
+    // The newest: two hits in one reply send two, and only the last one tells of the fall.
+    replies.iter().rev().find_map(|packet| {
         (has_family(packet, 35, 5, None)
             && packet.get(4..12) == Some(guid.to_le_bytes().as_slice())
             && packet.len() >= 24)
