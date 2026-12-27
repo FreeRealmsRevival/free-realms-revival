@@ -1,0 +1,15 @@
+{
+ "attacks": {
+  "tales_grave": {
+   "kind": "burst",
+   "at": "target",
+   "range": 18,
+   "radius": 3,
+   "hit": 1.6,
+   "windup_ms": 500,
+   "animation": 1111,
+   "land_effect": 15194,
+   "note": "(R) The Unfinished Tales: the thing in the ground reaches for the spot where the player stood. Timing and size chosen by us; the animation and the effect are the client's."
+  }
+ }
+}

@@ -1,0 +1,237 @@
+{
+ "schema_version": 1,
+ "records": [
+  {
+   "npc_id": 9790200401,
+   "name": "Man Without a Name",
+   "name_string_id": 7481601,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 4491,
+   "position": [
+    -1984,
+    -29.5,
+    1374
+   ],
+   "heading": 1.571,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7481602,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120401,
+    "until_completed": 4120403
+   }
+  },
+  {
+   "npc_id": 9790200402,
+   "name": "Brenden Caliburn",
+   "name_string_id": 7481603,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 4491,
+   "position": [
+    -1984,
+    -29.5,
+    1374
+   ],
+   "heading": 1.571,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7481604,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120403,
+    "until_completed": 4120405
+   }
+  },
+  {
+   "npc_id": 9790200403,
+   "name": "Brenden Caliburn",
+   "name_string_id": 7481603,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 4491,
+   "position": [
+    -1448.5,
+    -60.7,
+    892.5
+   ],
+   "heading": 1.571,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7481605,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "quest": 4120405,
+    "objectives": [
+     4
+    ]
+   }
+  },
+  {
+   "npc_id": 9790200404,
+   "name": "Brenden Caliburn",
+   "name_string_id": 7481603,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 4491,
+   "position": [
+    -1448.5,
+    -60.7,
+    892.5
+   ],
+   "heading": 1.571,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7481605,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120405
+   }
+  },
+  {
+   "npc_id": 9790200405,
+   "name": "Lukov",
+   "name_string_id": 7481606,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 404,
+   "position": [
+    -2033.1,
+    -32.7,
+    1178.7
+   ],
+   "heading": 1.571,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7481607,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "quest": 4120405,
+    "objectives": [
+     2,
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "npc_id": 9790200406,
+   "name": "Lukov",
+   "name_string_id": 7481606,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 404,
+   "position": [
+    -2033.1,
+    -32.7,
+    1178.7
+   ],
+   "heading": 1.571,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7481607,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120405
+   }
+  }
+ ]
+}

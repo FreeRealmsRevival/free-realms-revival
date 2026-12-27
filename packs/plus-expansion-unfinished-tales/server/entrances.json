@@ -1,0 +1,36 @@
+{
+ "entrances": [
+  {
+   "id": "plus_expansion_unfinished_tales_401",
+   "kind": "starter",
+   "title": "Bring Iliya",
+   "guid": 9790200420,
+   "encounter_id": 3530451,
+   "name": "Lukov",
+   "name_id": 7481606,
+   "model_id": 404,
+   "scale": 1.0,
+   "at": [
+    -1882,
+    -20.1,
+    1322
+   ],
+   "heading": 1.571,
+   "roam": 0,
+   "fight": 3530401,
+   "scene": "bs_random_encounter_01",
+   "quest_gate": {
+    "quest": 4120405,
+    "objectives": [
+     1
+    ]
+   },
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. The person who opens the battle, in a place chosen by us."
+    }
+   ]
+  }
+ ]
+}

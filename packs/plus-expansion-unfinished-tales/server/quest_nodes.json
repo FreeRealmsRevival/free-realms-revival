@@ -1,0 +1,118 @@
+{
+ "node_types": [
+  {
+   "key": "plus-expansion-unfinished-tales-crystal",
+   "name": "Piece of Crystal",
+   "name_id": 7481600,
+   "model_id": 3081,
+   "scale": 0.4,
+   "composite_effect_id": 5386,
+   "interact_range": 6,
+   "cursor_id": 17,
+   "hide_nameplate": false,
+   "notifications": [
+    {
+     "image_id": 6,
+     "name_id": 7481600,
+     "hide_overhead": true
+    }
+   ],
+   "placement_y_offset": 0.0,
+   "drop_table": [],
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  }
+ ],
+ "pools": [
+  {
+   "key": "plus-expansion-unfinished-tales-crystal",
+   "node_type": "plus-expansion-unfinished-tales-crystal",
+   "zone_definition_id": 1,
+   "max_active_nodes": 5,
+   "respawn_seconds": 30,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  }
+ ],
+ "spawns": [
+  {
+   "id": 3530460,
+   "pool_key": "plus-expansion-unfinished-tales-crystal",
+   "zone_definition_id": 1,
+   "position": [
+    -1945,
+    -30.35,
+    1352
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530461,
+   "pool_key": "plus-expansion-unfinished-tales-crystal",
+   "zone_definition_id": 1,
+   "position": [
+    -1968,
+    -29.4,
+    1360
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530462,
+   "pool_key": "plus-expansion-unfinished-tales-crystal",
+   "zone_definition_id": 1,
+   "position": [
+    -1910,
+    -28.6,
+    1332
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530463,
+   "pool_key": "plus-expansion-unfinished-tales-crystal",
+   "zone_definition_id": 1,
+   "position": [
+    -1868,
+    -23.4,
+    1318
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530464,
+   "pool_key": "plus-expansion-unfinished-tales-crystal",
+   "zone_definition_id": 1,
+   "position": [
+    -1948,
+    -27.3,
+    1392
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  }
+ ]
+}

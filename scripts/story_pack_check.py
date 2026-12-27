@@ -24,6 +24,8 @@ CONTENT = TOOLS / "content"
 STRETCHES = {  # the numbers each story pack keeps to
     "plus-story-littlest-seed": {"text": (7300000, 7399999), "small": (3512000, 3514999), "quest": (4110000, 4119999),
                                  "npc": (9790100000, 9790199999)},
+    "plus-expansion-unfinished-tales": {"text": (7400000, 7499999), "small": (3530000, 3539999), "quest": (4120000, 4129999),
+                                        "npc": (9790200000, 9790299999)},
     "plus-story-other-half": {"text": (7400000, 7499999), "small": (3530000, 3539999), "quest": (4120000, 4129999),
                               "npc": (9790200000, 9790299999)},
 }
@@ -104,6 +106,11 @@ class Checker:
         self.rows, self.names = self.games_window(), {}
         self.races = {row["game_id"] for row in read(CONTENT / "kart_rows.json")["rows"]}
         self.stand_ins, self.legs = [], []
+        # Someone whose body is a row of npc_spawns_extra.json stands in the world although the own row has no place.
+        for row in read(CONTENT / "npc_spawns_extra.json")["records"]:
+            if row.get("content_key") in self.base_npcs:
+                npc = self.base_npcs[row["content_key"]]
+                npc.update({key: row[key] for key in ("model_id", "position") if not npc.get(key)}, placement="extra")
         self.npc_ids = {**self.base_npcs, **{n["npc_id"]: n for n in self.npcs}}
         self.client_keys, self.models = self.read_client() if client else (None, None)
 
@@ -347,10 +354,10 @@ class Checker:
             self.fail(where, f"model {model} is not in the client")
 
     def format(self):
-        """What the server and the launcher ask of a format 2 pack."""
+        """What the server and the launcher ask of a pack with new things."""
         pack, manifest = self.pack, read(self.pack / "mod.json")
-        if manifest["format"] != 2 or manifest["id"] != pack.name:
-            self.fail("mod.json", "needs format 2, and the folder's name as its id")
+        if manifest["format"] not in (2, 3) or manifest["id"] != pack.name:
+            self.fail("mod.json", "needs format 2 or 3, and the folder's name as its id")
         story = [pack / "server" / "jobs.json"]
         for part in ("quests", "npcs"):
             found = sorted((pack / "server" / part).glob("*.json"))

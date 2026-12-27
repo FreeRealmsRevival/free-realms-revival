@@ -4,8 +4,8 @@
 use super::*;
 use std::{path::{Path, PathBuf}, process::Command};
 
-/// The packs whose every goal has a driver here.
-const PACKS: &[&str] = &["plus-story-other-half"];
+/// The packs whose every goal has a driver here, and the level each of the three players has.
+const PACKS: &[(&str, [&str; 3])] = &[("plus-story-other-half", ["1", "20", "20"]), ("plus-expansion-unfinished-tales", ["13", "16", "20"])];
 const PLAY: &str = "packs::play_the_pack_of_this_world";
 const PACK: &str = "OSFR_TEST_PACK";
 /// Quests of mods (docs/Modding.md, Numbers).
@@ -41,7 +41,7 @@ const CHAPTER_ONE: [u32; 3] = [3_000_029, 3_000_044, 3_000_050];
 
 #[test]
 fn story_packs_play_from_the_first_offer_to_the_last_payment() {
-    for pack in PACKS {
+    for (pack, levels) in PACKS {
         let world = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("world-of-{pack}"));
         let content = world.join("content");
         osfr_tools::mods::build(&content_dir(), &[folder(pack)], &content).unwrap();
@@ -59,7 +59,7 @@ fn story_packs_play_from_the_first_offer_to_the_last_payment() {
             assert!(run.status.success() && said.contains("1 passed"), "{pack}: {test} {more:?}");
         };
         start(FIGHTS, true, &[]);
-        for (level, chapter, answer) in [("1", BEFORE, "0"), ("20", DURING, "1"), ("20", AFTER, "2")] {
+        for (level, (chapter, answer)) in levels.iter().zip([(BEFORE, "0"), (DURING, "1"), (AFTER, "2")]) {
             start(PLAY, true, &[("OSFR_TEST_LEVEL", level), ("OSFR_TEST_CHAPTER", chapter), ("OSFR_TEST_ANSWER", answer)]);
         }
         // Half a quest is saved with the pack, opened and saved without it, and is there again with it.
@@ -93,13 +93,16 @@ fn one_player_wins_every_battle_of_this_world() {
     files.sort();
     let mut bad = Vec::new();
     for file in files {
-        let id = read_json(&file)["id"].as_u64().unwrap() as u32;
-        for level in [1, 5, 10, 20] {
+        let fight = read_json(&file);
+        let id = fight["id"].as_u64().unwrap() as u32;
+        // From the level that may enter: a tale that follows a quest for level 13 begins there.
+        let first = (fight["entry"]["min_combat_level"].as_u64().unwrap() as u32).max(1);
+        for level in [first, 5, 10, 16, 20].into_iter().filter(|level| *level >= first) {
             let bar: Vec<_> = (1..=7).filter_map(|slot| abilities.job_slot(43, slot, level).cloned()).collect();
             let run = engine.simulate_clear(id, level, 43, &bar, home.clone()).unwrap();
             println!("battle {id} level {level}: {:?} in {:.0} s, lowest health {}/{}, {} hearts, {} knockouts",
                 run.end, run.seconds, run.lowest, run.max_health, run.hearts, run.knockouts);
-            let beginner = level > 1 || (run.lowest * SPARE >= run.max_health && SECONDS.contains(&run.seconds));
+            let beginner = level > first || (run.lowest * SPARE >= run.max_health && SECONDS.contains(&run.seconds));
             if run.end != SimEnd::Won || run.seconds > *SECONDS.end() || run.knockouts > 0 || !beginner {
                 bad.push((id, level));
             }
@@ -176,6 +179,11 @@ fn play_the_pack_of_this_world() {
         state = book.eligible(&state, &[next]).0;
         let counts = vec![u32::from(chapter == AFTER); book.records[&next].objectives.len()];
         state.npc_quests.as_mut().unwrap().quests.insert(next, QuestProgress { status, counts });
+    }
+    // What the original has to tell first: a tale begins where one of its quests ends.
+    let opening = |id: &u32| book.records[id].prerequisite_quest_ids.iter().any(|before| !OURS.contains(before));
+    for id in ids.iter().filter(|id| opening(id)) {
+        state = book.eligible(&state, &[*id]).0;
     }
     angling::train(&mut state, &fixture);
     seed_active_profile(&mut state, 43, &[]);

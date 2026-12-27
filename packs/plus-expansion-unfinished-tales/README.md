@@ -1,0 +1,23 @@
+# The Unfinished Tales
+
+Made by fans, not by the makers of Free Realms: new quests that carry on stories the original game left open. The pack
+is off until somebody turns it on, and nothing in the original changes. Every quest's title begins with "Tales:".
+
+| Tale | Begins after | Where | Level | Quests | Battle |
+| --- | --- | --- | --- | --- | --- |
+| 4 Come Back Later | "Dead Ends" (Iliya, Blackspore) | Blackspore, the Isle of Tears, Stillwater | 13 and up | 4120401 to 4120405 | Bring Iliya |
+
+Each tale stands alone and can be finished alone. Answers change words, never the way. `source/tale4.py` says which
+lines of the original each tale starts from; everything after them is ours (R).
+
+The JSON is written by `source/make.py`; edit `source/tale*.py`, then:
+
+```
+python3 packs/plus-expansion-unfinished-tales/source/make.py
+python3 scripts/foes_pack_check.py packs/plus-expansion-unfinished-tales --client CLIENT_FOLDER
+cargo test --test enabled_quest_menu_offers story_packs
+```
+
+Numbers (never moved once released): tale 4 has quests 41204xx, texts from 7440100 (a hundred for each quest), names
+from 7481600, battle texts from 7488200, items, battles and pick-ups 35304xx, and people 97902004xx. The other tales
+follow the same pattern. New lines of a finished tale go to the end of its block.
