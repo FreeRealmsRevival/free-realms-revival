@@ -508,7 +508,7 @@ impl Broker {
         let (players, places) = report.players(&self.coming);
         let packs = !self.packs.is_empty() || !self.mods.is_empty();
         let no_more = self.enrollment.as_ref().is_some_and(|enrollment| {
-            AccountStore::load(path).is_ok_and(|store| store.account_ids().count() >= enrollment.max_accounts)
+            AccountStore::load_shared(path).is_ok_and(|store| store.account_ids().count() >= enrollment.max_accounts)
         });
         let flags = u8::from(report.busy) | u8::from(packs) << 1 | u8::from(no_more) << 2;
         let version = option_env!("OSFR_RELEASE_VERSION").filter(|v| v.len() <= 32).unwrap_or_default();
