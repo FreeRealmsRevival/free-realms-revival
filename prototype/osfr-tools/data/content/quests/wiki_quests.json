@@ -50266,11 +50266,11 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) our own quest id; no source has the original one, the number of Meeps or the reward. Momma Meepster offers a Meep a good home (5102409), and 5102415 is the Black Meep."
+              "evidence": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): find six, reward Black Meep (5102415), and then a Meep is for sale (coin_shop.rs stock_after_quest). (R) Our own quest id; no source has the original one."
             }
           ],
           "node_type": "quest-lost-meep",
-          "quantity": 5
+          "quantity": 6
         },
         {
           "kind": "talk_to_npc",
@@ -50283,7 +50283,7 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) our own quest id; no source has the original one, the number of Meeps or the reward. Momma Meepster offers a Meep a good home (5102409), and 5102415 is the Black Meep."
+              "evidence": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): find six, reward Black Meep (5102415), and then a Meep is for sale (coin_shop.rs stock_after_quest). (R) Our own quest id; no source has the original one."
             }
           ],
           "npc_id": 9500000757
@@ -50303,7 +50303,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) our own quest id; no source has the original one, the number of Meeps or the reward. Momma Meepster offers a Meep a good home (5102409), and 5102415 is the Black Meep."
+                  "evidence": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): find six, reward Black Meep (5102415), and then a Meep is for sale (coin_shop.rs stock_after_quest). (R) Our own quest id; no source has the original one."
                 }
               ]
             }
@@ -50316,7 +50316,7 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) our own quest id; no source has the original one, the number of Meeps or the reward. Momma Meepster offers a Meep a good home (5102409), and 5102415 is the Black Meep."
+              "evidence": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): find six, reward Black Meep (5102415), and then a Meep is for sale (coin_shop.rs stock_after_quest). (R) Our own quest id; no source has the original one."
             }
           ]
         }
@@ -50328,7 +50328,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) our own quest id; no source has the original one, the number of Meeps or the reward. Momma Meepster offers a Meep a good home (5102409), and 5102415 is the Black Meep."
+          "evidence": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): find six, reward Black Meep (5102415), and then a Meep is for sale (coin_shop.rs stock_after_quest). (R) Our own quest id; no source has the original one."
         }
       ],
       "description_string_id": 5102407,

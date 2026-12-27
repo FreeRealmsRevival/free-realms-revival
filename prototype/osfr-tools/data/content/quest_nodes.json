@@ -8718,28 +8718,29 @@
     },
     {
       "key": "quest-lost-meep",
-      "name": "Meep",
+      "name": "Lost Meep",
       "model_id": 4552,
       "texture_alias": "penguin_baby8bit-P",
       "scale": 1.0,
-      "composite_effect_id": 0,
+      "composite_effect_id": 5386,
       "interact_range": 6,
       "cursor_id": 17,
       "placement_y_offset": 0.0,
       "drop_table": [],
       "source_tag": "reconstructed",
       "source_tags": {
-        "key": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
-        "name": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
-        "model_id": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
-        "scale": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
-        "composite_effect_id": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
-        "interact_range": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
-        "cursor_id": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
-        "placement_y_offset": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
-        "drop_table": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps"
+        "key": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
+        "name": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
+        "model_id": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
+        "scale": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups (quest-coins) for the wiki's 'sparkling baby meep'",
+        "interact_range": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
+        "cursor_id": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
+        "placement_y_offset": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
+        "drop_table": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
+        "name_id": "Global.Text 5102435 'Lost Meep'."
       },
-      "name_id": 5102414
+      "name_id": 5102435
     }
   ],
   "pools": [
@@ -13748,15 +13749,15 @@
       "key": "quest-lost-meep",
       "zone_definition_id": 1,
       "node_type": "quest-lost-meep",
-      "max_active_nodes": 5,
+      "max_active_nodes": 7,
       "respawn_seconds": 30,
       "source_tag": "reconstructed",
       "source_tags": {
-        "key": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
-        "zone_definition_id": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
-        "node_type": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
-        "max_active_nodes": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
-        "respawn_seconds": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps"
+        "key": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
+        "zone_definition_id": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
+        "node_type": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
+        "max_active_nodes": "YouTube l7xPVbgMp7k 'Free Realms Meeps Locations' (2013): seven spots, on a circle around Snowhill",
+        "respawn_seconds": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours."
       }
     }
   ],
@@ -33323,8 +33324,8 @@
       "heading": 0.6,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) beside a road of Snowhill (road_graph.json), on flat ground, 1.5 m clear of every placed object",
-        "heading": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
+        "position": "YouTube l7xPVbgMp7k (2013): the seven spots lie on a circle around Snowhill. (R) The exact place is ours: beside a road (road_graph.json), on flat ground, 1.5 m clear of every placed object",
+        "heading": "(R) not recorded",
         "live_event": "picked up only for quest 3959900"
       }
     },
@@ -33341,8 +33342,8 @@
       "heading": 1.6,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) beside a road of Snowhill (road_graph.json), on flat ground, 1.5 m clear of every placed object",
-        "heading": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
+        "position": "YouTube l7xPVbgMp7k (2013): the seven spots lie on a circle around Snowhill. (R) The exact place is ours: beside a road (road_graph.json), on flat ground, 1.5 m clear of every placed object",
+        "heading": "(R) not recorded",
         "live_event": "picked up only for quest 3959900"
       }
     },
@@ -33359,8 +33360,8 @@
       "heading": 2.4,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) beside a road of Snowhill (road_graph.json), on flat ground, 1.5 m clear of every placed object",
-        "heading": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
+        "position": "YouTube l7xPVbgMp7k (2013): the seven spots lie on a circle around Snowhill. (R) The exact place is ours: beside a road (road_graph.json), on flat ground, 1.5 m clear of every placed object",
+        "heading": "(R) not recorded",
         "live_event": "picked up only for quest 3959900"
       }
     },
@@ -33377,8 +33378,8 @@
       "heading": 3.1,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) beside a road of Snowhill (road_graph.json), on flat ground, 1.5 m clear of every placed object",
-        "heading": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
+        "position": "YouTube l7xPVbgMp7k (2013): the seven spots lie on a circle around Snowhill. (R) The exact place is ours: beside a road (road_graph.json), on flat ground, 1.5 m clear of every placed object",
+        "heading": "(R) not recorded",
         "live_event": "picked up only for quest 3959900"
       }
     },
@@ -33395,8 +33396,44 @@
       "heading": -1.2,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) beside a road of Snowhill (road_graph.json), on flat ground, 1.5 m clear of every placed object",
-        "heading": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
+        "position": "YouTube l7xPVbgMp7k (2013): the seven spots lie on a circle around Snowhill. (R) The exact place is ours: beside a road (road_graph.json), on flat ground, 1.5 m clear of every placed object",
+        "heading": "(R) not recorded",
+        "live_event": "picked up only for quest 3959900"
+      }
+    },
+    {
+      "id": 101322,
+      "live_event": "eight_bit_month",
+      "pool_key": "quest-lost-meep",
+      "zone_definition_id": 1,
+      "position": [
+        281.71,
+        26.42,
+        392.46
+      ],
+      "heading": 2.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "YouTube l7xPVbgMp7k (2013): the seven spots lie on a circle around Snowhill. (R) The exact place is ours: beside a road (road_graph.json), on flat ground, 1.5 m clear of every placed object",
+        "heading": "(R) not recorded",
+        "live_event": "picked up only for quest 3959900"
+      }
+    },
+    {
+      "id": 101323,
+      "live_event": "eight_bit_month",
+      "pool_key": "quest-lost-meep",
+      "zone_definition_id": 1,
+      "position": [
+        53.33,
+        19.87,
+        311.99
+      ],
+      "heading": -0.8,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "YouTube l7xPVbgMp7k (2013): the seven spots lie on a circle around Snowhill. (R) The exact place is ours: beside a road (road_graph.json), on flat ground, 1.5 m clear of every placed object",
+        "heading": "(R) not recorded",
         "live_event": "picked up only for quest 3959900"
       }
     }

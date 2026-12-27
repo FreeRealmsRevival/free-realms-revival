@@ -2661,6 +2661,10 @@
    "reason": "Quest 3959900 (Misplaced Meeps) gives the Black Meep directly; a second goal would give a second pet."
   },
   {
+   "item_id": 910311,
+   "reason": "Momma Meepster sells the Meep for coins after quest 3959900."
+  },
+  {
    "item_ids": [
     2171,
     2172,

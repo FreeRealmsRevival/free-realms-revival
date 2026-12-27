@@ -68,23 +68,23 @@
     }
   },
   "coverage": {
-    "vendor_keys_total": 205,
-    "vendors_with_item_ids": 175,
+    "vendor_keys_total": 206,
+    "vendors_with_item_ids": 176,
     "vendors_without_item_ids": 30,
     "wiki_npc_pages_with_sells_lists": 94,
     "unique_wiki_stock_names": 1133,
     "named_video_stock_claims_without_item_id": 0,
     "named_content_stock_claims": 11,
     "item_names_considered": 1145,
-    "items_resolved": 2494,
+    "items_resolved": 2495,
     "items_ambiguous": 18,
     "items_unmatched": 82,
     "unique_name_id_matches_missing_from_startup": 0,
     "no_exact_name_id_match": 81,
     "member_only_flags_recovered": 0,
-    "items_with_stores_price": 2494,
+    "items_with_stores_price": 2495,
     "mapped_items_without_stores_price": 0,
-    "vendors_with_runtime_item_ids": 175,
+    "vendors_with_runtime_item_ids": 176,
     "t797_pet_kit_rows": 326,
     "reconstructed_vendors": 69,
     "reconstructed_stock_rows": 411,
@@ -101444,6 +101444,53 @@
             "kind": "stores.json",
             "item_id": 41180,
             "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        }
+      ]
+    },
+    {
+      "npc_id": 9500000757,
+      "npc_name": "Momma Meepster",
+      "npc_content_file": "snowhill.json",
+      "vendor_stock_description": "The Meep pet, after her quest, in 8-Bit Month.",
+      "stock_completeness": "all_named_evidence_items_mapped",
+      "item_ids": [
+        910311
+      ],
+      "items": [
+        {
+          "item_id": 910311,
+          "item_name": "Meep",
+          "source_stock_name": "Meep",
+          "item_name_id": 5102418,
+          "purchase_price_coins": 25000,
+          "member_price_coins": 22500,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): 25,000 coins, 22,500 for members.",
+          "source_tags": [
+            "wiki",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "claim": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): Momma Meepster offers the Meep after Misplaced Meeps."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 5102418,
+            "english_text": "Meep",
+            "class": 0,
+            "min_profile_rank": 0,
+            "item_type": 2,
+            "mapping_policy": "(R) our own item row 910311"
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 910311,
+            "scope": "wiki price"
           },
           "runtime_eligible": true
         }
