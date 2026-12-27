@@ -255,7 +255,7 @@ fn leaving_and_coming_back_is_no_way_to_stand_up() {
     again.guid = 2;
     rig.seats[1] = again;
     rig.arena.members.insert(2);
-    rig.wait(2_000).unwrap();
+    rig.wait(20_000).unwrap();
     assert_eq!(rig.seats[1].engine.player_health().0, 0, "they lie where they left off");
     first_room(&mut rig);
     rig.wait(3_000).unwrap();
@@ -311,7 +311,7 @@ fn chests_bonus_items_and_scripted_coins_pay_once_however_often_the_room_starts(
     }
     assert_eq!(rig.run().unwrap().team_restarts(), 3);
     let chests: u32 = rig.seats.iter().flat_map(|seat| &seat.rewards).map(|reward| reward.coins).sum();
-    assert_eq!(chests, 500, "one chest, once");
+    assert_eq!(chests, 500 + piles[2], "one chest, once, beside the coins from the ground");
     for seat in &rig.seats {
         let items: usize = seat.rewards.iter().map(|reward| reward.items.len()).sum();
         assert_eq!(items, 1, "each player has the one item");

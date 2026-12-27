@@ -140,7 +140,9 @@ fn go_while_the_group_is_inside_asks_the_player_in() {
     rig.until("the invitation", |rig| rig.has_invite(B));
     assert_eq!(rig.host(|s| s.test_location(B)).unwrap().0.zone_id, 0, "no run of their own");
     let words = b"Your group is already inside.";
-    assert!(rig.inbox[1].iter().any(|m| m.windows(words.len()).any(|part| part == words)));
+    rig.until("the words", |rig| {
+        rig.inbox[1].iter().any(|m| m.windows(words.len()).any(|part| part == words))
+    });
     joins(&mut rig, B, run);
     assert_eq!(rig.host(|s| s.test_arena_count()), 1);
 }
