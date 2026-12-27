@@ -64,7 +64,7 @@ mod tests {
 
     /// Every challenge of the server opens the common start window.
     #[test]
-    fn every_challenge_is_offered_with_a_start_and_a_result() {
+    fn every_challenge_is_offered_with_a_start() {
         let content = concat!(env!("CARGO_MANIFEST_DIR"), "/../../prototype/osfr-tools/data/content");
         let content = Challenges::load(content.as_ref()).unwrap().unwrap();
         assert!(content.rows().count() > 50);
@@ -77,7 +77,7 @@ mod tests {
             });
             let offer = offer.unwrap_or_else(|| panic!("challenge {} has no offer", row.id));
             assert_eq!((offer.game, offer.kind), (row.id as i32, osfr_tools::world_challenge::TYPE_ID));
-            assert!(offer.results && !offer.micro && !offer.hidden && offer.battle.is_none(), "{}", row.id);
+            assert!(!offer.micro && !offer.hidden && offer.battle.is_none(), "{}", row.id);
         }
     }
 }

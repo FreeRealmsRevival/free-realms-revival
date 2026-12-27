@@ -18,7 +18,10 @@ use crate::{
 };
 use freerealms_net::{
     text,
-    wire::minigame::{self, Bundle, News, Offer, Prize, Score, kind},
+    wire::{
+        minigame::{self, Bundle, News, Offer, Prize, Score, kind},
+        server::world_challenge::TYPE_ID as CHALLENGE,
+    },
 };
 use glam::Vec2;
 
@@ -102,9 +105,10 @@ pub struct Lifecycle {
     run: Option<Run>,
 }
 
-/// Games whose features show the result themselves.
+/// Games whose features show the result themselves, or that have none. For a challenge in the world the server asks
+/// for no window only because the original client crashed on it; here the player sees what they won.
 pub fn own_result(offer: &Offer) -> bool {
-    !offer.results || matches!(offer.kind, kind::RACING | kind::DERBY)
+    !offer.results && offer.kind != CHALLENGE || matches!(offer.kind, kind::RACING | kind::DERBY)
 }
 
 /// What stands at the top from a Quit until the server has answered it.
