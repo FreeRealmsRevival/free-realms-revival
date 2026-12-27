@@ -2,10 +2,11 @@
 //! watered every day. It isn't sold any more, but the client still has its texts and models.
 //!
 //! The rules and the sums are those of the players' wiki (freerealms.fandom.com, Jackpot Plant):
-//! the water halves after 4 hours, is gone after 14, and the plant withers after 24, a size smaller;
-//! it buds 12 hours after planting or the last harvest and blooms after 24. (R) After how many
-//! harvests it grows is not written anywhere. No clock here: the caller passes the time, in unix
-//! seconds.
+//! the water halves after 4 hours and is gone after 14; it buds 12 hours after planting or the last
+//! harvest and blooms after 24. The wiki lets it wither after 24 hours without water, a size smaller.
+//! (R) Ours withers after 36: at 24 it withered in the moment it bloomed, for whoever comes once a day.
+//! (R) After how many harvests it grows is not written anywhere. No clock here: the caller passes the
+//! time, in unix seconds.
 use serde::{Deserialize, Serialize};
 
 /// `coin_plant` in `farm.json`.
@@ -19,6 +20,7 @@ pub struct PlantContent {
     pub life: u64,
     pub half_empty: u64,
     pub empty: u64,
+    /// (R) Later than `blooms`.
     pub withers: u64,
     pub buds: u64,
     pub blooms: u64,
@@ -38,6 +40,7 @@ impl PlantContent {
     pub fn sound(&self) -> bool {
         (1..=self.empty).contains(&self.half_empty)
             && self.empty <= self.withers
+            && self.blooms < self.withers
             && self.buds <= self.blooms
             && self.blooms > 0
             && self.harvests_to_grow > 0
@@ -77,11 +80,11 @@ impl Plant {
         plant
     }
 
-    /// How many days it has gone without water too long, and the size that is left.
+    /// The size that is left when it has gone without water too long; it loses one each time.
     fn withered(&self, content: &PlantContent, now: u64) -> Option<usize> {
-        let days = now.saturating_sub(self.watered) / content.withers.max(1);
-        let size = u64::from(self.size.min(2)).saturating_sub(days);
-        (days > 0).then_some(size as usize)
+        let times = now.saturating_sub(self.watered) / content.withers.max(1);
+        let size = u64::from(self.size.min(2)).saturating_sub(times);
+        (times > 0).then_some(size as usize)
     }
 
     fn over(&self, content: &PlantContent, now: u64) -> bool {
@@ -179,11 +182,23 @@ mod tests {
             plant.model
         };
         assert_eq!([0, 4, 12, 14].map(&mut at), [2160, 2161, 2165, 2195]);
-        assert_eq!([24, 48, 72].map(&mut at), [2172, 2179, 2179]);
-        assert_eq!(plant.click(&content, START + 25 * HOUR), Care::Revived);
+        assert_eq!([24, 36, 72, 108].map(&mut at), [2196, 2172, 2179, 2179]);
+        assert_eq!(plant.click(&content, START + 37 * HOUR), Care::Revived);
         assert_eq!((plant.size, plant.model), (1, 2166));
-        assert!(matches!(plant.click(&content, START + 25 * HOUR + 60), Care::Waits(_)));
-        assert_eq!(plant.click(&content, START + 26 * HOUR), Care::Watered);
+        assert!(matches!(plant.click(&content, START + 37 * HOUR + 60), Care::Waits(_)));
+        assert_eq!(plant.click(&content, START + 38 * HOUR), Care::Watered);
+    }
+
+    #[test]
+    fn who_comes_once_a_day_at_the_same_time_gets_the_coins() {
+        let content = content();
+        let mut plant = Plant::new(&content, START);
+        for day in 1..30 {
+            let now = START + day * 24 * HOUR;
+            assert!(matches!(plant.click(&content, now), Care::Harvested(_)), "day {day}");
+            assert_eq!(plant.click(&content, now), Care::Watered);
+        }
+        assert_eq!(plant.size, 2);
     }
 
     #[test]

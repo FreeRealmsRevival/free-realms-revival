@@ -176,6 +176,9 @@ const IDLE_ANIMATION: i32 = 1;
 const FLOOR_ROW: i32 = 1913;
 /// (R) The floor is about 15 m wide (its collision mesh), and a box reaches in a circle.
 const FLOOR_RANGE_M: f32 = 7.6;
+/// (R) How far under and over the floor's place the feet of a dancer may be: a jump goes on, but the
+/// storeys below and above stand still.
+const FLOOR_HEIGHT_M: std::ops::RangeInclusive<f32> = -1.0..=3.0;
 /// A dance step never lasts less than this (R), whatever the blend leaves of the clip.
 const MIN_STEP_MS: u32 = 1_000;
 
@@ -761,6 +764,7 @@ pub struct Floor {
     pub guid: u64,
     pub zone: ZoneInstance,
     pub position: [f32; 3],
+    pub scale: f32,
 }
 
 impl Placed {
@@ -942,7 +946,9 @@ impl Boomboxes {
         let same = |b: &Placed, floor: &Floor| b.floor && b.guid == floor.guid && b.zone == floor.zone;
         for b in self.live.iter_mut().filter(|b| b.floor) {
             match floors.iter().find(|floor| same(b, floor)) {
-                Some(floor) => b.position = floor.position,
+                Some(floor) => {
+                    (b.position, b.range_m) = (floor.position, FLOOR_RANGE_M * floor.scale);
+                }
                 None => self.released.extend(b.release()),
             }
         }
@@ -962,7 +968,7 @@ impl Boomboxes {
                 ends_ms: None,
                 seen_by: BTreeSet::new(),
                 priority: row.priority,
-                range_m: FLOOR_RANGE_M,
+                range_m: FLOOR_RANGE_M * floor.scale,
                 transform: None,
                 dance: Dance::new(Arc::clone(row)),
                 live_event: None,
@@ -1157,6 +1163,10 @@ impl Boomboxes {
                 let dz = player.position[2] - placed.position[2];
                 let distance = dx.hypot(dz);
                 if distance > placed.range_m {
+                    continue;
+                }
+                let above = player.position[1] - placed.position[1];
+                if placed.floor && !FLOOR_HEIGHT_M.contains(&above) {
                     continue;
                 }
                 // (R) Mission stealth depends on the visible Manguana disguise.
@@ -1716,7 +1726,7 @@ mod tests {
         let next_door = ZoneInstance { instance_id: 10, ..HOUSE };
         let who = [(1, 1, 5.0, 0.0, HOUSE), (2, 1, 9.0, 0.0, HOUSE), (3, 1, 5.0, 0.0, next_door)];
         let mut players = world(16, &who);
-        let floor = Floor { guid: 77, zone: HOUSE, position: [0.0, 1.0, 0.0] };
+        let floor = Floor { guid: 77, zone: HOUSE, position: [0.0, 1.0, 0.0], scale: 1.0 };
         let started = |sends: &Sends, session: u64, dancer: u64| {
             steps(sends, session).concat().iter().any(|(guid, _)| *guid == dancer + 600)
         };
@@ -1730,6 +1740,16 @@ mod tests {
         live.follow_floors(&[]);
         assert_eq!(idles(&live.tick(1_200, &mut players), 1), [601, 602], "both dancers stand again");
         assert!(live.tick(9_000, &mut players).is_empty());
+        // The people stand at a height of 1 m: a storey above or below the floor nobody dances.
+        for height in [-3.0, 5.0] {
+            live.follow_floors(&[Floor { position: [0.0, height, 0.0], ..floor }]);
+            assert!(!started(&live.tick(10_000, &mut players), 1, 1), "floor at {height}");
+        }
+        live.follow_floors(&[Floor { scale: 0.5, ..floor }]);
+        assert!(!started(&live.tick(10_100, &mut players), 1, 1), "beside a small floor");
+        live.follow_floors(&[Floor { scale: 1.5, ..floor }]);
+        let wide = live.tick(10_200, &mut players);
+        assert!(started(&wide, 1, 1) && started(&wide, 1, 2), "a big floor holds both");
     }
 
     #[test]

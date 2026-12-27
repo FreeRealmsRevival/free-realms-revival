@@ -424,6 +424,11 @@ If you keep your present world, this is different for your players until the ser
 
 Ask your players to change to a job other than Pet Trainer before you go back. We haven't tried it with Pet Trainer as the active job.
 
+Going back from 0.8.1 to 0.8.0 or older also changes this in houses until the server runs 0.8.1 again:
+
+- A Jackpot Plant is only an ornament, and can go back into the bag. If it stays, its 30 days go on, and it withers without water.
+- Teleporters pair in the old way, not in the order in which they were put down.
+
 ## Bring your launcher world along (Windows)
 
 Close the game, then import into a new server:

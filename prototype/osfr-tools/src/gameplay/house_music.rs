@@ -18,8 +18,8 @@ const DANCE_FLOOR: i32 = 1839;
 
 struct Playing {
     animation: i32,
-    /// Where a dance floor lies; `None` for the other pieces.
-    floor: Option<[f32; 3]>,
+    /// Where a dance floor lies, and its scale; `None` for the other pieces.
+    floor: Option<([f32; 3], f32)>,
 }
 
 /// House and actor -> what runs there, for the houses of this world.
@@ -34,8 +34,8 @@ fn play(actor: u64, animation: i32) -> Vec<u8> {
     crate::encounter::animation(actor, animation, true)
 }
 
-/// The dance floors that run now: house, actor and place.
-pub fn dance_floors() -> Vec<(u64, u64, [f32; 3])> {
+/// The dance floors that run now: house, actor, and place with scale.
+pub fn dance_floors() -> Vec<(u64, u64, ([f32; 3], f32))> {
     let running = playing();
     running.iter().filter_map(|(&(house, actor), now)| Some((house, actor, now.floor?))).collect()
 }

@@ -1091,6 +1091,18 @@ fn a_jackpot_plant_lives_in_the_house_and_cannot_go_back_into_the_bag() {
     assert_eq!(plants(&saved), plants(&game.state()));
     assert!(plants(&saved).contains_key(&plant));
     assert!(owned(&game, PLANT).is_empty());
+
+    // An older release picked the piece up and left its notes: they go when the owner comes in.
+    let mut state = saved;
+    let house = state.housing.as_mut().unwrap().lots.iter_mut().find(|saved| saved.lot_guid == lot).unwrap();
+    house.fixtures.retain(|fixture| fixture.fixture_guid != plant);
+    house.count = house.fixtures.len() as u32;
+    house.farm.as_mut().unwrap().pads.push(plant);
+    let mut game = Gameplay::load(&content.0, Some(state)).unwrap();
+    go_in(&mut game);
+    let lots = game.state().housing.unwrap().lots;
+    let farm = lots.into_iter().find(|saved| saved.lot_guid == lot).unwrap().farm.unwrap();
+    assert!(farm.plants.is_empty() && farm.pads.is_empty());
 }
 
 /// A live edit and a re-entry use the same native actor GUID and material. Furniture,
@@ -2744,4 +2756,6 @@ fn the_tool_shed_gives_tools_and_each_does_its_own_work() {
     let tilled = send(&mut game, click(fixture_actor_guid(first)));
     assert!(tilled.changed && !tilled.replies.contains(&removal(fixture_actor_guid(first))), "the bed stays");
     assert_eq!((count(&game), farm_of(&game).beds.contains_key(&first)), (0, false), "fresh soil from the bag");
+    let left = game.handle_in_world(&LEAVE, &character(), 100_000).unwrap();
+    assert!(left.replies.contains(&removal(shed)), "the shed goes with the farm");
 }

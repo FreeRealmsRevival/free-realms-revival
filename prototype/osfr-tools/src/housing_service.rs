@@ -1667,8 +1667,8 @@ impl HousingService {
     }
 
     /// Where the piece behind an actor stands in the lot; `None` when it was taken away.
-    pub(crate) fn place_of(&self, house: u64, actor: u64) -> Option<[f32; 3]> {
-        self.housing.fixture_position(house, actor & !FIXTURE_ACTOR_BIT)
+    pub(crate) fn place_of(&self, house: u64, actor: u64) -> Option<([f32; 3], f32)> {
+        self.housing.fixture_place(house, actor & !FIXTURE_ACTOR_BIT)
     }
 
     /// The launch pad under `position` for a visitor who is not decorating: where it lies, and its
@@ -2547,6 +2547,7 @@ impl HousingService {
         {
             surfaces::replay(&mut actors, &scene.name, &lot, false)?;
         }
+        actors.extend(self.tool_shed(&lot).map(|_| FixtureActor::Remove(farm_tools::SHED)));
         self.end_visit(actor_guid);
         Ok(ServiceOutcome {
             zone_change: Some(HousingZoneChange::ReturnToPreviousZone {

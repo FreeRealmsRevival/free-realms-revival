@@ -83,14 +83,15 @@ pub(super) fn tick(world: &mut SharedWorld, sessions: &mut SessionMap, now_ms: u
     }
 }
 
-/// The dance floors that run in houses with somebody in them.
+/// The dance floors that run in houses with somebody in them. Whoever is still loading has no row in
+/// the registry (`zone_out` takes it away when the scene changes), so every row found is in the house.
 fn running_floors(world: &SharedWorld, sessions: &SessionMap) -> Vec<Floor> {
     let floors = osfr_tools::gameplay::dance_floors();
-    let place = |(house, guid, position)| {
+    let place = |(house, guid, (position, scale))| {
         let zone = (sessions.values())
             .filter(|session| session.gateway.visiting_house() == Some(house))
             .find_map(|session| Some(world.players.get(session.id)?.zone))?;
-        Some(Floor { guid, zone, position })
+        Some(Floor { guid, zone, position, scale })
     };
     floors.into_iter().filter_map(place).collect()
 }

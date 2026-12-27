@@ -6,7 +6,7 @@ use crate::farm::{Deed, FarmContent, TOPSOIL, Work};
 use crate::farm_tool::{self, Task, Tool};
 
 /// The shed is no piece of furniture, so it has the actor guid of the fixture 0, which can't exist.
-const SHED: u64 = FIXTURE_ACTOR_BIT;
+pub(super) const SHED: u64 = FIXTURE_ACTOR_BIT;
 
 fn window(packet: Vec<u8>) -> FarmDone {
     FarmDone { window: Some(FarmWindow { seeds: Vec::new(), packet }), ..FarmDone::default() }

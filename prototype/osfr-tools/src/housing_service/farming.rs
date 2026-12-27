@@ -149,6 +149,7 @@ impl HousingService {
     /// The Jackpot Plants that the owner has put down begin to live. A free piece of the creative
     /// catalog stays an ornament.
     pub fn start_plants(&mut self, actor: u64, house: u64, now: u64) {
+        self.housing.drop_stale_notes(house);
         let Some(content) = self.farm.clone() else { return };
         let Some(rules) = &content.coin_plant else { return };
         let Some((fixtures, _)) = self.housing.visit_fixtures(actor, house) else { return };

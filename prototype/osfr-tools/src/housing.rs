@@ -1022,8 +1022,19 @@ impl Housing {
         Ok(lot.farm.get_or_insert_default())
     }
 
-    pub(crate) fn fixture_position(&self, house: u64, fixture: u64) -> Option<[f32; 3]> {
-        Some(self.lots.get(&house)?.fixtures.get(&fixture)?.transform.position)
+    /// Where a piece stands, and its scale.
+    pub(crate) fn fixture_place(&self, house: u64, fixture: u64) -> Option<([f32; 3], f32)> {
+        let at = &self.lots.get(&house)?.fixtures.get(&fixture)?.transform;
+        Some((at.position, at.scale))
+    }
+
+    /// Drop the notes of plants and teleporters that are gone: an older release picks the piece up
+    /// and leaves its note.
+    pub(crate) fn drop_stale_notes(&mut self, house: u64) {
+        if let Some(Lot { farm: Some(farm), fixtures, .. }) = self.lots.get_mut(&house) {
+            farm.plants.retain(|guid, _| fixtures.contains_key(guid));
+            farm.pads.retain(|guid| fixtures.contains_key(guid));
+        }
     }
 
     /// A teleporter was put down, by the owner or by somebody who may build here.
