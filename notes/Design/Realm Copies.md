@@ -1,11 +1,11 @@
 ---
 type: design
 updated: 2026-12-27
-status: proposed; lead review required before any code
+status: accepted for 0.8.1; steps 1 to 3 written, see the last section
 ---
 # Realm copies
 
-How one community server grows past what one game server process holds. Off by default: `copies = 1` is today's server, unchanged. Numbers are from simulated players on one fast Mac. Everything marked (R) is our own choice, not a fact about the original game.
+How one community server grows past what one game server process holds. Off by default: `worlds = 1` is today's server, unchanged. Numbers are from simulated players on one fast Mac. Everything marked (R) is our own choice, not a fact about the original game.
 
 ## Why, and when not
 The game server does its work in one loop, so it uses one processor core. More cores do not help one process; a second process does. One process first: on 27 December 100 simulated players walked, travelled and fought with 0.41 of a fast core, in three runs of three. Copies are for hosts who fill that, not for the ordinary host.
@@ -65,3 +65,12 @@ Several machines need one place that can say yes to only one of them. A shared f
 4. Trial with 2 × 100 simulated players, a kill of one copy in the middle, and two real clients.
 
 **Recommendation:** build step 1 to 3 only when a real server is full. Until then `--paged-terrain`, the clear refusal at a full server, and hosting advice help more people.
+
+## As built (27 December)
+Code: `playing.rs` (locks), `osfr_gateway/copies.rs`, `places.rs` (`Copies`), `freerealms_server/run.rs`. Proof: `scripts/stress/copies.py`. What differs from the text above:
+- The setting is `worlds` with `worlds_port`; players read "world 2".
+- The list of open houses is written by every world under a lock. Only clubs, community goals and events belong to world 1.
+- Only a friend is told in which world somebody is. "Go to friend" and the next login that follows it are not built: friends in a world draw a player there at every PLAY in any case.
+- Each world finishes the trades that a killed one left, when somebody wants one of the two characters.
+- A login ticket is good for one world only, and a kick reaches the others through a small file beside the locks.
+- Card tournaments and leaderboards are not on this branch. When both are joined they need "only in world 1" too (`playing::is_first`).

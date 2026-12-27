@@ -227,6 +227,50 @@ import a world. A character that used a cheat is marked too, admins included: se
 plain files on your computer. They help an honest host tell players the truth; they are not proof, because anyone
 can change their own server and its files.
 
+## Several worlds
+
+**Most servers do not need this, and a small computer gains nothing from it.** One game server uses one processor core. If that is not
+enough for your players, a computer with more cores can run several game servers beside each other, all with the same players, characters and
+friends. Each is a world of its own: players see and meet only those in the same one.
+
+Each world needs a **full processor core** and about **830 MB of memory, plus 6 MB for each player**. Keep one more core for the rest. With 2
+processors and 2 GB you would only split your players up and make the server slower, so `setup` and `doctor` refuse it. First look whether one world is
+really full: `freerealms-server status`.
+
+> **New, and tried only with simulated players on one Mac.** Nobody has played on a server with several worlds yet, and none ran on a rented computer.
+
+Stop the server, then:
+
+```sh
+freerealms-server setup --yes --worlds 2
+```
+
+This writes two lines into `server.conf`. `max_players` now counts for each world:
+
+```
+worlds = 2
+worlds_port = 20051
+```
+
+Open more ports, in your firewall and at your provider: **UDP 20051** for world 2, 20052 for world 3 and so on, and for the card game **TCP 17783**, 17784
+and so on.
+
+**Where a player lands** is decided when they press PLAY: first the world they have just been in, if their line broke; then the one with most of their
+friends and club members; then the fullest one that still has room to spare. To change worlds, a player leaves the game and presses PLAY again. If all are full, the
+launcher says so.
+
+| The same in all worlds | Only within one world | Only in world 1 |
+|---|---|---|
+| characters, coins, items, houses, mail | seeing each other, groups, trades, duels, battles | changing a club: all others show it |
+| friends list, with those in other worlds shown as online | private messages and public chat | community goals and events |
+| shop stock, marketplace, codes, bans, mutes, kicks | friend requests | the players shown in the admin panel |
+
+If one world crashes, its players can go to another one at once, and it starts again by itself. They lose what they would lose with one world: a few
+seconds of their place.
+
+**To go back to one world,** stop the server and use `--worlds 1`. Your world stays as it is. **Do that before you go back to version 0.8.0 or
+older:** those versions do not know the two lines and do not start with them.
+
 ## Rude words
 
 New characters and guilds cannot have a rude name. In chat, letters, guild messages and the texts of listed houses, rude
