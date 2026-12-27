@@ -1868,6 +1868,7 @@ impl Gameplay {
         }
         (self.pad_flight, self.house_race) = (None, None);
         self.harley = None;
+        self.forget_rampage_steps();
         self.quest_markers.spawned.clear();
         if self.direct_quests && let Some(engine) = &mut self.npc_quests {
             engine.drop_open_offer();
@@ -2088,6 +2089,7 @@ impl Gameplay {
             out.replies.extend(view.refresh()?);
         }
         self.tick_snowman(now_ms, &mut out)?;
+        self.tick_rampage(character, now_ms, &mut out);
         self.tick_gathering_nodes(now_ms, &mut out)?;
         self.tick_live_placements(now_ms, &mut out); // world visibility only, never saved
         self.tick_farm(character.guid, &mut out)?;

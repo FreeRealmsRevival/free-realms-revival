@@ -33,6 +33,14 @@
       "source": "Fanbyte wiki, FR_Quest:The_Great_Scare and fr_minigame:The_Pumpkin_Prince (search extracts of 2026-12-27): Ghost Hunter in Pixiewood Hills gives it; every half hour a message to the whole world names the town the Pumpkin Prince terrorizes, Snowhill, Bristlewood or Stillwater Crossing. The line is Global.Text 416809. (R) The towns take turns, he stays 25 minutes, and he comes at a quarter past and a quarter to, between the dance-offs."
     },
     {
+      "key": "rampage",
+      "during": "festival_of_hearts",
+      "every_minutes": 15,
+      "offset_minutes": 5,
+      "minutes": 5,
+      "source": "Global.Text 427227 'Stick around Merry Vale, and you'll be sure to see Stone Heart and his minions stomping about.' and 427507 'during Stone Heart's Rampage'; the wiki has him on the town's main path every 15 minutes. (R) He walks for 5 minutes, from 5, 20, 35 and 50 minutes past the hour."
+    },
+    {
       "key": "sides_wilds",
       "during": "herorealms",
       "every_minutes": 8640,

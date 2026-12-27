@@ -77477,6 +77477,168 @@
       "position_w": null
     },
     {
+      "spawn_guid": 100000095463,
+      "live_event": "rampage",
+      "legacy_npc_id": null,
+      "model_id": 2063,
+      "model_file_name": "event_valentines_flying_heart_01.adr",
+      "name": "Love Potion",
+      "name_string_id": 427137,
+      "position": [
+        -1112.0,
+        -39.84,
+        -389.0
+      ],
+      "heading": 0.0,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 427137 'Love Potion'; 427507 'can be found scattered around Merry Vale during Stone Heart's Rampage'; Models.txt 2063."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The potion bottle has no model id, so the festival's flying heart marks the place. The place is ours, on open ground beside the main path by the terrain files."
+        }
+      ],
+      "position_w": null
+    },
+    {
+      "spawn_guid": 100000095464,
+      "live_event": "rampage",
+      "legacy_npc_id": null,
+      "model_id": 2063,
+      "model_file_name": "event_valentines_flying_heart_01.adr",
+      "name": "Love Potion",
+      "name_string_id": 427137,
+      "position": [
+        -1122.5,
+        -39.61,
+        -396.0
+      ],
+      "heading": 0.0,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 427137 'Love Potion'; 427507 'can be found scattered around Merry Vale during Stone Heart's Rampage'; Models.txt 2063."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The potion bottle has no model id, so the festival's flying heart marks the place. The place is ours, on open ground beside the main path by the terrain files."
+        }
+      ],
+      "position_w": null
+    },
+    {
+      "spawn_guid": 100000095465,
+      "live_event": "rampage",
+      "legacy_npc_id": null,
+      "model_id": 2063,
+      "model_file_name": "event_valentines_flying_heart_01.adr",
+      "name": "Love Potion",
+      "name_string_id": 427137,
+      "position": [
+        -1125.5,
+        -39.94,
+        -415.0
+      ],
+      "heading": 0.0,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 427137 'Love Potion'; 427507 'can be found scattered around Merry Vale during Stone Heart's Rampage'; Models.txt 2063."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The potion bottle has no model id, so the festival's flying heart marks the place. The place is ours, on open ground beside the main path by the terrain files."
+        }
+      ],
+      "position_w": null
+    },
+    {
+      "spawn_guid": 100000095466,
+      "live_event": "rampage",
+      "legacy_npc_id": null,
+      "model_id": 2063,
+      "model_file_name": "event_valentines_flying_heart_01.adr",
+      "name": "Love Potion",
+      "name_string_id": 427137,
+      "position": [
+        -1113.0,
+        -39.94,
+        -414.5
+      ],
+      "heading": 0.0,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 427137 'Love Potion'; 427507 'can be found scattered around Merry Vale during Stone Heart's Rampage'; Models.txt 2063."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The potion bottle has no model id, so the festival's flying heart marks the place. The place is ours, on open ground beside the main path by the terrain files."
+        }
+      ],
+      "position_w": null
+    },
+    {
+      "spawn_guid": 100000095467,
+      "live_event": "rampage",
+      "legacy_npc_id": null,
+      "model_id": 2063,
+      "model_file_name": "event_valentines_flying_heart_01.adr",
+      "name": "Love Potion",
+      "name_string_id": 427137,
+      "position": [
+        -1120.5,
+        -39.76,
+        -426.0
+      ],
+      "heading": 0.0,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 427137 'Love Potion'; 427507 'can be found scattered around Merry Vale during Stone Heart's Rampage'; Models.txt 2063."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The potion bottle has no model id, so the festival's flying heart marks the place. The place is ours, on open ground beside the main path by the terrain files."
+        }
+      ],
+      "position_w": null
+    },
+    {
+      "spawn_guid": 100000095468,
+      "live_event": "rampage",
+      "legacy_npc_id": null,
+      "model_id": 2063,
+      "model_file_name": "event_valentines_flying_heart_01.adr",
+      "name": "Love Potion",
+      "name_string_id": 427137,
+      "position": [
+        -1105.5,
+        -39.74,
+        -435.0
+      ],
+      "heading": 0.0,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 427137 'Love Potion'; 427507 'can be found scattered around Merry Vale during Stone Heart's Rampage'; Models.txt 2063."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The potion bottle has no model id, so the festival's flying heart marks the place. The place is ours, on open ground beside the main path by the terrain files."
+        }
+      ],
+      "position_w": null
+    },
+    {
       "spawn_guid": 100000095450,
       "live_event": "snow_days",
       "legacy_npc_id": null,

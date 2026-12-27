@@ -29,6 +29,7 @@ use crate::world_events::WorldEventCommand;
 use std::fs;
 
 mod presents;
+mod stone_heart;
 mod truffles;
 pub(super) use truffles::Batch as TruffleBatch;
 pub use presents::Presents;
@@ -101,6 +102,7 @@ pub(super) struct EventWatch {
     // PC 421164: ammunition is a temporary buff, not a tradable Snowball.
     snowballs_until: u64,
     toppling: Option<(u64, u64)>,
+    rampage: stone_heart::Rampage,
 }
 
 impl Gameplay {

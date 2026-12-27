@@ -559,6 +559,17 @@ impl EventCalendar {
         }
     }
 
+    /// How far an open visit is, from 0 to 1; `None` while it is closed.
+    pub(crate) fn visit_progress(&self, key: &str, areas: &ClientAreas, unix_ms: u64) -> Option<f32> {
+        let visit = self.content.visits.iter().find(|visit| visit.key == key)?;
+        if !self.is_running(key, areas, unix_ms) {
+            return None;
+        }
+        let since = (areas.local_minute(unix_ms) - i64::from(visit.offset_minutes)).rem_euclid(i64::from(visit.every_minutes));
+        let ms = since as u64 * 60_000 + unix_ms % 60_000;
+        Some(ms as f32 / (visit.minutes as f32 * 60_000.0))
+    }
+
     /// The current run and its one-based local day for a staged event. A hand opening
     /// outside the dated season, or a short rotation, has no daily schedule (catch-up).
     /// A rotation gets its own start even if adjacent turns name the same event.

@@ -804,7 +804,6 @@ fn shipped_achievement_rules_join_every_title_by_name() {
 /// exist. The first segment after `waiting:` is the key; a new waiting row must be listed here.
 const WAITING: &[(&str, &str)] = &[
     ("enemy_missing", "no enemy of that name exists in the enemy or fight files"),
-    ("love_arrows_hit_stone_heart", "the Stone Heart arrow game is not built"),
     // A68: live 2014 rows with no counter yet.
 ];
 
@@ -1013,7 +1012,7 @@ fn every_achievement_has_a_trigger_or_a_stated_reason() {
             | "tcg_battle_margin" | "tcg_game_turns" | "tcg_point_margin" | "join_dance_team" | "job_rank_max" | "opening_complete"
             | "pets_owned" | "mounts_owned" | "recipes_all" | "style_card_equipped"
             | "coins_rewarded" | "marketplace_visited" | "costume_shop_visited" | "cow_tipped"
-            | "rocket_launched" | "pvp_duel_won" | "pvp_duel_won_with_gleam" | "pvp_duel_won_with_gloam" | "pvp_duel_won_with_buff" | "house_visited" | "house_customized" | "house_items_max" => {}
+            | "rocket_launched" | "love_arrows_hit_stone_heart" | "pvp_duel_won" | "pvp_duel_won_with_gleam" | "pvp_duel_won_with_gloam" | "pvp_duel_won_with_buff" | "house_visited" | "house_customized" | "house_items_max" => {}
             other => problems.push(format!("{name}: unknown counter kind {other}")),
         }
         if threshold.is_none_or(|t| t == 0) {
