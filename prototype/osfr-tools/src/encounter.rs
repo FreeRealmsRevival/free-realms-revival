@@ -182,7 +182,7 @@ pub struct ActiveEncounter {
     /// Personal collection crates spent in this instance, not the group's shared run.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub material_nodes: BTreeSet<u64>,
-    /// The director's saved run, so a relog resumes the fight (`director::RunSave`, P5's).
+    /// The director's saved run (`director::RunSave`, P5's), which says what a login resumes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub run_save: Option<Box<director::RunSave>>,
 }

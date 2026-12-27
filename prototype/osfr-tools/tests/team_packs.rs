@@ -137,3 +137,30 @@ fn soup_for_everyone_is_won_by_every_size_of_group() {
         .collect();
     play_all("plus-dungeon-soup", 3_540_011, 4, &rows);
 }
+
+/// The ducks want soup, not players: with a team that only stands there they reach their kettles, and
+/// the room starts again. (A real run with ten idle players had shown them round the players instead.)
+#[test]
+fn nobody_keeps_the_ducks_from_the_kettles_by_standing_there() {
+    let world = world("plus-dungeon-soup");
+    let jobs = jobs(&world, 3, 4);
+    let mut rig = TeamRig::enter(&world.engine, 3_540_011, &home(), &jobs).unwrap();
+    let run = rig.run().unwrap();
+    let kettles: Vec<_> = run.definition().roster.iter().filter(|slot| slot.key.starts_with("kettle_")).map(|slot| slot.spot).collect();
+    assert_eq!(kettles.len(), 3);
+    let mut reached = [false; 3];
+    for _ in 0..240 {
+        rig.wait(1_000).unwrap();
+        for (kettle, reached) in kettles.iter().zip(&mut reached) {
+            *reached |= rig.arena.enemies().iter().any(|e| {
+                e.health > 0 && !e.dormant && (e.position[0] - kettle[0]).hypot(e.position[2] - kettle[2]) < 4.0
+            });
+        }
+        if rig.run().is_none_or(|run| run.team_restarts() > 0) {
+            break;
+        }
+    }
+    println!("kettles reached {reached:?} after {} ms", rig.now);
+    assert_eq!(reached, [true; 3]);
+    assert!(rig.run().is_none_or(|run| run.team_restarts() > 0), "a broken kettle starts the room again");
+}

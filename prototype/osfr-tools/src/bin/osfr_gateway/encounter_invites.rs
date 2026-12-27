@@ -7,6 +7,16 @@
 use super::*;
 use osfr_tools::encounter_invite::{self as invite, InvitePacket, Pending, Reply};
 
+const INVITER_LEFT: &str = "The player who invited you has left the battle, so you can't join it.";
+
+const NOT_ANYMORE: &str = "You can't join this battle anymore.";
+const NOT_IN_THE_GROUP: &str = "You're no longer in this group, so you can't join its battle.";
+const NOT_NOW: &str = "You can't join this battle right now. Check your job, your level, and the space in your bag.";
+
+fn tell(who: &mut Session, line: &str) {
+    let _ = who.queue_shared_message(&wrap_application(&osfr_tools::chat::system(line)));
+}
+
 /// What one dispatched message left for the route, read before its commit replaces the gateway.
 pub(super) struct Staged {
     replies: Vec<Reply>,
@@ -88,11 +98,19 @@ fn offer(
     let Some(group) = world.social.group_of(me.character_guid) else {
         return Ok(());
     };
+    let team = me.gateway.team_run().map(|(battle, ..)| battle);
     for &guid in world.social.group_members(group).unwrap_or_default() {
         let in_run = membership.player_location(guid).map(|at| at.instance_id) == Some(run);
         let Some(member) = session_of(world, sessions, guid) else {
             continue;
         };
+        // Known at once, not at the next tick (`team_doors`): the Go of a member that arrives together with
+        // this one finds the group inside and opens no second dungeon.
+        if team.is_some() && guid != me.character_guid && !in_run
+            && let Some(game) = member.gateway.gameplay_mut()
+        {
+            game.set_group_inside(team);
+        }
         // A busy or ineligible member gets nothing (R).
         if guid == me.character_guid
             || in_run
@@ -134,7 +152,9 @@ pub(super) fn prompt(
 }
 
 /// The responder is this session, never the packet, and no reply field is a key (a real client's
-/// word B is its last battle instance). A reply with no live invite changes nothing. Decline
+/// word B is its last battle instance). A reply with no live invite changes nothing; who accepts one
+/// whose inviter has left is told so, or asked again if the group is still inside. Every refused
+/// Accept says why. Decline
 /// or an ignore consumes the invite. Accept enters the run only after the group, the inviter's
 /// live run and this player's Go gates are rechecked. The invite is not consumed here: the join's
 /// own membership install removes it (`World::commit_membership`), so it goes with the join or
@@ -149,6 +169,10 @@ fn answer(
 ) -> Result<(), Box<dyn std::error::Error>> {
     let guid = me.character_guid;
     let Some(row) = membership.invites_mut().live(guid, now_ms).cloned() else {
+        if let Some(row) = membership.invites_mut().take_called_off(guid, now_ms).filter(|_| reply.accept) {
+            let inside = me.gateway.gameplay_mut().is_some_and(|game| game.ask_in(row.encounter));
+            tell(me, if inside { osfr_tools::gameplay::Gameplay::GROUP_INSIDE } else { INVITER_LEFT });
+        }
         return Ok(());
     };
     let again = membership.arena(row.run).is_some_and(|arena| arena.missed.contains_key(&guid));
@@ -182,6 +206,10 @@ fn answer(
     // takes nobody, so the joiner plays their own run (the brief's solo fallback). A team dungeon
     // has no such second run: the player is told, and the invitation is used up.
     let (true, false) = (back || group.is_some() && run_live, in_run) else {
+        if !in_run {
+            membership.invites_mut().answer(guid, now_ms);
+            tell(me, if group.is_some() { NOT_ANYMORE } else { NOT_IN_THE_GROUP });
+        }
         return Ok(());
     };
     let arena = match group_arena::prepare(world, sessions, membership, row.inviter, row.run) {
@@ -189,12 +217,13 @@ fn answer(
         Err(line) => {
             membership.invites_mut().answer(guid, now_ms);
             not_back(membership, row.run, guid);
-            let _ = me.queue_shared_message(&wrap_application(&osfr_tools::chat::system(&line)));
+            tell(me, &line);
             return Ok(());
         }
     };
     let mut staged = me.gateway.clone();
     let Ok(outcome) = staged.stage_encounter_join(row.encounter, row.run, now_ms) else {
+        tell(me, NOT_NOW);
         return Ok(());
     };
     let previous = me.gateway.state().clone();

@@ -38,7 +38,7 @@ pub const BATTLE: u32 = 96;
 /// A battle with a level floor (`required_combat_level`).
 const FLOOR_BATTLE: u32 = 12340;
 /// The players a rig can seat, in seat order.
-pub const PLAYERS: [u64; 4] = [101, 202, 303, 404];
+pub const PLAYERS: [u64; 6] = [101, 202, 303, 404, 505, 606];
 pub const A: u64 = PLAYERS[0];
 pub const B: u64 = PLAYERS[1];
 pub const C: u64 = PLAYERS[2];
@@ -457,6 +457,22 @@ impl Rig {
 
     /// `guid` clicks the battle marker and presses Go.
     pub fn presses_go(&mut self, guid: u64) {
+        let go = self.opens_card(guid);
+        self.bot(guid).send_message(&go, "41/108").unwrap();
+    }
+
+    /// Everybody has the start screen open, and all their Go arrive in one step of the server.
+    pub fn press_go_together(&mut self, players: &[u64]) {
+        let gos: Vec<_> = players.iter().map(|guid| self.opens_card(*guid)).collect();
+        let pause: HostAction = Box::new(|_| thread::sleep(Duration::from_millis(300)));
+        self.tx.as_ref().unwrap().send(pause).unwrap();
+        for (guid, go) in players.iter().zip(&gos) {
+            self.bot(*guid).send_message(go, "41/108").unwrap();
+        }
+    }
+
+    /// `guid` clicks the battle's marker and gets the start screen. Returns the Go to it.
+    pub fn opens_card(&mut self, guid: u64) -> Vec<u8> {
         let seat = Self::seat(guid);
         let battles = field_battle_fixture::battles();
         let marker = field_battle_fixture::u64_field(
@@ -476,9 +492,7 @@ impl Rig {
             .into_iter()
             .find(|m| is_sub(m, 41, 114))
             .unwrap();
-        self.bot(guid)
-            .send_message(&bot::wrap(&field_battle_fixture::go(&details)), "41/108")
-            .unwrap();
+        bot::wrap(&field_battle_fixture::go(&details))
     }
 
     /// `guid` clicks the battle marker, presses Go, and loads into the arena. Returns its run.
@@ -499,6 +513,15 @@ impl Rig {
         });
         self.drain(guid);
         self.host(move |s| s.test_location(guid).unwrap().1)
+    }
+
+    /// Wait until `guid` was sent a message with these words, then empty that inbox.
+    pub fn reads(&mut self, guid: u64, words: &str) {
+        let seat = Self::seat(guid);
+        self.until(words, |rig| {
+            rig.inbox[seat].iter().any(|m| m.windows(words.len()).any(|part| part == words.as_bytes()))
+        });
+        self.take(seat);
     }
 
     /// `guid` hits `target` with the basic attack: 36/10, bar 1, slot 0, an entity target.

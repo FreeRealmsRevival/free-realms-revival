@@ -13,7 +13,7 @@ mod gateway_runner;
 mod group_battle_rig;
 #[path = "common/group_invite_wire.rs"]
 mod group_invite_wire;
-use group_battle_rig::{A, B, BATTLE, C, Rig};
+use group_battle_rig::{A, B, BATTLE, C, D, PLAYERS, Rig};
 use osfr_tools::encounter_invite::{self as invite, LATE_MS, Reply, TTL_MS};
 use serde_json::{Value, json};
 use std::{collections::BTreeSet, time::Duration};
@@ -73,6 +73,174 @@ fn a_full_team_dungeon_refuses_in_words_and_opens_no_second_run() {
     assert_eq!(rig.host(|s| s.test_location(C)).unwrap().0.zone_id, 0, "C stays in the world");
     assert!(!rig.has_invite(C), "the invitation is used up");
     assert_eq!(members(&rig, run), Some(BTreeSet::from([A, B])));
+}
+
+/// The leader presses Go and stays on the loading screen until `Rig::ready`; the others are asked.
+fn leader_on_the_way(rig: &mut Rig) -> i32 {
+    let others = PLAYERS[1..rig.bots.len()].to_vec();
+    leader_on_the_way_past(rig, &others)
+}
+
+fn leader_on_the_way_past(rig: &mut Rig, asked: &[u64]) -> i32 {
+    rig.presses_go(A);
+    rig.until("the invitations", |rig| asked.iter().all(|who| rig.has_invite(*who)));
+    let (place, run, ..) = rig.host(|s| s.test_location(A)).unwrap();
+    assert_eq!(place.zone_id, 9600);
+    assert!(!loaded(rig, A), "the leader still loads");
+    run
+}
+
+fn loaded(rig: &Rig, who: u64) -> bool {
+    rig.host(move |s| s.test_gateway(who).unwrap().is_world_loaded())
+}
+
+fn zone(rig: &Rig, who: u64) -> u32 {
+    rig.host(move |s| s.test_location(who)).unwrap().0.zone_id
+}
+
+/// Friends press Accept while the leader still looks at the loading screen. Ten bots who did were split:
+/// four in one dungeon and six each alone, because the run was not there yet to ask for its rules.
+#[test]
+fn five_come_in_before_the_leader_has_loaded_and_the_sixth_is_told_it_is_full() {
+    let mut rig = Rig::party_with_fight(6, &dungeon(5, 180));
+    let run = leader_on_the_way(&mut rig);
+    for who in &PLAYERS[1..5] {
+        joins(&mut rig, *who, run);
+    }
+    let last = PLAYERS[5];
+    rig.take(5);
+    rig.answers(last, yes(last));
+    rig.reads(last, "This battle is full: 5 of 5 players.");
+    assert!(!loaded(&rig, A), "the leader is the last to load");
+    rig.ready(A);
+    rig.pump(Duration::from_millis(400));
+    assert_eq!(members(&rig, run), Some(PLAYERS[..5].iter().copied().collect()));
+    assert_eq!(zone(&rig, last), 0, "the sixth stays in the world");
+    assert_eq!(rig.host(|s| s.test_arena_count()), 1);
+}
+
+#[test]
+fn answers_before_while_and_after_the_leader_loads_lead_into_one_dungeon() {
+    let mut rig = Rig::party_with_fight(4, &dungeon(10, 180));
+    let run = leader_on_the_way(&mut rig);
+    joins(&mut rig, B, run);
+    // C answers before the leader has loaded and is still loading afterwards.
+    rig.answers(C, yes(C));
+    rig.until("C on the way", |rig| zone(rig, C) == 9600);
+    rig.ready(A);
+    assert!(!loaded(&rig, C));
+    rig.ready(C);
+    joins(&mut rig, D, run);
+    rig.pump(Duration::from_millis(400));
+    // B loaded first, and what B hits is the enemy the leader sees.
+    let wheel = rig.host(|s| s.test_arena(A)).unwrap().1.enemies()[0].guid;
+    rig.take(0);
+    rig.land(B, wheel);
+    let seen = |m: &Vec<u8>| group_battle_rig::is_sub(m, 35, 5) && m.windows(8).any(|w| w == wheel.to_le_bytes());
+    rig.until("the enemy's health at the leader's", |rig| rig.inbox[0].iter().any(seen));
+    assert_eq!(members(&rig, run), Some(BTreeSet::from([A, B, C, D])));
+    assert_eq!(rig.host(|s| s.test_arena_count()), 1);
+}
+
+#[test]
+fn two_who_press_go_in_the_same_moment_open_one_dungeon() {
+    let mut rig = Rig::party_with_fight(2, &dungeon(10, 180));
+    rig.press_go_together(&[A, B]);
+    let away = |rig: &Rig| [A, B].map(|who| zone(rig, who) == 9600);
+    rig.until("the first one on the way", |rig| away(rig).contains(&true));
+    rig.pump(Duration::from_millis(600));
+    let (first, second) = match away(&rig) {
+        [true, false] => (A, B),
+        [false, true] => (B, A),
+        _ => panic!("both opened a dungeon"),
+    };
+    assert!(rig.has_invite(second));
+    let run = rig.host(move |s| s.test_location(first)).unwrap().1;
+    joins(&mut rig, second, run);
+    rig.ready(first);
+    assert_eq!(members(&rig, run), Some(BTreeSet::from([A, B])));
+    assert_eq!(rig.host(|s| s.test_arena_count()), 1);
+}
+
+/// "The group is inside" must never outlive the run it speaks of, or the group is locked out.
+#[test]
+fn a_go_that_fails_or_a_player_lost_while_loading_locks_nobody_out() {
+    let mut rig = Rig::party_with_fight(3, &dungeon(10, 180));
+    // C is too far away when the Go arrives: it is refused, and nobody is inside.
+    let go = rig.opens_card(C);
+    let from = rig.host(|s| s.test_location(C)).unwrap().0.position;
+    rig.walk(C, [from[0] + 40.0, from[1], from[2]]);
+    rig.bot(C).send_message(&go, "41/108").unwrap();
+    rig.pump(Duration::from_millis(600));
+    assert_eq!(zone(&rig, C), 0);
+    // A gets in and is lost on the loading screen, before anybody has loaded.
+    let run = leader_on_the_way_past(&mut rig, &[B]);
+    rig.disconnect(A);
+    rig.until("no run left", |rig| members(rig, run).is_none());
+    // B's own Go opens the dungeon now.
+    let next = rig.starts_battle(B);
+    rig.until("B in the dungeon", |rig| members(rig, next) == Some(BTreeSet::from([B])));
+    assert_eq!(rig.host(|s| s.test_arena_count()), 1);
+}
+
+#[test]
+fn a_leader_lost_on_the_loading_screen_leaves_the_dungeon_to_the_others_and_is_asked_back() {
+    let mut rig = Rig::party_with_fight(2, &dungeon(10, 180));
+    let run = leader_on_the_way(&mut rig);
+    joins(&mut rig, B, run);
+    rig.disconnect(A);
+    rig.until("B alone", |rig| members(rig, run) == Some(BTreeSet::from([B])));
+    rig.reconnect(A);
+    rig.until("the invitation back", |rig| rig.has_invite(A));
+    joins(&mut rig, A, run);
+    assert_eq!(members(&rig, run), Some(BTreeSet::from([A, B])));
+}
+
+#[test]
+fn a_leader_lost_before_anybody_answered_takes_nobody_into_a_dungeon_alone() {
+    let mut rig = Rig::party_with_fight(2, &dungeon(10, 180));
+    leader_on_the_way(&mut rig);
+    rig.disconnect(A);
+    rig.take(1);
+    rig.answers(B, yes(B));
+    rig.reads(B, "The player who invited you has left the battle");
+    rig.pump(Duration::from_millis(600));
+    assert_eq!(zone(&rig, B), 0);
+    assert_eq!(rig.host(|s| s.test_arena_count()), 0);
+}
+
+#[test]
+fn who_accepts_after_the_leader_was_lost_is_asked_again_by_the_group_inside() {
+    let mut rig = Rig::party_with_fight(3, &dungeon(10, 180));
+    let run = leader_on_the_way(&mut rig);
+    joins(&mut rig, B, run);
+    rig.disconnect(A);
+    rig.until("the old question gone", |rig| !rig.has_invite(C));
+    rig.answers(C, yes(C));
+    rig.until("a new one", |rig| rig.has_invite(C));
+    joins(&mut rig, C, run);
+    assert_eq!(members(&rig, run), Some(BTreeSet::from([B, C])));
+}
+
+/// Ordinary battles: the file's own number of places, or four. Whoever finds none plays a run of their own.
+#[test]
+fn an_ordinary_battle_keeps_its_own_number_of_places_while_the_leader_loads() {
+    for (rules, places) in [(json!({"group_max": 2}), 2), (json!({}), 4)] {
+        let mut fight = dungeon(10, 180);
+        fight["rules"] = rules;
+        let mut rig = Rig::party_with_fight(5, &fight);
+        let run = leader_on_the_way(&mut rig);
+        for who in &PLAYERS[1..places] {
+            joins(&mut rig, *who, run);
+        }
+        let next = PLAYERS[places];
+        rig.answers(next, yes(next));
+        rig.until("a run of their own", |rig| zone(rig, next) == 9600);
+        rig.ready(next);
+        rig.ready(A);
+        rig.pump(Duration::from_millis(400));
+        assert_eq!(members(&rig, run), Some(PLAYERS[..places].iter().copied().collect()), "{places} places");
+    }
 }
 
 #[test]
