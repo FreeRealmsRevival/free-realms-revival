@@ -112,10 +112,11 @@ pub fn asked(newer: &Newer) {
 
 /// The name of the build that an update left here, while the player can go back to it.
 pub fn before() -> Option<String> {
-    let base = base().ok()?;
-    let kind = kind_in(&base, &choice())?;
-    let before = Places::of(&data(&base, kind)).wine_before;
-    before.is_dir().then(|| build_in(&before, kind).1)
+    let (base, choice) = (base().ok()?, choice());
+    let kind = kind_in(&base, &choice)?;
+    let data = data(&base, kind);
+    let before = Places::of(&data).wine_before;
+    (ours(&choice, &data, kind) && before.is_dir()).then(|| build_in(&before, kind).1)
 }
 
 /// Finish what a stop in the middle of an update or of a way back left.
@@ -212,10 +213,14 @@ pub(super) fn back(data: &Path, kind: Kind) -> std::io::Result<bool> {
 
 /// The player wants the Wine from before the update again.
 pub fn go_back() -> Result<()> {
-    let base = base()?;
+    let (base, choice) = (base()?, choice());
     let _lock = Lock::take(&base)?;
-    let kind = kind_in(&base, &choice()).unwrap_or(Kind::Normal);
-    match back(&data(&base, kind), kind) {
+    let kind = kind_in(&base, &choice).unwrap_or(Kind::Normal);
+    let data = data(&base, kind);
+    if !ours(&choice, &data, kind) {
+        return Err("The game uses a Wine of your own now, so nothing was changed.".into());
+    }
+    match back(&data, kind) {
         Ok(true) => Ok(()),
         Ok(false) => Err("The older one is not here any more.".into()),
         Err(error) => Err(format!("Could not go back: {error}")),
