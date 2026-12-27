@@ -1377,6 +1377,19 @@ impl Inventory {
         })
     }
 
+    /// Whether a starter piece may go into this slot: nothing is saved there. An item that waits in
+    /// the save counts as worn, except where a job without Chest or Legs could not be shown.
+    pub(crate) fn fillable_slot(&self, profile_id: i32, slot: i32) -> bool {
+        let empty = |state: &InventoryState| {
+            !(state.equipment.iter())
+                .any(|worn| (worn.profile_id, worn.slot) == (profile_id, slot) && worn.item_id != 0)
+        };
+        match REQUIRED_PROFILE_SLOTS.contains(&slot) {
+            true => empty(&self.client_visible_state()),
+            false => empty(&self.state),
+        }
+    }
+
     pub fn equip_owned_definition(
         &mut self,
         definition_id: i32,
