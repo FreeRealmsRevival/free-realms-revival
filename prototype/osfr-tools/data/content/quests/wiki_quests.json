@@ -38884,7 +38884,9 @@
       "description_string_id": 418606,
       "end_text_string_id": 418607,
       "giver_npc_id": 9500000619,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3958785
+      ],
       "objectives": [
         {
           "kind": "collect_node",
@@ -38916,7 +38918,19 @@
           ]
         }
       ],
-      "rewards": [],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention of this line; no payout is recorded."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -38928,10 +38942,10 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Local key 3958574 stays disabled: Finding the Phoenix (418516) is not wired, Rokuro has no confirmed hand-in spawn, and no reward is documented. The scroll pickup is inferred, not a boss-kill condition."
+          "evidence": "(R) Comes after Finding the Phoenix (418518) and before The Scroll of Six Moons (418715). The scroll pickup is inferred, not a boss-kill condition."
         }
       ],
-      "enabled": false,
+      "enabled": true,
       "job": 2
     },
     {

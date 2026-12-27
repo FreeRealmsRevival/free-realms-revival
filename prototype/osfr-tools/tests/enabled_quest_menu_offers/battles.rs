@@ -438,6 +438,7 @@ pub(super) fn fight_step(goal: &serde_json::Value) -> bool {
             | "quest-wounded-chugawug-q3090032" | "quest-weapon-crate-q3090032"
             | "quest-vale-strange-artifact" | "quest-vale-thirty-point-buck"
             | "quest-druid-stone-q3958570" | "quest-rare-flower-q3958571" | "quest-lavenders-locker" | "quest-draketongue"
+            | "quest-rokuro-q3958785" | "quest-jade-tiger-scroll-q3958574" | "quest-six-moons-scroll"
             | "quest-eggs-q3957859" | "quest-spirit-container-q3150024"
             | "quest-mineral-water-q3957980"
             | "quest-shadow-clue-q3110011"
@@ -1385,8 +1386,8 @@ impl Client {
             && !matches!(battle, story_lines::HUNTER | story_lines::THUG)
             && !story_lines::PACKS.contains(&battle)
         {
-            // The clan's tasks lead to dungeons that were there before; only the cliff is their own.
-            let older = (3_958_754..=3_958_771).contains(&id) && battle != 14145
+            // The clan's tasks lead to dungeons that were there before; four battles are their own.
+            let older = (3_958_754..=3_958_790).contains(&id) && !(14145..=14148).contains(&battle)
                 && quest.objectives[i]["kind"] != "collect_node";
             if !older {
                 return self.story_battle(quest, i, battle);

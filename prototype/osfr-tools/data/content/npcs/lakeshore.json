@@ -5113,10 +5113,194 @@
       "region_pages": ["Lakeshore"],
       "presence": "listed",
       "title_or_role": ["Flying Dragon ninja"],
-      "roles": ["ambient"],
+      "roles": ["ambient", "quest_giver"],
       "location_evidence": ["Kazuo's training post in Lakeshore (416998, 418888); Akari looks after him (417309) and advises the player on the first shard (419125–9)."],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958772,
+          "title": "Not So Sweetwater",
+          "title_string_id": 417333,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417332, 417333: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958773,
+          "title": "This Aggression Will Not Stand",
+          "title_string_id": 417347,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417346, 417347: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958774,
+          "title": "The Tainted Forest",
+          "title_string_id": 417359,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417358, 417359: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958775,
+          "title": "Get the Geomancer!",
+          "title_string_id": 417396,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417395, 417396: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958776,
+          "title": "Wild Worries",
+          "title_string_id": 417427,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417426, 417427: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958777,
+          "title": "Thieving Yetis",
+          "title_string_id": 417447,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417446, 417447: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958778,
+          "title": "Pengy Rescue",
+          "title_string_id": 417463,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417462, 417463: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958779,
+          "title": "Never Know What Hit 'Em",
+          "title_string_id": 417475,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417474, 417475: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958780,
+          "title": "Trouble at the Mine",
+          "title_string_id": 417521,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417520, 417521: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958781,
+          "title": "Bat Infestation",
+          "title_string_id": 417552,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417551, 417552: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958782,
+          "title": "Settle the Conflict",
+          "title_string_id": 417564,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417563, 417564: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958783,
+          "title": "Chillblaine the Deceiver",
+          "title_string_id": 418483,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418482, 418483: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958784,
+          "title": "Repel the Trolls",
+          "title_string_id": 418496,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418495, 418496: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958785,
+          "title": "Finding the Phoenix",
+          "title_string_id": 418516,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418515, 418516: this offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958772,
+        3958773,
+        3958774,
+        3958775,
+        3958776,
+        3958777,
+        3958778,
+        3958779,
+        3958780,
+        3958781,
+        3958782,
+        3958783,
+        3958784,
+        3958785
+      ],
       "quests_accepted": [],
       "vendor_stock": null,
       "services": [],
@@ -5290,6 +5474,18 @@
               "evidence": "Global.Text 417306, 5493: this offer."
             }
           ]
+        },
+        {
+          "quest_id": 3958787,
+          "title": "A Call for Help",
+          "title_string_id": 418739,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418738, 418739: this offer."
+            }
+          ]
         }
       ],
       "quest_ids_given": [3958610, 3958601, 3958602, 3958603, 3958604, 3958605, 3958606, 3958607, 3958608,
@@ -5298,7 +5494,8 @@
         3958756,
         3958757,
         3958758,
-        3958771
+        3958771,
+        3958787
       ],
       "quests_given_text": [
         "Search for the Sergeant (418958) and the eight shards of Arumune (419125–419366)."

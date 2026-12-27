@@ -865,6 +865,33 @@
         "cooldown_ms": 3000
       },
       "source": "(R) No repeat waves; the shared swing rhythm and the existing solo recovery budget."
+    },
+    "14146": {
+      "attack_ms": 2300,
+      "heals": {
+        "chance": 0.8,
+        "budget_pct": 400,
+        "cooldown_ms": 3000
+      },
+      "source": "(R) No repeat waves; the shared swing rhythm and the existing solo recovery budget."
+    },
+    "14147": {
+      "attack_ms": 2300,
+      "heals": {
+        "chance": 0.8,
+        "budget_pct": 400,
+        "cooldown_ms": 3000
+      },
+      "source": "(R) No repeat waves; the shared swing rhythm and the existing solo recovery budget."
+    },
+    "14148": {
+      "attack_ms": 2300,
+      "heals": {
+        "chance": 0.8,
+        "budget_pct": 400,
+        "cooldown_ms": 3000
+      },
+      "source": "(R) No repeat waves; the shared swing rhythm and the existing solo recovery budget."
     }
   }
 }

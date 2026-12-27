@@ -167,6 +167,7 @@ const WAND_CHEST: &str = "quest-morgulg-wand-q3160015";
 const TRAVELERS: &str = "quest-shadow-travelers-q3110011";
 const CAPTIVE_SVEN: &str = "quest-sven-q3160033";
 const CAPTIVE_KAZUO: &str = "quest-kazuo-q3958761";
+const CAPTIVE_ROKURO: &str = "quest-rokuro-q3958785";
 pub(super) const FIRST_AID: i32 = 4901;
 pub(super) const FIREBALL: i32 = 62009;
 pub(super) const YAREN_ICE: &str = "quest-yaren-ice-q3160012";
@@ -188,6 +189,7 @@ fn mission_site(node_type: &str) -> Option<(u32, Option<i32>)> {
         "quest-shadow-clue-q3110011" | TRAVELERS => Some((14044, Some(2))),
         CAPTIVE_SVEN => Some((14003, Some(12))),
         CAPTIVE_KAZUO => Some((14079, Some(2))),
+        CAPTIVE_ROKURO => Some((14146, Some(2))),
         "quest-ruthenium-q3010032" => Some((14003, Some(35))),
         _ => None,
     }
@@ -205,6 +207,7 @@ fn instance_node(node_type: &str) -> bool {
         | "quest-dirt-pile-q3958561" | "quest-ice-lotus-q3090031" | "quest-clovers-gear-q3090012"
         | "quest-kluggenkrush-stash" | "quest-tanglewood-axes"
         | "quest-druid-stone-q3958570" | "quest-rare-flower-q3958571" | "quest-lavenders-locker" | "quest-draketongue"
+        | "quest-jade-tiger-scroll-q3958574" | "quest-six-moons-scroll"
         | "quest-fastvi-weapons-q3150020")
         || mission_site(node_type).is_some()
         || grexan::is_grexan(node_type)
@@ -629,6 +632,9 @@ impl Gameplay {
         }
         if node_type == CAPTIVE_KAZUO {
             out.replies.push(chat::string_say(target, 417406));
+        }
+        if node_type == CAPTIVE_ROKURO {
+            out.replies.push(chat::string_say(target, 417409));
         }
         let hide = staged
             .gathering_nodes

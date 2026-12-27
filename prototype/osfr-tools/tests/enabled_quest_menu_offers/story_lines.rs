@@ -72,6 +72,26 @@ pub(super) const ROUTES: &[(u32, &[u32])] = &[
     (3_958_769, &[14021]),
     (3_958_770, &[13075, 13075]),
     (3_958_771, &[14043]),
+    (3_958_772, &[14029]),
+    (3_958_773, &[14082]),
+    (3_958_774, &[14037]),
+    (3_958_775, &[14147]),
+    (3_958_776, &[14103]),
+    (3_958_777, &[13035]),
+    (3_958_778, &[14148]),
+    (3_958_779, &[14033]),
+    (3_958_780, &[14045]),
+    (3_958_781, &[14044]),
+    (3_958_782, &[14034]),
+    (3_958_783, &[14027]),
+    (3_958_784, &[14016]),
+    (3_958_785, &[14146, 14146]),
+    (3_958_786, &[14047]),
+    (3_958_787, &[14074]),
+    (3_958_788, &[14073]),
+    (3_958_789, &[14026]),
+    (3_958_790, &[13072]),
+    (3_958_574, &[14023]),
 ];
 /// Enemies that open a fight of their own where they stand: the quest-gated ones of the invaded
 /// Glade, the unmasked one of Seaside, the ninjawugs, and the camps two lines hunt.
@@ -278,6 +298,7 @@ fn the_potion_for_the_arch_druid_costs_a_trip_up_misty_mountain() {
 }
 
 const KAZUO: u64 = 9_000_000_129;
+const ROKURO: u64 = 9_500_000_619;
 const CAPTURE: std::ops::RangeInclusive<u32> = 3_958_754..=3_958_761;
 
 #[test]
@@ -346,6 +367,56 @@ fn the_search_for_a_cure_goes_from_the_dojo_to_the_tavern_cellar() {
     let mut client = hero_as(&fixture, 2, 3_958_762, 20);
     for id in 3_958_762..=3_958_771 {
         play(&fixture, &mut client, id, &[]);
+    }
+}
+
+/// Akari's tasks, the two scrolls that heal Kazuo, and Chloe's troubles in Blackspore.
+#[test]
+fn the_ninja_finds_rokuro_and_the_scroll_that_heals_kazuo() {
+    let fixture = world(battles::battle_fixture());
+    let mut client = hero_as(&fixture, 2, 3_958_772, 20);
+    for id in (3_958_772..=3_958_785).chain([3_958_574]).chain(3_958_786..=3_958_790) {
+        // Rokuro looks for a cure while Akari gives the tasks; she sends the player after him.
+        assert_eq!(play(&fixture, &mut client, id, &[ROKURO, KAZUO]), [id >= 3_958_785 || id == 3_958_574, true], "after {id}");
+    }
+}
+
+/// Rokuro is away from his farewell to his rescue only, and giving either quest up undoes it.
+#[test]
+fn rokuro_is_away_between_his_farewell_and_his_rescue() {
+    const FAREWELL: u32 = 3_958_771;
+    const RESCUE: u32 = 3_958_785;
+    let (fixture, book) = (world(battles::battle_fixture()), shipped());
+    let before = hero_as(&fixture, 2, FAREWELL, 20).game.state();
+    let (at, rokuro) = book.giver(CHARACTER, ROKURO).unwrap();
+    for (done, open, counts, here) in [
+        (None, None, vec![], true),
+        (None, Some(FAREWELL), vec![0, 0, 0, 0], true),
+        (None, Some(FAREWELL), vec![1, 0, 0, 0], false),
+        (Some(FAREWELL), None, vec![], false),
+        (Some(FAREWELL), Some(RESCUE), vec![1, 1, 0, 0], false),
+        (Some(FAREWELL), Some(RESCUE), vec![1, 1, 1, 0], true),
+        (Some(RESCUE), None, vec![], true),
+    ] {
+        let mut state = before.clone();
+        let quests = &mut state.npc_quests.as_mut().unwrap().quests;
+        for id in FAREWELL..=done.unwrap_or(0) {
+            let counts = book.records[&id].objectives.iter().map(|g| g["count"].as_u64().unwrap_or(1) as u32).collect();
+            quests.insert(id, QuestProgress { status: QuestStatus::Completed, counts });
+        }
+        if let Some(id) = open {
+            quests.insert(id, QuestProgress { status: QuestStatus::Active, counts: counts.clone() });
+        }
+        let mut game = fixture.game(Some(state));
+        game.update_npc_visibility(&at).unwrap();
+        assert_eq!(game.npc_model(rokuro).is_some(), here, "done {done:?}, open {open:?} {counts:?}");
+        if let Some(id) = open {
+            // The next step always has someone to give it.
+            send(&mut game, &at, &npc_quest_chain::quest_abandon(id), 1_000);
+            let (at, giver) = book.giver(CHARACTER, book.records[&id].giver_npc_id).unwrap();
+            game.update_npc_visibility(&at).unwrap();
+            assert!(game.npc_model(giver).is_some(), "{id} given up at {counts:?}");
+        }
     }
 }
 

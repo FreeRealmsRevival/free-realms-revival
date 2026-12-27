@@ -37513,6 +37513,18 @@
               "evidence": "Global.Text 417286, 417287: this offer."
             }
           ]
+        },
+        {
+          "quest_id": 3958786,
+          "title": "The Scroll of Six Moons",
+          "title_string_id": 418716,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418715, 418716: this offer."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
@@ -37528,7 +37540,8 @@
         3958767,
         3958768,
         3958769,
-        3958770
+        3958770,
+        3958786
       ],
       "quests_given_text": [
         "The Scroll of the Jade Tiger (418604–10); Rokuro requests the scroll in the Finding the Phoenix close, 418518."
@@ -37812,7 +37825,8 @@
           }
         ]
       },
-      "heading": 0.3
+      "heading": 0.3,
+      "quest_gate": {"away_after": 3958771, "away_goal": 2, "back_after": 3958785, "back_goal": 4}
     },
     {
       "npc_id": 9500000620,

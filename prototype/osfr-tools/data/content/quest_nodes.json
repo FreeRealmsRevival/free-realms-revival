@@ -9144,6 +9144,64 @@
         "drop_table": "(R) Personal quest interaction; no inventory drop.",
         "show_pickup_effect": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac."
       }
+    },
+    {
+      "key": "quest-rokuro-q3958785",
+      "name": "Rokuro",
+      "name_id": 417408,
+      "model_id": 392,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 5,
+      "cursor_id": 5,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "show_pickup_effect": false,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "name": "Global.Text 417408.",
+        "name_id": "Global.Text 417408.",
+        "model_id": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "scale": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "composite_effect_id": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "interact_range": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "cursor_id": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "hide_nameplate": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "placement_y_offset": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop.",
+        "show_pickup_effect": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him."
+      }
+    },
+    {
+      "key": "quest-six-moons-scroll",
+      "name": "The Scroll of Six Moons",
+      "name_id": 418716,
+      "model_id": 584,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 5,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "show_pickup_effect": true,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958786: the scroll in Misty Mountain.",
+        "name": "Global.Text 418716.",
+        "name_id": "Global.Text 418716.",
+        "model_id": "(R) Quest 3958786: the scroll in Misty Mountain.",
+        "scale": "(R) Quest 3958786: the scroll in Misty Mountain.",
+        "composite_effect_id": "(R) Quest 3958786: the scroll in Misty Mountain.",
+        "interact_range": "(R) Quest 3958786: the scroll in Misty Mountain.",
+        "cursor_id": "(R) Quest 3958786: the scroll in Misty Mountain.",
+        "hide_nameplate": "(R) Quest 3958786: the scroll in Misty Mountain.",
+        "placement_y_offset": "(R) Quest 3958786: the scroll in Misty Mountain.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop.",
+        "show_pickup_effect": "(R) Quest 3958786: the scroll in Misty Mountain."
+      }
     }
   ],
   "pools": [
@@ -14340,6 +14398,36 @@
         "zone_definition_id": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
         "node_type": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
         "max_active_nodes": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-rokuro-q3958785",
+      "zone_definition_id": 9600,
+      "node_type": "quest-rokuro-q3958785",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "zone_definition_id": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "node_type": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "max_active_nodes": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-six-moons-scroll",
+      "zone_definition_id": 1228,
+      "node_type": "quest-six-moons-scroll",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958786: the scroll in Misty Mountain.",
+        "zone_definition_id": "(R) Quest 3958786: the scroll in Misty Mountain.",
+        "node_type": "(R) Quest 3958786: the scroll in Misty Mountain.",
+        "max_active_nodes": "(R) Quest 3958786: the scroll in Misty Mountain.",
         "respawn_seconds": "(R) As the other personal quest nodes."
       }
     }
@@ -34410,6 +34498,40 @@
         "position": "(R) On open ground beside the path between two groups of hooligans, height from zone_1226.hgt.",
         "heading": "(R) Chosen.",
         "zone_definition_id": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac."
+      }
+    },
+    {
+      "id": 101349,
+      "pool_key": "quest-rokuro-q3958785",
+      "zone_definition_id": 9600,
+      "position": [
+        125.19,
+        -0.515,
+        176.53
+      ],
+      "heading": -0.24,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Before their tent, where Niobe stands in the battle 14083.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him."
+      }
+    },
+    {
+      "id": 101350,
+      "pool_key": "quest-six-moons-scroll",
+      "zone_definition_id": 1228,
+      "position": [
+        226,
+        51.5,
+        548
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) At the old shrine on the summit, height from zone_1228.obs.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958786: the scroll in Misty Mountain."
       }
     }
   ]

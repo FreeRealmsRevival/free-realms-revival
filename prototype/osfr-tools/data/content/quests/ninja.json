@@ -3064,7 +3064,7 @@
       "end_text_string_id": 418943,
       "giver_npc_id": 9000000047,
       "prerequisite_quest_ids": [
-        3958771
+        3958790
       ],
       "objectives": [
         {"kind": "defeat", "id": 1, "text_string_id": 418946, "model_id": 1410401, "in_fight": 14104, "count": 3, "source": [{"kind": "client", "evidence": "Global.Text 418940–2, 418945–6: Spawn of Necrosis in Blackspore, not the Black Widow."}, {"kind": "reconstructed", "evidence": "(R) One group of three, matching the first Spawn of Necrosis pack (wave two in 14104); the client says plural but gives no total."}]},
@@ -4965,6 +4965,1291 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) The title 417307 is missing from the client; the name of its dungeon stands there."
+        }
+      ],
+      "enabled": true,
+      "job": 2
+    },
+    {
+      "id": 3958772,
+      "title_string_id": 417333,
+      "intro_text_string_id": 417332,
+      "description_string_id": 417334,
+      "end_text_string_id": 417335,
+      "giver_npc_id": 9600000100,
+      "prerequisite_quest_ids": [
+        3958771
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 417344,
+          "model_id": 1402919,
+          "count": 1,
+          "in_fight": 14029,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417344."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 417323,
+          "npc_id": 9600000100,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417323."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention of this line; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 417332, 417333, 417334, 417335: offer, title, summary and ending."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 417344: in Sweetwater Climb."
+        }
+      ],
+      "enabled": true,
+      "job": 2
+    },
+    {
+      "id": 3958773,
+      "title_string_id": 417347,
+      "intro_text_string_id": 417346,
+      "description_string_id": 417348,
+      "end_text_string_id": 417349,
+      "giver_npc_id": 9600000100,
+      "prerequisite_quest_ids": [
+        3958772
+      ],
+      "objectives": [
+        {
+          "kind": "complete_dungeon",
+          "id": 1,
+          "text_string_id": 417354,
+          "encounter_id": 14082,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417354, 417350."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Feisty Floren! is their band southwest of Wugachug."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 417323,
+          "npc_id": 9600000100,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417323."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention of this line; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 417346, 417347, 417348, 417349: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true,
+      "job": 2
+    },
+    {
+      "id": 3958774,
+      "title_string_id": 417359,
+      "intro_text_string_id": 417358,
+      "description_string_id": 417360,
+      "end_text_string_id": 417361,
+      "giver_npc_id": 9600000100,
+      "prerequisite_quest_ids": [
+        3958773
+      ],
+      "objectives": [
+        {
+          "kind": "complete_dungeon",
+          "id": 1,
+          "text_string_id": 417366,
+          "encounter_id": 14037,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417366."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 417323,
+          "npc_id": 9600000100,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417323."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention of this line; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 417358, 417359, 417360, 417361: offer, title, summary and ending."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 417361 names the source: Ozymandias."
+        }
+      ],
+      "enabled": true,
+      "job": 2
+    },
+    {
+      "id": 3958775,
+      "title_string_id": 417396,
+      "intro_text_string_id": 417395,
+      "description_string_id": 417397,
+      "end_text_string_id": 417398,
+      "giver_npc_id": 9600000100,
+      "prerequisite_quest_ids": [
+        3958774
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 417401,
+          "model_id": 950187,
+          "count": 1,
+          "in_fight": 14147,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417401."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 417323,
+          "npc_id": 9600000100,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417323."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention of this line; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 417395, 417396, 417397, 417398: offer, title, summary and ending."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 417400, 417420: she patrols the wilds south of Wugachug."
+        }
+      ],
+      "enabled": true,
+      "job": 2
+    },
+    {
+      "id": 3958776,
+      "title_string_id": 417427,
+      "intro_text_string_id": 417426,
+      "description_string_id": 417428,
+      "end_text_string_id": 417429,
+      "giver_npc_id": 9600000100,
+      "prerequisite_quest_ids": [
+        3958775
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 417432,
+          "model_id": 1410301,
+          "count": 1,
+          "in_fight": 14103,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417432."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 417323,
+          "npc_id": 9600000100,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417323."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention of this line; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 417426, 417427, 417428, 417429: offer, title, summary and ending."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 417431, 417438: outside Frostfang Caverns."
+        }
+      ],
+      "enabled": true,
+      "job": 2
+    },
+    {
+      "id": 3958777,
+      "title_string_id": 417447,
+      "intro_text_string_id": 417446,
+      "description_string_id": 417448,
+      "end_text_string_id": 417449,
+      "giver_npc_id": 9600000100,
+      "prerequisite_quest_ids": [
+        3958776
+      ],
+      "objectives": [
+        {
+          "kind": "complete_dungeon",
+          "id": 1,
+          "text_string_id": 417453,
+          "encounter_id": 12310,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417453, 417452."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Petty Yetis is the band of yetis in Snowhill."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 417323,
+          "npc_id": 9600000100,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417323."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention of this line; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 417446, 417447, 417448, 417449: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true,
+      "job": 2
+    },
+    {
+      "id": 3958778,
+      "title_string_id": 417463,
+      "intro_text_string_id": 417462,
+      "description_string_id": 417464,
+      "end_text_string_id": 417465,
+      "giver_npc_id": 9600000100,
+      "prerequisite_quest_ids": [
+        3958777
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 417468,
+          "model_id": 1414801,
+          "count": 1,
+          "in_fight": 14148,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417468."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 417323,
+          "npc_id": 9600000100,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417323."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention of this line; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 417462, 417463, 417464, 417465: offer, title, summary and ending."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 417467, 417472, 41652: in Hot Springs Haven."
+        }
+      ],
+      "enabled": true,
+      "job": 2
+    },
+    {
+      "id": 3958779,
+      "title_string_id": 417475,
+      "intro_text_string_id": 417474,
+      "description_string_id": 417476,
+      "end_text_string_id": 417477,
+      "giver_npc_id": 9600000100,
+      "prerequisite_quest_ids": [
+        3958778
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 417480,
+          "model_id": 3593,
+          "count": 1,
+          "in_fight": 14033,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417480."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 417323,
+          "npc_id": 9600000100,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417323."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention of this line; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 417474, 417475, 417476, 417477: offer, title, summary and ending."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 417479: at the edges of Snowhill."
+        }
+      ],
+      "enabled": true,
+      "job": 2
+    },
+    {
+      "id": 3958780,
+      "title_string_id": 417521,
+      "intro_text_string_id": 417520,
+      "description_string_id": 417522,
+      "end_text_string_id": 417523,
+      "giver_npc_id": 9600000100,
+      "prerequisite_quest_ids": [
+        3958779
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 417530,
+          "model_id": 1404522,
+          "count": 1,
+          "in_fight": 14045,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417530."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 417323,
+          "npc_id": 9600000100,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417323."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention of this line; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 417520, 417521, 417522, 417523: offer, title, summary and ending."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 417529: in the Deep Mines."
+        }
+      ],
+      "enabled": true,
+      "job": 2
+    },
+    {
+      "id": 3958781,
+      "title_string_id": 417552,
+      "intro_text_string_id": 417551,
+      "description_string_id": 417553,
+      "end_text_string_id": 417554,
+      "giver_npc_id": 9600000100,
+      "prerequisite_quest_ids": [
+        3958780
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 417557,
+          "model_id": 1404419,
+          "count": 1,
+          "in_fight": 14044,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417557."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 417323,
+          "npc_id": 9600000100,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417323."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention of this line; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 417551, 417552, 417553, 417554: offer, title, summary and ending."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 417556: in the Bat Cave."
+        }
+      ],
+      "enabled": true,
+      "job": 2
+    },
+    {
+      "id": 3958782,
+      "title_string_id": 417564,
+      "intro_text_string_id": 417563,
+      "description_string_id": 417565,
+      "end_text_string_id": 417566,
+      "giver_npc_id": 9600000100,
+      "prerequisite_quest_ids": [
+        3958781
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 417568,
+          "model_id": 950088,
+          "count": 1,
+          "in_fight": 14034,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417568."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 417323,
+          "npc_id": 9600000100,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417323."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention of this line; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 417563, 417564, 417565, 417566: offer, title, summary and ending."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 417568: in Snowy Canyon."
+        }
+      ],
+      "enabled": true,
+      "job": 2
+    },
+    {
+      "id": 3958783,
+      "title_string_id": 418483,
+      "intro_text_string_id": 418482,
+      "description_string_id": 418484,
+      "end_text_string_id": 418485,
+      "giver_npc_id": 9600000100,
+      "prerequisite_quest_ids": [
+        3958782
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 418487,
+          "model_id": 950060,
+          "count": 1,
+          "in_fight": 14027,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418487."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 417323,
+          "npc_id": 9600000100,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417323."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention of this line; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 418482, 418483, 418484, 418485: offer, title, summary and ending."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 418487: in Frostfang Caverns."
+        }
+      ],
+      "enabled": true,
+      "job": 2
+    },
+    {
+      "id": 3958784,
+      "title_string_id": 418496,
+      "intro_text_string_id": 418495,
+      "description_string_id": 418497,
+      "end_text_string_id": 418498,
+      "giver_npc_id": 9600000100,
+      "prerequisite_quest_ids": [
+        3958783
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 418504,
+          "model_id": 950037,
+          "count": 1,
+          "in_fight": 14016,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418504."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 417323,
+          "npc_id": 9600000100,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417323."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention of this line; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 418495, 418496, 418497, 418498: offer, title, summary and ending."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 418504: in Howling Hills."
+        }
+      ],
+      "enabled": true,
+      "job": 2
+    },
+    {
+      "id": 3958785,
+      "title_string_id": 418516,
+      "intro_text_string_id": 418515,
+      "description_string_id": 418517,
+      "end_text_string_id": 418518,
+      "giver_npc_id": 9600000100,
+      "prerequisite_quest_ids": [
+        3958784
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 418529,
+          "npc_id": 9500000592,
+          "dialogue_string_id": 418551,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 418551
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418529, spoken 418551."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 418533,
+          "model_id": 1414602,
+          "count": 1,
+          "in_fight": 14146,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418533, 417415, 417417: the lady of the Fleetfoot speaks of Mugwort's Hollow and of the player's friend."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Niobe leads them; her fall ends the ambush."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 3,
+          "text_string_id": 418535,
+          "node_type": "quest-rokuro-q3958785",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418535."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 418549,
+          "npc_id": 9500000619,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418549."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention of this line; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 418515, 418516, 418517, 418518: offer, title, summary and ending."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 418528-418549: the goals. 417409, 417413: his words when he is free."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) 418531, find the Hollow, is the way to the second goal: the ambush stands at its mouth."
+        }
+      ],
+      "enabled": true,
+      "job": 2
+    },
+    {
+      "id": 3958786,
+      "title_string_id": 418716,
+      "intro_text_string_id": 418715,
+      "description_string_id": 418717,
+      "end_text_string_id": 418718,
+      "giver_npc_id": 9500000619,
+      "prerequisite_quest_ids": [
+        3958574
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 418721,
+          "node_type": "quest-six-moons-scroll",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418721."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 416956,
+          "npc_id": 9500000619,
+          "dialogue_string_id": 418729,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 418729
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 416956, spoken 418729."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 418725,
+          "npc_id": 9000000129,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418725."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention of this line; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 418715, 418716, 418717, 418718: offer, title, summary and ending."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 418718, 418729: Rokuro reads it, Kazuo is cured."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) 418727, check on Kazuo, says the same as the last goal and is left out."
+        }
+      ],
+      "enabled": true,
+      "job": 2
+    },
+    {
+      "id": 3958787,
+      "title_string_id": 418739,
+      "intro_text_string_id": 418738,
+      "description_string_id": 418740,
+      "end_text_string_id": 418741,
+      "giver_npc_id": 9000000129,
+      "prerequisite_quest_ids": [
+        3958786
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 418743,
+          "npc_id": 9000000047,
+          "dialogue_string_id": 418748,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 418748
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418743, spoken 418748."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 140230,
+          "model_id": 930048,
+          "count": 1,
+          "in_fight": 14074,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 140230."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 90450,
+          "npc_id": 9000000047,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90450."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention of this line; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 418738, 418739, 418740, 418741: offer, title, summary and ending."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 418741, 418748: Chloe asks for help against Mudshell."
+        }
+      ],
+      "enabled": true,
+      "job": 2
+    },
+    {
+      "id": 3958788,
+      "title_string_id": 418756,
+      "intro_text_string_id": 418755,
+      "description_string_id": 418757,
+      "end_text_string_id": 418758,
+      "giver_npc_id": 9000000047,
+      "prerequisite_quest_ids": [
+        3958787
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 418761,
+          "model_id": 930049,
+          "count": 1,
+          "in_fight": 14073,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418761."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 90450,
+          "npc_id": 9000000047,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90450."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention of this line; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 418755, 418756, 418757, 418758: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true,
+      "job": 2
+    },
+    {
+      "id": 3958789,
+      "title_string_id": 418769,
+      "intro_text_string_id": 418768,
+      "description_string_id": 418770,
+      "end_text_string_id": 418771,
+      "giver_npc_id": 9000000047,
+      "prerequisite_quest_ids": [
+        3958788
+      ],
+      "objectives": [
+        {
+          "kind": "complete_dungeon",
+          "id": 1,
+          "text_string_id": 418774,
+          "encounter_id": 14026,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418774."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 90450,
+          "npc_id": 9000000047,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90450."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention of this line; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 418768, 418769, 418770, 418771: offer, title, summary and ending."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 418773, 418782: the sunken graveyard at the south end of Blackspore."
+        }
+      ],
+      "enabled": true,
+      "job": 2
+    },
+    {
+      "id": 3958790,
+      "title_string_id": 418785,
+      "intro_text_string_id": 418784,
+      "description_string_id": 418786,
+      "end_text_string_id": 418787,
+      "giver_npc_id": 9000000047,
+      "prerequisite_quest_ids": [
+        3958789
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 418810,
+          "model_id": 930072,
+          "count": 5,
+          "in_fight": 13072,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418810, 418809."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five of the wraiths on the road of the Bone Bog Cemetery; the text says a group."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 90450,
+          "npc_id": 9000000047,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90450."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention of this line; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 418784, 418785, 418786, 418787: offer, title, summary and ending."
         }
       ],
       "enabled": true,

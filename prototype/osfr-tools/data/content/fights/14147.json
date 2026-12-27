@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "id": 14147,
+  "kind": "battle",
+  "title_id": 42053,
+  "description_id": 73658,
+  "icon_id": 4541,
+  "difficulty": 2,
+  "entry": {"min_combat_level": 3, "starter": {"definition": "robgoblin_geomancer", "at": [-22, 0.3, -554], "roam": 0}, "quest_ids": [3958775]},
+  "place": {"zone": 1242, "arena": "sg_random_encounter_02", "arrive": [139.68, 1.12, 147.24], "exit_door": [143.59, 0.31, 157.32]},
+  "rules": {
+    "knockouts": 3,
+    "group_max": 1,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}
+  },
+  "kinds": {
+    "robgoblin_geomancer": {
+      "definition_id": 950187,
+      "name": "Robgoblin Geomancer",
+      "name_id": 71841,
+      "model_id": 191,
+      "rank": "boss",
+      "boss": true,
+      "scale": 1.3,
+      "nameplate": "normal",
+      "behaviour": {
+        "notice": 48,
+        "chase_limit": 70,
+        "leash": 30,
+        "move_speed": 4,
+        "attack_ms": 2300,
+        "stance": {"move": "keep_away", "min": 8, "max": 14, "attack": "adept_firebolt"},
+        "rules": [{"id": "teleport", "when": {"health_below": {"pct": 45}}, "once": true, "do": [{"relocate": {"to": "away", "min": 10, "max": 16}}]}]
+      }
+    },
+    "robgoblin_healer": {
+      "definition_id": 1411801,
+      "name": "Robgoblin Healer",
+      "name_id": 71842,
+      "model_id": 191,
+      "rank": "normal",
+      "nameplate": "normal",
+      "tags": ["healers", "geomancer_party"],
+      "behaviour": {
+        "notice": 48,
+        "chase_limit": 70,
+        "move_speed": 4,
+        "stance": {"move": "keep_away", "min": 4, "max": 11, "attack": null},
+        "rules": [
+          {
+            "id": "lesser_heal",
+            "when": {"every": {"ms": 4000, "first_ms": 1800}},
+            "if": [{"tag_alive": {"tag": "boss", "min": 1}}],
+            "do": [{"heal": {"who": "boss", "pct": 5}}]
+          }
+        ]
+      }
+    },
+    "robgoblin_knuckle_head": {
+      "definition_id": 950065,
+      "name": "Robgoblin Knuckle Head",
+      "name_id": 6471,
+      "model_id": 4,
+      "rank": "normal",
+      "nameplate": "normal",
+      "texture_alias": "LongJohns",
+      "behaviour": {"chase_limit": 70, "attack_ms": 2300, "stance": {"move": "chase", "attack": "melee"}}
+    },
+    "robgoblin_wiz_ord": {
+      "definition_id": 950109,
+      "name": "Robgoblin Wiz-ord",
+      "name_id": 6945,
+      "model_id": 191,
+      "rank": "normal",
+      "nameplate": "normal",
+      "behaviour": {
+        "chase_limit": 70,
+        "attack_ms": 2300,
+        "stance": {"move": "keep_away", "min": 4, "max": 11, "attack": "mine_fireball"},
+        "rules": [{"id": "bark", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_ids": [36799, 36800, 36801], "how": "bubble"}}]}]
+      }
+    }
+  },
+  "actors": {
+    "boss": {"definition": "robgoblin_geomancer", "at": [122.97, -0.84, 179.5], "heading": 2.664, "boss": true, "dormant": true, "tags": ["geomancer_party"]},
+    "healer_1": {"definition": "robgoblin_healer", "at": [114.48, -0.3, 181.6], "heading": 2.509},
+    "healer_2": {"definition": "robgoblin_healer", "at": [139.47, -0.76, 175.29], "heading": 3.134}
+  },
+  "points": {
+    "w1_robgoblin_knuckle_head": [[112.88, 0.74, 144.99], [115.44, 1.35, 133.2], [115.55, 0.26, 148.23]],
+    "w2_robgoblin_wiz_ord": [[123.8, 0.13, 153.98]],
+    "w3_robgoblin_knuckle_head": [[121.07, 0, 190.4], [149.34, 0.6, 160.6]]
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "when": {"fight_started": {"after_ms": 1500}},
+      "spawn": [{"definition": "robgoblin_knuckle_head", "count": 3, "at": "w1_robgoblin_knuckle_head"}]
+    },
+    {
+      "id": "w2",
+      "when": {"wave_left": {"wave": "w1", "left": 0, "after_ms": 15000}},
+      "spawn": [{"definition": "robgoblin_wiz_ord", "count": 1, "at": "w2_robgoblin_wiz_ord"}]
+    },
+    {
+      "id": "w3",
+      "when": {"wave_left": {"wave": "w2", "left": 0, "after_ms": 15000}},
+      "spawn": [{"definition": "robgoblin_knuckle_head", "count": 2, "at": "w3_robgoblin_knuckle_head"}]
+    }
+  ],
+  "objectives": [{"id": "boss", "kind": "defeat", "text_id": 72836, "target": {"actor": "boss"}, "primary": true}],
+  "script": [
+    {"id": "wake_boss", "when": {"wave_left": {"wave": "w3", "left": 2}}, "once": true, "do": [{"wake": {"tag": "actor:boss"}}]},
+    {
+      "id": "healers_down",
+      "when": {"tag_dead": {"tag": "geomancer_party", "left": 1}},
+      "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}],
+      "once": true,
+      "do": [{"on": "actor:boss", "say": {"text_id": 72987, "how": "bubble"}}]
+    }
+  ],
+  "rewards": {"coins": 25, "job_xp": 50, "wheel": [], "drops": []},
+  "source": [
+    {"kind": "client", "evidence": "Global.Text 417395-417401, 417420: a robgoblin geomancer in the wilds south of Wugachug."},
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) The battle 14118 as it is, which opens for a Wizard's task only; the spot in the valley south of Wugachug is chosen."
+    }
+  ]
+}
