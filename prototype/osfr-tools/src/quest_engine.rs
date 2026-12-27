@@ -2766,9 +2766,13 @@ impl QuestEngine {
             .requirement_denial(definition)
             .filter(|_| !developer_offer)
         {
-            let mut outcome = self.decline(quest_id);
-            outcome.denial = Some(denial);
-            return outcome;
+            // An expired membership closes the card just like a closed event.
+            if denial == QuestDenial::Membership {
+                let mut outcome = self.decline(quest_id);
+                outcome.denial = Some(denial);
+                return outcome;
+            }
+            return denied(denial);
         }
         let active_limit = if self.eligibility.member {
             self.eligibility.member_quest_limit
@@ -2783,10 +2787,7 @@ impl QuestEngine {
             .count()
             >= active_limit
         {
-            // A developer's offer waits for a free place.
-            let mut outcome =
-                if developer_offer { QuestOutcome::default() } else { self.decline(quest_id) };
-            outcome.denial = Some(QuestDenial::Limit);
+            let mut outcome = denied(QuestDenial::Limit);
             outcome
                 .outbound
                 .push(OutboundMessage::Quest(QuestMessage::QuestLimit {

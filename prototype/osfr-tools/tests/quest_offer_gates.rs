@@ -205,7 +205,7 @@ fn job_requirement_uses_the_matching_job_level_and_refusals_are_atomic() {
 }
 
 #[test]
-fn a_denied_accept_withdraws_the_offer_for_requirement_and_limit() {
+fn denied_accept_preserves_pending_offer_for_requirement_and_limit() {
     let mut requirements = QuestRequirements::default();
     requirements.player_level = Some(3);
     let mut engine = QuestEngine::new(
@@ -217,24 +217,25 @@ fn a_denied_accept_withdraws_the_offer_for_requirement_and_limit() {
     .unwrap();
     assert!(engine.offer(VALID_QUEST, QUEST_GIVER).changed);
 
-    // The client forgets its offer with the accept (`00a97d70`): one kept here would hide every
-    // other '!' until the next talk.
+    let before = engine.state().clone();
     engine.set_eligibility(eligibility(2));
     let refused = engine.accept(VALID_QUEST);
     assert_eq!(refused.denial, Some(QuestDenial::Level));
-    assert!(refused.changed);
-    assert_eq!(engine.state().pending_offer, None);
-    assert!(engine.progress(VALID_QUEST).is_none());
+    assert!(!refused.changed);
+    assert_eq!(engine.state(), &before);
+    assert_eq!(
+        engine.progress(VALID_QUEST).unwrap().status,
+        QuestStatus::Offered
+    );
 
-    engine.set_eligibility(eligibility(3));
-    assert!(engine.offer(VALID_QUEST, QUEST_GIVER).changed);
     let mut limited = eligibility(3);
     limited.member_quest_limit = 0;
     engine.set_eligibility(limited);
+    let before = engine.state().clone();
     let refused = engine.accept(VALID_QUEST);
     assert_eq!(refused.denial, Some(QuestDenial::Limit));
-    assert!(refused.changed);
-    assert_eq!(engine.state().pending_offer, None);
+    assert!(!refused.changed);
+    assert_eq!(engine.state(), &before);
     assert!(matches!(
         refused.outbound.as_slice(),
         [OutboundMessage::Quest(QuestMessage::QuestLimit {
@@ -317,13 +318,18 @@ fn a_declined_developer_offer_cannot_bypass_a_later_ordinary_offers_gate() {
     engine.set_eligibility(eligibility(3));
     assert!(engine.offer(VALID_QUEST, QUEST_GIVER).changed);
     engine.set_eligibility(eligibility(2));
+    let before = engine.state().clone();
     let refused = engine.accept(VALID_QUEST);
     assert_eq!(refused.denial, Some(QuestDenial::Level));
-    assert_eq!(engine.progress(VALID_QUEST), None);
+    assert!(!refused.changed);
+    assert_eq!(engine.state(), &before);
+    assert_eq!(
+        engine.progress(VALID_QUEST).unwrap().status,
+        QuestStatus::Offered
+    );
 
-    // Reaching the requirement again, a new offer is accepted.
+    // Reaching the requirement still accepts the same pending offer.
     engine.set_eligibility(eligibility(3));
-    assert!(engine.offer(VALID_QUEST, QUEST_GIVER).changed);
     assert!(engine.accept(VALID_QUEST).changed);
     assert_eq!(
         engine.progress(VALID_QUEST).unwrap().status,
