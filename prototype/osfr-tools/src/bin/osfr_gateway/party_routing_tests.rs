@@ -767,8 +767,12 @@ fn pb3_party_requests_inside_a_bundle_are_answered_and_the_others_go_on() {
     }
     bundled(&mut table, STRANGER, &[&housing(16, party)], 3_100);
     assert!(said(&table.drain(HOST, 3_100), "Gamma Tester declined your party invitation"));
-    let accepted = bundled(&mut table, GUEST, &[&housing(19, party)], 3_200);
+    // What the guest did just before in the same frame is answered too, and first.
+    let accepted = bundled(&mut table, GUEST, &[&housing(19, HOUSE), &housing(19, party)], 3_200);
     assert!(zoned(&accepted) && said(&accepted, "Welcome to"), "{accepted:?}");
+    let place = |reply: &[u8]| accepted.iter().position(|sent| sent == reply);
+    let left = accepted.iter().position(|sent| sent.starts_with(&[31, 0]));
+    assert!(house.iter().all(|reply| place(reply).is_some() && place(reply) < left), "{accepted:?}");
     assert_eq!(instance(&table, GUEST), Some(venue));
 }
 

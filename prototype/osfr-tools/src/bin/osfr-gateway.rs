@@ -1805,9 +1805,23 @@ impl Session {
             return Ok(());
         }
         // The client bundles a party request with the telemetry or poses of the same frame.
+        // What was done before a word that may take the player elsewhere still happens here.
+        if let Some(at) = children.iter().position(|child| party_routing::may_move(self, child, membership)).filter(|at| *at > 0) {
+            let rest = children.split_off(at);
+            for part in [children, rest] {
+                self.dispatch_message_inner(
+                    &osfr_tools::soe::group(&part), options, now_ms, world, membership, sessions, transport, true,
+                )?;
+                if self.fault.is_some() || self.kicked {
+                    break;
+                }
+            }
+            return Ok(());
+        }
         let sent = children.len();
         children.retain(|child| {
-            !party_routing::route(self, child, now_ms, world, membership, sessions)
+            self.fault.is_some()
+                || !party_routing::route(self, child, now_ms, world, membership, sessions)
         });
         if children.is_empty() || self.fault.is_some() {
             return Ok(());
