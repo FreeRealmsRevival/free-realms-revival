@@ -583,7 +583,8 @@ fn shared_content(directory: &Path) -> io::Result<Arc<Content>> {
 
 impl Inventory {
     pub fn load(directory: &Path, state: Option<InventoryState>) -> io::Result<Self> {
-        let content = shared_content(directory)?;
+        // Reading and hashing the item list again for every login held up everybody else.
+        let content = crate::content_cache::cloned(directory, "inventory", || shared_content(directory))?;
         let state = state
             .or_else(|| content.initial_state.clone())
             .unwrap_or_else(|| content.default_state.clone());

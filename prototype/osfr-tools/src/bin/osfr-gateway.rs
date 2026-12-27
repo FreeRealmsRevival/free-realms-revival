@@ -1846,7 +1846,7 @@ impl Session {
         let mut staged_gateway = self.gateway.clone();
         let mut held =
             group_arena::Held::enter(&mut staged_gateway, membership, self.character_guid);
-        room_routing::lend(&mut staged_gateway, world);
+        let sat = room_routing::lend(&mut staged_gateway, world);
         house_visits::admit(&mut staged_gateway, sessions, world, message, options);
         travel_routing::lend(&mut staged_gateway, sessions, world, membership, message);
         let handled = staged_gateway.handle_at(message, now_ms);
@@ -1882,7 +1882,7 @@ impl Session {
             }
         };
         held.leave(&mut staged_gateway, &outcome, combat);
-        let chess_table = staged_gateway.reclaim_table();
+        let chess_table = room_routing::reclaim(&mut staged_gateway, sat);
         house_visits::settle(&mut staged_gateway);
         housing_directory::project(self, options, world, sessions, &mut outcome.replies)?;
         if let Some(trace) = &self.trace {
@@ -2515,10 +2515,10 @@ impl Session {
         let mut staged_gateway = self.gateway.clone();
         let mut held =
             group_arena::Held::enter(&mut staged_gateway, membership, self.character_guid);
-        room_routing::lend(&mut staged_gateway, world);
+        let sat = room_routing::lend(&mut staged_gateway, world);
         let outcome = staged_gateway.tick_at(now_ms)?;
         held.leave(&mut staged_gateway, &outcome, true);
-        let table = staged_gateway.reclaim_table();
+        let table = room_routing::reclaim(&mut staged_gateway, sat);
         let committed = self.commit_outcome(
             staged_gateway,
             previous,
