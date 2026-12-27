@@ -45,6 +45,9 @@ const NO_LONGER_WATCHING: &str = "You can't watch this match anymore.";
 const ENOUGH_WATCHERS: &str = "This match already has as many watchers as it can take.";
 const TOO_MANY_REFUSED: &str = "Your card window closed because it sent too many moves that aren't allowed. Open your cards again to continue the match.";
 const BROKEN: &str = "The match ended because of a server problem. Nobody won.";
+/// (R) "Cancel" names no match. One that comes this soon after an event's match was made was meant for
+/// the match before; if not, the time for the deck ends this one.
+const CANCEL_AFTER_MS: u64 = 2_000;
 const NO_PASSWORDS: &str = "You can't set a password for matches. Choose friends only instead.";
 
 /// The waits that end a match, tunable in `card_game.json` (`launch.matches`).
@@ -229,6 +232,8 @@ struct Table {
     invited: Option<i32>,
     /// A match of an event, which nobody else sees: until when its players may choose a deck.
     event: Option<u64>,
+    /// When an event made this match.
+    paired_ms: u64,
     /// The maker first. Once the game runs: in playing order.
     seats: Vec<Seat>,
     game: Option<Running>,
@@ -436,8 +441,11 @@ impl Matches {
             }
             ADD_GROUPS => wire::new_match(body).map(|wanted| self.make(account, &wanted)),
             events::DONT_PLAY => {
-                if let Some(table) = self.table_of(account) {
-                    self.no_show(table, &[account]);
+                let meant = |table: &Table| now_ms >= table.paired_ms.saturating_add(CANCEL_AFTER_MS);
+                if let Some(id) = self.table_of(account)
+                    && self.tables.get(&id).is_some_and(meant)
+                {
+                    self.no_show(id, &[account]);
                 }
                 Ok(())
             }
@@ -503,6 +511,7 @@ impl Matches {
             watchable: wanted.watchable,
             invited,
             event: None,
+            paired_ms: 0,
             seats: vec![Seat::new(player)],
             game: None,
             over: false,
@@ -581,6 +590,7 @@ impl Matches {
             watchable: false,
             invited: None,
             event: Some(now_ms + u64::from(seconds) * 1_000),
+            paired_ms: now_ms,
             seats,
             game: None,
             over: false,

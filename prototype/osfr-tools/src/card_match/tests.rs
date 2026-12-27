@@ -538,6 +538,11 @@ fn damaged_commands_change_nothing() {
     assert!(matches.tables.len() <= 2);
 }
 
+/// "Cancel" at the question for a deck. It names no match.
+fn cancel() -> Vec<u8> {
+    events::event_command(events::DONT_PLAY, 1, [0])
+}
+
 fn paired(matches: &mut Matches) -> i32 {
     matches.enter(0, duelist(KIM, "Kim", 503));
     matches.pair(0, [ANNA, BEN], 60).unwrap()
@@ -584,7 +589,7 @@ fn who_brings_no_deck_to_an_events_match_has_lost_it() {
     // Too late, "Cancel", and a closed window.
     let ways: [fn(&mut Matches); 3] = [
         |matches| matches.tick(60_000),
-        |matches| matches.command(1, ANNA, &events::event_command(events::DONT_PLAY, 1, [0]), SEED),
+        |matches| matches.command(59_999, ANNA, &cancel(), SEED),
         |matches| matches.leave(1, ANNA),
     ];
     for (way, quit) in ways.into_iter().enumerate() {
@@ -609,13 +614,28 @@ fn who_brings_no_deck_to_an_events_match_has_lost_it() {
 }
 
 #[test]
+fn a_late_cancel_does_not_lose_the_next_event_match() {
+    let mut matches = lobby();
+    paired(&mut matches);
+    matches.command(9_990, ANNA, &cancel(), SEED);
+    // The next pairing comes before Ben's own cancel of the same match does.
+    let next = matches.pair(10_000, [BEN, KIM], 60).unwrap();
+    matches.drain();
+    matches.command(10_050, BEN, &cancel(), SEED);
+    assert!(matches.tables.contains_key(&next) && matches.drain().1.is_empty());
+    matches.command(12_000, BEN, &cancel(), SEED);
+    let finished = matches.drain().1;
+    assert_eq!((finished.len(), finished[0].match_id, finished[0].winner), (1, next, Some(KIM)));
+}
+
+#[test]
 fn a_deck_for_a_match_that_is_gone_gets_an_answer() {
     // An event's match whose other player never brought a deck: told at once, and again at the deck.
     let mut matches = lobby();
     let id = paired(&mut matches);
-    matches.command(1, ANNA, &events::event_command(events::DONT_PLAY, 1, [0]), SEED);
+    matches.command(2_000, ANNA, &cancel(), SEED);
     assert!(classes(&matches.drain().0, BEN).contains(&events::MATCH_ENDED));
-    matches.command(2, BEN, &choose(id, "Good"), SEED);
+    matches.command(2_001, BEN, &choose(id, "Good"), SEED);
     let over = |matches: &mut Matches| {
         let said = matches.drain().0;
         said.iter().any(|said| said.to == BEN && said.body == wire::error(0, GONE))
