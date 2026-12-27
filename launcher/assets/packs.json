@@ -79,13 +79,13 @@
  {
   "id": "plus-expansion-unfinished-tales",
   "name": "The Unfinished Tales",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "author": "Free Realms Revival",
   "description": "Made by fans, not by the makers of Free Realms: new quests and battles that carry on stories the original game left open. Voices made with AI.",
   "world": true,
-  "size": 26557389,
-  "sha256": "77389999400e99d94f09a40b027b214e788da45b029a1605299e9b075247ce76",
-  "asset": "pack-plus-expansion-unfinished-tales-77389999.zip"
+  "size": 26559803,
+  "sha256": "4d1b227878e8af375dd705b503dfdfb05443a467582f858c08ae927ee507f81b",
+  "asset": "pack-plus-expansion-unfinished-tales-4d1b2278.zip"
  },
  {
   "id": "plus-foes-big-nap",
