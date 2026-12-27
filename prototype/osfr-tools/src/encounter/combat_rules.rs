@@ -225,8 +225,12 @@ impl CombatRules {
         f64::from(self.crit.numerator) / f64::from(self.crit.denominator)
     }
 
-    pub(super) fn death_delay(&self, field: bool) -> u32 {
-        if field {
+    /// How long the body of a beaten enemy lies before it fades. Only the client waits: here the
+    /// enemy is gone at once. (R) A hut or an egg has no fall, so it would stand there whole.
+    pub(super) fn death_delay(&self, field: bool, rank: Option<Rank>) -> u32 {
+        if rank == Some(Rank::Object) {
+            0
+        } else if field {
             self.death_delay_ms.field
         } else {
             self.death_delay_ms.battle
@@ -249,8 +253,8 @@ mod tests {
     }
 
     /// The shipped file is the defaults. These are the 2014 values the captures settle
-    /// (gate 650 ms, energy +4 a second, one health curve, crit 3 %); the knockout timers and
-    /// death delays are still the engine's constants from before the combat seam.
+    /// (gate 650 ms, energy +4 a second, one health curve, crit 3 %, how long a body lies); the
+    /// knockout timers are still the engine's constants from before the combat seam.
     #[test]
     fn the_shipped_file_equals_the_built_in_defaults() {
         let shipped = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
@@ -292,8 +296,8 @@ mod tests {
                 auto_ms: 15_000,
             },
             death_delay_ms: DeathDelay {
-                field: 0,
-                battle: 0,
+                field: 5_000,
+                battle: 2_000,
             },
             pay: rules.pay.clone(),
             exit: rules.exit.clone(),

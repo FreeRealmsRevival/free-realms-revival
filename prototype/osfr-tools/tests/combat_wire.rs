@@ -497,9 +497,15 @@ fn a_kill_through_the_engine_sends_the_hit_and_the_death_packets_in_order() {
     let gone = lethal.replies.iter().position(|p| p[..4] == [35, 0, 3, 0]).unwrap();
     assert!(hit < gone, "the hit, then the remove");
     let remove = &lethal.replies[gone];
-    assert_eq!(*remove, wire::death(target, 0), "delay 0 until combat_rules.json says more");
+    assert_eq!(*remove, wire::death(target, 2_000), "the body lies 2 s, as captured in a battle");
     assert_eq!(remove.len(), 31);
     assert_eq!(remove[14], 1, "animate");
     assert_eq!(remove[23..27], 5017_i32.to_le_bytes());
     assert_eq!(remove[27..31], 1000_i32.to_le_bytes());
+
+    // Only the client still sees the body: here it is gone, and another blow finds nobody.
+    assert!(engine.standing_enemies().iter().all(|enemy| enemy.0 != target));
+    let again = engine.attack(target, me, BRAWLER, 0, now + 1_000).unwrap();
+    assert!(again.defeated.is_empty() && again.kills.is_empty());
+    assert!(!again.replies.iter().any(|p| p.starts_with(&[32, 0, 7, 0])));
 }

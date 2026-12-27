@@ -206,7 +206,7 @@ impl EncounterEngine {
         out: &mut EncounterOutcome,
     ) {
         let Some((a, s)) = self.enemy(guid) else { return };
-        let (definition, level, boss) = (a.definition_id, a.level, a.boss);
+        let (definition, level, boss, rank) = (a.definition_id, a.level, a.boss, a.rank);
         let keep_body = boss && a.boss_bar_hit_to_results;
         let killed_at = s.position;
         let target_name = a.name.clone();
@@ -220,7 +220,7 @@ impl EncounterEngine {
         if self.shared_sender.is_none() && death == acts::Death::Die {
             // 35/3 queues fall and rest immediately, then waits before fading
             // (0096b520). Explicit KO instead drops the boss bar at once.
-            let delay = if keep_body { 10_000 } else { self.rules.death_delay(field_index.is_some()) };
+            let delay = if keep_body { 10_000 } else { self.rules.death_delay(field_index.is_some(), rank) };
             self.enemy_death_packets(guid, delay, &mut out.replies);
         }
         // A farewell keeps the empty strip, not a second copy of the body.

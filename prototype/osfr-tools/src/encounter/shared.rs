@@ -164,6 +164,8 @@ pub struct SharedFieldState {
     pub(super) last_tick: Option<u64>,
     pub(super) template: Arc<Content>,
     enemy_name_scale: f32,
+    rules: Arc<combat_rules::CombatRules>,
+    wire: Arc<wire::WireData>,
     /// Every battle, shared with the sessions. A `field_only` one has no separate world actor
     /// (its field enemy is the actor): it is no second prompt or interaction target here.
     pub(super) battles: Arc<Vec<FieldBattle>>,
@@ -408,6 +410,17 @@ impl SharedFieldState {
     pub fn removal(guid: u64) -> Vec<u8> {
         remove(guid)
     }
+    /// What a viewer gets instead of `packet`, the plain removal of an enemy that was beaten: it
+    /// falls and lies for a while, as in a battle. Any other packet stays as it is (`None`).
+    pub fn fall(&self, packet: &[u8]) -> Option<Vec<u8>> {
+        if !packet.starts_with(&[35, 0, 3, 0]) {
+            return None;
+        }
+        let guid = crate::le::u64(packet, 6)?;
+        let beaten = (self.field_sim.enemies.iter())
+            .find(|f| f.actor.guid == guid && f.state.health == 0)?;
+        Some(self.wire.death(guid, self.rules.death_delay(true, beaten.actor.rank)))
+    }
 }
 
 impl EncounterEngine {
@@ -450,6 +463,8 @@ impl EncounterEngine {
             last_tick: None,
             template: self.content.clone(),
             enemy_name_scale: self.wire_state.data.enemy_name_scale,
+            rules: Arc::clone(&self.rules),
+            wire: Arc::clone(&self.wire_state.data),
             battles: Arc::clone(&self.battles),
             doors: self.fight_state.doors.clone(),
             // Closed until the host's first tick names the running events.

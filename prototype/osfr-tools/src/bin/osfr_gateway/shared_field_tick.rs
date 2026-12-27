@@ -414,6 +414,13 @@ impl Server {
                 );
                 let (wanted, added, mut outgoing) =
                     build_view(session, valid, &fields, &session.known_npcs, renewed)?;
+                if valid {
+                    for packet in &mut outgoing {
+                        if let Some(fall) = field.fall(packet) {
+                            *packet = fall;
+                        }
+                    }
+                }
                 for &guid in &added {
                     if !session.known_npcs.contains(&guid) {
                         match contain(|| Ok(field.initialization(guid)?)) {

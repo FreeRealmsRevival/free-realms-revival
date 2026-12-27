@@ -185,6 +185,39 @@ fn a_field_that_runs_again_shows_its_enemies_as_they_are() {
     assert!(!table.server.sessions[&table.keys[0]].known_npcs.contains(&ENEMY));
 }
 
+/// The open world as captured: a beaten enemy falls, lies 5 s and fades on every screen. Only the
+/// body stays; the enemy itself is gone at once and comes back at its own time.
+#[test]
+fn a_beaten_enemy_lies_in_the_open_world_and_comes_back_on_time() {
+    if !test_support::bin_test_target("fieldfault") {
+        return;
+    }
+    let Some(mut table) = table() else { return };
+    let mut now = 1_000;
+    table.tick(now);
+    while table.field().health(ENEMY) != Some(0) {
+        now += 700;
+        assert!(now < 300_000, "the enemy never fell");
+        table.send(0, &attack(), now);
+    }
+    let due = table.field().respawn_at(ENEMY).unwrap();
+    assert_eq!(due, now + 60_000, "the body does not move the return");
+    table.seen.iter_mut().for_each(Vec::clear);
+    table.tick(now + 100);
+    let head = [&[35, 0, 3, 0, 1, 0][..], &ENEMY.to_le_bytes()].concat();
+    for (index, seen) in table.seen.iter().enumerate() {
+        let gone: Vec<_> = seen.iter().filter(|p| p.starts_with(&head)).collect();
+        assert_eq!(gone, [&osfr_tools::encounter::wire::death(ENEMY, 5_000)], "player {index}");
+        assert!(!table.server.sessions[&table.keys[index]].known_npcs.contains(&ENEMY));
+    }
+    // A blow at the body: nobody is hit, and nothing is paid or put off.
+    table.seen.iter_mut().for_each(Vec::clear);
+    table.send(0, &attack(), now + 1_000);
+    table.tick(now + 1_100);
+    assert_eq!((table.field().health(ENEMY), table.field().respawn_at(ENEMY)), (Some(0), Some(due)));
+    assert!(told(&table.seen[0]).is_empty());
+}
+
 /// A view that does not change is not built, so the settled players are no proof against the one
 /// who has just come: all views are broken here, and nobody may be sent away for it.
 #[test]
