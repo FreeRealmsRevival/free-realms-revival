@@ -19,7 +19,7 @@ mod npc_quest_chain;
 use npc_quest_chain::{
     CHARACTER, Fixture, accept, active_job, assert_no_offer, assert_packet_changes_nothing,
     character_at_for, coins, content_position, counts, dialogue_choice, end_screen_reward,
-    finish_quest, has_family, interact, menu_option, npc_select, objective_complete, offer,
+    find_menu_option, finish_quest, has_family, interact, menu_option, npc_select, objective_complete, offer,
     pending_turnin, profile_xp, quest_end_reply, quest_reply, quest_status, release_end_screen,
     saved, seed_active_profile, send, talk,
 };
@@ -268,7 +268,7 @@ fn brain_freeze_visits_six_beachgoers_then_returns_to_banani() {
 
 #[test]
 fn rainchaser_unlocks_each_bucket_and_only_pays_for_matching_returns() {
-    use npc_quest_chain::{TALK_LABEL, find_menu_option, npc_interact, pick, pickups};
+    use npc_quest_chain::{TALK_LABEL, npc_interact, pick, pickups};
     use osfr_tools::startup_world::parse_add_npc;
     const RAIN: u64 = 9_500_000_617;
     const STARS: u64 = 100_000_001_954;
@@ -673,20 +673,9 @@ fn early_turn_in_is_refused() {
     assert_eq!(counts(&game, WELCOME.id), [1, 0, 0]);
     assert_eq!(pending_turnin(&game), None);
 
-    // Cole's menu lists the 3000320 turn-in (`quests_accepted`); choosing it is refused.
-    let before = saved(&game);
+    // Cole takes 3000320 back, but the next step is not with Cole: no "!" row beside Talk.
     let menu = interact(&mut game, &cole, COLE, now);
-    let choice = menu_option(&menu, WELCOME.card[0]);
-    if let Ok(chosen) = game.handle_in_world(&npc_select(COLE, choice), &cole, now + 1) {
-        assert!(!chosen.changed, "the menu turn-in changed gameplay");
-        assert!(
-            !chosen
-                .replies
-                .iter()
-                .any(|packet| has_family(packet, 49, 13, None))
-        );
-    }
-    assert_eq!(saved(&game), before, "the menu turn-in changed the save");
+    assert_eq!(find_menu_option(&menu, WELCOME.card[0]), None);
 
     let forged = quest_end_reply(WELCOME.id);
     assert_packet_changes_nothing(&mut game, &cole, &forged, now + 10, "an early 49/14");

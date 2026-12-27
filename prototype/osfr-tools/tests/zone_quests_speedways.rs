@@ -27,8 +27,8 @@ mod quest_records;
 
 use npc_quest_chain::{
     ADVENTURER, CHARACTER, Fixture, TALK_LABEL, ZoneQuest, ZoneQuests, assert_no_offer,
-    assert_packet_changes_nothing, coins, content_dir, content_position, counts, finish_quest,
-    interact, menu_option, npc_select, pending_offer, pending_turnin, profile_xp,
+    assert_packet_changes_nothing, coins, content_dir, content_position, counts, find_menu_option,
+    finish_quest, interact, menu_option, npc_select, pending_offer, pending_turnin, profile_xp,
     quest_end_reply, quest_reply, quest_status, read_json, release_end_screen, saved, send, talk,
     zone_player,
 };
@@ -289,8 +289,8 @@ fn a_turn_in_menu_option_cannot_skip_the_talk_objective() {
 
 #[test]
 fn a_turn_in_menu_option_cannot_skip_an_earlier_objective() {
-    // The same quest with a visit to Amber before the talk with Petal: Petal's row counts
-    // nothing, holds no hand-in and pays nothing while that visit is open.
+    // The same quest with a visit to Amber before the talk with Petal: Petal's menu has no
+    // row for it, and a forged 49/14 neither counts nor pays.
     let quest = sponsorship();
     let fixture = Fixture::new();
     fixture.patch_quest("kart_driver.json", QUEST, |record| {
@@ -305,11 +305,9 @@ fn a_turn_in_menu_option_cannot_skip_an_earlier_objective() {
     let mut now = 1_000;
     MAP.accept(&mut game, CHARACTER, &quest, &mut now);
     let menu = interact(&mut game, &petal, PETAL, now);
-    let row = npc_select(PETAL, menu_option(&menu, CARD[0]));
-    for (packet, label) in [(&row, "the row"), (&quest_end_reply(QUEST), "a 49/14"), (&row, "the row again")] {
-        now += 10;
-        assert_packet_changes_nothing(&mut game, &petal, packet, now, label);
-    }
+    assert_eq!(find_menu_option(&menu, CARD[0]), None);
+    now += 10;
+    assert_packet_changes_nothing(&mut game, &petal, &quest_end_reply(QUEST), now, "a 49/14");
     assert_eq!(counts(&game, QUEST), [0, 0]);
     assert_eq!(quest_status(&game, QUEST), QuestStatus::Active);
     assert_eq!(pending_turnin(&game), None);

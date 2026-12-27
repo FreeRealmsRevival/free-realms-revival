@@ -1898,7 +1898,7 @@
         "greeting_string_id": [
           {
             "kind": "client",
-            "evidence": "T378: en_us_data.dat Global.Text.9800, JenkinsLookup2 hash 2441571970, line 64292; The line names and identifies the speaker ('I'm Carlos Brazenfist', hash 2441571970); the Cobblestone NPC row quotes the same hash. notes/Build Guides/Content/NPCs/NPCs - Cobblestone Village.md line 46."
+            "evidence": "T378: en_us_data.dat Global.Text.140533, JenkinsLookup2 hash 317487775, line 8407; Carlos's own closing line of 'Brawler: Bringing Back Brazenfist'. It replaces 9800, whose lesson, gear, potions and 'talk to me again' the server does not give. notes/Build Guides/Content/Jobs/Brawler.md line 90."
           },
           {
             "kind": "reconstructed",
@@ -1906,7 +1906,7 @@
           }
         ]
       },
-      "greeting_string_id": 9800
+      "greeting_string_id": 140533
     },
     {
       "npc_id": 9500000245,
