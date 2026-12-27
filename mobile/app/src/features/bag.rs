@@ -6,7 +6,6 @@ use crate::{
     fonts::Face,
     hud::{Color, GOLD, Rect, WHITE},
     icons::Icon,
-    input::Disc,
     look,
     ui::{FAINT, GAP, ROW, Spot, TEXT, Ui},
 };
@@ -24,6 +23,7 @@ use glam::Vec2;
 use std::collections::BTreeMap;
 
 mod figure;
+mod stuff;
 pub(super) use figure::{Dyes, Figure};
 
 const MAIN: &str = "main";
@@ -166,21 +166,6 @@ impl Bag {
         &self.shown.2
     }
 
-    fn outfit(&mut self, ui: &mut Ui, body: Rect) {
-        let slots: Vec<i32> = slot::ALL.filter(|slot| slot::name(*slot) != 0).collect();
-        ui.list("bag.outfit", body, slots.len(), ROW, |ui, i, row| {
-            let place = text(slot::name(slots[i])).unwrap_or_default();
-            let worn = self.items.worn(slots[i]).copied();
-            let (name, icon) = match worn {
-                Some(stack) => (self.items.name(stack.item), Some(icon(&self.items, stack.item, stack.tint))),
-                None => ("Nothing".into(), None),
-            };
-            if ui.item(row, icon.as_ref(), &name, &place) && worn.is_some() {
-                self.chosen = worn.map(|stack| stack.id);
-            }
-        });
-    }
-
     /// Whether a place of the item bar that has this item's name holds the item itself, not its twin.
     fn placed_here(&self, place: usize, what: &Definition) -> bool {
         self.placed[place].map_or_else(
@@ -190,59 +175,6 @@ impl Bag {
             },
             |placed| placed == what.id,
         )
-    }
-
-    /// One item in full, with what can be done with it.
-    fn details(&mut self, game: &mut Game, ui: &mut Ui, mut body: Rect, stack: Stack) {
-        let Some(what) = self.items.definitions.get(&stack.item).cloned() else {
-            return ui.text(body.top(ROW), FAINT, "Nothing is known about this item yet.");
-        };
-        describe(ui, &mut body, &self.items, &what, stack.tint);
-        let job = self.items.job;
-        if what.usable() {
-            let mut row = body.bottom(48.0);
-            body.bottom(4.0);
-            ui.text(body.bottom(18.0), FAINT, "Tap a place in the item bar");
-            for place in 0..BAR_SLOTS {
-                let slot = self.items.bar[place];
-                let here = !slot.is_empty() && slot.name == what.name && self.placed_here(place, &what);
-                let picture = (!slot.is_empty()).then_some(Icon::item(slot.icon, slot.tint, 0));
-                let cell = row.left(52.0).shrink(2.0);
-                if ui.tile(cell, picture.as_ref(), slot.count.max(0) as u32, here, &format!("Bar {}", place + 1)) {
-                    game.send(&items::put_in_bar(place, if here { 0 } else { stack.id }));
-                    self.placed[place] = (!here).then_some(what.id);
-                }
-            }
-            body.bottom(GAP);
-        }
-        let mut row = body.bottom(ROW);
-        body.bottom(GAP);
-        if what.slot != 0 && !VEHICLES.contains(&what.kind) {
-            let wide = row.size().x;
-            if !self.items.is_worn(stack.id) {
-                let why = self.items.cannot_wear(stack.item);
-                if ui.main_if(why.is_none(), row.left(wide), "Wear") {
-                    game.send(&items::wear(stack.id, job, what.slot));
-                }
-                if let Some(why) = why {
-                    note(ui, &mut body, GOLD, &why);
-                }
-            } else if slot::may_be_empty(what.slot) {
-                if ui.button(row.left(wide), "Take off") {
-                    game.send(&items::take_off(what.slot, job));
-                }
-            } else {
-                ui.button_if(false, row.left(wide), "Wearing");
-                note(ui, &mut body, FAINT, "Wear another one to change this.");
-            }
-        } else if what.kind == STYLE_CARD || what.usable() {
-            let wide = row.size().x;
-            if ui.main(row.left(wide), "Use") {
-                let card = what.kind == STYLE_CARD;
-                game.send(&if card { items::use_card(stack.id) } else { items::ask_use(stack.id) });
-            }
-        }
-        words(ui, "bag.words", body, &what);
     }
 
     fn question(&mut self, game: &mut Game, ui: &mut Ui, ask: MayUse) {
@@ -431,36 +363,7 @@ impl Feature for Bag {
             game.close(screen);
             game.open(MAIN);
         }
-        let (mut body, free, back) = side_window(ui, "Bag", self.items.coins);
-        self.figure.show(game, ui, free);
-        if back {
-            game.close(MAIN);
-        }
-        ui.tabs(body.top(ROW), &FILTERS, &mut self.filter);
-        body.top(GAP);
-        if let Some(stack) = self.chosen.and_then(|id| self.items.stacks.get(&id)).copied() {
-            let side = body.right(body.size().x * 0.5);
-            body.right(GAP);
-            self.details(game, ui, side, stack);
-        }
-        if self.filter == 0 {
-            return self.outfit(ui, body);
-        }
-        let shown = self.list().to_vec();
-        if shown.is_empty() {
-            return ui.empty(body, &Icon::Image(397), "There is nothing of this kind in your bag.");
-        }
-        ui.grid(&format!("bag.{}", self.filter), body, shown.len(), Vec2::splat(CELL), |ui, i, cell| {
-            let Some(stack) = self.items.stacks.get(&shown[i]).copied() else { return };
-            let picture = icon(&self.items, stack.item, stack.tint);
-            let chosen = self.chosen == Some(stack.id);
-            if ui.tile(cell.shrink(3.0), Some(&picture), stack.at_hand(), chosen, &self.items.name(stack.item)) {
-                self.chosen = Some(stack.id);
-            }
-            if self.items.is_worn(stack.id) {
-                ui.hud.disc(Disc { center: cell.min + 12.0, radius: 5.0 }, [0.45, 0.9, 0.45, 1.0], 0.0);
-            }
-        });
+        self.stuff(game, ui);
     }
 
     fn closed(&mut self, game: &mut Game, screen: &'static str) {
