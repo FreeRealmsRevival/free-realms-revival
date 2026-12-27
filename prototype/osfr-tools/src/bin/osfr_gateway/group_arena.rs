@@ -105,7 +105,10 @@ impl Held {
             .collect::<Vec<_>>();
         membership.install_arena(instance, arena);
         for guid in others {
-            if let Some(member) = encounter_invites::session_of(world, sessions, guid) {
+            // As in `tick`: who still loads gets the battle as it is with the scene.
+            if let Some(member) = encounter_invites::session_of(world, sessions, guid)
+                .filter(|member| member.gateway.is_world_loaded())
+            {
                 queue_all(member, &self.public);
             }
         }
