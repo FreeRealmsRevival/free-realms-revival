@@ -52,6 +52,9 @@ pub struct Leaderboards {
     /// One file per game; without a folder the boards live in memory.
     folder: Option<PathBuf>,
     boards: BTreeMap<u32, Board>,
+    /// Boards of another world whose file couldn't be moved yet. Until it can, that file is left
+    /// alone, nobody sees these rows, and `boards` holds only what was played since.
+    stuck: BTreeMap<u32, Board>,
 }
 
 /// One page the client asks for.
@@ -148,7 +151,7 @@ impl Leaderboards {
                 }
             }
         }
-        Self { folder: Some(folder), boards }
+        Self { folder: Some(folder), boards, stuck: BTreeMap::new() }
     }
 
     /// A finished run. `Ok(true)`: it was the player's best so far, and it is saved.
@@ -184,16 +187,24 @@ impl Leaderboards {
 
     fn save(&self, game: u32) -> io::Result<()> {
         let (Some(folder), Some(board)) = (&self.folder, self.boards.get(&game)) else { return Ok(()) };
+        if self.stuck.contains_key(&game) {
+            return Ok(());
+        }
         fs::create_dir_all(folder)?;
         let bytes = serde_json::to_vec(board).map_err(io::Error::other)?;
         crate::character_store::replace_bytes(&folder.join(format!("{game}.json")), &bytes)
     }
 
     /// Take the rows of deleted characters away. A board with rows of another world is set aside
-    /// first, whole, and goes on with the rows that belong here. One that can't be saved is tried
-    /// again after the next start. `now`: unix seconds.
+    /// first, whole, and goes on with the rows that belong here. While its file can't be moved (a
+    /// program holds it open on Windows), it is empty and the next call tries again. One that can't
+    /// be saved is tried again after the next start. `now`: unix seconds.
     pub fn settle(&mut self, now: u64, owner: impl Fn(u64) -> Owner) -> io::Result<()> {
         let (mut changed, mut result) = (Vec::new(), Ok(()));
+        let since: Vec<(u32, Board)> = std::mem::take(&mut self.stuck)
+            .into_iter()
+            .map(|(game, old)| (game, self.boards.insert(game, old).unwrap_or_default()))
+            .collect();
         for (game, board) in &mut self.boards {
             let (before, mut others) = (board.clone(), false);
             board.retain(|guid, row| match owner(*guid) {
@@ -213,7 +224,8 @@ impl Leaderboards {
                 let aside = folder.join(format!("{game}.{now}.other-world"));
                 match fs::rename(folder.join(format!("{game}.json")), aside) {
                     Err(error) if error.kind() != io::ErrorKind::NotFound => {
-                        *board = before;
+                        board.clear();
+                        self.stuck.insert(*game, before);
                         result = Err(error);
                         continue;
                     }
@@ -223,6 +235,19 @@ impl Leaderboards {
             if *board != before {
                 changed.push(*game);
             }
+        }
+        for (game, rows) in since {
+            let board = self.boards.entry(game).or_default();
+            for (guid, mut row) in rows {
+                let Owner::Made(made) = owner(guid) else { continue };
+                if let Some(known) = board.get(&guid) {
+                    row.score = row.score.max(known.score);
+                    row.seconds = row.seconds.into_iter().chain(known.seconds).min();
+                }
+                row.made = Some(made);
+                board.insert(guid, row);
+            }
+            changed.push(game);
         }
         changed.into_iter().map(|game| self.save(game)).fold(result, Result::and)
     }
@@ -330,10 +355,20 @@ mod tests {
         assert_eq!((rows(&boards), fs::read_dir(&folder).unwrap().count()), (vec![1, 3], 1), "a deletion sets nothing aside");
         let old = fs::read(folder.join("91.json")).unwrap();
 
+        // The file can't be moved at first, here because a folder has the new name.
         let mut boards = Leaderboards::open(folder.clone());
-        boards.settle(6, |guid| if guid == 1 { Owner::Made("there-1".into()) } else { Owner::Never }).unwrap();
-        assert!(rows(&boards).is_empty() && rows(&Leaderboards::open(folder.clone())).is_empty());
-        assert_eq!(fs::read(folder.join("91.6.other-world")).unwrap(), old);
+        let there = |guid| if guid == 1 { Owner::Made("there-1".into()) } else { Owner::Never };
+        fs::create_dir(folder.join("91.6.other-world")).unwrap();
+        assert!(boards.settle(6, there).is_err() && rows(&boards).is_empty());
+        boards.record(91, 1, "Bob", Some(10), None).unwrap();
+        assert_eq!(fs::read(folder.join("91.json")).unwrap(), old, "nothing is written over it");
+
+        boards.settle(7, there).unwrap();
+        assert_eq!(fs::read(folder.join("91.7.other-world")).unwrap(), old);
+        for boards in [boards, Leaderboards::open(folder.clone())] {
+            assert_eq!(rows(&boards), [1]);
+            assert_eq!((boards.boards[&91][&1].name.as_str(), boards.boards[&91][&1].score), ("Bob", Some(10)));
+        }
         fs::remove_dir_all(&folder).unwrap();
     }
 
