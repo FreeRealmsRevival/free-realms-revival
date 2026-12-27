@@ -312,6 +312,8 @@ impl Solo {
         ] {
             args.extend([name.into(), path(value)]);
         }
+        // This world is always played alone, so no group could ever be filled.
+        args.extend(["--solo-achievements".into(), "on".into()]);
         if let Some(terrain) = &config.terrain {
             args.extend(["--terrain".into(), path(terrain), "--paged-terrain".into()]);
         }
