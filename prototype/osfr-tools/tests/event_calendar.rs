@@ -1062,6 +1062,26 @@ fn the_pumpkin_prince_visits_one_town_at_a_time_while_halloween_runs() {
     }
 }
 
+/// Choosing Sides names another region each day of HeroRealms Month, and only one at a time.
+#[test]
+fn choosing_sides_names_one_region_a_day() {
+    let areas = ClientAreas::load(&content_dir()).unwrap();
+    let regions = ["wilds", "sunstone", "seaside", "blackspore", "briarwood", "snowhill"].map(|r| format!("sides_{r}"));
+    let open = |at: u64| -> Vec<usize> {
+        (0..6).filter(|region| areas.calendar().is_running(&regions[*region], &areas, at)).collect()
+    };
+    let first = unix(2027, 1, 14);
+    let start = open(first);
+    assert_eq!(start.len(), 1);
+    for day in 0..31 {
+        let today = [(start[0] + day as usize) % 6];
+        for at in [0, DAY / 2, DAY - 60_000] {
+            assert_eq!(open(first + day * DAY + at), today, "day {day}");
+        }
+    }
+    assert!(open(first - 60_000).is_empty() && open(first + 31 * DAY).is_empty(), "outside the month");
+}
+
 /// The 13 Halloween client areas among opcode-89 packets, as (id, enabled).
 fn halloween_areas(packets: &[Vec<u8>]) -> Vec<(i32, bool)> {
     let mut areas = switches(packets);

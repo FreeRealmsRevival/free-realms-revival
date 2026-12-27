@@ -1,6 +1,10 @@
 //! A duel, seen by one player's gameplay session.
 use super::*;
+use crate::encounter::kits::{GLEAM_STRENGTH, GLOAM_POWER};
 use crate::encounter::{DuelArena, Duelist};
+
+/// The calendar event in which Gleam Strength and Gloam Power work.
+pub(super) const HERO_MONTH: &str = "herorealms";
 
 /// Why a player can't duel right now.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -67,11 +71,47 @@ impl Gameplay {
         Ok(out)
     }
 
-    /// The one thing a duel leaves behind: the winner's achievement.
-    pub fn count_duel_win(&mut self) -> Outcome {
+    /// All that a duel leaves behind: the winner's achievements and, in HeroRealms Month, the
+    /// daily quest. `first_today`: the winner's first counted win of the day over this opponent.
+    pub fn count_duel_win(&mut self, first_today: bool) -> io::Result<Outcome> {
         let mut out = Outcome::default();
         self.achievement_event("pvp_duel_won", 1, &mut out);
-        out
+        let Some(side) = self.hero_side() else {
+            return Ok(out);
+        };
+        // (R) Two friends who trade wins get one each a day.
+        if first_today {
+            self.achievement_event("pvp_duel_won_with_buff", 1, &mut out);
+        }
+        let Some(fight_id) = self.encounter.as_ref().and_then(|e| Some(e.state().active.as_ref()?.encounter_id)) else {
+            return Ok(out);
+        };
+        // Not `npc_quest_event`: a duel is a rehearsal, which counts for no quest, and a group
+        // would share the win.
+        if let Some(quests) = self.npc_quests.as_mut() {
+            let goal = format!("region-{}", self.achievement_session.region);
+            let result = quests.on_event(crate::quest_engine::QuestEvent::FightGoal { fight_id, goal, done: 1, of: 1 })?;
+            if result.changed {
+                self.append_npc_quest_outcome_synced(result, &mut out)?;
+                self.sync_client_objectives(&mut out);
+                self.achievement_event(side, 1, &mut out);
+            }
+        }
+        Ok(out)
+    }
+
+    /// The counter of the side this player fights for, by the chest item they wear, in
+    /// HeroRealms Month.
+    fn hero_side(&self) -> Option<&'static str> {
+        if !self.event_running(HERO_MONTH) {
+            return None;
+        }
+        let profile = self.profiles.as_ref()?.active();
+        self.inventory.equipped_passives(profile, self.job_level(profile)).find_map(|worn| match worn {
+            (3, GLEAM_STRENGTH) => Some("pvp_duel_won_with_gleam"),
+            (3, GLOAM_POWER) => Some("pvp_duel_won_with_gloam"),
+            _ => None,
+        })
     }
 
     /// (R) The original kept consumables out of a duel in the arena (locale 440029).

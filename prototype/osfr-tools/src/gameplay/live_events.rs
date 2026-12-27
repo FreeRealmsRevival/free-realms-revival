@@ -91,6 +91,10 @@ pub(super) struct EventWatch {
     unsettled: bool,
     /// A new daily quest can open at midnight without changing the active season.
     local_day: Option<i64>,
+    /// The calendar's open visits at the last tick, one bit each.
+    visits: Option<u64>,
+    /// HeroRealms Month ran when the worn items were last counted.
+    heroes: bool,
     merchant_hour: Option<u64>,
     // PC 421164: ammunition is a temporary buff, not a tradable Snowball.
     snowballs_until: u64,
@@ -472,6 +476,13 @@ impl Gameplay {
             if self.event_watch.local_day.replace(day) != Some(day) {
                 moved |= areas.calendar().is_running(presents::EVENT, areas, unix_ms);
             }
+            let visits = areas.calendar().open_visits(areas.local_minute(unix_ms));
+            moved |= self.event_watch.visits.replace(visits) != Some(visits);
+        }
+        let heroes = self.event_running(duel::HERO_MONTH);
+        if heroes != self.event_watch.heroes && let Some(out) = out.as_deref_mut() {
+            self.event_watch.heroes = heroes;
+            self.sync_player_level(out);
         }
         let mut refresh = rotated;
         if moved || out.is_some() && self.event_watch.unsettled {

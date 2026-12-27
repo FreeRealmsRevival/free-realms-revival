@@ -31,6 +31,54 @@
       "offset_minutes": 75,
       "minutes": 25,
       "source": "Fanbyte wiki, FR_Quest:The_Great_Scare and fr_minigame:The_Pumpkin_Prince (search extracts of 2026-12-27): Ghost Hunter in Pixiewood Hills gives it; every half hour a message to the whole world names the town the Pumpkin Prince terrorizes, Snowhill, Bristlewood or Stillwater Crossing. The line is Global.Text 416809. (R) The towns take turns, he stays 25 minutes, and he comes at a quarter past and a quarter to, between the dance-offs."
+    },
+    {
+      "key": "sides_wilds",
+      "during": "herorealms",
+      "every_minutes": 8640,
+      "offset_minutes": 0,
+      "minutes": 1440,
+      "source": "Global.Text 5103015: one of the six regions Choosing Sides can name; 5103023 'Help me balance the Realms today'. (R) The regions take turns, one for each day, in the order of their texts."
+    },
+    {
+      "key": "sides_sunstone",
+      "during": "herorealms",
+      "every_minutes": 8640,
+      "offset_minutes": 1440,
+      "minutes": 1440,
+      "source": "Global.Text 5103018: one of the six regions Choosing Sides can name; 5103023 'Help me balance the Realms today'. (R) The regions take turns, one for each day, in the order of their texts."
+    },
+    {
+      "key": "sides_seaside",
+      "during": "herorealms",
+      "every_minutes": 8640,
+      "offset_minutes": 2880,
+      "minutes": 1440,
+      "source": "Global.Text 5103019: one of the six regions Choosing Sides can name; 5103023 'Help me balance the Realms today'. (R) The regions take turns, one for each day, in the order of their texts."
+    },
+    {
+      "key": "sides_blackspore",
+      "during": "herorealms",
+      "every_minutes": 8640,
+      "offset_minutes": 4320,
+      "minutes": 1440,
+      "source": "Global.Text 5103020: one of the six regions Choosing Sides can name; 5103023 'Help me balance the Realms today'. (R) The regions take turns, one for each day, in the order of their texts."
+    },
+    {
+      "key": "sides_briarwood",
+      "during": "herorealms",
+      "every_minutes": 8640,
+      "offset_minutes": 5760,
+      "minutes": 1440,
+      "source": "Global.Text 5103021: one of the six regions Choosing Sides can name; 5103023 'Help me balance the Realms today'. (R) The regions take turns, one for each day, in the order of their texts."
+    },
+    {
+      "key": "sides_snowhill",
+      "during": "herorealms",
+      "every_minutes": 8640,
+      "offset_minutes": 7200,
+      "minutes": 1440,
+      "source": "Global.Text 5103022: one of the six regions Choosing Sides can name; 5103023 'Help me balance the Realms today'. (R) The regions take turns, one for each day, in the order of their texts."
     }
   ],
   "events": [
@@ -131,6 +179,13 @@
       "season": "Lost Treasures Month",
       "mode": "calendar",
       "source": "Global.Text 5102732. Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure. Quests 3959910 to 3959924."
+    },
+    {
+      "key": "herorealms",
+      "name": "HeroRealms Month",
+      "season": "HeroRealms Month",
+      "mode": "calendar",
+      "source": "Global.Text 5103040. The vault's row of The Scrutinizer (notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md, row 147): HeroRealms Month from 14 January 2014. Quests 3959925 to 3959930; the chest items with Gleam Strength (6245) and Gloam Power (6246) work only while it runs (Global.Text 5103043, 5103044)."
     }
   ]
 }

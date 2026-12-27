@@ -29,7 +29,7 @@ pub(super) struct AchievementSession {
     /// Actor receiving in-world celebrations; absent during login catch-up.
     pub(super) player: Option<u64>,
     /// The last overworld region the player stood in; 0 before the first classification.
-    region: u32,
+    pub(super) region: u32,
     /// Read owned lots once on entry, then use the committed edit's snapshot.
     house_items_max: u32,
     house_customized: bool,
@@ -1039,5 +1039,27 @@ mod tests {
         }
         assert_eq!(engine.state().quests[&SCRAPS].counts[0], 3);
         assert!(!engine.on_event(QuestEvent::CompleteDungeon { encounter_id: 13_003 }).unwrap().changed);
+    }
+
+    /// Choosing Sides takes a duel from the day's region only, and only one.
+    #[test]
+    fn a_duel_counts_for_the_region_it_began_in() {
+        use crate::quest_engine::{CharacterEligibility, QuestEngine, QuestProgress, QuestStatus};
+
+        const SNOWHILL: u32 = 3_959_930;
+        let content = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        let load = |saved| {
+            QuestEngine::from_split_content(&content, 1, CharacterEligibility::default(), saved).unwrap()
+        };
+        let mut saved = load(None).state().clone();
+        saved.quests.insert(SNOWHILL, QuestProgress { status: QuestStatus::Active, counts: vec![0, 0] });
+        let mut engine = load(Some(saved));
+        let mut duel = |region: u32| {
+            let goal = format!("region-{region}");
+            engine.on_event(QuestEvent::FightGoal { fight_id: 13_900, goal, done: 1, of: 1 }).unwrap().changed
+        };
+        assert!(!duel(2), "Blackspore");
+        assert!(duel(8), "Snowhill");
+        assert!(!duel(8), "once");
     }
 }

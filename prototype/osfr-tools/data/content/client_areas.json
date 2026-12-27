@@ -137,6 +137,15 @@
       "end_day": 10,
       "area_ids": [],
       "source": "Global.Text 5102732 'Lost Treasures Month!'. Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure. (R) Every year; no client area switches."
+    },
+    {
+      "name": "HeroRealms Month",
+      "start_month": 1,
+      "start_day": 14,
+      "end_month": 2,
+      "end_day": 13,
+      "area_ids": [],
+      "source": "Global.Text 5103040 'HeroRealms Month'. The vault's row of The Scrutinizer (notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md, row 147): HeroRealms Month from 14 January 2014. (R) Every year, and a month long: the last day is not recorded. No client area switches."
     }
   ]
 }

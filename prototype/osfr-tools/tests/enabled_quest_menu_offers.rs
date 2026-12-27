@@ -252,6 +252,12 @@ impl Shipped {
         chain
     }
 
+    /// The calendar visit `quest` comes with, if it is tagged with one.
+    fn visit(&self, calendar: &osfr_tools::event_calendar::EventCalendar, quest: u32) -> Option<&str> {
+        let (_, key) = self.engine.event_quests().find(|(id, _)| *id == quest)?;
+        calendar.keys().all(|event| event != key).then_some(key)
+    }
+
     /// `base` after completing every chain of `quests` (one job), with that job
     /// active at their highest level. Also returns the disabled (historical)
     /// prerequisites it seeded, by quest.
@@ -355,11 +361,15 @@ impl Shipped {
             let on = Some(osfr_tools::event_calendar::Mode::On);
             osfr_tools::event_calendar::write_override(&live, key, on).unwrap();
         }
+        let mut areas = osfr_tools::client_areas::ClientAreas::load(&content_dir()).unwrap();
+        let on = osfr_tools::event_calendar::Mode::On;
+        areas.set_hand_modes(calendar.keys().map(|key| (key.to_owned(), on)).collect());
         let mut layers = BTreeMap::<_, Vec<u32>>::new();
         for &quest in quests {
             let record = &self.records[&quest];
             // So does a quest that takes turns: each is the next one after another count.
-            let alone = !record.excludes_quest_ids.is_empty()
+            // Or one that comes with a visit of the calendar: the clock can show only one of them.
+            let alone = !record.excludes_quest_ids.is_empty() || self.visit(&calendar, quest).is_some()
                 || self.engine.completions_needed(quest).next().is_some();
             let exclusive = alone.then_some(quest);
             // A referral can pay XP without gating its offer on that job. Keep
@@ -421,7 +431,12 @@ impl Shipped {
             // and it ran once per giver, which made this the gate's slowest test (890 s at 759 live
             // quests). Each giver gets a clone, the same fresh client a reload gave.
             let mut layer_game = fixture.game(Some(state));
-            layer_game.set_event_clock(Some(gates::OPEN_MS));
+            let day = |n: u64| gates::OPEN_MS + n * 86_400_000;
+            let clock = match self.visit(&calendar, layer[0]) {
+                Some(key) => (0..400).map(day).find(|ms| calendar.is_running(key, &areas, *ms)).unwrap(),
+                None => gates::OPEN_MS,
+            };
+            layer_game.set_event_clock(Some(clock));
             layer_game.set_world_dir(Some(live.clone())).unwrap();
             visit(&layer_game, layer);
         }

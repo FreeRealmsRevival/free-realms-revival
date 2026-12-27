@@ -60917,6 +60917,438 @@
       "enabled": true,
       "end_text_string_id": 432128,
       "live_event": "halloween"
+    },
+    {
+      "id": 3959925,
+      "title_string_id": 5103013,
+      "intro_text_string_id": 5103023,
+      "giver_npc_id": 9500000539,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "fight_goal",
+          "id": 1,
+          "text_string_id": 5103015,
+          "fight_id": 13900,
+          "goal": "region-1",
+          "count": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5103015, and 5103014 'Win a Duel in the specified zone with either Gleam Strength or Gloam Power buff active.'"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) A duel is in the region where the winner stood when it began (regions.json 1). It counts as for the achievement Duelist: both were hit and one went down."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5103016,
+          "npc_id": 9500000539,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5103016 'Return to The Scrutinizer'."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 50,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Our own quest ids and pay; no source has the original ones."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5103013 to 5103061."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "The vault's row of The Scrutinizer (notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md, row 147): HeroRealms Month from 14 January 2014."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Our own quest ids and pay; no source has the original ones."
+        }
+      ],
+      "description_string_id": 5103014,
+      "enabled": true,
+      "end_text_string_id": 5103030,
+      "live_event": "sides_wilds",
+      "repeatable": true,
+      "repeat_hours": 24
+    },
+    {
+      "id": 3959926,
+      "title_string_id": 5103013,
+      "intro_text_string_id": 5103023,
+      "giver_npc_id": 9500000539,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "fight_goal",
+          "id": 1,
+          "text_string_id": 5103018,
+          "fight_id": 13900,
+          "goal": "region-10",
+          "count": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5103018, and 5103014 'Win a Duel in the specified zone with either Gleam Strength or Gloam Power buff active.'"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) A duel is in the region where the winner stood when it began (regions.json 10). It counts as for the achievement Duelist: both were hit and one went down."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5103016,
+          "npc_id": 9500000539,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5103016 'Return to The Scrutinizer'."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 50,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Our own quest ids and pay; no source has the original ones."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5103013 to 5103061."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "The vault's row of The Scrutinizer (notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md, row 147): HeroRealms Month from 14 January 2014."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Our own quest ids and pay; no source has the original ones."
+        }
+      ],
+      "description_string_id": 5103014,
+      "enabled": true,
+      "end_text_string_id": 5103030,
+      "live_event": "sides_sunstone",
+      "repeatable": true,
+      "repeat_hours": 24
+    },
+    {
+      "id": 3959927,
+      "title_string_id": 5103013,
+      "intro_text_string_id": 5103023,
+      "giver_npc_id": 9500000539,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "fight_goal",
+          "id": 1,
+          "text_string_id": 5103019,
+          "fight_id": 13900,
+          "goal": "region-6",
+          "count": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5103019, and 5103014 'Win a Duel in the specified zone with either Gleam Strength or Gloam Power buff active.'"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) A duel is in the region where the winner stood when it began (regions.json 6). It counts as for the achievement Duelist: both were hit and one went down."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5103016,
+          "npc_id": 9500000539,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5103016 'Return to The Scrutinizer'."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 50,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Our own quest ids and pay; no source has the original ones."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5103013 to 5103061."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "The vault's row of The Scrutinizer (notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md, row 147): HeroRealms Month from 14 January 2014."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Our own quest ids and pay; no source has the original ones."
+        }
+      ],
+      "description_string_id": 5103014,
+      "enabled": true,
+      "end_text_string_id": 5103030,
+      "live_event": "sides_seaside",
+      "repeatable": true,
+      "repeat_hours": 24
+    },
+    {
+      "id": 3959928,
+      "title_string_id": 5103013,
+      "intro_text_string_id": 5103023,
+      "giver_npc_id": 9500000539,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "fight_goal",
+          "id": 1,
+          "text_string_id": 5103020,
+          "fight_id": 13900,
+          "goal": "region-2",
+          "count": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5103020, and 5103014 'Win a Duel in the specified zone with either Gleam Strength or Gloam Power buff active.'"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) A duel is in the region where the winner stood when it began (regions.json 2). It counts as for the achievement Duelist: both were hit and one went down."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5103016,
+          "npc_id": 9500000539,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5103016 'Return to The Scrutinizer'."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 50,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Our own quest ids and pay; no source has the original ones."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5103013 to 5103061."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "The vault's row of The Scrutinizer (notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md, row 147): HeroRealms Month from 14 January 2014."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Our own quest ids and pay; no source has the original ones."
+        }
+      ],
+      "description_string_id": 5103014,
+      "enabled": true,
+      "end_text_string_id": 5103030,
+      "live_event": "sides_blackspore",
+      "repeatable": true,
+      "repeat_hours": 24
+    },
+    {
+      "id": 3959929,
+      "title_string_id": 5103013,
+      "intro_text_string_id": 5103023,
+      "giver_npc_id": 9500000539,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "fight_goal",
+          "id": 1,
+          "text_string_id": 5103021,
+          "fight_id": 13900,
+          "goal": "region-3",
+          "count": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5103021, and 5103014 'Win a Duel in the specified zone with either Gleam Strength or Gloam Power buff active.'"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) A duel is in the region where the winner stood when it began (regions.json 3). It counts as for the achievement Duelist: both were hit and one went down."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5103016,
+          "npc_id": 9500000539,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5103016 'Return to The Scrutinizer'."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 50,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Our own quest ids and pay; no source has the original ones."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5103013 to 5103061."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "The vault's row of The Scrutinizer (notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md, row 147): HeroRealms Month from 14 January 2014."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Our own quest ids and pay; no source has the original ones."
+        }
+      ],
+      "description_string_id": 5103014,
+      "enabled": true,
+      "end_text_string_id": 5103030,
+      "live_event": "sides_briarwood",
+      "repeatable": true,
+      "repeat_hours": 24
+    },
+    {
+      "id": 3959930,
+      "title_string_id": 5103013,
+      "intro_text_string_id": 5103023,
+      "giver_npc_id": 9500000539,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "fight_goal",
+          "id": 1,
+          "text_string_id": 5103022,
+          "fight_id": 13900,
+          "goal": "region-8",
+          "count": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5103022, and 5103014 'Win a Duel in the specified zone with either Gleam Strength or Gloam Power buff active.'"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) A duel is in the region where the winner stood when it began (regions.json 8). It counts as for the achievement Duelist: both were hit and one went down."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5103016,
+          "npc_id": 9500000539,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5103016 'Return to The Scrutinizer'."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 50,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Our own quest ids and pay; no source has the original ones."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5103013 to 5103061."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "The vault's row of The Scrutinizer (notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md, row 147): HeroRealms Month from 14 January 2014."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Our own quest ids and pay; no source has the original ones."
+        }
+      ],
+      "description_string_id": 5103014,
+      "enabled": true,
+      "end_text_string_id": 5103030,
+      "live_event": "sides_snowhill",
+      "repeatable": true,
+      "repeat_hours": 24
     }
   ]
 }

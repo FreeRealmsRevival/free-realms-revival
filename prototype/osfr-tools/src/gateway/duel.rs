@@ -38,8 +38,8 @@ impl Gateway {
         self.gameplay.as_deref_mut().ok_or_else(|| invalid("no gameplay session"))?.duel_step(step)
     }
 
-    pub fn count_duel_win(&mut self) -> io::Result<Outcome> {
-        Ok(self.gameplay.as_deref_mut().ok_or_else(|| invalid("no gameplay session"))?.count_duel_win())
+    pub fn count_duel_win(&mut self, first_today: bool) -> io::Result<Outcome> {
+        self.gameplay.as_deref_mut().ok_or_else(|| invalid("no gameplay session"))?.count_duel_win(first_today)
     }
 
     /// Begin the duel against `foe` in the World instance `run`. An error stages nothing.

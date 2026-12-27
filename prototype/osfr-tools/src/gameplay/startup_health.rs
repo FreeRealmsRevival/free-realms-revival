@@ -1,6 +1,7 @@
 //! The active job's level sets the encounter's max health, and a world reload's startup stream
 //! (index 33, 38/1) reports that health instead of the captured 400/400 (T437).
 use super::*;
+use crate::encounter::kits::{GLEAM_STRENGTH, GLOAM_POWER};
 
 impl Gameplay {
     /// Max health and weapon damage follow the active combat job's level
@@ -15,8 +16,10 @@ impl Gameplay {
             .as_ref()
             .is_some_and(|a| a.supports_basic(profile));
         let level = self.job_level(profile);
+        let heroes = self.event_running(duel::HERO_MONTH);
         if let Some(encounter) = self.encounter.as_mut() {
-            let worn = self.inventory.equipped_passives(profile, level);
+            let worn = self.inventory.equipped_passives(profile, level)
+                .filter(|(_, id)| heroes || !matches!(*id, GLEAM_STRENGTH | GLOAM_POWER));
             let tool = encounter.set_worn_job(profile, level, combat, worn, &mut out.replies);
             self.consumable_effects.sync_tool(encounter.stat_owner(), tool, &mut out.replies);
             let owner = encounter.stat_owner();

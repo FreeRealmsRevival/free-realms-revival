@@ -21,7 +21,7 @@
 //!   The file outlives a restart, so a toggle does too. `run_on_real_dates: false` turns every
 //!   `calendar` event off, so nothing starts unless someone switches it on.
 //!
-//! A `visits` row is a part of an event that comes and goes during the day: its key runs for
+//! A `visits` row is a part of an event that comes and goes, during the day or by the day: its key runs for
 //! `minutes` out of every `every_minutes`, while the event it names runs. Rows of any kind can
 //! carry the key in `live_event`, as an event's own; it has no season and no hand toggle.
 //!
@@ -247,7 +247,8 @@ struct Visit {
     key: String,
     /// The key of the event it belongs to.
     during: String,
-    /// The visits of a local day start at `offset_minutes` and every `every_minutes` after it.
+    /// The visits start `offset_minutes` after a local midnight and every `every_minutes` after
+    /// that: several in a day, or one in several days.
     every_minutes: u32,
     #[serde(default)]
     offset_minutes: u32,
@@ -257,7 +258,7 @@ struct Visit {
 
 impl Visit {
     fn open(&self, minute: i64) -> bool {
-        let since = minute.rem_euclid(DAY) - i64::from(self.offset_minutes);
+        let since = minute - i64::from(self.offset_minutes);
         since.rem_euclid(i64::from(self.every_minutes)) < i64::from(self.minutes)
     }
 }
@@ -376,16 +377,16 @@ impl Content {
                 && !keys.contains(visit.key.as_str())
                 && visit_keys.insert(visit.key.as_str())
                 && keys.contains(visit.during.as_str())
-                // A length that divides the day, so midnight cuts no visit short.
+                // Every day has the same visits, or whole days take turns.
                 && visit.every_minutes > 0
-                && DAY % i64::from(visit.every_minutes) == 0
+                && (DAY % i64::from(visit.every_minutes) == 0 || i64::from(visit.every_minutes) % DAY == 0)
                 && visit.offset_minutes < visit.every_minutes
                 && (1..=visit.every_minutes).contains(&visit.minutes)
                 && !visit.source.trim().is_empty();
             if !sane {
                 return Err(format!(
                     "visit {:?} needs a key of its own, an event the calendar defines, every_minutes \
-                     that divides a day, an offset below it, minutes up to it and a source",
+                     that divides a day or is whole days, an offset below it, minutes up to it and a source",
                     visit.key
                 ));
             }
@@ -526,6 +527,13 @@ impl EventCalendar {
     fn running<'a>(&'a self, areas: &'a ClientAreas, unix_ms: u64) -> impl Iterator<Item = &'a Event> {
         (self.content.events.iter())
             .filter(move |event| areas.is_season_active(&event.season, unix_ms))
+    }
+
+    /// The visits open at local minute `minute` if their events run, one bit each (`validate`
+    /// allows 64): it changes when one opens or closes.
+    pub fn open_visits(&self, minute: i64) -> u64 {
+        (self.content.visits.iter().enumerate())
+            .fold(0, |bits, (at, visit)| bits | u64::from(visit.open(minute)) << at)
     }
 
     /// The keys of the events running at `unix_ms`, and of their open visits. `areas` must be

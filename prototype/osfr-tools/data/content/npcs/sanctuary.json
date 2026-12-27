@@ -59743,7 +59743,14 @@
         "Downtown Sanctuary"
       ],
       "quests_given": [],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3959925,
+        3959926,
+        3959927,
+        3959928,
+        3959929,
+        3959930
+      ],
       "quests_given_text": [
         "Choosing Sides (client 2279353494)"
       ],

@@ -17,6 +17,20 @@ pub(super) struct World {
     /// The wheel choice of this message, as (challenger, challenged), for `run`.
     pub(super) wanted: Option<(u64, u64)>,
     running: Vec<Running>,
+    /// (R) The counted wins of `won_on`, as (winner, loser). In memory only: a restart starts anew.
+    won: BTreeSet<(u64, u64)>,
+    won_on: u64,
+}
+
+impl World {
+    /// Whether this is the winner's first counted win of the day over this opponent.
+    fn first_win_today(&mut self, winner: u64, loser: u64) -> bool {
+        let today = osfr_tools::client_areas::unix_now_ms() / 86_400_000;
+        if std::mem::replace(&mut self.won_on, today) != today {
+            self.won.clear();
+        }
+        self.won.insert((winner, loser))
+    }
 }
 
 /// Two players in one arena. Index 0 is the challenger.
@@ -497,7 +511,8 @@ fn advance(server: &mut Server, tuning: &Tuning, duel: &mut Running, now_ms: u64
                 // (R) Only a fight counts for the achievement: both were hit and one went down. A
                 // win because the other one left, or because time ran out, could be handed out.
                 if let Some(i) = winner.filter(|_| knocked_out && duel.was_hit == [true; 2]) {
-                    step(server, duel.players[i], Gateway::count_duel_win);
+                    let first = server.world.duels.first_win_today(duel.players[i], duel.players[1 - i]);
+                    step(server, duel.players[i], |gateway| gateway.count_duel_win(first));
                 }
                 let line = match winner {
                     Some(i) => format!("{} won the duel.", duel.names[i]),
