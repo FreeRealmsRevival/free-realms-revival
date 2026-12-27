@@ -13774,15 +13774,15 @@
       "key": "quest-lost-meep",
       "zone_definition_id": 1,
       "node_type": "quest-lost-meep",
-      "max_active_nodes": 7,
-      "respawn_seconds": 30,
+      "max_active_nodes": 8,
+      "respawn_seconds": 300,
       "source_tag": "reconstructed",
       "source_tags": {
         "key": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
         "zone_definition_id": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
         "node_type": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
-        "max_active_nodes": "YouTube l7xPVbgMp7k 'Free Realms Meeps Locations' (2013): seven spots, on a circle around Snowhill",
-        "respawn_seconds": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours."
+        "max_active_nodes": "YouTube l7xPVbgMp7k (2013), description and preview pictures: seven spots on a circle around Snowhill and an eighth at the stage. Each player finds their own, so six never need waiting",
+        "respawn_seconds": "Found Meeps came back later (the same video); (R) five minutes, so that one spot isn't used for all six"
       }
     },
     {
@@ -33357,14 +33357,14 @@
       "pool_key": "quest-lost-meep",
       "zone_definition_id": 1,
       "position": [
-        151.89,
-        23.4,
-        369.98
+        128,
+        28.35,
+        285
       ],
-      "heading": 0.6,
+      "heading": 0.4,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "YouTube l7xPVbgMp7k (2013): the seven spots lie on a circle around Snowhill. (R) The exact place is ours: beside a road (road_graph.json), on flat ground, 1.5 m clear of every placed object",
+        "position": "YouTube l7xPVbgMp7k (2013), description and preview pictures: the open snow slope above the village, at a pair of big snow-capped rocks behind the target platforms (terrain objects sh_boulder_03 and sh_boulder_04). (R) The exact place is ours: on ground of the terrain files that is walkable from Momma Meepster, clear of the placed objects.",
         "heading": "(R) not recorded",
         "live_event": "picked up only for quest 3959900"
       }
@@ -33375,14 +33375,14 @@
       "pool_key": "quest-lost-meep",
       "zone_definition_id": 1,
       "position": [
-        188.16,
-        28.8,
-        423.35
+        193,
+        24.98,
+        321
       ],
-      "heading": 1.6,
+      "heading": 0.9,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "YouTube l7xPVbgMp7k (2013): the seven spots lie on a circle around Snowhill. (R) The exact place is ours: beside a road (road_graph.json), on flat ground, 1.5 m clear of every placed object",
+        "position": "YouTube l7xPVbgMp7k (2013), description and preview pictures: the snow slope at the foot of the cliff, beside a round tree-stump hut (sh_house_01). (R) The exact place is ours: on ground of the terrain files that is walkable from Momma Meepster, clear of the placed objects.",
         "heading": "(R) not recorded",
         "live_event": "picked up only for quest 3959900"
       }
@@ -33393,14 +33393,14 @@
       "pool_key": "quest-lost-meep",
       "zone_definition_id": 1,
       "position": [
-        179.2,
-        23.21,
-        385.66
+        251,
+        22.09,
+        260
       ],
-      "heading": 2.4,
+      "heading": 1.6,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "YouTube l7xPVbgMp7k (2013): the seven spots lie on a circle around Snowhill. (R) The exact place is ours: beside a road (road_graph.json), on flat ground, 1.5 m clear of every placed object",
+        "position": "YouTube l7xPVbgMp7k (2013), description and preview pictures: the stone island with plank bridges at the round bar with deck chairs (sh_juicebar_lounge_chair_01, sh_bridge_03). (R) The exact place is ours: on the floor of the bar's island by the collision files, with free room around it.",
         "heading": "(R) not recorded",
         "live_event": "picked up only for quest 3959900"
       }
@@ -33411,14 +33411,14 @@
       "pool_key": "quest-lost-meep",
       "zone_definition_id": 1,
       "position": [
-        114.5,
-        22.7,
-        338.33
+        290,
+        25.4,
+        357
       ],
-      "heading": 3.1,
+      "heading": 2.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "YouTube l7xPVbgMp7k (2013): the seven spots lie on a circle around Snowhill. (R) The exact place is ours: beside a road (road_graph.json), on flat ground, 1.5 m clear of every placed object",
+        "position": "YouTube l7xPVbgMp7k (2013), description and preview pictures: in the village between the round houses, by the round game tables and a lamp post (sh_table_wartable01, sh_streetlight_01). (R) The exact place is ours: on ground of the terrain files that is walkable from Momma Meepster, clear of the placed objects.",
         "heading": "(R) not recorded",
         "live_event": "picked up only for quest 3959900"
       }
@@ -33429,14 +33429,14 @@
       "pool_key": "quest-lost-meep",
       "zone_definition_id": 1,
       "position": [
-        228.71,
-        24.34,
-        420.24
+        300,
+        27.0,
+        406
       ],
-      "heading": -1.2,
+      "heading": -2.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "YouTube l7xPVbgMp7k (2013): the seven spots lie on a circle around Snowhill. (R) The exact place is ours: beside a road (road_graph.json), on flat ground, 1.5 m clear of every placed object",
+        "position": "YouTube l7xPVbgMp7k (2013), description and preview pictures: at the steps of the blue wooden house around a big tree, beside the paved path (sh_townhall_01). (R) The exact place is ours: on ground of the terrain files that is walkable from Momma Meepster, clear of the placed objects.",
         "heading": "(R) not recorded",
         "live_event": "picked up only for quest 3959900"
       }
@@ -33447,14 +33447,14 @@
       "pool_key": "quest-lost-meep",
       "zone_definition_id": 1,
       "position": [
-        281.71,
-        26.42,
-        392.46
+        336,
+        27.2,
+        485
       ],
-      "heading": 2.0,
+      "heading": -2.4,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "YouTube l7xPVbgMp7k (2013): the seven spots lie on a circle around Snowhill. (R) The exact place is ours: beside a road (road_graph.json), on flat ground, 1.5 m clear of every placed object",
+        "position": "YouTube l7xPVbgMp7k (2013), description and preview pictures: beside the stage with the blue curtain, by the crates and barrels at its corner (sh_stage_01, sh_crate_barrel_combo_02). (R) The exact place is ours: on ground of the terrain files that is walkable from Momma Meepster, clear of the placed objects.",
         "heading": "(R) not recorded",
         "live_event": "picked up only for quest 3959900"
       }
@@ -33465,14 +33465,32 @@
       "pool_key": "quest-lost-meep",
       "zone_definition_id": 1,
       "position": [
-        53.33,
-        19.87,
-        311.99
+        249,
+        25.33,
+        481
       ],
-      "heading": -0.8,
+      "heading": 1.2,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "YouTube l7xPVbgMp7k (2013): the seven spots lie on a circle around Snowhill. (R) The exact place is ours: beside a road (road_graph.json), on flat ground, 1.5 m clear of every placed object",
+        "position": "YouTube l7xPVbgMp7k (2013), description and preview pictures: behind a round house, along the wall of the tall wooden house with the dog (sh_house_sus_01; Backyard Dog). (R) The exact place is ours: on ground of the terrain files that is walkable from Momma Meepster, clear of the placed objects.",
+        "heading": "(R) not recorded",
+        "live_event": "picked up only for quest 3959900"
+      }
+    },
+    {
+      "id": 101325,
+      "live_event": "eight_bit_month",
+      "pool_key": "quest-lost-meep",
+      "zone_definition_id": 1,
+      "position": [
+        301,
+        27.02,
+        487
+      ],
+      "heading": 1.6,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "YouTube l7xPVbgMp7k (2013), description and preview pictures: the other side of the stage, past its steps, by a lamp post (sh_streetlight_01). (R) The exact place is ours: on ground of the terrain files that is walkable from Momma Meepster, clear of the placed objects.",
         "heading": "(R) not recorded",
         "live_event": "picked up only for quest 3959900"
       }

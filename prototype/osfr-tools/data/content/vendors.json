@@ -101453,7 +101453,7 @@
       "npc_id": 9500000757,
       "npc_name": "Momma Meepster",
       "npc_content_file": "snowhill.json",
-      "vendor_stock_description": "The Meep pet, after her quest, in 8-Bit Month.",
+      "vendor_stock_description": "The Meep pet, after her quest.",
       "stock_completeness": "all_named_evidence_items_mapped",
       "item_ids": [
         910311
