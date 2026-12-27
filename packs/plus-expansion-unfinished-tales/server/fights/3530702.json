@@ -1,0 +1,964 @@
+{
+ "schema_version": 1,
+ "id": 3530702,
+ "kind": "battle",
+ "title_id": 7490633,
+ "description_id": 7490634,
+ "icon_id": 39979,
+ "difficulty": 5,
+ "entry": {
+  "min_combat_level": 18,
+  "quest_ids": [
+   4120708
+  ],
+  "starter": {
+   "definition": "half",
+   "at": [
+    -674.5,
+    -67.87,
+    2018.5
+   ],
+   "roam": 0
+  }
+ },
+ "place": {
+  "zone": 1246,
+  "arena": "bw_random_encounter_02",
+  "arrive": [
+   120,
+   2.96,
+   120
+  ],
+  "exit_door": [
+   116.34,
+   2.29,
+   123.92
+  ],
+  "heading": [
+   0.4191,
+   0,
+   0.908
+  ]
+ },
+ "rules": {
+  "knockouts": 10,
+  "group_max": 4,
+  "time_limit_s": 0,
+  "retry": true,
+  "score": {
+   "per_enemy": 300,
+   "per_knockout_left": 25000,
+   "knockout_penalty": 5000,
+   "quick_value": 100000,
+   "quick_loss_per_s": 500
+  },
+  "alone_damage_percent": 55
+ },
+ "kinds": {
+  "shadow": {
+   "definition_id": 3530730,
+   "name": "The Overlord's Shadow",
+   "name_id": 7482806,
+   "model_id": 3972,
+   "rank": "dungeon_boss",
+   "boss": true,
+   "max_health": 110000,
+   "tags": [
+    "shadow"
+   ],
+   "behaviour": {
+    "notice": 60,
+    "chase_limit": 90,
+    "move_speed": 4.5,
+    "stance": {
+     "move": "chase",
+     "attack": "melee"
+    },
+    "rules": [
+     {
+      "id": "hello",
+      "when": {
+       "spawned": {
+        "after_ms": 900
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7490606,
+         "how": "bubble"
+        }
+       }
+      ]
+     },
+     {
+      "id": "cold",
+      "when": {
+       "every": {
+        "ms": 12000,
+        "first_ms": 9000
+       }
+      },
+      "if": [
+       {
+        "target_within": 10
+       }
+      ],
+      "do": [
+       {
+        "telegraph": {
+         "say": {
+          "text_id": 7490607,
+          "how": "red"
+         },
+         "ms": 2000,
+         "attack": "tales_overlord"
+        }
+       }
+      ]
+     },
+     {
+      "id": "first",
+      "when": {
+       "health_below": {
+        "pct": 66
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7490608,
+         "how": "bubble"
+        }
+       },
+       {
+        "signal": {
+         "name": "doubt_one"
+        }
+       }
+      ]
+     },
+     {
+      "id": "second",
+      "when": {
+       "health_below": {
+        "pct": 33
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7490609,
+         "how": "bubble"
+        }
+       },
+       {
+        "signal": {
+         "name": "doubt_two"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "hound": {
+   "definition_id": 3530731,
+   "name": "Gloam Hound",
+   "name_id": 7482807,
+   "model_id": 177,
+   "rank": "minion",
+   "behaviour": {
+    "notice": 40,
+    "chase_limit": 90,
+    "move_speed": 5.2,
+    "stance": {
+     "move": "chase",
+     "attack": "melee"
+    }
+   }
+  },
+  "valerian": {
+   "definition_id": 3530732,
+   "name": "Queen Valerian",
+   "name_id": 7482809,
+   "model_id": 400,
+   "rank": "object",
+   "side": "ally",
+   "nameplate": "normal",
+   "interact": {
+    "cursor": 5
+   }
+  },
+  "darkthorne": {
+   "definition_id": 3530733,
+   "name": "Darkthorne",
+   "name_id": 7482810,
+   "model_id": 353,
+   "rank": "object",
+   "side": "ally",
+   "nameplate": "normal",
+   "interact": {
+    "cursor": 5
+   }
+  },
+  "half": {
+   "definition_id": 3530734,
+   "name": "The Other Half",
+   "name_id": 7482808,
+   "model_id": 3562,
+   "rank": "object",
+   "side": "ally",
+   "scale": 2.5,
+   "nameplate": "normal",
+   "interact": {
+    "goal": "seed",
+    "cursor": 5,
+    "single_use": true
+   }
+  }
+ },
+ "actors": {
+  "boss": {
+   "definition": "shadow",
+   "at": [
+    130,
+    0.57,
+    141
+   ],
+   "heading": -2.7,
+   "boss": true
+  },
+  "valerian": {
+   "definition": "valerian",
+   "at": [
+    119.71,
+    1.2,
+    141.03
+   ],
+   "heading": 1.571
+  },
+  "darkthorne": {
+   "definition": "darkthorne",
+   "at": [
+    138.48,
+    1.35,
+    138.04
+   ],
+   "heading": -1.571
+  },
+  "seed": {
+   "definition": "half",
+   "at": [
+    134,
+    0.6,
+    145
+   ],
+   "heading": 0.0,
+   "guarded_by": "shadow",
+   "guarded_text_id": 7490610
+  }
+ },
+ "points": {
+  "dark": [
+   [
+    147.7,
+    -0.86,
+    176.8
+   ],
+   [
+    156.35,
+    0.4,
+    146.09
+   ]
+  ]
+ },
+ "waves": [
+  {
+   "id": "first",
+   "when": {
+    "signal": {
+     "name": "doubt_one"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "hound",
+     "count": 2,
+     "at": "dark"
+    }
+   ]
+  },
+  {
+   "id": "second",
+   "when": {
+    "signal": {
+     "name": "doubt_two"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "hound",
+     "count": 2,
+     "at": "dark"
+    }
+   ]
+  }
+ ],
+ "objectives": [
+  {
+   "id": "boss",
+   "kind": "defeat",
+   "text_id": 7490611,
+   "target": {
+    "actor": "boss"
+   },
+   "primary": true
+  },
+  {
+   "id": "seed",
+   "kind": "collect",
+   "text_id": 7490612,
+   "target": {
+    "pickup": "seed",
+    "actor": "seed"
+   },
+   "count": 1,
+   "primary": true
+  }
+ ],
+ "script": [
+  {
+   "id": "met",
+   "when": {
+    "fight_started": {
+     "after_ms": 3500
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "on": "actor:valerian",
+     "say": {
+      "text_id": 7490613,
+      "how": "bubble"
+     }
+    },
+    {
+     "on": "actor:darkthorne",
+     "say": {
+      "text_id": 7490614,
+      "how": "bubble"
+     },
+     "wait_ms": 2500
+    }
+   ]
+  },
+  {
+   "id": "doubt_one",
+   "when": {
+    "signal": {
+     "name": "doubt_one"
+    }
+   },
+   "do": [
+    {
+     "on": "actor:boss",
+     "set": {
+      "invulnerable": true
+     }
+    },
+    {
+     "phase": {
+      "n": 1
+     }
+    },
+    {
+     "say": {
+      "text_id": 7490617,
+      "how": "notice_yellow"
+     }
+    },
+    {
+     "signal": {
+      "name": "late_one"
+     },
+     "wait_ms": 16000
+    }
+   ]
+  },
+  {
+   "id": "queen_one",
+   "when": {
+    "talked": {
+     "tag": "actor:valerian"
+    }
+   },
+   "if": [
+    {
+     "phase": 1
+    },
+    {
+     "tag_alive": {
+      "tag": "actor:boss",
+      "min": 1
+     }
+    }
+   ],
+   "do": [
+    {
+     "phase": {
+      "n": 2
+     }
+    },
+    {
+     "on": "actor:valerian",
+     "say": {
+      "text_id": 7490618,
+      "how": "bubble"
+     }
+    },
+    {
+     "say": {
+      "text_id": 7490619,
+      "how": "notice_yellow"
+     }
+    }
+   ]
+  },
+  {
+   "id": "princess_one",
+   "when": {
+    "talked": {
+     "tag": "actor:darkthorne"
+    }
+   },
+   "if": [
+    {
+     "phase": 2
+    },
+    {
+     "tag_alive": {
+      "tag": "actor:boss",
+      "min": 1
+     }
+    }
+   ],
+   "do": [
+    {
+     "phase": {
+      "n": 0
+     }
+    },
+    {
+     "on": "actor:darkthorne",
+     "say": {
+      "text_id": 7490615,
+      "how": "bubble"
+     }
+    },
+    {
+     "on": "actor:seed",
+     "effect": {
+      "id": 5386
+     },
+     "wait_ms": 700
+    },
+    {
+     "on": "actor:boss",
+     "set": {
+      "invulnerable": false
+     }
+    },
+    {
+     "on": "actor:boss",
+     "status": {
+      "id": "stun",
+      "to": "self",
+      "ms": 6000
+     }
+    },
+    {
+     "say": {
+      "text_id": 7490616,
+      "how": "notice_green"
+     }
+    }
+   ]
+  },
+  {
+   "id": "slow_one",
+   "when": {
+    "signal": {
+     "name": "late_one"
+    }
+   },
+   "if": [
+    {
+     "phase": 1
+    },
+    {
+     "tag_alive": {
+      "tag": "actor:boss",
+      "min": 1
+     }
+    }
+   ],
+   "do": [
+    {
+     "on": "actor:valerian",
+     "say": {
+      "text_id": 7490620,
+      "how": "bubble"
+     }
+    },
+    {
+     "phase": {
+      "n": 0
+     }
+    },
+    {
+     "on": "actor:darkthorne",
+     "say": {
+      "text_id": 7490615,
+      "how": "bubble"
+     }
+    },
+    {
+     "on": "actor:seed",
+     "effect": {
+      "id": 5386
+     },
+     "wait_ms": 700
+    },
+    {
+     "on": "actor:boss",
+     "set": {
+      "invulnerable": false
+     }
+    },
+    {
+     "on": "actor:boss",
+     "status": {
+      "id": "stun",
+      "to": "self",
+      "ms": 6000
+     }
+    },
+    {
+     "say": {
+      "text_id": 7490616,
+      "how": "notice_green"
+     }
+    }
+   ]
+  },
+  {
+   "id": "half_one",
+   "when": {
+    "signal": {
+     "name": "late_one"
+    }
+   },
+   "if": [
+    {
+     "phase": 2
+    },
+    {
+     "tag_alive": {
+      "tag": "actor:boss",
+      "min": 1
+     }
+    }
+   ],
+   "do": [
+    {
+     "phase": {
+      "n": 0
+     }
+    },
+    {
+     "on": "actor:darkthorne",
+     "say": {
+      "text_id": 7490615,
+      "how": "bubble"
+     }
+    },
+    {
+     "on": "actor:seed",
+     "effect": {
+      "id": 5386
+     },
+     "wait_ms": 700
+    },
+    {
+     "on": "actor:boss",
+     "set": {
+      "invulnerable": false
+     }
+    },
+    {
+     "on": "actor:boss",
+     "status": {
+      "id": "stun",
+      "to": "self",
+      "ms": 6000
+     }
+    },
+    {
+     "say": {
+      "text_id": 7490616,
+      "how": "notice_green"
+     }
+    }
+   ]
+  },
+  {
+   "id": "doubt_two",
+   "when": {
+    "signal": {
+     "name": "doubt_two"
+    }
+   },
+   "do": [
+    {
+     "on": "actor:boss",
+     "set": {
+      "invulnerable": true
+     }
+    },
+    {
+     "phase": {
+      "n": 3
+     }
+    },
+    {
+     "say": {
+      "text_id": 7490623,
+      "how": "notice_yellow"
+     }
+    },
+    {
+     "signal": {
+      "name": "late_two"
+     },
+     "wait_ms": 16000
+    }
+   ]
+  },
+  {
+   "id": "queen_two",
+   "when": {
+    "talked": {
+     "tag": "actor:valerian"
+    }
+   },
+   "if": [
+    {
+     "phase": 3
+    },
+    {
+     "tag_alive": {
+      "tag": "actor:boss",
+      "min": 1
+     }
+    }
+   ],
+   "do": [
+    {
+     "phase": {
+      "n": 4
+     }
+    },
+    {
+     "on": "actor:valerian",
+     "say": {
+      "text_id": 7490624,
+      "how": "bubble"
+     }
+    },
+    {
+     "say": {
+      "text_id": 7490625,
+      "how": "notice_yellow"
+     }
+    }
+   ]
+  },
+  {
+   "id": "princess_two",
+   "when": {
+    "talked": {
+     "tag": "actor:darkthorne"
+    }
+   },
+   "if": [
+    {
+     "phase": 4
+    },
+    {
+     "tag_alive": {
+      "tag": "actor:boss",
+      "min": 1
+     }
+    }
+   ],
+   "do": [
+    {
+     "phase": {
+      "n": 0
+     }
+    },
+    {
+     "on": "actor:darkthorne",
+     "say": {
+      "text_id": 7490621,
+      "how": "bubble"
+     }
+    },
+    {
+     "on": "actor:seed",
+     "effect": {
+      "id": 5386
+     },
+     "wait_ms": 700
+    },
+    {
+     "on": "actor:boss",
+     "set": {
+      "invulnerable": false
+     }
+    },
+    {
+     "on": "actor:boss",
+     "status": {
+      "id": "stun",
+      "to": "self",
+      "ms": 6000
+     }
+    },
+    {
+     "say": {
+      "text_id": 7490622,
+      "how": "notice_green"
+     }
+    }
+   ]
+  },
+  {
+   "id": "slow_two",
+   "when": {
+    "signal": {
+     "name": "late_two"
+    }
+   },
+   "if": [
+    {
+     "phase": 3
+    },
+    {
+     "tag_alive": {
+      "tag": "actor:boss",
+      "min": 1
+     }
+    }
+   ],
+   "do": [
+    {
+     "on": "actor:valerian",
+     "say": {
+      "text_id": 7490626,
+      "how": "bubble"
+     }
+    },
+    {
+     "phase": {
+      "n": 0
+     }
+    },
+    {
+     "on": "actor:darkthorne",
+     "say": {
+      "text_id": 7490621,
+      "how": "bubble"
+     }
+    },
+    {
+     "on": "actor:seed",
+     "effect": {
+      "id": 5386
+     },
+     "wait_ms": 700
+    },
+    {
+     "on": "actor:boss",
+     "set": {
+      "invulnerable": false
+     }
+    },
+    {
+     "on": "actor:boss",
+     "status": {
+      "id": "stun",
+      "to": "self",
+      "ms": 6000
+     }
+    },
+    {
+     "say": {
+      "text_id": 7490622,
+      "how": "notice_green"
+     }
+    }
+   ]
+  },
+  {
+   "id": "half_two",
+   "when": {
+    "signal": {
+     "name": "late_two"
+    }
+   },
+   "if": [
+    {
+     "phase": 4
+    },
+    {
+     "tag_alive": {
+      "tag": "actor:boss",
+      "min": 1
+     }
+    }
+   ],
+   "do": [
+    {
+     "phase": {
+      "n": 0
+     }
+    },
+    {
+     "on": "actor:darkthorne",
+     "say": {
+      "text_id": 7490621,
+      "how": "bubble"
+     }
+    },
+    {
+     "on": "actor:seed",
+     "effect": {
+      "id": 5386
+     },
+     "wait_ms": 700
+    },
+    {
+     "on": "actor:boss",
+     "set": {
+      "invulnerable": false
+     }
+    },
+    {
+     "on": "actor:boss",
+     "status": {
+      "id": "stun",
+      "to": "self",
+      "ms": 6000
+     }
+    },
+    {
+     "say": {
+      "text_id": 7490622,
+      "how": "notice_green"
+     }
+    }
+   ]
+  },
+  {
+   "id": "gone",
+   "when": {
+    "objective_done": {
+     "id": "boss"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "on": "actor:darkthorne",
+     "say": {
+      "text_id": 7490627,
+      "how": "bubble"
+     }
+    },
+    {
+     "say": {
+      "text_id": 7490628,
+      "how": "notice_green"
+     },
+     "wait_ms": 1500
+    }
+   ]
+  },
+  {
+   "id": "seed",
+   "when": {
+    "talked": {
+     "tag": "actor:seed"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "on": "actor:darkthorne",
+     "say": {
+      "text_id": 7490629,
+      "how": "bubble"
+     }
+    },
+    {
+     "on": "actor:valerian",
+     "say": {
+      "text_id": 7490630,
+      "how": "bubble"
+     },
+     "wait_ms": 3000
+    },
+    {
+     "on": "actor:darkthorne",
+     "say": {
+      "text_id": 7490631,
+      "how": "bubble"
+     },
+     "wait_ms": 3000
+    },
+    {
+     "on": "actor:valerian",
+     "say": {
+      "text_id": 7490632,
+      "how": "bubble"
+     },
+     "wait_ms": 3000
+    },
+    {
+     "credit": {
+      "id": "seed"
+     },
+     "wait_ms": 3500
+    }
+   ]
+  }
+ ],
+ "rewards": {
+  "coins": 25,
+  "job_xp": 50,
+  "wheel": [],
+  "drops": []
+ },
+ "source": [
+  {
+   "kind": "reconstructed",
+   "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. Waves, boss, texts and rewards are ours; coins and experience stay within the shipped battles' own range."
+  }
+ ]
+}

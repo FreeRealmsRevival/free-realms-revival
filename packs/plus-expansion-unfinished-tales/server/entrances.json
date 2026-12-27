@@ -1,0 +1,260 @@
+{
+ "entrances": [
+  {
+   "id": "plus_expansion_unfinished_tales_101",
+   "kind": "starter",
+   "title": "Overdue Paperwork",
+   "guid": 9790200120,
+   "encounter_id": 3530151,
+   "name": "Geoffrey's Clerk",
+   "name_id": 7480408,
+   "model_id": 877,
+   "scale": 1.0,
+   "at": [
+    100.3,
+    32.26,
+    -465.0
+   ],
+   "heading": 1.571,
+   "roam": 0,
+   "fight": 3530101,
+   "scene": "ss_random_encounter_01",
+   "quest_gate": {
+    "quest": 4120103,
+    "objectives": [
+     2
+    ]
+   },
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. The person who opens the battle, in a place chosen by us."
+    }
+   ]
+  },
+  {
+   "id": "plus_expansion_unfinished_tales_201",
+   "kind": "starter",
+   "title": "First We Bonk",
+   "guid": 9790200220,
+   "encounter_id": 3530251,
+   "name": "Queen Verda",
+   "name_id": 7480803,
+   "model_id": 408,
+   "scale": 1.0,
+   "at": [
+    -440,
+    0.4,
+    1290
+   ],
+   "heading": 0.0,
+   "roam": 0,
+   "fight": 3530201,
+   "scene": "sg_random_encounter_treefort",
+   "quest_gate": {
+    "quest": 4120204,
+    "objectives": [
+     1
+    ]
+   },
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. The person who opens the battle, in a place chosen by us."
+    }
+   ]
+  },
+  {
+   "id": "plus_expansion_unfinished_tales_301",
+   "kind": "starter",
+   "title": "The King of Slush",
+   "guid": 9790200320,
+   "encounter_id": 3530351,
+   "name": "King of Slush",
+   "name_id": 7481204,
+   "model_id": 140,
+   "scale": 1.0,
+   "at": [
+    584,
+    44.6,
+    432
+   ],
+   "heading": 1.1,
+   "roam": 0,
+   "fight": 3530301,
+   "scene": "sh_random_encounter_01",
+   "quest_gate": {
+    "quest": 4120303,
+    "objectives": [
+     2
+    ]
+   },
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. The person who opens the battle, in a place chosen by us."
+    }
+   ]
+  },
+  {
+   "id": "plus_expansion_unfinished_tales_401",
+   "kind": "starter",
+   "title": "Bring Iliya",
+   "guid": 9790200420,
+   "encounter_id": 3530451,
+   "name": "Lukov",
+   "name_id": 7481606,
+   "model_id": 404,
+   "scale": 1.0,
+   "at": [
+    -1882,
+    -20.1,
+    1322
+   ],
+   "heading": 1.571,
+   "roam": 0,
+   "fight": 3530401,
+   "scene": "bs_random_encounter_01",
+   "quest_gate": {
+    "quest": 4120405,
+    "objectives": [
+     1
+    ]
+   },
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. The person who opens the battle, in a place chosen by us."
+    }
+   ]
+  },
+  {
+   "id": "plus_expansion_unfinished_tales_501",
+   "kind": "starter",
+   "title": "Wake Up, Dorn",
+   "guid": 9790200520,
+   "encounter_id": 3530551,
+   "name": "Camellia's Flower",
+   "name_id": 7482008,
+   "model_id": 670,
+   "scale": 1.5,
+   "at": [
+    486,
+    65.5,
+    1743
+   ],
+   "heading": 0.0,
+   "roam": 0,
+   "fight": 3530501,
+   "scene": "gl_gloam_invasion",
+   "quest_gate": {
+    "quest": 4120505,
+    "objectives": [
+     1
+    ]
+   },
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. The person who opens the battle, in a place chosen by us."
+    }
+   ]
+  },
+  {
+   "id": "plus_expansion_unfinished_tales_601",
+   "kind": "starter",
+   "title": "Lights Out",
+   "guid": 9790200620,
+   "encounter_id": 3530651,
+   "name": "Mari Duskblade",
+   "name_id": 7482406,
+   "model_id": 354,
+   "scale": 1.0,
+   "at": [
+    -1058,
+    16.0,
+    -1167
+   ],
+   "heading": 3.142,
+   "roam": 0,
+   "fight": 3530601,
+   "scene": "ss_random_encounter_01",
+   "quest_gate": {
+    "quest": 4120604,
+    "objectives": [
+     1
+    ]
+   },
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. The person who opens the battle, in a place chosen by us."
+    }
+   ]
+  },
+  {
+   "id": "plus_expansion_unfinished_tales_701",
+   "kind": "starter",
+   "title": "Something's Eating the Roots",
+   "guid": 9790200720,
+   "encounter_id": 3530751,
+   "name": "Rootfang",
+   "name_id": 7482804,
+   "model_id": 3958,
+   "scale": 1.0,
+   "at": [
+    35.5,
+    -30.79,
+    2825
+   ],
+   "heading": 0.0,
+   "roam": 0,
+   "fight": 3530701,
+   "scene": "bw_random_encounter_03",
+   "quest_gate": {
+    "quest": 4120705,
+    "objectives": [
+     3
+    ]
+   },
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. The person who opens the battle, in a place chosen by us."
+    }
+   ]
+  },
+  {
+   "id": "plus_expansion_unfinished_tales_702",
+   "kind": "starter",
+   "title": "Where the Roots Meet",
+   "guid": 9790200721,
+   "encounter_id": 3530752,
+   "name": "Where the Roots Meet",
+   "name_id": 7482811,
+   "model_id": 3562,
+   "scale": 3.0,
+   "at": [
+    -674.5,
+    -67.87,
+    2018.5
+   ],
+   "heading": 0.0,
+   "roam": 0,
+   "fight": 3530702,
+   "scene": "bw_random_encounter_02",
+   "quest_gate": {
+    "quest": 4120708,
+    "objectives": [
+     1
+    ]
+   },
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. The person who opens the battle, in a place chosen by us."
+    }
+   ]
+  }
+ ]
+}

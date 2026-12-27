@@ -1,0 +1,31 @@
+# The Unfinished Tales
+
+Made by fans, not by the makers of Free Realms: new quests that carry on stories the original game left open. The pack
+is off until somebody turns it on, and nothing in the original changes. Every quest's title begins with "Tales:".
+
+| Tale | Begins after | Where | Level | Quests | Battle |
+| --- | --- | --- | --- | --- | --- |
+| 0 The Story So Far | nothing | Sanctuary | any | none: a book and Nana Yarnwell retell the original | none |
+| 1 The Exiles' Letter | "Chapter 1: The Queen's Last Hope", "The Search for Snorg" (Snapdragon) and "Fond Memories" (Virtalot) | Sanctuary, Wugachug, Briarwood | 5 and up | 4120101 to 4120105 | Overdue Paperwork |
+| 2 Me Not Know Why | "Hungry Wolves" (Laggosh) and "Flower BAD" (Voggun) | the Forest Troll Village, Lakeshore | 5 and up | 4120201 to 4120204 | First We Bonk |
+| 3 The Snow That Melts | "Key to the City" (Mayor Crystalline) | Snowhill | 8 and up | 4120301 to 4120304 | The King of Slush |
+| 4 Come Back Later | "Dead Ends" (Iliya, Blackspore) | Blackspore, the Isle of Tears, Stillwater | 13 and up | 4120401 to 4120405 | Bring Iliya |
+| 5 Wake Up, Dorn | "Saving a Friend" (Dorn) and "Feel Better Flowers" (Edvard) | Sunstone Valley, Shrouded Glade | 14 and up | 4120501 to 4120505 | The Dream That Won't End |
+| 6 The Dojo Opens | "Ninja: Restoring Honor" (Ty) and "Defeat the Kraken" (Kai) | Seaside, Lakeshore, the Pixie Nursery | 16 and up | 4120601 to 4120604 | Lights Out |
+| 7 The Other Half | "Chapter 1: The Queen's Last Hope" (Darkthorne) | Sanctuary, the Memorial Caverns, Briarwood | 18 and up | 4120701 to 4120708 | Something's Eating the Roots; Where the Roots Meet |
+
+The level is that of the tale's hardest battle. The first quest asks for it, so a tale that has begun can be finished.
+Each tale stands alone and can be finished alone. Answers change words, never the way. The head of each `source/tale*.py` says
+which lines of the original it starts from; everything after them is ours (R).
+
+The JSON is written by `source/make.py`; edit `source/tale*.py`, then:
+
+```
+python3 packs/plus-expansion-unfinished-tales/source/make.py
+python3 scripts/foes_pack_check.py packs/plus-expansion-unfinished-tales --client CLIENT_FOLDER
+cargo test --test enabled_quest_menu_offers story_packs
+```
+
+Numbers (never moved once released): tale 4 has quests 41204xx, texts from 7440100 (a hundred for each quest), names
+from 7481600, battle texts from 7488200, items, battles and pick-ups 35304xx, and people 97902004xx. The other tales
+follow the same pattern. New lines of a finished tale go to the end of its block.

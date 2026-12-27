@@ -13,8 +13,8 @@ from pathlib import Path
 import story_pack_check as story
 
 CONTENT = story.CONTENT
-BIG_NAP = {"text": (7070000, 7079999), "small": (3515000, 3517999), "quest": (4105000, 4105999),
-           "npc": (9790060000, 9790069999)}
+story.STRETCHES["plus-foes-big-nap"] = {"text": (7070000, 7079999), "small": (3515000, 3517999), "quest": (4105000, 4105999),
+                                        "npc": (9790060000, 9790069999)}
 TEAM = {"text": (7500000, 7599999), "small": (3540000, 3549999), "quest": (4130000, 4139999),
         "npc": (9790300000, 9790399999)}
 story.MAX_ENEMY_LEVEL = 8  # (R) a quest may ask for the middle foes; it must then say the level
@@ -55,13 +55,14 @@ class Checker(story.Checker):
     def __init__(self, pack, client):
         plain = story.read
         team = pack.resolve().name.startswith("plus-dungeon-")
-        story.RANGES, story.FORMAT = (TEAM, 4) if team else (BIG_NAP, 2)
+        if team:
+            story.STRETCHES[pack.resolve().name], story.FORMATS = TEAM, (4,)
         story.read = lambda path: EMPTY[Path(path).name] if not Path(path).exists() and Path(path).name in EMPTY else plain(path)
         server = pack / "server"
         super().__init__(pack, client)
         self.foes = rows(server / "enemies.json", "definitions")
         self.camps = rows(server / "field_camps.json", "camps")
-        self.bodies = {row["spawn_guid"]: row for row in (rows(server / "npc_spawns_extra.json", "records") or {"$append": []})["$append"]}
+        self.bodies = {row["spawn_guid"]: row for row in dict(rows(server / "npc_spawns_extra.json", "records")).get("$append", [])}
         self.fights = [plain(path) for path in sorted((server / "fights").glob("*.json"))]
         self.doors = rows(server / "entrances.json", "entrances")
         self.new_items = rows(server / "items.json", "items")
@@ -98,7 +99,7 @@ class Checker(story.Checker):
             self.in_range(f"body {guid}", "npc", guid)
             if guid in base:
                 self.fail(f"body {guid}", "is already in the world")
-        if sorted(homes) != sorted(self.bodies):
+        if (self.foes or self.camps) and sorted(homes) != sorted(self.bodies):
             self.fail("camps", "must use every body exactly once")
         if self.camps and len(bands) != 3:
             self.fail("camps", "need foes for beginners (to 5), the middle (to 9) and the strong")
@@ -108,6 +109,10 @@ class Checker(story.Checker):
         most = {kind: {key: max(fight.get("rewards", {}).get(key) or 0 for fight in shipped if fight["kind"] == kind)
                        for key in ("coins", "job_xp", "wheel_coins")} for kind in ("battle", "dungeon")}
         doors = {door["fight"]: door for door in self.doors}
+        taken = {*self.npc_ids, *self.bodies}
+        for door in self.doors:
+            if door["guid"] in taken:
+                self.fail(f"door {door['guid']}", "has the number of somebody who stands in the world")
         for fight in self.fights:
             where = f"fight {fight['id']}"
             self.in_range(where, "small", fight["id"])
