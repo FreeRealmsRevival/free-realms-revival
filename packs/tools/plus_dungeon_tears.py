@@ -281,7 +281,8 @@ script = [
     {"id": "cracked", "when": {"signal": {"name": "held:rings"}}, "if": [{"phase": 11}], "do": [
         {"phase": {"n": 12}}, {"signal": {"name": "cracked"}, "on": "actor:boss"}, rest("rest_rings"),
         tell("It cracked! He heard me. Once more!", wait=500)]},
-    {"id": "last", "when": {"every": {"ms": 16000, "first_ms": 8000}}, "if": [{"phase": 12}], "max": 4, "do": [{"spawn_wave": {"id": "last"}}]},
+    {"id": "last", "when": {"every": {"ms": 16000, "first_ms": 8000}}, "if": [{"phase": 12}, {"players": {"min": 2, "max": 10}}], "max": 4,
+     "do": [{"spawn_wave": {"id": "last"}}]},
     {"id": "won", "when": {"objective_done": {"id": "lukov"}}, "once": True, "do": [
         {"phase": {"n": 0}},
         tell("I'm sorry. I only wanted us to have more time.", "actor:boss", wait=2500),
@@ -295,6 +296,9 @@ for when, least, more in [
 ]:
     script.append({"id": f"more_{more}", "when": when, "if": [{"players": {"min": least, "max": 10}}], "once": True,
                    "do": [{"spawn_wave": {"id": more}}]})
+# (R) Who goes alone has nobody to help them up: a fall is a new try. More hearts for them.
+for when, mark in [(after("land_2", 1), "rest_landing"), ({"signal": {"name": "gripping"}}, "rest_rings")]:
+    script.append({"id": f"alone_{mark}", "when": when, "if": [{"players": {"min": 1, "max": 1}}], "once": True, "do": [rest(mark)]})
 script.append({"id": "more_cross_4", "when": {"every": {"ms": 23000, "first_ms": 9000}},
                "if": [{"phase": 3}, hand, {"players": {"min": 4, "max": 10}}], "max": 3, "do": [{"spawn_wave": {"id": "cross_4"}}]})
 for goal, gone in [("landing", ["land_4"]), ("stones", ["risen", "hall_4", "hall_7"]), ("lamps", ["lamp_a"]), ("gallery", ["lamp_4"]),

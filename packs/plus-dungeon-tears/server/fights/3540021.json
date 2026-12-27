@@ -2454,6 +2454,12 @@
    "if": [
     {
      "phase": 12
+    },
+    {
+     "players": {
+      "min": 2,
+      "max": 10
+     }
     }
    ],
    "max": 4,
@@ -2638,6 +2644,58 @@
     {
      "spawn_wave": {
       "id": "grip_4"
+     }
+    }
+   ]
+  },
+  {
+   "id": "alone_rest_landing",
+   "when": {
+    "wave_left": {
+     "wave": "land_2",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "if": [
+    {
+     "players": {
+      "min": 1,
+      "max": 1
+     }
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "drop_power_ups": {
+      "table": "healing",
+      "at": "rest_landing"
+     }
+    }
+   ]
+  },
+  {
+   "id": "alone_rest_rings",
+   "when": {
+    "signal": {
+     "name": "gripping"
+    }
+   },
+   "if": [
+    {
+     "players": {
+      "min": 1,
+      "max": 1
+     }
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "drop_power_ups": {
+      "table": "healing",
+      "at": "rest_rings"
      }
     }
    ]
