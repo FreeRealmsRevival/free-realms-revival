@@ -216,10 +216,10 @@
     },
     {
      "kind": "client",
-     "evidence": "Leg Sweep foot trails for levels 1\u20135 in the client composite table. Captured packets take precedence."
+     "evidence": "Leg Sweep landing flashes (5275 to 15400) for levels 1\u20135 in the client composite table, for each victim. The attacker's foot trails (15402 to 15407) never end where they are placed. Captured packets take precedence."
     }
    ],
-   "tier_effects": [5275, 15395, 15397, 15398, 15400]
+   "tier_impacts": [5275, 15395, 15397, 15398, 15400]
   },
   "wallop": {
    "name": "Wallop",
@@ -871,10 +871,10 @@
     },
     {
      "kind": "client",
-     "evidence": "Leg Sweep foot trails for levels 1\u20135 in the client composite table. Captured packets take precedence."
+     "evidence": "Leg Sweep landing flashes (5275 to 15400) for levels 1\u20135 in the client composite table, for each victim. The attacker's foot trails (15402 to 15407) never end where they are placed. Captured packets take precedence."
     }
    ],
-   "tier_effects": [5275, 15395, 15397, 15398, 15400]
+   "tier_impacts": [5275, 15395, 15397, 15398, 15400]
   },
   "reckless": {
    "name": "Reckless",
@@ -7098,10 +7098,10 @@
     },
     {
      "kind": "client",
-     "evidence": "Leg Sweep foot trails for levels 1\u20135 in the client composite table. Captured packets take precedence."
+     "evidence": "Leg Sweep landing flashes (5275 to 15400) for levels 1\u20135 in the client composite table, for each victim. The attacker's foot trails (15402 to 15407) never end where they are placed. Captured packets take precedence."
     }
    ],
-   "tier_effects": [5275, 15395, 15397, 15398, 15400]
+   "tier_impacts": [5275, 15395, 15397, 15398, 15400]
   },
   "old_school_incision": {
    "name": "Incision",

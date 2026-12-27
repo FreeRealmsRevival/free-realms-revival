@@ -603,6 +603,7 @@ fn riders_heals_and_buffs_land_where_the_tooltip_says() {
     // Leg Sweep always knocks down everyone it hits.
     let sweep = resolve(kit("brawler/glancing_blow+leg_sweep"), 1, &caster(43, 4, 2, 5), &targets).unwrap();
     assert_eq!(sweep.hits, [(100, 1554), (101, 1554)]);
+    assert_eq!((sweep.effect, sweep.impact), (0, 15395), "its flash belongs to the victims, by weapon power");
     assert_eq!(sweep.statuses, [(100, "knock_down".into(), 2000), (101, "knock_down".into(), 2000)]);
     // Triage heals the caster and the group member in range, not the one 40 m away.
     let triage = resolve(kit("medic/incision+triage"), 1, &caster(11, 1, 1, 5), &targets).unwrap();

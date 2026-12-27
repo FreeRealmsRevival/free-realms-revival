@@ -145,6 +145,8 @@ pub struct Strike {
     pub summon: Option<(u8, u32, u32, u32)>,
     pub animation: i32,
     pub effect: i32,
+    /// The effect on each victim, 0 for the ordinary flash.
+    pub impact: i32,
     /// Name of the 36/4 template in `combat_wire.json`, when one exists.
     pub wire: String,
     /// Our id of the ability and the older ids a quest step may still name.
@@ -437,6 +439,7 @@ fn resolve_with_radius<'a>(
         primary,
         animation: ability.animation,
         effect: ability.tier_effects.map_or(ability.effect, |fx| fx[tier]),
+        impact: ability.tier_impacts.map_or(ability.impact_effect, |fx| fx[tier]),
         wire: ability.wire.clone(),
         credit_ids: std::iter::once(id)
             .chain(ability.legacy_ids.iter().copied())

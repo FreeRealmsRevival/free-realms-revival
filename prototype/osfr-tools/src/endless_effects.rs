@@ -71,7 +71,9 @@ mod tests {
         }
         for (name, ability) in read(&content.join("weapon_kits.json"))["abilities"].as_object().unwrap() {
             rows.extend(["effect", "caster_effect", "impact_effect"].map(|key| (name.clone(), ability[key].clone())));
-            rows.extend(ability["tier_effects"].as_array().into_iter().flatten().map(|id| (name.clone(), id.clone())));
+            for tiers in ["tier_effects", "tier_impacts"] {
+                rows.extend(ability[tiers].as_array().into_iter().flatten().map(|id| (name.clone(), id.clone())));
+            }
         }
         for file in std::fs::read_dir(content.join("fights")).unwrap().map(|f| f.unwrap().path()) {
             let id = file.file_stem().unwrap().to_string_lossy().into_owned();
