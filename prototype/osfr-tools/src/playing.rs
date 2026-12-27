@@ -24,9 +24,9 @@ use std::{
 /// (R) More than any one computer needs.
 pub const MOST_COPIES: u32 = 16;
 const FOLDER: &str = "playing";
-/// (R) Who comes in waits so long, one step of the server: another copy may just be changing something for the
-/// character. Who wants to change a character from outside does not wait, since everybody in this copy would wait too.
-const MOMENT: Duration = Duration::from_millis(50);
+/// (R) Who comes in waits so long for both locks together: another copy may just be changing the friends list. Who
+/// wants to change a character from outside does not wait, since everybody in this copy would wait too.
+const MOMENT: Duration = Duration::from_millis(150);
 /// (R) For a file that copies write whole. Longer, since a row that is not written is lost; only a server that hangs
 /// holds one so long.
 const FILE_MOMENT: Duration = Duration::from_millis(200);
