@@ -817,6 +817,7 @@
   {"npc_id": 9500000346, "name": "Ivan Smolderwing", "town": "lakeshore", "string_ids": [6302118, 6302119]},
   {"npc_id": 9600000100, "name": "Akari the Ghost", "town": "lakeshore", "string_ids": [6302120, 6302121]},
   {"npc_id": 9000000129, "name": "Kazuo the Dragon", "town": "lakeshore", "string_ids": [6302122, 6302123]},
+  {"npc_id": 9500000619, "name": "Rokuro", "town": "lakeshore", "string_ids": [6303766, 6303767]},
   {"npc_id": 9500000347, "name": "Kim McScuttle", "town": "lakeshore", "string_ids": [6302124, 6302125]},
   {"npc_id": 9500000348, "name": "Kimi", "town": "lakeshore", "string_ids": [6302126, 6302127]},
   {"npc_id": 9500000349, "name": "Kristane", "town": "lakeshore", "string_ids": [6302128, 6302129]},
@@ -3112,6 +3113,8 @@
   "6303762": "Wak wak! *offers you a pebble*",
   "6303763": "Mep? *leans against your leg*",
   "6303764": "Wonk! *looks suspicious of your shoes*",
-  "6303765": "Squonk! *flaps, goes nowhere, flaps again*"
+  "6303765": "Squonk! *flaps, goes nowhere, flaps again*",
+  "6303766": "They call me the Phoenix. I've burned a lot of dinners to earn it.",
+  "6303767": "Every scroll has a secret. Most of the time it's mice."
  }
 }
