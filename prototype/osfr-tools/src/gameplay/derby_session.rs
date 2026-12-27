@@ -338,13 +338,24 @@ impl Gameplay {
         let Some(derby) = self.derby.as_mut() else {
             return Ok(out);
         };
-        let waited = derby.phase() == Some(crate::derby::DerbyPhase::Lobby);
+        use crate::derby::DerbyPhase;
+        let phase = derby.phase();
+        let waited = phase == Some(DerbyPhase::Lobby);
+        let starting = matches!(
+            phase,
+            Some(DerbyPhase::Starting | DerbyPhase::WaitingForState(_) | DerbyPhase::Countdown)
+        );
         let removals = derby.cancel(inner)?;
         if removals.is_empty() {
             return Ok(out);
         }
         let previous_job = self.job_before_game.take().filter(|_| waited).or(derby.exit());
         out.replies = removals;
+        if starting {
+            // Started (39/17) but without results, 39/19 alone brought the player back with no
+            // bars and dead keys (native 2026-12-27).
+            out.replies.extend(crate::minigame::world_bars_packet());
+        }
         self.leave_activity_job(previous_job, character.guid, &mut out)?;
         out.replies
             .push(crate::kart_gateway::player_status(character.guid, 1));

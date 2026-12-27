@@ -2682,13 +2682,13 @@ impl DerbyService {
                 self.phase = DerbyPhase::Aborted;
                 self.lobby_deadline_ms = None;
                 self.pickups.clear();
-                let removal = crate::minigame::state_remove_packet(self.instance_id, self.game_id);
-                return Ok(self
-                    .connected_humans()
+                let end = crate::minigame::unstarted_end_packets(self.instance_id, self.game_id);
+                let recipients = self.connected_humans();
+                return Ok(end
                     .into_iter()
-                    .map(|key| DerbyAction {
-                        recipients: vec![key],
-                        packet: removal.clone(),
+                    .map(|packet| DerbyAction {
+                        recipients: recipients.clone(),
+                        packet,
                     })
                     .collect());
             }

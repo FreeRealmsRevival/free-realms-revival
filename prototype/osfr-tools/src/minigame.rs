@@ -1594,6 +1594,28 @@ pub(crate) fn state_remove_packet(instance_id: i32, game_id: i32) -> Vec<u8> {
     family39_header(19, instance_id, game_id)
 }
 
+/// The server's own end of a game this player never started: its start card closes, the bars come
+/// back, then 39/19. For a game without its 39/17, `009bf190` drops the row and touches no window,
+/// so 39/19 alone left the card up and the bars away. `MinigameStartScreen:Hide` without a mode is
+/// the card's full close, and does nothing once Go! or the X has closed it. A Go! that crossed
+/// this on the wire has closed the card and put the client in its game screen for a start that
+/// never comes; `MiniGameHandler:EncounterCancelled` ends that screen (`HUD.showMain` alone stops
+/// at `inMiniGame` and shows an empty game bar, native 2026-12-27) and shows the bars. The
+/// client's own close (39/6) needs none of this.
+pub(crate) fn unstarted_end_packets(instance_id: i32, game_id: i32) -> Vec<Vec<u8>> {
+    crate::base_ui::execute_script("MinigameStartScreen.Hide", &[])
+        .into_iter()
+        .chain(world_bars_packet())
+        .chain([state_remove_packet(instance_id, game_id)])
+        .collect()
+}
+
+/// The client's own way out of a game without results: its game screen ends and the world's bars
+/// come back.
+pub(crate) fn world_bars_packet() -> Option<Vec<u8>> {
+    crate::base_ui::execute_script("MiniGameHandler.EncounterCancelled", &[]).ok()
+}
+
 /// Prize-wheel landing 39/45: the header, then one whole RewardBundleBase holding `entry`
 /// (`009b9700` reads it through `008e7930`, which needs the bundle's 69 bytes before any entry;
 /// a bare entry ran the reader out, so `StopMiniGameLootWheelAt` `009b6da0` never ran and the

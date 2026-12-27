@@ -659,7 +659,7 @@ impl Gameplay {
             arena.told_exit = true;
             if arena.waiting_go {
                 // The match went on without this player: the offer closes, and home.
-                out.replies.push(crate::minigame::state_remove_packet(arena.run_id, arena.game_id));
+                out.replies.extend(crate::minigame::unstarted_end_packets(arena.run_id, arena.game_id));
                 out.replies.push(chat::system(PIRATES_SEAT_LOST));
             } else {
                 out.replies.push(ship_combat::game_state(ship_combat::EXITING));
@@ -779,7 +779,11 @@ impl Gameplay {
             // The World no longer has the match: home, as from a quit.
             let back = arena.return_to.clone();
             out.replies.push(crate::kart_gateway::player_status(back.guid, ship_combat::STATUS_NORMAL));
-            out.replies.push(crate::minigame::state_remove_packet(arena.run_id, arena.game_id));
+            if arena.waiting_go {
+                out.replies.extend(crate::minigame::unstarted_end_packets(arena.run_id, arena.game_id));
+            } else {
+                out.replies.push(crate::minigame::state_remove_packet(arena.run_id, arena.game_id));
+            }
             out.scene_zoning = Some(self.world_zoning(&back)?);
             out.changed = true;
             self.pirates = None;
