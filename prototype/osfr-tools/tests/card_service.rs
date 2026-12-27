@@ -346,7 +346,8 @@ fn a_server_with_events_shows_their_button_and_has_their_lobby() {
     assert!(join.ends_with(&end));
     assert_eq!(join, card_service::root_join(7, &root, "Tester"));
     let [groups, _, display] = card_service::events_lobby(7, &root, "Tester");
-    assert_eq!(groups[groups.len() - 6..], [0x01, 0x08, 0x08, 0x01, 0x00, 0x00]);
+    // Group 8 opens the events screen; type 8 would open the deck page.
+    assert_eq!(groups[groups.len() - 6..], [0x01, 0x08, 0x02, 0x01, 0x00, 0x00]);
     assert_eq!(display, [&headers(&[0x23, 0x12], 1)[..], &[0x07, 0x08]].concat());
 }
 
