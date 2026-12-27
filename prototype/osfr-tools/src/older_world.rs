@@ -93,10 +93,11 @@ fn files(world: &Path) -> io::Result<Vec<(PathBuf, u64)>> {
         for entry in fs::read_dir(world.join(folder))? {
             let path = folder.join(entry?.file_name());
             // Follows a link: what it leads to is part of the world.
-            let about = fs::metadata(world.join(&path))?;
+            let about = fs::metadata(world.join(&path))
+                .map_err(|error| io::Error::new(error.kind(), format!("{}: {error}", path.display())))?;
             if about.is_dir() {
                 look(world, &path, depth + 1, found)?;
-            } else if !path.extension().is_some_and(|end| end == "lock" || end == "tmp") && path != Path::new(MARKER) {
+            } else if about.is_file() && !path.extension().is_some_and(|end| end == "lock" || end == "tmp") && path != Path::new(MARKER) {
                 found.push((path, about.len()));
             }
         }

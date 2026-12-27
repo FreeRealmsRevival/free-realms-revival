@@ -15,7 +15,7 @@ use osfr_tools::mods::named;
 use osfr_tools::jump_relay::{RELAY_BURST, RELAY_RATE_PER_SECOND};
 use osfr_tools::login;
 use osfr_tools::mounts::{MountTail, RidePose, RideView};
-use osfr_tools::net_policy::{Admission, Bucket, IpLimiter, KeyedBuckets};
+use osfr_tools::net_policy::{Admission, Bucket, IpLimiter, KeyedBuckets, one_home};
 use osfr_tools::pets::{PetPresence, pet_removal_packet};
 use osfr_tools::player_radial::{Chosen, MenuOffer, PlayerRadial, PublicLook};
 use osfr_tools::players::{InterestPolicy, PlayerRegistry, SessionId, ZoneInstance};
@@ -3226,7 +3226,7 @@ impl Server {
                     let wire = &buffer[..length];
                     if wire.starts_with(&[0, 1])
                         && !peer.ip().is_loopback()
-                        && !self.handshakes.allow(peer.ip(), Instant::now())
+                        && !self.handshakes.allow(one_home(peer.ip()), Instant::now())
                     {
                         self.refuse("handshake_rate");
                     } else if wire.starts_with(&[0, 1]) {
@@ -3965,7 +3965,7 @@ impl Server {
             (*key, key.peer.ip(), waiting)
         });
         // A family or a school plays behind one address: only those who have not said yet who they are count.
-        let playing = self.sessions.iter().filter(|(key, session)| session.selected_character && key.peer.ip() == peer.ip()).count();
+        let playing = self.sessions.iter().filter(|(key, session)| session.selected_character && one_home(key.peer.ip()) == one_home(peer.ip())).count();
         let caps = (self.world.max_sessions, playing + MAX_SESSIONS_PER_IP);
         match osfr_tools::net_policy::admission(held, caps, peer.ip(), now) {
             Admission::Free => {}

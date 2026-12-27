@@ -401,7 +401,7 @@ impl CardListener {
     /// connections may be without a login; this computer itself is not held to that.
     fn has_room(&self, ip: IpAddr) -> bool {
         let few = MAX_SESSIONS_PER_IP * PER_PLAYER;
-        let from_there = self.connections.iter().filter(|c| c.peer.ip() == ip);
+        let from_there = self.connections.iter().filter(|c| one_home(c.peer.ip()) == one_home(ip));
         let (all, unknown) = from_there.fold((0, 0), |(all, unknown), c| (all + 1, unknown + usize::from(c.window.is_none())));
         self.connections.len() < self.room
             && (ip.is_loopback() || (unknown < few && all < (self.room / 2).max(few)))

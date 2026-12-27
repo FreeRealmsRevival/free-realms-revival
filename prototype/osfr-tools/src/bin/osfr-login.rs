@@ -1312,7 +1312,7 @@ pub fn run(
             {
                 let wire = &buffer[..n];
                 if wire.starts_with(&[0, 1]) {
-                    if handshakes.allow(peer.ip(), instant) {
+                    if handshakes.allow(one_home(peer.ip()), instant) {
                         if let Some(request) = Request::parse(wire) {
                             // (R) Only an exact retry may reuse an occupied peer.
                             // A new handshake never replaces another connection.
