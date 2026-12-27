@@ -65,6 +65,8 @@ struct Options {
     /// L077: the realm's listing key (a 32-byte Ed25519 seed); the broker then proves the realm to the
     /// server browser directory (AUTH2 type 3). Without it the broker refuses listing checks.
     listing_key_file: Option<PathBuf>,
+    /// `--listed`: the host has put this server on a public list, so anybody may ask how full it is (AUTH2 type 12).
+    listed: bool,
     /// The look packs players are offered (`mods::pack_list`).
     mod_list: Option<PathBuf>,
     mods: Vec<PathBuf>,
@@ -92,7 +94,7 @@ impl Options {
             mut handoff_key_file,
             mut gateway,
         ) = (None, None, None, None, None, None, None);
-        let mut listing_key_file = None;
+        let (mut listing_key_file, mut listed) = (None, false);
         let mut mod_list = None;
         let (mut shared_id, mut shared_id_keys) = (Policy::Ignore, None);
         let mut new_account_role = AccountRole::Player;
@@ -121,6 +123,10 @@ impl Options {
             }
             if flag == "--stop-with-stdin" {
                 stop_with_stdin = true;
+                continue;
+            }
+            if flag == "--listed" {
+                listed = true;
                 continue;
             }
             if flag == "--open-enrollment" {
@@ -254,6 +260,7 @@ impl Options {
             authenticated,
             auth_bind,
             listing_key_file,
+            listed,
             mod_list,
             mods,
             new_account_role,
@@ -290,6 +297,8 @@ impl Options {
     }
 }
 
+/// Type 12, "how full are you?".
+const HOW_FULL: &[u8] = b"AUTH2\x0c\0\0\0\0";
 /// Type 2: nonce, public key and signature. Type 5 is type 2 with the issuer's statement behind it.
 const PROOF_BYTES: usize = 134;
 /// (R) New accounts one address may make at once, unless the host says otherwise. Then one more
@@ -327,6 +336,10 @@ struct Broker {
     /// takes nothing from the player's logins.
     mod_ips: IpLimiter,
     mod_global: Bucket,
+    /// And for the question how full the server is (type 12): many people look at a list at once.
+    list_ips: IpLimiter,
+    list_global: Bucket,
+    listed: bool,
     allow_lan: bool,
     /// L075: a wildcard broker bind (`--allow-public`) admits every peer.
     bind: IpAddr,
@@ -383,6 +396,9 @@ impl Broker {
             native_ips: IpLimiter::new(20.0 / 60.0, 20.0, 1024),
             mod_ips: IpLimiter::new(20.0 / 60.0, 20.0, 1024),
             mod_global: Bucket::full(20.0, Instant::now()),
+            list_ips: IpLimiter::new(20.0 / 60.0, 20.0, 1024),
+            list_global: Bucket::full(40.0, Instant::now()),
+            listed: options.listed,
             global: Bucket::full(20.0, Instant::now()),
             allow_lan: options.allow_lan,
             bind: options.auth_bind.ip(),
@@ -442,7 +458,27 @@ impl Broker {
         if !asked.is_empty() {
             return [&[1][..], &(asked.len() as u32).to_le_bytes(), asked].concat();
         }
+        if body == HOW_FULL {
+            return self.how_full(path, now).unwrap_or([0; 69]).to_vec();
+        }
         self.answer(path, body, peer, now).to_vec()
+    }
+
+    /// Type 12, for the server list (`launcher/src/numbers.rs` reads it): 1, flags (1 too busy, 2 has packs), the players
+    /// and the places, then this version with its length before it. The usual refusal unless the host has the server
+    /// listed and the game server runs. No names, no addresses.
+    fn how_full(&mut self, path: &std::path::Path, now: Instant) -> Option<[u8; 69]> {
+        let report = Report::read(path, unix_now()).filter(|_| self.listed)?;
+        self.coming.expire(&report.here, now);
+        let (players, places) = report.players(&self.coming);
+        let packs = !self.packs.is_empty() || !self.mods.is_empty();
+        let version = option_env!("OSFR_RELEASE_VERSION").filter(|v| v.len() <= 32).unwrap_or_default();
+        let mut reply = [0; 69];
+        (reply[0], reply[1], reply[10]) = (1, u8::from(report.busy) | u8::from(packs) << 1, version.len() as u8);
+        reply[2..6].copy_from_slice(&players.to_le_bytes());
+        reply[6..10].copy_from_slice(&places.to_le_bytes());
+        reply[11..11 + version.len()].copy_from_slice(version.as_bytes());
+        Some(reply)
     }
 
     /// Remembers why, for the launcher that asks, and tells the host once a minute.
@@ -676,10 +712,13 @@ impl Broker {
     /// Every connection was counted as a login when it came in. One about mods is counted as such
     /// instead, and refused when there were too many of those: then it stays a login, too.
     fn admits_kind(&mut self, body: &[u8], peer: IpAddr, now: Instant) -> bool {
-        if !matches!(body, [b'A', b'U', b'T', b'H', b'2', 9 | 10 | 11, ..]) {
-            return true;
-        }
-        let admitted = self.mod_ips.allow(peer, now) && self.mod_global.take(1.0, 2.0, 20.0, now);
+        let admitted = match body {
+            [b'A', b'U', b'T', b'H', b'2', 9 | 10 | 11, ..] => {
+                self.mod_ips.allow(peer, now) && self.mod_global.take(1.0, 2.0, 20.0, now)
+            }
+            HOW_FULL => self.list_ips.allow(peer, now) && self.list_global.take(1.0, 10.0, 40.0, now), // (R)
+            _ => return true,
+        };
         if admitted {
             self.ips.give_back(&peer);
             self.global.give_back();
@@ -1465,6 +1504,9 @@ mod tests {
             native_ips: IpLimiter::new(1.0, 1.0, 1),
             mod_ips: IpLimiter::new(1.0, 1.0, 1),
             mod_global: Bucket::full(1.0, Instant::now()),
+            list_ips: IpLimiter::new(1.0, 1.0, 1),
+            list_global: Bucket::full(1.0, Instant::now()),
+            listed: false,
             global: Bucket::full(1.0, Instant::now()),
             allow_lan: false,
             bind: IpAddr::from([127, 0, 0, 1]),
@@ -1665,6 +1707,29 @@ mod tests {
         assert!(!entered && door.why(&nonce, 4, now + minute * 6).0 == 5);
         Report::remove(&door.1);
         assert!(door.join("dan", 4, now + minute * 6).0, "without word from a game server everybody may try");
+    }
+
+    #[test]
+    fn only_a_listed_server_says_how_full_it_is() {
+        let (mut door, now) = (Door::new("how-full", None), Instant::now());
+        let mut report = Report { at: unix_now(), places: 3, here: [7].into(), ..Report::default() };
+        report.write(&door.1).unwrap();
+        let refused = vec![0; 69];
+        assert_eq!(door.0.reply(&door.1, HOW_FULL, [127, 0, 0, 1].into(), now), refused, "not listed");
+        door.0.listed = true;
+        assert!(door.join("ann", 1, now).0);
+        let full = door.0.reply(&door.1, HOW_FULL, [127, 0, 0, 1].into(), now);
+        assert_eq!((full.len(), &full[..10]), (69, &[1, 0, 2, 0, 0, 0, 3, 0, 0, 0][..]), "one plays, one is on the way");
+        (report.busy, report.here) = (true, [1, 2, 3].into());
+        report.write(&door.1).unwrap();
+        door.0.packs.push((1, "pack".into()));
+        assert_eq!(door.0.reply(&door.1, HOW_FULL, [127, 0, 0, 1].into(), now)[..10], [1, 3, 3, 0, 0, 0, 3, 0, 0, 0]);
+        Report::remove(&door.1);
+        assert_eq!(door.0.reply(&door.1, HOW_FULL, [127, 0, 0, 1].into(), now), refused, "no game server");
+        // Its own limit: a login is not charged for it, and a flood of questions stops.
+        assert!(door.0.admits_kind(HOW_FULL, [127, 0, 0, 1].into(), now));
+        assert!(!door.0.admits_kind(HOW_FULL, [127, 0, 0, 1].into(), now));
+        assert!(door.0.admits_kind(b"AUTH2\x01", [127, 0, 0, 1].into(), now));
     }
 
     #[test]

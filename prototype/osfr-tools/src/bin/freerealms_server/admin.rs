@@ -471,6 +471,9 @@ pub fn registry_entry(world: &World, args: &Arguments) -> Result<u8, String> {
     // The file goes to standard output alone, so `> servers/name.json` works.
     eprintln!("Save this as servers/{}.json. Listing makes your internet address public for good.", slug.join("-"));
     eprintln!("Keep the server running: the list asks it to prove that it is yours.\n");
+    if !config.listed {
+        eprintln!("To show in the list how many players are on, set listed = yes in server.conf and start the server again.\n");
+    }
     println!("{entry}");
     Ok(0)
 }

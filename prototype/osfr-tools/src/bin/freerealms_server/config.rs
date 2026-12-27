@@ -41,6 +41,8 @@ pub struct Config {
     pub address: Option<Ipv4Addr>,
     /// Only handles added with `invite NAME` may make an account.
     pub invited_only: bool,
+    /// On a public list: the server then tells anybody its version and how many play.
+    pub listed: bool,
     pub max_players: u16,
     pub max_accounts: u16,
     /// New accounts from one internet address at once; then one more every 20 minutes.
@@ -59,6 +61,7 @@ impl Default for Config {
             access: Access::Private,
             address: None,
             invited_only: false,
+            listed: false,
             max_players: 16,
             max_accounts: 64,
             new_accounts_per_address: NEW_ACCOUNTS,
@@ -125,6 +128,11 @@ impl Config {
             None => config.access == Access::Public,
             Some(_) => return Err("accounts must be anyone or invited.".into()),
         };
+        config.listed = match get("listed") {
+            None | Some("no") => false,
+            Some("yes") => true,
+            Some(_) => return Err("listed must be yes or no.".into()),
+        };
         let number = |key: &str, default: u16, least: u16, most: u16| match get(key) {
             None => Ok(default),
             Some(text) => text
@@ -172,6 +180,9 @@ impl Config {
              \n\
              # Who may make an account: anyone, or invited (only names added with: freerealms-server invite NAME)\n\
              accounts = {}\n\
+             # yes: this server is on the public list (registry-entry). Anybody can then see how many players\n\
+             # are on it, how many it takes and its version, but no names. Only with access = public.\n\
+             listed = {}\n\
              max_players = {}\n\
              max_accounts = {}\n\
              # With accounts = anyone: new accounts from one internet connection at once, 1 to 50.\n\
@@ -199,6 +210,7 @@ impl Config {
             self.access.word(),
             self.address.map(|ip| ip.to_string()).unwrap_or_default(),
             if self.invited_only { "invited" } else { "anyone" },
+            if self.listed { "yes" } else { "no" },
             self.max_players,
             self.max_accounts,
             self.new_accounts_per_address,
@@ -225,11 +237,12 @@ impl Config {
     }
 }
 
-const KEYS: [&str; 11] = [
+const KEYS: [&str; 12] = [
     "name",
     "access",
     "address",
     "accounts",
+    "listed",
     "max_players",
     "max_accounts",
     "new_accounts_per_address",
@@ -297,6 +310,7 @@ mod tests {
             access: Access::Public,
             address: Some("8.8.4.4".parse().unwrap()),
             invited_only: true,
+            listed: true,
             max_players: 40,
             new_accounts_per_address: 50,
             ports: [21041, 21042, 21043],

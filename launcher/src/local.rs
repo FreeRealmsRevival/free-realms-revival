@@ -541,6 +541,9 @@ pub fn login_args(settings: &LocalSettings, client: &Path, plan: &RunPlan) -> Ve
     }
     if let Some(key) = &settings.listing_key {
         args.extend(["--listing-key-file".into(), path(key)]);
+        if root.is_some_and(|root| server_release_at_least(root, (0, 8, 0))) {
+            args.push("--listed".into());
+        }
     }
     if settings.test_realm && settings.host.is_some() {
         args.extend(["--new-account-role".into(), "tester".into()]);

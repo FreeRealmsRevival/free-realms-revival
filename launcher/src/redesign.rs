@@ -1064,6 +1064,7 @@ impl Launcher {
                     theme::ButtonSkin::Standard,
                 );
                 if refresh.clicked() {
+                    self.numbers.forget();
                     self.refresh_servers(ui.ctx());
                 }
             });
@@ -1117,9 +1118,14 @@ impl Launcher {
                 themed_scroll(ui);
                 egui::ScrollArea::vertical().auto_shrink([false, true]).show(ui, |ui| {
                     for Row { listing, favorite, played, listed } in rows {
+                        // A listed server may have something to say, and the rows must not jump when it does.
+                        let tall = listed || listing.rules.is_some();
                         let (row, _) =
-                            ui.allocate_exact_size(Vec2::new(ui.available_width(), if listing.rules.is_some() { 84.0 } else { 64.0 }), egui::Sense::hover());
+                            ui.allocate_exact_size(Vec2::new(ui.available_width(), if tall { 84.0 } else { 64.0 }), egui::Sense::hover());
                         self.art.piece(ui.painter(), Piece::Card, row);
+                        let ask = listed && self.screenshot.is_none() && ui.is_rect_visible(row);
+                        let ctx = ui.ctx().clone();
+                        let numbers = ask.then(|| self.numbers.of(&listing.broker, move || ctx.request_repaint())).flatten();
                         let dot = egui::Rect::from_center_size(
                             egui::pos2(row.left() + 32.0, row.center().y),
                             Vec2::splat(32.0),
@@ -1156,8 +1162,9 @@ impl Launcher {
                             Some(false) => "Offline",
                             None => "Not checked lately",
                         };
+                        let status = numbers.as_ref().map_or_else(|| status.to_owned(), |n| n.players());
                         let status = match listing.region.as_str() {
-                            "" => status.to_owned(),
+                            "" => status,
                             region => format!("{region} \u{b7} {status}"),
                         };
                         let half = ((right - left) * 0.4).min(210.0);
@@ -1175,8 +1182,11 @@ impl Launcher {
                         ] {
                             ui.painter().galley(egui::pos2(left, row.top() + y), text, INK);
                         }
-                        if let Some(rules) = &listing.rules {
-                            let said = line(&format!("The host says: {}", rules.label()), small(), INK, right - left);
+                        let notes = numbers.map(|n| n.notes(env!("CARGO_PKG_VERSION"))).unwrap_or_default();
+                        let rules = listing.rules.as_ref().map(|rules| format!("The host says: {}", rules.label()));
+                        let said = [notes, rules.unwrap_or_default()].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" \u{b7} ");
+                        if !said.is_empty() {
+                            let said = line(&said, small(), INK, right - left);
                             let at = egui::Rect::from_min_size(egui::pos2(left, row.top() + 58.0), said.size());
                             ui.painter().galley(at.min, said, INK);
                             ui.interact(at, ui.id().with(("rules", &listing.identity)), egui::Sense::hover())
@@ -2151,7 +2161,7 @@ impl Launcher {
             }
             if self.list_realm {
                 ui.label(
-                    RichText::new("Everyone can see your home's IP address while it is listed. Only for friends? Untick this and use Tailscale with Friends nearby.")
+                    RichText::new("Everyone can see your home's IP address and how many players are on while it is listed. Only for friends? Untick this and use Tailscale with Friends nearby.")
                         .color(Color32::from_rgb(255, 236, 160)),
                 );
                 let width = ui.available_width().min(440.0);

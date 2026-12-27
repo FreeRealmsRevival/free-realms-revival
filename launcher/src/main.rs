@@ -653,6 +653,7 @@ pub(crate) struct Launcher {
     /// Server browser: the Servers tab, its list and search.
     servers_page: bool,
     browser: Vec<osfr_launcher::directory::Listing>,
+    numbers: osfr_launcher::numbers::Asker,
     browser_rx: Option<mpsc::Receiver<osfr_launcher::directory::Listings>>,
     /// Which of the two server lists failed, for the Servers tab.
     browser_problems: Vec<String>,
@@ -845,6 +846,7 @@ impl Launcher {
             age: age_gate::Age::default(),
             counting: counting::Counting::default(),
             browser: Vec::new(),
+            numbers: Default::default(),
             browser_rx: None,
             browser_problems: Vec::new(),
             browser_search: String::new(),

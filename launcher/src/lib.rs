@@ -16,6 +16,7 @@ pub mod full_assets;
 pub mod gm_tools;
 pub mod local;
 pub mod mods;
+pub mod numbers;
 pub mod patch;
 mod pattern;
 pub mod platform;

@@ -481,6 +481,9 @@ fn login_arguments(world: &World, config: &Config, mods: &[PathBuf], look_packs:
             "--listing-key-file".into(),
             path(world.key("listing.key")),
         ]);
+        if config.listed {
+            arguments.push("--listed".into());
+        }
     }
     network(config, &mut arguments);
     arguments
@@ -640,6 +643,10 @@ mod tests {
         let accounts = |text: &str| login_arguments(&world, &Config::parse(text).unwrap(), &[], None).join(" ");
         assert!(!accounts("").contains("--new-accounts-per-address"));
         assert!(accounts("new_accounts_per_address = 12").contains("--new-accounts-per-address 12"));
+        assert!(accounts("access = public\naddress = 8.8.4.4\nlisted = yes").contains("--listed"));
+        for quiet in ["access = public\naddress = 8.8.4.4", "listed = yes"] {
+            assert!(!accounts(quiet).contains("--listed"), "{quiet}");
+        }
         let usual = gateway_arguments(&world, &Config::default(), &[]);
         assert!(!usual.iter().any(|a| osfr_tools::server_rules::FLAGS.contains(&a.as_str())));
         let config = Config::parse("cheats = on\nstarting_coins = 500\nxp_rate = 200").unwrap();
