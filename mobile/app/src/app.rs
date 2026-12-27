@@ -380,6 +380,10 @@ pub struct App {
     pub pad: Pad,
     /// Until the held attack is asked for again.
     again: f32,
+    /// The newest screen, how long ago the controller chose something, and until when it may not: see `steer`.
+    newest: Option<feature::Open>,
+    chose: f32,
+    hush: f32,
     /// What was said is folded away.
     quiet: bool,
     /// The masks were pressed.
@@ -435,6 +439,9 @@ impl App {
             quiet: false,
             pad: Pad::default(),
             again: 0.0,
+            newest: None,
+            chose: 0.0,
+            hush: 0.0,
             dance: false,
             show_controls: cfg!(any(target_os = "ios", target_os = "android")),
             show_hud: true,

@@ -16,6 +16,10 @@ const LOOK: f32 = 420.0;
 const LIST: f32 = 620.0;
 /// (R) While the attack is held it is asked for again after so long.
 const AGAIN_S: f32 = 0.25;
+/// (R) A screen that comes by itself is not answered for so long, by a press that was meant for a jump; and it came
+/// by itself when nothing was chosen for so long.
+const HUSH_S: f32 = 0.4;
+const CHOSE_S: f32 = 0.5;
 
 impl App {
     /// Once a frame, before anything else hears of it.
@@ -35,6 +39,11 @@ impl App {
         if self.pad.active {
             let window = matches!(self.input.mode(), Mode::Window | Mode::Board);
             let menus = window || self.failure().is_some() || !self.desk.screens.shown().is_empty();
+            (self.chose, self.hush) = (self.chose + dt, self.hush - dt);
+            let newest = self.desk.screens.shown().last().copied();
+            if std::mem::replace(&mut self.newest, newest) != newest && self.chose > CHOSE_S {
+                self.hush = HUSH_S;
+            }
             if menus {
                 self.steer_menu(dt);
             } else {
@@ -189,7 +198,8 @@ impl App {
         self.ui.wheel -= self.pad.right().y * LIST * dt;
         if let Some(focus) = &self.ui.focus {
             let at = focus.rect.center();
-            if self.pad.pressed(Button::South) {
+            if self.pad.pressed(Button::South) && self.hush <= 0.0 {
+                self.chose = 0.0;
                 self.input.point(finger(Button::South), Phase::Down, at);
             }
         }

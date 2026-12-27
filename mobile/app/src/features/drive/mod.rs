@@ -319,7 +319,7 @@ impl Drive {
             let push = game.input.pushed.x;
             self.wheel = push * push.abs().sqrt();
             self.wheel
-        } else if let (true, Some(down), 0.0) = (self.tilt, game.input.tilt.down, walk.x) {
+        } else if let (true, Some(down), 0.0) = (self.tilt && !game.input.padded, game.input.tilt.down, walk.x) {
             self.wheel = tilted(down);
             self.wheel
         } else {

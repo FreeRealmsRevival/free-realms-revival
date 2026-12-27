@@ -178,6 +178,8 @@ pub struct Pad {
     pub kind: Kind,
     state: State,
     was: u32,
+    /// Pressed since the last frame, and perhaps let go again already.
+    brief: u32,
     /// It was used later than a finger: its names show, and the buttons for the thumbs do not.
     pub active: bool,
     held: Option<Vec2>,
@@ -206,7 +208,7 @@ impl Pad {
         self.kind = kind;
         let Some(mut state) = state else {
             self.active = false;
-            self.state = State::default();
+            (self.state, self.brief) = (State::default(), 0);
             return;
         };
         for (pull, button) in state.triggers.to_array().into_iter().zip([Button::LeftTrigger, Button::RightTrigger]) {
@@ -214,6 +216,7 @@ impl Pad {
                 state.buttons |= button.bit();
             }
         }
+        self.brief |= state.buttons & !self.state.buttons;
         self.state = state;
     }
 
@@ -244,11 +247,15 @@ impl Pad {
     }
 
     pub fn is_used(&self) -> bool {
-        self.state.buttons != 0 || self.left() != Vec2::ZERO || self.right() != Vec2::ZERO
+        self.buttons() != 0 || self.left() != Vec2::ZERO || self.right() != Vec2::ZERO
+    }
+
+    fn buttons(&self) -> u32 {
+        self.state.buttons | self.brief
     }
 
     pub fn holds(&self, button: Button) -> bool {
-        self.state.buttons & button.bit() != 0
+        self.buttons() & button.bit() != 0
     }
 
     pub fn pressed(&self, button: Button) -> bool {
@@ -281,7 +288,8 @@ impl Pad {
 
     /// At the end of a frame: what is held now was not pressed anew.
     pub fn done(&mut self) {
-        self.was = self.state.buttons;
+        self.was = self.buttons();
+        self.brief = 0;
     }
 }
 
