@@ -377,7 +377,7 @@ fn gailug_opens_both_trail_counters_before_the_report() {
 }
 
 #[test]
-fn only_the_unresolved_row_stays_off() {
+fn the_former_blocked_rows_are_live() {
     // L1207: Fisherman: Hungry Chugs (3070019) went live; its Bag of Spices is a quest node beside
     // Gunther (R) and its Fanged Grouper is item 68092, the fanged_grouper catch.
     assert!(shipped_quest(3_070_019).enabled, "Hungry Chugs went live in L1207");
@@ -386,5 +386,7 @@ fn only_the_unresolved_row_stays_off() {
     for id in [3_000_043, 3_000_044] {
         assert!(shipped_quest(id).enabled, "{id} went live in L1209");
     }
-    assert!(!shipped_quest(3_100_027).enabled);
+    // Miner: Mother Lode Lift (3100027) went live once Moonstone had a board to come from;
+    // enabled_quest_menu_offers/gathering.rs mines its fifteen and hands them to Snorg.
+    assert!(shipped_quest(3_100_027).enabled, "Mother Lode Lift went live");
 }

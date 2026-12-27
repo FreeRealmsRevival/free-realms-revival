@@ -263,7 +263,8 @@ fn eligibility() -> CharacterEligibility {
     }
 }
 
-const CARD_DUELIST_STILL_OFF: [u32; 2] = [3_040_039, 3_040_053];
+// Wellington's Game Face (3040039) went live with his second deck, game 697.
+const CARD_DUELIST_STILL_OFF: [u32; 1] = [3_040_053];
 
 #[test]
 fn held_quests_stay_disabled_and_heweys_escape_requires_brawler() {
