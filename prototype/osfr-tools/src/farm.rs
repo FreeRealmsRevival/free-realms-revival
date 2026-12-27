@@ -5,6 +5,7 @@
 //! second. No clock here: the caller passes the time. The packets (client family 188, dispatcher
 //! 009e9d40) are at the end.
 use crate::coin_plant::{Plant, PlantContent};
+use crate::farm_tool::ToolShed;
 use crate::gameplay::GameplayState;
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, io, path::Path};
@@ -68,6 +69,8 @@ pub struct FarmContent {
     /// The Jackpot Plant, which grows in every house.
     #[serde(default)]
     pub coin_plant: Option<PlantContent>,
+    #[serde(default)]
+    pub tool_shed: Option<ToolShed>,
 }
 
 impl FarmContent {
@@ -84,6 +87,7 @@ impl FarmContent {
         };
         if content.schema_version != 1
             || content.coin_plant.as_ref().is_some_and(|plant| !plant.sound())
+            || content.tool_shed.as_ref().is_some_and(|shed| !shed.sound())
             || !rising(&mut content.level_points.iter().map(|p| u64::from(*p)))
             || (content.crops.iter()).any(|crop| !rising(&mut crop.stages.iter().map(|s| s.points)))
         {
@@ -306,28 +310,35 @@ const FAMILY: u16 = 188;
 pub enum Request {
     /// 188/2 (writer 009e7020): plant this seed item in this bed.
     Plant { seed_item: i32, bed: u64 },
-    /// Tools, tooltips and the seed machine aren't served yet.
+    /// 188/6: the window with the tools asks what is in it.
+    Tools,
+    /// 188/7 (writer 009e7090): take this tool in hand, 0 to put it away.
+    Hold { tool: u32 },
+    /// Tooltips and the seed machine aren't served yet.
     Other,
 }
 
 /// `None` when the packet isn't of the farm family or is malformed.
 pub fn decode(inner: &[u8]) -> Option<Request> {
     let body = inner.strip_prefix(&FAMILY.to_le_bytes())?;
-    if !body.starts_with(&[2, 0]) {
-        return Some(Request::Other);
+    match body.get(..2)? {
+        [2, 0] => {}
+        [6, 0] => return Some(Request::Tools),
+        [7, 0] => return Some(Request::Hold { tool: crate::le::u32(body, 2)? }),
+        _ => return Some(Request::Other),
     }
     let seed_item = i32::try_from(crate::le::u32(body, 2)?).ok()?;
     Some(Request::Plant { seed_item, bed: crate::le::u64(body, 6)? })
 }
 
-fn packet(subtype: u16) -> Vec<u8> {
+pub(crate) fn packet(subtype: u16) -> Vec<u8> {
     [FAMILY.to_le_bytes(), subtype.to_le_bytes()].concat()
 }
 
 /// Its tree grows on another lot, but the browser asks for its definition all the same.
 const BRIARAPPLE_SEED: i32 = 14_261;
 
-fn ints(out: &mut Vec<u8>, values: &[u32]) {
+pub(crate) fn ints(out: &mut Vec<u8>, values: &[u32]) {
     out.extend(values.iter().flat_map(|value| value.to_le_bytes()));
 }
 

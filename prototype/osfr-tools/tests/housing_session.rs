@@ -2651,3 +2651,97 @@ fn a_seed_grows_on_the_farm_while_the_world_is_closed() {
     assert!(cleared.replies.contains(&removal(fixture_actor_guid(bed))), "cleared away");
     assert_eq!((crops(&game), owned(&game, SOIL).len()), (5, 0), "harvested once, soil spent");
 }
+
+/// The tool shed beside the field: its window, the tools by farm level, and what each does to a bed.
+#[test]
+fn the_tool_shed_gives_tools_and_each_does_its_own_work() {
+    let content = farm_content(500);
+    let has = |out: &osfr_tools::gameplay::Outcome, sub: u8| {
+        out.replies.iter().any(|r| r.starts_with(&[188, 0, sub, 0]))
+    };
+    let click = |actor: u64| [vec![26, 0, 8, 0], actor.to_le_bytes().to_vec(), vec![0]].concat();
+    let hold = |tool: u32| [vec![188, 0, 7, 0], tool.to_le_bytes().to_vec()].concat();
+    let shed = fixture_actor_guid(0);
+    let mut game = owning(&content, &[SOIL, SOIL, SOIL, SEED, SEED]);
+    let first = updates(&lay_soil(&mut game).replies)[0].instance.guid;
+    let soil = owned(&game, SOIL)[0].0 as u32;
+    game.handle_in_world(&ask(soil), &character(), 6_100).unwrap();
+    let mut placing = place(soil);
+    for (at, value) in [(8, 1_382.0f32), (12, 0.0), (16, 750.0)] {
+        placing[at..at + 4].copy_from_slice(&value.to_le_bytes());
+    }
+    let placed = game.handle_in_world(&placing, &character(), 6_200).unwrap();
+    let second = updates(&placed.replies)[0].instance.guid;
+    game.handle_in_world(&edit(false), &character(), 7_000).unwrap();
+    let mut now = 8_000;
+    let mut send = |game: &mut Gameplay, packet: Vec<u8>| {
+        now += 1_000;
+        game.handle_in_world(&packet, &character(), now).unwrap()
+    };
+
+    assert!(has(&send(&mut game, click(shed)), 26), "the shed opens the window");
+    assert!(has(&send(&mut game, vec![188, 0, 6, 0]), 22), "the window gets its list");
+    assert!(!has(&send(&mut game, hold(5)), 23), "the bucket waits for farm level 10");
+    assert!(!has(&send(&mut game, hold(2)), 23), "a tool with nothing to do isn't handed out");
+    for bed in [first, second] {
+        let plant = [vec![188, 0, 2, 0], SEED.to_le_bytes().to_vec(), bed.to_le_bytes().to_vec()].concat();
+        assert!(send(&mut game, plant).changed);
+    }
+    // The scythe takes an unripe crop away, and the bed is bare soil again.
+    let farm_of = |game: &Gameplay| {
+        let lots = game.state().housing.unwrap().lots;
+        lots.into_iter().find(|lot| lot.fixtures.iter().any(|f| f.fixture_guid == first)).unwrap().farm.unwrap()
+    };
+    assert!(has(&send(&mut game, hold(15)), 23));
+    let cut = send(&mut game, click(fixture_actor_guid(second)));
+    let bare = [&[35, 0, 14, 0][..], &3_417u32.to_le_bytes(), &fixture_actor_guid(second).to_le_bytes()].concat();
+    assert!(cut.changed && cut.replies.contains(&bare));
+    assert!(!farm_of(&game).beds.contains_key(&second));
+    assert!(!send(&mut game, click(fixture_actor_guid(second))).changed, "no crop, no seed window");
+    assert!(has(&send(&mut game, hold(0)), 23));
+    assert!(has(&send(&mut game, click(fixture_actor_guid(second))), 24), "an empty hand plants again");
+
+    // At a high farm level: one bucket for both beds, then the tiller for used-up soil.
+    let mut state = game.state();
+    let lots = &mut state.housing.as_mut().unwrap().lots;
+    let farm = lots.iter_mut().find_map(|lot| lot.farm.as_mut().filter(|farm| !farm.beds.is_empty())).unwrap();
+    farm.farm_points = 1_000_000;
+    let dry = farm.beds[&first];
+    farm.beds.insert(second, dry);
+    let house = only_list(&game.handle_in_world(&GRANT, &character(), 40_000).unwrap().replies);
+    let house = house.records.iter().find(|lot| lot.name_id == WILDS_FARM).unwrap().instance_guid;
+    let mut game = Gameplay::load(&content.0, Some(state)).unwrap();
+    game.handle_in_world(&enter(house), &character(), 41_000).unwrap();
+    let drawn = actors(&game.initialize_world(&character(), 42_000).unwrap().replies);
+    assert_eq!(drawn.iter().filter(|npc| npc.actor_id == shed && npc.model_id == 3_415).count(), 1);
+    let mut now = 50_000;
+    let mut send = |game: &mut Gameplay, packet: Vec<u8>| {
+        now += 1_000;
+        game.handle_in_world(&packet, &character(), now).unwrap()
+    };
+    assert!(has(&send(&mut game, hold(5)), 23));
+    assert!(send(&mut game, click(fixture_actor_guid(first))).changed);
+    assert!([first, second].iter().all(|bed| farm_of(&game).beds[bed].watered), "one click, two crops");
+    assert!(!send(&mut game, click(fixture_actor_guid(first))).changed, "nothing left to water");
+
+    let mut state = game.state();
+    for lot in &mut state.housing.as_mut().unwrap().lots {
+        if let Some(bed) = lot.farm.as_mut().and_then(|farm| farm.beds.get_mut(&first)) {
+            *bed = osfr_tools::farm::Bed { fallow: true, ..Default::default() };
+        }
+    }
+    let mut game = Gameplay::load(&content.0, Some(state)).unwrap();
+    game.handle_in_world(&enter(house), &character(), 80_000).unwrap();
+    game.initialize_world(&character(), 81_000).unwrap();
+    let mut now = 90_000;
+    let mut send = |game: &mut Gameplay, packet: Vec<u8>| {
+        now += 1_000;
+        game.handle_in_world(&packet, &character(), now).unwrap()
+    };
+    assert!(has(&send(&mut game, hold(11)), 23));
+    let count = |game: &Gameplay| owned(game, SOIL).iter().map(|item| item.1).sum::<u32>();
+    assert_eq!(count(&game), 1);
+    let tilled = send(&mut game, click(fixture_actor_guid(first)));
+    assert!(tilled.changed && !tilled.replies.contains(&removal(fixture_actor_guid(first))), "the bed stays");
+    assert_eq!((count(&game), farm_of(&game).beds.contains_key(&first)), (0, false), "fresh soil from the bag");
+}

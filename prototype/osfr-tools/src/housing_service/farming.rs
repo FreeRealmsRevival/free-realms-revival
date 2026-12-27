@@ -5,8 +5,9 @@ use super::*;
 use crate::coin_plant::{Care, Plant};
 use crate::farm::{Deed, Farm, FarmContent, Work};
 
-/// The seed browser, for the player who clicked alone: `outcome` also goes to the visitors.
-pub struct SeedBrowser {
+/// A packet for the player who clicked alone, most often a window: `outcome` also goes to the
+/// visitors.
+pub struct FarmWindow {
     /// Every seed it lists. The client must know them all first, or it shows none.
     pub seeds: Vec<i32>,
     pub packet: Vec<u8>,
@@ -20,10 +21,10 @@ pub struct FarmDone {
     pub deed: Option<Deed>,
     /// Coins for the player who clicked.
     pub coins: u32,
-    pub browser: Option<SeedBrowser>,
+    pub window: Option<FarmWindow>,
 }
 
-fn name_of(content: &FarmContent, crop: u32) -> &str {
+pub(super) fn name_of(content: &FarmContent, crop: u32) -> &str {
     content.crop(crop).map_or("crop", |crop| &crop.name)
 }
 
@@ -42,7 +43,7 @@ impl HousingService {
         self
     }
 
-    fn field(&self, lot: &LotSnapshot) -> Option<Arc<FarmContent>> {
+    pub(super) fn field(&self, lot: &LotSnapshot) -> Option<Arc<FarmContent>> {
         self.farm.clone().filter(|content| content.lots.contains(&lot.property_id))
     }
 
@@ -83,7 +84,7 @@ impl HousingService {
     /// its temporary appearance: the client drops an actor that is removed and spawned again under
     /// the same guid, and takes a new base model (35/49) only once (009653c0 sets +0x1b0, which
     /// only the constructor clears). A client that comes later gets the model with the spawn.
-    fn show(&self, lot: &LotSnapshot, beds: &[u64]) -> Vec<FixtureActor> {
+    pub(super) fn show(&self, lot: &LotSnapshot, beds: &[u64]) -> Vec<FixtureActor> {
         let model = |&bed: &u64| {
             let model = lot.farm.as_ref()?.model(self.farm.as_ref()?, bed)?;
             Some(FixtureActor::Model(fixture_actor_guid(bed), model))
@@ -263,7 +264,10 @@ impl HousingService {
         }
         let (content, lot, bed) = self.bed(actor, |guid| fixture_actor_guid(guid) == target)?;
         Some(self.after_growing(actor, lot.lot_guid, now, |service| {
-            service.use_bed(actor, &content, &lot, bed, stock)
+            match service.tool_in_hand(actor, &content) {
+                Some(tool) => service.use_tool(actor, &content, &lot, tool, bed, stock),
+                None => service.use_bed(actor, &content, &lot, bed, stock),
+            }
         }))
     }
 
@@ -325,8 +329,8 @@ impl HousingService {
                 stacks.map(|instance| instance.count).sum()
             };
             let (seeds, packet) = (content.seeds().collect(), content.seed_browser(bed, count));
-            let browser = Some(SeedBrowser { seeds, packet });
-            return Ok(FarmDone { browser, ..FarmDone::default() });
+            let window = Some(FarmWindow { seeds, packet });
+            return Ok(FarmDone { window, ..FarmDone::default() });
         }
         let (work, text) = if farm.water(bed) {
             (Work::Water, format!("You water the {name}."))

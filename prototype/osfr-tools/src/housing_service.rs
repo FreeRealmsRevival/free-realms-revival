@@ -67,6 +67,7 @@ use std::{
 mod wire;
 
 pub mod creative;
+mod farm_tools;
 mod farming;
 pub use farming::FarmDone;
 mod surfaces;
@@ -1539,6 +1540,8 @@ pub struct HousingService {
     piece_limit: usize,
     /// The farm table; content too. `None` without `farm.json`.
     farm: Option<Arc<crate::farm::FarmContent>>,
+    /// The farm tool each actor holds. The client keeps it from one lot to the next too.
+    tools: BTreeMap<u64, u32>,
 }
 
 impl HousingService {
@@ -1561,6 +1564,7 @@ impl HousingService {
             edges: Staged::default(),
             piece_limit: creative::PIECE_LIMIT,
             farm: None,
+            tools: BTreeMap::new(),
         }
     }
 
@@ -2379,6 +2383,7 @@ impl HousingService {
             actors.push(self.fixture_actor(&placed, saved.fixture_definition_id)?);
         }
         surfaces::replay(&mut actors, &scene.name, &lot, true)?;
+        actors.extend(self.tool_shed(&shown));
         actors.extend(self.farm_info(&shown));
         let (spawn_position, spawn_rotation) =
             (definition.arrival_position(), definition.spawn_rotation);

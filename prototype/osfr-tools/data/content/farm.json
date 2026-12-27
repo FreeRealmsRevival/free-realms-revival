@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source": "Growth stages, seeds and levels: the client's FactoryBlueprints.txt, FactoryBlueprintRanks.txt and FactoryRanks.txt (field 58); a growth point is one second, as in the players' lists. Farm points per harvest: a player's guide of 2013, for Jellybean, Briarmelon, Winter Melon, Sunleaf and Rainbowleaf one of 2011. Five crops per harvest: a guide of 2011 for Bumbleberry, Spiralmint, Wildroot and Rainleaf. (R): five for the others, Vaultberry's farm points and its crop item (a Bumbleberry, the client has no picture of its own), that one watering lasts until the crop is ripe, and soil_limit: a piece takes up to about 820 bytes of a save and its crop about 90, so 500 pieces stay below half of the 1 MiB a save may have.",
+  "source": "Growth stages, seeds and levels: the client's FactoryBlueprints.txt, FactoryBlueprintRanks.txt and FactoryRanks.txt (field 58); a growth point is one second, as in the players' lists. Farm points per harvest: a player's guide of 2013, for Jellybean, Briarmelon, Winter Melon, Sunleaf and Rainbowleaf one of 2011. Five crops per harvest: a guide of 2011 for Bumbleberry, Spiralmint, Wildroot and Rainleaf. (R): five for the others, Vaultberry's farm points and its crop item (a Bumbleberry, the client has no picture of its own), that one watering lasts until the crop is ripe, and soil_limit: a piece takes up to about 820 bytes of a save and its crop about 90, so 500 pieces stay below half of the 1 MiB a save may have. The tools: FactoryTools.txt, field 58, with the farm levels and the ten and twenty crops of their descriptions. (R): the place of the tool shed, that a can needs no well, and that the Tiller takes one piece of soil a click.",
   "lots": [34],
   "plot_id": 3,
   "foundation_id": 1,
@@ -18,6 +18,19 @@
       [[2160, 2161, 2188], [2164, 2165, 2195], [2162, 2163, 2196]]
     ],
     "withered": [2179, 2172]
+  },
+  "tool_shed": {
+    "name_id": 8305,
+    "position": [1408.5, 0.1, 735.5],
+    "heading": -1.5708,
+    "models": {"33": 3799, "34": 3415},
+    "tools": [
+      {"id": 1, "name": "Watering Can", "name_id": 31035, "icon_id": 34961, "tooltip_id": 435250, "farm_level": 1, "task": "water", "beds": 1},
+      {"id": 15, "name": "Scythe", "name_id": 435540, "icon_id": 36568, "tooltip_id": 435541, "farm_level": 1, "task": "cut"},
+      {"id": 5, "name": "Watering Bucket", "name_id": 31037, "icon_id": 35048, "tooltip_id": 435254, "farm_level": 10, "task": "water", "beds": 10},
+      {"id": 11, "name": "Tiller", "name_id": 31043, "icon_id": 35060, "tooltip_id": 435260, "farm_level": 12, "task": "till", "consumable": 911400},
+      {"id": 12, "name": "Ultra Soaker", "name_id": 31040, "icon_id": 35357, "tooltip_id": 435261, "farm_level": 20, "task": "water", "beds": 20}
+    ]
   },
   "crops": [
     {"blueprint": 2, "name": "Bumbleberry", "seed_item": 38715, "item": 38753, "farm_level": 1, "stages": [{"points": 0, "model": 3417}, {"points": 75, "model": 3562}, {"points": 150, "model": 3451}, {"points": 225, "model": 3446}, {"points": 300, "model": 3445}], "harvest": {"crops": 5, "farm_points": 30}},

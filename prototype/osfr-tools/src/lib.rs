@@ -66,6 +66,7 @@ pub mod enemies;
 pub mod event_calendar;
 pub mod coin_plant;
 pub mod farm;
+pub mod farm_tool;
 pub mod fishing;
 pub mod fishing_service;
 pub mod forging;
