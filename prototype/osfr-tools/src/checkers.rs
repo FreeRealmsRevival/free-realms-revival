@@ -599,7 +599,11 @@ impl CheckersTable {
         let out = if packet.len() >= 3 && packet[..3] == [39, 0, 14] {
             staged.movie(instance, packet, now_ms, payer)?
         } else if lifecycle || packet == [26, 0, 42, 0] {
+            let unplayed = lifecycle && packet[2] == 6 && staged.unplayed(instance, payer);
             let mut out = TableOutcome::from_run(staged.runs.handle_client(packet)?);
+            if unplayed && out.accepted {
+                out.replies.extend(crate::minigame::unplayed_end_packet());
+            }
             if lifecycle && packet[2] == 5 && out.accepted {
                 staged.board = Some(Board::default());
                 staged.tally = Tally::default();
@@ -621,6 +625,18 @@ impl CheckersTable {
             *self = staged;
         }
         Ok(Some(out))
+    }
+
+    /// The game runs, and nobody has moved yet.
+    fn unplayed(&self, instance: i32, payer: Option<(u64, &RewardState)>) -> bool {
+        self.runs.state(instance) == Some(RunState::Playing)
+            && match (self.hosted, &self.lent, payer) {
+                (None, ..) => self.tally.turns == 0 && self.won.is_none(),
+                (Some(_), Some(game), Some((player, _))) => {
+                    game.tally(player).turns == 0 && game.won(player).is_none()
+                }
+                _ => false,
+            }
     }
 
     fn movie(
@@ -1010,6 +1026,35 @@ mod tests {
             "OnCheckersEventMsg\t1\t0",
             "back to the player"
         );
+    }
+
+    /// Before the first move there is nothing for a results page to show: the client's page is
+    /// closed again in the same answer. After a move the page stays, and an offer never has one.
+    #[test]
+    fn leaving_before_the_first_move_closes_the_empty_results_page() {
+        let close = crate::base_ui::execute_script("ScoreScreen.ExitScreen", &[]).unwrap();
+        let quit = |table: &mut CheckersTable, instance: i32| {
+            let mut packet = vec![39, 0, 6];
+            for value in [instance, -1, -1] {
+                packet.extend(value.to_le_bytes());
+            }
+            table.route(&packet, 2_000).unwrap().unwrap().replies
+        };
+        let (mut table, instance) = opened(1);
+        let left = quit(&mut table, instance);
+        assert!(left[0].starts_with(&[39, 0, 19]));
+        assert_eq!(left[1..], [close]);
+        assert!(!table.is_active());
+
+        let (mut table, instance) = opened(1);
+        let step = payload_packet(instance, GAME_ID, "OnMoveMsg\t21\t17").unwrap();
+        assert!(table.route(&step, 1_500).unwrap().unwrap().changed);
+        assert_eq!(quit(&mut table, instance).len(), 1, "a played game keeps its page");
+
+        let mut table = CheckersTable::new(Rng::seeded(1)).unwrap();
+        let offer = table.begin().unwrap().unwrap().replies.remove(0);
+        let instance = i32::from_le_bytes(offer[3..7].try_into().unwrap());
+        assert_eq!(quit(&mut table, instance).len(), 1, "no page for an offer");
     }
 
     #[test]

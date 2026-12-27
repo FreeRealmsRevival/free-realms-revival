@@ -1635,6 +1635,15 @@ pub(crate) fn unstarted_end_packets(instance_id: i32, game_id: i32) -> Vec<Vec<u
         .collect()
 }
 
+/// For a started Flash game with nothing to show yet, right after its 39/19. The client's own quit
+/// (`00939100`) sends 39/6 for these games without its no-results mark (`+0x2b8`), so 39/19 opens
+/// the results page at once (`009b7170`), empty and with "Try again". This is that page's own close
+/// button: it unloads the page and brings the bars back. [`world_bars_packet`] stops while the page
+/// is up (`ScoreScreen.screenShown`).
+pub(crate) fn unplayed_end_packet() -> Option<Vec<u8>> {
+    crate::base_ui::execute_script("ScoreScreen.ExitScreen", &[]).ok()
+}
+
 /// The client's own way out of a game without results: its game screen ends and the world's bars
 /// come back.
 pub(crate) fn world_bars_packet() -> Option<Vec<u8>> {

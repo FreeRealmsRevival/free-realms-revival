@@ -544,6 +544,25 @@ fn entry_request_uses_a_server_reply_and_ignores_client_opponent_moves() {
     );
 }
 
+/// Before the first move there is nothing for a results page to show: the client's page is closed
+/// again in the same answer. After a move it stays.
+#[test]
+fn leaving_before_the_first_move_closes_the_empty_results_page() {
+    let close = osfr_tools::base_ui::execute_script("ScoreScreen.ExitScreen", &[]).unwrap();
+    for played in [false, true] {
+        let mut game = game();
+        game.seed_chess(22);
+        let instance = running_game(&mut game);
+        if played {
+            human_move(&mut game, instance, 52, 36, 2_000);
+        }
+        let left = game.handle_in_world(&lifecycle(6, instance), &character(), 2_700).unwrap().replies;
+        let gone = left.iter().position(|packet| packet.starts_with(&[39, 0, 19])).unwrap();
+        let closed = left.iter().position(|packet| *packet == close);
+        assert_eq!(closed, (!played).then_some(gone + 1), "played: {played}");
+    }
+}
+
 #[test]
 fn a_single_player_win_pays_once_after_acknowledgement_and_closes_cleanly() {
     let mut game = game();

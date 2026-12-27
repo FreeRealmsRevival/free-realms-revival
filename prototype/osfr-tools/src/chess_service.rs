@@ -549,6 +549,7 @@ impl ChessService {
                         .runs
                         .current_instance_id()
                         .ok_or_else(|| invalid("chess run vanished"))?;
+                    let unplayed = self.unplayed(instance);
                     let run = self.runs.handle_client(packet)?;
                     let mut out = from_run(run);
                     if sub == 5 && out.accepted {
@@ -557,6 +558,9 @@ impl ChessService {
                         out.accepted |= playing.accepted;
                         out.changed |= playing.changed;
                     } else if sub == 6 && out.accepted {
+                        if unplayed {
+                            out.replies.extend(crate::minigame::unplayed_end_packet());
+                        }
                         self.close_table(instance);
                     }
                     return Ok(Some(out));
@@ -748,6 +752,14 @@ impl ChessService {
             }
         }
         Ok(())
+    }
+
+    /// The game runs, and nobody has moved yet.
+    fn unplayed(&self, instance: i32) -> bool {
+        let id = self.hosted.unwrap_or(instance as u64);
+        self.runs.state(instance) == Some(RunState::Playing)
+            && (self.tables.as_ref().and_then(|tables| tables.table(id)))
+                .is_some_and(|table| table.position().plies() == 0 && table.result().is_none())
     }
 
     fn close_table(&mut self, instance: i32) {
