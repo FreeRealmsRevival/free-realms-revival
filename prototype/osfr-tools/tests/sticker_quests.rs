@@ -4,13 +4,16 @@
 mod npc_quest_chain;
 
 use npc_quest_chain::{
-    CHARACTER, Fixture, ZoneQuest, ZoneQuests, assert_no_offer, content_dir, counts, pick, pickups,
-    seed_quest, talk_step, zone_player_with_quests,
+    CHARACTER, Fixture, ZoneQuest, ZoneQuests, assert_no_offer, coins, content_dir, counts,
+    has_family, pick, pickups, quest_end_reply, quest_status, release_end_screen, seed_quest, send,
+    talk_step, zone_player_with_quests,
 };
 use osfr_tools::quest_engine::QuestStatus;
 
 const ADVENTURER: i32 = 1;
 const POSTMAN: i32 = 4;
+const MINER: i32 = 14;
+const BLACKSMITH: i32 = 16;
 const CHEF: i32 = 45;
 const JONELLE: u64 = 9_000_000_120;
 const DUANE: u64 = 9_500_000_576;
@@ -94,5 +97,63 @@ fn diggy_gets_fifteen_bundles() {
     let mut state = game.state();
     seed_quest(&mut state, 2605, QuestStatus::Active, &[5, 5, 5, 0]);
     let mut game = fixture.game_as(CHARACTER, Some(state));
+    MAP.turn_in(&mut game, CHARACTER, &food, CHEF, &mut now);
+}
+
+/// The quests whose goal and pay both belong to a crafting job, and the goals' full counts.
+const CRAFTERS: [(u32, u64, i32, &[u32]); 4] = [
+    (2_569, 9_500_000_306, MINER, &[10, 0]),
+    (2_570, 9_000_000_405, BLACKSMITH, &[1, 0]),
+    (2_571, 9_500_000_497, CHEF, &[1, 0]),
+    (2_605, DIGGY, CHEF, &[5, 5, 5, 0]),
+];
+
+#[test]
+fn a_crafting_sticker_quest_is_offered_only_to_its_job() {
+    let fixture = fixture();
+    for (id, giver, job, _) in CRAFTERS {
+        for (jobs, reason) in [(&[ADVENTURER][..], "job"), (&[ADVENTURER, job][..], "offerable")] {
+            let game = zone_player_with_quests(&fixture, CHARACTER, ADVENTURER, jobs, &[]);
+            let rows = game.npc_offer_blocks(giver);
+            let row = rows.as_array().unwrap().iter().find(|row| row["quest_id"] == id).unwrap();
+            assert_eq!(row["reason"], reason, "quest {id} with the jobs {jobs:?}");
+        }
+    }
+}
+
+/// 0.7.4 offered three of them to everybody: such a quest stays in the journal, waits for the job
+/// and is paid once the player has learned it. A finished one stays finished.
+#[test]
+fn a_quest_taken_before_its_job_was_asked_for_can_be_finished() {
+    let fixture = fixture();
+    let food = quest(2605, DIGGY, [442_854, 442_866, 442_860], 442_872);
+    let done: &[(u32, &[u32])] = &[(FAREWELL_FEAST, &[1, 1, 1]), (2_569, &[10, 1])];
+    let mut state =
+        zone_player_with_quests(&fixture, CHARACTER, ADVENTURER, &[ADVENTURER], done).state();
+    for (id, _, _, goals) in &CRAFTERS[1..] {
+        seed_quest(&mut state, *id, QuestStatus::Active, goals);
+    }
+    let mut game = fixture.game_as(CHARACTER, Some(state));
+    assert_eq!(quest_status(&game, 2_569), QuestStatus::Completed);
+    for (id, _, _, goals) in &CRAFTERS[1..] {
+        assert_eq!(quest_status(&game, *id), QuestStatus::Active, "quest {id}");
+        assert_eq!(counts(&game, *id), *goals, "quest {id}");
+    }
+
+    // Without the job the hand-in pays nothing and loses nothing.
+    let mut now = 1_000;
+    let diggy = MAP.at(CHARACTER, DIGGY);
+    let before = coins(&game);
+    talk_step(&mut game, &diggy, DIGGY, now, "without the job");
+    release_end_screen(&mut game, &diggy, 2605, DIGGY, food.end_text, now + 2);
+    let refused = send(&mut game, &diggy, &quest_end_reply(2605), now + 4);
+    assert!(!refused.replies.iter().any(|packet| has_family(packet, 49, 4, Some(2605))));
+    assert_eq!(quest_status(&game, 2605), QuestStatus::Active);
+    assert_eq!(coins(&game), before);
+
+    let mut state = game.state();
+    state.profiles.as_mut().unwrap().unlocked.insert(CHEF);
+    let mut game = fixture.game_as(CHARACTER, Some(state));
+    now += 10;
     MAP.turn_in(&mut game, CHARACTER, &food, CHEF, &mut now);
 }

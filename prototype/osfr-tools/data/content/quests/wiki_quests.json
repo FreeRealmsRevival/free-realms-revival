@@ -54252,6 +54252,7 @@
       "description_string_id": 5100761,
       "end_text_string_id": 5100762,
       "giver_npc_id": 9500000306,
+      "job": 14,
       "prerequisite_quest_ids": [],
       "objectives": [
         {
@@ -54297,6 +54298,10 @@
       ],
       "source": [
         {
+          "kind": "reconstructed",
+          "evidence": "(R) Only a Miner is offered it: the ore is mined in that job, and the stars go to it."
+        },
+        {
           "kind": "client",
           "evidence": "Global.Text 5100759 to 5100762 (offer, title, description, end) and the block after 5100803, 'Region 2 - Sticker - Hero Rises'; the journal's sticker page names quest 2569 (data/content/startup/snapshot.json)."
         }
@@ -54310,6 +54315,7 @@
       "description_string_id": 5100765,
       "end_text_string_id": 5100766,
       "giver_npc_id": 9000000405,
+      "job": 16,
       "prerequisite_quest_ids": [],
       "objectives": [
         {
@@ -54355,6 +54361,10 @@
       ],
       "source": [
         {
+          "kind": "reconstructed",
+          "evidence": "(R) Only a Blacksmith is offered it: the goal is forged in that job, and the stars go to it."
+        },
+        {
           "kind": "client",
           "evidence": "Global.Text 5100763 to 5100766 (offer, title, description, end) and the block after 5100803, 'Region 2 - Sticker - Hero Rises'; the journal's sticker page names quest 2570 (data/content/startup/snapshot.json)."
         }
@@ -54368,6 +54378,7 @@
       "description_string_id": 5100769,
       "end_text_string_id": 5100770,
       "giver_npc_id": 9500000497,
+      "job": 45,
       "prerequisite_quest_ids": [],
       "objectives": [
         {
@@ -54412,6 +54423,10 @@
         }
       ],
       "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Only a Chef is offered it: the goal is cooked in that job, and the stars go to it."
+        },
         {
           "kind": "client",
           "evidence": "Global.Text 5100767 to 5100770 (offer, title, description, end) and the block after 5100803, 'Region 2 - Sticker - Hero Rises'; the journal's sticker page names quest 2571 (data/content/startup/snapshot.json)."
@@ -59672,6 +59687,7 @@
       "description_string_id": 442860,
       "end_text_string_id": 442872,
       "giver_npc_id": 9000000070,
+      "job": 45,
       "prerequisite_quest_ids": [],
       "objectives": [
         {
@@ -59754,6 +59770,10 @@
         }
       ],
       "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Only a Chef is offered it: the bundles are harvested in that job, and the stars go to it."
+        },
         {
           "kind": "client",
           "evidence": "Global.Text 442850 to 442873 and the goals 5101742 to 5101786, the sticker quests of Seaside; the journal's sticker page names quest 2605 (data/content/startup/snapshot.json)."
