@@ -17,6 +17,8 @@ use fr_assets::{
 use glam::{Mat4, Vec2, Vec3, Vec4};
 use std::{borrow::Cow, f32::consts::PI, ops::Range, sync::Arc};
 
+// The path is for `mobile/web`, which takes this file by its path.
+#[path = "scene/shade.rs"]
 mod shade;
 use shade::Shade;
 
@@ -487,6 +489,27 @@ impl Layouts {
     }
 }
 
+/// What WebGL 2 cannot do, and what the page (`mobile/web`) does instead: finding the lowest bit, whose number is
+/// its logarithm, and one picture with two samplers.
+#[cfg(any(test, target_family = "wasm"))]
+const FOR_WEBGL: [(&str, &str); 2] = [
+    ("countTrailingZeros(rest)", "u32(log2(f32(rest & (~rest + 1u))) + 0.5)"),
+    (
+        "select(smooth_texel, textureSample(diffuse_map, repeat_sampler, in.uv), material.tint.z + abs(material.tint.x) > 0.0)",
+        "smooth_texel",
+    ),
+];
+
+fn shader() -> wgpu::ShaderModuleDescriptor<'static> {
+    let shader = wgpu::include_wgsl!("shader.wgsl");
+    #[cfg(target_family = "wasm")]
+    let shader = {
+        let text = FOR_WEBGL.iter().fold(include_str!("shader.wgsl").to_owned(), |text, (from, to)| text.replace(from, to));
+        wgpu::ShaderModuleDescriptor { source: wgpu::ShaderSource::Wgsl(text.into()), ..shader }
+    };
+    shader
+}
+
 struct Pipelines {
     sky: wgpu::RenderPipeline,
     terrain: wgpu::RenderPipeline,
@@ -503,7 +526,7 @@ struct Pipelines {
 
 impl Pipelines {
     fn new(device: &wgpu::Device, layouts: &Layouts, format: wgpu::TextureFormat) -> Self {
-        let shader = device.create_shader_module(wgpu::include_wgsl!("shader.wgsl"));
+        let shader = device.create_shader_module(shader());
         let build = |name: &str,
                      [vs, fs]: [&str; 2],
                      groups: &[&wgpu::BindGroupLayout],
@@ -1059,6 +1082,15 @@ mod tests {
         let cells = in_cells(&lamps, Vec3::ZERO, to_ray);
         let row = 8 * CELLS.0;
         assert_eq!([cells[row], cells[row + 16], cells[row + 31], cells[0]], [0b11, 0b10, 0b10, 0b10]);
+    }
+
+    #[test]
+    fn the_shader_has_what_is_replaced_for_the_web() {
+        let text = FOR_WEBGL.iter().fold(include_str!("shader.wgsl").to_owned(), |text, (from, to)| {
+            assert!(text.contains(from), "{from}");
+            text.replace(from, to)
+        });
+        wgpu::naga::front::wgsl::parse_str(&text).unwrap();
     }
 
     #[test]

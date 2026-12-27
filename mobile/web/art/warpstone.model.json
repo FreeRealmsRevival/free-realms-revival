@@ -1,0 +1,1 @@
+{ "name": "warpstone", "gltf": "warpstone.gltf", "materials": { "paint": { "definition": "SimpleRigid", "diffuse": "island.dds" } } }

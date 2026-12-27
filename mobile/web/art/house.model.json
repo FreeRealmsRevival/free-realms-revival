@@ -1,0 +1,1 @@
+{ "name": "house", "gltf": "house.gltf", "materials": { "paint": { "definition": "SimpleRigid", "diffuse": "island.dds" } } }

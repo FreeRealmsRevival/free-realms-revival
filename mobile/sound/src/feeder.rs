@@ -19,7 +19,8 @@ use std::{
 };
 
 // [`Feeder::pump`] catches what a damaged file does to a decoder.
-#[cfg(not(panic = "unwind"))]
+// A web page never decodes here: the browser does it.
+#[cfg(not(any(panic = "unwind", target_family = "wasm")))]
 compile_error!("the sound needs a build that unwinds: Symphonia panics on some damaged WAV files");
 
 /// Frames decoded ahead for each voice.

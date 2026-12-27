@@ -61,14 +61,24 @@ fn fits(image: &Image, side: u32) -> Result<(), Error> {
 impl Gpu {
     pub fn new(
         instance: &wgpu::Instance,
-        surface: Option<&wgpu::Surface>,
+        surface: Option<&wgpu::Surface<'_>>,
         options: Options,
     ) -> Result<Self, String> {
-        let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        pollster::block_on(Self::open(instance, surface, options))
+    }
+
+    /// The same for a web page, where nothing may wait.
+    pub async fn open(
+        instance: &wgpu::Instance,
+        surface: Option<&wgpu::Surface<'_>>,
+        options: Options,
+    ) -> Result<Self, String> {
+        let adapter = instance.request_adapter(&wgpu::RequestAdapterOptions {
             power_preference: wgpu::PowerPreference::HighPerformance,
             compatible_surface: surface,
             ..Default::default()
-        }))
+        })
+        .await
         .map_err(|e| format!("no usable graphics device: {e}"))?;
         let bc = adapter.features().contains(wgpu::Features::TEXTURE_COMPRESSION_BC);
         // Phones offer less than the WebGPU defaults, so ask for exactly what the adapter has.
@@ -78,7 +88,7 @@ impl Gpu {
             ..Default::default()
         };
         #[cfg(not(target_abi = "sim"))]
-        let opened = pollster::block_on(adapter.request_device(&wanted)).map_err(|e| e.to_string());
+        let opened = adapter.request_device(&wanted).await.map_err(|e| e.to_string());
         #[cfg(target_abi = "sim")]
         let opened = open_in_simulator(&adapter, &wanted);
         let (device, queue) = opened.map_err(|e| format!("cannot open the graphics device: {e}"))?;
