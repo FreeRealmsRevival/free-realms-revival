@@ -29,7 +29,7 @@
     ]
   },
   "client_evidence": [
-    "client: picture is the name before `_thumb.dds` in Images.txt; HousingBrowser.gfx loads `<name>_thumb.dds` for a directory row. Pairing by the lot's icon name; lot 18 (snowdays) shares the Snowhill picture and the Wilds Farm 34 the half lot (R).",
+    "client: picture is the name before `_thumb.dds` in Images.txt; HousingBrowser.gfx loads `<name>_thumb.dds` for a directory row. Pairing by the lot's icon name; lot 18 (snowdays) shares the Snowhill picture and the Wilds Farm 34 the half lot (R). The client has none for 23, 30 and 33: the green room borrows the apartment (both are one room), the Rumbledome lot Sunstone Valley and the Briarwood farm Briarwood, where they lie (R).",
     "client: notes/Build Guides/Gameplay/Housing.md#Data-and-formats lists housing UI/placement resources; no client lot/zone/build-box table.",
     "client: working OSFR Client Resources/Images/Images.txt resolves each Legacy IconId to a named icon; the client does not link those icons to scenes.",
     "community-manifest: lab/references/osfr-asset-manifest/Assets_manifest.txt lists 24 hsg_emptylot scene names; it supplies no property association.",
@@ -1058,6 +1058,7 @@
     },
     {
       "property_id": 23,
+      "picture": "apartment_home",
       "zone_id": 23,
       "name_id": 426811,
       "icon_id": 31263,
@@ -1438,6 +1439,7 @@
     },
     {
       "property_id": 30,
+      "picture": "sunstonevalley_lot",
       "zone_id": 30,
       "name_id": 442333,
       "icon_id": 44468,
@@ -1596,6 +1598,7 @@
     },
     {
       "property_id": 33,
+      "picture": "briarwood_lot",
       "zone_id": 33,
       "name_id": 435461,
       "icon_id": 36591,
