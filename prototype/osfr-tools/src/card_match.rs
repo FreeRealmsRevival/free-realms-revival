@@ -39,7 +39,9 @@ const NO_RULES: &str = "Card duels between two players are not open on this real
 const NOT_ALLOWED: &str = "This account cannot play cards with other players.";
 const BUSY: &str = "You are already in a match.";
 const GONE: &str = "That match is gone.";
-const NO_WATCHING: &str = "Matches cannot be watched. Click Play again to join this one.";
+const NO_WATCHING: &str = "This match cannot be watched now. If it says Play, click that again to join it.";
+const NO_LONGER_WATCHING: &str = "You cannot watch this match any more.";
+const ENOUGH_WATCHERS: &str = "This match has as many watchers as it can take.";
 const TOO_MANY_REFUSED: &str = "Your card window sent too many moves the rules do not allow, so it was closed. Open your cards again to go on with the match.";
 const BROKEN: &str = "This match had to be stopped because of a fault in the server. Nobody has won.";
 const NO_PASSWORDS: &str = "Matches with a password are not supported. Choose friends only instead.";
@@ -52,17 +54,20 @@ pub struct Limits {
     pub idle_seconds: u32,
     /// (R) How long a player's line may be gone, added up over the match.
     pub lost_line_seconds: u32,
+    /// (R) How many may watch one match; 0: nobody.
+    pub watchers: usize,
 }
 
 impl Default for Limits {
     fn default() -> Self {
-        Self { idle_seconds: 300, lost_line_seconds: 180 }
+        Self { idle_seconds: 300, lost_line_seconds: 180, watchers: 20 }
     }
 }
 
 impl Limits {
     pub fn valid(&self) -> bool {
         (180..=3_600).contains(&self.idle_seconds) && (30..=3_600).contains(&self.lost_line_seconds)
+            && self.watchers <= 200
     }
 }
 
@@ -73,10 +78,13 @@ pub enum Loss {
     OutOfTime = 2,
 }
 
-/// What a game answers. Messages are kept apart per seat.
+/// The place of those who only watch in what a game says, after the two seats.
+pub const WATCHER: usize = 2;
+
+/// What a game answers. Messages are kept apart per seat, and the last are for the watchers.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Step {
-    pub to: [Vec<Vec<u8>>; 2],
+    pub to: [Vec<Vec<u8>>; 3],
     /// Whose word the game waits for now.
     pub waiting: [bool; 2],
     /// The winner's seat, once the rules end the game (`Some(None)`: a draw).
@@ -111,7 +119,8 @@ pub trait Game: Send {
     }
     /// One command from the window in `seat`. `None`: not theirs to send now, nothing changed.
     fn act(&mut self, seat: usize, body: &[u8]) -> Option<Step>;
-    /// What `seat` needs to take the game up again after a lost line. `None`: this engine cannot.
+    /// What `seat` needs to take the game up again after a lost line, or a new [`WATCHER`] to see
+    /// it. `None`: this engine cannot.
     fn resume(&mut self, seat: usize) -> Option<Vec<Vec<u8>>>;
 }
 
@@ -191,6 +200,8 @@ struct Table {
     /// Each player's total time; 0 for none.
     minutes: i32,
     friends_only: bool,
+    /// "Allow Observers", as the maker chose.
+    watchable: bool,
     /// Made for one player, who alone sees it.
     invited: Option<i32>,
     /// The maker first. Once the game runs: in playing order.
@@ -200,6 +211,7 @@ struct Table {
     over: bool,
     /// The windows that have this match in their list.
     shown: BTreeSet<i32>,
+    watchers: BTreeSet<i32>,
 }
 
 impl Table {
@@ -213,6 +225,11 @@ impl Table {
 
     fn accounts(&self) -> Vec<i32> {
         self.seats.iter().map(|seat| seat.account).collect()
+    }
+
+    /// The players and the watchers.
+    fn everyone(&self) -> Vec<i32> {
+        self.accounts().into_iter().chain(self.watchers.iter().copied()).collect()
     }
 
     fn other(&self, account: i32) -> Option<i32> {
@@ -281,6 +298,7 @@ impl Matches {
         if arrived && let Some(id) = self.table_of(account) {
             self.come_back(now_ms, id, account);
         }
+        self.send_ignored_watchers_away(account);
         self.publish();
     }
 
@@ -292,6 +310,7 @@ impl Matches {
         for table in self.tables.values_mut() {
             table.shown.remove(&account);
         }
+        self.stop_watching(account);
         if let Some(id) = self.table_of(account) {
             self.run_clocks(now_ms, id);
             self.lose_line(id, account);
@@ -365,8 +384,7 @@ impl Matches {
             JOIN => join_request(body).map(|(group, role)| match role {
                 _ if group == self.container => self.list_again(account),
                 wire::PLAYER_ROLE => self.join(account, group),
-                // The list's hidden button for watching, which a click on "Play" can hit while the
-                // entry is still being drawn.
+                wire::WATCHER_ROLE => self.watch(account, group),
                 _ => self.refuse(account, NO_WATCHING),
             }),
             wire::LEAVE => {
@@ -418,6 +436,7 @@ impl Matches {
         if wanted.password {
             return self.refuse(account, NO_PASSWORDS);
         }
+        self.stop_watching(account);
         self.open(account, wanted, None);
     }
 
@@ -428,11 +447,13 @@ impl Matches {
         let table = Table {
             minutes: if wanted.timed { TIMED_MINUTES } else { 0 },
             friends_only: wanted.friends_only,
+            watchable: wanted.watchable,
             invited,
             seats: vec![Seat::new(player)],
             game: None,
             over: false,
             shown: BTreeSet::new(),
+            watchers: BTreeSet::new(),
         };
         self.last_id = self.last_id.checked_add(1).unwrap_or(FIRST_MATCH);
         let id = self.last_id;
@@ -501,7 +522,101 @@ impl Matches {
             return self.say(account, refusal);
         }
         table.seats.push(Seat::new(player));
+        self.stop_watching(account);
         self.welcome(id, account);
+    }
+
+    /// "Watch" in the list: the window is told the whole game so far, as after a lost line, but only
+    /// what both players may know.
+    fn watch(&mut self, account: i32, id: i32) {
+        if self.table_of(account).is_some() {
+            return self.refuse(account, BUSY);
+        }
+        // Also for an open match: the list's hidden button for watching can be hit by a click on
+        // "Play" while the entry is still being drawn.
+        if !self.may_watch(id, account) {
+            return self.refuse(account, NO_WATCHING);
+        }
+        let most = self.limits.watchers;
+        let (Some(player), Some(table)) = (self.here.get(&account), self.tables.get_mut(&id)) else {
+            return;
+        };
+        if table.watchers.contains(&account) {
+            return;
+        }
+        if table.watchers.len() >= most {
+            return self.refuse(account, ENOUGH_WATCHERS);
+        }
+        let name = player.name.clone();
+        let Ok(players) = <[i32; 2]>::try_from(table.accounts()) else {
+            return;
+        };
+        let minutes = table.minutes;
+        let Some(running) = table.game.as_mut() else {
+            return;
+        };
+        let bodies = match unharmed(|| running.game.resume(WATCHER)) {
+            Some(Some(bodies)) => bodies,
+            Some(None) => return self.refuse(account, NO_WATCHING),
+            None => return self.break_off(id),
+        };
+        self.stop_watching(account);
+        if let Some(table) = self.tables.get_mut(&id) {
+            table.watchers.insert(account);
+            for to in table.everyone() {
+                self.say(to, member_join(account, id, wire::WATCHER_ROLE, &name));
+            }
+        }
+        let start = [
+            wire::match_state(account, id, wire::RUNNING),
+            wire::launch(account, id),
+            wire::setup(WATCHER, players, id, minutes * 60),
+            wire::only_watches(id),
+            wire::catching_up(account, true),
+        ];
+        for body in start.into_iter().chain(bodies).chain([wire::catching_up(account, false)]) {
+            self.say(account, body);
+        }
+    }
+
+    /// `account` may have begun to ignore a watcher of its match, or a player it watches.
+    fn send_ignored_watchers_away(&mut self, account: i32) {
+        let mut away = Vec::new();
+        for table in self.tables.values() {
+            for watcher in &table.watchers {
+                let along = |seat: &Seat| match (self.here.get(&seat.account), self.here.get(watcher)) {
+                    (Some(player), Some(viewer)) => get_along(player, viewer),
+                    _ => true,
+                };
+                if (*watcher == account || table.seat(account).is_some()) && !table.seats.iter().all(along) {
+                    away.push(*watcher);
+                }
+            }
+        }
+        for watcher in away {
+            self.stop_watching(watcher);
+            self.refuse(watcher, NO_LONGER_WATCHING);
+        }
+    }
+
+    /// The account watches nothing any more.
+    fn stop_watching(&mut self, account: i32) {
+        let watched = |(id, table): (&i32, &Table)| table.watchers.contains(&account).then_some(*id);
+        let Some(id) = self.tables.iter().find_map(watched) else {
+            return;
+        };
+        let Some(table) = self.tables.get_mut(&id) else {
+            return;
+        };
+        let told = table.everyone();
+        table.watchers.remove(&account);
+        let ends = table.seats.is_empty() && table.watchers.is_empty();
+        for to in told {
+            self.say(to, wire::left(account, id));
+        }
+        if ends {
+            self.drop_table(id);
+        }
     }
 
     /// Tells everybody at the table that `account` sat down, and them who is ready.
@@ -695,7 +810,7 @@ impl Matches {
 
     /// The engine failed in this match.
     fn break_off(&mut self, id: i32) {
-        for account in self.tables.get(&id).map(Table::accounts).unwrap_or_default() {
+        for account in self.tables.get(&id).map(Table::everyone).unwrap_or_default() {
             self.refuse(account, BROKEN);
         }
         self.finish(id, None, None);
@@ -717,7 +832,10 @@ impl Matches {
                 (seat.idle_ms, seat.warned) = (0, false);
             }
         }
-        for (account, bodies) in accounts.into_iter().zip(step.to) {
+        let watchers: Vec<i32> = table.watchers.iter().copied().collect();
+        let [one, two, seen] = step.to;
+        let seen = watchers.into_iter().map(|watcher| (watcher, seen.clone()));
+        for (account, bodies) in accounts.into_iter().zip([one, two]).chain(seen) {
             for body in bodies {
                 self.say(account, body);
             }
@@ -740,7 +858,7 @@ impl Matches {
         table.game = None;
         table.over = true;
         if winner.is_none() {
-            for to in players {
+            for to in table.everyone() {
                 self.say(to, wire::draw(to, id));
             }
         }
@@ -749,7 +867,7 @@ impl Matches {
         };
         // A player who is not here any more has nothing to look at.
         table.seats.retain(|seat| self.here.contains_key(&seat.account));
-        let empty = table.seats.is_empty();
+        let empty = table.seats.is_empty() && table.watchers.is_empty();
         let winner = winner.and_then(|seat| players.get(seat).copied());
         self.finished.push(Finished { match_id: id, players, winner, loss, broken: false });
         if empty {
@@ -766,7 +884,7 @@ impl Matches {
         let Some(loser) = players.get(seat).copied() else {
             return;
         };
-        for to in players {
+        for to in table.everyone() {
             self.say(to, wire::remove_player(loser, id, loss as i32));
         }
         self.finish(id, Some(1 - seat.min(1)), Some(loss));
@@ -781,6 +899,7 @@ impl Matches {
 
     /// The player leaves the table; out of a running game that is giving up.
     fn walk_out(&mut self, now_ms: u64, id: i32, account: i32) {
+        self.stop_watching(account);
         self.give_up(now_ms, id, account);
         self.stand_up(id, account);
     }
@@ -795,7 +914,7 @@ impl Matches {
             return;
         };
         table.seats.remove(seat);
-        let rest = table.accounts();
+        let rest = table.everyone();
         let ends = rest.is_empty() || (seat == 0 && !table.over);
         for to in rest.into_iter().chain([account]) {
             self.say(to, wire::left(account, id));
@@ -877,8 +996,11 @@ impl Matches {
         let (Some(table), Some(viewer)) = (self.tables.get(&id), self.here.get(&account)) else {
             return false;
         };
-        if table.seat(account).is_some() {
+        if table.seat(account).is_some() || table.watchers.contains(&account) {
             return true;
+        }
+        if table.game.is_some() {
+            return self.may_watch(id, account);
         }
         let [host] = table.seats.as_slice() else {
             return false;
@@ -892,6 +1014,25 @@ impl Matches {
                 Some(guest) => guest == account,
                 None => !table.friends_only || host.friends.contains(&account),
             }
+    }
+
+    /// Whether `account` may look on: at a running match anybody could have joined, and between
+    /// friends only as a friend of one of them (R).
+    fn may_watch(&self, id: i32, account: i32) -> bool {
+        let (Some(table), Some(viewer)) = (self.tables.get(&id), self.here.get(&account)) else {
+            return false;
+        };
+        let players: Vec<&Duelist> =
+            table.seats.iter().filter_map(|seat| self.here.get(&seat.account)).collect();
+        self.limits.watchers > 0
+            && table.game.is_some()
+            && table.watchable
+            && table.invited.is_none()
+            && !viewer.underage
+            // Both must be here, else nobody knows whom they ignore.
+            && players.len() == 2
+            && players.iter().all(|player| get_along(player, viewer))
+            && (!table.friends_only || players.iter().any(|player| player.friends.contains(&account)))
     }
 
     /// A window that opens the lobby anew gets its whole list anew.
@@ -910,6 +1051,7 @@ impl Matches {
                 if see == table.shown.contains(account) {
                     continue;
                 }
+                let running = see && table.game.is_some();
                 let body = if see {
                     let players: Vec<(i32, String)> =
                         table.seats.iter().map(|seat| (seat.account, seat.name.clone())).collect();
@@ -918,12 +1060,17 @@ impl Matches {
                         container: self.container,
                         players: &players,
                         minutes: table.minutes,
+                        watchable: table.watchable,
                     };
                     wire::listing(*account, &listing)
                 } else {
                     wire::unlist(*account, *id)
                 };
                 changed.push((*id, *account, see, body));
+                if running {
+                    // Only this makes the entry say "Watch" (`104b59c0`).
+                    changed.push((*id, *account, see, wire::match_state(*account, *id, wire::RUNNING)));
+                }
             }
         }
         for (id, account, see, body) in changed {

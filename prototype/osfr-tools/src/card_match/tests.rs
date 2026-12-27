@@ -27,10 +27,11 @@ impl ToyGame {
         [self.turn == 0, self.turn == 1]
     }
 
-    /// The first card of each deck stands for a hidden hand.
+    /// The first card of each deck stands for a hidden hand; a watcher is told of none.
     fn hand(&self, seat: usize) -> Vec<u8> {
-        let mut body = wire::game_command(68, 2, self.accounts[seat], self.id);
-        put_int(&mut body, self.decks[seat][0]);
+        let account = self.accounts.get(seat).copied().unwrap_or(0);
+        let mut body = wire::game_command(68, 2, account, self.id);
+        put_int(&mut body, self.decks.get(seat).map_or(0, |deck| deck[0]));
         body
     }
 }
@@ -49,7 +50,7 @@ impl Rules for Toy {
 
 impl Game for ToyGame {
     fn open(&mut self) -> Step {
-        let to = [vec![self.hand(0)], vec![self.hand(1)]];
+        let to = [vec![self.hand(0)], vec![self.hand(1)], vec![self.hand(WATCHER)]];
         Step { to, waiting: self.waiting(), ..Step::default() }
     }
 
@@ -188,6 +189,98 @@ fn two_players_meet_play_and_never_see_the_others_cards() {
     let (_, finished) = matches.drain();
     assert_eq!(finished.len(), 1);
     assert_eq!((finished[0].winner, finished[0].loss), (Some(first), None));
+}
+
+/// "Watch" in the list of matches: who may, what they are told, and that they change nothing.
+#[test]
+fn a_running_match_can_be_watched_without_a_hidden_card() {
+    let watch = |id| member_join(0, id, wire::WATCHER_ROLE, "");
+    let mut matches = lobby();
+    matches.enter(0, duelist(KIM, "Kim", 503));
+    matches.enter(0, Duelist { ignores: vec![ANNA], ..duelist(44, "Lee", 504) });
+    let (id, [first, second], said) = started(&mut matches);
+    assert!(classes(&said, KIM).ends_with(&[94, 124]), "the entry says Watch");
+    assert!(!classes(&said, 44).ends_with(&[94, 124]), "not to one who ignores a player");
+    matches.command(0, 44, &watch(id), SEED);
+    assert_eq!(refusals(&matches.drain().0, 44), NO_WATCHING);
+
+    matches.command(0, KIM, &watch(id), SEED);
+    let said = matches.drain().0;
+    assert_eq!(classes(&said, KIM), [92, 124, 90008, 90007, 65, 364, 68, 364]);
+    assert_eq!((classes(&said, ANNA), classes(&said, BEN)), (vec![92], vec![92]));
+    for card in [501, 502] {
+        let mut hidden = Vec::new();
+        put_int(&mut hidden, card);
+        let mut to_kim = said.iter().filter(|said| said.to == KIM);
+        assert!(!to_kim.any(|said| said.body.windows(hidden.len()).any(|part| part == hidden)));
+    }
+    // Who is ignored from now on has to go, without a word to them about why.
+    matches.enter(0, Duelist { ignores: vec![KIM], ..duelist(ANNA, "Anna", 501) });
+    let said = matches.drain().0;
+    assert_eq!(refusals(&said, KIM), NO_LONGER_WATCHING);
+    assert!(classes(&said, KIM).contains(&wire::LEAVE) && matches.tables[&id].watchers.is_empty());
+    matches.enter(0, duelist(ANNA, "Anna", 501));
+    matches.command(0, KIM, &watch(id), SEED);
+    matches.drain();
+    // A watcher's moves and giving up are nobody's.
+    let play = |player| wire::game_command(MOVE, 3, player, id);
+    matches.command(1, KIM, &play(first), SEED);
+    matches.command(1, KIM, &wire::game_command(wire::CONCEDE_GAME, 1, first, id), SEED);
+    assert!(matches.tables[&id].game.is_some());
+    // The players have left the end of the match before the watcher does.
+    for player in [first, second, first] {
+        matches.command(1, player, &play(player), SEED);
+    }
+    for player in [first, second] {
+        matches.command(1, player, &wire::left(player, id), SEED);
+    }
+    assert!(matches.tables.contains_key(&id));
+    matches.command(1, KIM, &wire::left(KIM, id), SEED);
+    assert!(matches.tables.is_empty());
+}
+
+#[test]
+fn a_match_between_friends_is_watched_by_friends_and_only_so_many() {
+    let watch = |id| member_join(0, id, wire::WATCHER_ROLE, "");
+    let mut matches = lobby();
+    matches.limits.watchers = 1;
+    let (id, _, _) = started(&mut matches);
+    matches.tables.get_mut(&id).unwrap().friends_only = true;
+    for (account, friends) in [(KIM, vec![ANNA]), (44, vec![ANNA]), (55, vec![])] {
+        matches.enter(0, Duelist { friends, ..duelist(account, "One", 503) });
+    }
+    let anna = duelist(ANNA, "Anna", 501);
+    matches.enter(0, Duelist { friends: vec![KIM, 44], ..anna });
+    matches.drain();
+    for account in [KIM, 44, 55] {
+        matches.command(0, account, &watch(id), SEED);
+    }
+    let said = matches.drain().0;
+    assert_eq!(refusals(&said, KIM), "");
+    assert_eq!(refusals(&said, 44), ENOUGH_WATCHERS);
+    assert_eq!(refusals(&said, 55), NO_WATCHING);
+    // A closed window frees the place.
+    matches.leave(0, KIM);
+    matches.command(0, 44, &watch(id), SEED);
+    assert_eq!(refusals(&matches.drain().0, 44), "");
+}
+
+#[test]
+fn a_match_made_without_allow_observers_is_watched_by_nobody() {
+    let asked = wire::new_match(&new_match("Good", false)).unwrap();
+    assert!(asked.watchable);
+    let mut without = new_match("Good", false);
+    let list = without.windows(8).rposition(|part| part == [1, 0, 0, 0, 3, 0, 0, 0]).unwrap();
+    without[list + 4] = 4;
+    assert!(!wire::new_match(&without).unwrap().watchable);
+
+    let mut matches = lobby();
+    let (id, _, _) = started(&mut matches);
+    matches.tables.get_mut(&id).unwrap().watchable = false;
+    matches.enter(0, duelist(KIM, "Kim", 503));
+    assert!(!classes(&matches.drain().0, KIM).contains(&94), "it is not in the list");
+    matches.command(0, KIM, &member_join(0, id, wire::WATCHER_ROLE, ""), SEED);
+    assert_eq!(refusals(&matches.drain().0, KIM), NO_WATCHING);
 }
 
 #[test]

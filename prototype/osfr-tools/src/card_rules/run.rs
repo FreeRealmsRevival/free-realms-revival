@@ -173,6 +173,9 @@ pub struct Run {
     pub said: Vec<(usize, Vec<u8>)>,
 }
 
+/// The window of those who only watch, after the two seats. It is told what both players may know.
+pub const WATCHER: usize = 2;
+
 /// A seat's number in the game.
 pub fn player(seat: usize) -> i32 {
     seat as i32 + 1
@@ -226,8 +229,12 @@ impl Run {
     // What the windows are told.
 
     pub(super) fn say_all(&mut self, body: Vec<u8>) {
-        self.said.push((0, body.clone()));
-        self.said.push((1, body));
+        self.said.extend([0, 1, WATCHER].map(|window| (window, body.clone())));
+    }
+
+    /// To everybody but `seat`, whose window works its own choices out by itself.
+    fn say_others(&mut self, seat: usize, body: Vec<u8>) {
+        self.said.extend([1 - seat, WATCHER].map(|window| (window, body.clone())));
     }
 
     pub(super) fn introduce(&mut self, to: usize, card: i32) {
@@ -241,6 +248,7 @@ impl Run {
     pub(super) fn show(&mut self, card: i32) {
         if self.open.insert(card) {
             self.introduce(2 - self.world.owner(card).max(1), card);
+            self.introduce(WATCHER, card);
             self.keep_stand_ins();
         }
     }
@@ -269,7 +277,7 @@ impl Run {
 
     /// A button of the bubble that is up in `seat`'s window; the other window is told.
     fn pressed(&mut self, seat: usize, fields: [i32; 3]) {
-        self.said.push((1 - seat, wire::button(player(seat), self.game, fields)));
+        self.say_others(seat, wire::button(player(seat), self.game, fields));
     }
 
     /// One of `among`, or `None` if the player is done choosing and may be.
@@ -287,7 +295,7 @@ impl Run {
                     self.world.table.archetype(card).unwrap_or(0)
                 };
                 let picked = wire::picked(player(seat), self.game, card, archetype, owner);
-                self.said.push((1 - seat, picked));
+                self.say_others(seat, picked);
                 Ok(Some(card))
             }
             Input::Button { button: FIRST_BUTTON, turn, state: PICKING }
@@ -397,7 +405,7 @@ impl Run {
         let archetype = |card| self.world.table.archetype(card).unwrap_or(0);
         let (name, way) = if hidden { FACE_DOWN_CARD } else { (archetype(card), action) };
         let target = (target != 0).then(|| (target, archetype(target)));
-        self.said.push((1 - seat, wire::play(player(seat), self.game, card, name, target, way)));
+        self.say_others(seat, wire::play(player(seat), self.game, card, name, target, way));
         if !hidden {
             self.open.insert(card);
         }

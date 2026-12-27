@@ -68,7 +68,7 @@ fn replay(scripts: &Arc<Scripts>, decks: [Vec<i32>; 2], lines: &[Vec<i32>]) -> R
     let mut passed_on = [Vec::new(), Vec::new()];
     let mut heard = |duel: &mut Duel, seat, bytes: &[u8]| -> Result<bool, String> {
         let Some(step) = duel.act(seat, bytes) else { return Ok(false) };
-        for (window, bodies) in step.to.iter().enumerate() {
+        for (window, bodies) in step.to.iter().take(2).enumerate() {
             for said in bodies {
                 if let Ok(class @ (59 | 60 | 62)) = crate::card_service::class_id(said) {
                     passed_on[1 - window].push((class, wire::played(class, said).unwrap()));
@@ -209,7 +209,7 @@ fn guesses(duel: &Duel, asked: usize, dice: &mut Dice) -> Vec<(i32, Vec<i32>)> {
 
 /// The name of a card of the other player's that a window has just learnt without right: `open` holds
 /// every card that both have seen so far.
-fn told_too_much(duel: &Duel, to: &[Vec<Vec<u8>>; 2], open: &mut BTreeSet<i32>) -> Option<[i32; 2]> {
+fn told_too_much(duel: &Duel, to: &[Vec<Vec<u8>>; 3], open: &mut BTreeSet<i32>) -> Option<[i32; 2]> {
     let world = &duel.here().world;
     for said in to.iter().flatten() {
         let Ok(class) = crate::card_service::class_id(said) else { continue };
@@ -228,7 +228,7 @@ fn told_too_much(duel: &Duel, to: &[Vec<Vec<u8>>; 2], open: &mut BTreeSet<i32>) 
     let told = to.iter().enumerate().flat_map(|(window, all)| all.iter().map(move |said| (window, said)));
     told.filter_map(|(window, said)| Some((window, wire::played(56, said).ok()?))).find_map(|(window, one)| {
         let [card, name] = [one[0], one[1]];
-        let hidden = world.owner(card) == 2 - window && !open.contains(&card);
+        let hidden = ![0, window + 1].contains(&world.owner(card)) && !open.contains(&card);
         (hidden && world.table.archetype(card) == Some(name)).then_some([card, name])
     })
 }

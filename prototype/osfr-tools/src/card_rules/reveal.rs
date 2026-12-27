@@ -6,7 +6,7 @@
 //! all the other window learns, and the original's bubbles say as much.
 use super::{
     moves::OWN_DECK,
-    run::{Done, Run},
+    run::{Done, Run, WATCHER},
     world::{Env, kind, prop},
 };
 use crate::card_match::wire;
@@ -83,6 +83,7 @@ impl Run {
                 self.stand_ins.remove(&card);
                 if hidden.contains(&card) {
                     self.name_to(1 - seat, card);
+                    self.name_to(WATCHER, card);
                 }
             }
             if wanted
@@ -92,6 +93,7 @@ impl Run {
             {
                 self.stand_ins.insert(card, question.stand_in);
                 self.name_to(1 - seat, card);
+                self.name_to(WATCHER, card);
             }
         }
     }
@@ -120,14 +122,16 @@ impl Run {
         }
         for card in &cards {
             self.introduce(looks, *card);
-            // The owner of a deck someone looks into does not see the card either.
-            if self.open.contains(card) {
-                self.introduce(1 - looks, *card);
-            } else if whose == looks {
-                self.name_to(1 - looks, *card);
-            } else {
-                let blank = wire::introduce(whose as i32 + 1, self.game, *card, wire::UNKNOWN_CARD);
-                self.said.push((1 - looks, blank));
+            for other in [1 - looks, WATCHER] {
+                // The owner of a deck someone looks into does not see the card either.
+                if self.open.contains(card) {
+                    self.introduce(other, *card);
+                } else if whose == looks {
+                    self.name_to(other, *card);
+                } else {
+                    let blank = wire::introduce(whose as i32 + 1, self.game, *card, wire::UNKNOWN_CARD);
+                    self.said.push((other, blank));
+                }
             }
         }
         self.say_all(wire::reveal(self.game, &cards));

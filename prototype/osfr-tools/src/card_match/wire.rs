@@ -14,6 +14,7 @@ pub const CONCEDE_GAME: i32 = 160;
 pub const READY_FOR_START: i32 = 117;
 pub const PLAY_CARD: i32 = 59;
 pub const SYNCH_POINT: i32 = 73;
+const SET_PLAYER: i32 = 65;
 pub const REVEAL_CARDS: i32 = 128;
 pub const CARD_PICKED: i32 = 60;
 /// A button of the game's own speech bubble.
@@ -32,6 +33,10 @@ const LAUNCH_GAME: i32 = 90008;
 
 /// The seat role of a player (`104a63e0` joins with it).
 pub const PLAYER_ROLE: i32 = 2;
+/// The role "Watch" joins with (`103717e0`).
+pub const WATCHER_ROLE: i32 = 3;
+/// A watcher's number in the game: any above 2 makes the window an observer (65, `10115200`).
+const WATCHER_NUMBER: i32 = 3;
 /// 124: from here on the match counts as started (`10180010`).
 pub const RUNNING: i32 = 4;
 /// The rules version the client compares with its own (`1046fec0`).
@@ -59,9 +64,9 @@ const TIMED: i32 = 0xFB1;
 /// The accounts named in a group and their names (`101578b0`).
 const MEMBER_IDS: i32 = 0xFBD;
 const MEMBER_NAMES: i32 = 0xFC1;
-/// [`RESTRICTIONS`] entries: friends only, and the one every new match carries.
+/// [`RESTRICTIONS`] entries: friends only, and "Allow Observers" (`10377e90`).
 const FRIENDS_ONLY: i32 = 1;
-const ALWAYS: i32 = 3;
+const WATCHABLE: i32 = 3;
 
 /// `ValueData`, `PropertySet` and `Match` with the versions this client writes.
 const VALUE_DATA: [i32; 2] = [22, 4];
@@ -95,6 +100,7 @@ pub struct NewMatch {
     pub deck: String,
     pub timed: bool,
     pub friends_only: bool,
+    pub watchable: bool,
     pub password: bool,
 }
 
@@ -147,6 +153,7 @@ fn property(reader: &mut Reader<'_>, wanted: &mut NewMatch) -> io::Result<()> {
             for _ in 0..count(reader)? {
                 let value = reader.int()?;
                 wanted.friends_only |= key == RESTRICTIONS && value == FRIENDS_ONLY;
+                wanted.watchable |= key == RESTRICTIONS && value == WATCHABLE;
             }
         }
         _ => return Err(invalid("card match setting has an unknown type")),
@@ -227,6 +234,7 @@ pub struct Listing<'a> {
     /// The seated players, the maker first.
     pub players: &'a [(i32, String)],
     pub minutes: i32,
+    pub watchable: bool,
 }
 
 /// 94: one `Match` (reader `1017d4f0`: the `Lobby` fields and the game's id). The deck setting is
@@ -241,7 +249,7 @@ pub fn listing(account: i32, listing: &Listing<'_>) -> Vec<u8> {
     put_value(&mut body, MINUTES, 2);
     put_int(&mut body, listing.minutes);
     put_value(&mut body, RESTRICTIONS, 6);
-    put_list(&mut body, &[ALWAYS]);
+    put_list(&mut body, if listing.watchable { &[WATCHABLE] } else { &[] });
     put_value(&mut body, NAME, 3);
     put_string(&mut body, listing.players.first().map_or("", |(_, name)| name));
     put_value(&mut body, FORMAT, 2);
@@ -499,8 +507,13 @@ pub fn button(player: i32, game_id: i32, fields: [i32; 3]) -> Vec<u8> {
     body
 }
 
+/// 65 v2, no fields but its level's: the window belongs to nobody who plays (`10115200`).
+pub fn only_watches(game_id: i32) -> Vec<u8> {
+    game_command(SET_PLAYER, 2, WATCHER_NUMBER, game_id)
+}
+
 /// 90007 v13 (readers `10115a60` and `1046fb60`) for the player in `place` of `accounts`, who play
-/// in that order. (R) Player numbers 1 and 2, game and play type 1, one server.
+/// in that order; place 2 is a watcher's. (R) Player numbers 1 and 2, game and play type 1, one server.
 pub fn setup(place: usize, accounts: [i32; 2], match_id: i32, seconds: i32) -> Vec<u8> {
     let mut body = Vec::new();
     put_headers(&mut body, SETUP_GAME, 13);
