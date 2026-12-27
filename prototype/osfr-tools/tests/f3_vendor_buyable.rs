@@ -170,7 +170,11 @@ fn farmer_wug_sells_topsoil_through_the_coin_window() {
         send(&mut gateway, &coin_buy_packet(WUG, list.fields[0], SOIL, 1));
         let after = inventory_of(&gateway);
         assert_eq!(after.coins, before.coins - price);
-        assert_eq!(count_definition(&after, SOIL), count_definition(&before, SOIL) + 1);
+        // The bag gets the pieces that are laid one by one, not the pack.
+        let (piece, pieces) = osfr_tools::farm::bought(SOIL);
+        assert_eq!((piece, pieces), (osfr_tools::farm::TOPSOIL, 100));
+        assert_eq!(count_definition(&after, piece), count_definition(&before, piece) + pieces);
+        assert_eq!(count_definition(&after, SOIL), 0);
     }
 }
 
