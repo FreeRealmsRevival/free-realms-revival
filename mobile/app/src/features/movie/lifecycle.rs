@@ -317,9 +317,9 @@ impl Lifecycle {
             game.open(LEAVE);
         }
         if !run.goals.is_empty() {
-            /// Above the bottom, the buttons of a fight.
-            const BUTTONS: f32 = 186.0;
-            let room = ui.under_corner() - BUTTONS - 12.0;
+            // Above the bottom, the buttons of a fight.
+            let buttons = if game.desk.high_buttons { 230.0 } else { 186.0 };
+            let room = ui.under_corner() - buttons - 12.0;
             let most = ((room / GOAL) as usize).clamp(3, 10);
             // What is still to be done comes first, where there is no room for all.
             let mut goals: Vec<_> = run.goals.iter().collect();

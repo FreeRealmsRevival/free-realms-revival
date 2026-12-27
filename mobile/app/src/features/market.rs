@@ -148,10 +148,9 @@ impl Market {
     /// The names of the shelves; true when another was chosen.
     fn aisles(&mut self, ui: &mut Ui, body: Rect) -> bool {
         let before = self.aisle;
-        ui.list("market.aisles", body, self.aisles.len(), ROW, |ui, i, mut place| {
+        ui.list("market.aisles", body, self.aisles.len(), ROW, |ui, i, place| {
             let (_, name, deep) = &self.aisles[i];
-            place.left(14.0 * *deep as f32);
-            if ui.choice(place, None, name, "", i == before) {
+            if ui.part(place, *deep, name, i == before) {
                 self.aisle = i;
             }
         });

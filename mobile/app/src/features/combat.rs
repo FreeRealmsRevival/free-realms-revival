@@ -383,6 +383,7 @@ impl Combat {
         let stays = |guid: &u64| self.usable(game, *guid) && game.distance(*guid).is_some_and(|away| away <= REACH);
         self.thing = self.thing.filter(stays);
         let (mut used, orb) = (None, self.orb());
+        game.desk.high_buttons = (ROW_ONE..self.bar.len()).any(|slot| self.ability(slot).is_some());
         for (slot, disc) in discs(&ui.screen).into_iter().enumerate() {
             let Some(ability) = self.ability(slot) else { continue };
             let (ready, rest) = self.rests[slot];
@@ -517,8 +518,8 @@ fn forward(game: &mut Game, on: bool) {
 /// What a controller uses the first abilities with.
 const PADS: [Button; 5] = [Button::West, Button::North, Button::RightShoulder, Button::RightTrigger, Button::RightStick];
 
-/// The plain attack in place of the action button, the abilities in an arc over it and the jump. None is
-/// higher than the goals on a phone leave room for.
+/// The plain attack in place of the action button, the abilities in an arc over it and the jump. The last
+/// three, which few have, make a second row: further to the left they would cover the player on a small phone.
 fn discs(screen: &Screen) -> [Disc; 8] {
     let [_, _, right, bottom] = screen.insets;
     let at = |x: f32, y: f32, radius: f32| Disc { center: screen.size - Vec2::new(right + x, bottom + y), radius };
@@ -528,11 +529,14 @@ fn discs(screen: &Screen) -> [Disc; 8] {
         at(98.0, 170.0, 28.0),
         at(34.0, 170.0, 24.0),
         at(226.0, 170.0, 24.0),
-        at(290.0, 110.0, 24.0),
-        at(290.0, 166.0, 24.0),
-        at(354.0, 110.0, 24.0),
+        at(34.0, 220.0, 22.0),
+        at(98.0, 220.0, 22.0),
+        at(162.0, 220.0, 22.0),
     ]
 }
+
+/// How many abilities the first row holds.
+const ROW_ONE: usize = 5;
 
 /// The action button while the attack lies in its place: beside it, for the same thumb.
 fn uses(screen: &Screen) -> Disc {
@@ -823,6 +827,8 @@ mod tests {
             for (i, a) in all.iter().enumerate() {
                 assert!(a.radius >= 22.0 && a.center.x + a.radius <= screen.size.x - screen.insets[2]);
                 assert!(a.center.y - a.radius >= 0.0);
+                // Where the player stands.
+                assert!(a.center.x - a.radius >= screen.size.x * 0.5 + 25.0);
                 for b in &all[..i] {
                     assert!(a.center.distance(b.center) >= a.radius + b.radius, "{a:?} {b:?}");
                 }

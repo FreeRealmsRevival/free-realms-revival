@@ -106,8 +106,7 @@ impl Feature for Jobs {
         let list = old::sheet(ui, body, "Job", "Rank");
         ui.list("jobs.mine", list, rows.len(), ROW, |ui, i, place| {
             let job = rows[i];
-            let right = if job.id == present { format!("now, {}", job.rank) } else { job.rank.to_string() };
-            if ui.choice(place, Some(&Icon::Image(job.icon)), &name(job.name), &right, job.id == chosen) {
+            if ui.choice(place, Some(&Icon::Image(job.icon)), &name(job.name), &job.rank.to_string(), job.id == chosen) {
                 self.chosen = Some(job.id);
             }
         });

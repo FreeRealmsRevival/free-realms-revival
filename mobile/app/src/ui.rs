@@ -1042,9 +1042,19 @@ impl<'a> Ui<'a> {
 
     /// The same in a list where one is chosen.
     pub fn choice(&mut self, rect: Rect, icon: Option<&Icon>, label: &str, right: &str, chosen: bool) -> bool {
+        self.choice_at(rect, 0.0, icon, label, right, chosen)
+    }
+
+    /// One of a list whose entries have parts: the row is as wide as the others, its words stand `deep` steps in.
+    pub fn part(&mut self, rect: Rect, deep: usize, label: &str, chosen: bool) -> bool {
+        self.choice_at(rect, 14.0 * deep as f32, None, label, "", chosen)
+    }
+
+    fn choice_at(&mut self, rect: Rect, from: f32, icon: Option<&Icon>, label: &str, right: &str, chosen: bool) -> bool {
         self.touch(rect, label, |ui, down| {
             look::row(ui, rect, chosen, down);
             let mut rest = rect.shrink(4.0);
+            rest.left(from);
             if let Some(icon) = icon {
                 let side = rest.size().y;
                 let place = rest.left(side);

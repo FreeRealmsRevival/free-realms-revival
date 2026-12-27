@@ -243,6 +243,8 @@ pub struct Desk {
     pub show_me: bool,
     /// The goals of a battle or game stand at the right edge, in place of the quest list.
     pub goals: bool,
+    /// The buttons of a fight stand in two rows: the goals above them have less room.
+    pub high_buttons: bool,
     /// Where the way on the ground to the quest's goal leads next: along the roads, not straight to the goal.
     pub ahead: Option<Vec3>,
     /// The run that the player left with the Quit button that all games share.
@@ -275,6 +277,7 @@ impl Desk {
             zone: None,
             show_me: true,
             goals: false,
+            high_buttons: false,
             ahead: None,
             given_up: None,
             shake: 0.0,
