@@ -9,6 +9,7 @@ use super::terms;
 use osfr_tools::account_store::{AccountRole, AccountStore};
 use osfr_tools::admin::{Staff, audit};
 use osfr_tools::login_auth::login_handle_hash;
+use osfr_tools::places::Report;
 use osfr_tools::{operator_terms, player_reports, server_rules};
 use serde_json::{Value, json};
 use std::fs;
@@ -62,6 +63,12 @@ pub fn status(world: &World) -> Result<u8, String> {
         println!("  Cheats        have been used in this world");
     }
     println!("  Playing now   {} of {}", status["online"], config.max_players);
+    for copy in 2..=u32::from(config.worlds) {
+        match Report::read_of(&world.accounts(), copy, now()) {
+            Some(report) => println!("  World {copy:<7} {} of {}{}", report.here.len(), report.places, if report.busy { ", and too much load" } else { "" }),
+            None => println!("  World {copy:<7} does not run! See logs/osfr-gateway-{copy}.log"),
+        }
+    }
     match (status["busy"] == true, status["load_percent"].as_f64()) {
         (true, _) => println!("  Load          too much! New players are turned away until it is less. Set max_players lower, or use a faster computer."),
         (false, Some(percent)) => println!("  Load          {percent:.0} %"),
