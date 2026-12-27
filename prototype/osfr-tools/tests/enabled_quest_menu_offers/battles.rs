@@ -2163,7 +2163,8 @@ impl Client {
                         (a.guarded_by.as_deref().is_some_and(guards)
                             || fight.actors.get(&a.key).and_then(|row| row.protection.as_ref())
                                 .is_some_and(|p| guards(&p.tag))
-                            || a.boss && matches!(battle, 13052 | 14008 | 14037 | 14083))
+                            // Hildegarde's medics heal her, and a Ninja falls to Unga with his whole hall awake.
+                            || a.boss && (id == 3958782 || matches!(battle, 13052 | 14008 | 14037 | 14041 | 14083)))
                             && fight.guid(Some(i)) == e.guid
                     });
                     let priority = if matches!(battle, 14008 | 14003 | 14037) {
@@ -2233,6 +2234,8 @@ impl Client {
                     14043 => Some("practice"),
                     14096 => Some("yeti_spot"),
                     13003 => Some("speaker"),
+                    // Oceana and Oseidon rise when somebody comes to their pool.
+                    14064 => Some("pool"),
                     _ => None,
                 } {
                     arena.position = fight.points[point][0];

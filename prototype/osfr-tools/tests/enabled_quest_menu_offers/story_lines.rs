@@ -159,6 +159,24 @@ fn play(fixture: &Fixture, client: &mut Client, id: u32, cast: &[u64]) -> Vec<bo
     }).collect()
 }
 
+/// Play a Ninja's tasks in order. One that fails is named at the end and the next starts from a new
+/// save, so one run names them all.
+fn play_line(fixture: &Fixture, line: impl IntoIterator<Item = u32>, cast: &[u64], stands: impl Fn(u32) -> Vec<bool>) {
+    let mut client = None;
+    let mut broken = vec![];
+    for id in line {
+        let mut hero = client.take().unwrap_or_else(|| hero_as(fixture, 2, id, 20));
+        let run = std::panic::AssertUnwindSafe(|| {
+            assert_eq!(play(fixture, &mut hero, id, cast), stands(id), "after {id}");
+        });
+        match std::panic::catch_unwind(run) {
+            Ok(()) => client = Some(hero),
+            Err(_) => broken.push(id),
+        }
+    }
+    assert!(broken.is_empty(), "these tasks cannot be played, each reason stands above: {broken:?}");
+}
+
 #[test]
 fn the_glade_invasion_runs_through_both_sides_to_the_last_battle() {
     const MERK: u64 = 9_500_006_008;
@@ -330,10 +348,12 @@ fn nobody_is_stuck_without_kazuo() {
         let quests = &mut state.npc_quests.as_mut().unwrap().quests;
         for id in (*CAPTURE.start()..=open).chain(extra) {
             let goals = &book.records[&id].objectives;
-            let done = if id < open { goals.len() } else if id == open { met } else { 0 };
+            // The older quest is open, though its number is lower.
+            let past = id < open && Some(id) != extra;
+            let done = if past { goals.len() } else if id == open { met } else { 0 };
             let counts = goals.iter().enumerate()
                 .map(|(i, goal)| if i < done { goal["count"].as_u64().unwrap_or(1) as u32 } else { 0 }).collect();
-            let status = if id < open { QuestStatus::Completed } else { QuestStatus::Active };
+            let status = if past { QuestStatus::Completed } else { QuestStatus::Active };
             quests.insert(id, QuestProgress { status, counts });
         }
         fixture.game(Some(state))
@@ -364,21 +384,16 @@ fn nobody_is_stuck_without_kazuo() {
 #[test]
 fn the_search_for_a_cure_goes_from_the_dojo_to_the_tavern_cellar() {
     let fixture = world(battles::battle_fixture());
-    let mut client = hero_as(&fixture, 2, 3_958_762, 20);
-    for id in 3_958_762..=3_958_771 {
-        play(&fixture, &mut client, id, &[]);
-    }
+    play_line(&fixture, 3_958_762..=3_958_771, &[], |_| vec![]);
 }
 
 /// Akari's tasks, the two scrolls that heal Kazuo, and Chloe's troubles in Blackspore.
 #[test]
 fn the_ninja_finds_rokuro_and_the_scroll_that_heals_kazuo() {
     let fixture = world(battles::battle_fixture());
-    let mut client = hero_as(&fixture, 2, 3_958_772, 20);
-    for id in (3_958_772..=3_958_785).chain([3_958_574]).chain(3_958_786..=3_958_790) {
-        // Rokuro looks for a cure while Akari gives the tasks; she sends the player after him.
-        assert_eq!(play(&fixture, &mut client, id, &[ROKURO, KAZUO]), [id >= 3_958_785 || id == 3_958_574, true], "after {id}");
-    }
+    // Rokuro looks for a cure while Akari gives the tasks; she sends the player after him.
+    let line = (3_958_772..=3_958_785).chain([3_958_574]).chain(3_958_786..=3_958_790);
+    play_line(&fixture, line, &[ROKURO, KAZUO], |id| vec![id >= 3_958_785 || id == 3_958_574, true]);
 }
 
 /// Rokuro is away from his farewell to his rescue only, and giving either quest up undoes it.
