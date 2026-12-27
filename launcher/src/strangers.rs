@@ -85,10 +85,7 @@ impl Strangers {
             return true;
         }
         // One spelling per address, so `[2606:0::1]` is not a new server.
-        let broker = broker
-            .trim()
-            .parse::<std::net::SocketAddr>()
-            .map_or_else(|_| broker.trim().to_owned(), |a| a.to_string());
+        let broker = Address::parse(broker).map_or_else(|| broker.trim().to_owned(), |a| a.to_string());
         let new = identity.map(|id| hex(&id));
         let caution = match (self.known.get(&broker), new) {
             (Some(old), Some(new)) if *old != new => Caution::Changed {

@@ -269,7 +269,7 @@ fn unix_time(text: &str) -> Option<u64> {
 /// (AUTH2 type 3). The identity alone is public, so a copycat could show it.
 pub fn prove(broker: &str, identity: &[u8; 32], listing_key: &str) -> Result<()> {
     let refused = || "This server could not prove that it is the one on the list, so the launcher did not connect. It may be switched off, or someone else may be using its address.".to_owned();
-    let address: SocketAddr = broker.trim().parse().map_err(|_| refused())?;
+    let address = crate::address::find(broker).map_err(|_| refused())?;
     let key: Vec<u8> = (0..listing_key.len())
         .step_by(2)
         .map_while(|i| u8::from_str_radix(listing_key.get(i..i + 2)?, 16).ok())

@@ -154,6 +154,10 @@ these ports from your router to this PC, or open them at your server host: **UDP
 20043 and 17782** (17782 is the card game). The realm listens on every network address, players join at `<your public IP>:20042` with the server
 identity from **Copy join details**, and your own game keeps using this PC directly, so it works even when the
 router cannot loop back to its own public address. The same account limits, whitelist and key-pair logins apply.
+A friend can also type a host name that leads to that IP, such as `friend.example.org:20042`, if your address changes
+often and you have such a name. The launcher looks it up at each start (`src/address.rs`), takes no answer that means this
+computer, sends the login and the game to the same IP, and still refuses any server without the identity that was joined.
+Join details and the public list keep the IP address.
 The game's own network traffic is not encrypted (the original client's protocol); logins never send a password.
 
 ### No client yet?

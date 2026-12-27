@@ -1,8 +1,10 @@
 //! (R) Per-server key-pair login, per notes/Research/Key-pair Login Contract.md.
 //! This is reconstructed authentication, not the historical account service.
-//! Brokers are IP literals: loopback, LAN, VPN or, since L075, a public (port-forwarded or hosted) realm.
+//! Brokers are on loopback, a LAN, a VPN or, since L075, a public (port-forwarded or hosted) realm; `address.rs`
+//! looks up the ones with a name.
 
 use crate::SessionToken;
+use crate::address::{self, Address};
 use crate::account_link::{self, Session, Wanted};
 use ed25519_dalek::{Signer, SigningKey};
 use serde::{Deserialize, Serialize};
@@ -25,6 +27,7 @@ const EXCHANGE_TIMEOUT: Duration = Duration::from_secs(3);
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuthError {
     ServerUnreachable,
+    NameNotFound,
     WrongServerIdentity,
     Refused,
     TryLater,
@@ -56,6 +59,7 @@ impl fmt::Display for AuthError {
             Self::Banned(_) => "This server has banned you.",
             Self::CannotSave => "This server cannot save anything right now, so the game was not started: nothing you do would be kept. The disk of its computer is probably full. If it is your own world, free some space on this computer, then press PLAY again. Else tell the person who runs the server.",
             Self::ServerUnreachable => "This server does not answer. It may be offline. Try again later, or ask the person who runs it.",
+            Self::NameNotFound => "The address of this server was not found. Check the spelling and your internet connection, or ask the person who runs it.",
             Self::WrongServerIdentity => "This is not the server you joined before. Ask the person who runs it, outside the game.",
             // AUTH2 deliberately gives no separate unknown/disabled/locked status.
             Self::Refused => "The server refused the login. Try again later, or ask the person who runs it.",
@@ -127,7 +131,7 @@ impl Profile {
         Ok(profile)
     }
 
-    fn validate(&self) -> Result<SocketAddr, AuthError> {
+    fn validate(&self) -> Result<Address, AuthError> {
         valid_id(&self.id)?;
         if self.display_name.trim().is_empty()
             || self.display_name.len() > 80
@@ -140,16 +144,7 @@ impl Profile {
         {
             return Err(AuthError::InvalidProfile);
         }
-        crate::validate_endpoint(&self.broker_endpoint).map_err(|_| AuthError::InvalidProfile)?;
-        // Literal addresses avoid an unbounded system DNS resolver and rebinding.
-        let address: SocketAddr = self
-            .broker_endpoint
-            .parse()
-            .map_err(|_| AuthError::InvalidProfile)?;
-        if !broker_ip_allowed(address.ip()) {
-            return Err(AuthError::InvalidProfile);
-        }
-        Ok(address)
+        Address::parse(&self.broker_endpoint).ok_or(AuthError::InvalidProfile)
     }
 }
 
@@ -497,12 +492,20 @@ pub(crate) fn exchange(address: SocketAddr, body: &[u8]) -> Result<Zeroizing<[u8
 
 /// Two AUTH2 exchanges, exact W94 transcript; token stays in memory. No retries.
 pub fn login(profile: &Profile) -> Result<SessionToken, AuthError> {
+    login_beside(profile, None)
+}
+
+/// [`login`] for a game that goes to `realm`, which was found at that IP address. A name that both have is not looked
+/// up again: the computer that proves its identity here is the one the game then goes to.
+pub fn login_beside(profile: &Profile, realm: Option<(&Address, IpAddr)>) -> Result<SessionToken, AuthError> {
     let address = profile.validate()?;
+    let beside = realm.filter(|(realm, _)| realm.host == address.host);
     // Bind selection to the persisted trusted endpoint, pin and account, rather
     // than allowing a peer or an accidental UI edit to select another key.
     if load_profile(&profile.id)? != *profile {
         return Err(AuthError::InvalidProfile);
     }
+    let address = beside.map_or_else(|| address.resolve(), |(_, ip)| Ok(SocketAddr::new(ip, address.port)))?;
     login_with(profile, address, account_link::ISSUER_URL)
 }
 
@@ -535,13 +538,7 @@ pub fn login_local(profile_id: &str, broker: SocketAddr) -> Result<SessionToken,
 /// for the player to compare with the host's before a profile pins it. Trust on first use, by
 /// the player's choice; every later login refuses any other identity.
 pub fn fetch_identity(broker: &str) -> Result<[u8; 32], AuthError> {
-    let address: SocketAddr = broker
-        .trim()
-        .parse()
-        .map_err(|_| AuthError::InvalidProfile)?;
-    if !broker_ip_allowed(address.ip()) {
-        return Err(AuthError::InvalidProfile);
-    }
+    let address = address::find(broker)?;
     let mut request = b"AUTH2\x01".to_vec();
     request.extend(10u32.to_le_bytes());
     request.extend(b"join-check");
@@ -561,10 +558,7 @@ pub fn fetch_things(broker: &str) -> Result<Vec<u8>, AuthError> {
 }
 
 fn fetch(broker: &str, kind: u8, most: usize) -> Result<Vec<u8>, AuthError> {
-    let address: SocketAddr = broker.trim().parse().map_err(|_| AuthError::InvalidProfile)?;
-    if !broker_ip_allowed(address.ip()) {
-        return Err(AuthError::InvalidProfile);
-    }
+    let address = address::find(broker)?;
     let mut stream = TcpStream::connect_timeout(&address, CONNECT_TIMEOUT)
         .map_err(|_| AuthError::ServerUnreachable)?;
     let start = Instant::now();
