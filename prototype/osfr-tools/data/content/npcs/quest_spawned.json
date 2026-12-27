@@ -42704,6 +42704,12 @@
             "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
           }
         ],
+        "composite_effect_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The tall flame of the video; the effect id is chosen."
+          }
+        ],
         "model_file_name": [
           {
             "kind": "video",

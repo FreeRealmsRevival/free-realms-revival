@@ -1249,7 +1249,9 @@
   {"npc_id": 9500005997, "name": "Penge", "town": "spawned", "string_ids": [6303762]},
   {"npc_id": 9500005998, "name": "Pengi", "town": "spawned", "string_ids": [6303763]},
   {"npc_id": 9500005999, "name": "Pengy", "town": "spawned", "string_ids": [6303764]},
-  {"npc_id": 9500006000, "name": "Penga", "town": "spawned", "string_ids": [6303765]}
+  {"npc_id": 9500006000, "name": "Penga", "town": "spawned", "string_ids": [6303765]},
+  {"npc_id": 9500006029, "name": "Advance Scout Herbert", "town": "spawned", "string_ids": [6303768]},
+  {"npc_id": 9500006030, "name": "Advance Scout Hilda", "town": "spawned", "string_ids": [6303769]}
  ],
  "texts": {
   "6300000": "I hide the eggs, I count the eggs, and I still find one in my shoe every spring.",
@@ -3115,6 +3117,8 @@
   "6303764": "Wonk! *looks suspicious of your shoes*",
   "6303765": "Squonk! *flaps, goes nowhere, flaps again*",
   "6303766": "They call me the Phoenix. I've burned a lot of dinners to earn it.",
-  "6303767": "Every scroll has a secret. Most of the time it's mice."
+  "6303767": "Every scroll has a secret. Most of the time it's mice.",
+  "6303768": "This boulder makes a fine lookout. Nobody ever counts the rock.",
+  "6303769": "Shh. If the bandits can't hear you, they can't find you."
  }
 }
