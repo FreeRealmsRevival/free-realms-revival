@@ -221,8 +221,8 @@ pub fn answers(ui: &mut Ui, rect: Rect) -> Rect {
     ground
 }
 
-/// An answer in that bubble: a star and the words.
-pub fn answer(ui: &mut Ui, rect: Rect, label: &str, on: bool) -> bool {
+/// An answer in that bubble: the picture of what it is, a star for words alone, and the words.
+pub fn answer(ui: &mut Ui, rect: Rect, icon: Option<&Icon>, label: &str, on: bool) -> bool {
     let draw = |ui: &mut Ui, down: bool| {
         if down {
             ui.hud.rounded(rect.shrink(1.0), 5.0, [0.07, 0.15, 0.32, 0.55]);
@@ -231,7 +231,8 @@ pub fn answer(ui: &mut Ui, rect: Rect, label: &str, on: bool) -> bool {
         words.left(8.0);
         let star = words.left(28.0);
         let color = if on { WHITE } else { [1.0, 1.0, 1.0, 0.45] };
-        ui.tinted(Rect::around(star.center(), Vec2::splat(26.0)), &Icon::file("icon_UI_jobs_star01_64.dds"), color);
+        let (size, star_only) = (if icon.is_some() { 34.0 } else { 26.0 }, Icon::file("icon_UI_jobs_star01_64.dds"));
+        ui.tinted(Rect::around(star.center(), Vec2::splat(size)), icon.unwrap_or(&star_only), color);
         words.left(GAP);
         words.right(6.0);
         ui.two_lines(words, Face::Title, 18.0, if on { WHITE } else { [0.85, 0.90, 0.96, 0.8] }, label);
@@ -324,6 +325,13 @@ pub fn slot(ui: &mut Ui, rect: Rect, icon: &Icon) {
 /// The green button of a card.
 pub fn green(ui: &mut Ui, rect: Rect, label: &str, on: bool) -> bool {
     square(ui, rect, label, on, ["img13290329020667210060.dds", "img3823693707280150728.dds"], [0.25, 0.50, 0.18, 1.0])
+}
+
+/// The same, pressed for good: this is so already.
+pub fn held(ui: &mut Ui, rect: Rect, label: &str) {
+    piece(ui, rect, "img3823693707280150728.dds", cut([64.0; 2], [1.0; 2], [62.0; 2], [14.0; 4]), 0.6, [0.17, 0.36, 0.12, 1.0]);
+    ui.line(rect.shrink(4.0), Face::Title, 17.0, WHITE, label, 0.5);
+    ui.cover(rect);
 }
 
 /// The red one, for what takes something away.

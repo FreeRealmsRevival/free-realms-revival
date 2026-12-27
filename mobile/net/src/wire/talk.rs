@@ -21,7 +21,7 @@ const MAX_CHOICES: u32 = 128;
 pub struct Choice {
     /// What to answer with.
     pub id: i32,
-    /// In a menu its picture, an image set that tells what kind of row it is; else 0.
+    /// In a menu its picture, a row of `Images.txt` that tells what kind of row it is; else 0.
     pub icon: i32,
     pub text: i32,
 }

@@ -6,11 +6,12 @@ use crate::{
     feature::{Action, Desk, Feature, Game, Open},
     features::games::ways::Names,
     fonts::Face,
+    ground,
     hud::{GOLD, Rect},
     icons::Icon,
     pad::Button,
     input::{Disc, Mode},
-    stage::{On, Shape},
+    stage::{On, Shape, Shot},
     ui::{ROW, TEXT, Ui},
     worlds,
 };
@@ -25,7 +26,7 @@ use freerealms_net::{
         talk::{self, Choice, Dialogue, GOODBYE_CHOICE, Menu},
     },
 };
-use glam::Vec2;
+use glam::{Vec2, Vec3};
 use std::collections::{HashMap, HashSet};
 
 /// (R) The server answers a click from up to 12 m.
@@ -78,6 +79,8 @@ struct Panel {
     text: String,
     /// The last one ends the talk; it stays on the screen while the others are scrolled.
     answers: Vec<(String, Answer)>,
+    /// The picture of each answer, a row of `Images.txt`, as far as there are any.
+    icons: Vec<i32>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -123,6 +126,8 @@ pub struct Talk {
     shops: HashSet<u64>,
     /// Whom the button was about in the last frame.
     held: Option<u64>,
+    /// Whom the camera was turned to for a talk.
+    seen: Option<u64>,
 }
 
 impl Talk {
@@ -378,6 +383,7 @@ impl Feature for Talk {
             };
             game.say(line);
         }
+        self.look(game);
         self.held = self.meant(game);
         game.desk.meant = self.held.filter(|_| game.desk.mode() == Mode::Walk);
         match game.desk.meant {
@@ -452,20 +458,25 @@ impl Feature for Talk {
         const TITLE: f32 = 24.0;
         const RIMS: Vec2 = Vec2::new(51.0, 18.0);
         const OVER: f32 = 8.0;
+        /// From the tip to the middle of the head.
+        const BESIDE_HEAD: f32 = 34.0;
         let Some((with, panel)) = &self.open else { return };
         ui.cover(Rect { min: Vec2::ZERO, max: ui.screen.size });
         let safe = ui.safe();
         let Some(((goodbye, end), others)) = panel.answers.split_last() else { return };
         let most = panel.answers.iter().map(|(label, _)| ui.hud.width(Face::Title, 18.0, label)).fold(0.0, f32::max);
-        // As long as the words need. The tip ends before the small map.
+        // As long as the words need. The tip ends before the small map, and beside the head of who speaks.
+        let head = game.person(*with).and_then(|person| game.view.point(person.top() - Vec3::Y * 0.5));
+        let head = head.filter(|at| at.x > safe.min.x + 360.0 && at.x < safe.max.x);
         let right = safe.max.x - if ui.compact() { 108.0 } else { 154.0 };
+        let right = head.map_or(right, |at| right.min(at.x - BESIDE_HEAD));
         let long = panel.text.lines().map(|line| ui.hud.width(Face::Body, TEXT, line)).fold(0.0, f32::max);
         let long = long.max(ui.hud.width(Face::Title, 19.0, &panel.title)).max(most + 60.0) + RIMS.x + 10.0;
         let wide = long.clamp(320.0, 560.0).min(right - safe.min.x);
         let words = ui.measure(wide - RIMS.x - 8.0, &panel.text);
         let rows = others.len() as f32 * ROW;
         let lower = rows + ROW + 48.0;
-        let upper = words + TITLE + RIMS.y + OVER;
+        let upper = (words + TITLE + RIMS.y + OVER).ceil() + 1.0;
         // Where both do not fit, the words keep a few lines and the answers two rows; both can be scrolled.
         let room = safe.size().y;
         let least = upper.min(TITLE + RIMS.y + OVER + 60.0);
@@ -473,6 +484,12 @@ impl Feature for Talk {
         let upper = upper.min(room - lower + OVER);
         let middle = safe.center().min(Vec2::new(right - wide * 0.5, f32::MAX));
         let mut frame = Rect::around(middle, Vec2::new(wide, upper + lower - OVER));
+        if let Some(at) = head {
+            // The tip is in the middle of the white bubble's height.
+            let lowest = (safe.max.y - frame.size().y).max(safe.min.y);
+            let min = Vec2::new(right - wide, (at.y - upper * 0.5).clamp(safe.min.y, lowest));
+            frame = Rect::new(min, frame.size());
+        }
         let said = Rect { max: Vec2::new(frame.max.x, frame.min.y + upper), ..frame };
         let mut body = old::bubble(ui, said);
         body.max.y -= OVER;
@@ -486,13 +503,14 @@ impl Feature for Talk {
         let blue = frame.left((most + 74.0).clamp(260.0, wide - 30.0));
         let mut body = old::answers(ui, blue);
         let mut chosen = None;
-        if old::answer(ui, body.bottom(ROW), goodbye, true) {
+        if old::answer(ui, body.bottom(ROW), None, goodbye, true) {
             chosen = Some((*with, end.clone()));
         }
         ui.soft = [0.36, 0.52, 0.68, 1.0];
         ui.list("talk.answers", body, others.len(), ROW, |ui, i, row| {
             let (label, answer) = &others[i];
-            if old::answer(ui, row, label, *answer != Answer::Undrawn) {
+            let icon = panel.icons.get(i).map(|&id| Icon::Image(id)).filter(Icon::named);
+            if old::answer(ui, row, icon.as_ref(), label, *answer != Answer::Undrawn) {
                 chosen = Some((*with, answer.clone()));
             }
         });
@@ -529,6 +547,49 @@ impl Feature for Talk {
             self.open = None;
         }
     }
+}
+
+impl Talk {
+    /// While a talk goes on, the camera shows who speaks at the right, beside what they say.
+    fn look(&mut self, game: &mut Game) {
+        // The server closes a text before it shows the next one.
+        let between = self.closed.as_ref().map(|(guid, _)| *guid);
+        let between = between.or_else(|| Some(self.asked.as_ref().filter(|asked| !asked.enough)?.guid));
+        let with = self.open.as_ref().map(|(guid, _)| *guid).or(between.filter(|guid| self.seen == Some(*guid)));
+        if with.is_some() && with == self.seen {
+            return;
+        }
+        self.seen = with;
+        match with.and_then(|guid| portrait(game, guid)) {
+            Some(shot) => game.shoot(shot),
+            None => game.unshoot(),
+        }
+    }
+}
+
+/// A camera on somebody who speaks, from the side of the player and past them; none where walls leave
+/// no place for it.
+fn portrait(game: &Game, guid: u64) -> Option<Shot> {
+    /// (R) How far it stands from them, in their heights, and at the least and the most.
+    const AWAY: (f32, f32, f32) = (2.3, 4.2, 14.0);
+    /// (R) How far right they stand: 0 is the middle of the screen and 1 its edge.
+    const RIGHT: f32 = 0.58;
+    const FOV: f32 = 1.0;
+    let person = game.person(guid)?;
+    let tall = person.top().y - person.feet.y;
+    let chest = person.feet + Vec3::Y * tall * 0.6;
+    let to_me = (game.player.feet - person.feet).with_y(0.0).try_normalize()?;
+    let away = (tall * AWAY.0).clamp(AWAY.1, AWAY.2);
+    let grounds = game.world?.regions().map(|region| &region.ground);
+    // Turned this way the player stands at the left of the picture; else the other way.
+    let way = [0.6, 0.9, 0.3, -0.6, -0.9].into_iter().map(|turn: f32| {
+        (glam::Quat::from_rotation_y(turn) * to_me + Vec3::Y * 0.12).normalize()
+    });
+    let way = way.into_iter().find(|way| ground::clear(grounds.clone(), chest, *way, away + 0.4) > away + 0.3)?;
+    let aspect = game.view.size.x / game.view.size.y.max(1.0);
+    let right = (-way).cross(Vec3::Y).normalize();
+    let target = chest - right * (RIGHT * (FOV * 0.5).tan() * aspect * away);
+    Some(Shot { eye: chest + way * away, target, fov_y: FOV, alone: None })
 }
 
 /// What a packet means for a talk; `None` when it cannot be read.
@@ -600,15 +661,16 @@ fn menu(menu: &Menu, name: &str, undrawn: impl Fn(&Choice) -> bool) -> Reply {
         if undrawn(choice) { (format!("{row} {NOT_YET}"), Answer::Undrawn) } else { (row.clone(), Answer::Pick(request, row)) }
     };
     let mut answers: Vec<_> = menu.choices.iter().map(answer).collect();
-    answers.push(("Close".into(), Answer::Close));
-    Reply::Show(Panel { title: name.into(), text: String::new(), answers })
+    answers.push(("Goodbye".into(), Answer::Close));
+    let icons = menu.choices.iter().map(|choice| choice.icon).collect();
+    Reply::Show(Panel { title: name.into(), text: String::new(), answers, icons })
 }
 
 /// The question before something that cannot be undone. "Keep it" stands where the finger was.
 fn sure(before: Panel, request: Vec<u8>) -> Panel {
     let title = before.title.clone();
     let keep = ("Keep it".into(), Answer::Back(Box::new(before)));
-    Panel { title, text: "Delete this letter?".into(), answers: vec![keep, ("Delete it".into(), Answer::Send(request))] }
+    Panel { title, text: "Delete this letter?".into(), answers: vec![keep, ("Delete it".into(), Answer::Send(request))], icons: Vec::new() }
 }
 
 fn dialogue(dialogue: &Dialogue, name: &str, undrawn: impl Fn(&Choice) -> bool) -> Panel {
@@ -621,12 +683,13 @@ fn dialogue(dialogue: &Dialogue, name: &str, undrawn: impl Fn(&Choice) -> bool) 
         }
     };
     let (goodbye, others): (Vec<_>, Vec<_>) = dialogue.choices.iter().partition(|choice| choice.id == GOODBYE_CHOICE);
+    let icons = others.iter().map(|choice: &&Choice| choice.icon).collect();
     let mut answers: Vec<_> = others.into_iter().chain(goodbye.iter().copied()).map(answer).collect();
     if goodbye.is_empty() {
-        answers.push(("Close".into(), Answer::Close));
+        answers.push(("Goodbye".into(), Answer::Close));
     }
     let said = text(dialogue.text).filter(|text| !text.is_empty());
-    Panel { title: name.into(), text: said.unwrap_or_else(|| format!("{name} has nothing to say.")), answers }
+    Panel { title: name.into(), text: said.unwrap_or_else(|| format!("{name} has nothing to say.")), answers, icons }
 }
 
 #[cfg(test)]

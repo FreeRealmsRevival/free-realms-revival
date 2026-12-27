@@ -254,6 +254,11 @@ pub struct Desk {
 }
 
 impl Desk {
+    /// Whether somebody talks with the player, who then does not walk.
+    pub fn talks(&self) -> bool {
+        self.screens.shown().iter().any(|open| open.owner == "talk")
+    }
+
     pub fn new(follow: Follow) -> Self {
         Self {
             screens: Screens::default(),

@@ -1584,10 +1584,7 @@ impl App {
     /// Where the lines stand that were said: at the left over the stick, beside everything else. `None`
     /// while a window is open or panels leave no room.
     fn said_room(&self) -> Option<Rect> {
-        if self.desk.screens.window().is_some() {
-            return None;
-        }
-        if self.quiet {
+        if self.desk.screens.window().is_some() || self.desk.talks() || self.quiet {
             return None;
         }
         // Over the chat's corner, and no higher than under the portrait.
@@ -1639,7 +1636,7 @@ impl App {
         }
         let selected = self.desk.selected.or(self.desk.meant);
         let mode = self.input.mode();
-        let controls = (self.show_controls || self.input.touched) && !matches!(mode, Mode::Window | Mode::Board);
+        let controls = (self.show_controls || self.input.touched) && !matches!(mode, Mode::Window | Mode::Board) && !self.desk.talks();
         // Nothing shines through a panel or a button.
         let mut covered = self.ui.taken();
         if controls && self.input.buttons() {

@@ -97,7 +97,7 @@ impl Journal {
         let mut foot = body.bottom(ROW);
         body.bottom(GAP);
         let name = title(quest.name);
-        for line in ui.hud.wrap(Face::Title, 17.0, &name, body.size().x).iter().take(2) {
+        for line in ui.hud.wrap(Face::Title, 17.0, &name, body.size().x).iter().take(3) {
             ui.line(body.top(21.0), Face::Title, 17.0, GOLD, line, 0.5);
         }
         ui.hud.rounded(body.top(5.0).bottom(1.0), 0.0, [0.45, 0.62, 0.86, 0.6]);
@@ -140,6 +140,10 @@ impl Journal {
         if opening::stage_of(quest.id).is_none() && old::red(ui, foot, "Give up") {
             self.leaving = Some(quest.id);
         }
-        old::green(ui, follow, if followed { "Following" } else { "Follow" }, !followed).then_some(Wish::Track(quest.id))
+        if followed {
+            old::held(ui, follow, "Following");
+            return None;
+        }
+        old::green(ui, follow, "Follow", true).then_some(Wish::Track(quest.id))
     }
 }

@@ -303,7 +303,7 @@ impl Shop {
             lines.push((WHITE, format!("You have {owned}.")));
         }
         if !selling {
-            self.colors(game, ui, &mut body, &what);
+            self.colors(game, ui, &mut body, foot.max.y, &what);
         }
         lines.extend(text(what.description).map(|words| (FAINT, words)));
         let wide = body.size().x - 8.0;
@@ -318,8 +318,8 @@ impl Shop {
     }
 
     /// The colours it can be bought in, with its own as the first. They take the place of the
-    /// description where there is no room for both.
-    fn colors(&mut self, game: &Game, ui: &mut Ui, body: &mut Rect, what: &Definition) {
+    /// description where there is no room for both, and then all of it down to `low`.
+    fn colors(&mut self, game: &Game, ui: &mut Ui, body: &mut Rect, low: f32, what: &Definition) {
         let palette = self.stock.iter().find(|goods| goods.item == what.id).map_or(0, |goods| goods.palette);
         if !what.tintable || self.plain.contains(&what.id) {
             return;
@@ -333,7 +333,10 @@ impl Shop {
         let across = (body.size().x / CELL).floor().max(1.0);
         let high = (tints.len() as f32 / across).ceil() * CELL;
         let both = body.size().y > high + 60.0;
-        let place = body.top(if both { high } else { body.size().y });
+        let mut place = body.top(if both { high } else { body.size().y });
+        if !both {
+            place.max.y = low.min(place.min.y + high).max(place.max.y) - 4.0;
+        }
         ui.grid("shop.colors", place, tints.len(), Vec2::splat(CELL), |ui, i, cell| {
             let tint = tints[i];
             let label = if i == 0 { "Original color".into() } else { format!("Color {i}") };
