@@ -48638,12 +48638,12 @@
         0.0,
         0.20178
       ],
-      "placement": "legacy_data",
-      "placement_source": "legacy_data_spawn",
-      "placement_confidence": "high",
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "Legacy built-content spawn coordinates, the body of spawn 100000002439 in npc_spawns_extra.json, which stood there before.",
+      "position_reason": "(R) The body of spawn 100000002439 in npc_spawns_extra.json, which stood there before.",
       "source": [
         {
           "kind": "client",
@@ -48835,20 +48835,20 @@
         ],
         "placement": [
           {
-            "kind": "legacy-data",
-            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1182; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2439 (ModelId=321, ModelFileName=human_f_diana.adr, NameId=None)."
+            "kind": "reconstructed",
+            "evidence": "(R) The body of spawn 100000002439 in npc_spawns_extra.json, which stood there before."
           }
         ],
         "placement_source": [
           {
-            "kind": "legacy-data",
-            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1182; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2439 (ModelId=321, ModelFileName=human_f_diana.adr, NameId=None)."
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
           }
         ],
         "placement_confidence": [
           {
-            "kind": "legacy-data",
-            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1182; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2439 (ModelId=321, ModelFileName=human_f_diana.adr, NameId=None)."
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
           }
         ],
         "placement_candidates": [
@@ -48865,8 +48865,8 @@
         ],
         "position_reason": [
           {
-            "kind": "legacy-data",
-            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1182; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2439 (ModelId=321, ModelFileName=human_f_diana.adr, NameId=None)."
+            "kind": "reconstructed",
+            "evidence": "(R) The body of spawn 100000002439 in npc_spawns_extra.json, which stood there before."
           }
         ],
         "heading": [
@@ -48947,12 +48947,12 @@
         0.0,
         0.311863
       ],
-      "placement": "legacy_data",
-      "placement_source": "legacy_data_spawn",
-      "placement_confidence": "high",
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "Legacy built-content spawn coordinates, the body of spawn 100000002438 in npc_spawns_extra.json, which stood there before.",
+      "position_reason": "(R) The body of spawn 100000002438 in npc_spawns_extra.json, which stood there before.",
       "source": [
         {
           "kind": "client",
@@ -49144,20 +49144,20 @@
         ],
         "placement": [
           {
-            "kind": "legacy-data",
-            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1181; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2438 (ModelId=330, ModelFileName=sprite_tinklycrown_m.adr, NameId=15427)."
+            "kind": "reconstructed",
+            "evidence": "(R) The body of spawn 100000002438 in npc_spawns_extra.json, which stood there before."
           }
         ],
         "placement_source": [
           {
-            "kind": "legacy-data",
-            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1181; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2438 (ModelId=330, ModelFileName=sprite_tinklycrown_m.adr, NameId=15427)."
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
           }
         ],
         "placement_confidence": [
           {
-            "kind": "legacy-data",
-            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1181; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2438 (ModelId=330, ModelFileName=sprite_tinklycrown_m.adr, NameId=15427)."
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
           }
         ],
         "placement_candidates": [
@@ -49174,8 +49174,8 @@
         ],
         "position_reason": [
           {
-            "kind": "legacy-data",
-            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1181; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2438 (ModelId=330, ModelFileName=sprite_tinklycrown_m.adr, NameId=15427)."
+            "kind": "reconstructed",
+            "evidence": "(R) The body of spawn 100000002438 in npc_spawns_extra.json, which stood there before."
           }
         ],
         "heading": [
