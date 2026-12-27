@@ -286,6 +286,6 @@
     {"kind": "wiki", "evidence": "Bone Bog Cemetery: level 5, three skeletons, five wraiths with Banshee, 306 stars or less, 112-coin wheel slot and profession equipment."},
     {"kind": "reference", "evidence": "Community Sanctuary Npcs.json 46088–91 for Digger, Raven and Necromancer model references. The normal final boss is the recorded Banshee."},
     {"kind": "reconstructed", "evidence": "(R) L1410: manual scripts/dungeon_fights.py mapping. 141/144 minimaps registered in 60–352 s. Last two skeleton positions inferred from matching grave props; packs inferred from red clusters, not individual spawn proof. Approach trigger and balance reconstructed. XP uses the cap. No unbound Mystery Pack, gender-only items or unverified member bonus. Not a seasonal script or native signoff. North_2 sits 1 m farther along Z, clear of the bs_gravestone_02 collision at 578,630."},
-    {"kind": "reconstructed", "evidence": "(R) alone_damage_percent 40: tests/battle_count.rs, a careful simulated Brawler alone at level 5. At 100 it won 0 of 4 tries without potions and 0 of 4 with five; at 40, 19 of 20 and 20 of 20. A shared run keeps the full damage; allowed knockouts, XP and rewards are unchanged. Local balance."}
+    {"kind": "reconstructed", "evidence": "(R) alone_damage_percent 40: tests/battle_count.rs, a careful simulated Brawler alone at level 5. At 100 it won 0 of 4 tries without potions and 0 of 4 with five; at 40, 19 of 20 and 20 of 20. Two or more in the battle take the full damage; allowed knockouts, XP and rewards are unchanged. Local balance."}
   ]
 }
