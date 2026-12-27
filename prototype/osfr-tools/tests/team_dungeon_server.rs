@@ -421,3 +421,43 @@ fn nobody_is_asked_back_in_by_people_they_blocked() {
     rig.pump(Duration::from_millis(1_500));
     assert!(!rig.has_invite(B));
 }
+
+/// The last crystal called the next wave and sent the warden to sleep: nine of ten test players
+/// saw neither, because the answer to a click went only to who clicked.
+#[test]
+fn a_click_that_sends_a_wave_shows_it_to_the_whole_group() {
+    let mut fight = dungeon(10, 180);
+    fight["kinds"]["crate"] = json!({
+        "definition_id": 7011, "name": "Crate", "name_id": 1, "model_id": 3, "rank": "object", "side": "ally",
+        "interact": {"cursor": 17, "single_use": true, "goal": "crate"}});
+    let wheel = |at: Value, dormant: bool| json!({"definition": "wheel", "at": at, "dormant": dormant});
+    fight["actors"] = json!({
+        "a_comes": wheel(json!([139, 0.15, 160]), true),
+        "b_goes": wheel(json!([141, 0.15, 160]), false),
+        "crate": {"definition": "crate", "at": [134, 0.6, 136]},
+        "wheel": wheel(json!([137, 0.15, 160]), false)
+    });
+    fight["objectives"] = json!([
+        {"id": "crate", "kind": "destroy", "target": {"actor": "crate"}, "primary": true},
+        {"id": "main", "kind": "defeat", "target": {"actor": "wheel"}, "primary": true}
+    ]);
+    fight["script"] = json!([{"id": "next", "when": {"objective_done": {"id": "crate"}}, "once": true, "do": [
+        {"wake": {"tag": "actor:a_comes"}}, {"leave": {}, "on": "actor:b_goes"}]}]);
+    let mut rig = Rig::party_with_fight(2, &fight);
+    let run = rig.starts_battle(A);
+    joins(&mut rig, B, run);
+    rig.settle();
+    let [comes, goes, cask] = [1, 2, 3].map(|slot| 0x4647_u64 << 48 | u64::from(BATTLE) << 8 | slot);
+    rig.sends(A, &[&[26, 0, 8, 0][..], &cask.to_le_bytes(), &[0]].concat());
+    let told = |rig: &Rig, who: usize, sub: u8, at: usize, actor: u64| {
+        rig.inbox[who].iter()
+            .filter(|m| m.starts_with(&[35, 0, sub, 0]) && m.get(at..at + 8) == Some(&actor.to_le_bytes()[..]))
+            .count()
+    };
+    rig.until("the wave on both screens", |rig| (0..2).all(|who| told(rig, who, 2, 4, comes) > 0));
+    rig.pump(Duration::from_millis(600));
+    for who in 0..2 {
+        assert_eq!(told(&rig, who, 2, 4, comes), 1, "player {who}: the wave comes once");
+        assert_eq!(told(&rig, who, 3, 6, goes), 1, "player {who}: the other one is gone");
+    }
+}
