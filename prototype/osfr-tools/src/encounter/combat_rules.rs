@@ -226,9 +226,10 @@ impl CombatRules {
     }
 
     /// How long the body of a beaten enemy lies before it fades. Only the client waits: here the
-    /// enemy is gone at once. (R) A hut or an egg has no fall, so it would stand there whole.
-    pub(super) fn death_delay(&self, field: bool, rank: Option<Rank>) -> u32 {
-        if rank == Some(Rank::Object) {
+    /// enemy is gone at once. (R) A hut, or an actor tagged `no_fall`, has no clip to fall with
+    /// and would stand there whole.
+    pub(super) fn death_delay(&self, field: bool, actor: &Actor) -> u32 {
+        if actor.rank == Some(Rank::Object) || actor.tags.iter().any(|tag| tag == "no_fall") {
             0
         } else if field {
             self.death_delay_ms.field

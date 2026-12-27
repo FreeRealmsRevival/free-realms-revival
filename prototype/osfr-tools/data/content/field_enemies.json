@@ -7280,6 +7280,7 @@
       "model_id": 387,
       "name_id": 410359,
       "name": "Combat Dummy",
+      "tags": ["no_fall"],
       "texture_alias": "",
       "position": [
         537.5,
@@ -7306,7 +7307,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Beside Tom Hammer, with the body of the Practice Dummies; its values are chosen so low that anybody can win. Seen only by the player on this quest; leaves a player alone who walks past."
+          "evidence": "(R) Beside Tom Hammer, with the body of the Practice Dummies; its values are chosen so low that anybody can win. no_fall: sg_practicedummy_nodes_01.adr has no clips. Seen only by the player on this quest; leaves a player alone who walks past."
         }
       ]
     }

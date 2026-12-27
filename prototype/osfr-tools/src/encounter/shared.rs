@@ -419,7 +419,7 @@ impl SharedFieldState {
         let guid = crate::le::u64(packet, 6)?;
         let beaten = (self.field_sim.enemies.iter())
             .find(|f| f.actor.guid == guid && f.state.health == 0)?;
-        Some(self.wire.death(guid, self.rules.death_delay(true, beaten.actor.rank)))
+        Some(self.wire.death(guid, self.rules.death_delay(true, &beaten.actor)))
     }
 }
 

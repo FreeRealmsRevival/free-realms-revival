@@ -123,13 +123,14 @@ fn a_broken_view_ends_only_that_player() {
     assert!(server.membership.frozen_field(0).is_none(), "the field goes on");
 }
 
-/// What one player is told about the enemy: `None` for its removal, else the health it is shown with.
+/// What one player is told about the enemy: `None` for its removal, the plain one or the fall of a
+/// beaten one, else the health it is shown with.
 fn told(seen: &[Vec<u8>]) -> Vec<Option<u32>> {
-    let removal = osfr_tools::encounter::SharedFieldState::removal(ENEMY);
+    let removal = [&[35, 0, 3, 0, 1, 0][..], &ENEMY.to_le_bytes()].concat();
     let health = [&[35, 0, 5, 0][..], &ENEMY.to_le_bytes()].concat();
     seen.iter()
         .filter_map(|p| match p {
-            p if *p == removal => Some(None),
+            p if p.starts_with(&removal) => Some(None),
             p if p.starts_with(&health) => Some(Some(u32::from_le_bytes(p[20..24].try_into().unwrap()))),
             _ => None,
         })

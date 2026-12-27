@@ -99,7 +99,7 @@
     {
       "field": "death_delay_ms",
       "kind": "capture",
-      "evidence": "p12.pcap: the 35/3 of a beaten enemy waits 5000 ms in the open world (t=408.8) and 2000 ms in a battle (t=546253.2, Frostfang Growlers), then fades for 1000 ms; one row each, bytes in tests/fixtures/combat_capture_rows.json. (R) An actor of rank object (a hut, a tent, an egg) has no fall to lie in and still goes at once"
+      "evidence": "p12.pcap: the 35/3 of a beaten enemy waits 5000 ms in the open world (t=408.8) and 2000 ms in a battle (t=546253.2, Frostfang Growlers), then fades for 1000 ms; one row each, bytes in tests/fixtures/combat_capture_rows.json. (R) An actor of rank object still goes at once: of the 25 object models players can hit only the snowman, the spider egg and the corrupted stone name a fall (com_death_01). So does one tagged no_fall"
     }
   ]
 }

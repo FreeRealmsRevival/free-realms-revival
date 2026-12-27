@@ -186,7 +186,7 @@ fn a_fallen_team_starts_the_room_again_and_not_the_dungeon() {
     for i in 0..3 {
         knock_out(&mut rig, i);
     }
-    rig.wait(6_500).unwrap();
+    rig.wait(8_500).unwrap();
     assert_eq!(state(&rig, "guards"), GoalState::Done, "the first room stays won");
     assert_eq!(health(&rig, "g1"), 0);
     assert_eq!(state(&rig, "levers"), GoalState::Active, "the second starts from its beginning");
@@ -213,7 +213,7 @@ fn a_wipe_in_the_first_room_brings_its_enemies_back() {
     let full = health(&rig, "g2");
     knock_out(&mut rig, 0);
     knock_out(&mut rig, 1);
-    rig.wait(6_500).unwrap();
+    rig.wait(8_500).unwrap();
     assert_eq!((health(&rig, "g1"), health(&rig, "g2")), (full, full));
     first_room(&mut rig);
     let _ = std::fs::remove_dir_all(dir);
@@ -226,7 +226,7 @@ fn the_dungeon_is_lost_after_the_last_try() {
         assert_eq!(rig.seats[0].engine.run_phase(), Some(EncounterPhase::Fighting), "{tries}");
         knock_out(&mut rig, 0);
         knock_out(&mut rig, 1);
-        // Who just stood up cannot be hurt for 3.5 seconds.
+        // Who just stood up cannot be hurt until 2 seconds after the enemies are back.
         rig.wait(8_000).unwrap();
     }
     assert!(rig.seats.iter().all(|seat| seat.engine.run_phase() == Some(EncounterPhase::Lost)));
@@ -366,7 +366,7 @@ fn chests_bonus_items_and_scripted_coins_pay_once_however_often_the_room_starts(
         rig.wait(4_000).unwrap();
         knock_out(&mut rig, 0);
         knock_out(&mut rig, 1);
-        rig.wait(6_500).unwrap();
+        rig.wait(8_500).unwrap();
     }
     assert_eq!(rig.run().unwrap().team_restarts(), 3);
     let chests: u32 = rig.seats.iter().flat_map(|seat| &seat.rewards).map(|reward| reward.coins).sum();
@@ -473,7 +473,7 @@ fn a_drop_in_a_later_room_is_not_taken_for_the_first_one() {
     first_room(&mut rig);
     rig.wait(4_000).unwrap();
     knock_out(&mut rig, 0);
-    rig.wait(6_500).unwrap();
+    rig.wait(8_500).unwrap();
     assert_eq!(rig.run().unwrap().team_restarts(), 1);
     hold_levers(&mut rig);
     collect(&mut rig);
@@ -528,12 +528,12 @@ fn a_dungeon_waits_for_a_team_that_lost_its_connection() {
     rig.seats[1] = back;
     rig.arena.wake(rig.now);
     rig.arena.members.insert(2);
-    rig.wait(2_500).unwrap();
+    rig.wait(6_000).unwrap();
     assert_eq!(state(&rig, "guards"), GoalState::Done, "what the team had done stays done");
     assert_eq!(rig.seats[1].at, [30., 0., 0.], "they stand where the room begins");
     // It cost no try: the team may still fall once.
     knock_out(&mut rig, 1);
-    rig.wait(6_500).unwrap();
+    rig.wait(8_500).unwrap();
     assert_eq!(rig.seats[1].engine.run_phase(), Some(EncounterPhase::Fighting));
     hold_levers_alone(&mut rig, 1);
     let _ = std::fs::remove_dir_all(dir);
@@ -562,15 +562,15 @@ fn a_connection_lost_twice_before_the_room_starts_costs_no_try() {
     rig.arena.wake(rig.now);
     rig.arena.members.insert(1);
     rig.arena.away.clear();
-    rig.wait(6_000).unwrap();
+    rig.wait(8_000).unwrap();
     assert_eq!(rig.run().unwrap().team_restarts(), 1);
     knock_out(&mut rig, 0);
-    rig.wait(6_500).unwrap();
+    rig.wait(8_500).unwrap();
     assert_eq!(rig.seats[0].engine.run_phase(), Some(EncounterPhase::Fighting), "one more try was left");
-    // Who just stood up cannot be hurt for 3.5 seconds.
+    // Who just stood up cannot be hurt until 2 seconds after the enemies are back.
     rig.wait(2_000).unwrap();
     knock_out(&mut rig, 0);
-    rig.wait(6_500).unwrap();
+    rig.wait(8_500).unwrap();
     assert_eq!(rig.seats[0].engine.run_phase(), Some(EncounterPhase::Lost), "and that was the last");
     let _ = std::fs::remove_dir_all(dir);
 }
