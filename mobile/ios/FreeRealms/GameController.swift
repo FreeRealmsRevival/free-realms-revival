@@ -32,6 +32,8 @@ final class GameController: UIViewController, UIDocumentPickerDelegate, UITextFi
     private let line = UITextField()
     /// What is written in it now, as the game says it: a name, a number, a sentence.
     private var entry: UInt32?
+    /// After return, until the game says where the writing goes on: the line has only what was typed since.
+    private var returned = false
     /// The game's own letters, once its files are there.
     private var letters: CGFont?
 
@@ -259,6 +261,7 @@ final class GameController: UIViewController, UIDocumentPickerDelegate, UITextFi
         let asked = fr_typing(client)
         var place = FRPlace()
         guard fr_line(client, &place) else {
+            returned = false
             if line.isFirstResponder { line.resignFirstResponder() }
             return
         }
@@ -268,10 +271,14 @@ final class GameController: UIViewController, UIDocumentPickerDelegate, UITextFi
         if entry != place.entry { become(place.entry) }
         guard asked else { return }
         let text = fr_text(client)
-        let now = text.map { String(cString: $0) } ?? ""
+        // The game did not listen after return. Letters typed since then belong behind this text.
+        let early = returned ? line.text ?? "" : ""
+        returned = false
+        let now = text.map { String(cString: $0) + early } ?? early
         fr_free_text(text)
         // The same text again would only move the caret.
         if line.text != now { line.text = now }
+        if !early.isEmpty { fr_write(client, now) }
         line.isHidden = false
         line.becomeFirstResponder()
     }
@@ -302,7 +309,12 @@ final class GameController: UIViewController, UIDocumentPickerDelegate, UITextFi
 
     /// The game goes to the next line or ends the writing.
     func textFieldShouldReturn(_ field: UITextField) -> Bool {
-        if let client { fr_say(client, field.text ?? "") }
+        // Until the game has answered the last return it would not hear this one, and the letters would be lost.
+        guard let client, !returned else { return false }
+        fr_say(client, field.text ?? "")
+        // The next letter may come before the game's answer, and must not bring this line back.
+        field.text = ""
+        returned = true
         return false
     }
 
@@ -310,6 +322,7 @@ final class GameController: UIViewController, UIDocumentPickerDelegate, UITextFi
 
     func textFieldDidEndEditing(_ field: UITextField) {
         field.isHidden = true
+        returned = false
         // After return the game has the line already and ignores this one.
         if let client { fr_leave_line(client, field.text ?? "") }
     }
@@ -324,7 +337,11 @@ final class GameController: UIViewController, UIDocumentPickerDelegate, UITextFi
         }
     }
 
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) { send(touches, 0) }
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        // A finger may open another line, and what was typed after return is not for that one.
+        returned = false
+        send(touches, 0)
+    }
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) { send(touches, 1) }
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { send(touches, 2) }
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { send(touches, 3) }
