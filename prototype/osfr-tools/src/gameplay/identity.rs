@@ -40,7 +40,7 @@ impl Gameplay {
     }
 
     /// A save whose active job lacks Chest or Legs shows a body with holes in it (`InventoryState`
-    /// unequip); such a player logs in with the job's starter outfit on. So does one whose weapon
+    /// unequip); such a player logs in with starter pieces in the job's empty slots. So does one whose weapon
     /// waits in the save (`Inventory::weapon_waits`) with a starter one. Never refuses a login.
     fn dress_active_job(&mut self) -> bool {
         let job = self.profiles.as_ref().map_or(0, |profiles| profiles.active());
