@@ -129,7 +129,7 @@ fn public_reply(inner: &[u8]) -> bool {
 fn public_actor(inner: &[u8]) -> Option<u64> {
     let at = match inner.get(..4)? {
         [125, 0, ..] => 2,
-        [35, 0, 3, 0] => 6,
+        [35, 0, 3, 0] | [15, 0, 1, 0] => 6, // after a u16: how it is removed, the chat channel
         [35, 0, 11 | 12, 0] => 8, // after the i32 count
         [35, 0, 2 | 5 | 8 | 16 | 28, 0] | [32, 0, 9, 0] | [15, 0, 4, 0] => 4,
         _ => return None,
@@ -562,7 +562,7 @@ mod public_reply_tests {
     #[test]
     fn last_words_and_giving_up_reach_the_whole_group() {
         let enemy = 0x4f50_454e_0000_0007;
-        for (head, pad) in [([15, 0, 4, 0], 0), ([35, 0, 28, 0], 0), ([35, 0, 11, 0], 4)] {
+        for (head, pad) in [([15, 0, 4, 0], 0), ([15, 0, 1, 0], 2), ([35, 0, 28, 0], 0), ([35, 0, 11, 0], 4)] {
             assert!(public_reply(&packet(head, pad, enemy)), "enemy {head:?}");
             assert!(!public_reply(&packet(head, pad, 1)), "the acting player {head:?}");
         }
@@ -589,8 +589,8 @@ mod public_reply_tests {
             assert!(!shared(Deed::Click, &packet([35, 0, sub, 0], pad, theirs)), "35/{sub}, a stranger");
             assert!(!shared(Deed::Other, &packet([35, 0, sub, 0], pad, ours)), "35/{sub}, a scene load");
         }
-        for head in [[15, 0, 4, 0], [45, 0, 1, 26], [45, 0, 2, 26], [47, 0, 2, 26], [38, 0, 1, 0], [42, 0, 1, 0], [26, 0, 9, 0], [41, 0, 118, 0]] {
-            assert!(!shared(Deed::Click, &packet(head, 0, ours)), "{head:?}");
+        for head in [[15, 0, 1, 0], [15, 0, 4, 0], [45, 0, 1, 26], [45, 0, 2, 26], [47, 0, 2, 26], [38, 0, 1, 0], [42, 0, 1, 0], [26, 0, 9, 0], [41, 0, 118, 0]] {
+            assert!([0, 2].iter().all(|pad| !shared(Deed::Click, &packet(head, *pad, ours))), "{head:?}");
         }
     }
 
