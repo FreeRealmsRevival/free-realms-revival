@@ -86,9 +86,12 @@ impl Gameplay {
         let unix_ms = self.event_watch.clock.unwrap_or_else(unix_now_ms);
         let areas = self.event_watch.seasons.as_ref()?;
         let progress = areas.calendar().visit_progress(RAMPAGE, areas, unix_ms)?;
-        let wanted = (self.npc_quests.as_ref())
-            .is_some_and(|quests| crate::quest_markers::marker_for(quests, STONE_HEART).is_some());
-        (!wanted).then(|| on_the_path(progress))
+        (!self.stone_heart_is_wanted()).then(|| on_the_path(progress))
+    }
+
+    fn stone_heart_is_wanted(&self) -> bool {
+        let quests = self.npc_quests.as_ref();
+        quests.is_some_and(|quests| crate::quest_markers::marker_for(quests, STONE_HEART).is_some())
     }
 
     /// A new scene has him at home again.
@@ -140,8 +143,12 @@ impl Gameplay {
         if character.zone_id != crate::world::OPEN_WORLD_ZONE {
             return None;
         }
-        let (at, _) = self.stone_heart()?;
         let mut out = Outcome::default();
+        if potion.is_some() && self.stone_heart_is_wanted() {
+            out.replies.push(chat::system("Talk to Stone Heart first."));
+            return Some(out);
+        }
+        let (at, _) = self.stone_heart()?;
         let (place, reach) = potion.map_or((at, SHOT_M), |place| (place, POTION_M));
         let refusal = if self.busy_outside_housing() {
             Some(Denied::Busy.message())
@@ -253,6 +260,23 @@ mod tests {
         game.set_event_clock(Some(BEGINS + 6 * MINUTE));
         click(&mut game, STONE_HEART, him, 41_000);
         assert_eq!(hits(&game), 2, "he has gone home");
+    }
+
+    #[test]
+    fn a_player_whose_quest_wants_him_is_sent_to_talk_first() {
+        use crate::quest_engine::{QuestProgress, QuestStatus};
+        const SOFTENING: u32 = 3_958_721;
+        let mut game = game(BEGINS + MINUTE);
+        let (bottle, beside) = potion(&game);
+        let mut state = game.npc_quests.as_ref().unwrap().state().clone();
+        // His battle is won, and "Speak to Stone Heart" is open.
+        state.quests.insert(SOFTENING, QuestProgress { status: QuestStatus::Active, counts: vec![1, 0, 0] });
+        game.saved_npc_quests = Some(state);
+        game.npc_quests = None; // The bound quests would win over the saved ones.
+        game.bind_npc_quest_catalogue(&crate::content::bundled_content(), 1).unwrap();
+        assert!(game.stone_heart().is_none(), "he waits at home");
+        let out = click(&mut game, bottle, beside, 1_000);
+        assert_eq!(out.replies, [chat::system("Talk to Stone Heart first.")]);
     }
 
     #[test]
