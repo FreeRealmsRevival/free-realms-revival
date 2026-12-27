@@ -197,7 +197,8 @@ impl Supervisor<'_> {
     }
 
     /// One of several worlds that hangs would keep its characters for ever: the others cannot let them in. (R) Its report
-    /// is old after half a minute; after half a minute more it is ended, and started again like one that crashed.
+    /// is old after half a minute; after half a minute more it is ended, and started again like one that crashed. The
+    /// others may only have waited for a lock that it had, so their half minute starts again.
     fn end_silent(&mut self, which: usize) {
         if self.servers.len() <= SERVERS.len() || which == LOGIN {
             return;
@@ -207,12 +208,12 @@ impl Supervisor<'_> {
         if report.is_some() || !server.ready || !server.silence_counts || server.child.is_none() {
             server.silent = None;
         } else if server.silent.get_or_insert_with(Instant::now).elapsed() > SILENCE {
-            server.silent = None;
             say(&format!("The {} server does not answer any more and is ended.", plain(which)));
             if let Some(child) = &mut server.child {
                 let _ = child.kill();
                 let _ = child.wait();
             }
+            self.servers.iter_mut().for_each(|server| server.silent = None);
         }
     }
 

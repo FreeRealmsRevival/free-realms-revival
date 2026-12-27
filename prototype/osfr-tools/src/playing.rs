@@ -10,7 +10,7 @@
 //! file that somebody deletes holds nobody off.
 //!
 //! Order, after the locks in `save_lease.rs`: account, character, then the gift lock ([`gift_lock`]).
-//! Everybody asks for the first two and goes without if they are taken; only the last is waited for.
+//! Everybody asks for the first two and goes without if they are taken; only the last is waited for without a limit.
 use crate::save_moves::{beside, open_lock};
 use std::{
     collections::BTreeMap,
@@ -24,9 +24,12 @@ use std::{
 /// (R) More than any one computer needs.
 pub const MOST_COPIES: u32 = 16;
 const FOLDER: &str = "playing";
-/// (R) Who comes in waits so long: another copy may just be changing something for the character. Who wants to
-/// change a character from outside does not wait, since everybody in this copy would wait too.
-const MOMENT: Duration = Duration::from_millis(200);
+/// (R) Who comes in waits so long, one step of the server: another copy may just be changing something for the
+/// character. Who wants to change a character from outside does not wait, since everybody in this copy would wait too.
+const MOMENT: Duration = Duration::from_millis(50);
+/// (R) For a file that copies write whole. Longer, since a row that is not written is lost; only a server that hangs
+/// holds one so long.
+const FILE_MOMENT: Duration = Duration::from_millis(200);
 
 static LOCKS: OnceLock<Locks> = OnceLock::new();
 
@@ -56,6 +59,18 @@ struct Locks {
     _number: File,
 }
 
+/// False when somebody else still has it at the end.
+fn lock_until(file: &File, until: Instant) -> io::Result<bool> {
+    loop {
+        match file.try_lock() {
+            Ok(()) => return Ok(true),
+            Err(fs::TryLockError::WouldBlock) if Instant::now() < until => std::thread::sleep(Duration::from_millis(5)),
+            Err(fs::TryLockError::WouldBlock) => return Ok(false),
+            Err(fs::TryLockError::Error(error)) => return Err(error),
+        }
+    }
+}
+
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
@@ -74,21 +89,15 @@ impl Locks {
         open_lock(&folder.join(name))?.ok_or_else(|| io::Error::new(io::ErrorKind::PermissionDenied, format!("the lock {name} cannot be made")))
     }
 
-    fn claim(&self, name: &str, wait: Duration) -> io::Result<()> {
+    fn claim(&self, name: &str, until: Instant) -> io::Result<()> {
         let mut held = lock(&self.held);
         if let Some((_, uses)) = held.get_mut(name) {
             *uses += 1;
             return Ok(());
         }
         let file = Self::file(&self.folder, name)?;
-        let until = Instant::now() + wait;
-        loop {
-            match file.try_lock() {
-                Ok(()) => break,
-                Err(fs::TryLockError::WouldBlock) if Instant::now() < until => std::thread::sleep(Duration::from_millis(5)),
-                Err(fs::TryLockError::WouldBlock) => return Err(io::Error::new(io::ErrorKind::WouldBlock, Elsewhere)),
-                Err(fs::TryLockError::Error(error)) => return Err(error),
-            }
+        if !lock_until(&file, until)? {
+            return Err(io::Error::new(io::ErrorKind::WouldBlock, Elsewhere));
         }
         held.insert(name.to_owned(), (file, 1));
         Ok(())
@@ -96,8 +105,9 @@ impl Locks {
 
     fn enter(&'static self, names: &[String], wait: Duration) -> io::Result<Entered> {
         let mut entered = Entered { locks: Some(self), names: Vec::new() };
+        let until = Instant::now() + wait;
         for name in names {
-            self.claim(name, wait)?;
+            self.claim(name, until)?;
             entered.names.push(name.clone());
         }
         Ok(entered)
@@ -150,12 +160,15 @@ pub fn number() -> u32 {
     LOCKS.get().map_or(1, |locks| locks.number)
 }
 
-/// A file that copies read, change and write whole: hold this meanwhile. Waits, as every holder has it for
-/// milliseconds. The caller lets only one thread of this process ask for `name` at a time.
+/// A file that copies read, change and write whole: hold this meanwhile. Every holder has it for milliseconds; after
+/// [`FILE_MOMENT`] this is an error, so that a server that hangs does not stop the others. The caller lets only one
+/// thread of this process ask for `name` at a time.
 pub fn alone(name: &str) -> io::Result<Option<File>> {
     let Some(locks) = LOCKS.get() else { return Ok(None) };
     let file = Locks::file(&locks.folder, name)?;
-    file.lock()?;
+    if !lock_until(&file, Instant::now() + FILE_MOMENT)? {
+        return Err(io::Error::new(io::ErrorKind::WouldBlock, format!("another world has not let go of the {name}")));
+    }
     Ok(Some(file))
 }
 
@@ -241,7 +254,8 @@ impl Drop for GiftLock {
     }
 }
 
-/// Waits: every holder has it for milliseconds. The caller holds the lock inside the process.
+/// Waits: every holder has it for milliseconds, and a gift cannot be half given. A server that hangs with it stops the
+/// others until `freerealms-server` ends it. The caller holds the lock inside the process.
 pub(crate) fn gift_lock() -> GiftLock {
     let file = LOCKS.get().map(|locks| &locks.gifts);
     if let Some(file) = file {
