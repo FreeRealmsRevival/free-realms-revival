@@ -181,7 +181,7 @@ impl Combat {
         let after = near.iter().position(|guid| Some(*guid) == game.desk.selected).map_or(0, |at| at + 1);
         match near.get(after).or(near.first()) {
             Some(guid) => game.desk.selected = Some(*guid),
-            None => game.say("There is no enemy near you."),
+            None => game.say("No enemies nearby."),
         }
     }
 
@@ -216,7 +216,7 @@ impl Combat {
         if slot == 0 && target.is_none() {
             // Between two rounds of a battle the line at the top says it.
             if self.lull.is_none() {
-                self.complain(game, "There is no enemy near you.".into());
+                self.complain(game, "No enemies nearby.".into());
             }
             return;
         }
@@ -248,7 +248,7 @@ impl Combat {
         let guid = target.filter(|guid| game.distance(*guid).is_some_and(|away| away <= WALK_M));
         match guid.filter(|_| game.input.walk() == Vec2::ZERO && game.input.buttons()) {
             Some(guid) => self.approach = Some(Approach { guid, slot, until: game.time + WALK_S }),
-            None => self.complain(game, "Too far away. Walk closer.".into()),
+            None => self.complain(game, "Too far away. Move closer.".into()),
         }
     }
 
@@ -271,7 +271,7 @@ impl Combat {
         }
         if game.time > until {
             self.stop(game);
-            return self.complain(game, "You cannot get there. Walk closer.".into());
+            return self.complain(game, "You can't get there. Move closer.".into());
         }
         let reach = self.ability(slot).map_or(0.0, |ability| ability.range) - SLACK;
         // A little nearer than it must be: the enemy moves too.
@@ -467,7 +467,7 @@ impl Combat {
             if slot.is_empty() {
                 if spare > 0 {
                     spare -= 1;
-                    ui.dock(Spot::Thing(spot), "Empty place", (Socket::Ring, None), (0, 0.0));
+                    ui.dock(Spot::Thing(spot), "Empty slot", (Socket::Ring, None), (0, 0.0));
                 }
                 continue;
             }
@@ -636,7 +636,7 @@ impl Feature for Combat {
                 if let Some((at, _)) = self.rests.get_mut(self.last) {
                     *at = game.time + 0.5;
                 }
-                let line = if why == NO_TARGET { "Choose an enemy first.".into() } else { label(why, "Not now.") };
+                let line = if why == NO_TARGET { "Pick an enemy first.".into() } else { label(why, "Not now.") };
                 self.complain(game, line);
             }
             News::Bar(bar) => {
@@ -749,7 +749,7 @@ impl Feature for Combat {
                 /// (R) The server answers a click from up to 8 m.
                 const CLICK: f32 = 8.0;
                 if game.distance(guid).is_some_and(|away| away > CLICK) {
-                    self.complain(game, "Too far away. Walk closer.".into());
+                    self.complain(game, "Too far away. Move closer.".into());
                 } else {
                     game.send(&talk::interact(guid));
                 }
@@ -769,7 +769,7 @@ impl Feature for Combat {
             // Some places are left through a door, and pay only then. What else is to be done is not
             // always a fight.
             let next = self.goals.open.first().map(|goal| format!("Next: {}", label(goal.1, "your goal")));
-            if let Some(line) = if done { Some("Well done! Now go to the exit.".into()) } else { next } {
+            if let Some(line) = if done { Some("Nice work! Now head to the exit.".into()) } else { next } {
                 ui.line(place, Face::Title, 17.0, WHITE, &line, 0.5);
             }
         }
@@ -791,7 +791,7 @@ impl Feature for Combat {
         if !self.bar.iter().all(Option::is_none) {
             return game.close(JOB);
         }
-        const SAID: &str = "Your job does not fight. Become a Brawler?";
+        const SAID: &str = "Your job can't fight. Become a Brawler?";
         let safe = ui.safe();
         let frame = Rect::around(safe.center(), Vec2::new(safe.size().x.min(400.0), 122.0));
         ui.panel(frame);

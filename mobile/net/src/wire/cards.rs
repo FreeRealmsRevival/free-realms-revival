@@ -199,23 +199,23 @@ impl Service {
         }
         let taken = |other: &Deck| other.name == name && was != Some(name);
         if name == STARTER || self.decks.iter().any(taken) {
-            return Err("Another deck has this name.".into());
+            return Err("You already have a deck with this name.".into());
         }
         // A new name needs a place too: the old deck goes only when the new one is safe.
         if was != Some(name) && self.decks.len() > MOST_DECKS {
             return Err(format!("You have {MOST_DECKS} decks. Remove one first."));
         }
         if deck.cards.len() < LEAST_CARDS {
-            return Err(format!("A deck needs {LEAST_CARDS} cards. This one has {}.", deck.cards.len()));
+            return Err(format!("A deck needs at least {LEAST_CARDS} cards. This one has {}.", deck.cards.len()));
         }
         if deck.cards.len() > MOST_CARDS {
-            return Err(format!("A deck has at most {MOST_CARDS} cards."));
+            return Err(format!("A deck can have up to {MOST_CARDS} cards."));
         }
         let mut used = BTreeMap::<i32, i32>::new();
         deck.cards.iter().for_each(|card| *used.entry(*card).or_default() += 1);
         let have = |card: &i32| self.cards.get(card).copied().unwrap_or(0).min(MOST_COPIES);
         if used.iter().any(|(card, used)| *used > have(card)) {
-            return Err(format!("A deck has at most {MOST_COPIES} of a card, and no more than you own."));
+            return Err(format!("You can put up to {MOST_COPIES} copies of a card in a deck, if you own that many."));
         }
         Ok(())
     }
@@ -287,8 +287,8 @@ impl Service {
     }
 
     fn serve(&mut self, news: &mut Vec<News>) -> Result<(), &'static str> {
-        const GONE: &str = "The card game's server is gone.";
-        const BROKEN: &str = "The card game's server said something that cannot be read.";
+        const GONE: &str = "The card game has stopped.";
+        const BROKEN: &str = "Something went wrong with the card game.";
         let now = Instant::now();
         if self.account.is_some() && now - self.pinged > PING {
             self.pinged = now;
@@ -335,7 +335,7 @@ impl Service {
             return Err(GONE);
         }
         if !self.ready && now - self.opened > PATIENCE {
-            return Err("The card game's server does not answer.");
+            return Err("The card game isn't responding.");
         }
         Ok(())
     }
@@ -349,7 +349,7 @@ impl Service {
                 r.headers(class).ok()?;
                 let (accepted, _, account) = (r.int().ok()? != 0, r.int().ok()?, r.int().ok()?);
                 if !accepted {
-                    return Some(Some("The card game did not let you in. Leave it and come again."));
+                    return Some(Some("Couldn't join the card game. Leave and try again."));
                 }
                 self.account = Some(account);
             }

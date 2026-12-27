@@ -29,10 +29,10 @@ pub fn solo_files(game: &Path, save: &Path) -> Result<SoloConfig, String> {
     let client = client_folder(game);
     let beside = client.parent().map(|p| p.join("server"));
     let server = [Some(game.join("server")), beside].into_iter().flatten().find(|p| p.join("content").is_dir());
-    let server = server.ok_or("There is no server/content folder with the game files.")?;
+    let server = server.ok_or("The server/content folder is missing from the game files.")?;
     for needed in ["Resources", "locale/en_us_data.dat"] {
         if !client.join(needed).exists() {
-            return Err(format!("The client folder has no {needed}."));
+            return Err(format!("{needed} is missing from the client folder."));
         }
     }
     Ok(SoloConfig {
@@ -49,7 +49,7 @@ pub fn client_folder(game: &Path) -> PathBuf {
     if inner.is_dir() { inner } else { game.into() }
 }
 
-pub const NO_SPACE: &str = "There is no space left on this device.";
+pub const NO_SPACE: &str = "This device is out of space.";
 
 /// What went wrong in one plain line for the player. An error names the whole path of its file, which hides
 /// the rest on a phone; that belongs in the log. True when it is about a file of the player's world.
@@ -62,11 +62,11 @@ pub fn plain(error: &str, save: Option<&Path>, game: &Path) -> (String, bool) {
     match (save.and_then(file), file(game)) {
         _ if backup::is_full(error) => (NO_SPACE.into(), true),
         _ if error.starts_with(OLD_SAVE) || error.starts_with("Your world ") || error == backup::UNREAD => (error.into(), true),
-        (Some(name), _) => (format!("A file of your world cannot be used: {name}"), true),
-        (None, Some(name)) => (format!("A game file cannot be used: {name}"), false),
+        (Some(name), _) => (format!("Can't use a file from your world: {name}"), true),
+        (None, Some(name)) => (format!("Can't use a game file: {name}"), false),
         // What the server says of its content names the entry and not the file.
         (None, None) => match error.strip_prefix("solo-gateway: ") {
-            Some(why) => (format!("The game's files or your world cannot be used: {why}"), false),
+            Some(why) => (format!("Can't use the game files or your world: {why}"), false),
             None => (error.into(), false),
         },
     }
@@ -100,7 +100,7 @@ enum Who {
     Ask,
 }
 
-const STOPPED: &str = "The solo world has stopped.";
+const STOPPED: &str = "Your solo world has stopped.";
 
 enum Job {
     /// Enter the own world as `who`, or hear who there is; or go on a trip. `lost`: the connection
@@ -512,7 +512,7 @@ fn unsaved(config: &SoloConfig, solo: &Solo) -> Option<String> {
         Err(error) if matches!(error.kind(), ErrorKind::StorageFull | ErrorKind::QuotaExceeded) => {
             Some(NO_SPACE.into())
         }
-        Err(error) => Some(format!("The folder of your world cannot be written to: {error}")),
+        Err(error) => Some(format!("Can't save to your world's folder: {error}")),
         Ok(()) => solo.save().err(),
     }
 }
@@ -623,7 +623,7 @@ fn stop(config: &SoloConfig, solo: Solo) -> Result<(), String> {
 /// Whoever's own world cannot be saved stays at home.
 fn stay_or_go(config: &SoloConfig, solo: Option<&Solo>) -> Result<(), String> {
     let fault = solo.filter(|solo| solo.running()).and_then(|solo| unsaved(config, solo));
-    fault.map_or(Ok(()), |fault| Err(format!("Your own world cannot be saved now, so you did not leave it. {fault}")))
+    fault.map_or(Ok(()), |fault| Err(format!("We couldn't save your own world, so you're still in it. {fault}")))
 }
 
 /// What a character can be made of, from the player's own game files. The own server has run by then: it
@@ -715,7 +715,7 @@ fn answer(
             dress_as_last_seen(&config.device, &mut rows);
             if rows.is_empty() && solo.has_characters()? {
                 // Nobody may think that their characters are gone, and make new ones.
-                return Err("This world has characters, but they belong to another player's account.".into());
+                return Err("The characters in this world belong to another player's account.".into());
             }
             let last = std::fs::read_to_string(config.device.join(LAST)).ok();
             Answer::Characters {
@@ -818,14 +818,14 @@ mod tests {
         let plain = |error: &str| plain(error, Some(save), game);
         // As the system says it: the same folder by its other name.
         let damaged = "/private/var/mobile/Application Support/solo/state/identity.accounts.json: EOF at line 1";
-        assert_eq!(plain(damaged), ("A file of your world cannot be used: identity.accounts.json".into(), true));
+        assert_eq!(plain(damaged), ("Can't use a file from your world: identity.accounts.json".into(), true));
         let missing = "solo-gateway: /var/mobile/Documents/client/locale/en_us_data.dat: No such file";
-        assert_eq!(plain(missing), ("A game file cannot be used: en_us_data.dat".into(), false));
+        assert_eq!(plain(missing), ("Can't use a game file: en_us_data.dat".into(), false));
         let content = "solo-gateway: Grave Elemental (5): unknown attack 'smash'";
-        let said = "The game's files or your world cannot be used: Grave Elemental (5): unknown attack 'smash'";
+        let said = "Can't use the game files or your world: Grave Elemental (5): unknown attack 'smash'";
         assert_eq!(plain(content), (said.into(), false));
-        assert_eq!(plain("The solo world has stopped."), ("The solo world has stopped.".into(), false));
-        assert_eq!(plain("copying: No space left on device (os error 28)").0, "There is no space left on this device.");
+        assert_eq!(plain("Your solo world has stopped."), ("Your solo world has stopped.".into(), false));
+        assert_eq!(plain("copying: No space left on device (os error 28)").0, "This device is out of space.");
     }
 
     #[test]
@@ -939,7 +939,7 @@ mod tests {
         let known = worlds::Book::open(&config.device).unwrap().worlds;
         assert_eq!((known.len(), known[0].login, known[0].character, &*known[0].name), (1, place, 9, "Rowan Fernhill"));
         let told = worlds::take_problem().unwrap();
-        assert!(told.starts_with("Rowan Fernhill was made") && told.contains("Wait a minute"), "{told}");
+        assert!(told.starts_with("Rowan Fernhill was created") && told.contains("Wait a minute"), "{told}");
         std::fs::remove_dir_all(config.device).unwrap();
         let mut asked = queue.try_iter();
         assert!(matches!(asked.next(), Some(Job::Connect { trip: Some(Trip { who: None, .. }), .. })));

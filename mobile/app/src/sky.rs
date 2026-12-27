@@ -261,8 +261,8 @@ impl Sky {
             direction: Track::read(&sky, "SunLight", "Direction", ["Heading", "Pitch"], [210.0, 60.0]),
             ambient: Track::read(&sky, "Ambient", "Texture", ["Brightness"], [1.0]),
             fog: Track::read(&sky, "Fog", "Color", ["R", "G", "B"], [255.0; 3]),
-            range: Track::read(&sky, "Fog", "Range", ["Near", "Far"], [0.0, 500.0]),
-            fade: Track::read(&sky, "Fog", "FadeRange", ["Near", "Far"], [400.0, 448.0]),
+            range: Track::read(&sky, "Fog", "Range", ["Nearby", "Far"], [0.0, 500.0]),
+            fade: Track::read(&sky, "Fog", "FadeRange", ["Nearby", "Far"], [400.0, 448.0]),
             dome: Track::read(&sky, "Dome", "Texture", [], []),
             ring: Track::read(
                 &sky,

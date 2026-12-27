@@ -52,7 +52,7 @@ impl Journal {
             // The newest first: those of this visit, and what is done of the story.
             let names: Vec<_> = book.finished_names().collect();
             let rows = names.len();
-            let text = if rows == 0 { "You have not finished a quest yet." } else { "Well done!" };
+            let text = if rows == 0 { "You haven't finished any quests yet." } else { "Well done!" };
             ui.empty(card, &quests, text);
             let list = old::sheet(ui, body, "Quest", "");
             let done = Icon::file(DONE);
@@ -69,8 +69,8 @@ impl Journal {
             None => {
                 let next = book.next_stage().and_then(|stage| opening::person(stage.from));
                 let line = match next {
-                    Some((name, _)) => format!("You have no quest now. {name} has something for you."),
-                    None => "You have no quest now. Look for people with a sign over their head.".into(),
+                    Some((name, _)) => format!("You don't have any quests. {name} has something for you."),
+                    None => "You don't have any quests. Look for people with a symbol over their heads.".into(),
                 };
                 ui.empty(card, &quests, &line);
                 None

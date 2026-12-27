@@ -373,7 +373,7 @@ impl Feature for Talk {
             && !asked.enough
         {
             let line = match asked.row {
-                Some(row) if ![TALK, INTERACT].map(label).contains(&row) => format!("\"{row}\" is not available on the phone yet."),
+                Some(row) if ![TALK, INTERACT].map(label).contains(&row) => format!("\"{row}\" isn't on the phone yet."),
                 _ => silent(game, asked.guid),
             };
             game.say(line);
@@ -439,7 +439,7 @@ impl Feature for Talk {
         if !person.actor.interactable {
             game.say(silent(game, guid));
         } else if way.length() > REACH {
-            game.say(format!("{name} is too far away. Walk closer."));
+            game.say(format!("{name} is too far away. Move closer."));
         } else if game.client.is_some() {
             self.ask(game, guid, &talk::interact(guid), None);
             game.player.yaw = way.z.atan2(way.x);
@@ -557,7 +557,7 @@ fn elsewhere(desk: &Desk) -> Elsewhere {
 /// What to say of somebody or something that does not answer.
 fn silent(game: &Game, guid: u64) -> String {
     let person = game.person(guid);
-    let (name, model) = person.map_or_else(|| ("Nobody".into(), 0), |person| (person.actor.shown(), person.actor.model));
+    let (name, model) = person.map_or_else(|| ("No one".into(), 0), |person| (person.actor.shown(), person.actor.model));
     unanswered(&name, game.cast.file(model))
 }
 
@@ -568,7 +568,7 @@ fn unanswered(name: &str, file: &str) -> String {
     const SCENERY: [&str; 6] = ["sg_", "sh_", "gw_", "hsg_", "evnt_", "env_"];
     match SCENERY.iter().any(|start| file.starts_with(start)) {
         true if file.contains("_mailbox") => {
-            format!("{name}: a mailbox of the neighbors. Your own letters are at the postboxes in the towns.")
+            "This mailbox belongs to someone else. You can read your mail at the mailboxes in town.".into()
         }
         true if file.contains("_sign") => format!("The sign says \"{name}\"."),
         true => format!("{name}: nothing happens."),
@@ -603,7 +603,7 @@ fn menu(menu: &Menu, name: &str, undrawn: impl Fn(&Choice) -> bool) -> Reply {
 fn sure(before: Panel, request: Vec<u8>) -> Panel {
     let title = before.title.clone();
     let keep = ("Keep it".into(), Answer::Back(Box::new(before)));
-    Panel { title, text: "Throw this letter away?".into(), answers: vec![keep, ("Throw it away".into(), Answer::Send(request))] }
+    Panel { title, text: "Delete this letter?".into(), answers: vec![keep, ("Delete it".into(), Answer::Send(request))] }
 }
 
 fn dialogue(dialogue: &Dialogue, name: &str, undrawn: impl Fn(&Choice) -> bool) -> Panel {

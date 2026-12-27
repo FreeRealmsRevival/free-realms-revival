@@ -86,7 +86,7 @@ fn title(id: i32) -> String {
 
 fn goal_text(goal: &Goal) -> String {
     let words = text(goal.name).or_else(|| text(goal.about));
-    words.map_or_else(|| "Go on with the quest".into(), |words| by_touch(&words))
+    words.map_or_else(|| "Continue the quest".into(), |words| by_touch(&words))
 }
 
 /// The server's own goals name menus of the original. Here a button under the quest does it.
@@ -218,7 +218,7 @@ impl Quests {
                 let goal = quest.goals.iter().find(|goal| !goal.done()).map(goal_line);
                 let back = || match now.need() {
                     Some(Need::At(who)) => opening::person(who).map_or(String::new(), |(name, _)| format!("Go to {name}")),
-                    _ => "Everything is done. Go and tell them.".into(),
+                    _ => "All done! Go tell them.".into(),
                 };
                 (title(quest.name), goal.unwrap_or_else(back))
             }
@@ -302,7 +302,7 @@ impl Quests {
             }
             Card::End(end) => {
                 let name = i32::try_from(end.quest).ok().and_then(|id| self.book.get(id)).map_or(0, |quest| quest.name);
-                (title(name), words(end.text), Vec::new(), Some(&end.reward), "Thank you", None)
+                (title(name), words(end.text), Vec::new(), Some(&end.reward), "Thanks!", None)
             }
         };
         let mut body = ui.window(&head, Vec2::new(560.0, 380.0));
@@ -386,7 +386,7 @@ impl Feature for Quests {
     fn packet(&mut self, game: &mut Game, packet: &[u8]) {
         if quests::FULL.matches(packet) {
             self.taken = None;
-            game.say("Your quest log is full. Finish a quest or give one up first.");
+            game.say("Your quest log is full. Finish or give up a quest first.");
             return;
         }
         if let Some(news) = quests::news(packet) {
@@ -435,7 +435,7 @@ impl Feature for Quests {
             *waited += game.dt;
         }
         if self.taken.take_if(|(_, waited)| *waited > BEGIN_S).is_some() {
-            game.say("The quest did not begin. Talk to them again.");
+            game.say("The quest didn't start. Talk to them again.");
         }
         // The server sends the place of a goal only for the quest it was told, and the story has its own.
         let shown = match self.book.now() {

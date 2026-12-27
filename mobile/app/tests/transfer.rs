@@ -95,7 +95,7 @@ fn a_world_goes_to_the_phone_and_back_and_no_choice_is_made_for_the_player() {
         ended(&transfer)
     };
     let (_, refused) = meet(&pc, &phone, false, keep);
-    assert!(refused.phase == Phase::Failed && refused.why.contains("not accepted"), "{refused:?}");
+    assert!(refused.phase == Phase::Failed && refused.why.contains("turned down"), "{refused:?}");
     assert_eq!((coins(&root), coins(&pc_root)), (here, there));
     assert_eq!(meet(&pc, &phone, true, agree).1.way, Way::Send);
     assert_eq!((coins(&root), coins(&pc_root)), (here, here));
@@ -142,7 +142,7 @@ fn a_world_goes_to_the_phone_and_back_and_no_choice_is_made_for_the_player() {
     let instead = |transfer: Transfer| {
         let status = wait(&transfer, &[Phase::Ask]);
         assert_eq!((status.way, status.mine.len(), status.theirs.len()), (Way::Choose, 0, 1));
-        assert!(status.why.contains("cut off while saving"), "it says why: {}", status.why);
+        assert!(status.why.contains("closed while it was saving"), "it says why: {}", status.why);
         transfer.answer(Answer::Theirs);
         wait(&transfer, &[Phase::AskPeople]);
         transfer.answer(Answer::People);
@@ -152,7 +152,7 @@ fn a_world_goes_to_the_phone_and_back_and_no_choice_is_made_for_the_player() {
     assert_eq!(coins(&root), coins(&pc_root));
 
     let wrong = Transfer::with_pc(phone, "iPhone".into(), "FRW1/nothing".into());
-    assert_eq!(ended(&wrong).why, "That is not a Free Realms code.");
+    assert_eq!(ended(&wrong).why, "That's not a Free Realms code.");
 }
 
 fn ended(transfer: &Transfer) -> Status {

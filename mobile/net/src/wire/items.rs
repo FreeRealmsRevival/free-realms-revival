@@ -510,24 +510,24 @@ impl Items {
         /// (`inventory::load`, "can outgrow the captured rows"): the Brawler's shoulders and a head.
         const UNLISTED: [(i32, i32); 2] = [(43, slot::SHOULDERS), (35, slot::HEAD)];
         let (Some(what), Some(job)) = (self.definitions.get(&item), self.jobs.get(&self.job)) else {
-            return Some("Nothing is known about this item yet.".into());
+            return Some("There are no details about this item yet.".into());
         };
         let listed = job.slots.is_empty() || job.slots.contains(&what.slot) || UNLISTED.contains(&(job.id, what.slot));
         let rank = what.min_rank.max(slot::rank(what.slot));
         if what.for_pets() {
-            Some("This is for a pet.".into())
+            Some("This is for pets.".into())
         } else if !slot::ALL.contains(&what.slot) {
-            Some("This cannot be worn.".into())
+            Some("You can't wear this.".into())
         } else if !ANY_JOB.contains(&what.class) && !job.classes.contains(&what.class) {
             Some("This is for another job.".into())
         } else if !slot::of_every_job(what.slot) && !listed {
-            Some("Your job has no place for this.".into())
+            Some("Your job can't use this.".into())
         } else if !what.fits(self.gender) {
             Some(if what.gender == 1 { "Only boys can wear this." } else { "Only girls can wear this." }.into())
         } else if self.lacks_model(item) {
             Some(missing_models::MESSAGE.into())
         } else if job.rank < rank {
-            Some(format!("This needs rank {rank} in your job."))
+            Some(format!("You need rank {rank} in your job."))
         } else if what.members_only && !self.member {
             Some("Only members can wear this.".into())
         } else {

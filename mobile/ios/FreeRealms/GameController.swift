@@ -48,7 +48,7 @@ final class GameController: UIViewController, UIDocumentPickerDelegate, UITextFi
         super.viewDidLoad()
         view.isMultipleTouchEnabled = true
         view.backgroundColor = .black
-        choose.setTitle("Choose the game folder", for: .normal)
+        choose.setTitle("Pick the game folder", for: .normal)
         choose.addAction(UIAction { [weak self] _ in self?.pick() }, for: .touchUpInside)
         check.addAction(UIAction { [weak self] _ in self?.checkFiles() }, for: .touchUpInside)
         world.setTitle("Your world", for: .normal)
@@ -124,7 +124,7 @@ final class GameController: UIViewController, UIDocumentPickerDelegate, UITextFi
         failed = true
         let label = UILabel(frame: view.bounds)
         label.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        label.text = "This device cannot draw the game."
+        label.text = "This device can't run the game."
         label.numberOfLines = 0
         if let problem = fr_problem() { label.text! += "\n\n" + String(cString: problem) }
         (label.textColor, label.font) = (.white, Look.font(.headline, 17))
@@ -248,7 +248,7 @@ final class GameController: UIViewController, UIDocumentPickerDelegate, UITextFi
         // Without the second a player whose own copy does not fit their world has no way to other files.
         let files = canCheckFiles || failed && download != nil
         let (chosen, checked, played) = (ready, ready || !files, !failed)
-        let title = canCheckFiles ? "Check the files" : "Download the files"
+        let title = canCheckFiles ? "Check game files" : "Download game files"
         if check.title(for: .normal) != title { check.setTitle(title, for: .normal) }
         // Setting a stack's view to what it is already is not free.
         if choose.isHidden != chosen { choose.isHidden = chosen }
@@ -417,7 +417,7 @@ final class GameController: UIViewController, UIDocumentPickerDelegate, UITextFi
         checking = true
         fr_world_hold(client)
         link?.isPaused = true
-        let note = "Your world does not start with your copy of the game. The app can use files of its own instead; yours stay as they are."
+        let note = "Your world won't start with your copy of the game. You can use the app's own files instead. Your copy won't change."
         let check = downloads(download, note: canCheckFiles ? nil : note, repair: download.current != nil)
         if presentedViewController == nil {
             present(check, animated: true)
@@ -476,7 +476,7 @@ final class GameController: UIViewController, UIDocumentPickerDelegate, UITextFi
             if lacking != nil { offerDownload() }
         } else {
             url.stopAccessingSecurityScopedResource()
-            offerDownload(note: "That folder does not have the game's client and server folders.")
+            offerDownload(note: "That folder doesn't have the game's client and server folders.")
         }
     }
 }

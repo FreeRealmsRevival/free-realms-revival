@@ -72,36 +72,36 @@ impl Circle {
                 self.friends.retain(|one| one.guid != friend.guid);
                 self.friends.push(friend.clone());
                 // Both hear this one; the result goes only to the one who asked.
-                return (!known).then(|| format!("You and {} are friends now.", friend.name.shown()));
+                return (!known).then(|| format!("You and {} are now friends!", friend.name.shown()));
             }
             News::FriendRemoved(guid) => self.friends.retain(|one| one.guid != *guid),
             News::FriendOnline(guid) | News::FriendOffline(guid) => {
                 let online = matches!(news, News::FriendOnline(_));
                 let friend = self.friends.iter_mut().find(|one| one.guid == *guid)?;
                 if std::mem::replace(&mut friend.online, online) != online {
-                    let what = if online { "is here now." } else { "has left." };
+                    let what = if online { "is online." } else { "went offline." };
                     return Some(format!("Your friend {} {what}", friend.name.shown()));
                 }
             }
             News::FriendResult { code, name } => {
                 let name = name.shown();
                 return Some(match code {
-                    2 => format!("{name} does not want to be friends."),
-                    3 => format!("{name} did not answer."),
-                    5 => format!("You asked {name} to be your friend."),
-                    6 => format!("{name} is not here now."),
-                    8 => format!("You already asked {name}. Wait for the answer."),
+                    2 => format!("{name} said no to your friend request."),
+                    3 => format!("{name} didn't answer."),
+                    5 => format!("You sent {name} a friend request."),
+                    6 => format!("{name} isn't online."),
+                    8 => format!("You already sent {name} a request. Wait for an answer."),
                     _ => return None,
                 });
             }
             News::Ignored(rows) => self.ignored = rows.iter().cloned().collect(),
             News::IgnoreAdded(guid, name) => {
                 self.ignored.insert(*guid, name.clone());
-                return Some(format!("You ignore {} now.", star(name)));
+                return Some(format!("You're ignoring {}.", star(name)));
             }
             News::IgnoreRemoved(guid) => {
                 let name = self.ignored.remove(guid)?;
-                return Some(format!("You hear {} again.", star(&name)));
+                return Some(format!("You're no longer ignoring {}.", star(&name)));
             }
             News::Group(mates) => self.group.clone_from(mates),
             News::GroupLeft(mate) | News::GroupRemoved(mate) => {
@@ -109,31 +109,31 @@ impl Circle {
                 let left = matches!(news, News::GroupLeft(_));
                 if mate.guid == me {
                     self.group.clear();
-                    let words = if left { "You left the group." } else { "You were taken out of the group." };
+                    let words = if left { "You left the group." } else { "You were removed from the group." };
                     return was.then(|| words.into());
                 }
                 self.group.retain(|one| one.guid != mate.guid);
                 return Some(format!("{} is no longer in the group.", mate.name.shown()));
             }
             News::GroupAnswer { name, yes } => {
-                let what = if *yes { "joined the group." } else { "does not want to join the group." };
+                let what = if *yes { "joined the group." } else { "doesn't want to join the group." };
                 return Some(format!("{} {what}", name.shown()));
             }
             News::GroupResult { kind, code } => {
                 let words = match (kind, code) {
-                    (2, 0) => "The invitation is on its way.",
-                    (2, 1) => "There is nobody of this name here now.",
-                    (2, 2) => "This player cannot be invited.",
-                    (2, 3) => "This player is in a group already.",
-                    (2, 4) => "Somebody else has just invited this player.",
-                    (2, 5) => "Only the leader of the group can invite.",
+                    (2, 0) => "Invitation sent.",
+                    (2, 1) => "No one by that name is online.",
+                    (2, 2) => "You can't invite this player.",
+                    (2, 3) => "This player is already in a group.",
+                    (2, 4) => "Someone else just invited this player.",
+                    (2, 5) => "Only the group leader can invite players.",
                     (2, 6) => "You already invited this player.",
                     (2, 7) | (5, 2) => "The group is full.",
-                    (5, 1) => "This group is not there any more.",
-                    (5, 3) => "The invitation has run out.",
-                    (7, 1) => "You are not in a group.",
-                    (7, 2) => "Only the leader can take somebody out.",
-                    (7, 3) => "This player is not in your group.",
+                    (5, 1) => "This group no longer exists.",
+                    (5, 3) => "The invitation expired.",
+                    (7, 1) => "You're not in a group.",
+                    (7, 2) => "Only the leader can remove players.",
+                    (7, 3) => "This player isn't in your group.",
                     _ => return None,
                 };
                 return Some(words.into());
@@ -146,7 +146,7 @@ impl Circle {
     pub fn screen(&mut self, game: &mut Game, ui: &mut Ui, tell: &mut Tell) {
         let (mut body, writing) = ui.form("Friends", super::GRID);
         if !writing {
-            ui.tabs(body.top(ROW), &["Near", "Friends", "Group", "Not heard"], &mut self.tab);
+            ui.tabs(body.top(ROW), &["Nearby", "Friends", "Group", "Muted"], &mut self.tab);
             body.top(GAP);
         }
         let mut foot = body.bottom(ROW);
@@ -159,32 +159,32 @@ impl Circle {
                 let mut near: Vec<_> = near.map(|one| (one.feet.distance(game.player.feet), one)).collect();
                 near.sort_by(|a, b| a.0.total_cmp(&b.0));
                 rows.extend(near.iter().map(|(_, one)| (one.actor.guid, one.actor.name.clone(), "near")));
-                "No other player is near you. Friends and groups can be asked by name from anywhere: see the tabs above."
+                "No players nearby. You can still invite anyone by name from the Friends and Group tabs."
             }
             1 => {
                 rows.extend(self.friends.iter().map(|one| (one.guid, one.name.whole(), if one.online { "here" } else { "away" })));
                 rows.sort_by(|a, b| (b.2, &a.1).cmp(&(a.2, &b.1)));
-                "You have no friends in this world yet. Write a name below, or tap a player."
+                "You don't have any friends in this world yet. Type a name below, or tap a player."
             }
             2 => {
                 if self.grouped() {
                     let mates = self.group.iter().enumerate();
                     rows.extend(mates.map(|(i, one)| (one.guid, one.name.whole(), if i == 0 { "leads" } else { "" })));
                 }
-                "You are not in a group. Write a name below to invite somebody."
+                "You're not in a group. Type a name below to invite someone."
             }
             _ => {
                 rows.extend(self.ignored.iter().map(|(guid, name)| (*guid, name.clone(), "ignored")));
                 let muted = self.muted.iter().filter(|(guid, _)| !self.ignored.contains_key(guid));
                 rows.extend(muted.map(|(guid, name)| (*guid, name.clone(), "muted")));
-                "You hear everybody. Tap a player to mute or ignore them."
+                "You haven't muted anyone. Tap a player to mute or ignore them."
             }
         };
         if rows.is_empty() {
             ui.empty(body, &Icon::file(super::PEOPLE), empty);
         } else if self.tab != 3 {
             // Beside a short list there is room to say what can be done with it.
-            const HELP: &str = "Tap a name to whisper, trade, or see what they wear.";
+            const HELP: &str = "Tap a name to whisper, trade or check out their gear.";
             super::below(ui, body, rows.len() as f32 * (ROW + 2.0), HELP);
         }
         ui.list("social.people", body, rows.len(), ROW + 2.0, |ui, i, row| {
@@ -198,12 +198,12 @@ impl Circle {
         }
         let me = game.me();
         if self.tab == 2 && self.grouped() {
-            if ui.button(foot.left(140.0), "Leave the group") {
-                *tell = Tell::Sure(Sure::new("Leave the group?", "The others stay in it.", "Leave", social::leave_group(me)));
+            if ui.button(foot.left(140.0), "Leave group") {
+                *tell = Tell::Sure(Sure::new("Leave the group?", "Everyone else will stay in it.", "Leave", social::leave_group(me)));
             }
             foot.left(GAP);
             if !self.leads(me) {
-                ui.text(foot, FAINT, "Only the leader can invite.");
+                ui.text(foot, FAINT, "Only the leader can invite players.");
                 return;
             }
         }
@@ -211,7 +211,7 @@ impl Circle {
         foot.right(GAP);
         let done = ui.entry("social.name", foot, &mut self.name, "First and last name", 70, (Entry::Word, TEXT));
         let ready = !self.name.trim().is_empty();
-        let label = if self.tab == 1 { "Ask to be friends" } else { "Invite" };
+        let label = if self.tab == 1 { "Add friend" } else { "Invite" };
         if ui.main_if(ready, ask, label) || done && ready {
             let name = std::mem::take(&mut self.name);
             ui.stop_writing();
@@ -227,7 +227,7 @@ impl Circle {
     pub fn standing(&self, guid: u64) -> String {
         let mut words = Vec::new();
         if let Some(friend) = self.friend(guid) {
-            words.push(if friend.online { "your friend, here now" } else { "your friend, away" });
+            words.push(if friend.online { "your friend, online" } else { "your friend, offline" });
         }
         if self.in_group(guid) {
             words.push("in your group");
@@ -251,7 +251,7 @@ mod tests {
         let mut circle = Circle::default();
         let name = Name::split("Rowan Fern");
         circle.hear(&News::FriendAdded(Friend { guid: 7, name: name.clone(), online: false }), 1);
-        assert!(circle.hear(&News::FriendOnline(7), 1).unwrap().contains("Rowan Fern is here"));
+        assert!(circle.hear(&News::FriendOnline(7), 1).unwrap().contains("Rowan Fern is online"));
         assert_eq!(circle.hear(&News::FriendOnline(7), 1), None, "said once");
         let mates = [1, 7, 9].map(|guid| Mate { guid, name: name.clone() }).to_vec();
         circle.hear(&News::Group(mates.clone()), 1);

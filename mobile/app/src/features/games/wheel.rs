@@ -187,7 +187,7 @@ impl Wheel {
         let title = self.faces.get(self.shown).map(|face| name(face.name)).filter(|name| !name.is_empty());
         let mut body = ui.window(title.as_deref().unwrap_or("Daily Wheel"), Vec2::new(760.0, 520.0));
         let Some(face) = self.faces.get(self.shown).cloned() else {
-            return ui.line(body, Face::Body, TEXT, FAINT, "The wheel is coming...", 0.5);
+            return ui.line(body, Face::Body, TEXT, FAINT, "Getting the wheel...", 0.5);
         };
         let round = body.left(body.size().y.min(body.size().x * 0.6));
         body.left(GAP * 2.0);

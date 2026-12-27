@@ -88,7 +88,7 @@ fn a_world_of_0_6_that_cannot_be_kept_or_loaded_stays_whole() {
     let bytes = fs::read(save(&config)).unwrap();
     fs::write(scratch.join("full/backup/aside"), "in the way").unwrap();
     let why = start(&config, |_| panic!("it got further")).err().unwrap();
-    assert!(why.contains("Your world is as it was"), "{why}");
+    assert!(why.contains("Your world hasn't changed"), "{why}");
     assert_eq!(fs::read(save(&config)).unwrap(), bytes);
 
     if game().is_none() {
@@ -101,7 +101,7 @@ fn a_world_of_0_6_that_cannot_be_kept_or_loaded_stays_whole() {
     let odd = world(&config).look().unwrap().unwrap();
     before_upgrade(&config).unwrap();
     let why = before_start(&config).unwrap_err();
-    assert!(why.contains("The game cannot load it") && !why.contains("No such file"), "{why}");
+    assert!(why.contains("The game can't load it") && !why.contains("No such file"), "{why}");
     let kept: Vec<_> = earlier(&config).into_iter().map(|kept| kept.header.unwrap()).collect();
     let sealed = fs::read_dir(scratch.join("refused/backup/aside")).map_or(0, |files| files.count());
     assert!(sealed > 0 || kept.iter().any(|kept| kept.same_saves(odd.header())), "the copy waits or is there");
@@ -120,7 +120,7 @@ fn an_unfinished_world_of_0_6_leaves_its_backup_before_the_update() {
         for _ in 0..2 {
             let said = before_upgrade(&config);
             assert_eq!(said.is_ok(), starts, "{said:?}");
-            assert!(said.err().is_none_or(|why| why.contains("cannot read your world") && why.contains("copy")));
+            assert!(said.err().is_none_or(|why| why.contains("can't read your world") && why.contains("copy")));
             assert_eq!(fs::read_dir(scratch.join(name).join("backup/aside")).unwrap().count(), 1, "one copy");
         }
         backup::hand_over(&config, &world(&config));

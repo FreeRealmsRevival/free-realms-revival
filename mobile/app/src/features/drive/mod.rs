@@ -437,7 +437,7 @@ impl Drive {
                 for news in race.news.drain(..) {
                     if news == race::News::NotOut {
                         self.left = false;
-                        game.say("Nobody answers yet. If you are not back in a moment, press Quit again.");
+                        game.say("Still waiting. If you're not back in a moment, tap Quit again.");
                     }
                     match news {
                         race::News::Count(n) => feel::count(game, n),
@@ -668,7 +668,7 @@ impl Feature for Drive {
             *waited += game.dt;
             if *waited > OPENS {
                 self.asked = None;
-                game.say("It did not open. Try again in a moment.");
+                game.say("That didn't open. Try again in a moment.");
             }
         }
         if self.ground.arrives()
@@ -770,7 +770,7 @@ impl Feature for Drive {
                 }
                 if race.stage == race::Stage::Racing && race.time > LONGEST_RACE {
                     let line = ui.slot(Edge::Top, Vec2::new(420.0, 20.0));
-                    ui.line(line, Face::Bold, 13.0, WHITE, "The time for this race is up. Press Quit to go back.", 0.5);
+                    ui.line(line, Face::Bold, 13.0, WHITE, "Time's up for this race. Tap Quit to go back.", 0.5);
                 }
                 let first = race.items.front().copied();
                 let button = at(78.0, 196.0, 38.0);
@@ -794,7 +794,7 @@ impl Feature for Drive {
                 let own = derby.own_score();
                 if derby.stage >= derby::Stage::Results {
                     let line = ui.slot(Edge::Top, Vec2::new(420.0, 26.0));
-                    ui.line(line, Face::Title, 20.0, GOLD, "The derby is over. Counting the points...", 0.5);
+                    ui.line(line, Face::Title, 20.0, GOLD, "The derby is over. Adding up the points...", 0.5);
                 } else if derby.stage == derby::Stage::Running {
                     let left = (240.0 - derby.time).max(0.0);
                     let words = format!("{} points   {}", own.points, clock(Some(left)));
@@ -861,7 +861,7 @@ impl Feature for Drive {
                     game.close("places");
                     game.send(&portal::play(id as i32));
                     self.asked = Some(0.0);
-                    game.say(if id == garage_wire::ACTIVITY { "Off to the garage..." } else { "Off to the race..." });
+                    game.say(if id == garage_wire::ACTIVITY { "Heading to the garage..." } else { "Heading to the race..." });
                 }
             }
             garage::SCREEN => self.garage.screen(game, ui),
@@ -887,7 +887,7 @@ impl Feature for Drive {
                 let mut row = body.bottom(ROW);
                 let over = matches!(&self.game, Some(Match::Race(race)) if race.stage >= race::Stage::Finished);
                 let cost = if over { "" } else { ", without a reward" };
-                ui.paragraph(body, WHITE, &format!("You go back to where you were{cost}."));
+                ui.paragraph(body, WHITE, &format!("You'll go back to where you were{cost}."));
                 let half = (row.size().x - GAP) * 0.5;
                 if ui.main(row.left(half), "Keep racing") {
                     game.close("quit");
@@ -900,7 +900,7 @@ impl Feature for Drive {
             }
             BROKEN => {
                 let what = if matches!(self.game, Some(Match::Derby(_))) { "arena" } else { "track" };
-                let mut body = ui.window(&format!("This {what} could not be loaded"), Vec2::new(420.0, 200.0));
+                let mut body = ui.window(&format!("Couldn't load this {what}"), Vec2::new(420.0, 200.0));
                 let mut row = body.bottom(ROW);
                 ui.paragraph(body, WHITE, "Try again, or go back to where you were.");
                 let half = (row.size().x - GAP) * 0.5;

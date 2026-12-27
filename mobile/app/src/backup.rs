@@ -214,7 +214,7 @@ fn playable(config: &SoloConfig, sealed: &Sealed, world: &Snapshot, state: &Path
         log::error!("the server does not take the world: {why}");
         fs::write(&note, "")?;
         keep_entered(sealed);
-        return Err(Error::Refused("The game cannot load it, so the backup keeps the one before.".into()));
+        return Err(Error::Refused("The game can't load it, so your backup keeps the last good copy.".into()));
     }
     // That nobody got in stays true after the server has stopped.
     match (when == When::Start).then(|| fs::remove_file(&note)) {
@@ -277,7 +277,7 @@ pub fn offered(config: &SoloConfig, sealed: &Sealed) -> Result<Option<Snapshot>>
 }
 
 /// What the player reads then.
-pub(crate) const UNREAD: &str = "The app cannot read your world, so it was not started, and nothing in it was changed. Look under \"Your world\" and \"Earlier worlds\" for a copy.";
+pub(crate) const UNREAD: &str = "The app can't read your world, so it didn't start or change it. You may find a copy under \"Your world\", then \"Earlier worlds\".";
 
 /// The world here cannot be read, whatever the disk does: `savesync` counts the same as unreadable.
 fn damaged(error: &Error) -> bool {
@@ -328,8 +328,8 @@ pub fn before_upgrade(config: &SoloConfig) -> std::result::Result<(), String> {
         if damaged(&error) {
             return UNREAD.into();
         }
-        let why = if is_full(&error.to_string()) { "There is no space left on this device." } else { "A file could not be read or written." };
-        format!("Your world was not started, because this version of the app must keep a copy of it first. {why} Your world is as it was.")
+        let why = if is_full(&error.to_string()) { "This device is out of space." } else { "A file couldn't be read or saved." };
+        format!("Your world didn't start, because the app needs to make a copy of it before updating. {why} Your world hasn't changed.")
     })
 }
 
@@ -430,7 +430,7 @@ fn within(folder: &Path, most: u64) -> std::result::Result<(), String> {
     log::error!("too large for the backup: {has} bytes");
     let mb = |bytes: u64| bytes.div_ceil(1_000_000);
     Err(format!(
-        "Your world is not in this device's online backup. Android takes at most {} MB, and your world and its older copy have {} MB.",
+        "Your world is too big for this device's online backup. Android allows up to {} MB, and your world with its older copy takes up {} MB.",
         mb(most),
         mb(has)
     ))
@@ -442,19 +442,19 @@ fn told(done: Result<Vec<String>>) -> std::result::Result<(), String> {
         Ok(lost) => {
             return match lost.as_slice() {
                 [] => Ok(()),
-                [who] => Err(format!("The save of {who} is missing. The world that still had it is under Earlier worlds.")),
+                [who] => Err(format!("{who}'s save is missing. You can find a world that still has it under Earlier worlds.")),
                 [who, more @ ..] => {
-                    Err(format!("The saves of {who} and {} more are missing. The world that still had them is under Earlier worlds.", more.len()))
+                    Err(format!("The saves of {who} and {} more are missing. You can find a world that still has them under Earlier worlds.", more.len()))
                 }
             };
         }
-        Err(Error::Io(error)) if is_full(&error.to_string()) => "There is no space left on this device.".into(),
+        Err(Error::Io(error)) if is_full(&error.to_string()) => "This device is out of space.".into(),
         Err(Error::Refused(why)) => why,
-        Err(Error::Io(_) | Error::TimedOut) => "A file could not be written.".into(),
+        Err(Error::Io(_) | Error::TimedOut) => "A file couldn't be saved.".into(),
         Err(error) => error.to_string(),
     };
     log::error!("the backup keeps the world it had: {why}");
-    Err(format!("This device's backup did not get your world as it is now. {}", why.chars().take(160).collect::<String>()))
+    Err(format!("Couldn't back up your latest progress. {}", why.chars().take(160).collect::<String>()))
 }
 
 pub(crate) fn is_full(error: &str) -> bool {
@@ -475,6 +475,6 @@ mod tests {
         let (fits, large) = (within(&folder, 100), within(&folder, 99));
         fs::remove_dir_all(&folder).unwrap();
         assert_eq!(fits, Ok(()));
-        assert!(large.unwrap_err().contains("Android takes at most"));
+        assert!(large.unwrap_err().contains("Android allows up to"));
     }
 }

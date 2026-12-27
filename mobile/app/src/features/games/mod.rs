@@ -138,7 +138,7 @@ impl Games {
             return;
         }
         if !std::mem::replace(&mut trap.told, true) {
-            game.say("This game is not on the phone yet. Press Leave to go back.");
+            game.say("This game isn't on the phone yet. Tap Leave to go back.");
         }
         let rect = ui.slot(Edge::TopRight, Vec2::new(90.0, ROW));
         if ui.button(rect, "Leave") {
@@ -157,7 +157,7 @@ impl Games {
         let Some((_, categories)) = &self.tables else { return };
         let shown: Vec<_> = categories.iter().filter(|kind| self.all.iter().any(|game| game.category == kind.id)).collect();
         if shown.is_empty() {
-            return ui.line(body, Face::Body, TEXT, FAINT, "The server has no games here.", 0.5);
+            return ui.line(body, Face::Body, TEXT, FAINT, "There are no games here.", 0.5);
         }
         let across = if ui.compact() { 4.0 } else { 3.0 };
         let wide = ((body.size().x - 8.0) / across).floor();
@@ -197,13 +197,13 @@ impl Games {
         ui.line(body.top(26.0), Face::Title, 18.0, GOLD, &name(one.name), 0.0);
         let (drawn, spins) = (self.drawn(one), one.id != WHEEL || self.wheel.spins > 0);
         let why = if !drawn {
-            "This game is not on the phone yet."
+            "This game isn't on the phone yet."
         } else if !spins {
-            "You are out of wheel spins for today."
+            "You're out of wheel spins for today."
         } else if !one.open && unlearned(one.category, &name(one.name), self.recipes.0.values().filter_map(|recipe| text(recipe.name))) {
-            "You have not learned this recipe yet."
+            "You haven't learned this recipe yet."
         } else if !one.open {
-            "You cannot play this yet. It may need another job or a higher level."
+            "You can't play this yet. You may need a different job or a higher level."
         } else {
             ""
         };
@@ -247,7 +247,7 @@ impl Feature for Games {
             self.all.retain(|one| one.entry != entry);
             self.all.extend(rows.into_iter().filter(|_| matches!(entry, 1 | 2)));
         } else if let Some(why) = portal::refused(packet) {
-            let why = text(why).unwrap_or_else(|| "You cannot play this now.".into());
+            let why = text(why).unwrap_or_else(|| "You can't play this right now.".into());
             game.say(why.clone());
             self.note.tell(why);
         } else if self.wheel.hear(game, packet) {

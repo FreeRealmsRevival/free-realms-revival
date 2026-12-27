@@ -55,31 +55,31 @@ pub enum Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Running => f.write_str("This world is being played. Close the game first."),
-            Self::Unfinished => f.write_str("The last game was cut off while saving. Start this world once, close it, then try again."),
-            Self::HostedServer => f.write_str("That folder is a hosted server. A solo world cannot be copied into it."),
-            Self::NoWorld => f.write_str("There is no world here yet."),
-            Self::NoLocalPlayer => f.write_str("This world has no player that belongs to this app."),
-            Self::SaveMissing(name) => write!(f, "The save of {name} is missing from that world, and there is no other in it, so it cannot be used."),
-            Self::UnknownFile(name) => write!(f, "This world has a file this version cannot carry ({name}). Update the app, then try again."),
-            Self::NewerServer { theirs, mine } => write!(f, "That world was played with game version {theirs}, and this device has {mine}. Update this device first. Nothing was changed."),
-            Self::NewerFormat(_) => f.write_str("That world was saved by a newer app. Update this device first. Nothing was changed."),
+            Self::Running => f.write_str("This world is open. Close the game first."),
+            Self::Unfinished => f.write_str("The game closed while it was saving. Open this world, close it, then try again."),
+            Self::HostedServer => f.write_str("That folder belongs to a hosted server. You can't copy a solo world into it."),
+            Self::NoWorld => f.write_str("There's no world here yet."),
+            Self::NoLocalPlayer => f.write_str("No player in this world belongs to this app."),
+            Self::SaveMissing(name) => write!(f, "{name}'s save is missing from that world, and it has no other saves, so you can't use it."),
+            Self::UnknownFile(name) => write!(f, "This version can't copy one of the world's files ({name}). Update the app, then try again."),
+            Self::NewerServer { theirs, mine } => write!(f, "That world was last played on game version {theirs}, but this device has {mine}. Update this device first. Nothing was changed."),
+            Self::NewerFormat(_) => f.write_str("That world was saved by a newer version. Update this device first. Nothing was changed."),
             Self::Damaged(what) => write!(f, "That copy of the world is damaged ({what}). Nothing was changed."),
-            Self::Refused(why) => write!(f, "That copy of the world cannot be used: {why}. Nothing was changed."),
-            Self::NeedsChoice => f.write_str("Both devices have progress the other does not. Choose which one to continue."),
-            Self::Changed => f.write_str("The world changed in the meantime. Look again."),
-            Self::BackupsFull(size) => write!(f, "The earlier worlds kept on this device take up {size} MB. Delete some of them first. Nothing was changed."),
-            Self::Declined => f.write_str("The other world was not accepted. Nothing was changed."),
-            Self::OneWorld => f.write_str("This code has already brought a world. Show a new code."),
-            Self::BadCode => f.write_str("That is not a Free Realms code."),
+            Self::Refused(why) => write!(f, "Can't use that copy of the world: {why}. Nothing was changed."),
+            Self::NeedsChoice => f.write_str("Both devices have new progress. Pick which one to continue."),
+            Self::Changed => f.write_str("The world just changed. Check again."),
+            Self::BackupsFull(size) => write!(f, "Your earlier worlds take up {size} MB on this device. Delete some of them first. Nothing was changed."),
+            Self::Declined => f.write_str("The transfer was turned down. Nothing was changed."),
+            Self::OneWorld => f.write_str("This code was already used. Show a new one."),
+            Self::BadCode => f.write_str("That's not a Free Realms code."),
             Self::OfferClosed => f.write_str("That code no longer works. Show a new one on the other device."),
-            Self::WrongKey => f.write_str("The saved worlds in this folder cannot be opened. Check the sync code; if it is right, wait until the folder has finished downloading."),
-            Self::TimedOut => f.write_str("The other device stopped answering."),
+            Self::WrongKey => f.write_str("Can't open the saved worlds in this folder. Check the sync code. If it's right, wait for the folder to finish downloading."),
+            Self::TimedOut => f.write_str("The other device stopped responding."),
             Self::Stopped => f.write_str("Stopped."),
             Self::Remote(why) => write!(f, "The other device says: {why}"),
-            Self::UnreadableThere(why) => write!(f, "The world on the other device cannot be read. It says: {why}"),
-            Self::NoRandomness => f.write_str("This device gave no secure random numbers."),
-            Self::Io(error) => write!(f, "A file or connection failed: {error}"),
+            Self::UnreadableThere(why) => write!(f, "The other device can't read its world. It says: {why}"),
+            Self::NoRandomness => f.write_str("This device couldn't create a secure code."),
+            Self::Io(error) => write!(f, "Something went wrong with a file or the connection: {error}"),
         }
     }
 }
@@ -91,8 +91,8 @@ impl Error {
     /// player's name in it. A path inside `root` stays.
     pub(crate) fn for_others(&self, root: &Path) -> String {
         let plain = match self {
-            Self::Io(error) => format!("A file or connection failed: {}", error.kind()),
-            Self::Refused(_) => "That copy of the world cannot be used. Nothing was changed.".into(),
+            Self::Io(error) => format!("Something went wrong with a file or the connection: {}", error.kind()),
+            Self::Refused(_) => "Can't use that copy of the world. Nothing was changed.".into(),
             // Fixed words, names and paths inside `state/`.
             other => return other.to_string(),
         };

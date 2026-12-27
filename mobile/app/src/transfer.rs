@@ -368,7 +368,7 @@ impl Transfer {
                     let has_one = matches!(world.snapshot(), Ok(Some(_)));
                     let asked = match world.access_to(&name)? {
                         Some(changes) => People::new(changes, has_one),
-                        None => People { warning: "Who can join that world cannot be read.".into(), ..People::default() },
+                        None => People { warning: "Can't tell who's allowed to join that world.".into(), ..People::default() },
                     };
                     agree(shared, &answers, asked.without(world.without_in(&name)?))?;
                     shared.commit()?;
@@ -574,7 +574,7 @@ fn lines(world: &World, header: &Header) -> Vec<String> {
     let all = world.characters(header);
     let mut lines: Vec<String> = all.iter().take(LISTED).map(line).collect();
     match all.len() {
-        0 => lines.push("Saves without a player.".into()),
+        0 => lines.push("Saves that don't belong to a player.".into()),
         count if count > LISTED => lines.push(format!("and {} more", count - LISTED)),
         _ => {}
     }
@@ -610,14 +610,14 @@ impl People {
         let others = changes.iter().filter(|one| !one.you).count();
         let mut warning = match admins {
             0 => String::new(),
-            1 => "1 other person would be an admin there, who can change everything. ".into(),
-            many => format!("{many} other people would be admins there, who can change everything. "),
+            1 => "1 other person would be an admin there and could change anything. ".into(),
+            many => format!("{many} other people would be admins there and could change anything. "),
         };
         if others > 1 {
-            warning += &format!("For {others} people something changes. ");
+            warning += &format!("Access changes for {others} people. ");
         }
         if others > 0 {
-            warning += if has_one { "If you do not know them, keep yours." } else { "If you do not know them, cancel." };
+            warning += if has_one { "If you don't know them, keep yours." } else { "If you don't know them, cancel." };
         }
         Self { warning, lines: changes.iter().map(person).collect(), anew: false }
     }
@@ -626,7 +626,7 @@ impl People {
     /// those are in the warning.
     fn without(mut self, names: Vec<String>) -> Self {
         self.anew = !names.is_empty();
-        self.lines.splice(..0, names.iter().map(|who| format!("{who} has no save in it and would start anew.")));
+        self.lines.splice(..0, names.iter().map(|who| format!("{who} doesn't have a save there and would start over.")));
         self
     }
 }

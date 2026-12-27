@@ -516,8 +516,8 @@ fn no_device_hears_where_the_other_keeps_its_files() {
         fs::remove_file(here.join("state/new.bin")).unwrap();
         for (why, expected) in [
             (format!("{}/state.incoming/a.json is bad", here.display()), "state.incoming/a.json is bad"),
-            ("no content in /Users/anna/games".into(), "cannot be used"),
-            (r"no content in C:\Users\anna".into(), "cannot be used"),
+            ("no content in /Users/anna/games".into(), "Can't use"),
+            (r"no content in C:\Users\anna".into(), "Can't use"),
             ("level 3/20 is bad".into(), "level 3/20 is bad"),
         ] {
             *words.lock().unwrap() = why;
@@ -996,7 +996,7 @@ fn a_world_that_lost_every_save_is_neither_sent_nor_taken() {
     let (pc_root, root) = (scratch.join("pc"), scratch.join("phone"));
     // The phone app's check takes a missing save for a new character, so this one has none.
     let phone = quick(&root);
-    let lost = |answer: Option<Error>| answer.is_some_and(|error| error.to_string().contains("The save of Ari Vale is missing"));
+    let lost = |answer: Option<Error>| answer.is_some_and(|error| error.to_string().contains("Ari Vale's save is missing"));
     let save = fs::read(save_path(&pc_root)).unwrap();
     fs::remove_file(save_path(&pc_root)).unwrap();
     phone.import(&snapshot(&pc), Replace::IfNewer).unwrap();

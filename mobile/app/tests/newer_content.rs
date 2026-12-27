@@ -109,7 +109,7 @@ fn a_world_with_newer_races_is_refused_and_the_phones_own_stays() {
     // Content that changed without a new version, which no release does: the server's own check is left.
     let (refused, asked) = meet(&pc(env!("FREEREALMS_SERVER_RELEASE").parse().unwrap()), &phone);
     assert_eq!((refused.phase, asked), (Phase::Failed, true), "{refused:?}");
-    assert!(refused.why.contains("cannot be used") && refused.why.contains("Nothing was changed."), "{}", refused.why);
+    assert!(refused.why.contains("Can't use") && refused.why.contains("Nothing was changed."), "{}", refused.why);
 
     // As it is with a release: a newer server, and nothing is asked.
     play(&pc_root, 1);

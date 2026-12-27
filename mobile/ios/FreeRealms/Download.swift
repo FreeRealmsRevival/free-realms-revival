@@ -32,6 +32,8 @@ final class Download {
     /// Whether they do for playing all the same, because only the patch number of their release differs.
     fileprivate var olderPlays: Bool { fr_fetch_older_plays(fetch) }
     fileprivate var status: FRFetchStatus { fr_fetch_status(fetch) }
+    /// Which host failed and how, for whoever helps the player.
+    fileprivate var reason: String? { fr_fetch_reason(fetch).map { String(cString: $0) } }
 
     /// What the player's own folder lacks, in a sentence, unless the player has said to play without it.
     func lacks(_ own: URL) -> String? {
@@ -71,9 +73,9 @@ final class DownloadController: UIViewController {
     private let choice: (Choice) -> Void
     private let update: Bool
     /// The update can wait: the older files do as well.
-    private let patch: Bool
-    /// The player does not want the update now.
-    private var later = false
+    private var patch: Bool
+    /// When the player last asked for another try, which shows for a moment.
+    private var tried: CFTimeInterval?
     private let repair: Bool
     /// What the player's own folder lacks. Then only that is downloaded, into it.
     private let lacks: String?
@@ -247,10 +249,16 @@ final class DownloadController: UIViewController {
     @objc private func tapped() { pictures.turn(1) }
 
     private func press() {
+        let status = download.status
         if finished {
             leave(lacks == nil ? .done : .filled)
         } else if ready {
             leave(.done)
+        } else if status.phase == FRFetchWaiting {
+            if status.problem == FRFetchNotAllowed { return ask() }
+            tried = CACurrentMediaTime()
+            fr_fetch_hurry(download.fetch)
+            show()
         } else if running {
             UserDefaults.standard.set(false, forKey: Self.runningKey)
             fr_fetch_pause(download.fetch)
@@ -262,18 +270,20 @@ final class DownloadController: UIViewController {
     }
 
     private func pressSecond() {
-        let status = download.status
-        if status.phase == FRFetchWaiting, status.problem == FRFetchNotAllowed { return ask() }
+        // While it waits, the first button is for another try, and a player who needs the files can only pause here.
+        let pauses = download.status.phase == FRFetchWaiting && !patch && lacks == nil
         // The files so far stay for another time.
         fr_fetch_pause(download.fetch)
         UserDefaults.standard.set(false, forKey: Self.runningKey)
-        if let lacks {
+        if pauses {
+            show()
+        } else if let lacks {
             download.playWithout(lacks)
             leave(.without)
-        } else if patch, !later, let older = download.goBack() {
-            leave(.older(older))
-        } else if update, !later {
-            later = true
+        } else if patch {
+            if let older = download.goBack() { return leave(.older(older)) }
+            // They are not whole any more.
+            patch = false
             show()
         } else {
             leave(.folder)
@@ -283,11 +293,11 @@ final class DownloadController: UIViewController {
     private func ask() {
         let size = Self.bytes(download.status.total - min(download.status.done, download.status.total))
         let alert = UIAlertController(
-            title: "Use mobile data?",
-            message: "There is no Wi-Fi, or it is a hotspot or in Low Data Mode. Up to \(size) are left to download, which may cost you money.",
+            title: "Use cellular data?",
+            message: "You're not on regular Wi-Fi. There's up to \(size) left to download, and your carrier may charge you for it.",
             preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Wait for Wi-Fi", style: .cancel) { [weak self] _ in self?.start() })
-        alert.addAction(UIAlertAction(title: "Use mobile data", style: .default) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: "Use cellular data", style: .default) { [weak self] _ in
             self?.mobileData = true
             self?.start()
         })
@@ -298,7 +308,7 @@ final class DownloadController: UIViewController {
         UserDefaults.standard.set(true, forKey: Self.runningKey)
         let problem = download.status.problem
         fr_fetch_start(download.fetch, mobileData, broken || problem == FRFetchDisk)
-        (broken, note, later) = (false, nil, false)
+        (broken, note) = (false, nil)
         speed = Speed()
         show()
     }
@@ -337,7 +347,8 @@ final class DownloadController: UIViewController {
     @objc private func shown() {
         endBackground()
         pictures.settle()
-        if UserDefaults.standard.bool(forKey: Self.runningKey), !running { start() }
+        guard UserDefaults.standard.bool(forKey: Self.runningKey) else { return }
+        if running { fr_fetch_hurry(download.fetch) } else { start() }
     }
 
     private func endBackground() {
@@ -351,7 +362,7 @@ final class DownloadController: UIViewController {
     /// The pictures play while something goes on. A question or an error has the screen for itself.
     private func arrange() {
         let play = running || finished
-        goes = finished || !running
+        goes = finished || !running || download.status.phase == FRFetchWaiting
         let large = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
         let small = large || view.bounds.width < 600
         pictures.crowded = large && view.bounds.height < 500
@@ -380,8 +391,8 @@ final class DownloadController: UIViewController {
         bar.isHidden = false
         for part in [said, reached, pictures.dots, amount, hint, second] { part.isHidden = true }
         pictures.words.isHidden = false
-        pictures.end("Your world is ready", "Everything is here. Come in.")
-        set(main, "Enter")
+        pictures.end("Your world is ready", "Everything's here. Come on in!")
+        set(main, "Play")
         arrange()
     }
 
@@ -411,66 +422,66 @@ final class DownloadController: UIViewController {
         bar.part = status.total > 0 ? Double(status.done) / Double(status.total) : 0
         amount.isHidden = !counted
         amount.text = "\(done) of \(total)"
-        var button = status.done > 0 ? "Continue" : "Download"
+        var button = status.done > 0 ? "Resume" : "Download"
         let own = "I have the files"
-        var other = lacks != nil ? "Play without them" : update && !later ? patch ? "Not now" : "Later" : own
+        var other = lacks != nil ? "Play without them" : patch ? "Play now, update later" : own
+        let needed = update && !patch ? " You need this update to play." : ""
         switch status.phase {
         case FRFetchListing, FRFetchComparing, FRFetchChecking:
-            heading.text = status.phase == FRFetchListing ? "Asking what is needed" : "Checking the files"
-            detail.text = "This does not use your connection much."
+            heading.text = status.phase == FRFetchListing ? "Getting ready" : "Checking your files"
+            detail.text = "This won't use much data."
             amount.text! += " checked"
             button = "Pause"
         case FRFetchDownloading:
             heading.text = "Downloading"
-            detail.text = "Keep the app open. If you leave it, it goes on where it was when you come back."
+            detail.text = "Keep the app open. If you leave, the download picks up where it left off when you come back."
             speed.take(status.done)
             if let left = speed.left(status.total - min(status.done, status.total)) { amount.text! += "  ·  \(left)" }
             button = "Pause"
         case FRFetchWaiting:
             speed = Speed()
-            heading.text = "Waiting"
-            detail.text = Self.waiting(status.problem)
-            if status.problem == FRFetchNotAllowed { other = "Use mobile data" }
-            button = "Pause"
+            let trying = tried.map { CACurrentMediaTime() - $0 < 1.5 } ?? false
+            (heading.text, detail.text) = Self.waiting(status)
+            detail.text! += needed
+            button = status.problem == FRFetchNotAllowed ? "Use cellular data" : trying ? "Trying…" : "Try again"
+            if other == own { other = "Pause" }
         case FRFetchFailed:
-            heading.text = "The download stopped"
-            detail.text = Self.failed(status, device)
+            (heading.text, detail.text) = Self.failed(status, device)
             button = status.problem == FRFetchDisk ? "Check and try again" : "Try again"
         default:
             let (disk, room) = (Self.bytes(status.disk), Self.bytes(status.need))
+            let takes = "\(total) over Wi-Fi. They take up \(disk) on this \(device), and you'll need \(room) free to install them."
             if broken {
-                heading.text = "The game's files do not open"
-                detail.text = "The app can check them and download the damaged ones again. Your character is safe."
-                button = "Check the files"
-            } else if later {
-                heading.text = "Your world waits"
-                detail.text = "This version of the app needs newer game files. Your world could be damaged with the old ones, so it does not start before the new ones are here. Your character stays as it is."
+                heading.text = "The game won't open"
+                detail.text = "Some game files may be damaged. The app can check them and replace any bad ones. Your character is safe."
+                button = "Check files"
             } else if let lacks, status.done == 0 {
                 heading.text = "Some files are missing"
-                detail.text = "Your copy of the game is not whole. \(lacks) The app can download just that: \(total), with \(room) free on this \(device). Without it, things in the game stay empty or invisible."
+                detail.text = "Your copy of the game isn't complete. \(lacks) You can download just what's missing: \(total). You'll need \(room) free on this \(device). Without it, parts of the game will be empty or invisible."
             } else if foreign {
-                heading.text = "Another version of the game"
-                detail.text = "Your copy of the game is not the version that this app plays, or some of its files are damaged. It stays as it is. "
+                heading.text = "Different game version"
+                detail.text = "Your copy of the game is a different version, or some of its files are damaged. The app won't change it. "
                 if ready {
-                    detail.text! += "The app has files of its own and can go on with them."
+                    detail.text! += "You can play with the app's own files instead."
                     button = "Use the app's files"
                 } else {
-                    detail.text! += "The app can download files of its own: \(total), over Wi-Fi. They take \(disk) on this \(device), which needs \(room) free."
+                    detail.text! += "It can download its own files instead: \(takes)"
                 }
             } else if status.done > 0 {
-                heading.text = "Paused"
-                detail.text = "What is there stays there."
+                heading.text = "Download paused"
+                detail.text = "Your progress is saved." + needed
             } else if update {
-                heading.text = "New game files"
-                detail.text = "This version of the app has newer files: up to \(total) to download, with \(room) free on this \(device). Your character stays as it is."
-                if patch { detail.text! += " You can also play with the older files and do this another time." }
+                heading.text = patch ? "Update available" : "Time to update"
+                detail.text = (patch ? "New game files are ready" : "This version of the app needs new game files before you can play")
+                    + ": up to \(total). You'll need \(room) free on this \(device). Your character is safe."
+                    + (patch ? " You can also play now and update later." : "")
             } else {
-                heading.text = "The game's files"
-                detail.text = "Free Realms needs the files of the original game, which are not part of this app. It can download them from the community's server: \(total), over Wi-Fi. They take \(disk) on this \(device), which needs \(room) free."
+                heading.text = "Download the game"
+                detail.text = "Free Realms needs the original game files, which don't come with this app. You can download them from the community server: \(takes)"
             }
         }
         if let note, !running { detail.text = note + "\n\n" + (detail.text ?? "") }
-        tell(status)
+        tell(status, download.reason)
         set(main, button)
         set(second, other)
         // Nothing for most players: only before the download, and when it has failed.
@@ -479,7 +490,7 @@ final class DownloadController: UIViewController {
     }
 
     /// What the pictures leave room for: waiting is said in full, the rest in small.
-    private func tell(_ status: FRFetchStatus) {
+    private func tell(_ status: FRFetchStatus, _ reason: String?) {
         let waits = status.phase == FRFetchWaiting
         let plays = running && !waits
         pictures.waits = waits
@@ -487,8 +498,8 @@ final class DownloadController: UIViewController {
         said.isHidden = plays
         pictures.words.isHidden = !plays
         pictures.dots.isHidden = !plays
-        (reached.isHidden, hint.isHidden) = (!plays, !plays)
-        guard plays else { return }
+        (reached.isHidden, hint.isHidden) = (!plays, !plays && reason == nil)
+        guard plays else { return hint.text = reason }
         hint.text = detail.text
         guard status.phase == FRFetchDownloading else { return reached.text = heading.text }
         fetched = true
@@ -506,32 +517,34 @@ final class DownloadController: UIViewController {
         if button.configuration?.title != title { button.configuration?.title = title }
     }
 
-    private static func waiting(_ problem: FRFetchProblem) -> String {
-        switch problem {
-        case FRFetchOffline: return "There is no connection. The download goes on by itself when it is back."
-        case FRFetchNotAllowed: return "There is no Wi-Fi. The download goes on by itself when it is back."
-        default: return "The server does not answer. The app keeps trying for a while."
+    private static func waiting(_ status: FRFetchStatus) -> (String, String) {
+        switch status.problem {
+        case FRFetchOffline: return ("You're offline", "The download will pick up when you're back online.")
+        case FRFetchNotAllowed: return ("Waiting for Wi-Fi", "The download will pick up when you're back on Wi-Fi.")
+        default: return ("Can't reach the download server", "Retrying…" + (status.done > 0 ? " Your progress is saved." : ""))
         }
     }
 
-    private static func failed(_ status: FRFetchStatus, _ device: String) -> String {
+    private static func failed(_ status: FRFetchStatus, _ device: String) -> (String, String) {
         switch status.problem {
         case FRFetchNoSpace:
-            let room = status.need > 0 ? "\(bytes(status.need)) more" : "more space"
-            return "This \(device) is too full. The game needs \(room). Delete something, then try again."
+            return ("Not enough storage", "Free up \(status.need > 0 ? "\(bytes(status.need)) more" : "some space") on this \(device), then try again.")
         case FRFetchDamaged:
-            return "The server sent a damaged file several times. Nothing damaged was kept. Try again later."
+            return ("Couldn't finish the download", "Some files kept arriving damaged, so they weren't saved. Try again in a few minutes.")
         case FRFetchRelease:
-            return "The list of files is not signed by this project, or not made for this app. Nothing was changed. Try again later, or update the app."
+            return ("Can't use this download", "The app couldn't verify the list of files, so nothing was changed. Check for an app update, or try again later.")
         case FRFetchDisk:
-            return "This \(device) could not store or read a file. Restarting it may help."
+            return ("Couldn't save the files", "This \(device) couldn't read or save a file. Restart it, then try again.")
         default:
-            return "The server does not answer, or no longer has the files. What is there stays there. Try again later."
+            return ("Couldn't finish the download", (status.done > 0 ? "Your progress is saved. " : "") + "Try again in a few minutes.")
         }
     }
 
+    /// As the device's own settings count, a gigabyte is a thousand megabytes. Never kilobytes, and only nothing is 0.
     private static func bytes(_ count: UInt64) -> String {
-        ByteCountFormatter.string(fromByteCount: Int64(clamping: count), countStyle: .file)
+        let tenths = count == 0 ? 0 : max((count + 50_000) / 100_000, 1)
+        if tenths >= 10_000 { return String(format: "%.2f GB", Double(count) / 1e9) }
+        return tenths % 10 == 0 ? "\(tenths / 10) MB" : "\(tenths / 10).\(tenths % 10) MB"
     }
 }
 

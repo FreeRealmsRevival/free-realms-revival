@@ -149,11 +149,11 @@ pub struct Look {
 
 /// Why somebody is reported: the number on the wire, and how a player says it.
 pub const REASONS: [(u8, &str); 6] = [
-    (1, "Rude words"),
+    (1, "Bad language"),
     (2, "Bullying"),
-    (3, "Asks private things"),
+    (3, "Asking for private info"),
     (4, "Cheating or a scam"),
-    (5, "A rude name"),
+    (5, "Offensive name"),
     (6, "Something else"),
 ];
 /// The longest words with a report, in characters, as in the chat. The server takes 500.

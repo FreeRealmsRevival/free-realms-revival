@@ -31,6 +31,8 @@ final class DownloadView extends Panel {
     private final Done done;
     private final ProgressBar bar;
     private final TextView amount;
+    /** Which host failed and how, small, for whoever helps the player. */
+    private final TextView reason;
     private final Button main, second;
     private final Runnable look = this::look;
     private Words.Why why;
@@ -38,6 +40,8 @@ final class DownloadView extends Panel {
     private String lacks;
     private Words.Speed speed = new Words.Speed();
     private String note;
+    /** When the player last asked for another try, which shows for a moment; or 0. */
+    private long tried;
     private boolean mobileData, on, copying, returning;
     /** What comes after the older files are back, while the player is in another app. */
     private Runnable returned;
@@ -53,6 +57,7 @@ final class DownloadView extends Panel {
         bar = new ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal);
         bar.setMax(1000);
         amount = text("", 15, 0xFFFFFFFF);
+        reason = text("", 13, 0xD9FFFFFF);
         main = button("", true, this::press);
         second = button("", false, this::pressSecond);
         page();
@@ -78,7 +83,7 @@ final class DownloadView extends Panel {
 
     private void page() {
         copying = false;
-        show("", "", List.of(bar, amount), null, 0, second, main);
+        show("", "", List.of(bar, amount, reason), null, 0, second, main);
     }
 
     @Override
@@ -90,6 +95,7 @@ final class DownloadView extends Panel {
             then.run();
             return;
         }
+        if (on) fetch.hurry();
         look();
     }
 
@@ -113,7 +119,16 @@ final class DownloadView extends Panel {
     // What the player does.
 
     private void press() {
-        if (fetch.status().running()) {
+        Fetch.Status status = fetch.status();
+        if (status.phase() == Fetch.WAITING) {
+            if (status.problem() == Fetch.NOT_ALLOWED) {
+                ask();
+                return;
+            }
+            tried = SystemClock.elapsedRealtime();
+            fetch.hurry();
+            look();
+        } else if (fetch.status().running()) {
             fetch.forget();
             fetch.pause();
         } else if (!mobileData && Web.trouble(false) == Web.NOT_ALLOWED) {
@@ -124,22 +139,18 @@ final class DownloadView extends Panel {
     }
 
     private void pressSecond() {
-        Fetch.Status status = fetch.status();
-        if (status.phase() == Fetch.WAITING && status.problem() == Fetch.NOT_ALLOWED) {
-            ask();
-            return;
-        }
+        // While it waits, the first button is for another try, and a player who needs the files can only pause here.
+        boolean pauses = fetch.status().phase() == Fetch.WAITING && why != Words.Why.PATCH && why != Words.Why.LACKS;
         // The files so far stay for another time.
         fetch.forget();
         fetch.pause();
-        if (why == Words.Why.PATCH) {
+        if (pauses) {
+            look();
+        } else if (why == Words.Why.PATCH) {
             goBack();
         } else if (why == Words.Why.LACKS) {
             fetch.playWithout(lacks);
             done.brought();
-        } else if (why == Words.Why.UPDATE) {
-            why = Words.Why.LATER;
-            look();
         } else {
             copy();
         }
@@ -147,8 +158,8 @@ final class DownloadView extends Panel {
 
     private void goBack() {
         returning = true;
-        words("Putting the old version back…", "This takes a few seconds.");
-        for (View part : List.of(bar, amount, main, second)) part.setVisibility(GONE);
+        words("Switching back to the older files…", "This takes a few seconds.");
+        for (View part : List.of(bar, amount, reason, main, second)) part.setVisibility(GONE);
         fetch.goBack(older -> {
             returned = () -> back(older);
             if (GameActivity.onScreen) onScreen(true);
@@ -163,17 +174,18 @@ final class DownloadView extends Panel {
             done.older(older);
             return;
         }
-        why = Words.Why.LATER;
+        // They are not whole any more.
+        why = Words.Why.UPDATE;
         for (View part : List.of(main, second)) part.setVisibility(VISIBLE);
         look();
     }
 
     private void ask() {
         new AlertDialog.Builder(getContext(), android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Use mobile data?")
+                .setTitle("Use cellular data?")
                 .setMessage(Words.mobileData(fetch.status()))
                 .setNegativeButton("Wait for Wi-Fi", (dialog, which) -> start())
-                .setPositiveButton("Use mobile data", (dialog, which) -> {
+                .setPositiveButton("Use cellular data", (dialog, which) -> {
                     mobileData = true;
                     start();
                 })
@@ -194,8 +206,8 @@ final class DownloadView extends Panel {
     private void copy() {
         copying = true;
         show("I have the files", "Connect this " + device() + " to your computer with a cable and choose file transfer. Copy the client "
-                + "and server folders of your own installed game here:\n\nAndroid/data/" + getContext().getPackageName() + "/files",
-                List.of(), null, 400, button("Back", false, this::back), button("Look for them", true, () -> {
+                + "and server folders from your installed game here:\n\nAndroid/data/" + getContext().getPackageName() + "/files",
+                List.of(), null, 400, button("Back", false, this::back), button("Check again", true, () -> {
                     if (brought(own)) {
                         reason();
                         if (why == Words.Why.LACKS || why == Words.Why.FOREIGN) {
@@ -205,7 +217,7 @@ final class DownloadView extends Panel {
                             done.brought();
                         }
                     }
-                    else words("I have the files", "The client and server folders are not there yet. Copy both into\n\nAndroid/data/"
+                    else words("I have the files", "We can't find the client and server folders yet. Copy both into\n\nAndroid/data/"
                             + getContext().getPackageName() + "/files");
                 }));
     }
@@ -254,7 +266,13 @@ final class DownloadView extends Panel {
         }
         amount.setVisibility(counted ? VISIBLE : GONE);
         amount.setText(left == null ? Words.amount(status) : Words.amount(status) + "  ·  " + left);
-        if (!page.main().contentEquals(main.getText())) main.setText(page.main());
+        String told = fetch.reason();
+        reason.setVisibility(told == null ? GONE : VISIBLE);
+        reason.setText(told);
+        boolean trying = tried != 0 && SystemClock.elapsedRealtime() - tried < 1500 && page.main().equals("Try again")
+                && status.phase() == Fetch.WAITING;
+        String first = trying ? "Trying…" : page.main();
+        if (!first.contentEquals(main.getText())) main.setText(first);
         if (!page.second().contentEquals(second.getText())) second.setText(page.second());
     }
 }

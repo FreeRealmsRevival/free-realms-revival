@@ -537,7 +537,7 @@ impl Feature for Mounts {
                     *waited += game.dt;
                     if *waited > ANSWER_S {
                         self.called = None;
-                        game.say("The ride did not come.");
+                        game.say("Couldn't call your ride.");
                     }
                 }
             }
@@ -572,7 +572,7 @@ impl Feature for Mounts {
         const HIGH: f32 = 56.0;
         let body = ui.window("Rides", Vec2::new(520.0, 380.0));
         if self.rides.is_empty() {
-            ui.paragraph(body, WHITE, "You do not have a ride yet. Rides are sold in shops and found in some chests.");
+            ui.paragraph(body, WHITE, "You don't have a ride yet. Look for one in shops and chests.");
             return;
         }
         let mut chosen = None;

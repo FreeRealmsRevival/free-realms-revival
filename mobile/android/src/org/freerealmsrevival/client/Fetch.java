@@ -55,6 +55,8 @@ final class Fetch {
         kept = app.getSharedPreferences("download", Context.MODE_PRIVATE);
         root = new File(app.getNoBackupFilesDir(), "game");
         fetch = create(Web.class, root.getPath());
+        // Another network is worth another try at once.
+        Web.changes(this::hurry);
     }
 
     /** Without a folder for the downloads there are none. */
@@ -168,6 +170,16 @@ final class Fetch {
         Web.stopAll();
     }
 
+    /** Try again now, if it waits for its next try. */
+    void hurry() {
+        if (works()) hurry(fetch);
+    }
+
+    /** Which host failed and how, for whoever helps the player; or null. */
+    String reason() {
+        return works() ? reason(fetch) : null;
+    }
+
     /** Remove what the current files have replaced. Nothing may be reading it any more. */
     void tidy() {
         if (works()) tidy(fetch);
@@ -182,6 +194,8 @@ final class Fetch {
     private static native void bring(long fetch, String own);
     private static native void start(long fetch, boolean mobileData, boolean repair);
     private static native void pause(long fetch);
+    private static native void hurry(long fetch);
+    private static native String reason(long fetch);
     private static native long[] status(long fetch);
     private static native void tidy(long fetch);
 }

@@ -93,7 +93,7 @@ pub fn create(realm: &Realm, new: &NativeCreation, folder: &Path) -> Result<Resu
 
 fn open(folder: &Path) -> Result<(), String> {
     let open = gate(folder, today()) == Gate::Open;
-    open.then_some(()).ok_or_else(|| "Playing with others is not open here for now.".into())
+    open.then_some(()).ok_or_else(|| "Playing with others isn't available here right now.".into())
 }
 
 fn settings(folder: &Path) -> Value {

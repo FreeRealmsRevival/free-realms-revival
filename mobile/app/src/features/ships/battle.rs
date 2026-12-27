@@ -244,12 +244,12 @@ impl Battle {
             News::Says { line, first, second } => {
                 let (first, other) = (self.name(first), self.name(second));
                 let line = match line {
-                    Line::Sunk(streak) if streak > 1 => format!("{first} has sunk {other}, {streak} in a row!"),
-                    Line::Sunk(_) => format!("{first} has sunk {other}!"),
-                    Line::Collected(gold) => format!("{first} has collected {gold} gold."),
-                    Line::Scored(gold) => format!("{first} has brought home {gold} gold!"),
+                    Line::Sunk(streak) if streak > 1 => format!("{first} sank {other}, {streak} in a row!"),
+                    Line::Sunk(_) => format!("{first} sank {other}!"),
+                    Line::Collected(gold) => format!("{first} collected {gold} gold."),
+                    Line::Scored(gold) => format!("{first} brought home {gold} gold!"),
                     Line::Fast => "Fair wind: your ship is faster!".into(),
-                    Line::RapidFire => "Your guns load faster!".into(),
+                    Line::RapidFire => "Your cannons reload faster!".into(),
                     Line::ChooseShip => {
                         self.flag = self.captains.get(&me).map(|captain| captain.flag.clone()).unwrap_or_default();
                         return game.open_beside(CAVE);

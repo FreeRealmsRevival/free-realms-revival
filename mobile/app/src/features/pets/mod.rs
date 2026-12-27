@@ -212,19 +212,19 @@ impl Pets {
             game.send(&pets::feed(pet));
             self.begin(Busy::Eating);
         } else {
-            game.say("You need a bowl and pet food for that. Pet shops sell them.");
+            game.say("You need a bowl and pet food. You can get them at a pet shop.");
         }
     }
 
     fn brush(&mut self, game: &mut Game) {
         let Some((pet, needs)) = self.active().map(|pet| (pet.id, pet.needs)) else { return };
         if needs.groom >= 99.5 {
-            game.say("Your pet is clean already.");
+            game.say("Your pet is already clean.");
         } else if self.fit(game, &[kit::SHAMPOO, kit::BRUSH]) {
             game.send(&pets::groom(pet));
             game.open(HANDS);
         } else {
-            game.say("You need a brush and pet shampoo for that. Pet shops sell them.");
+            game.say("You need a brush and pet shampoo. You can get them at a pet shop.");
         }
     }
 
@@ -233,7 +233,7 @@ impl Pets {
             game.send(&pets::take_toy());
             self.close_all(game);
         } else {
-            game.say("You need a toy that can be thrown. Pet shops sell them.");
+            game.say("You need a toy to throw. You can get one at a pet shop.");
         }
     }
 
@@ -268,7 +268,7 @@ impl Pets {
         let Some(lesson) = self.lesson.take() else { return };
         let grade = lesson.drawing.grade();
         game.say(match grade {
-            Grade::Bad => "Your pet did not understand. Try again!",
+            Grade::Bad => "Your pet didn't get it. Try again!",
             Grade::Fair => "Not bad! Your pet got it.",
             Grade::Good => "Good!",
             Grade::Great => "Great!",
@@ -324,7 +324,7 @@ impl Pets {
             }
             News::Aim => {
                 self.begin(Busy::Aiming(None));
-                game.say("Tap the ground where you want to throw the toy.");
+                game.say("Tap where you want to throw the toy.");
             }
             News::CanGo(yes) => {
                 let Some((Busy::Aiming(at), _)) = &mut self.busy else { return };
@@ -334,7 +334,7 @@ impl Pets {
                     self.begin(Busy::Playing);
                 } else {
                     game.unmark(TOY_MARK);
-                    game.say("Your pet cannot get there. Try another place, away from the last one.");
+                    game.say("Your pet can't get there. Try a different spot.");
                 }
             }
         }
@@ -413,7 +413,7 @@ impl Pets {
     fn list(&mut self, game: &mut Game, ui: &mut Ui) {
         let body = ui.window("Pets", Vec2::new(520.0, 380.0));
         if self.pets.is_empty() {
-            ui.paragraph(body, WHITE, "You do not have a pet yet. Pet shops and adoption centers have one for you.");
+            ui.paragraph(body, WHITE, "You don't have a pet yet. Visit a pet shop or an adoption center to get one!");
             return;
         }
         let mut opened = None;
@@ -442,7 +442,7 @@ impl Pets {
         ui.icon(side, &Icon::Set(pet.icon));
         head.left(GAP);
         if pet.vanity {
-            ui.paragraph(head, WHITE, "This pet is only for company. It needs nothing.");
+            ui.paragraph(head, WHITE, "This pet just wants to hang out. It doesn't need any care.");
         } else {
             Self::needs(ui, head, &pet.needs);
         }
@@ -455,7 +455,7 @@ impl Pets {
             (if out { "Send away" } else { "Call" }, true),
             ("Feed", cares && free),
             ("Brush", cares && (free || brushed)),
-            ("Stroke", cares && free),
+            ("Pet", cares && free),
             ("Throw toy", cares && free),
             ("Tricks", cares && free && !pet.tricks.is_empty()),
             ("Clothes", cares),
@@ -486,7 +486,7 @@ impl Pets {
             Some("Feed") => self.feed(game),
             Some("Brush") if brushed => game.open(HANDS),
             Some("Brush") => self.brush(game),
-            Some("Stroke") => game.open(HANDS),
+            Some("Pet") => game.open(HANDS),
             Some("Throw toy") => self.take_toy(game),
             Some("Tricks") => {
                 self.place = pet.favourites.iter().position(|trick| *trick == 0);
@@ -497,13 +497,13 @@ impl Pets {
             _ => {}
         }
         if !out {
-            ui.paragraph(body, FAINT, "Call your pet to look after it.");
+            ui.paragraph(body, FAINT, "Call your pet to take care of it.");
             return;
         }
         let doing = match self.busy {
             Some((Busy::Eating, _)) => "Your pet is eating.",
-            Some((Busy::Brushed(_), _)) => "Your pet waits to be brushed.",
-            Some((Busy::Aiming(_), _)) => "The toy is in your hand. Tap the ground to throw it.",
+            Some((Busy::Brushed(_), _)) => "Your pet is ready for a brushing.",
+            Some((Busy::Aiming(_), _)) => "You're holding the toy. Tap the ground to throw it.",
             Some((Busy::Playing, _)) => "Your pet is playing.",
             None => "",
         };
@@ -527,7 +527,7 @@ impl Pets {
             return;
         };
         let mut body = ui.window("Tricks", Vec2::new(560.0, 380.0));
-        ui.text(body.top(20.0), WHITE, "Draw a trick well and your pet learns it by heart. Choose its place:");
+        ui.text(body.top(20.0), WHITE, "Draw a trick well and your pet will learn it. Pick a slot:");
         body.top(4.0);
         let mut line = body.top(ROW);
         let wide = (line.size().x + GAP) / FAVOURITES as f32;
@@ -537,7 +537,7 @@ impl Pets {
             if self.place == Some(i) {
                 ui.hud.rounded(Rect { min: place.min - 2.0, max: place.max + 2.0 }, 10.0, GOLD);
             }
-            let label = if *trick == 0 { format!("Place {}", i + 1) } else { trick_name(&pet, *trick) };
+            let label = if *trick == 0 { format!("Slot {}", i + 1) } else { trick_name(&pet, *trick) };
             if ui.button(place, &label) {
                 self.place = Some(i);
             }
@@ -547,7 +547,7 @@ impl Pets {
         let mut chosen = None;
         ui.list("pets.tricks", body, known.len(), 52.0, |ui, i, row| {
             let trick = known[i];
-            let taught = if pet.favourites.contains(&trick.id) { "by heart" } else { "draw" };
+            let taught = if pet.favourites.contains(&trick.id) { "learned" } else { "draw" };
             if ui.item(row, Some(&Icon::Image(trick.icon)), &trick_name(&pet, trick.id), taught) {
                 chosen = Some(trick.id);
             }
@@ -640,7 +640,7 @@ impl Pets {
         }
         let words = match brushing {
             Some(left) => format!("Brush your pet with your finger: {:.0} s", left.max(0.0).ceil()),
-            None => "Stroke your pet with your finger.".into(),
+            None => "Pet your pet with your finger.".into(),
         };
         ui.line(rest.bottom(30.0), Face::Bold, 16.0, WHITE, &words, 0.5);
         let Some(finger) = ui.drag(rest).filter(|finger| !finger.dropped) else {
@@ -685,7 +685,7 @@ impl Pets {
             .collect();
         mine.sort_by_key(|(place, id, _)| (*place, *id));
         if mine.is_empty() {
-            let words = "You have nothing that this pet can wear. Pet shops sell collars, hats and more.";
+            let words = "You don't have anything this pet can wear. Pet shops sell collars, hats and more.";
             ui.paragraph(body, WHITE, words);
             return;
         }
@@ -714,7 +714,7 @@ impl Pets {
         let whole = names.whole();
         let give = end.right(140.0);
         ui.line(end, Face::Title, 20.0, GOLD, &whole, 0.0);
-        if ui.main_if(!whole.is_empty(), give, "Give name") {
+        if ui.main_if(!whole.is_empty(), give, "Save name") {
             game.send(&pets::rename(&whole));
             game.close(NAME);
         }

@@ -88,7 +88,7 @@ impl Feature for Recipes {
         let station = STATIONS[self.tab.min(2)].0;
         let rows: Vec<&Recipe> = self.recipes.0.values().filter(|recipe| recipe.station == station).collect();
         if rows.is_empty() {
-            return ui.empty(body, &Icon::Image(4096), "You have not learned a recipe of this kind yet.");
+            return ui.empty(body, &Icon::Image(4096), "You haven't learned any recipes like this yet.");
         }
         if let Some(recipe) = self.chosen.and_then(|id| self.recipes.0.get(&id)) {
             let mut side = body.right(body.size().x * 0.5);
@@ -103,8 +103,8 @@ impl Feature for Recipes {
                 game.close(MAIN);
             }
             let why = match (here, enough(&self.items, recipe)) {
-                (false, _) => "Go to a station of this kind to make it.",
-                (_, false) => "Some parts are missing.",
+                (false, _) => "Go to the right crafting station to make this.",
+                (_, false) => "You're missing some ingredients.",
                 _ => "",
             };
             if !why.is_empty() {

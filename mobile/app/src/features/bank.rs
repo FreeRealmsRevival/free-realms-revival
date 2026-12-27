@@ -57,13 +57,13 @@ impl Feature for Bank {
             game.close(MAIN);
         }
         let tab = self.tab;
-        ui.tabs(body.top(ROW), &["Put in", "Take out"], &mut self.tab);
+        ui.tabs(body.top(ROW), &["Deposit", "Withdraw"], &mut self.tab);
         if self.tab != tab {
             self.chosen = None;
         }
         body.top(GAP);
         if let Some((used, places)) = self.items.bank {
-            ui.bar(body.bottom(20.0), used as f32 / places.max(1) as f32, [0.3, 0.6, 0.9, 1.0], &format!("{used} of {places} places used"));
+            ui.bar(body.bottom(20.0), used as f32 / places.max(1) as f32, [0.3, 0.6, 0.9, 1.0], &format!("{used} of {places} slots used"));
             body.bottom(GAP);
         }
         let chosen = self.chosen.and_then(|id| self.items.stacks.get(&id)).copied();
@@ -72,7 +72,7 @@ impl Feature for Bank {
             body.right(GAP);
             let most = self.here(&stack).min(i32::MAX as u32);
             self.count = self.count.clamp(1, most);
-            let label = if self.tab == 0 { "Put in the bank" } else { "Take out" };
+            let label = if self.tab == 0 { "Deposit" } else { "Withdraw" };
             if ui.button_if(stack.rented_until.is_none(), side.bottom(ROW), label) {
                 let count = self.count as i32;
                 game.send(&items::bank(game.me(), stack.id, if self.tab == 0 { count } else { -count }));
@@ -90,7 +90,7 @@ impl Feature for Bank {
                 ui.text(row, FAINT, &format!("{} of {most}", self.count));
             }
             if stack.rented_until.is_some() {
-                note(ui, &mut side, FAINT, "Rented things stay in the bag.");
+                note(ui, &mut side, FAINT, "Rented items can't go in the bank.");
             }
             if let Some(what) = self.items.definitions.get(&stack.item) {
                 describe(ui, &mut side, &self.items, what, stack.tint);

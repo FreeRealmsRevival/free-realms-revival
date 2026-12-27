@@ -212,18 +212,18 @@ impl Table {
         let duel = &self.duel;
         let mine = &duel.sides[0];
         if duel.next() == Some(1) {
-            return "Your opponent is thinking.";
+            return "Your opponent is thinking...";
         }
         if let Some(battle) = &duel.battle {
-            return if battle.shown { "Every gem counts one." } else { "Play a trick for your stars, or fight." };
+            return if battle.shown { "Each gem counts as one." } else { "Play a trick to boost your stars, or fight." };
         }
         match duel.stage {
-            Stage::Set if !mine.placed && !mine.hand.is_empty() => "Drag one card to your corner: every card there is a coin.",
+            Stage::Set if !mine.placed && !mine.hand.is_empty() => "Drag a card to your corner to turn it into a coin.",
             Stage::Set if duel.acts(0).iter().any(|act| matches!(act, Act::Play(..))) => "Drag a creature into a column.",
             Stage::Set | Stage::Go if (0..COLUMNS).any(|at| self.can(Act::Hunt(at)) || self.can(Act::Attack(at))) => {
                 "Drag a creature up to hunt or attack."
             }
-            _ => "End your turn when you are done.",
+            _ => "End your turn when you're done.",
         }
     }
 
@@ -402,7 +402,7 @@ impl Table {
         let hunters: Vec<usize> = (0..COLUMNS).filter(|column| self.can(Act::Hunt(*column))).collect();
         if quiet && !hunters.is_empty() {
             let all = rest.bottom(ROW);
-            if ui.button(all, if hunters.len() > 1 { "All hunt" } else { "Hunt" }) {
+            if ui.button(all, if hunters.len() > 1 { "Hunt with all" } else { "Hunt" }) {
                 for hunt in hunters.into_iter().map(Act::Hunt) {
                     // A hunt may bring up a question, which comes first.
                     if self.can(hunt) {
@@ -465,13 +465,13 @@ impl Table {
         let attacks = battle.attacker == mine;
         let (a, d) = (self.duel.power(battle.attacker).0, self.duel.resists(battle.attacker, battle.defender));
         let line = room.top(20.0);
-        ui.line(line, Face::Bold, 15.0, GOLD, if attacks { "You attack" } else { "You defend" }, 0.5);
+        ui.line(line, Face::Bold, 15.0, GOLD, if attacks { "You're attacking" } else { "You're defending" }, 0.5);
         let line = room.top(26.0);
-        let words = if attacks { format!("{a} against {d}") } else { format!("{d} against {a}") };
+        let words = if attacks { format!("{a} vs. {d}") } else { format!("{d} vs. {a}") };
         ui.line(line, Face::Title, 20.0, WHITE, &words, 0.5);
         let go = room.bottom(ROW);
         if battle.shown {
-            if ui.main_if(!over, go, "Go on") {
+            if ui.main_if(!over, go, "Continue") {
                 self.act(Act::Settle);
                 return;
             }
@@ -486,7 +486,7 @@ impl Table {
             return;
         }
         let line = room.top(18.0);
-        ui.line(line, Face::Body, 13.0, WHITE, &format!("Stars: {} against {}", battle.stars[0], battle.stars[1]), 0.5);
+        ui.line(line, Face::Body, 13.0, WHITE, &format!("Stars: {} vs. {}", battle.stars[0], battle.stars[1]), 0.5);
         if ui.main_if(!over && battle.next == 0, go, "Fight") {
             self.act(Act::Pass);
             return;
@@ -535,7 +535,7 @@ impl Table {
         let mut acts = Vec::new();
         for act in self.duel.acts(0) {
             let label = match act {
-                Act::Place(one) if one == id => "Into the inventory".into(),
+                Act::Place(one) if one == id => "Add to inventory".into(),
                 Act::Play(one, column) if one == id => {
                     let place = ["left", "middle", "right"][column.min(2)];
                     format!("Play {place} ({})", counted(self.duel.cost(id, column), "coin"))
@@ -585,7 +585,7 @@ impl Table {
         let safe = ui.safe();
         ui.panel(safe);
         let mut room = crate::look::inside(safe);
-        self.title(ui, &mut room, "Your first cards");
+        self.title(ui, &mut room, "Your starting hand");
         let mut buttons = room.bottom(ROW);
         room.bottom(GAP);
         let hand = self.duel.sides[0].hand.clone();
@@ -598,9 +598,9 @@ impl Table {
         let half = (buttons.size().x - GAP) * 0.5;
         let keep = buttons.left(half);
         buttons.left(GAP);
-        if ui.main_if(self.can(Act::Keep), keep, "Keep them") {
+        if ui.main_if(self.can(Act::Keep), keep, "Keep these") {
             self.act(Act::Keep);
-        } else if ui.button_if(self.can(Act::Redraw), buttons, "Take six others") {
+        } else if ui.button_if(self.can(Act::Redraw), buttons, "Draw six new ones") {
             self.act(Act::Redraw);
         }
     }
@@ -704,7 +704,7 @@ impl Table {
             match spots {
                 Spots::Field(id) => match self.duel.sides[1 - self.duel.things[id].owner].field[column] {
                     Some(foe) => cards_in(inside, 1, |_, place| data.card(ui, place, self.duel.known(foe), self.asked(foe))),
-                    None => ui.line(inside, Face::Body, 14.0, FAINT, "Nobody opposite", 0.5),
+                    None => ui.line(inside, Face::Body, 14.0, FAINT, "No one across from it", 0.5),
                 },
                 Spots::Decks => {}
                 Spots::Piles => {
@@ -737,7 +737,7 @@ impl Table {
         if ui.button(close, "Close") {
             self.stock = false;
         }
-        for (side, title) in [(1, "Your opponent's"), (0, "Yours")] {
+        for (side, title) in [(1, "Your opponent's"), (0, "Owned")] {
             let mut part = if side == 1 { room.top(room.size().y * 0.5) } else { room };
             let line = part.top(20.0);
             let cards = self.duel.sides[side].inventory.clone();
@@ -764,11 +764,11 @@ impl Table {
         ui.panel(panel);
         let mut room = panel.shrink(14.0);
         let mut buttons = room.bottom(ROW);
-        let text = "The line to the game's server broke, so this duel no longer counts: a win pays no prize. You can play it to its end or stop here.";
+        let text = "You lost the connection, so this duel won't count and you can't win a prize. You can finish it for fun or stop here.";
         ui.paragraph(room, WHITE, text);
         let stop = buttons.left((buttons.size().x - GAP) * 0.5);
         buttons.left(GAP);
-        if ui.main(buttons, "Play on") {
+        if ui.main(buttons, "Keep playing") {
             self.unpaid = Some(true);
         }
         ui.button(stop, "Stop here")
@@ -780,11 +780,11 @@ impl Table {
         ui.panel(panel);
         let mut room = panel.shrink(14.0);
         let mut buttons = room.bottom(ROW);
-        ui.paragraph(room, WHITE, "Give this duel up? Your opponent wins it.");
+        ui.paragraph(room, WHITE, "Give up this duel? Your opponent will win.");
         let half = (buttons.size().x - GAP) * 0.5;
         let yes = buttons.left(half);
         buttons.left(GAP);
-        if ui.main(buttons, "Play on") {
+        if ui.main(buttons, "Keep playing") {
             self.leaving = false;
         }
         ui.button(yes, "Yes, give up")
@@ -849,10 +849,10 @@ pub fn large(ui: &mut Ui, data: &mut Data, known: &Known, look: Look, buttons: &
         safe.top(6.0);
     }
     if !known.unread.is_empty() {
-        let mut text = format!("(!) This part does nothing here yet: {}", known.unread.join(" "));
+        let mut text = format!("(!) This part doesn't work here yet: {}", known.unread.join(" "));
         // The card beside it has all the words; where they do not fit here, they are not repeated.
         if ui.measure(safe.size().x, &text) > safe.size().y {
-            text = "(!) A part of this card does nothing here yet.".into();
+            text = "(!) Part of this card doesn't work here yet.".into();
         }
         let used = ui.paragraph(safe, [1.0, 0.75, 0.5, 1.0], &text);
         safe.top(used + 6.0);

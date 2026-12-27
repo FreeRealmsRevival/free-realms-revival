@@ -643,7 +643,7 @@ impl Cast {
                     }
                     // The old body goes on when there is one.
                     _ if self.own.1.is_some() => {}
-                    Ok(_) => self.fault = Some("The models of your character are missing.".into()),
+                    Ok(_) => self.fault = Some("Your character's models are missing.".into()),
                     Err(error) => self.fault = Some(format!("Your character: {error}")),
                 },
                 Whom::Sitter(number) => self.posed.push((number, body.ok().filter(Character::visible))),

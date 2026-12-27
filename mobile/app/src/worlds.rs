@@ -19,7 +19,7 @@ use std::{
 
 const LOGIN_PORT: u16 = 20042;
 const FILE: &str = "worlds.json";
-const SILENT: &str = "The server did not answer. Try again later.";
+const SILENT: &str = "The server didn't respond. Try again later.";
 /// What `Client::connect` says about another identity than the known one.
 const OTHER_SERVER: &str = "server identity mismatch";
 
@@ -102,8 +102,8 @@ fn list(trip: &Trip) -> bool {
 /// The server made this character. The world is on the list from now on, whether the player gets in or not;
 /// what to tell them if not.
 pub fn made(trip: &Trip) -> String {
-    let find = if list(trip) { "This world is on your list now." } else { "Add this world again to play." };
-    format!("{} was made and is saved on that server. {find}", trip.name)
+    let find = if list(trip) { "This world is now on your list." } else { "Add this world again to play." };
+    format!("{} was created and saved on that server. {find}", trip.name)
 }
 
 /// The player did not get in, or not to stay. `made`: what to tell them of a new character.
@@ -153,14 +153,14 @@ pub fn details(text: &str) -> Result<Details, String> {
     let identity = key.map(|key| {
         let digits: Vec<u8> = key.chars().filter_map(|c| c.to_digit(16)).map(|digit| digit as u8).take(64).collect();
         let bytes: Vec<u8> = digits.chunks_exact(2).map(|pair| pair[0] << 4 | pair[1]).collect();
-        <[u8; 32]>::try_from(bytes).map_err(|_| "The end of the join details is missing. Copy all of them and paste them again.")
+        <[u8; 32]>::try_from(bytes).map_err(|_| "The end of the join details is missing. Copy the whole text and paste it again.")
     });
     let identity = identity.transpose()?;
-    let login = address(head, LOGIN_PORT).ok_or("This is not the address of a world. It looks like 203.0.113.7:20042, in numbers.")?;
+    let login = address(head, LOGIN_PORT).ok_or("That isn't a world's address. It should be numbers, like 203.0.113.7:20042.")?;
     let broker = match account {
         Some(account) => address(account, Realm::BROKER_PORT)
             .filter(|broker| broker.ip() == login.ip())
-            .ok_or("The account address must be on the same computer as the realm address. Ask the owner for the join details again.")?,
+            .ok_or("These join details don't match each other. Ask the owner for new ones.")?,
         None => broker(login),
     };
     Ok(Details { login, broker, identity })
@@ -194,32 +194,32 @@ pub fn valid_handle(handle: &str) -> bool {
 
 /// The same for a player whom the server has let in before: then a refusal is about too many tries.
 pub fn plain_inside(error: &str) -> String {
-    if error.contains("broker refused") { "The server did not let you in. Wait a minute and try again.".into() } else { plain(error) }
+    if error.contains("broker refused") { "The server didn't let you in. Wait a minute and try again.".into() } else { plain(error) }
 }
 
 /// What went wrong, for the player. AUTH2 gives a refusal no reason, on purpose.
 pub fn plain(error: &str) -> String {
     let has = |words: &str| error.contains(words);
     let said = if has(NO_ANSWER) {
-        "The server did not answer. Your character may have been made. Go back and look before you make another."
+        "The server didn't respond. Your character may have been created, so go back and check before you make another."
     } else if has(OTHER_SERVER) {
-        "Stopped: this is not the server you knew. Ask its owner whether they set it up anew."
+        "Not connected: this isn't the same server as before. Ask the owner if they set it up again."
     } else if has("broker refused") {
-        "The server did not let you in. Wait a minute and try again. If it stays like this, another player may have this account name, or the owner has to add you first."
+        "The server didn't let you in. Wait a minute and try again. If it keeps happening, another player may have this account name, or the owner may need to add you first."
     } else if has("broker") {
-        "The server does not answer. It may be off, or the address is wrong."
+        "Can't reach the server. It may be off, or the address may be wrong."
     } else if has("the realm sends its players to") {
-        "The server sends its players to another address, so the game did not go there. Its owner has to set the right one."
+        "The server tried to send you to a different address, so the game stopped. Its owner needs to fix the address."
     } else if has("character creation refused") {
-        "The server did not take this character. Another player may have this name."
+        "The server didn't accept this character. Another player may have this name."
     } else if has("login server") && (has("timed out") || has("no SessionResponse")) {
         SILENT
     } else if has("login server") {
-        "The server knows you, but did not let you play. Its owner may have banned this account for a time, or this app may not match the server's version. Ask the owner."
+        "The server knows your account but didn't let you play. You may be banned for a while, or your app may not match the server's version. Ask the owner."
     } else if has("world server") {
-        "The server let you in, but its world did not answer. Try again later."
+        "The server let you in, but its world didn't respond. Try again later."
     } else if has("no such character") {
-        "Your character is not on this server any more."
+        "Your character is no longer on this server."
     } else if has("timed out") {
         SILENT
     } else {
@@ -237,11 +237,11 @@ pub fn need_key(config: &SoloConfig, stop: &AtomicBool) -> Result<(), String> {
     }
     // <downloads>/<version>/client
     let program = config.client.ancestors().nth(2).and_then(|downloads| fr_fetch::program(downloads, stop)).ok_or(
-        "Other worlds ask for a key that the app has to fetch once, and it could not be fetched. Are you on the internet? Then try again later.",
+        "The app couldn't download the key you need for other worlds. Check your internet connection and try again later.",
     )?;
     keep_login_key(&config.device, &program).map(drop).map_err(|error| {
         log::error!("the login key: {error}");
-        "The key that other worlds ask for could not be saved on this device. Try again. If it stays like this, the device may be full.".into()
+        "Couldn't save the key you need for other worlds. Try again. If it keeps happening, this device may be full.".into()
     })
 }
 
@@ -285,7 +285,7 @@ fn unhex<const N: usize>(value: &Value) -> Option<[u8; N]> {
 impl Book {
     /// A file that is there but cannot be read is an error: writing over it would lose keys.
     pub fn open(device: &Path) -> Result<Self, String> {
-        const LOST: &str = "The list of worlds on this device cannot be read, so nothing was changed.";
+        const LOST: &str = "Couldn't read your list of worlds, so nothing was changed.";
         let path = device.join(FILE);
         let saved = match std::fs::read(&path) {
             Ok(bytes) => serde_json::from_slice(&bytes).map_err(|_| LOST)?,
@@ -338,7 +338,7 @@ impl Book {
                 file.sync_all()
             })
             .and_then(|()| std::fs::rename(&new, &self.path))
-            .map_err(|error| format!("The list of worlds could not be saved: {error}"))
+            .map_err(|error| format!("Couldn't save your list of worlds: {error}"))
     }
 
     /// The identity this address had when the player was there.
@@ -354,7 +354,7 @@ impl Book {
     /// The player on a server, with a key for it alone. It is on disk before any server hears of it.
     pub fn realm(&mut self, login: SocketAddr, broker: SocketAddr, identity: [u8; 32], handle: &str) -> Result<Realm, String> {
         let login_key = self.login_key.ok_or(
-            "This device does not have the key yet that other worlds ask for. Press Add a world and paste the join details again: the app then fetches it.",
+            "This device doesn't have the key you need for other worlds yet. Tap Add a world and paste the join details again to download it.",
         )?;
         let id = hex(&identity);
         let account = match self.accounts.get(&id) {
@@ -415,7 +415,7 @@ mod tests {
             assert_eq!((read.login.to_string().as_str(), read.identity), ("203.0.113.7:30042", Some([0xab; 32])));
             assert_eq!(read.broker.to_string(), "203.0.113.7:30043");
         }
-        assert!(details(&whole(&id, "203.0.113.8")).unwrap_err().contains("same computer"));
+        assert!(details(&whole(&id, "203.0.113.8")).unwrap_err().contains("don't match"));
         assert!(details(&whole(&id[..62], "203.0.113.7")).unwrap_err().contains("missing"));
         for bad in ["", "play.example.com:20042", "203.0.113.7:99999", "é", "203.0.113.7 Server identity: abab"] {
             assert!(details(bad).is_err(), "{bad}");
@@ -425,7 +425,7 @@ mod tests {
 
     #[test]
     fn a_new_character_that_nobody_answered_for_may_be_there_and_too_many_tries_are_no_wrong_name() {
-        assert!(plain(&format!("{NO_ANSWER}timed out after 5000 ms")).contains("may have been made"));
+        assert!(plain(&format!("{NO_ANSWER}timed out after 5000 ms")).contains("may have been created"));
         for silent in ["timed out after 5000 ms", "login server: no SessionResponse from gateway", "login server: timed out after 5000 ms"] {
             assert_eq!(plain(silent), SILENT);
         }
