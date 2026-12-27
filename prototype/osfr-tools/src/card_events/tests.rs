@@ -295,7 +295,10 @@ fn the_screen_gets_an_answer_to_each_question() {
     ] {
         events.command(MORNING, ANNA, &ask(question, values));
         let said = events.drain();
-        assert_eq!(said.len(), 1, "{question}");
+        // A day of the calendar brings its events along.
+        let more = if answer == 535 { settings().per_day as usize } else { 0 };
+        assert_eq!(said.len(), 1 + more, "{question}");
+        assert!(said[1..].iter().all(|(to, body)| *to == ANNA && class_id(body).unwrap() == 519));
         assert_eq!((said[0].0, class_id(&said[0].1).unwrap()), (ANNA, answer));
         let mut reader = Reader::new(&said[0].1);
         reader.levels(wire::LEVELS, answer).unwrap();

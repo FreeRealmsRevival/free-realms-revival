@@ -282,6 +282,8 @@ pub struct Matches {
     closing: Vec<i32>,
     /// Players who did not take up an event's match.
     absent: Vec<i32>,
+    /// The last match an event made for each player here.
+    paired: BTreeMap<i32, i32>,
 }
 
 /// Runs a match's engine. `None`: it panicked, and nothing it holds may be used again. That ends
@@ -345,6 +347,7 @@ impl Matches {
         if self.here.remove(&account).is_none() {
             return;
         }
+        self.paired.remove(&account);
         for table in self.tables.values_mut() {
             table.shown.remove(&account);
         }
@@ -602,6 +605,7 @@ impl Matches {
         self.tables.insert(id, table);
         self.publish();
         for account in pair {
+            self.paired.insert(account, id);
             self.stop_watching(account);
             self.welcome(id, account);
         }
@@ -827,8 +831,12 @@ impl Matches {
 
     fn choose(&mut self, id: i32, account: i32, name: &str) {
         let Some(table) = self.tables.get(&id).filter(|table| table.seat(account).is_some()) else {
-            // The other player left while this one still chose.
-            return self.refuse(account, GONE);
+            // The other player left while this one still chose. Outside events the deck comes with the
+            // join, which has its own answer.
+            if self.paired.get(&account) == Some(&id) {
+                self.refuse(account, GONE);
+            }
+            return;
         };
         if table.started() {
             return;

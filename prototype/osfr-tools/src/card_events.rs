@@ -532,6 +532,10 @@ impl Events {
             wire::Request::Day(date) => {
                 let ids = self.settings.on_day(date);
                 self.say(account, wire::sessions_on(account, date, &ids));
+                // The window shows "[Loading from Server...]" for those it does not know, and never asks.
+                for id in ids {
+                    self.say(account, wire::session(account, now, &self.settings.session(i64::from(id))));
+                }
             }
             wire::Request::Duelist => {
                 self.tell_games_left(now, account);

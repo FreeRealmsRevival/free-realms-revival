@@ -636,19 +636,20 @@ fn a_deck_for_a_match_that_is_gone_gets_an_answer() {
     matches.command(2_000, ANNA, &cancel(), SEED);
     assert!(classes(&matches.drain().0, BEN).contains(&events::MATCH_ENDED));
     matches.command(2_001, BEN, &choose(id, "Good"), SEED);
-    let over = |matches: &mut Matches| {
+    let answers = |matches: &mut Matches| {
         let said = matches.drain().0;
-        said.iter().any(|said| said.to == BEN && said.body == wire::error(0, GONE))
+        said.iter().filter(|said| said.to == BEN && said.body == wire::error(0, GONE)).count()
     };
-    assert!(over(&mut matches));
-    // Any other match, whose maker left while the deck was chosen.
+    assert_eq!(answers(&mut matches), 1);
+    // Any other match, whose maker left while the deck was chosen: the window sends the join and the
+    // deck together, and is told once.
     matches.command(3, ANNA, &new_match("Good", false), SEED);
     let id = matches.last_id;
-    matches.command(3, BEN, &join(id), SEED);
     matches.leave(3, ANNA);
-    assert!(!over(&mut matches) && matches.tables.is_empty());
+    assert!(matches.tables.is_empty());
+    matches.command(4, BEN, &join(id), SEED);
     matches.command(4, BEN, &choose(id, "Good"), SEED);
-    assert!(over(&mut matches) && matches.is_free(BEN));
+    assert!(answers(&mut matches) == 1 && matches.is_free(BEN));
 }
 
 #[test]
