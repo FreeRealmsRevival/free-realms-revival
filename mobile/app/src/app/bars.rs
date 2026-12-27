@@ -6,7 +6,7 @@ use crate::{classic::Socket, ui::Spot};
 const TREE: &str = "img7070878317473001703.dds";
 const CLOSE: &str = "img16890412702605202278.dds";
 const CROSS: &str = "img6059153550170124511.dds";
-const MASKS: &str = "img895020700399450698.dds";
+pub(super) const MASKS: &str = "img895020700399450698.dds";
 const FOLD: [&str; 2] = ["img18000254582208453007.dds", "img12364214902522344112.dds"];
 
 impl App {

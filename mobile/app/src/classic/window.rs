@@ -119,7 +119,8 @@ pub fn window(ui: &mut Ui, rect: Rect, title: &str, purse: Purse) -> (Rect, bool
 
 /// The title in the middle of the window, and the money before it. A long title takes the room that is left.
 fn heading(ui: &mut Ui, frame: Rect, mut head: Rect, end: f32, title: &str, purse: Purse) {
-    head.left(10.0);
+    // Clear of the round corner, which grows with the window.
+    head.left(8.0 + 0.03 * frame.size().y);
     if let Some((picture, coins)) = purse {
         let coin = head.left(17.0);
         ui.icon(Rect::around(coin.center(), Vec2::splat(17.0)), &picture);

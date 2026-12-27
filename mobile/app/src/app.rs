@@ -328,6 +328,8 @@ pub(crate) const OPEN_WORLD: u32 = 0;
 const MENU: feature::Open = feature::Open { owner: "app", name: "menu", beside: false };
 /// The shell's screen for moving the world; see [`App::take_world`].
 const WORLD: &str = "world";
+/// No screen: the player dances.
+const DANCE: &str = "dance";
 /// The game dock's own picture for houses is named in `Images.txt`, but the original does not have it.
 const HOUSE: &str = "icon_house_apartment_128.dds";
 
@@ -1355,7 +1357,10 @@ impl App {
         let shown = self.features.iter().filter(|feature| testing || feature.name() != "gallery");
         let world = Entry { label: "World", icon: Icon::file(HOUSE), screen: WORLD };
         let shell = self.config.asks.then_some((MENU.owner, world));
-        shown.filter_map(|feature| Some((feature.name(), feature.menu()?))).chain(shell).collect()
+        // Also here: a controller does not reach the masks in the corner.
+        let dance = Entry { label: "Dance", icon: Icon::file(bars::MASKS), screen: DANCE };
+        let own = std::iter::once((MENU.owner, dance)).chain(shell);
+        shown.filter_map(|feature| Some((feature.name(), feature.menu()?))).chain(own).collect()
     }
 
     /// Over the action button: whom or what it is about. That does the same.
@@ -1407,6 +1412,10 @@ impl App {
                 self.desk.screens.close(MENU.owner, MENU.name);
                 if (*owner, entry.screen) == (MENU.owner, WORLD) {
                     self.world_wanted = true;
+                    return;
+                }
+                if (*owner, entry.screen) == (MENU.owner, DANCE) {
+                    self.dance = true;
                     return;
                 }
                 self.desk.screens.open(feature::Open { owner, name: entry.screen, beside: false });
