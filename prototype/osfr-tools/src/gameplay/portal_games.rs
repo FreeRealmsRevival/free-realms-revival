@@ -235,7 +235,7 @@ impl Gameplay {
         match kind {
             Kind::Kart => match self.kart_entry.as_ref().map(|kart| kart.admit_play(busy)) {
                 Some(Ok(())) => {
-                    self.commit_if_changed(|staged| staged.begin_kart_row(character, Some(id)))
+                    self.commit_if_changed(|staged| staged.begin_kart_row(character, Some(id), None))
                 }
                 Some(Err(denied)) => Ok(refused(denied.message())),
                 None => Ok(refused(EntryDenied::NoRace.message())),

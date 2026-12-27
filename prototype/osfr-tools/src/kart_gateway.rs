@@ -887,6 +887,11 @@ impl KartGateway {
     /// quest objectives) that can run, else `entered` (the Games window row played), else the
     /// default row. Call it just before `begin`, on the same staged copy.
     pub fn choose_row(&mut self, wanted: &[u32], entered: Option<u32>) {
+        self.choose_gate_row(wanted, &[], entered);
+    }
+    /// [`Self::choose_row`] at a gate person: `own` are the open rows of the quests this person
+    /// gives. They run on any track, so Mustang Alli starts her advanced lesson at Tangletrack.
+    pub fn choose_gate_row(&mut self, wanted: &[u32], own: &[u32], entered: Option<u32>) {
         let runs = |id: &u32| self.rows.as_ref().is_some_and(|rows| rows.is_playable(*id));
         // P-kart-racing: a gate or Games row names a speedway; a quest row may stand in for it
         // only on that speedway's track, so Mustang Alli never zones a Wildwood Sprint to Wildwood.
@@ -895,7 +900,9 @@ impl KartGateway {
         self.next_row = wanted
             .iter()
             .copied()
-            .filter(|id| entered_track.is_none_or(|scene| track(*id) == Some(scene)))
+            .filter(|id| {
+                own.contains(id) || entered_track.is_none_or(|scene| track(*id) == Some(scene))
+            })
             .find(runs)
             .or_else(|| entered.filter(runs));
     }
