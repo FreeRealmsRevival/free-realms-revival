@@ -214,7 +214,7 @@ def cp(at, heading):
 
 
 objectives = [
-    {"id": "landing", "kind": "defeat", "text_id": t("Drive the wraiths from the landing"), "primary": True,
+    {"id": "landing", "kind": "defeat", "text_id": t("Drive the wraiths off the landing"), "primary": True,
      "target": {"waves": ["land_1", "land_2", "land_3", "land_end"]}, "checkpoint": cp([48, 18.16, 75], [0, 0, -1])},
     {"id": "quiet", "kind": "defeat", "text_id": t("Clear the hall of stones"), "primary": True, "target": {"waves": ["hall_1", "hall_2"]}},
     {"id": "stones", "kind": "hold", "text_id": t("Hold up the Leaning Grave Stones together"), "target": {"point": "stones"}, "primary": True,
@@ -234,11 +234,11 @@ objectives = [
 hand = {"tag_alive": {"tag": "actor:keeper", "min": 1}}
 script = [
     {"id": "enter", "when": {"fight_started": {"after_ms": 1500}}, "once": True, "do": [
-        tell("He dug up a grave down there, and what was in it has hold of him."),
+        tell("He dug up a grave down there, and now the thing inside has a hold on him."),
         tell("Don't hurt him more than you have to. Please. He's still Lukov.", wait=5500)]},
     {"id": "landed", "when": {"objective_done": {"id": "landing"}}, "once": True, "do": [
         rest("rest_landing"),
-        tell("I'll wait at the boat. If you all fall, you only start that room over.", wait=1500)]},
+        tell("I'll wait at the boat. If you all fall, you only have to start that room over.", wait=1500)]},
     {"id": "stones_open", "when": {"objective_done": {"id": "quiet"}}, "once": True, "do": [
         {"phase": {"n": 5}},
         tell("The stones under the arrows are tipping! Spread out and hold them up together!")]},
@@ -255,18 +255,18 @@ script = [
         {"phase": {"n": 0}}, tell("All out! Now for the ones they were holding.", wait=500)]},
     {"id": "gallery_done", "when": {"objective_done": {"id": "gallery"}}, "once": True, "do": [
         {"phase": {"n": 3}}, rest("rest_gallery"),
-        tell("The walls ahead have crystal like the old mine's. We need eight pieces.", wait=1500),
-        tell("Something big sleeps there. You can't hurt it. One of you lead it away!", wait=7000)]},
+        tell("There's crystal in the walls ahead, like in the old mine. We need eight pieces.", wait=1500),
+        tell("Something big sleeps there. You can't hurt it. One of you has to lead it away!", wait=7000)]},
     {"id": "warden", "when": {"player_within": {"point": "crossing", "m": 22}}, "if": [{"phase": 3}], "once": True, "do": [
         {"wake": {"tag": "actor:keeper"}, "wait_ms": 1500}, {"wake": {"tag": "kind:piece"}, "wait_ms": 3000}]},
     {"id": "cross", "when": {"every": {"ms": 18000, "first_ms": 1000}}, "if": [{"phase": 3}, hand], "max": 4, "do": [
         {"spawn_wave": {"id": "cross_a"}, "wait_ms": 5000}]},
     {"id": "sleep", "when": {"objective_done": {"id": "pieces"}}, "once": True, "do": [
         {"phase": {"n": 0}}, {"leave": {}, "on": "actor:keeper"},
-        tell("Eight! It has gone back to sleep. Lukov is in the round chamber.", wait=1500)]},
+        tell("Eight! It's gone back to sleep. Lukov is in the round chamber.", wait=1500)]},
     {"id": "way_clear", "when": {"objective_done": {"id": "way"}}, "once": True, "do": [
         rest("rest_cross"),
-        tell("Hold the pieces inside the rings, all of you together, when the thing grips him.", wait=7000),
+        tell("When the thing grips him, stand in the rings with the crystal, all together.", wait=7000),
         {"phase": {"n": 4}}]},
     {"id": "lukov_in", "when": {"player_within": {"point": "heart", "m": 20}}, "if": [{"phase": 4}], "once": True, "do": [
         {"wake": {"tag": "actor:boss"}, "wait_ms": 1500}]},
@@ -319,7 +319,7 @@ fight = {
     "title_id": t("Under the Isle of Tears"),
     "description_id": t("For one to ten players, best with friends. Lukov opened a grave, and what was in it won't let him go. Hold up "
                         "the stones together, put out the lamps, collect crystal under the Warden's nose, and get Lukov back for "
-                        "Iliya. If everyone falls, you only start that room over."),
+                        "Iliya. If everyone falls, you only have to start that room over."),
     "icon_id": 11413, "difficulty": 5,
     "entry": {"min_combat_level": 13, "starter": {"definition": "door", "at": door_at, "roam": 0}},
     "place": {"zone": 1214, "arena": "sg_haunted_mines_150", "arrive": [29.6, 10.81, 78.1], "heading": [0.53, 0, 0.848],
@@ -335,7 +335,7 @@ fight = {
         "keeper": {"definition": "keeper", "at": [157, 13.68, 164], "heading": 3.1, "boss": True, "dormant": True},
         "boss": {"definition": "lukov", "at": [229, 20.75, 128], "heading": -1.6, "boss": True, "dormant": True},
         "treasure": {"definition": "chest", "at": [222, 20.36, 115], "heading": 0.2, "guarded_by": "actor:boss",
-                     "guarded_text_id": t("Not before Lukov is free.")},
+                     "guarded_text_id": t("You can't open this until Lukov is free.")},
         **{f"stone_{i + 1}": {"definition": "stone", "at": at} for i, at in enumerate(stones)},
         **{f"lamp_{i + 1}": {"definition": "lamp", "at": at} for i, at in enumerate(lamps)},
         **{f"piece_{i + 1}": {"definition": "piece", "at": at, "dormant": True} for i, at in enumerate(pieces)},
@@ -361,8 +361,8 @@ entrance = {"id": "plus_dungeon_tears", "kind": "starter", "title": "Under the I
 write(PACK, {
     "mod.json": {
         "format": 4, "id": PACK, "name": "Under the Isle of Tears", "version": "0.1.0", "author": "Free Realms Revival",
-        "description": "A team dungeon for one to ten players from level 13: five rooms under the old ruins, tasks that need several "
-                       "players at once, and Lukov, who has to be freed, not beaten. If everyone falls, only the room starts over. "
+        "description": "A team dungeon for one to ten players, level 13 and up. It has five rooms under the old ruins, tasks to do "
+                       "together, and Lukov, who has to be freed, not beaten. If everyone falls, only that room starts over. "
                        "Needs server version 0.8.0 or newer. Not part of the original game."},
     f"server/fights/{FIGHT}.json": fight,
     "server/attacks.json": {"attacks": attacks},
