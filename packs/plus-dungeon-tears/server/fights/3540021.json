@@ -516,6 +516,31 @@
       ]
      },
      {
+      "id": "hungry",
+      "when": {
+       "signal": {
+        "name": "hungry"
+       }
+      },
+      "if": [
+       {
+        "phase": 1
+       }
+      ],
+      "do": [
+       {
+        "telegraph": {
+         "say": {
+          "text_id": 7520012,
+          "how": "red"
+         },
+         "ms": 400,
+         "attack": "uit_howl"
+        }
+       }
+      ]
+     },
+     {
       "id": "grave_last",
       "when": {
        "every": {
@@ -2446,6 +2471,12 @@
     }
    ],
    "do": [
+    {
+     "signal": {
+      "name": "hungry"
+     },
+     "on": "actor:boss"
+    },
     {
      "say": {
       "text_id": 7520038,

@@ -200,7 +200,8 @@ fn a_shielded_boss_waits_for_nobody(pack: &str, id: u32, lowest: u32, shielded: 
         let mut rig = TeamRig::enter(&world.engine, id, &home(), &jobs).unwrap();
         for (part, count) in shielded {
             while phase(&rig) != part {
-                assert!(!drawn(&rig, marks), "{marks} are drawn before part {part}");
+                let counts = shielded.contains(&(phase(&rig), true));
+                assert!(counts || !drawn(&rig, marks), "{marks} are drawn before part {part}");
                 rig.play(&bars, &Skill::GOOD, 3_000).unwrap();
                 assert!(rig.now < 3_600_000 && rig.run().is_some(), "part {part} never begins");
             }

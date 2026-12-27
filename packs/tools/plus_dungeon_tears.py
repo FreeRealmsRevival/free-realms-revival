@@ -104,6 +104,8 @@ kinds = {
                   grave("grave_back", 2, 5500), howl("howl_back", 2, 18000),
                   # Nobody can wait beside him while he can't be hurt: he fights now and then.
                   grave("grave_fed", 1, 12000), grave("grave_grip", 3, 12000),
+                  {"id": "hungry", "when": {"signal": {"name": "hungry"}}, "if": [{"phase": 1}], "do": [
+                      {"telegraph": {**say("It's coming out again. Get back! Get BACK!", how="red"), "ms": 400, "attack": "uit_howl"}}]},
                   # Part three, its hold is cracked: it hardly stops.
                   grave("grave_last", 4, 6000), howl("howl_last", 4, 11500),
                   {"id": "feed", "when": {"health_below": {"pct": 66}}, "once": True, "if": [{"health_above": 0}], "do": [
@@ -276,6 +278,8 @@ script = [
         tell("He can't be hurt while they feed him. Beat every wraith that goes to him!", wait=1000)]},
     # Said again until it is done: he can't be hurt before that.
     {"id": "feeding_still", "when": {"every": {"ms": 25000}}, "if": [{"phase": 7}], "do": [
+        # What feeds on him strikes at everybody near him: a team that only stands there falls.
+        {"signal": {"name": "hungry"}, "on": "actor:boss"},
         tell("He can't be hurt while they feed him. Beat every wraith that goes to him!")]},
     {"id": "gripping_still", "when": {"every": {"ms": 25000}}, "if": [{"phase": 11}], "do": [
         tell("The rings! Stand in them with the crystal, all together!")]},
