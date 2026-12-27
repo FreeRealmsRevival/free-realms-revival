@@ -2552,8 +2552,8 @@ impl HousingService {
         // Mirror of placement: the real inventory gets the unit back before the staged lot commits.
         // Housing keys its ledger on the fixture definition, so the item definition the backpack
         // knows is resolved through the same configuration row the placement used.
-        // A creative piece (T870) was never an item, so nothing comes back.
-        if !creative::is_placed_id(proposal.instance_id) {
+        // A creative piece (T870) was never an item, and used-up topsoil is none any more.
+        if !creative::is_placed_id(proposal.instance_id) && !self.used_up(house_guid, fixture_guid) {
             let item_definition_id = self
                 .config
                 .row_for_fixture_definition(proposal.definition_id)?
@@ -2606,7 +2606,9 @@ impl HousingService {
             let StagedChange::Return(proposal) = outcome.staged else {
                 return Err(ServiceError::Housing(HousingError::UnknownFixture));
             };
-            if !creative::is_placed_id(proposal.instance_id) {
+            if !creative::is_placed_id(proposal.instance_id)
+                && !self.used_up(house_guid, fixture.fixture_guid)
+            {
                 let row = self
                     .config
                     .row_for_fixture_definition(proposal.definition_id)?;

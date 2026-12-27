@@ -55,6 +55,11 @@ impl HousingService {
         farm.model(self.farm.as_ref()?, placed.fixture_guid)
     }
 
+    /// Whether this fixture is topsoil a harvest has used up.
+    pub(super) fn used_up(&self, house: u64, fixture: u64) -> bool {
+        self.housing.farm(house).and_then(|farm| farm.beds.get(&fixture)).is_some_and(|bed| bed.fallow)
+    }
+
     /// Draw the bed again with its present model, and tell the client's farm record.
     fn redraw(&self, lot: &LotSnapshot, beds: &[u64]) -> Result<ServiceOutcome, ServiceError> {
         let mut outcome = ServiceOutcome { changed: true, ..ServiceOutcome::default() };
@@ -113,8 +118,8 @@ impl HousingService {
         Some((content, lot, bed))
     }
 
-    /// A click on a bed: choose a seed, water, harvest, clear used-up soil or see how long it takes. `None` when the
-    /// click meant something else. The text is for the player who clicked.
+    /// A click on a bed: choose a seed, water, harvest, clear used-up soil or see how long it
+    /// takes. `None` when the click meant something else. The text is for the player who clicked.
     pub fn click_bed(
         &mut self,
         actor: u64,
