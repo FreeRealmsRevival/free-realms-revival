@@ -433,7 +433,8 @@ impl Combat {
             }
         }
         // Before a fight the bar at the bottom needs the place, and a tap on an enemy chooses them.
-        if self.fighting && (near.len() > 1 || self.target(game).is_none() && !near.is_empty()) {
+        game.desk.turns = self.fighting && (near.len() > 1 || self.target(game).is_none() && !near.is_empty());
+        if game.desk.turns {
             let disc = switch(&ui.screen);
             if ui.round(disc, None, "Next", 0.0) {
                 self.next(game);
@@ -556,7 +557,7 @@ fn discs(screen: &Screen) -> [Disc; 8] {
 const ROW_ONE: usize = 5;
 
 /// The action button while the attack lies in its place: beside it, for the same thumb.
-fn uses(screen: &Screen) -> Disc {
+pub(super) fn uses(screen: &Screen) -> Disc {
     let [_, _, right, bottom] = screen.insets;
     Disc { center: screen.size - Vec2::new(right + 226.0, bottom + 110.0), radius: 28.0 }
 }
@@ -802,6 +803,7 @@ impl Feature for Combat {
                 ui.line(place, Face::Title, 17.0, WHITE, &line, 0.5);
             }
         }
+        game.desk.turns = false;
         let arc = self.buttons(game, ui);
         game.desk.armed = arc;
         self.tray(game, ui, arc);

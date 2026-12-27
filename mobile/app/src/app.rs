@@ -1400,7 +1400,8 @@ impl App {
     fn offer(&self, ui: &mut Ui) -> bool {
         let controls = (self.show_controls || self.input.touched) && self.input.buttons();
         let Some((_, action)) = self.action.as_ref().filter(|_| controls && !self.calming()) else { return false };
-        if action.name.is_empty() {
+        // In a fight the abilities lie there, and another button does this.
+        if action.name.is_empty() || self.desk.armed {
             return false;
         }
         let words = action.name.clone();

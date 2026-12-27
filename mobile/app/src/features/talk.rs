@@ -4,7 +4,7 @@ use crate::{
     classic::{self, Glass, speech::{self, Press, Said, Tone}},
     cast::Person,
     feature::{Action, Desk, Feature, Game, Open},
-    features::games::ways::Names,
+    features::{combat::uses, games::ways::Names},
     ground,
     hud::{GOLD, Rect},
     icons::Icon,
@@ -427,13 +427,19 @@ impl Feature for Talk {
 
     fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
         let walks = game.desk.mode() == Mode::Walk && !game.desk.goals && game.input.buttons();
-        // With an enemy near, the attack is in the action button's place.
-        if !walks || game.desk.armed || self.held.is_none() || beside(game, None).len() < 2 {
+        // With an enemy near, the attack is in the action button's place: a finger taps the person, and a controller
+        // chooses them with this, also a single one. Where it chooses among enemies, that goes first.
+        let armed = game.desk.armed;
+        let least = if armed { 1 } else { 2 };
+        let taken = armed && (ui.pad().is_none() || game.desk.turns);
+        if !walks || taken || self.held.is_none() || beside(game, None).len() < least {
             return;
         }
-        // Beside the name over the action button.
-        let act = ui.screen.act();
-        let place = Rect::around(act.center + Vec2::new(44.0, -act.radius - 29.0), Vec2::splat(ROW));
+        // Beside the name over the action button, or beside the button that a fight has for it.
+        let (act, uses) = (ui.screen.act(), uses(&ui.screen));
+        let over = act.center + Vec2::new(44.0, -act.radius - 29.0);
+        let center = if armed { uses.center - Vec2::new(uses.radius + 24.0, 0.0) } else { over };
+        let place = Rect::around(center, Vec2::splat(ROW));
         let pressed = ui.touch(place, "Next", |ui, down| {
             ui.hud.gem(Disc { center: place.center(), radius: 17.0 }, Glass::Violet.colors(), down);
             classic::arrow(ui, place, true, down);

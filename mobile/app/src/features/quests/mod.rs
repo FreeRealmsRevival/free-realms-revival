@@ -256,10 +256,11 @@ impl Quests {
         if self.said.0 != line {
             (self.said, self.folded) = ((line.clone(), OPEN_S), false);
         }
-        self.said.1 -= game.dt;
+        // On a phone the buttons of a fight need the room under the title. What is not seen is not read.
+        let armed = game.desk.armed && ui.compact();
+        self.said.1 -= if armed { 0.0 } else { game.dt };
         self.folded |= self.said.1 < 0.0;
-        // On a phone the buttons of a fight need the room under the title.
-        let folded = self.folded || game.desk.armed && ui.compact();
+        let folded = self.folded || armed;
         let most = if ui.compact() { 2 } else { 4 };
         let mut rows = ui.hud.wrap(Face::Body, TEXT, &line, wide - 46.0);
         if rows.len() > most {
@@ -297,7 +298,7 @@ impl Quests {
             }
         }
         let tapped = ui.tapped(rect);
-        if tapped && folded && !game.desk.armed {
+        if tapped && folded && !armed {
             (self.folded, self.said.1) = (false, OPEN_S);
         } else if tapped {
             let quest = match now {
