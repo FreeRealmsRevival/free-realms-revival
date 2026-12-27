@@ -1040,8 +1040,19 @@ impl Matches {
 
     fn give_up(&mut self, now_ms: u64, id: i32, account: i32) {
         self.run_clocks(now_ms, id);
-        if let Some(seat) = self.tables.get(&id).and_then(|table| table.seat(account)) {
-            self.lose(id, seat, Loss::GaveUp);
+        let Some(table) = self.tables.get(&id).filter(|table| table.game.is_some()) else {
+            return;
+        };
+        let Some(seat) = table.seat(account) else {
+            return;
+        };
+        let other = 1 - seat.min(1);
+        // (R) Who is tired of waiting for a lost line has not lost: nobody wins, but an event goes on
+        // with the one who was there.
+        match (table.seats.get(other).is_some_and(|seat| seat.gone), table.event.is_some()) {
+            (false, _) => self.lose(id, seat, Loss::GaveUp),
+            (true, true) => self.lose(id, other, Loss::OutOfTime),
+            (true, false) => self.finish(id, None, None),
         }
     }
 

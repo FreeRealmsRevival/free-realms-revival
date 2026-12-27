@@ -313,6 +313,38 @@ fn a_silent_player_is_warned_then_loses_and_a_lost_line_waits_first() {
     assert_eq!((finished[0].winner, finished[0].loss), (Some(first), Some(Loss::OutOfTime)));
 }
 
+/// "Leave", giving up and a closed window do the same while the other player's line is gone.
+#[test]
+fn who_stops_waiting_for_a_lost_line_has_not_lost() {
+    for event in [false, true] {
+        for leaves in [true, false] {
+            let mut matches = lobby();
+            let (id, [first, second], _) = started(&mut matches);
+            if event {
+                matches.tables.get_mut(&id).unwrap().event = Some(0);
+            }
+            matches.leave(1, first);
+            assert!(matches.drain().1.is_empty(), "a lost line waits");
+            let body = if leaves { wire::left(0, id) } else { wire::game_command(wire::CONCEDE_GAME, 1, second, id) };
+            matches.command(2, second, &body, SEED);
+            let finished = matches.drain().1;
+            assert_eq!(finished.len(), 1);
+            assert_eq!(finished[0].winner, event.then_some(second), "event {event}, leaves {leaves}");
+            assert!(!finished[0].broken);
+            assert_eq!((finished[0].event.is_some(), matches.table_of(first)), (event, None));
+        }
+    }
+    // Back in time: from then on leaving loses again.
+    let mut matches = lobby();
+    let (id, [first, second], _) = started(&mut matches);
+    matches.leave(1, first);
+    let name = if first == ANNA { ("Anna", 501) } else { ("Ben", 502) };
+    matches.enter(2, duelist(first, name.0, name.1));
+    matches.command(3, second, &wire::left(0, id), SEED);
+    let finished = matches.drain().1;
+    assert_eq!((finished[0].winner, finished[0].loss), (Some(first), Some(Loss::GaveUp)));
+}
+
 #[test]
 fn a_window_that_only_sends_refused_moves_is_closed_with_a_sentence() {
     let mut matches = lobby();
