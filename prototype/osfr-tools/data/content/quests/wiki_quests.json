@@ -3762,7 +3762,8 @@
               "evidence": "Talk to Cole in Seaside (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_beach_ball_wear_2cfc10)."
             }
           ],
-          "npc_id": 9500000567
+          "npc_id": 9500000567,
+          "dialogue_string_id": 101753
         },
         {
           "kind": "talk_to_npc",
@@ -3796,14 +3797,14 @@
           "evidence": "Beach Ball Wear (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_beach_ball_wear_2cfc10)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 101753 (Cole's answer about the dress code) and 101750 (Bacala's closing line)."
         }
       ],
       "description_string_id": 101747,
       "intro_text_string_id": 101747,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 101750
     },
     {
       "id": 3950045,
