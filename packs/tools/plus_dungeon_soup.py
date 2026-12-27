@@ -4,7 +4,7 @@
 Three kettles stand in three tunnels of the cellar, and every one of them must stay on the fire. Everything
 in it is ours: story, words, places, attacks and numbers. The cellar and the shapes of the creatures are the
 client's. All of it is (R), chosen by us, and tuned with tests/team_packs.rs."""
-from team_dungeon_kit import Texts, after, finish_kinds, giver, leave, wave, write
+from team_dungeon_kit import Texts, after, errand, finish_kinds, giver, leave, wave, write
 
 PACK = "plus-dungeon-soup"
 FIGHT, DOOR = 3540011, 3540012
@@ -39,10 +39,9 @@ LANES = ("west", "east", "south")
 def eater(lane, model, name_id, title, id, attack, speed, rank, **more):
     """Walks to one kettle and eats there, until somebody hits it."""
     return {"definition_id": id, "name": title, "name_id": name_id, "model_id": model, "rank": rank, "tags": ["eaters"], **more,
-            "behaviour": {"use": "melee", "stance": {"move": "route", "id": f"to_{lane}"}, "reach": 2.5, "move_speed": speed,
-                          "notice": 40, "chase_limit": 120, "rules": [
-                              {"id": "cross", "when": {"hit": {}}, "once": True,
-                               "do": [{"stance": {"move": "chase", "attack": attack}}]}]}}
+            "behaviour": {"use": "melee", "reach": 2.5, "move_speed": speed, "notice": 40, "chase_limit": 120, **errand(
+                f"to_{lane}", {"id": "cross", "when": {"hit": {}}, "once": True,
+                               "do": [{"stance": {"move": "chase", "attack": attack}}]})}}
 
 
 kinds = {

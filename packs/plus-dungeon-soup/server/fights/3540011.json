@@ -379,15 +379,32 @@
    ],
    "behaviour": {
     "use": "melee",
-    "stance": {
-     "move": "route",
-     "id": "to_west"
-    },
     "reach": 2.5,
     "move_speed": 3.5,
     "notice": 40,
     "chase_limit": 120,
+    "stance": {
+     "move": "route",
+     "id": "to_west"
+    },
     "rules": [
+     {
+      "id": "errand",
+      "when": {
+       "spawned": {
+        "after_ms": 0
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "stance": {
+         "move": "route",
+         "id": "to_west"
+        }
+       }
+      ]
+     },
      {
       "id": "cross",
       "when": {
@@ -417,15 +434,32 @@
    ],
    "behaviour": {
     "use": "melee",
-    "stance": {
-     "move": "route",
-     "id": "to_west"
-    },
     "reach": 2.5,
     "move_speed": 3.0,
     "notice": 40,
     "chase_limit": 120,
+    "stance": {
+     "move": "route",
+     "id": "to_west"
+    },
     "rules": [
+     {
+      "id": "errand",
+      "when": {
+       "spawned": {
+        "after_ms": 0
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "stance": {
+         "move": "route",
+         "id": "to_west"
+        }
+       }
+      ]
+     },
      {
       "id": "cross",
       "when": {
@@ -455,15 +489,32 @@
    ],
    "behaviour": {
     "use": "melee",
-    "stance": {
-     "move": "route",
-     "id": "to_east"
-    },
     "reach": 2.5,
     "move_speed": 3.5,
     "notice": 40,
     "chase_limit": 120,
+    "stance": {
+     "move": "route",
+     "id": "to_east"
+    },
     "rules": [
+     {
+      "id": "errand",
+      "when": {
+       "spawned": {
+        "after_ms": 0
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "stance": {
+         "move": "route",
+         "id": "to_east"
+        }
+       }
+      ]
+     },
      {
       "id": "cross",
       "when": {
@@ -493,15 +544,32 @@
    ],
    "behaviour": {
     "use": "melee",
-    "stance": {
-     "move": "route",
-     "id": "to_east"
-    },
     "reach": 2.5,
     "move_speed": 3.0,
     "notice": 40,
     "chase_limit": 120,
+    "stance": {
+     "move": "route",
+     "id": "to_east"
+    },
     "rules": [
+     {
+      "id": "errand",
+      "when": {
+       "spawned": {
+        "after_ms": 0
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "stance": {
+         "move": "route",
+         "id": "to_east"
+        }
+       }
+      ]
+     },
      {
       "id": "cross",
       "when": {
@@ -531,15 +599,32 @@
    ],
    "behaviour": {
     "use": "melee",
-    "stance": {
-     "move": "route",
-     "id": "to_south"
-    },
     "reach": 2.5,
     "move_speed": 3.5,
     "notice": 40,
     "chase_limit": 120,
+    "stance": {
+     "move": "route",
+     "id": "to_south"
+    },
     "rules": [
+     {
+      "id": "errand",
+      "when": {
+       "spawned": {
+        "after_ms": 0
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "stance": {
+         "move": "route",
+         "id": "to_south"
+        }
+       }
+      ]
+     },
      {
       "id": "cross",
       "when": {
@@ -569,15 +654,32 @@
    ],
    "behaviour": {
     "use": "melee",
-    "stance": {
-     "move": "route",
-     "id": "to_south"
-    },
     "reach": 2.5,
     "move_speed": 3.0,
     "notice": 40,
     "chase_limit": 120,
+    "stance": {
+     "move": "route",
+     "id": "to_south"
+    },
     "rules": [
+     {
+      "id": "errand",
+      "when": {
+       "spawned": {
+        "after_ms": 0
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "stance": {
+         "move": "route",
+         "id": "to_south"
+        }
+       }
+      ]
+     },
      {
       "id": "cross",
       "when": {

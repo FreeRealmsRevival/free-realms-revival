@@ -131,15 +131,33 @@
    "rank": "normal",
    "behaviour": {
     "use": "melee",
-    "stance": {
-     "move": "route",
-     "id": "to_lukov"
-    },
     "reach": 2.5,
     "move_speed": 3.0,
     "notice": 60,
     "chase_limit": 200,
-    "rules": []
+    "stance": {
+     "move": "route",
+     "id": "to_lukov"
+    },
+    "rules": [
+     {
+      "id": "errand",
+      "when": {
+       "spawned": {
+        "after_ms": 0
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "stance": {
+         "move": "route",
+         "id": "to_lukov"
+        }
+       }
+      ]
+     }
+    ]
    }
   },
   "keeper": {

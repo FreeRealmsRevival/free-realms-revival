@@ -7,7 +7,7 @@ and the end are ours, like the places, attacks and numbers. The tunnels and the 
 the client's. All of it is (R), chosen by us, and tuned with tests/team_packs.rs."""
 import json
 
-from team_dungeon_kit import PACKS, Texts, after, finish_kinds, wave, write
+from team_dungeon_kit import PACKS, Texts, after, errand, finish_kinds, wave, write
 
 PACK = "plus-dungeon-tears"
 FIGHT, DOOR = 3540021, 3540022
@@ -82,8 +82,7 @@ kinds = {
                    **melee(), "stance": {"move": "keep_away", "min": 5, "max": 12, "attack": "uit_wail"}}},
     # It has no eyes for players: it goes to Lukov, who can't be hurt while it feeds.
     "drainer": {"definition_id": 3540304, "name": "Vengeful Wraith", "name_id": name["wraith"], "model_id": 751, "rank": "normal",
-                "behaviour": {"use": "melee", "stance": {"move": "route", "id": "to_lukov"}, "reach": 2.5, "move_speed": 3.0,
-                              "notice": 60, "chase_limit": 200, "rules": []}},
+                "behaviour": {"use": "melee", "reach": 2.5, "move_speed": 3.0, "notice": 60, "chase_limit": 200, **errand("to_lukov")}},
     # Nothing here can hurt it. One player leads it round until the pieces are found, and then it lies down again.
     "keeper": {"definition_id": 3540305, "name": "The Grave Warden", "name_id": name["keeper"], "model_id": 73, "rank": "boss",
                "boss": True, "scale": 1.8, "behaviour": melee("uit_swipe", 3.2, 4.0, [
