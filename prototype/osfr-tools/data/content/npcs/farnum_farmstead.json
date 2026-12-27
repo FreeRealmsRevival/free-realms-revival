@@ -2575,10 +2575,23 @@
               "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
             }
           ]
+        },
+        {
+          "quest_id": 3000026,
+          "title": "Farnum's Free Advice",
+          "title_string_id": 391030,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391030-391031: 'Henry Farnum has seen something special in you'."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3957607
+        3957607,
+        3000026
       ],
       "quests_given_text": [
         "Farnum's Free Advice (wiki: Henry Farnum gives it; client 409884327 and 2346967042 \"Henry Farnum has seen something special in you, and recommends that you offer your services to Queen Valerian\", both †). Soccer Star: Sidekicks Steal (steal the hooligans' soccer balls from Highroad Hijinx, 2068833246). A hooligan-trouble quest started by a Sanctuary guard: \"Henry at Farnum Farmstead has been complaining about a problem with some local Hooligans\" (1379065920), \"Commander Kiggle wants you to help Henry out with his his Hooligan trouble.\" (757525356), \"Visit Farnum Farmstead and help out Henry with his Hooligan problem.\" (57420792), \"Talk to Henry\" (1175135747); title not found. A prank errand (likely his): \"Go into the hooligan camp in Highroad Hijinx and sneak up on their leader Cal's tent and turn on his radio.\" (925272355; candidate title \"Cal's Tent\", ucdt 3099843788, by wording only). The crate-thief report goes to him (\"go tell Henry what you've found out about the chugawug thief!\" 737956380) and the Wompugg thread starts with him (below)."

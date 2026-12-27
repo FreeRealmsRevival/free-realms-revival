@@ -2418,21 +2418,51 @@
     {
       "id": 3000026,
       "title_string_id": 391030,
+      "intro_text_string_id": 391029,
+      "description_string_id": 391031,
+      "end_text_string_id": 390257,
       "giver_npc_id": 9000000104,
       "prerequisite_quest_ids": [],
       "objectives": [
         {
-          "kind": "talk_to_npc",
+          "kind": "visit_position",
           "id": 1,
-          "npc_id": 9500000519,
+          "text_string_id": 390297,
+          "zone_id": 0,
+          "position": [
+            -1223.0,
+            2.767,
+            301.7
+          ],
+          "radius": 30.0,
           "source": [
             {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Adventurer.md:114; see exact objective wording in the chain table."
-            },
+              "kind": "reconstructed",
+              "evidence": "(R) The same step as in Sal's Suggestion (3000025), with its evidence: Global.Text 390297."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 390299,
+          "npc_id": 9500003915,
+          "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) W110: objective ordinal, numeric content-key binding and ordered server event policy; not a recovered retail objective table."
+              "evidence": "(R) The same step as in Sal's Suggestion (3000025), with its evidence: Global.Text 390299."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 391023,
+          "npc_id": 9500000520,
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The same step as in Sal's Suggestion (3000025), with its evidence: Global.Text 391023."
             }
           ]
         }
@@ -2440,7 +2470,18 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 3992,
+              "count": 5,
+              "source": [
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Its siblings' reward: Sal's Suggestion, Sharing Your Talents and Local Hero pay 5 Queen's Firecrackers and 5 coins."
+                }
+              ]
+            }
+          ],
           "job_xp": {},
           "source": [
             {
@@ -2480,17 +2521,19 @@
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) W110: DISABLED: Giver 9000000346 absent; Henry alias not proven to be Henry Farnum. Regional Queen does not spawn."
+          "kind": "client",
+          "evidence": "Global.Text 391029 offer, 391030 title, 391031 'Henry Farnum has seen something special in you, and recommends that you offer your services to Queen Valerian.'"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1195 (owner 2026-11-09: finish the quests in quest-line order): stays disabled. Henry Farnum is in no npcs file or spawn (only Cleetus, Mae and Pappy Farnum are placed), so the quest has no giver yet."
+          "evidence": "(R) Henry 9000000104 at Farnum's Farm is Henry Farnum: he already greets with 391041 'I'm just a humble farmer...', this quest's own line. He offers it after Unmasking the Bandits, which he keeps."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The palace has no interior yet, so the steps end at Quills with the family's end line 390257, as in Sal's Suggestion (3000025)."
         }
       ],
-      "description_string_id": 391031,
-      "intro_text_string_id": 391029,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3000027,

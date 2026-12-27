@@ -1246,7 +1246,10 @@ fn play_route(
         }
         if battles::fight_step(objective) || (fights.is_some() && objective["kind"] == "collect_item") {
             if let Some(route) = &mut fights {
-                client.fight_waves(quest, i, *route.next().unwrap());
+                match *route.next().unwrap() {
+                    battles::FIELD_PACK => client.fight_pack(quest, i),
+                    battle => client.fight_waves(quest, i, battle),
+                }
             } else {
                 client.fight_pack(quest, i);
             }

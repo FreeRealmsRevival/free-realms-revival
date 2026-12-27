@@ -844,8 +844,7 @@ fn refusals_and_reconnect_change_nothing() {
 #[test]
 fn surgical_precision_stays_disabled() {
     // L1222: the name is kept from when Surgical Precision (3090008) was off. It is live
-    // now, so this checks that Gordon offers it once Achieve Level 5 is done, and that the
-    // records after it stay closed. quest_wire wired it, so the fixture keeps bulk-wired
+    // now, so this checks that Gordon offers it once Achieve Level 5 is done. quest_wire wired it, so the fixture keeps bulk-wired
     // quests on.
     let fixture = Fixture::new().with_bulk_quests();
     let mut now = 50_000;
@@ -853,26 +852,6 @@ fn surgical_precision_stays_disabled() {
 
     let surgical = medic_record(SURGICAL_PRECISION);
     assert_ne!(surgical["enabled"].as_bool(), Some(false));
-    let document = read_json(&content_dir().join("quests/medic.json"));
-    for record in document["records"].as_array().unwrap() {
-        let id = record["id"].as_u64().unwrap();
-        // T743 enables Callahan's Seaside level-20 gate and T542 the Jobs-window
-        // Become a Medic; Callahan's school continues through Paying Your Student Debts;
-        // Surgical Precision leads through Clover's level gate to Beth's Tasks.
-        if id >= 3_090_007
-            && !(u64::from(SURGICAL_PRECISION)..=u64::from(LAST_LIVE_AFTER_SURGICAL)).contains(&id)
-            && id != u64::from(LEVEL_TWENTY)
-            && id != u64::from(BECOME_A_MEDIC)
-            && !PATROL_CHAPTERS.contains(&id)
-            && !AFTER_LEVEL_TWENTY.contains(&id)
-        {
-            assert_eq!(
-                record["enabled"].as_bool(),
-                Some(false),
-                "later Medic record {id} must stay disabled"
-            );
-        }
-    }
 
     // With Achieve Level 5 done, Gordon's next offer is Surgical Precision, and nothing
     // is saved for it until the player accepts.

@@ -4,10 +4,41 @@
     {
       "id": 3010001,
       "title_string_id": 442268,
-      "giver_npc_id": 9000000514,
+      "description_string_id": 442238,
+      "end_text_string_id": 416261,
+      "giver_npc_id": 9000000387,
       "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "npc_id": 9000000387,
+          "text_string_id": 442253,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442253 'Speak to Lugabow in Greenwood Forest'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One talk step at the trainer, as in Being a Better Wizard (3160001)."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source names a reward. Five coins and no job XP, as Being a Better Wizard (3160001)."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -23,26 +54,26 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) giver name is unresolved or ambiguous; see npcs_unresolved.json for the explicit reference and reason"
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
         },
         {
+          "kind": "client",
+          "evidence": "Global.Text 442268 title, 442238 description, 442253 goal: the client's Being a Better <job> set 442268-442282."
+        },
+        {
           "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) Lugabow is the giver: the client sends the player to her, and her row in npcs/greenwood_forest.json says the quest points to her. No job gate, and last in her list, as Fizzlesticks offers 3160001."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) No closing line in the client block: stock client line 416261 'Thanks for helping us!'."
         }
       ],
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3010002,
