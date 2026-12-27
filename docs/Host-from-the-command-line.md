@@ -332,6 +332,8 @@ Don't go back to an older version while a restore is unfinished, because the old
 Before you start an older `freerealms-server`, delete the lines `team_dungeons`, `team_size`, `duels`,
 `leaderboards` and `listed` from `server.conf`, if they are there.
 An older version refuses to start with them.
+A server with more than about 150 accounts can only go back with the copy that 0.8.0 made at its first start, because older
+versions can't read a longer list of accounts. Anything played since then is lost.
 
 ## Bring your launcher world along (Windows)
 

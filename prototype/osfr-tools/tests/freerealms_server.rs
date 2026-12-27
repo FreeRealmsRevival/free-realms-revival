@@ -474,8 +474,11 @@ fn a_full_server_turns_a_new_player_away_at_the_login_and_takes_a_lost_one_back(
     let guest = guest.output().unwrap();
     assert!(String::from_utf8_lossy(&guest.stderr).contains("broker refused"), "{guest:?}");
     host.until("the run to say so", || host.said().contains("turned away at the login: all 1 places are taken"));
-    let status = host.ok(&["status"]);
-    assert!(status.contains("Playing now   1 of 1") && status.contains("Load "), "{status}");
+    // The place is taken at the login, a moment before the game server counts the player.
+    host.until("the status to count the player", || {
+        let status = host.ok(&["status"]);
+        status.contains("Playing now   1 of 1") && status.contains("Load ")
+    });
     let store = AccountStore::load(&host.data.join("state/identity.accounts.json")).unwrap();
     assert!(store.account_id_by_login_hash(&login_handle_hash("guest").unwrap()).is_none(), "no account for whoever waits");
     // The line breaks, and the same player comes back to the place that is still theirs.
