@@ -413,7 +413,7 @@ impl EncounterEngine {
         out: &mut EncounterOutcome,
         push: Option<arena_ai::Knockback>,
     ) -> bool {
-        let Some(row) = self.skills.kit.statuses.row(id).cloned() else {
+        let Some(mut row) = self.skills.kit.statuses.row(id).cloned() else {
             return false;
         };
         let enemy = self.enemy(target).map(|(a, s)| (a.boss, s.health));
@@ -438,6 +438,13 @@ impl EncounterEngine {
             .is_some_and(|until| now_ms < *until)
         {
             return false;
+        }
+        if key == ME && row.icon_id == 0 {
+            // A buff that is refreshed by something without a face keeps the one it has.
+            let shown = self.skills.kit.book.player.active.get(&book_key).map(|a| (a.row.icon_id, a.row.name_id));
+            if let Some((icon_id, name_id)) = self.kit_state.buff_face.take().or(shown).filter(|face| face.0 > 0) {
+                row = Arc::new(StatusRow { icon_id, name_id, ..(*row).clone() });
+            }
         }
         let ms = if ms == 0 { row.default_ms } else { ms };
         let cue = if key == ME { row.native_player } else { None };
@@ -515,6 +522,11 @@ impl EncounterEngine {
             out.replies.push(wire::attach(wire_guid, tag, row.effect_id, source));
         }
         if key == ME && row.icon_id > 0 {
+            // (R) The client ignores a second 38/16 with the same id (seen by OSFR, see
+            // `consumable_effects.rs`): take the row away first, or its time would not start again.
+            if refresh.is_some() {
+                out.replies.push(wire::tag_remove(tag));
+            }
             out.replies.push(wire::tag_add(&wire::Tag {
                 id: tag,
                 duration_ms: u64::from(ms),

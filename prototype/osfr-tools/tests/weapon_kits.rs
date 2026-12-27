@@ -603,6 +603,7 @@ fn riders_heals_and_buffs_land_where_the_tooltip_says() {
     // Leg Sweep always knocks down everyone it hits.
     let sweep = resolve(kit("brawler/glancing_blow+leg_sweep"), 1, &caster(43, 4, 2, 5), &targets).unwrap();
     assert_eq!(sweep.hits, [(100, 1554), (101, 1554)]);
+    assert_eq!((sweep.effect, sweep.impact), (0, 15395), "its flash belongs to the victims, by weapon power");
     assert_eq!(sweep.statuses, [(100, "knock_down".into(), 2000), (101, "knock_down".into(), 2000)]);
     // Triage heals the caster and the group member in range, not the one 40 m away.
     let triage = resolve(kit("medic/incision+triage"), 1, &caster(11, 1, 1, 5), &targets).unwrap();
@@ -785,6 +786,9 @@ fn a_hit_shows_one_impact_on_its_victim() {
     for (job, kit, slot, launch, own) in [
         (35, "archer/ember_arrow+firebomb", 0, Some(5415), None), // the launch carries it
         (2, "ninja/flame_flash+dragonstrike", 1, None, Some(16186)), // the ability plays it
+        (35, "archer/multi_shot+splitting_arrow", 1, None, Some(5246)),
+        (35, "archer/power_shot+stunning_shot", 1, None, Some(16054)),
+        (2, "ninja/ninja_s_slash+shuriken_toss", 1, None, Some(15254)),
         (11, "medic/incision+triage", 0, None, None),             // nothing else shows
     ] {
         let mut e = f.load(job, 20);
@@ -808,6 +812,65 @@ fn a_hit_shows_one_impact_on_its_victim() {
         let out = e.cast_slot(slot, 101, [0.0; 3], job, 1000).unwrap();
         let hits: Vec<_> = out.replies.iter().filter(|p| p.starts_with(&[32, 0, 7, 0])).collect();
         assert!(!hits.is_empty() && hits.iter().all(|p| id(p, 36) == 5631), "{kit}: a knockout shows");
+    }
+}
+
+/// The removal of a defeated enemy clears what still waits on its body, so the cast's own
+/// effect comes behind it, once, and the enemy is still counted once.
+#[test]
+fn the_effect_of_a_defeating_cast_follows_the_removal() {
+    let mut own = 0; // what the same cast shows on an enemy that stays up
+    for (health, dead) in [(100_000, false), (1, true)] {
+        let f = Fixture::new(health, 0, false);
+        std::fs::copy(shipped("combat_wire.json"), f.0.join("combat_wire.json")).unwrap();
+        let mut e = f.load(12, 20);
+        let (item_id, _) = item_of("wizard/zap+lightning_blast");
+        e.equip_weapon(12, WeaponFacts { item_id, ..Default::default() });
+        let out = e.cast_slot(0, 101, [0.0; 3], 12, 1000).unwrap();
+        let id = |p: &[u8], at: usize| i32::from_le_bytes(p[at..at + 4].try_into().unwrap());
+        let at = |head: [u8; 4]| out.replies.iter().position(|p| p.starts_with(&head));
+        let hit = &out.replies[at([32, 0, 7, 0]).unwrap()];
+        if !dead {
+            own = id(hit, 36);
+            assert!((16355..=16359).contains(&own), "Zap's own effect, by power");
+        } else {
+            assert_eq!(id(hit, 36), 0);
+        }
+        let shown: Vec<_> = (0..out.replies.len())
+            .filter(|&i| out.replies[i].starts_with(&[35, 0, 16, 0]) && id(&out.replies[i], 20) == own).collect();
+        assert_eq!(shown.len(), usize::from(dead));
+        assert_eq!(out.kills.len(), usize::from(dead));
+        if dead {
+            assert!(shown[0] > at([35, 0, 3, 0]).expect("the removal"));
+        }
+    }
+}
+
+/// A skill's buff shows the skill's icon and name with its time in the buff bar, once, and goes
+/// when the buff ends.
+#[test]
+fn a_buff_shows_its_skills_icon_with_its_time() {
+    use osfr_tools::encounter::wire;
+    for (job, kit, icon_id, name_id) in [
+        (11, "medic/wound+vitamins", 22960, 24061),
+        (2, "ninja/mystic_rush+mystical_blade", 22981, 421279),
+        (35, "archer/perfect_shot+archer_s_advantage", 39861, 439524),
+    ] {
+        let f = Fixture::new(100_000, 0, false);
+        let mut e = f.load(job, 20);
+        let (item_id, _) = item_of(kit);
+        e.equip_weapon(job, WeaponFacts { item_id, ..Default::default() });
+        let out = e.cast_slot(1, 101, [0.0; 3], job, 1000).unwrap();
+        let rows: Vec<_> = out.replies.iter().filter(|p| p.starts_with(&[38, 0, 16, 0])).collect();
+        assert_eq!(rows.len(), 1, "{kit}: one icon, also with two buffs");
+        let id = i32::from_le_bytes(rows[0][4..8].try_into().unwrap());
+        assert_eq!(rows[0], &wire::tag_add(&wire::Tag { id, duration_ms: 10_000, icon_id, name_id }), "{kit}");
+        let gone = |e: &mut osfr_tools::encounter::EncounterEngine, now| {
+            let out = e.tick([0.0; 3], job, now).unwrap();
+            out.replies.iter().filter(|p| **p == wire::tag_remove(id)).count()
+        };
+        assert_eq!(gone(&mut e, 10_900), 0, "{kit}: still there");
+        assert_eq!(gone(&mut e, 11_100), 1, "{kit}: gone at the end");
     }
 }
 

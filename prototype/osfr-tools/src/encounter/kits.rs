@@ -48,6 +48,9 @@ pub struct KitState {
     /// Each job's equipped weapon by profile id, as gameplay last reported it (`equip_weapon`).
     pub weapons: BTreeMap<i32, WeaponFacts>,
     pub cast: Option<Cast>,
+    /// Icon and name of the skill whose buffs are being put on the player. The first of them
+    /// without an icon of its own shows it, with its time, in the buff bar.
+    pub(super) buff_face: Option<(i32, i32)>,
     pub(super) gear: equipment::Gear,
 }
 
@@ -142,6 +145,8 @@ pub struct Strike {
     pub summon: Option<(u8, u32, u32, u32)>,
     pub animation: i32,
     pub effect: i32,
+    /// The effect on each victim, 0 for the ordinary flash.
+    pub impact: i32,
     /// Name of the 36/4 template in `combat_wire.json`, when one exists.
     pub wire: String,
     /// Our id of the ability and the older ids a quest step may still name.
@@ -210,11 +215,13 @@ impl EncounterEngine {
         if self.state.player_health < self.max_health {
             self.kit_heal_self(*amount, now_ms, &mut out);
         }
+        self.kit_state.buff_face = Some((ability.icon_id, ability.name_id));
         for (id, group, ms) in &ability.buffs {
             if *group {
                 self.apply_status(status::ME, id, *ms, now_ms, &mut out);
             }
         }
+        self.kit_state.buff_face = None;
         if effect.percent > 0 {
             let heal = self.receive_group_heal(effect.percent);
             out.changed |= heal.changed;
@@ -432,6 +439,7 @@ fn resolve_with_radius<'a>(
         primary,
         animation: ability.animation,
         effect: ability.tier_effects.map_or(ability.effect, |fx| fx[tier]),
+        impact: ability.tier_impacts.map_or(ability.impact_effect, |fx| fx[tier]),
         wire: ability.wire.clone(),
         credit_ids: std::iter::once(id)
             .chain(ability.legacy_ids.iter().copied())
