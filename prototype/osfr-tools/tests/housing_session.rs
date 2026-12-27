@@ -2380,11 +2380,12 @@ fn a_seed_grows_on_the_farm_while_the_world_is_closed() {
     let new_model = |outcome: &osfr_tools::gameplay::Outcome| {
         let actor = fixture_actor_guid(bed).to_le_bytes();
         assert!(!outcome.replies.contains(&removal(fixture_actor_guid(bed))), "the bed stays");
-        outcome.replies.iter().find(|r| r.starts_with(&[35, 0, 49, 0]) && r[4..12] == actor)
-            .map(|r| u32::from_le_bytes(r[12..16].try_into().unwrap()))
+        outcome.replies.iter().find(|r| r.starts_with(&[35, 0, 14, 0]) && r[8..] == actor)
+            .map(|r| u32::from_le_bytes(r[4..8].try_into().unwrap()))
     };
     let plant = [vec![188, 0, 2, 0], SEED.to_le_bytes().to_vec(), bed.to_le_bytes().to_vec()].concat();
-    assert_eq!(new_model(&game.handle_in_world(&plant, &character(), 9_000).unwrap()), Some(3_417));
+    let planted = game.handle_in_world(&plant, &character(), 9_000).unwrap();
+    assert!(planted.changed && new_model(&planted).is_none(), "a seed looks like bare soil");
     assert!(owned(&game, SEED).is_empty(), "the seed is in the ground");
     let again = game.handle_in_world(&plant, &character(), 9_500).unwrap();
     assert!(!again.changed && again.replies.len() == 1, "nothing left to plant");

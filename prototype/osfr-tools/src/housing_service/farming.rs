@@ -70,45 +70,44 @@ impl HousingService {
         self.housing.farm(house).and_then(|farm| farm.beds.get(&fixture)).is_some_and(|bed| bed.fallow)
     }
 
-    /// Give the beds their present model, and tell the client's farm record. The actor stays: the
-    /// client drops a bed that is removed and spawned again under the same guid.
-    fn redraw(&self, lot: &LotSnapshot, beds: &[u64]) -> Result<ServiceOutcome, ServiceError> {
-        let mut outcome = ServiceOutcome { changed: true, ..ServiceOutcome::default() };
-        for saved in lot.fixtures.iter().filter(|fixture| beds.contains(&fixture.fixture_guid)) {
-            let model = match self.crop_model(&placed_from_saved(saved)) {
-                Some(model) => model,
-                None => self.config.row_for_fixture_definition(saved.fixture_definition_id)?.model_id,
-            };
-            outcome.actors.push(FixtureActor::Model(fixture_actor_guid(saved.fixture_guid), model));
-        }
-        outcome.actors.extend(self.farm_info(lot));
-        Ok(outcome)
+    /// What beds look like now, then the client's farm record. The actor stays and gets the model as
+    /// its temporary appearance: the client drops an actor that is removed and spawned again under
+    /// the same guid, and takes a new base model (35/49) only once (009653c0 sets +0x1b0, which
+    /// only the constructor clears). A client that comes later gets the model with the spawn.
+    fn show(&self, lot: &LotSnapshot, beds: &[u64]) -> Vec<FixtureActor> {
+        let model = |&bed: &u64| {
+            let model = lot.farm.as_ref()?.model(self.farm.as_ref()?, bed)?;
+            Some(FixtureActor::Model(fixture_actor_guid(bed), model))
+        };
+        beds.iter().filter_map(model).chain(self.farm_info(lot)).collect()
     }
 
-    /// Everything on this character's farm grows up to `now`; the beds that look different after it
-    /// are drawn again. `None` while nothing changes.
-    pub fn grow_farm(&mut self, actor: u64, now: u64) -> Option<ServiceOutcome> {
-        let content = self.farm.clone()?;
-        let house = self.house_of(actor).ok()?;
-        // Look every ten seconds, as the client's crops do (`FactoryBlueprints.txt`).
-        if self.housing.farm(house)?.seen.abs_diff(now) < 10 {
-            return None;
-        }
-        let farm = self.housing.owner_farm(actor, house).ok()?;
+    /// Everything on a farm grows up to `now`; the beds that look different after it.
+    fn grow(&mut self, actor: u64, house: u64, now: u64) -> Result<Vec<u64>, ServiceError> {
+        let Some(content) = self.farm.clone() else { return Ok(Vec::new()) };
+        let farm = self.housing.owner_farm(actor, house)?;
         let models = |farm: &Farm| -> Vec<_> {
             farm.beds.keys().map(|&bed| (bed, farm.model(&content, bed))).collect()
         };
         let before = models(farm);
         farm.grow(&content, now);
         let after = models(farm);
-        let grown: Vec<u64> = (before.iter().zip(&after))
-            .filter(|(before, after)| before != after)
-            .map(|(_, after)| after.0)
-            .collect();
+        Ok(before.iter().zip(&after).filter(|(old, new)| old != new).map(|(old, _)| old.0).collect())
+    }
+
+    /// The farm of the lot the character stands in grows; `None` while nothing looks different.
+    pub fn grow_farm(&mut self, actor: u64, now: u64) -> Option<ServiceOutcome> {
+        let house = self.house_of(actor).ok()?;
+        // Look every ten seconds, as the client's crops do (`FactoryBlueprints.txt`).
+        if self.housing.farm(house)?.seen.abs_diff(now) < 10 {
+            return None;
+        }
+        let grown = self.grow(actor, house, now).ok()?;
         if grown.is_empty() {
             return None;
         }
-        self.redraw(&self.lot(house).ok()?, &grown).ok()
+        let actors = self.show(&self.lot(house).ok()?, &grown);
+        Some(ServiceOutcome { actors, changed: true, ..ServiceOutcome::default() })
     }
 
     /// Let the farm of a lot catch up before the lot is entered.
@@ -144,7 +143,27 @@ impl HousingService {
             return None;
         }
         let (content, lot, bed) = self.bed(actor, |guid| fixture_actor_guid(guid) == target)?;
-        Some(self.use_bed(actor, &content, &lot, bed, now, stock))
+        Some(self.after_growing(actor, lot.lot_guid, now, |service| {
+            service.use_bed(actor, &content, &lot, bed, stock)
+        }))
+    }
+
+    /// The farm grows, then `work` is done on it; a bed that grew looks so to the client too.
+    fn after_growing(
+        &mut self,
+        actor: u64,
+        house: u64,
+        now: u64,
+        work: impl FnOnce(&mut Self) -> Result<FarmDone, ServiceError>,
+    ) -> Result<FarmDone, ServiceError> {
+        let grown = self.grow(actor, house, now)?;
+        let shown = self.show(&self.lot(house)?, &grown);
+        let mut done = work(self)?;
+        if !grown.is_empty() {
+            done.outcome.actors.splice(0..0, shown);
+            done.outcome.changed = true;
+        }
+        Ok(done)
     }
 
     fn use_bed(
@@ -153,11 +172,9 @@ impl HousingService {
         content: &FarmContent,
         lot: &LotSnapshot,
         bed: u64,
-        now: u64,
         stock: &mut dyn FurnitureStock,
     ) -> Result<FarmDone, ServiceError> {
         let farm = self.housing.owner_farm(actor, lot.lot_guid)?;
-        farm.grow(content, now);
         let state = farm.beds.get(&bed).copied().unwrap_or_default();
         if state.fallow {
             self.housing.clear_soil(actor, lot.lot_guid, bed)?;
@@ -205,7 +222,10 @@ impl HousingService {
             return Ok(FarmDone { text, ..FarmDone::default() });
         };
         let seed_item = content.crop(crop).map_or(0, |crop| crop.seed_item);
-        let outcome = self.redraw(&self.lot(lot.lot_guid)?, &[bed])?;
+        // Water does not change the look.
+        let harvested: Vec<u64> = matches!(work, Work::Harvest).then_some(bed).into_iter().collect();
+        let actors = self.show(&self.lot(lot.lot_guid)?, &harvested);
+        let outcome = ServiceOutcome { actors, changed: true, ..ServiceOutcome::default() };
         Ok(FarmDone { outcome, text, deed: Some(Deed { work, seed_item }), ..FarmDone::default() })
     }
 
@@ -226,13 +246,19 @@ impl HousingService {
         let seed = (stock.instances().into_iter())
             .find(|instance| instance.definition_id == seed_item)
             .ok_or(refused("You don't have that seed."))?;
-        let farm = self.housing.owner_farm(actor, lot.lot_guid)?;
-        farm.grow(&content, now);
-        farm.plant(&content, bed, crop.blueprint).map_err(refused)?;
-        stock.consume(seed.instance_id, 1)?;
-        let text = format!("You plant a {} seed. Now it needs water.", crop.name);
-        let outcome = self.redraw(&self.lot(lot.lot_guid)?, &[bed])?;
-        Ok(FarmDone { outcome, text, deed: Some(Deed { work: Work::Plant, seed_item }), ..FarmDone::default() })
+        self.after_growing(actor, lot.lot_guid, now, |service| {
+            let farm = service.housing.owner_farm(actor, lot.lot_guid)?;
+            farm.plant(&content, bed, crop.blueprint).map_err(refused)?;
+            stock.consume(seed.instance_id, 1)?;
+            // A fresh seed looks like the bare soil: the client's own first stage.
+            let actors = service.show(&service.lot(lot.lot_guid)?, &[]);
+            Ok(FarmDone {
+                outcome: ServiceOutcome { actors, changed: true, ..ServiceOutcome::default() },
+                text: format!("You plant a {} seed. Now it needs water.", crop.name),
+                deed: Some(Deed { work: Work::Plant, seed_item }),
+                ..FarmDone::default()
+            })
+        })
     }
 
     /// The pieces of topsoil on the farm the character stands on.
