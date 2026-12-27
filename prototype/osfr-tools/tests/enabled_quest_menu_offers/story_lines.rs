@@ -70,8 +70,7 @@ pub(super) const THUG: u32 = 1_307_660;
 pub(super) fn camp_member(kind: u32) -> u64 {
     let name = match kind {
         CRAY => "w58_cray_snapper_l5_enemy",
-        FLOREN => "floren",
-        _ => "w58_stealthy_despoiler_l9_enemy",
+        _ => "floren",
     };
     let camps = read_json(&content_dir().join("field_camps.json"));
     let camp = camps["camps"].as_array().unwrap().iter().find(|c| c["definition"] == name).unwrap();
@@ -181,6 +180,30 @@ fn foes_who_open_a_battle_stand_there_without_the_quest() {
         client.now += 100;
         let out = client.game.handle_in_world(&npc_interact(door.guid), &client.at, client.now).unwrap();
         assert!(!out.changed, "{id} answered without its quest");
+    }
+}
+
+/// Floren Forest goes easier on a player alone only while the Wugachug line sends them there.
+#[test]
+fn floren_forest_is_easier_for_its_story_quest_only() {
+    const FOREST: u32 = 3_958_744;
+    let fixture = world(battles::battle_fixture());
+    let door = DOORS.entrances.iter().find(|row| row.fight == Some(14037)).unwrap();
+    let at = character_at_for(CHARACTER, 0, door.at);
+    let before = hero(&fixture, FOREST, 10).game.state();
+    let health = |game: &Gameplay| game.state().encounter.unwrap().player_health;
+    for (counts, lands) in [(None, 100), (Some([0, 0]), 45), (Some([1, 0]), 100)] {
+        let mut state = before.clone();
+        if let Some(counts) = counts {
+            let progress = QuestProgress { status: QuestStatus::Active, counts: counts.to_vec() };
+            state.npc_quests.as_mut().unwrap().quests.insert(FOREST, progress);
+        }
+        let (mut game, mut now) = (fixture.game(Some(state)), 1_000);
+        game.initialize_world(&at, now).unwrap();
+        quest_battle::enter(&mut game, &at, door.guid, FOREST - 1, &mut now);
+        let full = health(&game);
+        game.receive_arena_damage(100, now + 100).unwrap();
+        assert_eq!(full - health(&game), lands, "goals met: {counts:?}");
     }
 }
 

@@ -255,6 +255,8 @@ pub struct Rules {
     /// (R) Percent of enemy damage that lands while the player is alone in the run; a shared
     /// run always takes all of it.
     pub alone_damage_percent: u32,
+    /// Only while this is open does `alone_damage_percent` hold; absent, it always does.
+    pub alone_damage_gate: Option<crate::world::QuestGate>,
     pub wire: WireSwitches,
 }
 
@@ -272,6 +274,7 @@ impl Default for Rules {
             power_up: None,
             recover_s: 10,
             alone_damage_percent: 100,
+            alone_damage_gate: None,
             wire: WireSwitches::default(),
         }
     }

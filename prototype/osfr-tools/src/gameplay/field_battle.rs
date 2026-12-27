@@ -198,6 +198,7 @@ impl Gameplay {
         if let Err(error) = encounter.prepare_fights() {
             return Ok(BattleStart::Refused(error));
         }
+        encounter.ease_by_quest(battle, self.npc_quests.as_ref());
         match encounter.begin(battle, character.clone(), profile) {
             Ok(result) => {
                 self.apply_encounter(result, out)?;
@@ -325,6 +326,7 @@ impl Gameplay {
         let Some(encounter) = self.encounter.as_mut() else {
             return Ok(false);
         };
+        encounter.ease_by_quest(battle, self.npc_quests.as_ref());
         let result = match encounter.begin(battle, character.clone(), profile) {
             Ok(result) => result,
             // A refused `begin` is a chat refusal with the

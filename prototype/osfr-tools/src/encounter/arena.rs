@@ -363,7 +363,7 @@ impl EncounterEngine {
         now_ms: u64,
         out: &mut EncounterOutcome,
     ) {
-        if self.arena.acting.is_none() && let Some(run) = self.fight_run() {
+        if self.arena.acting.is_none() && !self.fight_state.full_damage && let Some(run) = self.fight_run() {
             let share = u64::from(run.def.rules.alone_damage_percent);
             total_damage = (u64::from(total_damage) * share).div_ceil(100) as u32;
         }
