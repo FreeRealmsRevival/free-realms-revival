@@ -7,7 +7,8 @@ use crate::{
     icons::Icon,
     input::{Disc, Key, Mode, Screen},
     stage::{On, Shape},
-    ui::{Edge, GAP, ROW, Ui},
+    classic::{self, Socket},
+    ui::{Edge, GAP, ROW, Spot, Ui},
 };
 use super::talk::REACH;
 use freerealms_net::{
@@ -345,10 +346,12 @@ impl Combat {
         let Some((now, most)) = shown.and_then(|guid| self.foe(guid)?.health) else { return };
         let name = shown.and_then(|guid| game.person(guid)).map_or_else(String::new, |person| person.actor.shown());
         let boss = shown == self.boss;
-        let size = Vec2::new((ui.safe().size().x * 0.4).min(if boss { 380.0 } else { 260.0 }), 42.0);
+        let size = Vec2::new((ui.safe().size().x * 0.4).min(if boss { 380.0 } else { 260.0 }), 46.0);
         let mut place = ui.slot(Edge::Top, size);
-        ui.line(place.top(22.0), Face::Title, 17.0, if boss { GOLD } else { WHITE }, &name, 0.5);
-        ui.bar(place.top(18.0), now as f32 / most as f32, RED, &format!("{now} / {most}"));
+        classic::silver(ui, place);
+        place = Rect { min: place.min + Vec2::new(14.0, 3.0), max: place.max - Vec2::new(14.0, 7.0) };
+        ui.line(place.top(19.0), Face::Title, 17.0, if boss { GOLD } else { WHITE }, &name, 0.5);
+        classic::health(ui, place, (now, most));
     }
 
     /// Nothing hits by itself, unlike in other games: who stands still is knocked out.
@@ -378,7 +381,7 @@ impl Combat {
         // It keeps its button for as long as it can be reached, whoever is fought meanwhile.
         let stays = |guid: &u64| self.usable(game, *guid) && game.distance(*guid).is_some_and(|away| away <= REACH);
         self.thing = self.thing.filter(stays);
-        let mut used = None;
+        let (mut used, orb) = (None, self.orb());
         for (slot, disc) in discs(&ui.screen).into_iter().enumerate() {
             let Some(ability) = self.ability(slot) else { continue };
             let (ready, rest) = self.rests[slot];
@@ -386,7 +389,7 @@ impl Combat {
             let poor = self.energy.is_some_and(|(now, _)| now < ability.energy);
             let name = label(ability.name, "Ability");
             let name = if slot == 0 { "Attack" } else { &name };
-            let pressed = ui.round(disc, Some(&Icon::Image(ability.icon)), name, wait);
+            let pressed = ui.ability(disc, orb, &Icon::Image(ability.icon), name, wait);
             let rect = Rect::around(disc.center, Vec2::splat(disc.radius * 2.0));
             if poor && wait <= 0.0 {
                 ui.hud.disc(disc, [0.0, 0.0, 0.0, 0.55], 0.0);
@@ -420,53 +423,53 @@ impl Combat {
         true
     }
 
-    /// The bar at the bottom: what of the bag is at hand, and before it the first abilities of the job while they
-    /// do not lie under the thumb.
+    /// The disc of the present job.
+    fn orb(&self) -> Socket {
+        let job = self.items.jobs.get(&self.items.job).and_then(|job| text(job.name));
+        classic::orb(&job.unwrap_or_default())
+    }
+
+    /// Its part of the bar at the bottom: the first abilities of the job while they do not lie under the thumb,
+    /// and what of the bag is at hand. Empty places show where there is room, as in the original.
     fn tray(&mut self, game: &mut Game, ui: &mut Ui, arc: bool) {
         /// The abilities that the original's bar has.
         const FIRST: usize = 4;
-        const BETWEEN: f32 = 5.0;
-        const PAD: f32 = 5.0;
-        // Who drives or plays a game uses nothing of it.
-        if !matches!(game.desk.mode(), Mode::Walk | Mode::Fight) {
+        if !game.desk.bars() {
             return;
         }
         let calm = !arc && game.desk.mode() == Mode::Walk;
-        let abilities: Vec<_> = (0..FIRST).filter(|_| calm).filter_map(|slot| Some((slot, self.ability(slot)?))).collect();
-        let things: Vec<_> = self.items.bar.iter().enumerate().filter(|(_, slot)| !slot.is_empty()).collect();
-        let count = abilities.len() + things.len();
-        if count == 0 {
-            return;
-        }
-        let part = if abilities.is_empty() || things.is_empty() { 0.0 } else { GAP };
-        let long = |side: f32| count as f32 * (side + BETWEEN) - BETWEEN + part + 2.0 * PAD;
-        let side = [ROW, 40.0, 37.0].into_iter().find(|side| long(*side) <= ui.between_thumbs()).unwrap_or(34.0);
-        let place = ui.slot(Edge::Bottom, Vec2::new(long(side), side + 2.0 * PAD));
-        ui.cover(place);
-        ui.hud.glass(place, 0.45);
-        let mut row = place.shrink(PAD);
-        let mut cell = || {
-            let cell = row.left(side);
-            row.left(BETWEEN);
-            Disc { center: cell.center(), radius: side * 0.5 }
-        };
+        let orb = self.orb();
+        let room = ui.dock_left(|spot| matches!(spot, Spot::Ability(_) | Spot::Thing(_)));
+        let filled = self.items.bar.iter().filter(|slot| !slot.is_empty()).count();
+        let known = (0..FIRST).filter(|slot| self.ability(*slot).is_some()).count();
+        let orbs = if calm { FIRST.min(room.saturating_sub(filled)).max(known) } else { 0 };
+        let mut spare = room.saturating_sub(orbs + filled);
         let mut used = None;
-        for (slot, ability) in &abilities {
-            let name = label(ability.name, "Ability");
-            if ui.round(cell(), Some(&Icon::Image(ability.icon)), &name, 0.0) {
-                used = Some(*slot);
+        for (slot, at) in (0..orbs).zip(0u8..) {
+            let ability = self.ability(slot);
+            let name = ability.map_or("No ability yet".into(), |ability| label(ability.name, "Ability"));
+            let icon = ability.map(|ability| Icon::Image(ability.icon));
+            if ui.dock(Spot::Ability(at), &name, (orb, icon.as_ref()), (0, 0.0)) && ability.is_some() {
+                used = Some(slot);
             }
         }
         let mut request = None;
-        for (at, slot) in things {
-            let mut disc = cell();
-            disc.center.x += part;
+        for ((at, slot), spot) in self.items.bar.iter().enumerate().zip(0u8..) {
+            if slot.is_empty() {
+                if spare > 0 {
+                    spare -= 1;
+                    ui.dock(Spot::Thing(spot), "Empty place", (Socket::Ring, None), (0, 0.0));
+                }
+                continue;
+            }
             // What the server has switched off looks like one that still waits.
             let wait = if slot.enabled { slot.wait() } else { 1.0 };
             let name = text(slot.name).unwrap_or_default();
-            let pressed = ui.round(disc, Some(&Icon::item(slot.icon, slot.tint, 0)), &name, wait);
+            let icon = Icon::item(slot.icon, slot.tint, 0);
+            let pressed = ui.dock(Spot::Thing(spot), &name, (Socket::Ring, Some(&icon)), (0, wait));
             if slot.count > 1 {
-                ui.count(Rect::around(disc.center, Vec2::splat(side)), slot.count as u32);
+                let place = ui.last_spot();
+                ui.count(place, slot.count as u32);
             }
             if pressed && wait == 0.0 {
                 request = Some(items::use_bar(at, game.me()));

@@ -5,12 +5,13 @@ use super::{
     shop::REST_S,
 };
 use crate::{
+    classic::Socket,
     feature::{Entry, Feature, Game},
     fonts::Face,
     hud::{GOLD, Rect, WHITE},
     icons::Icon,
     look,
-    ui::{FAINT, GAP, ROW, Ui},
+    ui::{FAINT, GAP, ROW, Spot, Ui},
 };
 use freerealms_net::{
     Event, text,
@@ -277,6 +278,15 @@ impl Feature for Market {
                 self.news = Some(("The shop does not answer. Checking your balance and bag...".into(), false));
                 game.send(&market::ask());
             }
+        }
+    }
+
+    /// Where the bar still has room for it.
+    fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
+        let room = ui.dock_left(|spot| spot == Spot::Shop || matches!(spot, Spot::Thing(_))) > 0;
+        let icon = Icon::file("img9752574847671325523.dds");
+        if game.desk.calm() && room && ui.dock(Spot::Shop, "Station Cash", (Socket::Bare, Some(&icon)), (0, 0.0)) {
+            game.open(ALL);
         }
     }
 

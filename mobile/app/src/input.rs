@@ -1,6 +1,6 @@
 //! Fingers, mouse and keys, turned into walking, looking and buttons. Distances on screen are
 //! in points, so a thumb covers the same share of a button on every device.
-use crate::hud::Rect;
+use crate::{guide::Guide, hud::Rect};
 use glam::{Vec2, Vec3};
 
 /// The drawable, in points, with the parts a notch, rounded corners or the home bar cover.
@@ -161,6 +161,9 @@ pub struct Input {
     pub tilt: Tilt,
     /// Whether the last input was a touch, which shows the on-screen controls.
     pub touched: bool,
+    /// There is nothing for the action button to do, and it is not on the screen.
+    pub idle: bool,
+    pub guide: Guide,
 }
 
 /// The mouse, among the interface's fingers.
@@ -233,7 +236,7 @@ impl Input {
             } else if self.buttons() && screen.jump().holds(at) {
                 self.jump = true;
                 Finger::Button
-            } else if self.buttons() && screen.act().holds(at) {
+            } else if self.buttons() && !self.idle && screen.act().holds(at) {
                 self.act = true;
                 Finger::Button
             } else if !walking && screen.takes_stick(at) {

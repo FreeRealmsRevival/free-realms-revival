@@ -13,7 +13,7 @@ use crate::{
     hud::{self, Hud, Layer, Rect},
     clock::{self, Running},
     icons::{Icon, Icons},
-    input::{Disc, Input, Key, Mode, Screen},
+    input::{Input, Key, Mode, Screen},
     library::{ChunkAt, Library, Region, chunk_at, guarded, nameless},
     limits,
     pace::Pace,
@@ -93,6 +93,7 @@ impl Default for Config {
 }
 
 mod backdrop;
+mod bars;
 use backdrop::Backdrop;
 
 /// One chunk of the land.
@@ -374,6 +375,10 @@ pub struct App {
     calm_down: f32,
     /// Always show the touch controls, whatever the last input was.
     pub show_controls: bool,
+    /// What was said is folded away.
+    quiet: bool,
+    /// The masks were pressed.
+    dance: bool,
     pub show_hud: bool,
     /// No numbers at the top, not even in a test.
     pub plain: bool,
@@ -422,6 +427,8 @@ impl App {
             screen: Screen { size: Vec2::ONE, insets: [0.0; 4], scale: 1.0 },
             zoom: 1.0,
             calm_down: 0.0,
+            quiet: false,
+            dance: false,
             show_controls: cfg!(any(target_os = "ios", target_os = "android")),
             show_hud: true,
             hidden: false,
@@ -1194,6 +1201,10 @@ impl App {
         if act && self.interact() {
             act = false;
         }
+        act |= std::mem::take(&mut self.dance);
+        let walks = self.input.touched && self.input.buttons();
+        let held = self.input.stick();
+        self.input.guide.update(held, walks, self.desk.testing, dt);
         let eye = self.camera().eye;
         let (Some(world), Ok(cast)) = (&self.world, &mut self.cast) else { return complete };
         let grounds: Vec<_> = world.regions().map(|r| &r.ground).collect();
@@ -1252,13 +1263,15 @@ impl App {
         if entered {
             let shown = self.desk.screens.shown();
             if shown.iter().all(|screen| screen.beside) {
-                self.menu_button(&mut ui);
+                self.corner_menu(&mut ui);
                 self.leave_button(&mut ui, dt);
                 self.each_pressed(&[], dt, &mut |feature, game| {
                     // One that failed in a list leaves its clip behind.
                     ui.hud.clip = None;
                     feature.hud(game, &mut ui);
                 });
+                // Over the bars, which the first feature draws.
+                self.bars(&mut ui);
                 pressed = self.offer(&mut ui);
             }
             for (screen, layer) in shown.into_iter().zip(1..) {
@@ -1297,6 +1310,7 @@ impl App {
         if self.offered.0 != who {
             self.offered = (who, self.time);
         }
+        self.input.idle = action.is_none() || self.calming();
         self.action = action;
         if pressed && !self.calming() {
             self.interact();
@@ -1325,22 +1339,6 @@ impl App {
         shown.filter_map(|feature| Some((feature.name(), feature.menu()?))).chain(shell).collect()
     }
 
-    fn menu_button(&mut self, ui: &mut Ui) {
-        if !self.entries().is_empty() {
-            let place = ui.slot(Edge::TopRight, Vec2::splat(ROW));
-            let disc = Disc { center: place.center(), radius: ROW * 0.5 - 1.0 };
-            let pressed = ui.touch(place, "Menu", |ui, down| {
-                ui.hud.knob(disc, if down { [0.04, 0.13, 0.28, 0.85] } else { hud::ROUND });
-                for y in [-7.0, 0.0, 7.0] {
-                    ui.hud.rounded(Rect::around(disc.center + Vec2::new(0.0, y), Vec2::new(20.0, 3.4)), 1.7, hud::WHITE);
-                }
-            });
-            if pressed {
-                self.desk.screens.open(MENU);
-            }
-        }
-    }
-
     /// Over the action button: whom or what it is about. That does the same.
     fn offer(&self, ui: &mut Ui) -> bool {
         let controls = (self.show_controls || self.input.touched) && self.input.buttons();
@@ -1351,11 +1349,12 @@ impl App {
         let words = action.name.clone();
         let act = ui.screen.act();
         let wide = (ui.hud.width(Face::Title, 15.0, &words) + 22.0).min(250.0);
-        let right = act.center.x + act.radius + 4.0;
-        let place = Rect::new(Vec2::new(right - wide, act.center.y - act.radius - 38.0), Vec2::new(wide, 30.0));
+        // Beside it is the arrow to the next one, see `talk`.
+        let right = act.center.x + 22.0;
+        let place = Rect::new(Vec2::new(right - wide, act.center.y - act.radius - 44.0), Vec2::new(wide, 30.0));
         ui.touch(place, &words, |ui, _| {
-            ui.hud.glass(place, 0.8);
-            ui.line(place.shrink(5.0), Face::Title, 15.0, hud::GOLD, &words, 0.5);
+            crate::classic::silver(ui, place);
+            ui.line(place.shrink(5.0), Face::Title, 16.0, hud::WHITE, &words, 0.5);
         })
     }
 
@@ -1566,13 +1565,13 @@ impl App {
         if self.desk.screens.window().is_some() {
             return None;
         }
-        let [left, top, ..] = self.screen.insets;
-        let stick = self.screen.stick_rest();
-        // Under what stands in the upper left corner.
-        let corner = Rect::new(Vec2::new(left, top), Vec2::splat(100.0));
-        let low = self.ui.taken().into_iter().filter(|other| corner.holds(other.min)).map(|other| other.max.y + GAP);
-        let min = Vec2::new(left + 12.0, low.fold(top + 28.0, f32::max));
-        let max = Vec2::new(min.x + (self.screen.size.x - left) * 0.42, stick.center.y - stick.radius - GAP);
+        if self.quiet {
+            return None;
+        }
+        // Over the chat's corner, and no higher than under the portrait.
+        let [left, top, _, bottom] = self.screen.insets;
+        let min = Vec2::new(left + 12.0, top + 100.0);
+        let max = Vec2::new(min.x + (self.screen.size.x - left) * 0.36, self.screen.size.y - bottom * 0.45 - ROW - 4.0);
         let mut taken = self.ui.taken();
         let hud = Hud::new(self.screen.scale, self.fonts.clone());
         taken.extend(self.warning(&hud).map(|(place, _)| place));
@@ -1593,7 +1592,9 @@ impl App {
         /// More than this at once lies over the world.
         const MOST: usize = 5;
         rows.drain(..rows.len().saturating_sub(MOST.min((room.size().y / SAID_ROW) as usize)));
-        Some((room.min, rows))
+        // The newest stands lowest.
+        let high = rows.len() as f32 * SAID_ROW;
+        Some((Vec2::new(room.min.x, room.max.y - high), rows))
     }
 
     /// Names, the walking controls and what was said; the features' interface comes on top.
@@ -1651,7 +1652,7 @@ impl App {
         }
         if controls {
             let action = self.action.as_ref().map(|(_, action)| action).filter(|_| !self.calming());
-            let word = if self.calming() { "" } else { action.map_or("Dance", |action| &action.word) };
+            let word = if self.calming() { "" } else { action.map_or("", |action| &action.word) };
             let picture = action.and_then(|action| self.icons.as_ref()?.get(action.icon.as_ref()?));
             hud.controls(screen, &self.input, &hud::Act { word, picture, age: self.time - self.offered.1 });
         }

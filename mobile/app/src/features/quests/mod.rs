@@ -6,12 +6,13 @@ mod opening;
 mod signs;
 
 use crate::{
+    classic::{self, Socket},
     feature::{Entry, Feature, Game},
     fonts::Face,
     hud::{GOLD, Rect, WHITE},
     icons::Icon,
-    input::{Disc, Mode},
-    ui::{Edge, FAINT, GAP, ROW, TEXT, Ui},
+    input::Mode,
+    ui::{Edge, GAP, ROW, Spot, TEXT, Ui},
 };
 use freerealms_net::{
     Event, text,
@@ -205,7 +206,6 @@ impl Quests {
 
     /// What comes next, at the right edge.
     fn reminder(&mut self, game: &mut Game, ui: &mut Ui) {
-        const PAD: f32 = 8.0;
         let Some(now) = self.book.now() else { return };
         let (name, line) = match &now {
             Now::Next(stage) => {
@@ -232,42 +232,28 @@ impl Quests {
         self.said.1 -= game.dt;
         self.folded |= self.said.1 < 0.0;
         let most = if ui.compact() { 2 } else { 4 };
-        let mut rows = ui.hud.wrap(Face::Body, TEXT, &line, wide - 2.0 * PAD - 12.0);
+        let mut rows = ui.hud.wrap(Face::Body, TEXT, &line, wide - 46.0);
         if rows.len() > most {
             rows.truncate(most);
             rows[most - 1].push_str("...");
         }
         let line = rows.join("\n");
-        let words = ui.measure(wide - 2.0 * PAD, &line);
-        let high = 20.0 + words + if way.is_some() { 18.0 } else { 0.0 } + 2.0 * PAD;
-        let rect = ui.slot(Edge::Right, Vec2::new(wide, if self.folded { high - words } else { high }));
-        ui.hud.glass(rect, 0.62);
-        // The corner folds it to its name, and that opens it again.
-        let corner = Rect { min: Vec2::new(rect.max.x - ROW, rect.min.y), max: Vec2::new(rect.max.x, rect.min.y + (ROW - 8.0)) };
-        let fold = ui.touch(corner, if self.folded { "Unfold" } else { "Fold" }, |ui, _| {
-            let up = if self.folded { -1.0 } else { 1.0 };
-            let tip = corner.center() + Vec2::new(8.0, -3.0 * up);
-            for i in 0u8..=5 {
-                let step = f32::from(i) * 1.2;
-                for side in [-step, step] {
-                    ui.hud.disc(Disc { center: tip + Vec2::new(side, step * up), radius: 1.5 }, WHITE, 0.0);
-                }
-            }
-        });
-        if fold {
-            (self.folded, self.said.1) = (!self.folded, OPEN_S);
-        }
-        let tapped = !fold && ui.tapped(rect);
-        let mut body = rect.shrink(PAD);
-        let mut head = body.top(20.0);
-        head.right(24.0);
-        ui.line(head, Face::Bold, TEXT, GOLD, &name, 0.0);
+        let words = ui.measure(wide - 28.0, &line);
+        let far = if way.is_some() { 18.0 } else { 0.0 };
+        let high = classic::HEAD + classic::LIP + if self.folded { 0.0 } else { words + far + 2.0 };
+        let rect = ui.slot(Edge::Right, Vec2::new(wide, high));
+        ui.cover(rect);
+        let (head, mut body) = classic::side_panel(ui, rect, &Icon::file("icon_ui_gamedock_quests.dds"));
+        // Folded it says only where to go, and a tap opens it again.
+        let title = if self.folded { way.as_ref().unwrap_or(&name) } else { &name };
+        ui.line(head, Face::Bold, 13.0, WHITE, title, 0.0);
         if !self.folded {
-            ui.paragraph(body.top(words), WHITE, &line);
+            ui.paragraph(body.top(words + 2.0), WHITE, &line);
+            if let Some(way) = &way {
+                ui.line(body, Face::Bold, 13.0, GOLD, way, 0.0);
+            }
         }
-        if let Some(way) = way {
-            ui.line(body, Face::Bold, 13.0, FAINT, &way, 0.0);
-        }
+        let tapped = ui.tapped(rect);
         if tapped && self.folded {
             (self.folded, self.said.1) = (false, OPEN_S);
         } else if tapped {
@@ -457,7 +443,11 @@ impl Feature for Quests {
     fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
         self.banners(ui, game.dt);
         // A talk stands in the middle and needs the place.
-        if game.desk.mode() == Mode::Walk && !game.desk.goals && !game.desk.screens.beside() {
+        if game.desk.calm() {
+            if ui.dock(Spot::Quests, "Quests", (Socket::Bare, Some(&Icon::file("img6663258873037278659.dds"))), (0, 0.0)) {
+                self.journal.show(None);
+                game.open(JOURNAL);
+            }
             self.reminder(game, ui);
         }
     }

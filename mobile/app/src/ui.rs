@@ -13,7 +13,8 @@
 //! of drawing without its feature noticing.
 use crate::{
     fonts::Face,
-    hud::{Color, GOLD, Hud, Layer, ROUND, Rect, WHITE},
+    classic::{self, Glass, Socket},
+    hud::{Color, GOLD, Hud, Layer, Rect, WHITE},
     icons::{Icon, Icons, Picture},
     input::{Disc, Phase, Screen, Touch},
     look::{self, Plate},
@@ -24,6 +25,9 @@ use std::{collections::HashMap, sync::Arc};
 /// The least height of anything to tap.
 pub const ROW: f32 = 44.0;
 pub const GAP: f32 = 8.0;
+/// (R) A place in the bar at the bottom, and what the bar has beside the outer ones.
+const CELL: f32 = 42.0;
+const EDGE: f32 = 9.0;
 pub const TEXT: f32 = 14.0;
 const TITLE: f32 = 22.0;
 pub const FAINT: Color = [0.88, 0.94, 1.0, 0.95];
@@ -144,6 +148,8 @@ pub struct Memory {
     corner: [f32; 2],
     /// How much of the width the round map in that corner takes, in the same way.
     dial: [f32; 2],
+    /// The buttons of the bars in the last frame that had any, in order, and those of this one.
+    spots: [Vec<Spot>; 2],
 }
 
 impl Memory {
@@ -192,6 +198,12 @@ impl Memory {
         // Under a window nothing stands there. What comes back after it is not to jump.
         let [before, now] = self.corner;
         self.dial = [if now > 0.0 { self.dial[1] } else { self.dial[0] }, 0.0];
+        let [_, new] = &mut self.spots;
+        if !new.is_empty() {
+            new.sort();
+            new.dedup();
+            self.spots = [std::mem::take(new), Vec::new()];
+        }
         self.corner = [if now > 0.0 { now } else { before }.max(ROW), 0.0];
     }
 
@@ -316,6 +328,31 @@ pub enum Edge {
     Bottom,
 }
 
+/// The buttons of the two bars that the original has at the bottom and at the top, from left to right. Who draws
+/// one says which, and the bar makes room for those of the last frame.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Spot {
+    Menu,
+    Ability(u8),
+    Bag,
+    Thing(u8),
+    Pet,
+    Ride,
+    Shop,
+    // From here on at the top.
+    Gifts,
+    Friends,
+    Quests,
+    Settings,
+    Leave,
+}
+
+impl Spot {
+    fn above(self) -> bool {
+        self >= Self::Gifts
+    }
+}
+
 /// What of an edge is given out: along it, and the rows or columns before this one.
 #[derive(Default, Clone, Copy)]
 struct Used {
@@ -331,6 +368,8 @@ pub struct Ui<'a> {
     memory: &'a mut Memory,
     dt: f32,
     edges: [Used; 4],
+    /// Where the bar at the top is in this frame.
+    top: Option<Rect>,
     back: bool,
     /// Which screen is being drawn, counted from below; 0 is what stands under all of them.
     pub layer: u32,
@@ -338,7 +377,7 @@ pub struct Ui<'a> {
 
 impl<'a> Ui<'a> {
     pub fn new(screen: Screen, hud: Hud, icons: Option<&'a Icons>, memory: &'a mut Memory, dt: f32) -> Self {
-        Self { screen, hud, icons, memory, dt, edges: Default::default(), back: false, layer: 0 }
+        Self { screen, hud, icons, memory, dt, edges: Default::default(), top: None, back: false, layer: 0 }
     }
 
     pub fn finish(mut self) -> Layer {
@@ -456,15 +495,118 @@ impl<'a> Ui<'a> {
         Rect::new(Vec2::new(place.min.x, low), size)
     }
 
+    // --- the bars ---
+
+    fn spots(&self, above: bool) -> impl Iterator<Item = &Spot> {
+        self.memory.spots[0].iter().filter(move |spot| spot.above() == above)
+    }
+
+    /// Where the bar at the bottom may lie: between the chat's buttons and the action button.
+    fn dock_room(&self) -> (f32, f32) {
+        let act = self.screen.act();
+        // In a fight the button for the next enemy stands there.
+        let fights = !self.spots(false).any(|spot| matches!(spot, Spot::Ability(_) | Spot::Shop));
+        (self.corner(3).min.x + GAP, act.center.x - act.radius - if fights { 54.0 } else { GAP })
+    }
+
+    /// How many buttons the bar at the bottom has room for, besides those of others than `mine`.
+    pub fn dock_left(&self, mine: impl Fn(Spot) -> bool) -> usize {
+        let (left, right) = self.dock_room();
+        let all = ((right - left - 2.0 * EDGE) / CELL) as usize;
+        all.saturating_sub(self.spots(false).filter(|spot| !mine(**spot)).count())
+    }
+
+    /// The bar at the bottom, and the width of one of its places.
+    pub fn dock_place(&self) -> (Rect, f32) {
+        /// (R) Health and energy want so much.
+        const LEAST: f32 = 276.0;
+        let count = self.spots(false).count() as f32;
+        let (left, right) = self.dock_room();
+        let side = if self.compact() { CELL } else { CELL * 1.15 }.min((right - left - 2.0 * EDGE) / count.max(1.0));
+        let wide = (count * side + 2.0 * EDGE).max(LEAST);
+        let x = (self.screen.size.x * 0.5 - wide * 0.5).min(right - wide).max(left);
+        // It goes on under the edge; the buttons keep off the system's line there.
+        let low = (self.screen.insets[3] * 0.45).max(3.0);
+        let high = side + 7.0;
+        (Rect::new(Vec2::new(x, self.screen.size.y - low - high), Vec2::new(wide, high + low + 3.0)), side)
+    }
+
+    /// The bar at the top, and the width of one of its places.
+    pub fn top_place(&self) -> (Rect, f32) {
+        if let Some(top) = self.top {
+            return (top, ROW);
+        }
+        let count = self.spots(true).count() as f32;
+        let size = Vec2::new(count * ROW + 2.0 * EDGE, 38.0);
+        let top = self.screen.insets[1];
+        (self.beside(Rect::new(Vec2::new(self.screen.size.x * 0.5 - size.x * 0.5, top), size)), ROW)
+    }
+
+    /// The bars are there in this frame: what else stands at these edges keeps off them.
+    pub fn hold_bars(&mut self, dock: Option<Rect>, top: Option<Rect>) {
+        if let Some(dock) = dock {
+            let high = self.safe().max.y - dock.min.y + classic::CROWN + GAP;
+            self.edges[Edge::Bottom as usize].along = high.max(0.0);
+            self.memory.slots.push(Rect { min: dock.min - Vec2::new(0.0, classic::CROWN), ..dock });
+            self.cover(dock);
+        }
+        self.top = top;
+        if let Some(top) = top {
+            self.edges[Edge::Top as usize].along = (top.max.y - self.safe().min.y + GAP).max(0.0);
+            self.memory.slots.push(top);
+        }
+    }
+
+    /// The place of a button in its bar; nothing in the first frame that has it.
+    fn spot(&mut self, spot: Spot) -> Option<Rect> {
+        self.memory.spots[1].push(spot);
+        let at = self.spots(spot.above()).position(|other| *other == spot)? as f32;
+        let count = self.spots(spot.above()).count() as f32;
+        let (bar, side) = if spot.above() { self.top_place() } else { self.dock_place() };
+        let from = bar.center().x - count * side * 0.5;
+        Some(Rect::new(Vec2::new(from + at * side, bar.min.y), Vec2::new(side, if spot.above() { bar.size().y } else { side + 7.0 })))
+    }
+
+    /// A button in one of the bars. `new` is a number on it, `wait` the share of its cooldown left.
+    pub fn dock(&mut self, spot: Spot, label: &str, (socket, icon): (Socket, Option<&Icon>), (new, wait): (u32, f32)) -> bool {
+        let Some(place) = self.spot(spot) else { return false };
+        let radius = (place.size().x * 0.5 - 1.5).min(place.size().y * 0.5);
+        let disc = Disc { center: place.center(), radius: if spot.above() { 15.0 } else { radius } };
+        let pressed = self.touch(place, label, |ui, down| {
+            let disc = Disc { radius: disc.radius * if down { 0.9 } else { 1.0 }, ..disc };
+            classic::socket(ui, disc, socket);
+            let share = if socket == Socket::Bare { 1.0 } else { 0.78 };
+            if let Some(icon) = icon {
+                ui.icon(Rect::around(disc.center, Vec2::splat(2.0 * disc.radius * share)), icon);
+            }
+            if wait > 0.0 {
+                ui.hud.disc(Disc { radius: disc.radius * wait.min(1.0), ..disc }, [0.0, 0.0, 0.0, 0.65], 0.0);
+            }
+        });
+        if new > 0 {
+            classic::news(self, place, new);
+        }
+        pressed
+    }
+
+    /// Where the button stands that was asked for last.
+    pub fn last_spot(&mut self) -> Rect {
+        let last = self.memory.spots[1].pop();
+        last.and_then(|spot| self.spot(spot)).unwrap_or(Rect::around(Vec2::splat(-99.0), Vec2::ZERO))
+    }
+
+    /// The small places in the lower left corner, from the left: the chat's.
+    pub fn corner(&self, at: u8) -> Rect {
+        let [left, _, _, bottom] = self.screen.insets;
+        let size = Vec2::new(38.0, ROW);
+        let from = Vec2::new(left + 4.0, self.screen.size.y - (bottom * 0.45).max(2.0) - size.y);
+        Rect::new(from + Vec2::new(f32::from(at) * size.x, 0.0), size)
+    }
+
     /// Where the left thumb's place ends and the right one's begins.
     fn thumbs(&self) -> (f32, f32) {
         let (stick, act) = (self.screen.stick_rest(), self.screen.act());
         (stick.center.x + stick.radius + GAP, act.center.x - act.radius - GAP)
-    }
-
-    pub fn between_thumbs(&self) -> f32 {
-        let (left, right) = self.thumbs();
-        right - left
     }
 
     /// The place of the round map in the top right corner; the buttons stand at its left.
@@ -475,24 +617,6 @@ impl<'a> Ui<'a> {
         self.memory.corner[1] = self.memory.corner[1].max(side);
         self.memory.slots.push(place);
         place
-    }
-
-    /// The place that was given out last.
-    pub fn last(&self) -> Rect {
-        self.memory.slots.last().copied().unwrap_or(self.safe())
-    }
-
-    /// A round button of the group beside the map, with how much of it is new.
-    pub fn dock(&mut self, label: &str, icon: &Icon, new: u32) -> bool {
-        let place = self.slot(Edge::TopRight, Vec2::splat(ROW));
-        let pressed = self.round(Disc { center: place.center(), radius: ROW * 0.5 - 1.0 }, Some(icon), label, 0.0);
-        if new > 0 {
-            let mark = Disc { center: Vec2::new(place.max.x - 6.0, place.min.y + 7.0), radius: 9.0 };
-            self.hud.disc(Disc { radius: 10.5, ..mark }, WHITE, 0.0);
-            self.hud.disc(mark, [0.85, 0.12, 0.10, 1.0], 0.0);
-            self.line(Rect::around(mark.center, Vec2::splat(18.0)), Face::Bold, 11.0, WHITE, &new.min(99).to_string(), 0.5);
-        }
-        pressed
     }
 
     // --- fingers ---
@@ -841,13 +965,29 @@ impl<'a> Ui<'a> {
     pub fn round(&mut self, disc: Disc, icon: Option<&Icon>, label: &str, wait: f32) -> bool {
         let rect = Rect::around(disc.center, Vec2::splat(disc.radius * 2.0));
         self.touch(rect, label, |ui, down| {
-            ui.hud.knob(disc, if down { [0.04, 0.13, 0.28, 0.85] } else { ROUND });
+            ui.hud.gem(disc, if icon.is_some() { Glass::Blue } else { Glass::Violet }.colors(), down);
             match icon {
-                Some(icon) => ui.icon(rect.shrink(disc.radius * 0.25), icon),
-                None => ui.line(rect.shrink(6.0), Face::Title, 15.0, WHITE, label, 0.5),
+                Some(icon) => ui.icon(rect.shrink(disc.radius * 0.34), icon),
+                None => ui.line(rect.shrink(disc.radius * 0.22), Face::Title, 15.0, WHITE, label, 0.5),
             }
             if wait > 0.0 {
                 ui.hud.disc(Disc { radius: disc.radius * wait.min(1.0), ..disc }, [0.0, 0.0, 0.0, 0.65], 0.0);
+            }
+        })
+    }
+
+    /// An ability under the thumb: the job's disc in a silver ring.
+    pub fn ability(&mut self, disc: Disc, orb: Socket, icon: &Icon, label: &str, wait: f32) -> bool {
+        let rect = Rect::around(disc.center, Vec2::splat(disc.radius * 2.0));
+        self.touch(rect, label, |ui, down| {
+            let r = disc.radius * if down { 0.93 } else { 1.0 };
+            ui.hud.disc(Disc { radius: r + 1.0, ..disc }, [0.10, 0.16, 0.32, 1.0], 0.0);
+            ui.hud.disc(Disc { radius: r, ..disc }, [0.74, 0.82, 0.95, 1.0], 0.0);
+            ui.hud.disc(Disc { radius: r * 0.92, ..disc }, [0.36, 0.45, 0.66, 1.0], 0.0);
+            classic::socket(ui, Disc { radius: r * 0.86, ..disc }, orb);
+            ui.icon(Rect::around(disc.center, Vec2::splat(r * 1.36)), icon);
+            if wait > 0.0 {
+                ui.hud.disc(Disc { radius: r * 0.92 * wait.min(1.0), ..disc }, [0.0, 0.0, 0.0, 0.65], 0.0);
             }
         })
     }

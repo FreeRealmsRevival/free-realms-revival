@@ -1,10 +1,11 @@
 //! What is heard: the place, everyone in it, and the two volumes the player sets.
 use crate::{
+    classic::Socket,
     feature::{Entry, Feature, Game},
     hud::WHITE,
     icons::Icon,
     input::Mode,
-    ui::{GAP, ROW, Ui},
+    ui::{GAP, ROW, Spot, Ui},
 };
 use glam::Vec2;
 
@@ -48,11 +49,24 @@ impl Feature for Sound {
     }
 
     fn menu(&self) -> Option<Entry> {
-        Some(Entry { label: "Sound", icon: Icon::file("icon_minigame_music_conducting_128.dds"), screen: SCREEN })
+        Some(Entry { label: "Settings", icon: Icon::file("icon_minigame_music_conducting_128.dds"), screen: SCREEN })
+    }
+
+    fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
+        let gear = Icon::file("img6220800788711159595.dds");
+        if game.desk.calm() && ui.dock(Spot::Settings, "Settings", (Socket::Bare, Some(&gear)), (0, 0.0)) {
+            game.open(SCREEN);
+        }
     }
 
     fn screen(&mut self, game: &mut Game, _: &'static str, ui: &mut Ui) {
-        let mut body = ui.window("Sound", Vec2::new(420.0, 240.0));
+        let mut body = ui.window("Settings", Vec2::new(420.0, 290.0));
+        let mut row = body.bottom(ROW);
+        let always = game.input.guide.always();
+        if ui.button(row.right(76.0), if always { "On" } else { "Off" }) {
+            game.input.guide.set_always(!always);
+        }
+        ui.text(row, WHITE, "Always show the stick");
         let Some(mut volumes) = game.cast.sound.volumes() else {
             ui.paragraph(body, crate::ui::FAINT, "There is no sound here.");
             return;

@@ -1,13 +1,14 @@
 //! The bag, the outfit and the item bar of four. The bag shows the player's own figure beside the
 //! items, so that what is put on is seen at once.
 use crate::{
+    classic::Socket,
     feature::{Entry, Feature, Game},
     fonts::Face,
     hud::{Color, GOLD, Rect, WHITE},
     icons::Icon,
-    input::{Disc, Mode},
+    input::Disc,
     look,
-    ui::{FAINT, GAP, ROW, TEXT, Ui},
+    ui::{FAINT, GAP, ROW, Spot, TEXT, Ui},
 };
 use freerealms_net::{
     text,
@@ -26,6 +27,7 @@ mod figure;
 pub(super) use figure::{Dyes, Figure};
 
 const MAIN: &str = "main";
+const POUCH: &str = "img12988969388233905127.dds";
 /// `icon_ui_gamedock_inventory`.
 const ICON: i32 = 397;
 const CELL: f32 = 62.0;
@@ -410,8 +412,7 @@ impl Feature for Bag {
     }
 
     fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
-        // In a fight the bar at the bottom has what is needed of it.
-        if game.desk.mode() == Mode::Walk && !game.desk.goals && ui.dock("Bag", &Icon::Image(ICON), 0) {
+        if game.desk.bars() && ui.dock(Spot::Bag, "Bag", (Socket::Ring, Some(&Icon::file(POUCH))), (0, 0.0)) {
             game.open(MAIN);
         }
     }

@@ -1,6 +1,7 @@
 //! Talking to an NPC: the menu a click opens and the dialogue that follows, in a panel that lets the
 //! player walk away.
 use crate::{
+    classic::{self, Glass},
     cast::Person,
     feature::{Action, Desk, Feature, Game, Open},
     features::games::ways::Names,
@@ -384,9 +385,14 @@ impl Feature for Talk {
         if !walks || self.held.is_none() || beside(game, None).len() < 2 {
             return;
         }
-        let [_, _, right, bottom] = ui.screen.insets;
-        let disc = Disc { center: ui.screen.size - Vec2::new(right + 226.0, bottom + 44.0), radius: 22.0 };
-        if ui.round(disc, None, "Next", 0.0) {
+        // Beside the name over the action button.
+        let act = ui.screen.act();
+        let place = Rect::around(act.center + Vec2::new(44.0, -act.radius - 29.0), Vec2::splat(ROW));
+        let pressed = ui.touch(place, "Next", |ui, down| {
+            ui.hud.gem(Disc { center: place.center(), radius: 17.0 }, Glass::Violet.colors(), down);
+            classic::arrow(ui, place, true, down);
+        });
+        if pressed {
             self.next(game);
         }
     }

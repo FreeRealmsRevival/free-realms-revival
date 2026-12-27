@@ -1,13 +1,13 @@
 //! What the player has gathered: collections, achievements, titles, gifts to claim and letters.
 use crate::{
+    classic::Socket,
     feature::{Entry, Feature, Game},
     features::note::Note,
     fonts::Face,
     hud::{GOLD, Rect, WHITE},
     icons::Icon,
-    input::Mode,
     library::Library,
-    ui::{FAINT, GAP, ROW, TEXT, Ui},
+    ui::{FAINT, GAP, ROW, Spot, TEXT, Ui},
 };
 use freerealms_net::{
     Event, text,
@@ -24,6 +24,8 @@ use glam::Vec2;
 use std::collections::BTreeMap;
 
 const MAIN: &str = "main";
+/// The letter of the bar at the top.
+const LETTER: &str = "img7940966932167624143.dds";
 const TABS: [&str; 5] = ["Collections", "Achievements", "Titles", "Gifts", "Mail"];
 /// (R) The answer to a mail command comes within a frame or two.
 const MAIL_S: f32 = 2.0;
@@ -440,10 +442,9 @@ impl Feature for Rewards {
         (self.asked, self.sure) = (false, false);
     }
 
-    /// Only while something waits.
     fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
-        let calm = game.desk.mode() == Mode::Walk && !game.desk.goals && !self.gifts.is_empty();
-        if calm && ui.dock("Gifts", &Icon::file("icon_ui_claim_gift_64.dds"), self.gifts.len() as u32) {
+        let gifts = self.gifts.len() as u32;
+        if game.desk.calm() && ui.dock(Spot::Gifts, "Gifts", (Socket::Bare, Some(&Icon::file(LETTER))), (gifts, 0.0)) {
             self.tab = 3;
             game.open(MAIN);
         }

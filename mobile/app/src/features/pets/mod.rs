@@ -5,13 +5,14 @@
 //! is a favourite: a trick drawn well goes to one of the four places the server keeps for a pet, and
 //! from there the pet does it at one tap.
 use crate::{
+    classic::Socket,
     feature::{Entry, Feature, Game},
     fonts::Face,
     hud::{GOLD, Rect, WHITE},
     icons::Icon,
-    input::{Disc, Mode},
+    input::Disc,
     stage::{On, Shape, Shot},
-    ui::{FAINT, GAP, ROW, Ui},
+    ui::{FAINT, GAP, ROW, Spot, Ui},
 };
 use draw::{Drawing, Grade, Shapes};
 use freerealms_net::{
@@ -835,9 +836,9 @@ impl Feature for Pets {
     }
 
     fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
-        let Some((pet, _)) = self.out.filter(|_| game.desk.mode() == Mode::Walk && !game.desk.goals) else { return };
+        let Some((pet, _)) = self.out.filter(|_| game.desk.calm()) else { return };
         let icon = self.pets.iter().find(|one| one.id == pet).map_or_else(|| Icon::file("icon_ui_gamedock_pets_64.dds"), |one| Icon::Set(one.icon));
-        if ui.dock("Pet", &icon, 0) {
+        if ui.dock(Spot::Pet, "Pet", (Socket::Ring, Some(&icon)), (0, 0.0)) {
             self.chosen = pet;
             game.open(PET);
         }

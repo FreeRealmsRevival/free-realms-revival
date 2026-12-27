@@ -274,6 +274,16 @@ impl Desk {
         }
     }
 
+    /// Whether the bar at the bottom is there: not while the player drives, plays or talks.
+    pub fn bars(&self) -> bool {
+        matches!(self.mode(), Mode::Walk | Mode::Fight) && !self.screens.beside()
+    }
+
+    /// The same for what a fight or a game has no room for.
+    pub fn calm(&self) -> bool {
+        self.bars() && self.mode() == Mode::Walk && !self.goals
+    }
+
     /// Nothing that a feature opened or took outlives the place it was in.
     pub fn leave_place(&mut self) {
         self.screens.clear();

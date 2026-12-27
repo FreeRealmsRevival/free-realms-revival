@@ -3,6 +3,7 @@
 use crate::{
     fonts::{Face, Fonts},
     icons::Picture,
+    classic::Glass,
     input::{Disc, Input, STICK_RADIUS, Screen},
     scene::HudVertex,
 };
@@ -252,6 +253,22 @@ impl Hud {
         self.disc(disc, RIM, 2.5);
     }
 
+    /// A round button of glass in a purple ring, `dark` above and `light` below.
+    pub fn gem(&mut self, disc: Disc, [dark, light]: [Color; 2], down: bool) {
+        let r = disc.radius;
+        self.disc(Disc { radius: r + 1.0, ..disc }, [0.05, 0.04, 0.12, 0.85], 0.0);
+        self.disc(disc, [0.22, 0.18, 0.40, 1.0], 0.0);
+        self.disc(Disc { radius: r * 0.94, ..disc }, [0.37, 0.32, 0.62, 1.0], r * 0.06);
+        let glass = Disc { radius: r * 0.80, ..disc };
+        self.disc(Disc { radius: r * 0.83, ..disc }, [0.09, 0.07, 0.18, 1.0], 0.0);
+        self.disc(glass, if down { dark.map(|part| part * 0.8) } else { dark }, 0.0);
+        let mut glow = |middle: Vec2, size: Vec2, color: Color| {
+            self.quad([middle - size, middle + size], [-Vec2::ONE, Vec2::ONE], color, [0.0, 1.0, 0.0], None);
+        };
+        glow(disc.center + Vec2::new(0.0, r * 0.26), Vec2::new(r * 0.72, r * 0.52), light);
+        glow(disc.center - Vec2::new(0.0, r * 0.44), Vec2::new(r * 0.56, r * 0.28), [1.0, 1.0, 1.0, 0.55]);
+    }
+
     /// A round button.
     pub fn button(&mut self, disc: Disc, label: &str) {
         self.knob(disc, ROUND);
@@ -408,8 +425,9 @@ impl Hud {
 
     /// The ground of what stands over the world while the game goes on: dark enough for its words, and no more.
     pub fn glass(&mut self, rect: Rect, dark: f32) {
-        self.rounded(rect, 10.0, [0.70, 0.84, 1.0, 0.30]);
-        self.rounded(rect.shrink(1.5), 8.5, [0.03, 0.10, 0.22, dark]);
+        self.rounded(rect, 10.0, [0.17, 0.13, 0.28, 0.9]);
+        self.rounded(rect.shrink(1.0), 9.0, [0.39, 0.35, 0.60, 0.9]);
+        self.rounded(rect.shrink(3.0), 7.0, [0.10, 0.18, 0.31, dark.max(0.8)]);
     }
 
     /// A button where the client's pictures may be missing.
@@ -422,44 +440,44 @@ impl Hud {
         self.label(rect.center(), Face::Title, 17.0f32.min((rect.size().x - 12.0) / wide), WHITE, label);
     }
 
-    /// The stick, and jump and the action when they can be used.
+    /// The stick while it is held, and jump and the action when they can be used.
     pub fn controls(&mut self, screen: &Screen, input: &Input, act: &Act) {
-        let rest = screen.stick_rest();
-        let (center, offset) = input.stick().unwrap_or((rest.center, Vec2::ZERO));
-        let (ground, thumb) = (Disc { center, radius: STICK_RADIUS }, Disc { center: center + offset, radius: 21.0 });
-        if input.stick().is_some() {
-            self.knob(ground, ROUND);
-            self.knob(thumb, [0.55, 0.76, 0.98, 0.65]);
-        } else {
-            // No more than where to put the thumb.
-            self.disc(ground, [0.04, 0.13, 0.28, 0.16], 0.0);
-            self.disc(ground, [0.82, 0.91, 1.0, 0.34], 2.0);
-            self.disc(thumb, [0.82, 0.91, 1.0, 0.24], 0.0);
+        let steers = !input.buttons();
+        if let Some((center, offset, shown)) = input.guide.shown(screen.stick_rest(), steers) {
+            let ground = Disc { center, radius: STICK_RADIUS };
+            self.disc(ground, [0.10, 0.09, 0.24, 0.42 * shown], 0.0);
+            self.disc(ground, [0.37, 0.32, 0.62, 0.9 * shown], 5.0);
+            self.disc(Disc { radius: STICK_RADIUS - 4.0, ..ground }, [0.70, 0.80, 1.0, 0.55 * shown], 1.5);
+            let thumb = Disc { center: center + offset, radius: 21.0 };
+            self.disc(Disc { radius: 22.5, ..thumb }, [0.12, 0.16, 0.34, 0.8 * shown], 0.0);
+            self.disc(thumb, [0.62, 0.72, 0.92, 0.95 * shown], 0.0);
+            let shine = thumb.center - Vec2::new(0.0, 7.0);
+            self.quad([shine - 15.0, shine + 15.0], [-Vec2::ONE, Vec2::ONE], [1.0, 1.0, 1.0, 0.7 * shown], [0.0, 1.0, 0.0], None);
         }
         if input.buttons() {
-            self.button(screen.jump(), "JUMP");
-            self.act(screen.act(), act);
+            let jump = screen.jump();
+            self.gem(jump, Glass::Blue.colors(), false);
+            self.label(jump.center, Face::Title, 19.0, WHITE, "Jump");
+            if !input.idle {
+                self.act(screen.act(), act);
+            }
         }
     }
 
-    /// The action button. With something to do it is bright, has a picture and jumps up once.
+    /// The action button. It jumps up once when there is something else to do.
     fn act(&mut self, place: Disc, act: &Act) {
-        let Some(picture) = &act.picture else {
-            return self.button(Disc { radius: place.radius * 0.84, ..place }, act.word);
-        };
         // Up to a fifth larger and back, twice.
         let hop = (act.age * 14.0).sin().max(0.0) * 0.22 * (1.0 - act.age / 0.45).clamp(0.0, 1.0);
         let disc = Disc { radius: place.radius * (1.0 + hop), ..place };
-        self.disc(Disc { radius: disc.radius + 2.5, ..disc }, [0.10, 0.06, 0.0, 0.7], 0.0);
-        self.disc(disc, GOLD, 0.0);
-        let inner = Disc { radius: disc.radius - 3.5, ..disc };
-        self.disc(inner, [0.07, 0.36, 0.66, 1.0], 0.0);
-        let shine = Rect::around(inner.center - Vec2::new(0.0, inner.radius * 0.3), Vec2::splat(inner.radius * 1.4));
-        self.quad([shine.min, shine.max], [-Vec2::ONE, Vec2::ONE], [1.0, 1.0, 1.0, 0.35], [0.0, 1.0, 0.0], None);
-        let r = inner.radius;
-        self.picture(Rect::around(inner.center - Vec2::new(0.0, r * 0.2), Vec2::splat(r * 1.3)), picture, WHITE);
+        self.gem(disc, Glass::Orange.colors(), false);
+        let r = disc.radius * 0.8;
+        let mut words = disc.center;
+        if let Some(picture) = &act.picture {
+            self.picture(Rect::around(disc.center - Vec2::new(0.0, r * 0.2), Vec2::splat(r * 1.35)), picture, WHITE);
+            words.y += r * 0.66;
+        }
         let wide = self.width(Face::Title, 1.0, act.word).max(0.1);
-        self.label(inner.center + Vec2::new(0.0, r * 0.62), Face::Title, (r * 0.46).min(r * 1.5 / wide), WHITE, act.word);
+        self.label(words, Face::Title, (r * 0.52).min(r * 1.6 / wide), WHITE, act.word);
     }
 
     /// Lines in the middle of the screen, the first one larger.

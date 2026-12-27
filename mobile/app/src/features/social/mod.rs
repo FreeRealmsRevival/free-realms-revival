@@ -12,12 +12,12 @@ mod questions;
 mod trade;
 
 use crate::{
+    classic::{self, Socket},
     feature::{Action, Entry, Feature, Game},
     fonts::Face,
     hud::{GOLD, Rect, WHITE},
     icons::Icon,
-    input::Mode,
-    ui::{Edge, FAINT, GAP, ROW, TEXT, Ui},
+    ui::{Edge, FAINT, GAP, ROW, Spot, TEXT, Ui},
     worlds,
 };
 use freerealms_net::{
@@ -37,6 +37,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 /// The size of a window with a list.
 const GRID: Vec2 = Vec2::new(720.0, 460.0);
 /// The picture for everything about other players.
+const BUBBLE: &str = "img9272555120342020670.dds";
 const PEOPLE: &str = "icon_ui_friends_64.dds";
 
 /// Below a short list there is room to say what can be done with it.
@@ -684,15 +685,19 @@ impl Feature for Social {
     }
 
     fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
-        if worlds::visiting().is_none() {
-            return;
+        // In the own world both lead to playing with others.
+        let visits = worlds::visiting().is_some();
+        if game.desk.calm() || visits && game.desk.bars() && self.chat.unread > 0 {
+            let place = ui.corner(1);
+            if ui.touch(place, "Chat", |ui, _| ui.icon(place.shrink(1.0), &Icon::file(BUBBLE))) {
+                game.open(if visits { "chat" } else { "main" });
+            }
+            if self.chat.unread > 0 {
+                classic::news(ui, place, self.chat.unread);
+            }
         }
-        let calm = game.desk.mode() == Mode::Walk && !game.desk.goals;
-        if (calm || self.chat.unread > 0) && ui.dock("Chat", &Icon::file("icon_ui_friends_messaging_64.dds"), self.chat.unread) {
-            game.open("chat");
-        }
-        if calm && ui.dock("Friends", &Icon::file("icon_ui_friends_64.dds"), 0) {
-            game.open("friends");
+        if game.desk.calm() && ui.dock(Spot::Friends, "Friends", (Socket::Bare, Some(&Icon::file(PEOPLE))), (0, 0.0)) {
+            game.open(if visits { "friends" } else { "main" });
         }
         if self.questions.len() > 0 {
             let wide = ui.safe().size().x.min(460.0);
