@@ -761,13 +761,14 @@ pub fn has_family(packet: &[u8], family: u16, subtype: u16, id: Option<u32>) -> 
 /// `0x008d6830`): after the four-byte header it reads the actor guid as two dwords
 /// (`4..12`), then three i32s: percent, maximum and current hitpoints (`20..24`).
 pub fn enemy_hp(replies: &[Vec<u8>], guid: u64) -> Option<u32> {
-    // The newest: two hits in one reply send two, and only the last one tells of the fall.
-    replies.iter().rev().find_map(|packet| {
+    // The lowest: two hits in one reply send two and only the second tells of the fall, and a
+    // cursed Wraith falls and has its health back in the same reply (`stand_up_later`).
+    replies.iter().filter_map(|packet| {
         (has_family(packet, 35, 5, None)
             && packet.get(4..12) == Some(guid.to_le_bytes().as_slice())
             && packet.len() >= 24)
             .then(|| u32::from_le_bytes(packet[20..24].try_into().unwrap()))
-    })
+    }).min()
 }
 
 /// Full 49/8 `ObjectiveActivated` packet: the 6-byte family/subtype header
