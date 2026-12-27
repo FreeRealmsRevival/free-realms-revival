@@ -25,7 +25,7 @@ use crate::shop_stock;
 use crate::station_cash::{self, RowKind, StoreRow, Wallet};
 use serde::Deserialize;
 use std::{
-    collections::{BTreeMap, BTreeSet, VecDeque},
+    collections::{BTreeMap, BTreeSet, HashMap, VecDeque},
     io::{self, Read},
     path::{Path, PathBuf},
     sync::{
@@ -1231,9 +1231,11 @@ impl CoinShop {
         sold.map(|item| item.item_id).collect()
     }
 
-    /// The palette whose colours the purchase takes for this item, 0 for none.
-    pub(crate) fn palette(&self, item_id: i32) -> u32 {
-        self.catalogue.item(item_id).and_then(|item| item.tint_group_id).unwrap_or(0)
+    /// The palette whose colours the purchase takes, for every item that has one.
+    pub(crate) fn palettes(&self) -> HashMap<i32, u32> {
+        // The first row of an item counts, as in a purchase (`StoreCatalogue::item`).
+        let rows = self.catalogue.items.iter().rev();
+        rows.map(|item| (item.item_id, item.tint_group_id.unwrap_or(0))).collect()
     }
 
     /// Every coin buy (165/4, the 66/43 vendor buy, `buy`), under the row's stock limit (B2). A

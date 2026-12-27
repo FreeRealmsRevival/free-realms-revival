@@ -1125,10 +1125,13 @@ fn read_world(state: &Path) -> Result<(Files, u64)> {
 }
 
 /// An import as it was written, by the checksums in its own lineage.
-fn whole(state: &Path) -> Result<bool> {
+pub(crate) fn whole(state: &Path) -> Result<bool> {
     match (read_world(state), lineage(state)?) {
         (Err(Error::Io(error)), _) => Err(error.into()),
-        (Ok((files, _)), Some(known)) => Ok(entries(&files) == known.tip.files),
+        // The notes of a newer server stay behind (`install`).
+        (Ok((files, _)), Some(known)) => {
+            Ok(entries(&files).iter().eq(known.tip.files.iter().filter(|file| !is_note(&file.path))))
+        }
         _ => Ok(false),
     }
 }

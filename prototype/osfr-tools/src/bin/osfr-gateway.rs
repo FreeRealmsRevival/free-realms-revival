@@ -544,8 +544,12 @@ struct SharedWorld {
     // Failed final writes retain a pose, never a copy of the owner's inventory.
     pending_placements: Staged<BTreeMap<PathBuf, CharacterState>>,
     lost_placements: usize,
-    /// Whose last full save failed. A retry writes their place only, so the rest is still missing.
+    /// Whose full save failed as they left, until the server ends: a retry writes their place only, and a later visit
+    /// starts from the old file.
     unsaved: BTreeSet<PathBuf>,
+    /// Those of them that no save on request has told of yet. Told once: such a save also decides whether the world may
+    /// be copied, and what is lost does not make the rest unfit for that.
+    untold: BTreeSet<PathBuf>,
     /// W162: each mounted or ride-summoning character's ride, keyed by character guid.
     rides: Staged<BTreeMap<u64, RideView>>,
     /// W177: each summoned pet, keyed by its owner's character guid.
@@ -682,6 +686,7 @@ impl SharedWorld {
             pending_placements: Staged::default(),
             lost_placements: 0,
             unsaved: BTreeSet::new(),
+            untold: BTreeSet::new(),
             players: PlayerRegistry::new(InterestPolicy::new(100.0, 64).unwrap()),
             public_looks: Staged::default(),
             rides: Staged::default(),
@@ -1872,7 +1877,7 @@ impl Session {
         let mut staged_gateway = self.gateway.clone();
         let mut held =
             group_arena::Held::enter(&mut staged_gateway, membership, self.character_guid);
-        room_routing::lend(&mut staged_gateway, world);
+        let sat = room_routing::lend(&mut staged_gateway, world);
         house_visits::admit(&mut staged_gateway, sessions, world, message, options);
         travel_routing::lend(&mut staged_gateway, sessions, world, membership, message);
         let handled = staged_gateway.handle_at(message, now_ms);
@@ -1908,7 +1913,7 @@ impl Session {
             }
         };
         held.leave(&mut staged_gateway, &outcome, combat);
-        let chess_table = staged_gateway.reclaim_table();
+        let chess_table = room_routing::reclaim(&mut staged_gateway, sat);
         house_visits::settle(&mut staged_gateway);
         housing_directory::project(self, options, world, sessions, &mut outcome.replies)?;
         if let Some(trace) = &self.trace {
@@ -2541,10 +2546,10 @@ impl Session {
         let mut staged_gateway = self.gateway.clone();
         let mut held =
             group_arena::Held::enter(&mut staged_gateway, membership, self.character_guid);
-        room_routing::lend(&mut staged_gateway, world);
+        let sat = room_routing::lend(&mut staged_gateway, world);
         let outcome = staged_gateway.tick_at(now_ms)?;
         held.leave(&mut staged_gateway, &outcome, true);
-        let table = staged_gateway.reclaim_table();
+        let table = room_routing::reclaim(&mut staged_gateway, sat);
         let committed = self.commit_outcome(
             staged_gateway,
             previous,
@@ -4151,11 +4156,10 @@ impl Server {
                 }
                 Ok(())
             });
-            if saved.is_ok() {
-                self.world.unsaved.remove(&session.state_path);
-            } else {
+            if saved.is_err() {
                 fault("save");
                 self.world.unsaved.insert(session.state_path.clone());
+                self.world.untold.insert(session.state_path.clone());
                 // Also when the save broke off inside: `end_closed` asks this before it calls anything saved.
                 session.fault.get_or_insert_with(|| save_failure::marked(io::Error::other("the save broke off")));
                 // A broken disk must not grow a retry queue without bound or

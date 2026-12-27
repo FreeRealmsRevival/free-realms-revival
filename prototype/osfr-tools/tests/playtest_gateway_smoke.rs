@@ -847,7 +847,8 @@ fn failed_placement_retries_before_relogin_and_shutdown_keeps_newer_inventory() 
     restored.gameplay = game_store::read_snapshot(&fixture).unwrap().gameplay;
     fs::remove_dir(&path).unwrap();
     game_store::save(&path, &restored).unwrap();
-    server.shutdown().unwrap();
+    // The retry writes their place only, so the server still says that a save was lost.
+    assert!(server.shutdown().is_err());
     let recovered = game_store::read_snapshot(&path).unwrap();
     assert_eq!(recovered.character.position, latest);
     assert_eq!(
