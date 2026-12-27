@@ -632,10 +632,19 @@ impl Gameplay {
         Ok(None)
     }
 
-    /// The quest the client should follow: the tracked one, else the open opening stage.
+    /// The quest the client should follow: the chosen one while it is open, else any open one.
     fn followed_quest(&self) -> Option<i32> {
-        let tracked = self.npc_quests.as_ref().and_then(|engine| engine.state().selected_quest_id);
-        tracked.or_else(|| self.open_opening_quests().next()).and_then(|id| i32::try_from(id).ok())
+        use crate::quest_engine::QuestStatus;
+        let chosen = self.tracked_pin.opening;
+        let state = self.npc_quests.as_ref().map(|engine| engine.state());
+        (self.open_opening_quests().find(|id| Some(*id) == chosen))
+            .or_else(|| state?.selected_quest_id)
+            .or_else(|| self.open_opening_quests().next())
+            .or_else(|| {
+                let mut quests = state?.quests.iter();
+                quests.find(|(_, quest)| quest.status == QuestStatus::Active).map(|(&id, _)| id)
+            })
+            .and_then(|id| i32::try_from(id).ok())
     }
 
     /// The opening stages the player holds; the client lists them, the quest engine does not.
@@ -672,8 +681,12 @@ impl Gameplay {
                     ..Outcome::default()
                 }));
             };
-            let opening = matches!(request, crate::quest_journal::JournalRequest::Select { quest_id }
-                if self.open_opening_quests().any(|id| id == quest_id));
+            let opening = match request {
+                crate::quest_journal::JournalRequest::Select { quest_id } => {
+                    self.open_opening_quests().find(|id| *id == quest_id)
+                }
+                _ => None,
+            };
             let Some(engine) = self.npc_quests.as_mut() else {
                 return Ok(Some(Outcome::default()));
             };
@@ -689,7 +702,7 @@ impl Gameplay {
             // when the journal closes, and the page being read stays as it is
             // (`QuestHelper.lua` `setHelperCurrentQuest`, `HUD.lua` `showMain`).
             let select = matches!(request, crate::quest_journal::JournalRequest::Select { .. });
-            let stray = select && result.denial.is_some() && !opening;
+            let stray = select && result.denial.is_some() && opening.is_none();
             npc_event(serde_json::json!({
                 "event": "quest_journal",
                 "request": format!("{request:?}"),
@@ -705,6 +718,9 @@ impl Gameplay {
             self.append_npc_quest_outcome(result, &mut out)?;
             if select {
                 self.tracked_pin.stray = stray;
+                if !stray {
+                    self.tracked_pin.opening = opening;
+                }
             }
             if stray && let Some(id) = self.followed_quest() {
                 out.replies.push(crate::base_ui::execute_script(

@@ -386,6 +386,8 @@ pub struct Tracker {
     sent: Option<Pin>,
     /// The client's own selection is a quest the player does not hold (a refused 47/12).
     pub stray: bool,
+    /// The opening quest the player chose last. The quest engine does not know those quests.
+    pub opening: Option<u32>,
 }
 
 impl Tracker {
