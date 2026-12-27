@@ -716,10 +716,11 @@ impl Broker {
             [b'A', b'U', b'T', b'H', b'2', 9 | 10 | 11, ..] => {
                 self.mod_ips.allow(peer, now) && self.mod_global.take(1.0, 2.0, 20.0, now)
             }
-            HOW_FULL => self.list_ips.allow(peer, now) && self.list_global.take(1.0, 10.0, 40.0, now), // (R)
+            // (R) This one never costs a login, also when it is refused.
+            HOW_FULL => self.list_ips.allow(peer, now) && self.list_global.take(1.0, 10.0, 40.0, now),
             _ => return true,
         };
-        if admitted {
+        if admitted || body == HOW_FULL {
             self.ips.give_back(&peer);
             self.global.give_back();
         }
@@ -1727,8 +1728,11 @@ mod tests {
         Report::remove(&door.1);
         assert_eq!(door.0.reply(&door.1, HOW_FULL, [127, 0, 0, 1].into(), now), refused, "no game server");
         // Its own limit: a login is not charged for it, and a flood of questions stops.
-        assert!(door.0.admits_kind(HOW_FULL, [127, 0, 0, 1].into(), now));
-        assert!(!door.0.admits_kind(HOW_FULL, [127, 0, 0, 1].into(), now));
+        let peer = [127, 0, 0, 1].into();
+        for admitted in [true, false, false] {
+            assert!(door.0.ips.allow(peer, now) && door.0.global.take(1.0, 0.0, 1.0, now), "a login still gets in");
+            assert_eq!(door.0.admits_kind(HOW_FULL, peer, now), admitted);
+        }
         assert!(door.0.admits_kind(b"AUTH2\x01", [127, 0, 0, 1].into(), now));
     }
 

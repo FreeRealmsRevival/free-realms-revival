@@ -3,6 +3,7 @@
 //! Host = mode cards and fields beside a setup check; Settings in the same woodland panel.
 use super::*;
 use book::{Row, Tab};
+use osfr_launcher::numbers::Said;
 use theme::Piece;
 
 const INK: Color32 = theme::DARK_INK;
@@ -211,6 +212,9 @@ impl Launcher {
                 ui.painter()
                     .image(self.banner.id(), logo, theme::unit_uv(), Color32::WHITE);
                 ui.add_space(14.0);
+                if !self.servers_page {
+                    self.numbers.leave();
+                }
                 let current = if self.admin_page {
                     4
                 } else if self.settings_page {
@@ -1043,6 +1047,14 @@ impl Launcher {
         self.browser_rx = Some(rx);
     }
 
+    /// The player pressed Check on a server's row.
+    pub(super) fn ask_server(&mut self, ctx: &egui::Context) {
+        if self.age.allows(age_gate::Next::AskServer) {
+            let ctx = ctx.clone();
+            self.numbers.ask(move || ctx.request_repaint());
+        }
+    }
+
     /// The Servers tab: listed realms, favorites and recently played ones, search, Join.
     fn servers_screen(&mut self, ui: &mut egui::Ui) {
         let rect = ui.available_rect_before_wrap();
@@ -1064,7 +1076,6 @@ impl Launcher {
                     theme::ButtonSkin::Standard,
                 );
                 if refresh.clicked() {
-                    self.numbers.forget();
                     self.refresh_servers(ui.ctx());
                 }
             });
@@ -1118,16 +1129,14 @@ impl Launcher {
                 themed_scroll(ui);
                 egui::ScrollArea::vertical().auto_shrink([false, true]).show(ui, |ui| {
                     for Row { listing, favorite, played, listed } in rows {
-                        // A listed server may have something to say, and the rows must not jump when it does.
-                        let tall = listed || listing.rules.is_some();
+                        // Name and address, then the host's words, then what the server itself says when asked.
+                        let base = if listing.rules.is_some() { 84.0 } else { 64.0 };
                         let (row, _) =
-                            ui.allocate_exact_size(Vec2::new(ui.available_width(), if tall { 84.0 } else { 64.0 }), egui::Sense::hover());
+                            ui.allocate_exact_size(Vec2::new(ui.available_width(), if listed { base + 34.0 } else { base }), egui::Sense::hover());
+                        let middle = row.top() + base / 2.0;
                         self.art.piece(ui.painter(), Piece::Card, row);
-                        let ask = listed && self.screenshot.is_none() && ui.is_rect_visible(row);
-                        let ctx = ui.ctx().clone();
-                        let numbers = ask.then(|| self.numbers.of(&listing.broker, move || ctx.request_repaint())).flatten();
                         let dot = egui::Rect::from_center_size(
-                            egui::pos2(row.left() + 32.0, row.center().y),
+                            egui::pos2(row.left() + 32.0, middle),
                             Vec2::splat(32.0),
                         );
                         let star = ui.interact(dot, ui.id().with(("favorite", &listing.identity)), egui::Sense::click());
@@ -1162,9 +1171,8 @@ impl Launcher {
                             Some(false) => "Offline",
                             None => "Not checked lately",
                         };
-                        let status = numbers.as_ref().map_or_else(|| status.to_owned(), |n| n.players());
                         let status = match listing.region.as_str() {
-                            "" => status,
+                            "" => status.to_owned(),
                             region => format!("{region} \u{b7} {status}"),
                         };
                         let half = ((right - left) * 0.4).min(210.0);
@@ -1182,18 +1190,36 @@ impl Launcher {
                         ] {
                             ui.painter().galley(egui::pos2(left, row.top() + y), text, INK);
                         }
-                        let notes = numbers.map(|n| n.notes(env!("CARGO_PKG_VERSION"))).unwrap_or_default();
-                        let rules = listing.rules.as_ref().map(|rules| format!("The host says: {}", rules.label()));
-                        let said = [notes, rules.unwrap_or_default()].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" \u{b7} ");
-                        if !said.is_empty() {
-                            let said = line(&said, small(), INK, right - left);
+                        if let Some(rules) = &listing.rules {
+                            let said = line(&format!("The host says: {}", rules.label()), small(), INK, right - left);
                             let at = egui::Rect::from_min_size(egui::pos2(left, row.top() + 58.0), said.size());
                             ui.painter().galley(at.min, said, INK);
                             ui.interact(at, ui.id().with(("rules", &listing.identity)), egui::Sense::hover())
                                 .on_hover_text("Nobody checks this. A changed server can say anything about itself.");
                         }
+                        if listed {
+                            let at = egui::pos2(left, row.top() + base - 6.0);
+                            let words = match self.numbers.said(&listing.broker) {
+                                None => "Asks this server how many play. It sees your internet address.".to_owned(),
+                                Some(Said::Asking) => "Asking...".to_owned(),
+                                Some(Said::Nothing) => "It gave no numbers.".to_owned(),
+                                Some(Said::Numbers(numbers)) => match numbers.notes(env!("CARGO_PKG_VERSION")) {
+                                    notes if notes.is_empty() => format!("{}, just now", numbers.players()),
+                                    notes => format!("{}, just now \u{b7} {notes}", numbers.players()),
+                                },
+                            };
+                            let words = line(&words, small(), INK, right - left - 98.0);
+                            ui.painter().galley(at + Vec2::new(98.0, (30.0 - words.size().y) / 2.0), words, INK);
+                            let check = ui.put(egui::Rect::from_min_size(at, Vec2::new(88.0, 30.0)), |ui: &mut egui::Ui| {
+                                theme::button(ui, &self.art, "Check", Vec2::new(88.0, 30.0), true, theme::ButtonSkin::Standard)
+                            });
+                            if check.clicked() {
+                                self.numbers.want(&listing.broker);
+                                self.ask_server(ui.ctx());
+                            }
+                        }
                         let join_rect = egui::Rect::from_min_size(
-                            egui::pos2(row.right() - 134.0, row.center().y - 21.0),
+                            egui::pos2(row.right() - 134.0, middle - 21.0),
                             Vec2::new(116.0, 42.0),
                         );
                         let join = ui.put(join_rect, |ui: &mut egui::Ui| {

@@ -344,5 +344,7 @@ It prints a file for the `servers` folder of this repository. Add it with a pull
 The file also says your rules: cheats, the start and the rates. Players see them in the launcher as "The host says".
 When you change the rules, make the file again and send the change.
 
-With `listed = yes` in `server.conf`, players also see in the list how many are on your server, how many it takes,
-its version and whether it has mod packs. Anybody can ask for these numbers then, but no names are given.
+With `listed = yes` in `server.conf`, a player who presses Check in the list also sees how many are on your server,
+how many it takes, its version and whether it has mod packs. Anybody can ask for these numbers then, but no names are
+given. Before you go back by hand to version 0.7.3 or older, delete this line: those versions do not know it and do not
+start with it.

@@ -1,18 +1,14 @@
-//! How full a listed server is and which version it runs. The launcher asks the server itself while its row is on the
-//! screen (AUTH2 type 12, servers from 0.8.0 whose host turned the listing on). Older ones refuse, and then nothing is
-//! shown. Nobody checks these numbers.
+//! How full a listed server is and which version it runs. Only when the player presses Check on its row, the launcher
+//! asks that one server itself (AUTH2 type 12, servers from 0.8.0 whose host turned the listing on), because whoever is
+//! asked sees the player's internet address. Older servers refuse. Nobody checks these numbers.
 use semver::Version;
 use std::collections::HashMap;
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 const ASK: &[u8] = b"AUTH2\x0c\0\0\0\0";
-/// (R) How old numbers may get on the screen. Every question also counts at an older server's login for a moment, so
-/// one that said nothing is left alone for longer.
-const AGAIN: Duration = Duration::from_secs(60);
-const SILENT: Duration = Duration::from_secs(10 * 60);
-/// (R) Questions on their way at the same time.
-const AT_ONCE: usize = 4;
+/// (R) Between two questions to the same server; each counts as a login at one up to 0.7.3.
+const AGAIN: Duration = Duration::from_secs(10);
 /// (R) More places than this is no honest answer. `u32::MAX` says that there is no limit.
 const MOST_PLACES: u32 = 100_000;
 
@@ -70,45 +66,69 @@ impl Numbers {
     }
 }
 
-/// What the servers on the screen said, by the address of their login.
+/// What the player sees after pressing Check.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Said {
+    Asking,
+    Numbers(Numbers),
+    Nothing,
+}
+
+struct Asked {
+    at: Instant,
+    said: Said,
+    /// Until the player leaves the list.
+    shown: bool,
+}
+
+/// The servers the player asked, by the address of their login.
 pub struct Asker {
-    known: HashMap<String, (Instant, Option<Numbers>)>,
-    waiting: usize,
-    answers: (mpsc::Sender<(String, Option<Numbers>)>, mpsc::Receiver<(String, Option<Numbers>)>),
+    asked: HashMap<String, Asked>,
+    /// Pressed, while the age question may still be on the screen.
+    wanted: String,
+    answers: (mpsc::Sender<(String, Said)>, mpsc::Receiver<(String, Said)>),
 }
 
 impl Default for Asker {
     fn default() -> Self {
-        Self { known: HashMap::new(), waiting: 0, answers: mpsc::channel() }
+        Self { asked: HashMap::new(), wanted: String::new(), answers: mpsc::channel() }
     }
 }
 
 impl Asker {
-    /// What `broker` last said. Asks again when that is old, without waiting; `wake` is called after the answer.
-    pub fn of(&mut self, broker: &str, wake: impl FnOnce() + Send + 'static) -> Option<Numbers> {
-        while let Ok((from, numbers)) = self.answers.1.try_recv() {
-            self.waiting -= 1;
-            self.known.insert(from, (Instant::now(), numbers));
-        }
-        let known = self.known.get(broker);
-        let due = known.is_none_or(|(at, said)| at.elapsed() > if said.is_some() { AGAIN } else { SILENT });
-        let said = known.and_then(|(_, said)| said.clone());
-        if due && self.waiting < AT_ONCE && let Ok(address) = broker.parse() {
-            self.waiting += 1;
-            self.known.insert(broker.to_owned(), (Instant::now(), said.clone()));
-            let (answer, broker) = (self.answers.0.clone(), broker.to_owned());
-            std::thread::spawn(move || {
-                let numbers = crate::auth::exchange(address, ASK).ok().and_then(|reply| Numbers::read(&reply));
-                let _ = answer.send((broker, numbers));
-                wake();
-            });
-        }
-        said
+    pub fn want(&mut self, broker: &str) {
+        self.wanted = broker.to_owned();
     }
 
-    /// Refresh: ask everybody again. Answers on their way still count.
-    pub fn forget(&mut self) {
-        self.known.clear();
+    /// Asks the server the player pressed, without waiting; `wake` is called after the answer.
+    pub fn ask(&mut self, wake: impl FnOnce() + Send + 'static) {
+        let broker = std::mem::take(&mut self.wanted);
+        let Ok(address) = broker.parse() else { return };
+        if let Some(asked) = self.asked.get_mut(&broker).filter(|asked| asked.at.elapsed() < AGAIN) {
+            asked.shown = true;
+            return;
+        }
+        self.asked.insert(broker.clone(), Asked { at: Instant::now(), said: Said::Asking, shown: true });
+        let answer = self.answers.0.clone();
+        std::thread::spawn(move || {
+            let numbers = crate::auth::exchange(address, ASK).ok().and_then(|reply| Numbers::read(&reply));
+            let _ = answer.send((broker, numbers.map_or(Said::Nothing, Said::Numbers)));
+            wake();
+        });
+    }
+
+    pub fn said(&mut self, broker: &str) -> Option<&Said> {
+        while let Ok((from, said)) = self.answers.1.try_recv() {
+            if let Some(asked) = self.asked.get_mut(&from) {
+                asked.said = said;
+            }
+        }
+        self.asked.get(broker).filter(|asked| asked.shown).map(|asked| &asked.said)
+    }
+
+    /// The player left the list: old numbers are not shown again.
+    pub fn leave(&mut self) {
+        self.asked.values_mut().for_each(|asked| asked.shown = false);
     }
 }
 
@@ -146,16 +166,19 @@ mod tests {
         assert_eq!(Numbers::read(&[0; 69]), None);
     }
 
-    /// A new server, an older one that refuses, and one that hangs up: the page never waits, and each is asked once.
+    /// A new server, an older one that refuses, and one that hangs up. Each is asked once, and only after a press.
     #[test]
-    fn servers_are_asked_in_the_background_and_a_refusal_shows_nothing() {
+    fn only_the_pressed_server_is_asked_and_not_again_at_once() {
         let mut asker = Asker::default();
-        for (answer, shown) in [(Some(reply(0, 3, 16, "0.8.0")), Some("3 of 16 players")), (Some([0; 69]), None), (None, None)] {
+        for (answer, shown) in [(Some(reply(0, 3, 16, "0.8.0")), "3 of 16 players"), (Some([0; 69]), ""), (None, "")] {
             let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
             let broker = listener.local_addr().unwrap().to_string();
             let (woken, wait) = mpsc::channel();
-            assert_eq!(asker.of(&broker, move || woken.send(()).unwrap()), None);
-            assert_eq!(asker.of(&broker, || panic!("asked twice")), None);
+            assert_eq!(asker.said(&broker), None);
+            asker.want(&broker);
+            assert_eq!(asker.said(&broker), None, "the age question comes first");
+            asker.ask(move || woken.send(()).unwrap());
+            assert_eq!(asker.said(&broker), Some(&Said::Asking));
             let (mut stream, _) = listener.accept().unwrap();
             let mut asked = [0; 14];
             stream.read_exact(&mut asked).unwrap();
@@ -165,10 +188,20 @@ mod tests {
             }
             drop(stream);
             wait.recv_timeout(Duration::from_secs(10)).unwrap();
-            let said = asker.of(&broker, || panic!("asked again")).map(|n| n.players());
-            assert_eq!(said.as_deref(), shown);
+            let words = |said: Option<&Said>| match said {
+                Some(Said::Numbers(numbers)) => numbers.players(),
+                Some(Said::Nothing) => String::new(),
+                other => panic!("{other:?}"),
+            };
+            assert_eq!(words(asker.said(&broker)), shown);
+            asker.leave();
+            assert_eq!(asker.said(&broker), None);
+            asker.want(&broker);
+            asker.ask(|| panic!("asked again at once"));
+            assert_eq!(words(asker.said(&broker)), shown);
         }
-        assert_eq!(asker.of("no address", || panic!("asked")), None);
-        assert_eq!(asker.waiting, 0);
+        asker.want("no address");
+        asker.ask(|| panic!("asked"));
+        assert_eq!(asker.said("no address"), None);
     }
 }
