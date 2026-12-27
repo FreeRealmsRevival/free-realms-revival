@@ -11,6 +11,8 @@ use crate::{
 use glam::{Vec2, vec2};
 use std::sync::Arc;
 
+pub mod window;
+
 const SILVER: Color = [0.52, 0.61, 0.82, 1.0];
 const PURPLE: Color = [0.31, 0.28, 0.43, 1.0];
 pub const HEALTH: Color = [0.80, 0.09, 0.09, 1.0];

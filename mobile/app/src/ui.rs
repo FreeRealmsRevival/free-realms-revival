@@ -408,11 +408,13 @@ pub struct Ui<'a> {
     back: bool,
     /// Which screen is being drawn, counted from below; 0 is what stands under all of them.
     pub layer: u32,
+    /// What a list fades into where there is more: the colour of the ground it stands on.
+    pub soft: Color,
 }
 
 impl<'a> Ui<'a> {
     pub fn new(screen: Screen, hud: Hud, icons: Option<&'a Icons>, memory: &'a mut Memory, dt: f32) -> Self {
-        Self { screen, hud, icons, memory, dt, edges: Default::default(), top: None, back: false, layer: 0 }
+        Self { screen, hud, icons, memory, dt, edges: Default::default(), top: None, back: false, layer: 0, soft: look::FADE }
     }
 
     pub fn finish(mut self) -> Layer {
@@ -1152,7 +1154,7 @@ impl<'a> Ui<'a> {
         if most > 0.0 && self.memory.panels.iter().any(|(layer, panel)| *layer == self.layer && panel.overlap(&clip) == clip) {
             /// (R)
             const SOFT: f32 = 22.0;
-            let ([r, g, b, _], edge) = (look::FADE, Rect { max: Vec2::new(clip.max.x - 8.0, clip.max.y), ..clip });
+            let ([r, g, b, _], edge) = (self.soft, Rect { max: Vec2::new(clip.max.x - 8.0, clip.max.y), ..clip });
             let (above, below) = ((offset / SOFT).min(1.0), ((most - offset) / SOFT).min(1.0));
             self.hud.fade(edge.clone().top(SOFT), [r, g, b, above], [r, g, b, 0.0]);
             self.hud.fade(edge.clone().bottom(SOFT), [r, g, b, 0.0], [r, g, b, below]);
