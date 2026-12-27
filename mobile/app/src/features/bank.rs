@@ -69,7 +69,7 @@ impl Feature for Bank {
         let chosen = self.chosen.and_then(|id| self.items.stacks.get(&id)).copied();
         if let Some(stack) = chosen.filter(|stack| self.here(stack) > 0) {
             let most = self.here(&stack).min(i32::MAX as u32);
-            self.count = self.count.clamp(1, most);
+            self.count = self.count.min(most).max(1);
             let label = if self.tab == 0 { "Deposit" } else { "Withdraw" };
             if old::green(ui, side.bottom(ROW), label, stack.rented_until.is_none()) {
                 let count = self.count as i32;
@@ -81,7 +81,7 @@ impl Feature for Bank {
                 side.bottom(GAP);
                 for (label, count) in [("-", self.count - 1), ("+", self.count + 1), ("All", most)] {
                     if ui.button(row.left(ROW), label) {
-                        self.count = count.clamp(1, most);
+                        self.count = count.min(most).max(1);
                     }
                     row.left(4.0);
                 }

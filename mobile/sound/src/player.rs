@@ -615,7 +615,7 @@ impl Sounds {
             let now = !p.sound.endless() || self.day.holds(p.sound.hours, self.hour);
             let goal = if now { p.goal } else { 0.0 };
             let step = p.pace * dt;
-            p.level += (goal - p.level).clamp(-step, step);
+            p.level += (goal - p.level).max(-step).min(step);
             if p.level <= 0.0 && p.goal <= 0.0 {
                 p.voice.iter().for_each(|voice| voice.stop.store(true, Relaxed));
                 return false;

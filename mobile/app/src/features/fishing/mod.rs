@@ -504,7 +504,7 @@ impl Fishing {
         // Not into a rock.
         let head = feet + Vec3::Y * 1.6;
         let far = eye.distance(head);
-        let free = (game.free(head, eye - head, far + 0.3) - 0.3).clamp(0.3, far);
+        let free = (game.free(head, eye - head, far + 0.3) - 0.3).max(0.3).min(far);
         game.shoot(Shot { eye: head + (eye - head) * (free / far), target, fov_y: 1.0, alone: None });
         // Whoever walks on walks into the picture.
         game.desk.follow.yaw = game.player.yaw;

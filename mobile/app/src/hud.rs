@@ -414,7 +414,7 @@ impl Hud {
         // Rounding may leave edges that fill the box a little less than nothing between them.
         let end = |from: f32, to: f32, room: f32, scale: f32| {
             let most = (room / scale.max(1e-6)).max(0.0);
-            from + (to - from).clamp(-most, most)
+            from + (to - from).max(-most).min(most)
         };
         let (u, v) = (end(us[1], us[2], xs[2] - xs[1], sx), end(vs[1], vs[2], ys[2] - ys[1], sy));
         for y in 0..3 {

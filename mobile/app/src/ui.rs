@@ -509,7 +509,7 @@ impl<'a> Ui<'a> {
                 // Between the thumbs, where it fits there.
                 let (left, right) = self.thumbs();
                 let middle = safe.center().x - size.x * 0.5;
-                let x = if right - left >= size.x { middle.clamp(left, right - size.x) } else { middle };
+                let x = if right - left >= size.x { middle.min(right - size.x).max(left) } else { middle };
                 Vec2::new(x, safe.max.y - along - size.y)
             }
         };
@@ -533,7 +533,7 @@ impl<'a> Ui<'a> {
         let right = others().filter(|other| other.center().x >= middle).map(|other| other.min.x - GAP).fold(self.safe().max.x, f32::min);
         let size = place.size();
         if right - left >= size.x {
-            return Rect::new(Vec2::new(place.min.x.clamp(left, right - size.x), place.min.y), size);
+            return Rect::new(Vec2::new(place.min.x.min(right - size.x).max(left), place.min.y), size);
         }
         let low = others().filter(|other| other.meets(&place)).map(|other| other.max.y + GAP).fold(place.min.y, f32::max);
         Rect::new(Vec2::new(place.min.x, low), size)
@@ -1183,7 +1183,7 @@ impl<'a> Ui<'a> {
             let to = f32::from(focus.rect.max.y > clip.max.y - NEAR) - f32::from(focus.rect.min.y < clip.min.y + NEAR);
             scroll.offset += self.memory.wheel + to * 380.0 * dt;
         }
-        scroll.offset = scroll.offset.clamp(0.0, most);
+        scroll.offset = scroll.offset.min(most).max(0.0);
         let offset = scroll.offset;
         let before = self.hud.clip.replace(clip);
         let top = Vec2::new(rect.min.x, rect.min.y - offset);

@@ -273,6 +273,25 @@ fn about_high(ui: &Ui, quest: &Quest, wide: f32) -> f32 {
     RIM + HEAD + goals + pay.div_ceil(FEW) as f32 * PAY
 }
 
+/// The name over a head, and how large it is: on one line where the first bubble keeps `KEPT` of `room` beside it.
+/// A longer one stands on two lines, and smaller to leave the bubble the `least` it should have.
+fn over_head(ui: &Ui, who: &str, room: f32, least: f32) -> (Vec<String>, f32) {
+    const KEPT: f32 = 300.0;
+    /// (R) Smaller only where even the bubble's `KEPT` would be lost.
+    const SMALL: f32 = 22.0;
+    let width = |text: &str| ui.hud.width(Face::Title, NAMED, text);
+    let whole = width(who);
+    if whole <= room - KEPT {
+        return (vec![who.into()], NAMED);
+    }
+    // The break that leaves the longer line the shortest.
+    let breaks = who.match_indices(' ').map(|(at, _)| (&who[..at], &who[at + 1..]));
+    let pair = breaks.map(|(a, b)| (width(a).max(width(b)), vec![a.into(), b.into()])).min_by(|a, b| a.0.total_cmp(&b.0));
+    let (long, lines) = pair.unwrap_or_else(|| (whole, vec![who.into()]));
+    let fits = |kept: f32| NAMED * ((room - kept) / long.max(1.0)).min(1.0);
+    (lines, fits(least).max(SMALL).min(fits(KEPT)).max(1.0))
+}
+
 /// Both bubbles with all that is in them, beside the head of who speaks or in the middle.
 pub fn said(ui: &mut Ui, key: &str, said: &Said) -> Option<Press> {
     /// So far the second bubble lies over the first one.
@@ -285,14 +304,15 @@ pub fn said(ui: &mut Ui, key: &str, said: &Said) -> Option<Press> {
     let head = said.head.filter(|at| at.x > safe.min.x + 340.0 && at.x < safe.max.x);
     let width = |ui: &Ui, face, em, text: &str| ui.hud.width(face, em, text);
     // The name has its place at the right of the words, where the head is.
-    let called = width(ui, Face::Title, NAMED, said.who);
+    let least: f32 = if said.quest.is_some() { 400.0 } else { 300.0 };
+    let (over, em) = over_head(ui, said.who, size.x - 8.0, least);
+    let called = over.iter().map(|line| width(ui, Face::Title, em, line)).fold(0.0, f32::max);
     let right = head.map_or(safe.center().x + 210.0, |at| (at.x - BESIDE).min(safe.max.x - called - 8.0));
     let labels = said.answers.iter().map(|answer| width(ui, Face::Title, 18.0, answer.label)).fold(0.0, f32::max) + 78.0;
     let (rims, named) = (14.0 + TIP + 12.0, head.is_none() && !said.who.is_empty());
     let long = said.text.lines().map(|line| width(ui, Face::Bold, WORDS, line)).fold(0.0, f32::max);
     let long = if named { long.max(width(ui, Face::Title, 20.0, said.who)) } else { long } + rims + 4.0;
-    let least: f32 = if said.quest.is_some() { 400.0 } else { 300.0 };
-    let wide = long.max(labels + 24.0).clamp(least, 420.0_f32.max(size.x * 0.46)).min(right - safe.min.x);
+    let wide = long.max(labels + 24.0).min(420.0_f32.max(size.x * 0.46)).max(least).min(right - safe.min.x);
     let inner = wide - rims;
     let mut lines = ui.hud.wrap(Face::Bold, WORDS, said.text, inner - 8.0);
     let open = said.quest.as_ref().is_some_and(|quest| quest.open);
@@ -310,21 +330,23 @@ pub fn said(ui: &mut Ui, key: &str, said: &Said) -> Option<Press> {
     let panel = panel.min((size.y + OVER - least - above - LINE).max(RIM + HEAD + PAY));
     let (upper, lower) = (above + words.max(LINE) + panel, rows * ROW + RIMS);
     // Where not all of it fits, the words keep a few lines and the answers two rows; both can be scrolled.
-    let few = upper.min(above + words.clamp(LINE, 2.6 * LINE) + panel);
+    let few = upper.min(above + words.min(2.6 * LINE).max(LINE) + panel);
     let lower = lower.min((size.y - few + OVER).max(least));
     let upper = upper.min(size.y - lower + OVER);
-    let name = Rect::around(vec2(0.0, 0.0), vec2(called, NAMED * 1.2));
+    let name = Rect::around(vec2(0.0, 0.0), vec2(called, em * 1.2 * over.len() as f32));
     let mut min = vec2(right - wide, safe.center().y - (upper + lower - OVER) * 0.5);
     if let Some(at) = head {
         // The tip, in the middle of the first bubble's height, is beside the head.
         min.y = at.y - upper * 0.5;
         // The name over the head, all of it on the screen, and clear of the words.
-        let mut place = vec2(at.x.min(safe.max.x - name.size().x * 0.5), (at.y - 86.0).max(safe.min.y + 18.0));
+        let mut place = vec2(at.x.min(safe.max.x - name.size().x * 0.5), (at.y - 68.0 - name.size().y * 0.5).max(safe.min.y + name.size().y * 0.5));
         place.x = place.x.max(right + name.size().x * 0.5 + 6.0).min(safe.max.x - name.size().x * 0.5);
-        let line = Rect::around(place, name.size() + vec2(2.0, 0.0));
-        ui.line(line, Face::Title, NAMED, NAME, said.who, 0.5);
+        let mut room = Rect::around(place, name.size() + vec2(2.0, 0.0));
+        for line in &over {
+            ui.line(room.top(em * 1.2), Face::Title, em, NAME, line, 0.5);
+        }
     }
-    min.y = min.y.clamp(safe.min.y, (safe.max.y - (upper + lower - OVER)).max(safe.min.y));
+    min.y = min.y.min(safe.max.y - (upper + lower - OVER)).max(safe.min.y);
     min.x -= said.aside * (min.x + wide);
     let first = Rect::new(min, vec2(wide, upper));
     let mut press = None;
@@ -345,7 +367,7 @@ pub fn said(ui: &mut Ui, key: &str, said: &Said) -> Option<Press> {
     ui.soft = [0.91, 0.93, 0.92, 1.0];
     plainly(ui, |ui| ui.scroll(key, body, words, |ui, content| passage(ui, content, &lines, said.marks)));
     // A little to the left of the first one, and no wider than it needs.
-    let second = Rect::new(vec2(first.min.x - 8.0, first.max.y - OVER), vec2(labels.clamp(270.0, wide - TIP), lower));
+    let second = Rect::new(vec2(first.min.x - 8.0, first.max.y - OVER), vec2(labels.max(270.0).min(wide - TIP), lower));
     let second = Rect { min: vec2(if said.aside > 0.0 { second.min.x } else { second.min.x.max(safe.min.x) }, second.min.y), ..second };
     let mut body = answers(ui, second);
     // The last one ends the talk: it stays on the screen while the others are scrolled.
@@ -360,4 +382,84 @@ pub fn said(ui: &mut Ui, key: &str, said: &Said) -> Option<Press> {
         }
     });
     press
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{fonts::Fonts, gpu::{Gpu, Options}, hud::Hud, input::Screen, library::Library, scene::Layouts, surface, ui::Memory};
+    use serde_json::Value;
+    use std::{cell::RefCell, collections::BTreeSet, path::{Path, PathBuf}, rc::Rc, sync::Arc};
+
+    /// Every name in the server's files: of people, and of all else that has one.
+    fn names(value: &Value, out: &mut BTreeSet<String>) {
+        match value {
+            Value::Array(all) => all.iter().for_each(|one| names(one, out)),
+            Value::Object(all) => for (key, value) in all {
+                match (key.as_str(), value) {
+                    ("name_id" | "name_string_id", Value::Number(id)) => {
+                        out.extend(id.as_i64().and_then(|id| freerealms_net::text(i32::try_from(id).ok()?)));
+                    }
+                    ("name", Value::String(name)) => drop(out.insert(name.clone())),
+                    _ => names(value, out),
+                }
+            },
+            _ => {}
+        }
+    }
+
+    fn read(folder: &Path, out: &mut BTreeSet<String>) {
+        for entry in std::fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                read(&path, out);
+            } else if path.extension().is_some_and(|end| end == "json") {
+                names(&serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap(), out);
+            }
+        }
+    }
+
+    /// A name wider than its place once ended the talk with a panic. Needs `FREEREALMS_GAME`, the folder of an
+    /// installed game, for its letters and names, and skips without.
+    #[test]
+    fn every_name_leaves_the_words_their_room() {
+        let Some(game) = std::env::var_os("FREEREALMS_GAME").map(PathBuf::from) else {
+            return eprintln!("skipped: FREEREALMS_GAME is not set");
+        };
+        freerealms_net::load_names(&game.join("client")).unwrap();
+        let mut all = BTreeSet::from(["W".repeat(60), "Wide ".repeat(30), String::new()]);
+        read(&game.join("server/content"), &mut all);
+        let mut people = BTreeSet::new();
+        read(&game.join("server/content/npcs"), &mut people);
+        assert!(people.len() > 500 && people.contains("Sasparilla Brewmaster Wugawump"), "{}", people.len());
+
+        let gpu = Arc::new(Gpu::new(&surface::instance(), None, Options::default()).unwrap());
+        let layouts = Arc::new(Layouts::new(&gpu.device));
+        let library = Library::new(fr_assets::Packs::open(&game.join("client")).unwrap(), gpu.clone(), layouts.clone());
+        let fonts = Rc::new(RefCell::new(Fonts::new(gpu, &layouts)));
+        fonts.borrow_mut().load(&library);
+        let screen = |x, y, insets| Screen { size: vec2(x, y), insets, scale: 1.0 };
+        let screens = [
+            screen(568.0, 320.0, [0.0; 4]),
+            screen(667.0, 375.0, [0.0; 4]),
+            screen(874.0, 402.0, [62.0, 0.0, 62.0, 21.0]),
+            screen(1180.0, 820.0, [0.0, 24.0, 0.0, 20.0]),
+        ];
+        let answers = [Answer { label: "Goodbye", icon: None, tone: Tone::No, on: true }];
+        for who in &all {
+            for (screen, quest) in screens.iter().flat_map(|screen| [(*screen, false), (*screen, true)]) {
+                let mut memory = Memory::default();
+                fonts.borrow_mut().tidy();
+                let mut ui = Ui::new(screen, Hud::new(1.0, fonts.clone()), None, &mut memory, 0.0);
+                let quest = quest.then_some(Quest { name: "A quest", goals: &[], pay: &[], open: false });
+                let head = Some(screen.size * vec2(0.73, 0.4));
+                said(&mut ui, "test", &Said { who, head, text: "Hello!", marks: &[], quest, answers: &answers, aside: 0.0 });
+                let (lines, em) = over_head(&ui, who, ui.safe().size().x - 8.0, 300.0);
+                let called = lines.iter().map(|line| ui.hud.width(Face::Title, em, line)).fold(0.0, f32::max);
+                assert!(called <= ui.safe().size().x - 307.9, "{who}: {called} at {}", screen.size);
+                // One row of the files names several people at once.
+                assert!(!people.contains(who) || who.contains(',') || em >= 20.0, "{who}: {em} at {}", screen.size);
+            }
+        }
+    }
 }

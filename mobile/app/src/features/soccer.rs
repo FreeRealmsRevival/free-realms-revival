@@ -185,7 +185,7 @@ impl Match {
     fn clamp(&self, at: Vec3) -> Vec3 {
         const RIM: f32 = 0.2;
         let Field { min, max } = self.field;
-        Vec3::new(at.x.clamp(min[0] + RIM, max[0] - RIM), at.y, at.z.clamp(min[1] + RIM, max[1] - RIM))
+        Vec3::new(at.x.max(min[0] + RIM).min(max[0] - RIM), at.y, at.z.max(min[1] + RIM).min(max[1] - RIM))
     }
 }
 
@@ -447,7 +447,7 @@ impl Soccer {
         let middle = (game.player.feet + lean).with_y(on.floor);
         let Field { min, max } = on.field;
         let (near, far) = (min[0] + 9.0, max[0] - 9.0);
-        let to = Vec3::new(if near < far { middle.x.clamp(near, far) } else { middle.x }, on.floor, middle.z);
+        let to = Vec3::new(if near < far { middle.x.max(near).min(far) } else { middle.x }, on.floor, middle.z);
         on.focus = on.focus.lerp(to, 1.0 - (-3.0 * game.dt).exp());
         let eye = on.focus + Vec3::new(0.0, 11.0, 14.5);
         game.shoot(Shot { eye, target: on.focus + Vec3::Y * 0.8, fov_y: 0.8, alone: None });

@@ -650,7 +650,7 @@ impl Lobby {
         let count = kind.parts.len() as f32;
         let tab = Vec2::new(if roomy { 150.0 } else { 120.0 }, (open.size().y / count).min(if roomy { 64.0 } else { 46.0 }));
         let most = if roomy { 440.0 } else { 312.0 };
-        let wide = if tall { (open.size().x - tab.x).min(most) } else { (open.size().x - tab.x - 68.0 - 176.0).clamp(230.0, most) };
+        let wide = if tall { (open.size().x - tab.x).min(most) } else { (open.size().x - tab.x - 68.0 - 176.0).max(230.0).min(most) };
         let (block, stage) = split(open, Vec2::new(tab.x + wide, tab.y * count));
         let (mut tabs, mut side) = (block, block);
         let mut panel = side.right(wide);

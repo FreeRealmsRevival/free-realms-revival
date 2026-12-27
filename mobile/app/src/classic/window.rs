@@ -197,7 +197,7 @@ pub fn stall(ui: &mut Ui, rect: Rect, title: &str, coins: &str) -> (Rect, Stall,
     let texel = rect.size().y / 512.0;
     let high = rect.size().y;
     let mut rest = rect;
-    let side = rest.right((rect.size().x * 0.34).clamp(200.0_f32.min(high * 0.62), high * 0.62));
+    let side = rest.right((rect.size().x * 0.34).max(200.0).min(high * 0.62));
     let frame = Rect { max: vec2(side.center().x, rect.max.y), ..rect };
     whole(ui, frame, "img5319108908374027760.dds", [512.0; 2], [60.0, 60.0], [0.38, 0.52, 0.72, 1.0]);
     // The card's lower half is clear: the panel ends under it, and its colour goes on.

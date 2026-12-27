@@ -25,12 +25,12 @@ pub fn turn(from: f32, to: f32) -> f32 {
 /// Sail for `dt` seconds. `fast`: with the wind of a power-up. `free` tells how far the way in a
 /// direction is free, from the middle of the ship and up to the reach it is asked for.
 pub fn sail(course: &mut Course, order: Option<Order>, ship: &Ship, fast: bool, dt: f32, free: impl Fn(f32, f32) -> f32) {
-    let toward = |now: f32, goal: f32, by: f32| now + (goal - now).clamp(-by, by);
+    let toward = |now: f32, goal: f32, by: f32| now + (goal - now).max(-by).min(by);
     let most = if fast { ship.fast } else { ship.speed };
     let sail = order.map_or(0.0, |order| order.sail.clamp(0.0, 1.0));
     let off = order.map_or(0.0, |order| turn(course.heading, order.heading));
     // The nearer the course, the gentler the helm.
-    let wanted = (off * 3.0).clamp(-ship.turns.abs(), ship.turns.abs());
+    let wanted = (off * 3.0).max(-ship.turns.abs()).min(ship.turns.abs());
     course.turning = toward(course.turning, wanted, ship.turn_accelerates.abs() * dt);
     course.heading += course.turning * dt;
     // No full sail away from where the captain wants to go.

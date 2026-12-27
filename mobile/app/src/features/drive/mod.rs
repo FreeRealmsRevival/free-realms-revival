@@ -327,7 +327,7 @@ impl Drive {
             let wanted = if walk.x == 0.0 { 0.0 } else { walk.x.signum() };
             let most = KEY_TURN * game.dt;
             // Letting go is quicker than turning, as in the original.
-            self.wheel = if wanted == 0.0 { 0.0 } else { self.wheel + (wanted - self.wheel).clamp(-most, most) };
+            self.wheel = if wanted == 0.0 { 0.0 } else { self.wheel + (wanted - self.wheel).max(-most).min(most) };
             self.wheel
         };
         // A controller has its triggers for that.

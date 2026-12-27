@@ -111,7 +111,7 @@ fn small(image: &Image, (width, height): (u32, u32)) -> Vec<Vec3> {
         Vec3::new(part(0), part(1), part(2))
     };
     let axis = |i: u32, from: usize, to: u32| {
-        let at = ((i as f32 + 0.5) * from as f32 / to as f32 - 0.5).clamp(0.0, (from - 1) as f32);
+        let at = ((i as f32 + 0.5) * from as f32 / to as f32 - 0.5).min(from as f32 - 1.0).max(0.0);
         (at as usize, at.fract())
     };
     (0..width * height)

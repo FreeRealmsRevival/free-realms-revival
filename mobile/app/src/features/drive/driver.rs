@@ -101,7 +101,7 @@ impl Driver {
             self.begin(BOOST, 1);
         }
         let step = WHEEL * dt;
-        self.wheel = (self.wheel + (felt.steer - self.wheel).clamp(-step, step)).clamp(-MOST, MOST);
+        self.wheel = (self.wheel + (felt.steer - self.wheel).max(-step).min(step)).clamp(-MOST, MOST);
         if !self.busy && ahead < -8.0 {
             self.begin(BACK_START, 0);
         }
