@@ -158,7 +158,7 @@ fn pose_of(fight: &Fight, i: usize) -> Option<&Pose> {
 }
 
 /// The enemies of a fight as the engine's roster, in roster order.
-fn compile(fight: &Fight) -> Vec<Actor> {
+pub(in crate::encounter) fn compile(fight: &Fight) -> Vec<Actor> {
     (0..fight.roster.len())
         .filter(|&i| fight.roster[i].side == Side::Enemy)
         .filter_map(|i| actor_of(fight, i, 1))

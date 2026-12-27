@@ -469,6 +469,10 @@ impl Run {
         self.ended
     }
 
+    pub(crate) fn phase(&self) -> u8 {
+        self.phase
+    }
+
     pub fn exit_is_open(&self) -> bool {
         self.exit_open
     }

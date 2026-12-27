@@ -3,11 +3,14 @@
 //!     cargo test --release --test battle_count -- --ignored --nocapture
 //! `COUNT_ONLY=14003,14008` looks at those only. First the plain player of `simulate_clear`, a
 //! Brawler but for two job battles; where that one does not win, the careful player of
-//! `sim/person.rs`, four times without and four times with five potions. A battle that only the
+//! `sim/person.rs`, four tries without and four with five potions. A battle that only the
 //! plain player loses needs no change, and one meant for a group may be lost alone.
 //!
 //! `alone_damage_sweep` in the same way tries milder values of `alone_damage_percent` for the
 //! battles of `COUNT_ONLY`: `COUNT_ALONE=100,75,60` and `COUNT_LEVEL=1,3` say which and at what level.
+//! `COUNT_RANKED=health`, `damage` or `both` plays them with the numbers of the enemies' ranks in place
+//! of the stated ones. In both tests `COUNT_TRIES=20` plays more tries than four, and `COUNT_FOES_FIRST=1`
+//! has the careful player leave things that do nothing alone while something near them fights.
 use osfr_tools::{
     character_store::CharacterState,
     encounter::{EncounterEngine, kits::WeaponFacts, sim::{SimEnd, person::Person}},
@@ -17,7 +20,6 @@ use serde_json::Value;
 use std::{collections::BTreeMap, fs, path::{Path, PathBuf}};
 
 const LIMIT_MS: u64 = 1_200_000;
-const TRIES: u64 = 4;
 
 fn data(rel: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("data").join(rel)
@@ -53,7 +55,7 @@ fn person(items: &Value, job: i32, level: u32) -> Person {
         power: field("PowerRating") as u32,
         ..Default::default()
     };
-    Person { job, level, weapon, worn: stones, potions: 0, reach, seed: 0 }
+    Person { job, level, weapon, worn: stones, potions: 0, reach, foes_first: std::env::var_os("COUNT_FOES_FIRST").is_some(), seed: 0 }
 }
 
 fn engine() -> EncounterEngine {
@@ -77,18 +79,28 @@ fn listed(name: &str) -> Option<Vec<u32>> {
     Some(list.split(',').map(|n| n.trim().parse().unwrap()).collect())
 }
 
+/// Health and damage of each kind as the careful player really meets it.
+fn met(engine: &EncounterEngine, id: u32, person: &Person) -> BTreeMap<String, (u32, u32)> {
+    engine.simulate_person(id, person, home(), 0).unwrap().foes
+}
+
+fn tries_each() -> u64 {
+    listed("COUNT_TRIES").map_or(4, |n| u64::from(n[0].max(1)))
+}
+
 fn asked_level(fight: &Value) -> u32 {
     fight["entry"]["min_combat_level"].as_u64().unwrap_or(1).max(1) as u32
 }
 
-/// The careful player's four tries: how many it wins, and all of them in words.
+/// The careful player's tries: how many it wins, and all of them in words.
 fn tries(engine: &EncounterEngine, id: u32, person: &Person) -> (u64, String) {
+    let all = tries_each();
     let (mut won, mut seconds, mut knockouts, mut left) = (0, 0.0, 0, Vec::new());
-    for seed in 0..TRIES {
+    for seed in 0..all {
         match engine.simulate_person(id, &Person { seed, ..person.clone() }, home(), LIMIT_MS) {
             Ok(played) => {
                 won += u64::from(played.end == SimEnd::Won);
-                seconds += played.seconds / TRIES as f32;
+                seconds += played.seconds / all as f32;
                 knockouts += played.knockouts;
                 if played.end != SimEnd::Won {
                     left = vec![format!("{:?}", played.end), played.left.join(",")];
@@ -98,7 +110,7 @@ fn tries(engine: &EncounterEngine, id: u32, person: &Person) -> (u64, String) {
         }
     }
     let potions = person.potions;
-    (won, format!("[{potions} potions: {won}/{TRIES}, {seconds:.0} s, {knockouts} knockouts {}] ", left.join(" ")))
+    (won, format!("[{potions} potions: {won}/{all}, {seconds:.0} s, {knockouts} knockouts {}] ", left.join(" ")))
 }
 
 #[test]
@@ -107,18 +119,28 @@ fn alone_damage_sweep() {
     let engine = engine();
     let items = json("release/item-table.json");
     let shares = listed("COUNT_ALONE").unwrap_or_else(|| vec![100, 85, 75, 60, 45, 35, 25]);
-    println!("id\tlevel\talone %\tcareful player");
+    let ranked = std::env::var("COUNT_RANKED").unwrap_or_default();
+    let ranked = (matches!(&*ranked, "health" | "both"), matches!(&*ranked, "damage" | "both"));
+    println!("rank's own health, damage: {ranked:?}\nid\tlevel\talone %\tcareful player");
     for id in listed("COUNT_ONLY").expect("COUNT_ONLY names the battles") {
         let file = json(&format!("content/fights/{id}.json"));
+        let anyone = person(&items, 43, asked_level(&file));
+        let (stated, played) = (met(&engine, id, &anyone), met(&engine.eased(id, 100, ranked), id, &anyone));
+        println!("{id}: health and damage in the file {stated:?}\n{id}: as played {played:?}");
+        for (kind, row) in file["kinds"].as_object().unwrap() {
+            let (Some(old), Some(new)) = (stated.get(kind), played.get(kind)) else { continue };
+            assert!(!ranked.0 || row["max_health"].is_null() || old.0 != new.0, "{id} {kind}: health unchanged");
+            assert!(!ranked.1 || row["damage"].is_null() || old.1 != new.1, "{id} {kind}: damage unchanged");
+        }
         for level in listed("COUNT_LEVEL").unwrap_or_else(|| vec![asked_level(&file)]) {
             for &alone in &shares {
-                let eased = engine.eased(id, alone);
+                let eased = engine.eased(id, alone, ranked);
                 let person = person(&items, 43, level);
                 let (won, bare) = tries(&eased, id, &person);
                 let (_, sips) = tries(&eased, id, &Person { potions: 5, ..person });
                 println!("{id}\t{level}\t{alone}\t{bare}{sips}");
                 // Milder still would only be won again.
-                if won == TRIES {
+                if won == tries_each() {
                     break;
                 }
             }
@@ -170,7 +192,7 @@ fn every_entrance_alone_at_the_level_it_asks_for() {
                 won = wins;
                 careful += &words;
             }
-            if won + 1 < TRIES {
+            if won + 1 < tries_each() {
                 hard.push(format!("{id} {title} (level {level})"));
             }
         }

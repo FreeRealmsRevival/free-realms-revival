@@ -3,7 +3,8 @@
 //! battle count (`tests/battle_count.rs`) asks it about the battles the plain player loses.
 use super::*;
 use crate::encounter::{
-    director::{Life, fight::{GoalKind, GoalState, Side, Trigger}},
+    director::{Life, compile, fight::{GoalKind, GoalState, Side, Trigger}},
+    facts::Rank,
     kits::WeaponFacts,
 };
 
@@ -18,6 +19,8 @@ pub struct Person {
     pub potions: u32,
     /// Metres the job's basic attack reaches.
     pub reach: f32,
+    /// Leaves things that do nothing standing while something near them fights.
+    pub foes_first: bool,
     pub seed: u64,
 }
 
@@ -31,14 +34,33 @@ pub struct Played {
     pub max_health: u32,
     /// The kinds still standing at the end.
     pub left: Vec<String>,
+    /// Health and damage of each kind it met, as they were when the battle began.
+    pub foes: BTreeMap<String, (u32, u32)>,
 }
 
 impl EncounterEngine {
-    /// A copy whose fight file `id` lets a lone player take `alone` percent of the damage.
-    pub fn eased(&self, id: u32, alone: u32) -> Self {
+    /// A copy whose fight file `id` lets a lone player take `alone` percent of the damage. Its
+    /// stated health or damage gives way to the rank's own where `ranked` says so.
+    pub fn eased(&self, id: u32, alone: u32, ranked: (bool, bool)) -> Self {
         let mut e = self.clone();
         if let Some(fight) = Arc::make_mut(&mut e.fight_state.fights).get_mut(&id) {
-            Arc::make_mut(fight).rules.alone_damage_percent = alone;
+            let fight = Arc::make_mut(fight);
+            fight.rules.alone_damage_percent = alone;
+            for kind in fight.resolved.values_mut() {
+                kind.max_health = kind.max_health.filter(|_| !ranked.0);
+                kind.damage = kind.damage.filter(|_| !ranked.1);
+            }
+            // The arena's own enemies were made when the content loaded.
+            let fresh: BTreeMap<_, _> = (compile(fight).into_iter())
+                .map(|foe| (foe.guid, (foe.max_health, foe.damage)))
+                .collect();
+            for arena in (Arc::make_mut(&mut e.content).dungeons.iter_mut()).filter(|arena| arena.id == id) {
+                for foe in &mut arena.enemies {
+                    if let Some(&(health, damage)) = fresh.get(&foe.guid) {
+                        (foe.max_health, foe.damage) = (health, damage);
+                    }
+                }
+            }
         }
         e
     }
@@ -69,14 +91,18 @@ impl EncounterEngine {
             })
             .collect();
         // Rooms a phase moves the player to are islands: nobody walks from one to the next, so only
-        // the foes of the own island count, and none before the first move.
+        // what stands on the island of the phase can be reached, and nothing before the first move.
         let islands: Vec<_> = (def.place.rooms.iter())
-            .filter(|room| room.landing.as_ref().is_some_and(|to| to.phase.is_some()))
+            .filter_map(|room| Some((room.landing.as_ref()?.phase?, room)))
             .collect();
         let kind_of = |e: &Self, guid: u64| {
             let run = e.fight_run()?;
             Some(run.def.roster[run.slot_of(guid)?].kind.clone())
         };
+        let foes_met: BTreeMap<_, _> = (e.dungeon().into_iter())
+            .flat_map(|arena| &arena.enemies)
+            .filter_map(|foe| Some((kind_of(&e, foe.guid)?, (foe.max_health, foe.damage))))
+            .collect();
         let (mut t, mut hurt_at, mut selected, mut stop) = (0_u64, 0_u64, None, 0_usize);
         let (mut knockouts, mut down, mut potions, mut potion_ready) = (0_u32, false, 0_u32, 0_u64);
         let mut sips: Vec<(u64, u32)> = Vec::new();
@@ -100,9 +126,11 @@ impl EncounterEngine {
             }
             last_hp = hp;
             let slot = |guid| run.slot_of(guid).map(|i| &def.roster[i]);
+            let ashore = |at| islands.is_empty()
+                || islands.iter().any(|(phase, room)| *phase == run.phase() && room.contains(at));
             let foes: Vec<_> = (e.standing_enemies().into_iter())
                 .filter(|foe| slot(foe.0).is_none_or(|slot| slot.side != Side::Ally))
-                .filter(|foe| islands.is_empty() || islands.iter().any(|room| room.contains(me) && room.contains(foe.1)))
+                .filter(|foe| ashore(foe.1))
                 .collect();
             if foes.len() != standing {
                 (standing, moved_at) = (foes.len(), t);
@@ -118,6 +146,16 @@ impl EncounterEngine {
             let exit = e.open_exit();
             let nearest = foes.iter().map(|foe| distance(me, foe.1)).fold(f32::MAX, f32::min);
             let boss_up = foes.iter().any(|foe| slot(foe.0).is_some_and(|slot| slot.boss));
+            // A thing without rules of its own neither strikes nor calls anybody.
+            let idle_thing = |foe: &(u64, [f32; 3], bool)| slot(foe.0).is_some_and(|slot| {
+                let own = def.actors.get(&slot.key).and_then(|row| row.behaviour.as_ref());
+                let acts = own.or_else(|| def.resolved.get(&slot.kind)?.behaviour.as_ref())
+                    .and_then(|behaviour| behaviour["rules"].as_array())
+                    .is_some_and(|rules| !rules.is_empty());
+                slot.rank == Rank::Object && !acts
+            });
+            let pressed = person.foes_first
+                && foes.iter().any(|foe| !foe.2 && !idle_thing(foe) && distance(me, foe.1) < 14.0);
             // What heals the boss first, then the one in hand, then the nearest.
             let far = |foe: &(u64, [f32; 3], bool)| {
                 let heals = boss_up && slot(foe.0).is_some_and(|slot| slot.kind == "cauldron");
@@ -125,6 +163,7 @@ impl EncounterEngine {
             };
             let target = (foes.iter())
                 .filter(|foe| exit.is_none() && !foe.2 && skip.get(&foe.0).is_none_or(|&until| t > until))
+                .filter(|foe| !(pressed && idle_thing(*foe)))
                 .filter(|foe| ward.is_none_or(|at| distance(at, foe.1) < 24.0 || distance(me, foe.1) < 9.0))
                 .min_by(|a, b| far(a).total_cmp(&far(b)))
                 .copied();
@@ -134,7 +173,7 @@ impl EncounterEngine {
                 moved_at = t;
             }
             let reach = person.reach + selected.map_or(0.0, |guid| e.target_radius(guid));
-            let captive = run.freeable().into_iter().next();
+            let captive = run.freeable().into_iter().find(|captive| ashore(captive.1));
             let waiting = foes.iter().find(|foe| foe.2).map(|foe| foe.1);
             let heart = (e.health_pickups().into_iter())
                 .filter(|at| hp * 20 < max * 17 && distance(me, *at) < 15.0)
@@ -214,6 +253,7 @@ impl EncounterEngine {
             health,
             max_health,
             left: left.into_iter().collect(),
+            foes: foes_met,
         })
     }
 }

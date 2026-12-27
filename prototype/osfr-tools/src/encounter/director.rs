@@ -20,6 +20,7 @@ pub(in crate::encounter) use rehearsal::Rehearsal;
 pub mod run;
 pub mod team;
 
+pub(in crate::encounter) use self::bind::compile;
 pub use self::fight::{Catalogue, Fight};
 pub use self::run::{Life, Run, ScoreCard};
 
