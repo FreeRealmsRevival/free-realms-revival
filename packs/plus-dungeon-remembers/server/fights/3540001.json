@@ -52,7 +52,7 @@
    "quick_loss_per_s": 100
   },
   "team": {
-   "health_per_player": 80,
+   "health_per_player": 95,
    "damage_per_player": 10,
    "lives_per_player": 2,
    "restarts": 10,
@@ -138,6 +138,7 @@
    "rank": "boss",
    "boss": true,
    "scale": 1.5,
+   "max_health": 52000,
    "behaviour": {
     "use": "melee",
     "stance": {
@@ -234,7 +235,7 @@
    "rank": "dungeon_boss",
    "boss": true,
    "scale": 1.7,
-   "max_health": 150000,
+   "max_health": 125000,
    "behaviour": {
     "use": "melee",
     "stance": {
@@ -766,6 +767,7 @@
    "rank": "boss",
    "boss": true,
    "scale": 1.9,
+   "max_health": 60000,
    "behaviour": {
     "use": "melee",
     "stance": {
@@ -1074,7 +1076,7 @@
     7.35,
     -238
    ],
-   "guarded_by": "actor:clerk"
+   "dormant": true
   },
   "minute_2": {
    "definition": "minute",
@@ -1083,7 +1085,7 @@
     8.87,
     -240
    ],
-   "guarded_by": "actor:clerk"
+   "dormant": true
   },
   "minute_3": {
    "definition": "minute",
@@ -1092,7 +1094,7 @@
     8.46,
     -212
    ],
-   "guarded_by": "actor:clerk"
+   "dormant": true
   },
   "minute_4": {
    "definition": "minute",
@@ -1101,7 +1103,7 @@
     8.44,
     -204
    ],
-   "guarded_by": "actor:clerk"
+   "dormant": true
   },
   "minute_5": {
    "definition": "minute",
@@ -1110,7 +1112,7 @@
     8.4,
     -190
    ],
-   "guarded_by": "actor:clerk"
+   "dormant": true
   },
   "minute_6": {
    "definition": "minute",
@@ -1119,7 +1121,7 @@
     7.81,
     -232
    ],
-   "guarded_by": "actor:clerk"
+   "dormant": true
   },
   "lever_1": {
    "definition": "lever",
@@ -1533,6 +1535,28 @@
     -213
    ]
   ],
+  "rest_marks": [
+   [
+    -150,
+    19.59,
+    -213
+   ],
+   [
+    -158,
+    19.63,
+    -196
+   ],
+   [
+    -156,
+    19.57,
+    -235
+   ],
+   [
+    -144,
+    20.05,
+    -196
+   ]
+  ],
   "copies": [
    [
     -158,
@@ -1629,6 +1653,29 @@
      "definition": "imp",
      "count": 2,
      "at": "sides"
+    }
+   ]
+  },
+  {
+   "id": "hall_3",
+   "when": {
+    "wave_left": {
+     "wave": "hall_2",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "or_after_ms": 40000,
+   "spawn": [
+    {
+     "definition": "wheel",
+     "count": 3,
+     "at": "sides"
+    },
+    {
+     "definition": "copy",
+     "count": 2,
+     "at": "north"
     }
    ]
   },
@@ -1768,7 +1815,7 @@
    "id": "seed_south",
    "when": "manual",
    "repeat": {
-    "times": 4,
+    "times": 6,
     "every_ms": 600000
    },
    "spawn": [
@@ -1788,7 +1835,7 @@
    "id": "seed_west",
    "when": "manual",
    "repeat": {
-    "times": 4,
+    "times": 6,
     "every_ms": 600000
    },
    "spawn": [
@@ -1982,7 +2029,8 @@
    "target": {
     "waves": [
      "hall_1",
-     "hall_2"
+     "hall_2",
+     "hall_3"
     ]
    },
    "primary": true
@@ -2090,7 +2138,7 @@
    "target": {
     "actor": "sprout"
    },
-   "ms": 100000,
+   "ms": 130000,
    "pressure": {
     "within": 4,
     "damage": 1,
@@ -2373,6 +2421,12 @@
       "tag": "actor:hand"
      },
      "wait_ms": 1500
+    },
+    {
+     "wake": {
+      "tag": "kind:minute"
+     },
+     "wait_ms": 4000
     }
    ]
   },
@@ -2524,7 +2578,7 @@
      "phase": 4
     }
    ],
-   "max": 4,
+   "max": 6,
    "do": [
     {
      "spawn_wave": {
@@ -2683,6 +2737,12 @@
      "on": "actor:boss"
     },
     {
+     "drop_power_ups": {
+      "table": "healing",
+      "at": "rest_marks"
+     }
+    },
+    {
      "say": {
       "text_id": 7500053,
       "how": "green"
@@ -2715,6 +2775,12 @@
       "name": "lost_count"
      },
      "on": "actor:boss"
+    },
+    {
+     "drop_power_ups": {
+      "table": "healing",
+      "at": "rest_marks"
+     }
     },
     {
      "say": {

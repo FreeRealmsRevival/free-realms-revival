@@ -10,7 +10,7 @@ from team_dungeon_kit import PACKS, Texts, after, finish_kinds, wave, write
 
 FIGHT, DOOR = 3540001, 3540002
 KEEPER = 9790300010
-BOSS_HEALTH = 150000
+BOSS_HEALTH = 125000
 SEED_HEALTH = 100
 SOURCE = [{"kind": "reconstructed", "evidence": "(R) The Seal Under Briarheart: new content by this project, not part of the original game."}]
 WHY = "(R) The Seal Under Briarheart: numbers and timing chosen by us; the animation and the effect are the client's."
@@ -85,7 +85,7 @@ kinds = {
                 "rules": [{"id": "bark", "when": {"engaged": {}}, "if": [{"chance": 0.3}], "cooldown_ms": 15000,
                            "do": [say("Pick, pick, pick!", "He's nearly through!", "The Overlord hears you!")]}]}},
     "clerk": {"definition_id": 3540103, "name": "Elite Gloam Construct", "name_id": name["clerk"], "model_id": 3933,
-              "rank": "boss", "boss": True, "scale": 1.5, "behaviour": melee("trr_swipe", 4.0, 4.0, [
+              "rank": "boss", "boss": True, "scale": 1.5, "max_health": 52000, "behaviour": melee("trr_swipe", 4.0, 4.0, [
                   {"id": "hello", "when": {"spawned": {"after_ms": 500}}, "once": True,
                    "do": [say("NOBODY. PASSES. HERE.")]},
                   {"id": "stamp", "when": {"every": {"ms": 11000, "first_ms": 7000}}, "if": [{"health_above": 0}],
@@ -133,7 +133,7 @@ kinds = {
                      say("Tell the Overlord it was a very good lock.")]},
              ])},
     "hand": {"definition_id": 3540105, "name": "The Empowered Construct", "name_id": name["hand"], "model_id": 3933, "rank": "boss",
-             "boss": True, "scale": 1.9, "behaviour": melee("trr_swipe", 3.2, 4.5, [
+             "boss": True, "scale": 1.9, "max_health": 60000, "behaviour": melee("trr_swipe", 3.2, 4.5, [
                  # Nothing stops it while splinters are missing: one player leads it round, the others search.
                  {"id": "hello", "when": {"spawned": {"after_ms": 300}}, "once": True, "do": [
                      {"set": {"invulnerable": True}},
@@ -207,6 +207,7 @@ points = {
     "rest_bay": [[-118, 16.88, -223], [-121, 16.81, -226], [-112, 16.91, -222], [-108, 16.58, -224]],
     # 5. the great hall
     "heart": [[-150, 19.59, -213]],
+    "rest_marks": [[-150, 19.59, -213], [-158, 19.63, -196], [-156, 19.57, -235], [-144, 20.05, -196]],
     "copies": [[-158, 19.63, -196], [-144, 20.05, -196], [-156, 19.57, -235], [-146, 19.24, -240]],
 }
 
@@ -215,6 +216,7 @@ manual = "manual"
 waves = [
     wave("hall_1", {"player_within": {"point": "hall", "m": 24}}, [("wheel", 5, "south")]),
     wave("hall_2", after("hall_1", 1), [("wheel", 4, "north"), ("imp", 2, "sides")], or_after_ms=30000),
+    wave("hall_3", after("hall_2", 1), [("wheel", 3, "sides"), ("copy", 2, "north")], or_after_ms=40000),
     wave("winding", manual, [("wheel", 3, "sides")], repeat={"times": 5, "every_ms": 600000}),
     wave("walk_1", manual, [("wheel", 3, "walk_1"), ("imp", 1, "walk_1")]),
     wave("walk_2", after("walk_1", 1), [("wheel", 2, "walk_2"), ("copy", 2, "walk_2")]),
@@ -222,8 +224,8 @@ waves = [
     wave("walk_4", after("walk_3", 1), [("copy", 3, "walk_4"), ("imp", 1, "walk_4")]),
     wave("copies", manual, [("copy", 4, "copies")], repeat={"times": 2, "every_ms": 600000}),
     wave("heights", manual, [("wheel", 3, "heights_in"), ("imp", 1, "heights_out")], repeat={"times": 4, "every_ms": 600000}),
-    wave("seed_south", manual, [("nibbler", 3, "from_south"), ("imp", 1, "from_south")], repeat={"times": 4, "every_ms": 600000}),
-    wave("seed_west", manual, [("nibbler", 3, "from_west"), ("copy", 1, "from_west")], repeat={"times": 4, "every_ms": 600000}),
+    wave("seed_south", manual, [("nibbler", 3, "from_south"), ("imp", 1, "from_south")], repeat={"times": 6, "every_ms": 600000}),
+    wave("seed_west", manual, [("nibbler", 3, "from_west"), ("copy", 1, "from_west")], repeat={"times": 6, "every_ms": 600000}),
     wave("backwards", manual, [("wheel", 3, "copies")], repeat={"times": 5, "every_ms": 600000}),
     # Only larger groups meet these; no goal counts them.
     wave("heights_4", manual, [("copy", 2, "heights_out"), ("imp", 1, "heights_in")], repeat={"times": 3, "every_ms": 600000}),
@@ -237,7 +239,7 @@ waves = [
     wave("copies_7", manual, [("copy", 4, "copies")], repeat={"times": 2, "every_ms": 600000}),
 ]
 objectives = [
-    {"id": "wheels", "kind": "defeat", "text_id": t("Drive back the Gloam"), "target": {"waves": ["hall_1", "hall_2"]}, "primary": True},
+    {"id": "wheels", "kind": "defeat", "text_id": t("Drive back the Gloam"), "target": {"waves": ["hall_1", "hall_2", "hall_3"]}, "primary": True},
     {"id": "posts", "kind": "hold", "text_id": t("Stand at the Seal Stones together"), "target": {"point": "posts"}, "primary": True},
     {"id": "clerk", "kind": "defeat", "text_id": t("Defeat the Elite Gloam Construct"), "target": {"actor": "clerk"}, "primary": True,
      "checkpoint": {"at": [2, 14.18, -100], "heading": [0.7, 0, -0.7]}},
@@ -251,7 +253,7 @@ objectives = [
      "checkpoint": {"at": [-62, 18.61, -197], "heading": [-1, 0, 0]}},
     {"id": "reach_bay", "kind": "reach", "text_id": t("Go up to Darkthorne in the pass"), "target": {"point": "bay"}, "primary": True},
     {"id": "seed", "kind": "defend", "text_id": t("Defend Darkthorne while she renews the seal"), "target": {"actor": "sprout"},
-     "ms": 100000, "pressure": {"within": 4, "damage": 1, "every_ms": 1000}, "primary": True,
+     "ms": 130000, "pressure": {"within": 4, "damage": 1, "every_ms": 1000}, "primary": True,
      "checkpoint": {"at": [-112, 16.91, -222], "heading": [-1, 0, 0]}},
     {"id": "council", "kind": "defeat", "text_id": t("Defeat Latchwick, the Gloam Locksmith"), "target": {"actor": "boss"}, "primary": True,
      "delay_ms": 2500, "checkpoint": {"at": [-162, 20.24, -205], "heading": [-0.8, 0, 0.6]}},
@@ -283,7 +285,9 @@ script = [
         tell("You can't hurt the big one yet! One of you lead it away. The rest, splinters!", wait=6500),
         {"phase": {"n": 6}}]},
     {"id": "hand_in", "when": {"player_within": {"point": "heights", "m": 24}}, "if": [{"phase": 6}], "once": True, "do": [
-        {"wake": {"tag": "actor:hand"}, "wait_ms": 1500}]},
+        {"wake": {"tag": "actor:hand"}, "wait_ms": 1500},
+        # The splinters come after it. A quick group that had them all before it stood there could never hurt it.
+        {"wake": {"tag": "kind:minute"}, "wait_ms": 4000}]},
     {"id": "heights", "when": {"every": {"ms": 18000, "first_ms": 1000}}, "if": [{"phase": 6}, {"tag_alive": {"tag": "actor:hand", "min": 1}}],
      "max": 4, "do": [{"spawn_wave": {"id": "heights"}, "wait_ms": 4000}]},
     {"id": "heights_4", "when": {"every": {"ms": 24000, "first_ms": 9000}},
@@ -297,7 +301,7 @@ script = [
     {"id": "plant", "when": {"objective_done": {"id": "reach_bay"}}, "once": True, "do": [
         tell("I need my hands for the seal. They're coming from both sides. Split up!", "actor:sprout", wait=1000),
         {"phase": {"n": 4}, "wait_ms": 7000}]},
-    {"id": "seed_south", "when": {"every": {"ms": 21000, "first_ms": 500}}, "if": [{"phase": 4}], "max": 4, "do": [
+    {"id": "seed_south", "when": {"every": {"ms": 21000, "first_ms": 500}}, "if": [{"phase": 4}], "max": 6, "do": [
         {"spawn_wave": {"id": "seed_south"}}, {"spawn_wave": {"id": "seed_west"}, "wait_ms": 6000}]},
     {"id": "phase_2", "when": {"objective_done": {"id": "seed"}}, "once": True, "do": [
         {"phase": {"n": 2}}, rest("rest_bay"),
@@ -310,7 +314,7 @@ script = [
         {"phase": {"n": 10 + n}}, {"spawn_wave": {"id": "copies"}, "wait_ms": 1500},
         tell("The marks! Stand on them, all together!", "actor:sprout", wait=1000)]} for n in (1, 2)),
     *({"id": f"clocks_held_{n}", "when": {"signal": {"name": "held:clocks"}}, "if": [{"phase": 10 + n}], "do": [
-        {"phase": {"n": 7 + n}}, {"signal": {"name": "lost_count"}, "on": "actor:boss"},
+        {"phase": {"n": 7 + n}}, {"signal": {"name": "lost_count"}, "on": "actor:boss"}, rest("rest_marks"),
         tell("It's shut again! Get him now!", "actor:sprout", wait=500)]} for n in (1, 2)),
     {"id": "backwards", "when": {"every": {"ms": 16000, "first_ms": 8000}}, "if": [{"phase": 8}], "max": 5, "do": [
         {"spawn_wave": {"id": "backwards"}}]},
@@ -356,7 +360,7 @@ fight = {
               "exit_door": [-214, 18.82, -160]},
     "rules": {"grow_with_level": True, "group_max": 10, "time_limit_s": 0, "retry": True, "recover_s": 8,
               "score": {"per_enemy": 300, "per_knockout_left": 0, "knockout_penalty": 0, "quick_value": 100000, "quick_loss_per_s": 100},
-              "team": {"health_per_player": 80, "damage_per_player": 10, "lives_per_player": 2, "restarts": 10,
+              "team": {"health_per_player": 95, "damage_per_player": 10, "lives_per_player": 2, "restarts": 10,
                        "least_share": 25, "full_rewards_per_day": 1, "repeat_percent": 25, "keep_s": 180}},
     "kinds": {**kinds, "door": {"definition_id": 3540130, "name": "The Seal Under Briarheart", "name_id": t("The Seal Under Briarheart"), "model_id": 251, "rank": "object"}},
     "actors": {
@@ -369,7 +373,7 @@ fight = {
         "shoot": {"definition": "shoot", "at": [-226, 18.16, -154]},
         "treasure": {"definition": "chest", "at": [-223, 18.16, -152], "heading": 0.8, "guarded_by": "actor:boss",
                      "guarded_text_id": t("It won't open until you beat Latchwick.")},
-        **{f"minute_{i + 1}": {"definition": "minute", "at": at, "guarded_by": "actor:clerk"} for i, at in enumerate(minutes)},
+        **{f"minute_{i + 1}": {"definition": "minute", "at": at, "dormant": True} for i, at in enumerate(minutes)},
         **{f"lever_{i + 1}": {"definition": "lever", "at": at} for i, at in enumerate(levers)},
         **{f"clock_{i + 1}": {"definition": "clock", "at": at} for i, at in enumerate(clocks)},
     },
