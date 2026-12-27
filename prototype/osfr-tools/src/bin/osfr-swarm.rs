@@ -561,7 +561,7 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
                     // With `--door yes`: what the login server would have said.
                     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |time| time.as_secs());
                     let closed = door.and_then(|accounts| Report::read(accounts, now))
-                        .and_then(|report| report.refuses(Some(n as u64 + 1), &Coming::default()));
+                        .and_then(|report| report.refuses(Some(n as u64 + 1), std::net::Ipv4Addr::LOCALHOST.into(), &Coming::default()));
                     if let Some(closed) = closed {
                         let why = if closed == Closed::Busy { "turned away: too much load" } else { "turned away: full" };
                         *refused.lock().unwrap_or_else(PoisonError::into_inner).entry(why.into()).or_default() += 1;

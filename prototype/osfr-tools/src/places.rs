@@ -5,6 +5,7 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     fs::{self, File},
     io::{self, Write},
+    net::IpAddr,
     path::{Path, PathBuf},
     time::{Duration, Instant},
 };
@@ -54,17 +55,23 @@ impl Report {
 
     /// Taken places and all places, never more taken than there are: what decides about "full", for whoever shows it.
     pub fn players(&self, coming: &Coming) -> (u32, u32) {
-        let players = self.here.len() + coming.0.keys().filter(|id| !self.here.contains(id)).count();
+        self.taken(coming, None)
+    }
+
+    /// As somebody at the address `from` finds it: all who come from there count.
+    fn taken(&self, coming: &Coming, from: Option<IpAddr>) -> (u32, u32) {
+        let counts = |(id, one): &(&u64, &One)| !self.here.contains(id) && (one.kept || Some(one.from) == from);
+        let players = self.here.len() + coming.0.iter().filter(counts).count();
         let wire = |n: usize| u32::try_from(n).unwrap_or(u32::MAX);
         (wire(players.min(self.places)), wire(self.places))
     }
 
-    /// Why `account` (`None`: a new one) cannot come in now. Whoever is in, or on the way in, always can.
-    pub fn refuses(&self, account: Option<u64>, coming: &Coming) -> Option<Closed> {
-        if account.is_some_and(|id| self.here.contains(&id) || coming.0.contains_key(&id)) {
+    /// Why `account` (`None`: a new one) cannot come in now. Whoever is in, or has a place on the way in, always can.
+    pub fn refuses(&self, account: Option<u64>, from: IpAddr, coming: &Coming) -> Option<Closed> {
+        if account.is_some_and(|id| self.here.contains(&id) || coming.0.get(&id).is_some_and(|one| one.kept)) {
             return None;
         }
-        let (players, places) = self.players(coming);
+        let (players, places) = self.taken(coming, Some(from));
         if players >= places {
             return Some(Closed::Full { players, places });
         }
@@ -79,25 +86,44 @@ const LOADING: Duration = Duration::from_secs(2 * 60);
 /// (R) Making a character may take its time, but a place is not kept for ever.
 const LONGEST: Duration = Duration::from_secs(20 * 60);
 
-/// Accounts that were let in and are not on the game server yet: since when, and until when their place is kept.
+/// (R) So many places are kept for one address while its players are on the way in. More of them come in at the same
+/// time as long as there is room, but the last places of a server are not kept for them. Who has arrived does not count.
+const KEPT_FOR_ONE_ADDRESS: usize = 4;
+
+/// Accounts that were let in and are not on the game server yet.
 #[derive(Debug, Default)]
-pub struct Coming(BTreeMap<u64, (Instant, Instant)>);
+pub struct Coming(BTreeMap<u64, One>);
+
+#[derive(Debug)]
+struct One {
+    from: IpAddr,
+    /// Of its first login: another one does not keep the place for longer.
+    since: Instant,
+    until: Instant,
+    /// Whether a place is kept for it.
+    kept: bool,
+}
 
 impl Coming {
-    pub fn let_in(&mut self, account: u64, now: Instant) {
-        self.0.insert(account, (now, now + STARTING));
+    pub fn let_in(&mut self, account: u64, from: IpAddr, now: Instant) {
+        let others = self.0.iter().filter(|(id, one)| **id != account && one.from == from && one.kept).count();
+        let one = self.0.entry(account).or_insert(One { from, since: now, until: now, kept: false });
+        one.until = (now + STARTING).min(one.since + LONGEST);
+        if !one.kept {
+            (one.from, one.kept) = (from, others < KEPT_FOR_ONE_ADDRESS);
+        }
     }
 
     /// The account is on the character screens.
     pub fn choosing(&mut self, account: u64, now: Instant) {
-        if let Some((since, until)) = self.0.get_mut(&account) {
-            *until = (now + LOADING).min(*since + LONGEST);
+        if let Some(one) = self.0.get_mut(&account) {
+            one.until = (now + LOADING).min(one.since + LONGEST);
         }
     }
 
     /// Who has arrived needs no kept place, and gets none after leaving.
     pub fn expire(&mut self, here: &BTreeSet<u64>, now: Instant) {
-        self.0.retain(|account, (_, until)| *until > now && !here.contains(account));
+        self.0.retain(|account, one| one.until > now && !here.contains(account));
     }
 }
 
@@ -105,36 +131,69 @@ impl Coming {
 mod tests {
     use super::*;
 
+    const HOME: IpAddr = IpAddr::V4(std::net::Ipv4Addr::new(192, 0, 2, 7));
+    const AWAY: IpAddr = IpAddr::V4(std::net::Ipv4Addr::new(192, 0, 2, 8));
+
     #[test]
     fn a_full_server_keeps_places_for_who_is_in_or_coming_but_not_for_ever() {
         let (start, minutes) = (Instant::now(), |n: u64| Duration::from_secs(60 * n));
         let mut report = Report { at: 100, places: 3, busy: false, here: [1, 2].into() };
         let mut coming = Coming::default();
-        assert_eq!(report.refuses(Some(3), &coming), None);
-        coming.let_in(3, start);
+        assert_eq!(report.refuses(Some(3), AWAY, &coming), None);
+        coming.let_in(3, HOME, start);
         let full = Some(Closed::Full { players: 3, places: 3 });
-        assert_eq!(report.refuses(Some(4), &coming), full);
-        assert_eq!(report.refuses(None, &coming), full, "a new player");
+        assert_eq!(report.refuses(Some(4), AWAY, &coming), full);
+        assert_eq!(report.refuses(None, AWAY, &coming), full, "a new player");
         for known in [1, 2, 3] {
-            assert_eq!(report.refuses(Some(known), &coming), None, "{known} has a place");
+            assert_eq!(report.refuses(Some(known), AWAY, &coming), None, "{known} has a place");
         }
         // At the character screens for as long as it likes: the place goes after twenty minutes.
         for minute in 0..25 {
             coming.expire(&report.here, start + minutes(minute));
             coming.choosing(3, start + minutes(minute));
-            assert_eq!(report.refuses(Some(4), &coming).is_some(), minute < 20, "minute {minute}");
+            // Another login does not begin the time anew.
+            if minute == 15 {
+                coming.let_in(3, HOME, start + minutes(minute));
+            }
+            assert_eq!(report.refuses(Some(4), AWAY, &coming).is_some(), minute < 20, "minute {minute}");
         }
         // Too busy: only those who have a place.
         report.busy = true;
-        assert_eq!(report.refuses(Some(4), &coming), Some(Closed::Busy));
-        assert_eq!(report.refuses(Some(1), &coming), None);
+        assert_eq!(report.refuses(Some(4), AWAY, &coming), Some(Closed::Busy));
+        assert_eq!(report.refuses(Some(1), AWAY, &coming), None);
         // Arrived, then left: nothing is kept.
-        coming.let_in(1, start);
+        coming.let_in(1, HOME, start);
         coming.expire(&report.here, start);
         report.here.clear();
         report.places = 1;
         report.busy = false;
-        assert_eq!(report.refuses(Some(4), &coming), None);
+        assert_eq!(report.refuses(Some(4), AWAY, &coming), None);
+    }
+
+    #[test]
+    fn one_address_keeps_four_places_and_more_only_while_there_is_room() {
+        let start = Instant::now();
+        let mut report = Report { at: 100, places: 8, busy: false, here: [1].into() };
+        let mut coming = Coming::default();
+        for account in 11..18 {
+            assert_eq!(report.refuses(Some(account), HOME, &coming), None, "{account}: a family of seven comes in at once");
+            coming.let_in(account, HOME, start);
+        }
+        let full = Some(Closed::Full { players: 8, places: 8 });
+        assert_eq!(report.refuses(Some(18), HOME, &coming), full, "no more from there than there is room");
+        for account in 21..24 {
+            assert_eq!(report.refuses(Some(account), AWAY, &coming), None, "{account}: four are kept, not seven");
+            coming.let_in(account, AWAY, start);
+        }
+        assert_eq!(report.refuses(Some(24), AWAY, &coming), full);
+        assert_eq!(report.refuses(Some(11), HOME, &coming), None, "one of the four");
+        assert_eq!(report.refuses(Some(17), HOME, &coming), full, "without a kept place it is as for everybody");
+        // Those who play do not count: with four of the house inside, the next four are kept.
+        report.places = 16;
+        report.here.extend(11..15);
+        coming.expire(&report.here, start);
+        coming.let_in(15, HOME, start);
+        assert_eq!(report.players(&coming), (9, 16));
     }
 
     #[test]

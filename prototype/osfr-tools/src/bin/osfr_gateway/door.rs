@@ -112,8 +112,9 @@ fn here(world: &SharedWorld, sessions: &SessionMap) -> BTreeSet<u64> {
 /// The login server has judged by the same count and the same rule before it let the player go on; this is for whoever
 /// took longer than their place was kept.
 pub(super) fn refuse_full(world: &SharedWorld, sessions: &SessionMap, account: u64, staff: bool) -> Result<(), &'static str> {
+    let nobody = std::net::Ipv4Addr::UNSPECIFIED.into(); // The address matters only for those on the way in.
     let report = Report { places: world.places, here: here(world, sessions), ..Report::default() };
-    if staff || report.refuses(Some(account), &Coming::default()).is_none() { Ok(()) } else { Err("the server is full") }
+    if staff || report.refuses(Some(account), nobody, &Coming::default()).is_none() { Ok(()) } else { Err("the server is full") }
 }
 
 /// Whoever leaves in the ordinary way, or was sent out, gives the place back at once. A new login that replaces a silent
