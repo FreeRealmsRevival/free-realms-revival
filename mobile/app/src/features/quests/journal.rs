@@ -43,7 +43,7 @@ impl Journal {
     pub fn draw(&mut self, ui: &mut Ui, book: &Book) -> (Option<Wish>, bool) {
         ui.cover(Rect { min: Vec2::ZERO, max: ui.screen.size });
         let (frame, _) = old::place(ui, false);
-        let (mut body, closed) = old::window(ui, frame, "Quests", "");
+        let (mut body, closed) = old::window(ui, frame, "Quests", None);
         let quests = Icon::file("icon_ui_gamedock_quests.dds");
         let kinds = [(quests.clone(), "Active"), (Icon::file(DONE), "Finished")];
         old::choose(ui, &mut body, "quests.kinds", &kinds, false, &mut self.tab);

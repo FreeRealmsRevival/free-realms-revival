@@ -1,13 +1,11 @@
 //! The bag, the outfit and the item bar of four. The bag shows the player's own figure beside the
 //! items, so that what is put on is seen at once.
 use crate::{
-    classic::Socket,
+    classic::{Socket, window as old},
     feature::{Entry, Feature, Game},
-    fonts::Face,
-    hud::{Color, GOLD, Rect, WHITE},
+    hud::{Color, Rect, WHITE},
     icons::Icon,
-    look,
-    ui::{FAINT, GAP, ROW, Spot, TEXT, Ui},
+    ui::{FAINT, GAP, ROW, Spot, Ui},
 };
 use freerealms_net::{
     text,
@@ -199,33 +197,15 @@ pub(super) fn icon(items: &Items, item: i32, tint: i32) -> Icon {
     items.definitions.get(&item).map_or(Icon::Set(0), |what| Icon::item(what.icon, tint, what.icon_tint))
 }
 
-/// A frame for the right of the screen, with a title, the player's coins and a way back; gives the
-/// room inside and whether the way back was taken.
-pub(super) fn side_window(ui: &mut Ui, title: &str, coins: u32) -> (Rect, Rect, bool) {
-    side_window_for(ui, title, &format!("{} coins", thousands(coins)))
-}
-
-/// The same, for another kind of money.
-pub(super) fn side_window_for(ui: &mut Ui, title: &str, money: &str) -> (Rect, Rect, bool) {
-    let safe = ui.safe();
-    // The list and the details stand side by side in it; a phone needs more of its width for them.
-    let wide = (safe.size().x * 0.64).max((safe.size().x - 230.0).min(560.0)).clamp(360.0_f32.min(safe.size().x), 680.0);
-    let mut free = Rect { min: Vec2::ZERO, max: ui.screen.size };
-    let mut frame = safe;
-    let frame = frame.right(wide);
-    free.max.x = frame.min.x;
+/// A window over the whole screen with the player's coins, the kinds of its things in the column at the left and a
+/// card for the chosen one at the right. Gives the room for the list and for the card, and whether the X was pressed.
+pub(super) fn split(ui: &mut Ui, title: &str, coins: u32, kinds: &[(Icon, &str)], tab: &mut usize) -> (Rect, Rect, bool) {
     ui.cover(Rect { min: Vec2::ZERO, max: ui.screen.size });
-    ui.panel(frame);
-    let mut body = look::inside(frame);
-    let mut head = body.top(ROW);
-    body.top(GAP);
-    let back = head.left(ROW);
-    let back = look::back(ui, back);
-    let wide = ui.hud.width(Face::Bold, TEXT, money) + GAP;
-    ui.line(head.right(wide.max(130.0)), Face::Bold, TEXT, GOLD, money, 1.0);
-    head.left(GAP);
-    ui.line(head, Face::Title, 22.0, GOLD, title, 0.0);
-    (body, free, back)
+    let (frame, _) = old::place(ui, false);
+    let (mut body, closed) = old::window(ui, frame, title, old::coins(&thousands(coins)));
+    old::choose(ui, &mut body, title, kinds, false, tab);
+    let card = old::beside(ui, &mut body);
+    (body, card, closed)
 }
 
 pub(super) fn thousands(number: u32) -> String {
@@ -249,15 +229,8 @@ pub(super) fn note(ui: &mut Ui, body: &mut Rect, color: Color, text: &str) {
 
 /// Picture, name and the one line that says what it is.
 pub(super) fn describe(ui: &mut Ui, body: &mut Rect, items: &Items, what: &Definition, tint: i32) {
-    let mut head = body.top(48.0);
-    ui.icon(head.left(48.0), &Icon::item(what.icon, tint, what.icon_tint));
-    head.left(GAP);
-    let color = rarity(what);
-    let name = items.name(what.id);
-    let high = if ui.hud.width(Face::Bold, 16.0, &name) > head.size().x { 32.0 } else { 26.0 };
-    ui.two_lines(head.top(high), Face::Bold, 16.0, color, &name);
-    ui.text(head, FAINT, &facts(what).unwrap_or_default());
-    body.top(GAP);
+    let about = facts(what).unwrap_or_default();
+    old::entitled(ui, body, &Icon::item(what.icon, tint, what.icon_tint), (&items.name(what.id), rarity(what)), &about);
 }
 
 pub(super) fn rarity(what: &Definition) -> Color {
@@ -284,11 +257,13 @@ pub(super) fn facts(what: &Definition) -> Option<String> {
 
 /// The item's own description.
 pub(super) fn words(ui: &mut Ui, key: &str, body: Rect, what: &Definition) {
-    let words = text(what.description).unwrap_or_default();
-    let high = ui.measure(body.size().x - 8.0, &words);
-    ui.scroll(key, body, high, |ui, body| {
-        ui.paragraph(body, FAINT, &words);
-    });
+    prose(ui, key, body, &text(what.description).unwrap_or_default());
+}
+
+/// Words that can be scrolled where they need more room.
+pub(super) fn prose(ui: &mut Ui, key: &str, body: Rect, words: &str) {
+    let high = ui.measure(body.size().x - 8.0, words);
+    ui.scroll(key, body, high, |ui, body| _ = ui.paragraph(body, FAINT, words));
 }
 
 impl Feature for Bag {

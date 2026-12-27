@@ -1,6 +1,6 @@
 //! What is heard: the place, everyone in it, and the two volumes the player sets.
 use crate::{
-    classic::Socket,
+    classic::{Socket, window::Frame},
     feature::{Entry, Feature, Game},
     hud::WHITE,
     icons::Icon,
@@ -9,6 +9,7 @@ use crate::{
 };
 use glam::Vec2;
 
+const GEAR: &str = "img6220800788711159595.dds";
 const SCREEN: &str = "volumes";
 /// (R) What always sounds, such as a fire, is asked about up to here. Few carry farther.
 const EARSHOT: f32 = 60.0;
@@ -53,14 +54,14 @@ impl Feature for Sound {
     }
 
     fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
-        let gear = Icon::file("img6220800788711159595.dds");
+        let gear = Icon::file(GEAR);
         if game.desk.calm() && ui.dock(Spot::Settings, "Settings", (Socket::Bare, Some(&gear)), (0, 0.0)) {
             game.open(SCREEN);
         }
     }
 
     fn screen(&mut self, game: &mut Game, _: &'static str, ui: &mut Ui) {
-        let mut body = ui.window("Settings", Vec2::new(420.0, 290.0));
+        let mut body = ui.window_in(&Frame::Crest(Icon::file(GEAR)), "Settings", Vec2::new(480.0, 340.0));
         let mut row = body.bottom(ROW);
         let always = game.input.guide.always();
         if ui.button(row.right(76.0), if always { "On" } else { "Off" }) {

@@ -12,7 +12,7 @@ mod questions;
 mod trade;
 
 use crate::{
-    classic::{self, Socket},
+    classic::{self, Socket, window::Frame},
     feature::{Action, Entry, Feature, Game},
     fonts::Face,
     hud::{GOLD, Rect, WHITE},
@@ -341,7 +341,7 @@ impl Social {
     /// The way around in somebody's world.
     fn hub(&mut self, game: &mut Game, ui: &mut Ui) {
         let Some(place) = worlds::visiting() else { return };
-        let mut body = ui.window("Playing with others", Vec2::new(620.0, 400.0));
+        let mut body = ui.window_in(&Frame::Social(Icon::file(PEOPLE)), "Playing with others", Vec2::new(620.0, 400.0));
         let mut foot = body.bottom(ROW);
         body.bottom(GAP);
         ui.text(body.top(24.0), FAINT, &format!("You're in the world at {place}. Your own world is saved for when you come back."));
@@ -374,7 +374,7 @@ impl Social {
         let (guid, name) = self.who.clone();
         let shown = star(&name);
         let me = game.me();
-        let mut body = ui.window(&shown, GRID);
+        let mut body = ui.window_in(&Frame::Social(Icon::file(PEOPLE)), &shown, GRID);
         let near = game.distance(guid).is_some_and(|away| away < REACH);
         let standing = self.circle.standing(guid);
         if !standing.is_empty() {

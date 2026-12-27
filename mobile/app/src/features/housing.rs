@@ -2,6 +2,7 @@
 //! floors. What the server has confirmed is `Standing::piece`; what the player sees while a finger
 //! moves it is `Standing::shown`.
 use crate::{
+    classic::window::Frame,
     cast::View,
     feature::{Entry, Feature, Game},
     fonts::Face,
@@ -561,7 +562,7 @@ impl Housing {
     // --- on the screen ---
 
     fn list(&mut self, game: &mut Game, ui: &mut Ui) {
-        let mut body = ui.window("My houses", Vec2::new(560.0, 420.0));
+        let mut body = ui.window_in(&Frame::Crest(Icon::Image(CONDO)), "My houses", Vec2::new(560.0, 420.0));
         if !std::mem::replace(&mut self.asked, true) {
             game.send(&housing::houses());
         }

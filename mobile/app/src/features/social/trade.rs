@@ -5,6 +5,8 @@
 //! holds the offers it was asked about: any change takes the question away, and says so.
 //! A gift is a trade in which the other gives nothing: the server has no other way.
 use crate::{
+    icons::Icon,
+    classic::window::{COIN, Frame},
     feature::Game,
     features::bag,
     fonts::Face,
@@ -257,7 +259,7 @@ impl Trade {
         };
         let name = deal.with.shown();
         let title = if deal.gift { format!("A gift for {name}") } else { format!("Trade with {name}") };
-        let mut body = ui.window(&title, super::GRID);
+        let mut body = ui.window_in(&Frame::Dome(Icon::file(COIN)), &title, super::GRID);
         let clear = deal.is_clear(items);
         if !clear {
             // The time to look begins when there is something to see.

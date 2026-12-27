@@ -1,6 +1,7 @@
 //! The bank: a banker or a Storage Vault opens it, and things go in and out of it.
-use super::bag::{describe, icon, note, side_window, with, words};
+use super::bag::{describe, icon, note, split, with, words};
 use crate::{
+    classic::window as old,
     feature::{Feature, Game},
     icons::Icon,
     ui::{FAINT, GAP, ROW, Ui},
@@ -52,28 +53,25 @@ impl Feature for Bank {
     }
 
     fn screen(&mut self, game: &mut Game, _: &'static str, ui: &mut Ui) {
-        let (mut body, _, back) = side_window(ui, "Bank", self.items.coins);
-        if back {
+        let tab = self.tab;
+        let kinds = [(Icon::Image(397), "Deposit"), (Icon::file("icon_category_equipment_chest_32.dds"), "Withdraw")];
+        let (mut body, mut side, closed) = split(ui, "Bank", self.items.coins, &kinds, &mut self.tab);
+        if closed {
             game.close(MAIN);
         }
-        let tab = self.tab;
-        ui.tabs(body.top(ROW), &["Deposit", "Withdraw"], &mut self.tab);
         if self.tab != tab {
             self.chosen = None;
         }
-        body.top(GAP);
         if let Some((used, places)) = self.items.bank {
             ui.bar(body.bottom(20.0), used as f32 / places.max(1) as f32, [0.3, 0.6, 0.9, 1.0], &format!("{used} of {places} slots used"));
             body.bottom(GAP);
         }
         let chosen = self.chosen.and_then(|id| self.items.stacks.get(&id)).copied();
         if let Some(stack) = chosen.filter(|stack| self.here(stack) > 0) {
-            let mut side = body.right(body.size().x * 0.5);
-            body.right(GAP);
             let most = self.here(&stack).min(i32::MAX as u32);
             self.count = self.count.clamp(1, most);
             let label = if self.tab == 0 { "Deposit" } else { "Withdraw" };
-            if ui.button_if(stack.rented_until.is_none(), side.bottom(ROW), label) {
+            if old::green(ui, side.bottom(ROW), label, stack.rented_until.is_none()) {
                 let count = self.count as i32;
                 game.send(&items::bank(game.me(), stack.id, if self.tab == 0 { count } else { -count }));
             }
@@ -96,7 +94,10 @@ impl Feature for Bank {
                 describe(ui, &mut side, &self.items, what, stack.tint);
                 words(ui, "bank.words", side, what);
             }
+        } else {
+            ui.empty(side, &kinds[self.tab.min(1)].0, "Pick an item to move.");
         }
+        let body = old::sunk(ui, body);
         let here = self.items.stacks.values().rev().filter(|stack| self.here(stack) > 0);
         let shown: Vec<Stack> = here.copied().collect();
         if shown.is_empty() {

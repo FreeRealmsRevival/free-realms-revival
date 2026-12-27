@@ -35,7 +35,7 @@ impl Bag {
         if worn {
             self.figure.show(game, ui, free);
         }
-        let (mut body, closed) = old::window(ui, frame, if worn { "Character" } else { "Stuff" }, &thousands(self.items.coins));
+        let (mut body, closed) = old::window(ui, frame, if worn { "Character" } else { "Stuff" }, old::coins(&thousands(self.items.coins)));
         if closed {
             game.close(MAIN);
         }

@@ -2,6 +2,7 @@
 //! list, the slot of an item. Where a picture is missing, a plain box in its colour stands there.
 use super::{cut, piece, stretched};
 use crate::{
+    classic,
     fonts::Face,
     hud::{Color, GOLD, Rect, WHITE},
     icons::Icon,
@@ -39,9 +40,72 @@ pub fn plainly(ui: &mut Ui, write: impl FnOnce(&mut Ui)) {
     ui.hud.shadow = shadow;
 }
 
+/// The big windows of the original, each for its own kind of thing.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Frame {
+    /// Dark, with an orange rim and vines: the bag, jobs, quests, games.
+    Vine,
+    /// Blue, with a silver crest at the top around this picture: the options, the houses.
+    Crest(Icon),
+    /// Blue, with a high round top for this picture: trading.
+    Dome(Icon),
+    /// Blue, with a golden ribbon and stars: what one has won.
+    Stars,
+    /// Purple, with an orange title and this picture in its corner: friends and chat.
+    Social(Icon),
+}
+
+/// A money: its picture and how much of it.
+pub type Purse<'a> = Option<(Icon, &'a str)>;
+
+/// Coins.
+pub fn coins(amount: &str) -> Purse<'_> {
+    Some((Icon::file(COIN), amount))
+}
+
+/// The window in its frame, with the wooden X at the right; the room inside, and whether the X was pressed.
+pub fn framed(ui: &mut Ui, frame: &Frame, rect: Rect, title: &str) -> (Rect, bool) {
+    ui.block(rect);
+    let high = rect.size().y;
+    match frame {
+        Frame::Vine => window(ui, rect, title, None),
+        Frame::Social(icon) => {
+            let (words, mut body) = classic::side_panel(ui, Rect { min: rect.min + vec2(0.0, 6.0), max: rect.max - vec2(6.0, 0.0) }, icon);
+            ui.line(Rect { min: vec2(words.min.x + 60.0, words.min.y), max: words.max - vec2(ROW, 0.0) }, Face::Title, 17.0, WHITE, title, 0.0);
+            body.top(6.0);
+            (body, cross(ui, vec2(rect.max.x - 20.0, rect.min.y + 24.0)))
+        }
+        Frame::Crest(icon) | Frame::Dome(icon) => {
+            let crest = matches!(frame, Frame::Crest(_));
+            // The crest keeps its shape in the middle: only what lies beside it is stretched.
+            let (file, size, side) = if crest { ("img10332024976223254540.dds", 1024.0, [70.0, 190.0]) } else { ("img7032295591758454858.dds", 512.0, [50.0, 135.0]) };
+            let half = size * 0.5;
+            let (mut far, near) = (rect, rect.size().x * 0.5);
+            let left = far.left(near);
+            let part = |from: f32, to: f32, edges| cut([size; 2], [from, 0.0], [to, size], edges);
+            piece(ui, left, file, part(0.0, half, [side[0], half, side[1], half]), high / size, SUNKEN);
+            piece(ui, far, file, part(half, size, [side[1], half, side[0], half]), high / size, SUNKEN);
+            let (at, wide) = if crest { (0.052, 0.062) } else { (0.075, 0.12) };
+            ui.icon(Rect::around(vec2(rect.center().x, rect.min.y + at * high), Vec2::splat(wide * high)), icon);
+            let mut body = Rect { min: rect.min + vec2(0.035 * high, 0.125 * high), max: rect.max - vec2(0.035 * high, 0.06 * high) };
+            let closed = cross(ui, vec2(rect.max.x - 24.0, rect.min.y + 0.125 * high + 6.0));
+            let head = body.top(26.0);
+            heading(ui, rect, head, rect.max.x - 50.0, title, None);
+            (body, closed)
+        }
+        Frame::Stars => {
+            whole(ui, rect, "img14664375351154498140.dds", [512.0; 2], [150.0, 150.0], SUNKEN);
+            let ribbon = Rect { min: rect.min + vec2(0.2 * high, 0.012 * high), max: vec2(rect.max.x - 0.2 * high, rect.min.y + 0.14 * high) };
+            plainly(ui, |ui| ui.line(ribbon, Face::Title, 22.0, look::DARK, title, 0.5));
+            let body = Rect { min: rect.min + vec2(0.05 * high, 0.19 * high), max: rect.max - vec2(0.05 * high, 0.06 * high) };
+            (body, cross(ui, vec2(rect.max.x - 22.0, rect.min.y + 0.19 * high)))
+        }
+    }
+}
+
 /// Over the whole screen or a part of it: the money at the left, the title in the middle, the wooden X at the
 /// right. The room inside, and whether the X was pressed.
-pub fn window(ui: &mut Ui, rect: Rect, title: &str, coins: &str) -> (Rect, bool) {
+pub fn window(ui: &mut Ui, rect: Rect, title: &str, purse: Purse) -> (Rect, bool) {
     ui.block(rect);
     whole(ui, rect, "img10914970474104458708.dds", [1024.0; 2], [205.0, 195.0], NIGHT);
     let texel = rect.size().y / 1024.0;
@@ -49,16 +113,16 @@ pub fn window(ui: &mut Ui, rect: Rect, title: &str, coins: &str) -> (Rect, bool)
     let closed = cross(ui, corner);
     let mut body = Rect { min: rect.min + vec2(40.0, 20.0) * texel, max: rect.max - vec2(40.0, 62.0) * texel };
     let head = body.top(34.0);
-    heading(ui, rect, head, corner.x - 24.0, title, coins);
+    heading(ui, rect, head, corner.x - 24.0, title, purse);
     (body, closed)
 }
 
 /// The title in the middle of the window, and the money before it. A long title takes the room that is left.
-fn heading(ui: &mut Ui, frame: Rect, mut head: Rect, end: f32, title: &str, coins: &str) {
+fn heading(ui: &mut Ui, frame: Rect, mut head: Rect, end: f32, title: &str, purse: Purse) {
     head.left(10.0);
-    if !coins.is_empty() {
+    if let Some((picture, coins)) = purse {
         let coin = head.left(17.0);
-        ui.icon(Rect::around(coin.center(), Vec2::splat(17.0)), &Icon::file(COIN));
+        ui.icon(Rect::around(coin.center(), Vec2::splat(17.0)), &picture);
         head.left(5.0);
         let wide = ui.hud.width(Face::Bold, TEXT, coins) + GAP;
         ui.line(head.left(wide), Face::Bold, TEXT, WHITE, coins, 0.0);
@@ -313,6 +377,23 @@ pub fn card(ui: &mut Ui, rect: Rect) -> Rect {
     ui.hud.rounded(rect, rect.size().y * 0.04, [0.42, 0.58, 0.82, 0.9]);
     whole(ui, rect.shrink(1.5), "img4950390258280685282.dds", [256.0, 512.0], [28.0, 28.0], SUNKEN);
     rect.shrink(8.0)
+}
+
+/// What a card is about: its picture in the dark frame, its name and a word on it, and a line below.
+pub fn entitled(ui: &mut Ui, card: &mut Rect, icon: &Icon, (name, color): (&str, Color), about: &str) {
+    let mut head = card.top(50.0);
+    slot(ui, head.left(50.0), icon);
+    head.left(GAP);
+    let two = ui.hud.width(Face::Title, 17.0, name) > head.size().x;
+    if about.is_empty() {
+        ui.two_lines(head, Face::Title, 17.0, color, name);
+    } else {
+        ui.two_lines(head.top(if two { 33.0 } else { 27.0 }), Face::Title, 17.0, color, name);
+        ui.line(head, Face::Body, 13.0, WHITE, about, 0.0);
+    }
+    card.top(3.0);
+    ui.hud.rect(card.top(1.0), LINE);
+    card.top(GAP);
 }
 
 /// The dark frame of an item's picture.

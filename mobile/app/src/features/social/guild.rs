@@ -1,6 +1,7 @@
 //! The player's guild: its motto, its members, and what the player may do there.
 use super::{Sure, Tell};
 use crate::{
+    classic::window::Frame,
     feature::Game,
     fonts::Face,
     hud::GOLD,
@@ -118,7 +119,7 @@ impl Hall {
     pub fn screen(&mut self, game: &mut Game, ui: &mut Ui, tell: &mut Tell) {
         let me = game.me();
         let Some(guild) = &self.guild else {
-            let (mut body, _) = ui.form("Guild", super::GRID);
+            let (mut body, _) = ui.form_in(&Frame::Social(Icon::file(super::PEOPLE)), "Guild", super::GRID);
             let mut foot = body.bottom(ROW);
             let words = if self.may_create == Some(false) {
                 "You're not in a guild. You need a level 15 job to start one, or you can wait for an invitation."
@@ -139,7 +140,7 @@ impl Hall {
             }
             return;
         };
-        let (mut body, writing) = ui.form(&guild.name, super::GRID);
+        let (mut body, writing) = ui.form_in(&Frame::Social(Icon::file(super::PEOPLE)), &guild.name, super::GRID);
         let mut foot = body.bottom(ROW);
         body.bottom(GAP);
         let invites = self.may_invite(me);

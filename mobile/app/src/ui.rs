@@ -13,7 +13,7 @@
 //! of drawing without its feature noticing.
 use crate::{
     fonts::Face,
-    classic::{self, Glass, Socket, window},
+    classic::{self, Glass, Socket, window::{self, Frame}},
     hud::{Color, GOLD, Hud, Layer, Rect, WHITE},
     icons::{Icon, Icons, Picture},
     pad::{self, Button, Kind},
@@ -922,6 +922,11 @@ impl<'a> Ui<'a> {
     /// The frame of a screen in the middle, as large as asked for or as fits, with a title and a way
     /// back. Gives the room inside.
     pub fn window(&mut self, title: &str, size: Vec2) -> Rect {
+        self.window_in(&Frame::Vine, title, size)
+    }
+
+    /// The same in the frame that the original has for such a thing.
+    pub fn window_in(&mut self, look: &Frame, title: &str, size: Vec2) -> Rect {
         let screen = Rect { min: Vec2::ZERO, max: self.screen.size };
         self.hud.rect(screen, [0.0, 0.0, 0.0, 0.45]);
         let safe = self.safe();
@@ -930,12 +935,13 @@ impl<'a> Ui<'a> {
         // On a phone a little more is better than a rim of nothing.
         let size = if self.compact() && size.y >= LIST { size.max(safe.size() * 0.9) } else { size };
         let frame = Rect::around(safe.center(), size.min(safe.size()));
-        if size.y >= LIST {
+        if size.y >= LIST || *look != Frame::Vine {
             // The picture has no more height than this for its width.
             let frame = Rect::around(frame.center(), Vec2::new(frame.size().x, frame.size().y.min(frame.size().x * 0.85)));
-            let (body, closed) = window::window(self, frame, title, "");
+            let (body, closed) = window::framed(self, look, frame, title);
             self.back |= closed;
-            return window::sunk(self, body);
+            // The purple one is dark inside by itself.
+            return if matches!(look, Frame::Social(_)) { body } else { window::sunk(self, body) };
         }
         self.panel(frame);
         let mut body = look::inside(frame);
@@ -952,8 +958,12 @@ impl<'a> Ui<'a> {
     /// leaves of the screen, with its title in a smaller line; the second value says so. Then a screen
     /// shows the line, its button and one text, and nothing else.
     pub fn form(&mut self, title: &str, size: Vec2) -> (Rect, bool) {
+        self.form_in(&Frame::Vine, title, size)
+    }
+
+    pub fn form_in(&mut self, look: &Frame, title: &str, size: Vec2) -> (Rect, bool) {
         if self.covered() == 0.0 {
-            return (self.window(title, size), false);
+            return (self.window_in(look, title, size), false);
         }
         let screen = Rect { min: Vec2::ZERO, max: self.screen.size };
         self.hud.rect(screen, [0.0, 0.0, 0.0, 0.45]);
@@ -1279,8 +1289,8 @@ impl<'a> Ui<'a> {
 
     /// The box of a line to write in.
     fn inset(&mut self, rect: Rect, writing: bool) {
-        self.hud.rounded(rect, 8.0, if writing { GOLD } else { FAINT });
-        self.hud.rounded(rect.shrink(if writing { 2.0 } else { 1.5 }), 7.0, [0.02, 0.04, 0.08, 1.0]);
+        self.hud.rounded(rect, 8.0, if writing { GOLD } else { [0.42, 0.58, 0.82, 0.9] });
+        self.hud.rounded(rect.shrink(if writing { 2.0 } else { 1.5 }), 7.0, [0.06, 0.14, 0.29, 1.0]);
     }
 
     /// What stands in it. Of the line that is being written, the shell may show the text itself.

@@ -4,6 +4,7 @@ use super::{
     battle::{Battle, SPLASH_S},
 };
 use crate::{
+    classic::window::Frame,
     feature::Game,
     features::challenge::side,
     fonts::Face,
@@ -209,7 +210,7 @@ impl Battle {
 
     pub(super) fn board(&self, game: &mut Game, ui: &mut Ui) {
         let me = game.me();
-        let mut body = ui.window("The battle is over", Vec2::new(560.0, 360.0));
+        let mut body = ui.window_in(&Frame::Stars, "The battle is over", Vec2::new(560.0, 360.0));
         let foot = body.bottom(ROW);
         body.bottom(GAP);
         let cells = |ui: &mut Ui, mut row: Rect, color: [f32; 4], [name, gold, kills, score]: [&str; 4]| {

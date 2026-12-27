@@ -1,6 +1,7 @@
 //! Reading and writing: what is said around the player and in the server's channels.
 use super::Tell;
 use crate::{
+    classic::window::Frame,
     feature::Game,
     hud::{GOLD, Rect, WHITE},
     icons::Icon,
@@ -86,7 +87,7 @@ impl Chat {
         // Beside the keyboard there is room for the line and for what was said, but not for the tabs.
         let writing = ui.covered() > 0.0;
         let named = TABS[self.tab.min(TABS.len() - 1)].1;
-        let (mut body, _) = ui.form(&if writing { format!("Chat: {named}") } else { "Chat".into() }, super::GRID);
+        let (mut body, _) = ui.form_in(&Frame::Social(Icon::file("icon_UI_context_talk01_64.dds")), &if writing { format!("Chat: {named}") } else { "Chat".into() }, super::GRID);
         if !writing {
             ui.tabs(body.top(ROW), &TABS.map(|tab| tab.1), &mut self.tab);
             body.top(GAP);

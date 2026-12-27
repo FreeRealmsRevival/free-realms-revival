@@ -1,6 +1,7 @@
 //! Friends, the group, who is near, and whom the player does not want to hear.
 use super::{Sure, Tell};
 use crate::{
+    classic::window::Frame,
     feature::Game,
     icons::Icon,
     ui::{Entry, FAINT, GAP, ROW, TEXT, Ui},
@@ -144,7 +145,7 @@ impl Circle {
     }
 
     pub fn screen(&mut self, game: &mut Game, ui: &mut Ui, tell: &mut Tell) {
-        let (mut body, writing) = ui.form("Friends", super::GRID);
+        let (mut body, writing) = ui.form_in(&Frame::Social(Icon::file(super::PEOPLE)), "Friends", super::GRID);
         if !writing {
             ui.tabs(body.top(ROW), &["Nearby", "Friends", "Group", "Muted"], &mut self.tab);
             body.top(GAP);

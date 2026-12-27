@@ -7,6 +7,7 @@ mod map;
 mod vehicle;
 
 use crate::{
+    classic::window::Frame,
     feature::{Entry, Feature, Game},
     features::movie::lifecycle::leaving,
     fonts::Face,
@@ -916,7 +917,7 @@ impl Feature for Drive {
             }
             "results" => {
                 let race = matches!(self.game, Some(Match::Race(_)));
-                let mut body = ui.window("Results", Vec2::new(560.0, 400.0));
+                let mut body = ui.window_in(&Frame::Stars, "Results", Vec2::new(560.0, 400.0));
                 let done = body.bottom(ROW);
                 body.bottom(GAP);
                 let heads = if race { ["", "", "Laps", "Best lap", "Time"] } else { ["", "", "Points", "Knock-outs", "Lost cars"] };
