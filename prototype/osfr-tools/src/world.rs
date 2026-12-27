@@ -30,6 +30,10 @@ const MAX_RUNTIME_ZONES: usize = 4096;
 /// one, and an empty one stays for `empty_instance_grace_ms`.
 const MAX_PRIVATE_INSTANCES: usize = 4096;
 const NPC_VISIBILITY_RADIUS: f64 = 100.0; // (R) Reuses the local player-interest radius.
+/// Whether a viewer at `from` may see an NPC at `at`; never one whose place is not a number.
+pub fn within_view(from: [f32; 3], at: [f32; 3]) -> bool {
+    distance_squared(from, at) <= NPC_VISIBILITY_RADIUS.powi(2)
+}
 const NPC_VISIBILITY_LIMIT: usize = 64; // (R) Reuses the local player-interest cap.
 const MAX_NPC_DATA_BYTES: u64 = 16 * 1024 * 1024;
 /// (R) Regional `zone_id`s are content package labels (NPC Placement note), not
@@ -637,11 +641,11 @@ impl NpcVisibility {
             return Err(invalid("NPC visibility position is not finite"));
         }
         let now_ms = self.season_now_ms();
-        let passive = self.by_zone.get(&zone).into_iter().flatten().filter(|npc| {
-            self.passive_shown(npc, now_ms)
-        });
-        let mut candidates: Vec<_> = passive
-            .clone()
+        let rows = || self.by_zone.get(&zone).into_iter().flatten();
+        // A zone has thousands of rows and this runs for every viewer at every tick: the distance, which rules out
+        // nearly all of them, comes before the look into the tables.
+        let mut candidates: Vec<_> = rows()
+            .filter(|npc| within_view(position, npc.position) && self.passive_shown(npc, now_ms))
             .map(|npc| NpcInterest {
                 guid: npc.spawn.actor_id,
                 position: npc.position,
@@ -655,7 +659,7 @@ impl NpcVisibility {
                 npc.engaged = npc.engaged && known.contains(&npc.guid);
                 (npc, distance_squared(position, npc.position))
             })
-            .filter(|(_, d)| *d <= NPC_VISIBILITY_RADIUS.powi(2))
+            .filter(|(npc, _)| within_view(position, npc.position))
             .collect();
         candidates.sort_by(|(a, da), (b, db)| {
             b.engaged
@@ -674,8 +678,12 @@ impl NpcVisibility {
         for guid in known.difference(&next) {
             packets.push(crate::encounter::SharedFieldState::removal(*guid));
         }
-        for npc in passive {
-            if next.contains(&npc.spawn.actor_id) && !known.contains(&npc.spawn.actor_id) {
+        if next.is_subset(known) {
+            return Ok((next, packets));
+        }
+        for npc in rows() {
+            let guid = npc.spawn.actor_id;
+            if next.contains(&guid) && !known.contains(&guid) && self.passive_shown(npc, now_ms) {
                 packets.extend(npc.draw_packets()?);
             }
         }

@@ -62,7 +62,7 @@ fn open(options: &Options, udp: SocketAddr) -> Option<PortraitHttp> {
         Err(error) => {
             println!(
                 "{}",
-                json!({"event":"portrait_unavailable","reason":error.to_string()})
+                json!({"event":"portrait_unavailable","reason":osfr_tools::udp_wait::in_words(udp, error).to_string()})
             );
             None
         }
@@ -288,10 +288,19 @@ mod tests {
     use super::super::tests::test_support::{self, Scene, Scratch};
     use super::*;
 
+    /// A number that is free for UDP and TCP: Windows keeps ranges of TCP ports for itself, and a free UDP number may
+    /// lie in one (error 10013).
+    fn both_free() -> SocketAddr {
+        let tries = (0..200).map(|_| std::net::UdpSocket::bind("127.0.0.1:0").unwrap());
+        let mut free = tries.map(|udp| udp.local_addr().unwrap()).filter(|at| TcpListener::bind(at).is_ok());
+        free.next().expect("a port free for both")
+    }
+
     fn options(scratch: &Scratch, reference: &gateway_reference::Reference) -> Options {
         let mut options = test_support::options(scratch.state());
         options.reference.clone_from(&reference.directory);
         options.content = None;
+        options.bind = both_free();
         let identity = scratch.path().join("identity.json");
         osfr_tools::identity::save(&identity, &style_card_fixture::boy()).unwrap();
         options.identity = Some(identity);

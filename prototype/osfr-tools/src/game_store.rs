@@ -12,6 +12,9 @@ use std::{
     time::SystemTime,
 };
 
+#[path = "position_saves.rs"]
+pub mod position_saves;
+
 pub const MAX_SNAPSHOT_BYTES: usize = 1024 * 1024;
 // (R) Local JSON format version; no original client save schema was recovered.
 pub const BASE_SCHEMA_VERSION: u32 = 5;
@@ -31,6 +34,37 @@ pub struct Snapshot {
     /// future feature that can shrink a roster (release, trade away) must send `Some`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pets: Option<Value>,
+}
+
+impl Snapshot {
+    /// Whether the two differ in how hurt somebody is, and beside that at most in where they stand. Such a change may be
+    /// written some seconds later; a death, like everything won, spent or learned, may not, nor may a journey.
+    pub fn only_wounds_since(mut self, mut other: Self) -> bool {
+        if self.gameplay == other.gameplay {
+            return false;
+        }
+        self.forget_pose_and_wounds();
+        other.forget_pose_and_wounds();
+        self == other
+    }
+
+    fn forget_pose_and_wounds(&mut self) {
+        (self.character.position, self.character.rotation) = ([0.0; 3], [0.0; 3]);
+        let Some(gameplay) = &mut self.gameplay else { return };
+        gameplay.combat.enemy_health = gameplay.combat.enemy_health.min(1);
+        let Some(encounter) = &mut gameplay.encounter else { return };
+        encounter.player_health = encounter.player_health.min(1);
+        let mut enemies: Vec<_> = encounter.world_enemies.iter_mut().collect();
+        if let Some(active) = &mut encounter.active {
+            enemies.extend(&mut active.enemies);
+            if let Some(run) = &mut active.run_save {
+                run.forget_clock();
+            }
+        }
+        for enemy in enemies {
+            (enemy.health, enemy.position) = (enemy.health.min(1), [0.0; 3]);
+        }
+    }
 }
 
 #[derive(Serialize, Deserialize)]
@@ -56,6 +90,7 @@ fn invalid(message: impl Into<Box<dyn std::error::Error + Send + Sync>>) -> io::
 /// Read only the current character save. Visiting another player's property must never
 /// create, repair, or restore their file (a backup may also contain obsolete permissions).
 pub fn read_snapshot(path: &Path) -> io::Result<Snapshot> {
+    position_saves::write_waiting(path)?;
     let (document, _) = read_document(path)?;
     Ok(Snapshot {
         character: document.character,
@@ -113,14 +148,21 @@ pub fn load_or_create(path: &Path, initial: CharacterState) -> io::Result<Snapsh
 /// Write the whole character document in one atomic replace. Housing is read back from disk
 /// (it still saves read-modify-write), and so is the roster when `snapshot.pets` is `None`.
 pub fn save(path: &Path, snapshot: &Snapshot) -> io::Result<()> {
+    // This one is newer than any position that still waits.
+    position_saves::drop_waiting(path);
+    save_now(path, snapshot)
+}
+
+fn save_now(path: &Path, snapshot: &Snapshot) -> io::Result<()> {
     snapshot.character.validate()?;
-    let (housing, pets, previous_wallet) = match load_document(path) {
-        Ok(document) => (
+    let (housing, pets, previous_wallet, previous) = match load_with_backup(path) {
+        Ok((document, bytes)) => (
             document.housing,
             snapshot.pets.clone().or(document.pets),
             document.gameplay.and_then(|game| game.sc_wallet),
+            Some(bytes),
         ),
-        Err(error) if error.kind() == io::ErrorKind::NotFound => (None, snapshot.pets.clone(), None),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => (None, snapshot.pets.clone(), None, None),
         Err(error) => return Err(error),
     };
     let document = Document {
@@ -138,7 +180,7 @@ pub fn save(path: &Path, snapshot: &Snapshot) -> io::Result<()> {
         housing,
         pets,
     };
-    write_document(path, &document)?;
+    write_document(path, &document, previous.as_deref())?;
     // The sale is already committed. A failed merchandising update must never retry the grant.
     if let Some(wallet) = document.gameplay.as_ref().and_then(|game| game.sc_wallet.as_ref())
         && let Err(error) = crate::shop_stock::publish_sales(previous_wallet.as_ref(), wallet)
@@ -193,7 +235,8 @@ pub fn load_housing_state<T: DeserializeOwned>(path: &Path) -> io::Result<Option
 
 /// Atomically replace only the housing payload while preserving character, gameplay and counters.
 pub fn save_housing_state<T: Serialize>(path: &Path, housing: &T) -> io::Result<()> {
-    let mut document = load_document(path)?;
+    position_saves::write_waiting(path)?;
+    let (mut document, previous) = load_with_backup(path)?;
     document.housing = Some(serde_json::to_value(housing).map_err(invalid)?);
     document.schema_version = Some(if document.gameplay.is_some() {
         GAMEPLAY_SCHEMA_VERSION
@@ -203,7 +246,7 @@ pub fn save_housing_state<T: Serialize>(path: &Path, housing: &T) -> io::Result<
         BASE_SCHEMA_VERSION
     });
     document.version = None;
-    write_document(path, &document)
+    write_document(path, &document, Some(&previous))
 }
 
 fn read_document(path: &Path) -> io::Result<(Document, Vec<u8>)> {
@@ -238,21 +281,21 @@ fn document_from_bytes(bytes: &[u8]) -> io::Result<Document> {
     Ok(document)
 }
 
-fn write_document(path: &Path, document: &Document) -> io::Result<()> {
+/// `previous`: the bytes now in the file, as they were just read and checked.
+fn write_document(path: &Path, document: &Document, previous: Option<&[u8]>) -> io::Result<()> {
     let bytes = serde_json::to_vec_pretty(document).map_err(invalid)?;
     if bytes.len() > MAX_SNAPSHOT_BYTES {
         return Err(invalid("gameplay snapshot exceeds 1 MiB"));
     }
     // A refused snapshot must not rotate away the previous rollback point.
-    match read_document(path) {
-        Ok((_, previous)) => replace_bytes(&sibling(path, ".last-good"), &previous)?,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => {}
-        Err(error) => return Err(error),
+    if let Some(previous) = previous {
+        replace_bytes(&sibling(path, ".last-good"), previous)?;
     }
     replace_bytes(path, &bytes)
 }
 
 fn load_document(path: &Path) -> io::Result<Document> {
+    position_saves::write_waiting(path)?;
     load_with_backup(path).map(|(document, _)| document)
 }
 
@@ -327,6 +370,51 @@ fn preserve_damaged(path: &Path) -> io::Result<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_wound_may_wait_for_its_save_but_a_death_or_a_coin_may_not() {
+        let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        let mut state = crate::gameplay::Gameplay::load(&content, None).unwrap().state();
+        state.encounter = serde_json::from_value(serde_json::json!({
+            "version": 1, "content_sha256": "", "active": null, "world_stage": 0, "player_health": 90,
+            "world_enemies": [{"guid": 5, "health": 80, "position": [1.0, 2.0, 3.0]}], "rewarded": [], "next_instance_id": 1,
+        })).unwrap();
+        state.npc_quests = serde_json::from_value(serde_json::json!({
+            "version": 1, "character_id": 1, "quests": {}, "pending_offer": null, "pending_turnin": null,
+            "selected_quest_id": null, "auto_switch_selected": true,
+        })).unwrap();
+        state.profiles = Some(crate::profiles::ProfileState {
+            version: 1, active: 1, unlocked: [1].into(), experience: Default::default(),
+        });
+        let character = CharacterState { guid: 1, zone_id: 0, position: [1.0; 3], rotation: [0.0, 0.0, 1.0] };
+        let before = Snapshot { character, gameplay: Some(state), pets: None };
+        let after = |change: fn(&mut Snapshot, &mut GameplayState)| {
+            let mut after = before.clone();
+            let mut state = after.gameplay.take().unwrap();
+            change(&mut after, &mut state);
+            after.gameplay = Some(state);
+            after.only_wounds_since(before.clone())
+        };
+        assert!(after(|all, state| {
+            all.character.position = [5.0; 3];
+            let encounter = state.encounter.as_mut().unwrap();
+            encounter.player_health -= 1;
+            encounter.world_enemies[0].health -= 1;
+            encounter.world_enemies[0].position = [2.0; 3];
+        }));
+        assert!(!after(|_, state| state.encounter.as_mut().unwrap().world_enemies[0].health = 0));
+        assert!(!after(|_, state| state.encounter.as_mut().unwrap().player_health = 0));
+        assert!(!after(|_, state| state.inventory.coins += 1));
+        assert!(!after(|_, state| state.inventory.items.push(serde_json::from_value(serde_json::json!({
+            "definition_id": 1, "tint": 0, "id": 99, "count": 1, "consumed_count": 0, "last_cast_time": 0, "rental": null,
+            "ability_count": 0, "activate_enabled": false,
+        })).unwrap())));
+        assert!(!after(|_, state| state.quests.trial_completions += 1));
+        assert!(!after(|_, state| state.npc_quests.as_mut().unwrap().pending_offer = Some(1)));
+        assert!(!after(|_, state| *state.profiles.as_mut().unwrap().experience.entry(2).or_default() += 1));
+        assert!(!after(|_, state| assert!(state.encounter.as_mut().unwrap().rewarded.insert(1))));
+        assert!(!after(|all, _| all.character.position = [5.0; 3]), "sent elsewhere by a journey or the host");
+    }
 
     #[test]
     fn sibling_appends_the_suffix_to_the_whole_path() {

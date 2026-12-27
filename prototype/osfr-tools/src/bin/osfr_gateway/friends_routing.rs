@@ -61,7 +61,7 @@ impl OfflineStore {
         {
             return Some(Arc::clone(index));
         }
-        let store = AccountStore::load(&self.accounts).ok()?;
+        let store = AccountStore::load_shared(&self.accounts).ok()?;
         let mut by_name = BTreeMap::new();
         let mut identities = BTreeMap::new();
         for record in store.characters() {

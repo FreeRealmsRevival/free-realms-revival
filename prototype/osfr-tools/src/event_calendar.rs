@@ -98,7 +98,7 @@ fn year_month(days: i64) -> (i64, i64) {
 }
 
 /// (year, month 1-12, day 1-31) of a day count (`civil_from_days`).
-fn civil(days: i64) -> (i64, i64, i64) {
+pub(crate) fn civil(days: i64) -> (i64, i64, i64) {
     let shifted = days + 719_468;
     let era = shifted.div_euclid(146_097);
     let day_of_era = shifted - era * 146_097;

@@ -184,7 +184,7 @@ pub(super) fn admit(
     if world.social.profile(visitor).is_none() {
         return;
     }
-    let accounts = LazyCell::new(|| AccountStore::load(options.account_store.as_ref()?).ok());
+    let accounts = LazyCell::new(|| AccountStore::load_shared(options.account_store.as_ref()?).ok());
     let published = housing_directory::publications(&options.state);
     let selected = || sessions.values().filter(|session| session.selected_character);
     for inner in requests {

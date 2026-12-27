@@ -359,6 +359,39 @@ fn a_host_sets_up_runs_uses_and_stops_a_server() {
     assert!(status.contains("cheats off") && status.contains("have been used in this world"), "{status}");
 }
 
+#[test]
+fn a_full_server_turns_a_new_player_away_at_the_login_and_takes_a_lost_one_back() {
+    let host = Host::new("full");
+    host.setup();
+    let conf = host.data.join("server.conf");
+    let text = fs::read_to_string(&conf).unwrap();
+    let line = text.lines().find(|line| line.starts_with("max_players")).unwrap();
+    fs::write(&conf, text.replace(line, "max_players = 1")).unwrap();
+    let _run = host.start();
+    assert!(!host.bot(1, &["quit"]).output().unwrap().status.success(), "an account, but no character yet");
+    let guid = host.create_character();
+    let bot = Run(host.bot(guid, &["wait 600000"]).stdout(Stdio::null()).stderr(Stdio::inherit()).spawn().unwrap());
+    host.until("the bot to be told to the login server", || {
+        let places = fs::read(host.data.join("state/identity.accounts.places.json")).unwrap_or_default();
+        serde_json::from_slice::<Value>(&places).is_ok_and(|places| places["here"].as_array().is_some_and(|here| here.len() == 1))
+    });
+    // Somebody else, with a name and a key of their own.
+    let mut guest = host.bot(1, &["quit"]);
+    let profile = host.data.join("bot/profile.json");
+    fs::write(&profile, fs::read_to_string(&profile).unwrap().replace("hosty", "guest")).unwrap();
+    fs::write(host.data.join("bot/key.ed25519"), [12; 32]).unwrap();
+    let guest = guest.output().unwrap();
+    assert!(String::from_utf8_lossy(&guest.stderr).contains("broker refused"), "{guest:?}");
+    host.until("the run to say so", || host.said().contains("turned away at the login: all 1 places are taken"));
+    let status = host.ok(&["status"]);
+    assert!(status.contains("Playing now   1 of 1") && status.contains("Load "), "{status}");
+    let store = AccountStore::load(&host.data.join("state/identity.accounts.json")).unwrap();
+    assert!(store.account_id_by_login_hash(&login_handle_hash("guest").unwrap()).is_none(), "no account for whoever waits");
+    // The line breaks, and the same player comes back to the place that is still theirs.
+    drop(bot);
+    host.until("the player to be back", || host.bot(guid, &["quit"]).output().unwrap().status.success());
+}
+
 /// A game or a gateway that this program did not start holds only the saves, not the run lock.
 #[test]
 fn a_world_in_use_is_neither_copied_nor_replaced() {

@@ -199,7 +199,7 @@ pub(super) fn bind_logged(address: SocketAddr, name: &str, nonblocking: bool) ->
             Some(listener)
         }
         Err(error) => {
-            println!("{}", json!({"event": format!("{name}_unavailable"), "reason": error.to_string()}));
+            println!("{}", json!({"event": format!("{name}_unavailable"), "reason": osfr_tools::udp_wait::in_words(address, error).to_string()}));
             None
         }
     }
@@ -903,9 +903,10 @@ fn memory_mb() -> Option<u64> {
 }
 
 fn status(shared: &Shared) -> Answer {
-    let (online, uptime_s, tick) = world(shared, |server| {
+    let (online, uptime_s, tick, load) = world(shared, |server| {
         let tick = server.admin.as_deref().map_or((0.0, 0.0), AdminHttp::step_ms);
-        (server.world.active_sessions.len(), server.start.elapsed().as_secs(), tick)
+        let load = server.door.as_ref().map(|door| (door.load.busy(), (door.load.worked * 100.0).round()));
+        (server.world.active_sessions.len(), server.start.elapsed().as_secs(), tick, load)
     })?;
     let saves_ok = AccountStore::load(&shared.store).is_ok()
         && (!shared.saves.exists() || shared.saves.is_dir());
@@ -918,6 +919,7 @@ fn status(shared: &Shared) -> Answer {
         "online": online, "uptime_s": uptime_s,
         "tick_ms": {"mean": tick.0, "max": tick.1},
         "memory_mb": memory_mb(),
+        "busy": load.is_some_and(|(busy, _)| busy), "load_percent": load.map(|(_, percent)| percent),
         "content": {"server": env!("CARGO_PKG_VERSION"), "dir": content},
         "saves_ok": saves_ok,
     })))

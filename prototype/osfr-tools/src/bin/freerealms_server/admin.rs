@@ -58,6 +58,11 @@ pub fn status(world: &World) -> Result<u8, String> {
         println!("  Cheats        have been used in this world");
     }
     println!("  Playing now   {} of {}", status["online"], config.max_players);
+    match (status["busy"] == true, status["load_percent"].as_f64()) {
+        (true, _) => println!("  Load          too much! New players are turned away until it is less. Set max_players lower, or use a faster computer."),
+        (false, Some(percent)) => println!("  Load          {percent:.0} %"),
+        _ => {}
+    }
     println!("  Running for   {} h {} min", minutes / 60, minutes % 60);
     println!("  Restarts      {}", running.restarts);
     println!("  Saves         {}", if status["saves_ok"] == true { "fine" } else { "cannot be read! Run: freerealms-server doctor" });

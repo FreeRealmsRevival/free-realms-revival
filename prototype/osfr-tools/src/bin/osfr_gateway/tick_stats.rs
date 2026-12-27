@@ -4,6 +4,8 @@
 //! ticks, sessions at the window's end, and p50/p99/max in microseconds.
 //!
 //! - step: the whole `Server::step`, including its socket wait (at most 10 ms when idle).
+//! - saves: how many writes to the disk, their time together and the longest; the loop waits for each.
+//!   Positions are written beside the loop and counted for themselves.
 //! - tick: from the `tick_due` decision to the end of that step: the shared-field simulation,
 //!   every session's tick and the step's flush.
 //!
@@ -206,10 +208,15 @@ impl TickStats {
         self.started = now;
         let (steps, step_p50, step_p99, step_max) = self.steps.close();
         let (ticks, tick_p50, tick_p99, tick_max) = self.ticks.close();
+        let (saves, save_total, save_max) = super::slow_saves::take_tally();
+        let positions = osfr_tools::game_store::position_saves::take_tally();
         let stats = json!({
             "event":"tick_stats","window_s":self.window.as_secs_f64(),"sessions":sessions,
             "steps":steps,"step_p50_us":step_p50,"step_p99_us":step_p99,"step_max_us":step_max,
             "ticks":ticks,"tick_p50_us":tick_p50,"tick_p99_us":tick_p99,"tick_max_us":tick_max,
+            "saves":saves,"save_total_us":save_total.as_micros() as u64,"save_max_us":save_max.as_micros() as u64,
+            "position_saves":positions.written,"position_save_total_us":positions.total.as_micros() as u64,
+            "position_save_max_us":positions.longest.as_micros() as u64,"positions_waiting":positions.waiting,
         });
         #[cfg(test)]
         EMITTED.with(|emitted| emitted.borrow_mut().push(stats.clone()));

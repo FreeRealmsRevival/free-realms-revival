@@ -323,7 +323,7 @@ fn b1_turkleton_treats_are_placed_and_a_click_turns_the_clicker_into_a_bear_for_
     };
     // Relative, as `test_support` reaches it: `tests/bot_smoke.rs` and
     // `tests/playtest_gateway_smoke.rs` include the gateway as a module, where `crate::` is theirs.
-    rig.scene.world.cakes = super::super::cake_routing::load(&rig.options).unwrap();
+    rig.scene.world.cakes = super::super::cake_routing::load(&rig.options).unwrap().into();
     rig.drain_owner(2_500);
     let me = owner_guid(&rig);
     let placed = rig.press(PRESS);
@@ -921,7 +921,7 @@ fn c3_a_haunted_headstone_is_placed_and_a_click_makes_the_clicker_a_skeleton() {
     let Some(mut rig) = Rig::with_files("c3-placed", HEADSTONE, &FILES) else {
         return;
     };
-    rig.scene.world.cakes = super::super::cake_routing::load(&rig.options).unwrap();
+    rig.scene.world.cakes = super::super::cake_routing::load(&rig.options).unwrap().into();
     rig.drain_owner(2_500);
     let me = owner_guid(&rig);
     let placed = rig.press(PRESS);

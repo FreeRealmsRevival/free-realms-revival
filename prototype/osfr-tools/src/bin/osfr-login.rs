@@ -10,7 +10,8 @@ use osfr_tools::{
     login::{self, LoginConfig, LoginService, Rc4},
     login_auth::{AUTH_LIFETIME, Enrollment, LoginAuth, LoginFailures, failure_key, login_handle_hash},
     mods::{basics, named},
-    net_policy::{Admission, Bucket, IpLimiter},
+    net_policy::{Admission, Bucket, IpLimiter, one_home},
+    places::{Closed, Coming, Report},
     session::{clock_reflect, decode_controls},
     soe::{
         CUMULATIVE_ACK, Codec, RELIABLE_DATA, RELIABLE_FRAGMENT, ReliableReceiver, SELECTIVE_ACK,
@@ -343,6 +344,10 @@ struct Broker {
     /// The tries that had to wait: their nonce, when they came and when the next one may pass. Only who
     /// made the try knows its nonce, so others at that address are not told.
     held: Vec<([u8; 32], Instant, Instant)>,
+    /// The same for those who came while the server was full or overloaded, and who is on the way in.
+    turned_away: Vec<([u8; 32], Instant, Closed)>,
+    turned_away_told: Bucket,
+    coming: Coming,
     /// The host reads of it once per address and `NEW_ACCOUNT_EVERY`.
     held_told: IpLimiter,
     /// L077: signs listing checks for the server browser directory.
@@ -363,7 +368,8 @@ impl Broker {
         let server_id = options
             .server_id
             .ok_or_else(|| io::Error::other("missing server ID"))?;
-        let listener = TcpListener::bind(options.auth_bind)?;
+        let listener = TcpListener::bind(options.auth_bind)
+            .map_err(|error| osfr_tools::udp_wait::in_words(options.auth_bind, error))?;
         listener.set_nonblocking(true)?;
         Ok(Self {
             listener,
@@ -398,6 +404,9 @@ impl Broker {
             wrong_names: IpLimiter::new(1.0 / NEW_ACCOUNT_EVERY.as_secs_f64(), WRONG_NAMES, 1024),
             held: Vec::new(),
             held_told: IpLimiter::new(1.0 / NEW_ACCOUNT_EVERY.as_secs_f64(), 1.0, 1024),
+            turned_away: Vec::new(),
+            turned_away_told: Bucket::full(1.0, Instant::now()),
+            coming: Coming::default(),
             listing: match &options.listing_key_file {
                 Some(path) => Some(SigningKey::from_bytes(
                     &fs::read(path)?
@@ -436,6 +445,22 @@ impl Broker {
         self.answer(path, body, peer, now).to_vec()
     }
 
+    /// Remembers why, for the launcher that asks, and tells the host once a minute.
+    fn turn_away(&mut self, nonce: &[u8], closed: Closed, now: Instant) {
+        let Ok(nonce) = nonce.try_into() else { return };
+        if self.turned_away.len() >= MAX_HELD {
+            self.turned_away.remove(0);
+        }
+        self.turned_away.push((nonce, now, closed));
+        if self.turned_away_told.take(1.0, 1.0 / 60.0, 1.0, now) {
+            let places = match closed {
+                Closed::Full { places, .. } => Some(places),
+                Closed::Busy => None,
+            };
+            eprintln!("{}", json!({"event":"login_turned_away","busy":places.is_none(),"places":places}));
+        }
+    }
+
     fn answer(
         &mut self,
         path: &std::path::Path,
@@ -448,7 +473,7 @@ impl Broker {
             if body.get(..5)? != b"AUTH2" {
                 return None;
             }
-            let store = AccountStore::load(path).ok()?;
+            let store = AccountStore::load_shared(path).ok()?;
             match *body.get(5)? {
                 1 => {
                     let length = u32::from_le_bytes(body.get(6..10)?.try_into().ok()?) as usize;
@@ -490,6 +515,16 @@ impl Broker {
                             return None;
                         }
                     };
+                    let report = Report::read(path, time);
+                    self.coming.expire(report.as_ref().map_or(&BTreeSet::new(), |report| &report.here), now);
+                    let staff = account.and_then(|id| store.account_role(id)).is_some_and(|role| role.is_staff());
+                    let closed = report.filter(|_| !staff).and_then(|report| report.refuses(account, peer, &self.coming));
+                    // Before a new name makes an account or uses up a try.
+                    if let Some(closed) = closed.filter(|_| account.is_none()) {
+                        self.auth.discard_challenge(nonce);
+                        self.turn_away(nonce, closed, now);
+                        return None;
+                    }
                     let verified = match &self.enrollment {
                         Some(enrollment) if account.is_none() => {
                             let passes = match &enrollment.handles {
@@ -550,6 +585,10 @@ impl Broker {
                     match verified {
                         Ok((token, account)) => {
                             self.limits.succeeded(&tries);
+                            if let Some(closed) = closed {
+                                self.turn_away(nonce, closed, now);
+                                return None;
+                            }
                             if let (Some(shared_id), Some(account)) = (shared_id, account) {
                                 match self.shared_ids.record(&shared_id, account, time) {
                                     Ok(Recorded::New) => eprintln!("{}", json!({"event":"shared_id_linked","account_id":account})),
@@ -565,6 +604,9 @@ impl Broker {
                                         }
                                     }
                                 }
+                            }
+                            if let Some(account) = account.filter(|_| !staff) {
+                                self.coming.let_in(account, peer, now);
                             }
                             reply[1..33].copy_from_slice(token.as_bytes());
                         }
@@ -589,7 +631,8 @@ impl Broker {
                 }
                 // A launcher asks, with the token it got or after a refusal with the nonce of that try, why the game would
                 // not get in: 1 banned, then until when (Unix seconds), 2 this server cannot save, 3 too many new accounts
-                // from this address, then the minutes to wait. A refusal itself gives no reason, because launchers up to
+                // from this address, then the minutes to wait, 4 full, then the players and the places, 5 too much load.
+                // Launchers up to 0.7.3 take a 4 or 5 for a plain refusal, "try again later". A refusal itself gives no reason, because launchers up to
                 // 0.6.1 take one for a damaged reply. Those up to 0.7.1 send zeros after a refusal and never read a 3.
                 11 if body.len() == 38 => {
                     let account = self.auth.account(&body[6..38]);
@@ -599,6 +642,13 @@ impl Broker {
                         let minutes = until.saturating_duration_since(now).as_secs().div_ceil(60).max(1);
                         reply[1] = 3;
                         reply[2..6].copy_from_slice(&(minutes as u32).to_le_bytes());
+                    } else if let Some((.., closed)) = self.turned_away.iter().find(|(nonce, ..)| nonce == &body[6..38]) {
+                        reply[1] = 5;
+                        if let Closed::Full { players, places } = closed {
+                            reply[1] = 4;
+                            reply[2..6].copy_from_slice(&players.to_le_bytes());
+                            reply[6..10].copy_from_slice(&places.to_le_bytes());
+                        }
                     } else if let Some(until) = sanctions.banned_until.filter(|_| sanctions.banned(unix_now())) {
                         reply[1] = 1;
                         reply[2..10].copy_from_slice(&until.to_le_bytes());
@@ -640,6 +690,7 @@ impl Broker {
     fn poll(&mut self, path: &std::path::Path, now: Instant) {
         self.auth.expire(now);
         self.held.retain(|(_, came, _)| now.saturating_duration_since(*came) < AUTH_LIFETIME);
+        self.turned_away.retain(|(_, came, _)| now.saturating_duration_since(*came) < AUTH_LIFETIME);
         // Bounded accepts, reads and writes keep a trickling TCP peer off SOE's clock.
         for _ in 0..8 {
             match self.listener.accept() {
@@ -655,10 +706,10 @@ impl Broker {
                         continue;
                     }
                     let admitted =
-                        self.ips.allow(address.ip(), now) && self.global.take(1.0, 2.0, 20.0, now);
+                        self.ips.allow(one_home(address.ip()), now) && self.global.take(1.0, 2.0, 20.0, now);
                     self.peers.push(BrokerPeer {
                         stream,
-                        ip: address.ip(),
+                        ip: one_home(address.ip()),
                         started: now,
                         input: Vec::new(),
                         written: 0,
@@ -1128,8 +1179,8 @@ impl Session {
             self.service.reset_connection();
             // Validate both strings and exact end before spending the token.
             let token = native_session(bytes)?;
-            let redeemed = if broker.native_ips.allow(self.peer.ip(), Instant::now()) {
-                let store = AccountStore::load(&options.account_store)?;
+            let redeemed = if broker.native_ips.allow(one_home(self.peer.ip()), Instant::now()) {
+                let store = AccountStore::load_shared(&options.account_store)?;
                 let packs = broker.auth.packs(token);
                 let redeemed = broker.auth.redeem_identity(&store, token, Instant::now());
                 if let Ok((account, _)) = &redeemed {
@@ -1159,7 +1210,7 @@ impl Session {
             .principal
             .as_ref()
             .ok_or_else(|| io::Error::other("login required"))?;
-        let store = AccountStore::load(&options.account_store)?;
+        let store = AccountStore::load_shared(&options.account_store)?;
         if store.account_id_by_login_hash(&login_handle_hash(handle).map_err(io::Error::other)?)
             != Some(*id)
             || !store.public_keys(*id).is_some_and(|keys| !keys.is_empty())
@@ -1262,7 +1313,7 @@ pub fn run(
             {
                 let wire = &buffer[..n];
                 if wire.starts_with(&[0, 1]) {
-                    if handshakes.allow(peer.ip(), instant) {
+                    if handshakes.allow(one_home(peer.ip()), instant) {
                         if let Some(request) = Request::parse(wire) {
                             // (R) Only an exact retry may reuse an occupied peer.
                             // A new handshake never replaces another connection.
@@ -1311,6 +1362,11 @@ pub fn run(
             Ok(_) => {}
             Err(e) if osfr_tools::net_policy::nothing_received(&e) => {}
             Err(e) => return Err(e.into()),
+        }
+        if let Some(broker) = &mut broker {
+            for (account, _) in sessions.values().filter_map(|session| session.principal.as_ref()) {
+                broker.coming.choosing(*account, instant);
+            }
         }
         sessions.retain(|_, session| {
             let age = instant.saturating_duration_since(session.born);
@@ -1417,6 +1473,9 @@ mod tests {
             wrong_names: each(WRONG_NAMES),
             held: Vec::new(),
             held_told: each(1.0),
+            turned_away: Vec::new(),
+            turned_away_told: Bucket::full(1.0, Instant::now()),
+            coming: Coming::default(),
             listing: None,
             mods: Vec::new(),
             things: Vec::new(),
@@ -1582,6 +1641,30 @@ mod tests {
         }
         assert!(!door.join("fay", 9, now).0, "no room to count this address");
         assert!(door.join("fay", 1, now).0, "a known address goes on");
+    }
+
+    #[test]
+    fn a_full_server_says_so_and_takes_back_who_has_a_place() {
+        let (mut door, now) = (Door::new("full-server", None), Instant::now());
+        let (mut report, minute) = (Report { at: unix_now(), places: 2, ..Report::default() }, Duration::from_secs(60));
+        report.write(&door.1).unwrap();
+        assert!(door.join("ann", 1, now).0 && door.join("ben", 2, now).0);
+        // Both are only on their way, and still nobody takes their places. No account is made for whoever waits.
+        let (entered, nonce) = door.join("cat", 3, now);
+        assert!(!entered);
+        let reply = door.ask(&[b"AUTH2\x0b", &nonce[..]].concat(), 3, now);
+        assert_eq!((reply[1], &reply[2..10]), (4, &[2, 0, 0, 0, 2, 0, 0, 0][..]));
+        assert_eq!(AccountStore::load(&door.1).unwrap().account_ids().count(), 2);
+        // Ann plays, Ben never came: after a while his place is free.
+        report.here = [1].into();
+        report.write(&door.1).unwrap();
+        assert!(door.join("cat", 3, now + minute * 6).0);
+        (report.busy, report.places) = (true, 9);
+        report.write(&door.1).unwrap();
+        let (entered, nonce) = door.join("dan", 4, now + minute * 6);
+        assert!(!entered && door.why(&nonce, 4, now + minute * 6).0 == 5);
+        Report::remove(&door.1);
+        assert!(door.join("dan", 4, now + minute * 6).0, "without word from a game server everybody may try");
     }
 
     #[test]

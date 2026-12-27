@@ -122,7 +122,8 @@ impl Gameplay {
                     self.ship_combat.is_some(),
                 ),
             )?
-            .with_treasure_war(super::treasure_war_table::is_open(&self.treasure_war));
+            .with_treasure_war(super::treasure_war_table::is_open(&self.treasure_war))
+            .into();
             if derby_rows_changed && self.portal_listed.is_some() {
                 self.append_activity_list(out);
             }

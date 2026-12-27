@@ -48,6 +48,7 @@ use crate::inventory::{
 };
 use crate::startup_world::{self, ActorLook, NpcSpawn};
 use crate::world;
+use crate::staged::Staged;
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -1488,7 +1489,7 @@ pub struct HousingService {
     /// instance, keyed by actor. The client guide documents the selection echo; its owning
     /// catalogue is unrecovered, so inventory authorization remains an explicit server binding.
     selections: BTreeMap<(u64, u32), u32>,
-    house_definitions: BTreeMap<i32, HousingLotDefinition>,
+    house_definitions: Staged<BTreeMap<i32, HousingLotDefinition>>,
     starter_property_id: Option<i32>,
     starter_kit: Option<StarterKit>,
     /// T872: other characters' lots copied in for a visit. Served like any lot (edits stay the
@@ -1500,7 +1501,7 @@ pub struct HousingService {
     /// Content, not save state; off until `with_creative_catalog`.
     creative_catalog: bool,
     /// Pictures that are hung upright when they are put on a wall (`creative::upright`). Content.
-    upright_models: BTreeSet<i32>,
+    upright_models: Staged<BTreeSet<i32>>,
 }
 
 impl HousingService {
@@ -1511,12 +1512,12 @@ impl HousingService {
             entered: BTreeMap::new(),
             edit_mode: BTreeMap::new(),
             selections: BTreeMap::new(),
-            house_definitions: BTreeMap::new(),
+            house_definitions: Staged::default(),
             starter_property_id: None,
             starter_kit: None,
             foreign: BTreeMap::new(),
             creative_catalog: false,
-            upright_models: BTreeSet::new(),
+            upright_models: Staged::default(),
         }
     }
 
@@ -1540,7 +1541,7 @@ impl HousingService {
 
     /// The models `creative::upright` straightens on a wall. A later turn by hand is kept.
     pub fn with_upright_models(mut self, models: BTreeSet<i32>) -> Self {
-        self.upright_models = models;
+        self.upright_models = models.into();
         self
     }
 

@@ -41,6 +41,12 @@ impl SlowSaves {
 thread_local! {
     /// All saves of a server are made on its one thread.
     static SEEN: RefCell<SlowSaves> = RefCell::default();
+    /// Saves since the last `tick_stats` line: how many, their time together and the longest.
+    static TALLY: std::cell::Cell<(u64, Duration, Duration)> = const { std::cell::Cell::new((0, Duration::ZERO, Duration::ZERO)) };
+}
+
+pub(super) fn take_tally() -> (u64, Duration, Duration) {
+    TALLY.take()
 }
 
 /// Do `save` and tell if it was slow, whether it worked or not.
@@ -48,10 +54,24 @@ pub(super) fn timed<T>(kind: &'static str, save: impl FnOnce() -> T) -> T {
     let began = Instant::now();
     let done = save();
     let now = Instant::now();
-    if let Some(line) = SEEN.with_borrow_mut(|seen| seen.note(kind, now.duration_since(began), now)) {
+    let ((count, total, longest), took) = (TALLY.get(), now.duration_since(began));
+    // Friends, guilds and chat settings are looked at after every message and seldom written.
+    if took >= Duration::from_micros(50) {
+        TALLY.set((count + 1, total + took, longest.max(took)));
+    }
+    if let Some(line) = SEEN.with_borrow_mut(|seen| seen.note(kind, took, now)) {
         event(line);
     }
     done
+}
+
+/// The same for the positions, which `game_store::position_saves` writes beside the loop: nobody
+/// waits for them, but a slow disk is worth a word. Called once a tick.
+pub(super) fn tell_slow_position() {
+    let took = position_saves::take_slowest();
+    if let Some(line) = SEEN.with_borrow_mut(|seen| seen.note("position", took, Instant::now())) {
+        event(line);
+    }
 }
 
 #[cfg(test)]

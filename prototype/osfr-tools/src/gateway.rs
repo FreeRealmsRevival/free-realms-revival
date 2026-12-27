@@ -32,7 +32,6 @@ mod companions;
 mod encounter_join;
 mod group_arena;
 mod staff;
-mod staging;
 mod startup_source;
 mod startup_stream;
 mod trade_bridge;
@@ -108,7 +107,7 @@ pub struct Gateway {
     loaded: bool,
     /// The welcome splash went out this login; reloads skip it (see `startup_for`).
     welcomed: bool,
-    gameplay: Option<staging::StagedGameplay>,
+    gameplay: Option<crate::staged::Staged<Gameplay>>,
     identity: Option<CharacterIdentity>,
     /// Developer-only chat commands; off unless the launcher opts in.
     dev_tools: bool,
@@ -1175,7 +1174,8 @@ impl Gateway {
 
     /// The session's authority for developer commands (Build Plan 1.5).
     pub fn set_role(&mut self, role: crate::account_store::AccountRole) {
-        if let Some(gameplay) = self.gameplay.as_deref_mut() {
+        // Asked for on every message: an unchanged role must not copy the staged gameplay.
+        if let Some(gameplay) = self.gameplay.as_mut().filter(|game| game.role() != role) {
             gameplay.set_role(role);
         }
         self.role = role;
@@ -1199,7 +1199,7 @@ impl Gateway {
     /// An unreadable store, missing account or missing role fails closed.
     pub fn refresh_role(&mut self) {
         if let Some((path, id)) = &self.role_account {
-            let store = crate::account_store::AccountStore::load(path).ok();
+            let store = crate::account_store::AccountStore::load_shared(path).ok();
             // L042: a mute applies from the next message; an unreadable store mutes (R).
             let sanctions = store.as_ref().map(|store| store.sanctions(*id));
             self.sanctions = sanctions.unwrap_or(crate::moderation::Sanctions::FAIL_CLOSED);

@@ -296,6 +296,8 @@ pub struct Bot {
     /// the session for silence does not say so; it only stops answering.
     pub heard: u64,
     pub answers: u64,
+    /// UDP payload bytes received and sent, and datagrams sent, for a load test.
+    pub traffic: [u64; 3],
     inbox: VecDeque<Vec<u8>>,
     pub received: Vec<(u16, Option<u16>, usize)>,
     /// Every message the server sends, for a client that shows the world ([`Bot::take_messages`]).
@@ -422,6 +424,7 @@ impl Bot {
             last_sent: Instant::now(),
             heard: 0,
             answers: 0,
+            traffic: [0; 3],
             inbox: VecDeque::new(),
             received: Vec::new(),
             tap: None,
@@ -457,6 +460,12 @@ impl Bot {
         );
     }
 
+    fn count_sent(&mut self, bytes: usize) {
+        self.traffic[1] += bytes as u64;
+        self.traffic[2] += 1;
+        self.last_sent = Instant::now();
+    }
+
     fn send_raw(&mut self, opcode: u16, payload: &[u8]) -> Result<(), String> {
         let wire = self
             .codec
@@ -465,7 +474,7 @@ impl Bot {
         self.socket
             .send_to(&wire, self.config.gateway)
             .map_err(|e| format!("send: {e}"))?;
-        self.last_sent = Instant::now();
+        self.count_sent(wire.len());
         Ok(())
     }
 
@@ -487,7 +496,7 @@ impl Bot {
             self.socket
                 .send_to(&wire, self.config.gateway)
                 .map_err(|e| format!("send: {e}"))?;
-            self.last_sent = Instant::now();
+            self.count_sent(wire.len());
         }
         if self.last_sent.elapsed() > KEEPALIVE {
             self.keep_alive()?;
@@ -535,6 +544,14 @@ impl Bot {
     /// (a cumulative ACK plus selective ACKs beyond it), see [`Acks`]. Acking each packet
     /// separately costs the gateway one event-loop step per ACK.
     fn service(&mut self) -> Result<(), String> {
+        if !self.turn()? {
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        Ok(())
+    }
+
+    /// `service` without the pause, for one thread that serves many bots; whether anything came.
+    pub fn turn(&mut self) -> Result<bool, String> {
         self.flush()?;
         let mut buffer = [0u8; 65_535];
         let mut received_any = false;
@@ -568,6 +585,7 @@ impl Bot {
                 continue; // bad CRC or foreign datagram
             };
             self.heard += 1;
+            self.traffic[0] += length as u64;
             for packet in packets {
                 match packet.opcode {
                     CUMULATIVE_ACK | SELECTIVE_ACK => {
@@ -641,10 +659,7 @@ impl Bot {
             }
             self.flush()?;
         }
-        if !received_any {
-            std::thread::sleep(Duration::from_millis(2));
-        }
-        Ok(())
+        Ok(received_any)
     }
 
     /// What the tap holds, oldest first. The scripted flow's own lists are dropped with it, so a
@@ -861,7 +876,7 @@ fn os_error(error: &std::io::Error) -> String {
 }
 
 /// One question to the broker; `what` names it in errors, with the step and the system's code.
-fn auth_exchange(address: SocketAddr, what: &str, body: &[u8]) -> Result<[u8; 69], String> {
+pub fn auth_exchange(address: SocketAddr, what: &str, body: &[u8]) -> Result<[u8; 69], String> {
     let began = Instant::now();
     let failed = |step: &str, why: String| {
         format!("broker {what}: {step} failed after {} ms: {why}", began.elapsed().as_millis())

@@ -8,9 +8,10 @@ use super::admin::{self, player_name};
 use super::api::Session;
 use super::config::{Access, Config};
 use super::doctor::{self, Level, SERVERS};
-use super::files::{Running, World, fingerprint, random};
+use super::files::{Running, World, fingerprint, hold_saves, random};
 use super::mods;
 use super::system::{self, FINISHED, STOP, clean, write_private};
+use osfr_tools::older_world::{Kept, keep};
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::fs::{self, File};
@@ -77,6 +78,7 @@ pub fn run(world: &World) -> Result<u8, String> {
         let _ = fs::remove_file(old);
     }
     world.clear_old_locks();
+    keep_older_world(world)?;
     let identity = world.identity()?;
     world.secret("listing.key")?;
     world.ensure_accounts()?;
@@ -112,6 +114,17 @@ pub fn run(world: &World) -> Result<u8, String> {
     clean_stop?;
     say("Stopped. Everything is saved.");
     Ok(0)
+}
+
+/// A complete copy, as `backup` makes it, before this version changes a world of an older one. If the installer has just
+/// made its backup, the two share their files.
+pub fn keep_older_world(world: &World) -> Result<(), String> {
+    let _saves = hold_saves(&world.data)?;
+    if let Kept::In(copy) = keep(&world.state(), &world.backups(), "freerealms-from-", |to| world.copy_settings(to))? {
+        say(&format!("An older version ran this world last. A copy of all of it, as it was, is kept in {}", copy.display()));
+        say("To go back to that version, install it and use: freerealms-server restore with that folder. Never put single files back.");
+    }
+    Ok(())
 }
 
 impl Supervisor<'_> {
@@ -497,8 +510,21 @@ fn readable(line: &str, event: &Value) -> Option<String> {
         "new_account_held" => Some(
             "a new player has to wait: too many new accounts from their internet connection (new_accounts_per_address in server.conf)".into(),
         ),
+        "server_busy" => Some(format!(
+            "this computer cannot keep up with {} players: new ones are turned away until it can. Set max_players lower, or use a faster computer", event["players"]
+        )),
+        "server_short_of_memory" => Some(format!(
+            "the memory is nearly used up with {} players: new ones are turned away until there is room. Set max_players lower, or use a computer with more memory", event["players"]
+        )),
+        "server_has_little_memory" => Some(format!(
+            "this computer has hardly any memory left with only {} players. Use one with at least 2 GB, or the system may end the server", event["players"]
+        )),
+        "server_has_memory_again" => Some("there is memory for new players again".into()),
+        "server_busy_over" => Some(format!("the load is ordinary again ({} players): new ones can join", event["players"])),
+        "login_turned_away" if event["busy"] == true => Some("a player was turned away at the login: too much load".into()),
+        "login_turned_away" => Some(format!("a player was turned away at the login: all {} places are taken (max_players in server.conf)", event["places"])),
         "admission_refused" => Some(format!("turned away {} connection attempts{reason}", event["count"])),
-        "card_unavailable" => Some("the card game is off, because another program uses its port".into()),
+        "card_unavailable" => Some("the card game is off, because another program, or Windows itself, keeps its port".into()),
         "player_reports_numbers_unchecked" => Some(format!(
             "the account numbers in the player reports could not be checked{reason}: after an old backup, look at the characters before you ban by number"
         )),

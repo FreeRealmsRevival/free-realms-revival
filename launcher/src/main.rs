@@ -601,6 +601,13 @@ fn take_reply<T>(slot: &mut Option<mpsc::Receiver<T>>) -> Option<T> {
     reply
 }
 
+fn not_saved(log: &Path) -> String {
+    format!("The game has closed, but the last moments in your world may not be saved. This file says more: {}", log.display())
+}
+
+/// The game is over and the world on this computer still saves.
+const SAVING: &str = "The game has closed. Your world is being saved...";
+
 pub(crate) struct Launcher {
     banner: egui::TextureHandle,
     art: theme::UiArt,
@@ -719,12 +726,15 @@ pub(crate) struct Launcher {
     /// Of the start in `pending_local`.
     start_watch: Arc<StartWatch>,
     /// Seconds until a start goes on that waits for a leftover lock (`own_world::wait_for_left_locks`).
+    /// The log of a server that ended badly while PLAY already waited for its end.
+    last_unsaved: Arc<std::sync::Mutex<Option<PathBuf>>>,
     lock_wait: Arc<AtomicU64>,
     lock_told: bool,
     /// The player has heard that it takes longer.
     slow_told: bool,
     /// The last realm's servers, while they save and end.
-    stopping: Option<std::thread::JoinHandle<()>>,
+    /// Says when everything was saved, or else which log tells more.
+    stopping: Option<std::thread::JoinHandle<Result<(), PathBuf>>>,
     /// The folder holding `server/` (the launcher's own), and where its releases come from.
     launcher_dir: Option<PathBuf>,
     release: ReleaseSource,
@@ -865,6 +875,7 @@ impl Launcher {
             local: None,
             pending_local: None,
             start_watch: Arc::default(),
+            last_unsaved: Arc::default(),
             lock_wait: Arc::default(),
             lock_told: false,
             slow_told: false,
@@ -1276,13 +1287,18 @@ impl Launcher {
         let watch = self.start_watch.clone();
         self.lock_wait = Arc::default();
         let wait = self.lock_wait.clone();
+        let unsaved = self.last_unsaved.clone();
         self.starting = self.servers.iter().find(|s| s.is_local()).map(|s| s.address.clone()).unwrap_or_default();
         self.message = starting("Starting your own world...");
         // Before the thread runs: a launcher that closes at once must wait for the last servers too.
         let last = watch.servers();
         std::thread::spawn(move || {
             // The last servers still hold the ports and the characters.
-            drop(stopping.map(std::thread::JoinHandle::join));
+            if let Some(Ok(Err(log))) = stopping.map(std::thread::JoinHandle::join)
+                && let Ok(mut last) = unsaved.lock()
+            {
+                *last = Some(log);
+            }
             drop(last);
             let cancelled = || watch.cancelled().map_err(|error| error.to_string());
             let ready = cancelled().and_then(|()| osfr_launcher::room_to_play(&root)).and_then(|()| ready_to_run()).and_then(|()| cancelled()).and_then(|()| {
@@ -1322,11 +1338,12 @@ impl Launcher {
 
     /// Stop the local realm away from the window: its servers save first (`LocalRealm`'s `drop`).
     fn stop_local(&mut self, ctx: &egui::Context) {
-        let Some(realm) = self.local.take() else { return };
+        let Some(mut realm) = self.local.take() else { return };
         let ctx = ctx.clone();
         self.stopping = Some(std::thread::spawn(move || {
-            drop(realm);
+            let saved = realm.stop();
             ctx.request_repaint();
+            saved
         }));
     }
 
@@ -2679,9 +2696,11 @@ impl eframe::App for Launcher {
                             self.local = Some(realm);
                             self.count_start();
                             self.start_announcer();
-                            self.message =
-                                "Playing on this computer. Your own world stops when you close the game."
-                                    .into();
+                            let kept = self.local.as_ref().and_then(|realm| realm.kept_world.as_ref());
+                            self.message = kept.map_or_else(
+                                || "Playing on this computer. Your own world stops when you close the game.".into(),
+                                |copy| format!("Your world now runs on a newer version. A copy from before the update is kept in {}", copy.display()),
+                            );
                             self.tell_size_trouble();
                         }
                         Err(error) if self.runner.takes(&error, &self.starting) => self.message = "The game was not started.".into(),
@@ -2742,8 +2761,15 @@ impl eframe::App for Launcher {
                 Err(mpsc::TryRecvError::Empty) => (),
             }
         }
-        if self.stopping.as_ref().is_some_and(std::thread::JoinHandle::is_finished) {
-            self.stopping = None;
+        if let Some(stopping) = self.stopping.take_if(|stopping| stopping.is_finished()) {
+            match stopping.join() {
+                Ok(Ok(())) if self.message == SAVING => self.message = "The game has closed. Your world is saved.".into(),
+                Ok(Err(log)) => self.message = not_saved(&log),
+                _ => (),
+            }
+        }
+        if let Some(log) = self.last_unsaved.lock().ok().and_then(|mut last| last.take()) {
+            self.message = format!("{} Your world starts again now.", not_saved(&log));
         }
         if let Some((child, _)) = self.child.as_mut() {
             match child.try_wait() {
@@ -2754,6 +2780,7 @@ impl eframe::App for Launcher {
                     self.staff = admin::Panel::default();
                     self.stop_local(ctx);
                     self.message = match ending {
+                        Ending::Closed if self.stopping.is_some() => SAVING,
                         Ending::Closed => "The game has closed.",
                         Ending::NeverStarted => {
                             "Free Realms closed while starting. Please press Play again."

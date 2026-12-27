@@ -275,7 +275,7 @@ mod tests {
     /// load builds from the same content directory.
     fn rig(tag: &str) -> Option<Rig> {
         let mut rig = Rig::with_files(tag, BOSS, &FILES)?;
-        rig.scene.world.cakes = load(&rig.options).unwrap();
+        rig.scene.world.cakes = load(&rig.options).unwrap().into();
         Some(rig)
     }
 
@@ -356,7 +356,7 @@ mod tests {
     fn frx123_a_pet_trial_follows_without_adoption_or_a_second_active_pet() {
         for (item, model) in [(4828, 2151), (9114, 1018)] {
             let Some(mut rig) = Rig::with_files("trial", item, &FILES) else { return };
-            rig.scene.world.cakes = load(&rig.options).unwrap();
+            rig.scene.world.cakes = load(&rig.options).unwrap().into();
             let before = rig.scene.session.gateway.gameplay().unwrap().pets_document();
             let guid = cake_guid(&rig.press(3_000));
             let spawned = rig.exchange(&click(guid), 4_000);
@@ -385,7 +385,7 @@ mod tests {
     #[test]
     fn frx123_dispenser_retries_a_failed_save_and_grants_just_one_per_window() {
         let Some(mut rig) = Rig::with_files("snow-machine", 76643, &RELEASE) else { return };
-        rig.scene.world.cakes = load(&rig.options).unwrap();
+        rig.scene.world.cakes = load(&rig.options).unwrap().into();
         let guid = cake_guid(&rig.press(3_000));
         let before = rig.saved();
         let live = rig.scene.world.cakes.live.clone();
@@ -411,7 +411,7 @@ mod tests {
     fn sandscale_firework_spends_only_when_the_display_can_be_published() {
         let files = [FILES[0], FILES[1], "../release/item-table-supplement.json"];
         let Some(mut rig) = Rig::with_files("cactus-firework", 38825, &files) else { return };
-        rig.scene.world.cakes = load(&rig.options).unwrap();
+        rig.scene.world.cakes = load(&rig.options).unwrap().into();
         let before = rig.saved();
         let live = std::mem::take(&mut rig.scene.world.cakes.live);
         let refused = rig.press(3_000);
@@ -434,7 +434,7 @@ mod tests {
         use osfr_tools::inventory::BAG_STACKS;
 
         let Some(mut rig) = Rig::with_files("full-dispenser", 76643, &RELEASE) else { return };
-        rig.scene.world.cakes = load(&rig.options).unwrap();
+        rig.scene.world.cakes = load(&rig.options).unwrap().into();
         let near = rig.player(2, CLICKER, 2.0);
         let game = rig.scene.session.gateway.gameplay_mut().unwrap();
         let mut bag = game.inventory_state().clone();

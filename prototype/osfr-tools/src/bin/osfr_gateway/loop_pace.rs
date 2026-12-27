@@ -15,6 +15,8 @@ pub(super) struct LoopPace {
     turn: Instant,
     rest: Duration,
     stalled: Duration,
+    /// Time spent waiting for a datagram since `door` last looked: what the server has left.
+    pub(super) rested: Duration,
     /// Datagrams from an address and port that has no session.
     pub(super) strays: u64,
 }
@@ -51,7 +53,7 @@ impl Silence {
 
 impl LoopPace {
     pub(super) fn new() -> Self {
-        Self { turn: Instant::now(), rest: Duration::ZERO, stalled: Duration::ZERO, strays: 0 }
+        Self { turn: Instant::now(), rest: Duration::ZERO, stalled: Duration::ZERO, rested: Duration::ZERO, strays: 0 }
     }
 
     /// This pass began at `step_started` and had read its input at `read`. Returns the time beyond

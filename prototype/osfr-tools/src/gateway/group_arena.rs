@@ -116,7 +116,8 @@ impl Gateway {
 
     /// This session runs under the shared World: Play joins its Pirate's Plunder line.
     pub fn open_pirates_line(&mut self, stats: (u32, u32)) {
-        if let Some(game) = self.gameplay.as_deref_mut() {
+        // Told before every message and tick: an unchanged line must not copy the staged gameplay.
+        if let Some(game) = self.gameplay.as_mut().filter(|game| game.pirates_line() != Some(stats)) {
             game.open_pirates_line(stats);
         }
     }

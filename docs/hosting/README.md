@@ -141,6 +141,8 @@ All other commands are in [Host a server from the command line](../Host-from-the
 settings. If the new version does not start, or the update is cut off by a lost connection or a restart, the old one comes back with your players.
 One case needs you: if the power fails in the first minutes after a new version was started, and that version never runs, it stays. Your players are safe
 in the backup, and the next release repairs it.
+The first start of 0.8.0 keeps one more copy of your world as the older version left it: `backups/freerealms-from-0.7-or-older-...`. It is
+never deleted by itself. If you ever go back to 0.7.3 by hand, bring back that whole folder as described below, never single files.
 An update never changes this computer's firewall. If you want it set up again, add `--firewall`.
 
 **Backups.** Every night at 04:30 (the server's clock, usually UTC) the server stops for a moment and copies its players, settings and keys. Players who are online

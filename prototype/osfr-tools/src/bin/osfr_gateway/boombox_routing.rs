@@ -75,7 +75,7 @@ pub(super) fn tick(world: &mut SharedWorld, sessions: &mut SessionMap, now_ms: u
     if let Err(error) = ticked {
         // The boxes are gone, so no AddPc may keep advertising a transform they applied. The world's
         // permanent boxes start again.
-        world.boomboxes = world.boomboxes.restarted();
+        world.boomboxes = world.boomboxes.restarted().into();
         world.players.clear_temporary_models();
         event(json!({"event": "boombox_tick_failed", "reason": error.to_string()}));
     }
@@ -738,7 +738,7 @@ mod tests {
         let dancer = 7_000_000_002;
         let me = rig.scene.world.players.get(rig.scene.session.id).unwrap();
         let at = [me.position[0] + 3.0, me.position[1], me.position[2]];
-        rig.scene.world.boomboxes = radio_at(at);
+        rig.scene.world.boomboxes = radio_at(at).into();
         rig.drain(viewer, 3_000);
         rig.drain_owner(3_000);
         // One tick: the model-60 player gets a clip of the XVD-S table as a single-entry 35/63.
@@ -798,7 +798,7 @@ mod tests {
         // A content directory without an NPC package binds the bundled one, which has the radios.
         options.content = Some(scratch.path().to_path_buf());
         let mut world = SharedWorld::new();
-        world.boomboxes = load(&options).unwrap();
+        world.boomboxes = load(&options).unwrap().into();
         let zone = ZoneInstance {
             zone_id: 0,
             instance_id: 0,
@@ -824,7 +824,7 @@ mod tests {
         // No content means no radios.
         options.content = None;
         let mut bare = SharedWorld::new();
-        bare.boomboxes = load(&options).unwrap();
+        bare.boomboxes = load(&options).unwrap().into();
         bare.players
             .join(SessionId(1), 501, 601, zone, [88.9, 23.5, 410.6], 0.0)
             .unwrap();
@@ -846,7 +846,7 @@ mod tests {
             return;
         };
         // The world's boxes come from the real startup loader, so the shipped `pets` block is live.
-        rig.scene.world.boomboxes = load(&rig.options).unwrap();
+        rig.scene.world.boomboxes = load(&rig.options).unwrap().into();
         let owner = rig.scene.session.character_guid;
         let stuck = rig.viewer_as(2, 6.0, 60).0;
         let healthy = rig.viewer_as(3, 10.0, 1).0;
