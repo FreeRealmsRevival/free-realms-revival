@@ -10,10 +10,11 @@ About three minutes, on this computer only. Two worlds side by side, each with s
   - hangs: `freerealms-server` with two worlds. The first is paused, not killed, until `freerealms-server` ends it. Its
     characters stay out of the second until then, and get in afterwards.
   - waits, crashes: the second world hangs with the lock for gifts. It is ended, and not the first one, which only waits.
+  - loops: the second world crashes again and again, and the first one once meanwhile.
   - stops: one world that hangs, and how long Ctrl+C takes then.
   - meets: who sees and hears whom, and a club.   - writes: a letter, what only the first world may change, files both write.
   - tables: card tournaments and the boards.   - falls: the first world crashes, then both start again.
-    None from "hangs" on is for Windows. These four come after the others, so that no more than ten game servers run at once.
+    None from "hangs" on is for Windows. These four come after the others, so that no more than twelve game servers run at once.
 At the end a game server without copies takes over the same world, `--alone` too: one of an older version, whose folder has
 `bin/osfr-gateway` and that version's own `content/`, as for `way_back.py`.
 SPDX-License-Identifier: AGPL-3.0-or-later
@@ -440,6 +441,32 @@ def crashes(tools: Path, folder: Path) -> list:
     return waits(tools, folder, crash=True)
 
 
+def loops(tools: Path, folder: Path) -> list:
+    """The second world crashes again and again. The first one, which crashes meanwhile, does not wait for it."""
+    world = Hosted(tools, folder, 2)
+    try:
+        last = 0
+        for _ in range(4):  # Its next starts are 1, 2, 4 and 8 seconds later.
+            world.wait_for(lambda: world.pid(2) not in (0, last), 20)
+            last = world.pid(2)
+            os.kill(last, signal.SIGKILL)
+        waits = world.wait_for(lambda: world.said("Starting it again in 8 s (4 of 5)"), 5)
+        first, began = world.pid(1), time.time()
+        os.kill(first, signal.SIGKILL)
+        report = world.accounts.with_name("identity.accounts.places.json")  # Taken away after a crash, written when it is ready.
+        back = world.wait_for(lambda: world.pid(1) not in (0, first) and report.exists(), 30)
+        alone = world.pid(2) == 0
+        world.check("a world that crashes starts again while another one still waits for its own start", waits and back and alone,
+                    {"after_s": round(time.time() - began, 1), "second": world.pid(2)})
+        came = world.result(world.swarm(0, 1, world.one, 0.1))
+        world.check("and lets players in", came["in_at_end"] == 1, came["refused"])
+        world.check("the other one starts when its time has come", world.wait_for(lambda: world.pid(2) not in (0, last) and world.playing(2) == set()))
+    finally:
+        code = world.end()
+    world.check("everything stops cleanly", code == 0, code)
+    return world.checks
+
+
 def stops(tools: Path, folder: Path) -> list:
     """A server with one world, as most hosts have it."""
     world = Hosted(tools, folder, 1, worlds=1)
@@ -756,7 +783,7 @@ def main() -> int:
     parser.add_argument("--bin", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--alone", type=Path, help="the folder of an older version")
-    parser.add_argument("--only", action="append", choices=("doors", "locks", "hangs", "waits", "crashes", "stops", "meets", "writes", "tables", "falls"), help="this part; may be repeated")
+    parser.add_argument("--only", action="append", choices=("doors", "locks", "hangs", "waits", "crashes", "loops", "stops", "meets", "writes", "tables", "falls"), help="this part; may be repeated")
     args = parser.parse_args()
     tools, out, results, began = args.bin.resolve(), args.out.resolve(), [], time.time()
 
@@ -768,7 +795,7 @@ def main() -> int:
             print(f"WRONG {run.__name__}: {error!r}", flush=True)
 
     posix = os.name == "posix"
-    turns = [[(doors,), (locks, args.alone)] + ([(hangs,), (waits,), (crashes,), (stops,)] if posix else []),
+    turns = [[(doors,), (locks, args.alone)] + ([(hangs,), (waits,), (crashes,), (loops,), (stops,)] if posix else []),
              [(meets,), (writes,), (tables,), (falls,)] if posix else []]
     for turn in turns:
         parts = [threading.Thread(target=part, args=row) for row in turn if not args.only or row[0].__name__ in args.only]

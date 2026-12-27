@@ -51,6 +51,10 @@ struct Server {
     read: u64,
     ready: bool,
     crashes: Vec<Instant>,
+    /// It has crashed: when `watch` starts it again.
+    again: Option<Instant>,
+    /// It was started again and is not ready yet: since when.
+    starting: Option<Instant>,
     /// With several worlds: since when its report of who plays is old.
     silent: Option<Instant>,
     /// Not when it cannot write the report, as on a full disk.
@@ -114,6 +118,8 @@ pub fn run(world: &World) -> Result<u8, String> {
             read: 0,
             ready: false,
             crashes: Vec::new(),
+            again: None,
+            starting: None,
             silent: None,
             silence_counts: true,
         }).collect(),
@@ -173,12 +179,14 @@ impl Supervisor<'_> {
             std::thread::sleep(Duration::from_millis(200));
             for which in 0..self.servers.len() {
                 self.show(which);
+                self.start_again(which)?;
                 self.end_silent(which);
                 let Some(child) = &mut self.servers[which].child else { continue };
                 let Ok(Some(status)) = child.try_wait() else { continue };
                 self.world.clear_locks_of(child.id());
                 self.servers[which].child = None;
-                self.crashed(which, &status.to_string())?;
+                let how = if self.servers[which].starting.is_some() { "did not start" } else { "stopped by itself" };
+                self.crashed(which, &format!("{how} ({status})"))?;
             }
             // osfr-login reads the list of invited names when it starts.
             if self.config.invited_only {
@@ -187,6 +195,7 @@ impl Supervisor<'_> {
                     listed = now;
                     say("The list of invited players changed.");
                     self.end(LOGIN)?;
+                    (self.servers[LOGIN].again, self.servers[LOGIN].starting) = (None, None);
                     self.start(LOGIN)?;
                     self.wait_ready(LOGIN)?;
                     self.note()?;
@@ -244,48 +253,70 @@ impl Supervisor<'_> {
         })
     }
 
-    /// Start a crashed server again, a little later each time, up to the limit.
-    fn crashed(&mut self, which: usize, status: &str) -> Result<(), String> {
+    /// Plan the next start of a crashed server, a little later each time, up to the limit. The others are looked after
+    /// meanwhile, and one of them that crashes too does not wait for this one.
+    fn crashed(&mut self, which: usize, how: &str) -> Result<(), String> {
         let name = plain(which);
-        say(&format!("The {name} server stopped by itself ({status})."));
+        say(&format!("The {name} server {how}."));
         if which != LOGIN {
             // Or the login server sends players there for half a minute more.
             Report::remove(&self.world.accounts(), copy_number(which));
         }
-        loop {
-            let crashes = &mut self.servers[which].crashes;
-            crashes.retain(|at| at.elapsed() < CRASH_WINDOW);
-            crashes.push(Instant::now());
-            let count = crashes.len();
-            if count > CRASHES && which > LOGIN {
-                say(&format!("It keeps stopping and stays off now. The other worlds go on. What it said last is in {}.", self.servers[which].log.display()));
-                return Ok(());
-            }
-            if count > CRASHES {
-                return Err(format!(
-                    "The {name} server keeps stopping, so everything was stopped. What it said last is in {}. \
-                     Try: freerealms-server doctor",
-                    self.servers[which].log.display()
-                ));
-            }
-            let wait = Duration::from_secs(1 << (count - 1));
-            say(&format!("Starting it again in {} s ({count} of {CRASHES}).", wait.as_secs()));
-            let until = Instant::now() + wait;
-            while Instant::now() < until {
-                if self.asked_to_stop() {
-                    return Ok(());
-                }
-                std::thread::sleep(Duration::from_millis(100));
-            }
-            self.restarts += 1;
-            match self.start(which).and_then(|()| self.wait_ready(which)) {
-                Ok(_) => return self.note(),
-                Err(error) => {
-                    say(&error);
-                    self.end(which)?;
-                }
-            }
+        if which == GAME {
+            // Nobody answers there now.
+            self.admin = None;
         }
+        let server = &mut self.servers[which];
+        server.starting = None;
+        server.crashes.retain(|at| at.elapsed() < CRASH_WINDOW);
+        server.crashes.push(Instant::now());
+        let count = server.crashes.len();
+        if count > CRASHES && which > LOGIN {
+            say(&format!("It keeps stopping and stays off now. The other worlds go on. What it said last is in {}.", server.log.display()));
+            return Ok(());
+        }
+        if count > CRASHES {
+            return Err(format!(
+                "The {name} server keeps stopping, so everything was stopped. What it said last is in {}. \
+                 Try: freerealms-server doctor",
+                server.log.display()
+            ));
+        }
+        let wait = Duration::from_secs(1 << (count - 1));
+        say(&format!("Starting it again in {} s ({count} of {CRASHES}).", wait.as_secs()));
+        server.again = Some(Instant::now() + wait);
+        Ok(())
+    }
+
+    /// A crashed server whose time has come, or one that was started again and is ready or takes too long.
+    fn start_again(&mut self, which: usize) -> Result<(), String> {
+        let server = &mut self.servers[which];
+        if server.again.is_some_and(|at| at <= Instant::now()) {
+            server.again = None;
+            self.restarts += 1;
+            return match self.start(which) {
+                Ok(()) => {
+                    self.servers[which].starting = Some(Instant::now());
+                    Ok(())
+                }
+                Err(error) => self.crashed(which, &format!("did not start: {error}")),
+            };
+        }
+        let Some(since) = server.starting else { return Ok(()) };
+        if server.ready {
+            server.starting = None;
+            return self.note();
+        }
+        if since.elapsed() > START_LIMIT
+            && let Some(mut child) = server.child.take()
+        {
+            // Nobody plays there yet, and to ask it to stop could take half a minute more.
+            let _ = child.kill();
+            let _ = child.wait();
+            self.world.clear_locks_of(child.id());
+            return self.crashed(which, "took too long to start and was ended");
+        }
+        Ok(())
     }
 
     fn start(&mut self, which: usize) -> Result<(), String> {
