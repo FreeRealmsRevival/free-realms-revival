@@ -2136,6 +2136,18 @@ impl QuestEngine {
         ]
     }
 
+    /// 209/2 with every finished quest. The journal's sticker page asks this list, and nothing
+    /// else, whether a row is done (`00c98400`, `00a432a0`), and so do its chapters (`00a43f00`).
+    /// Each message replaces the whole list (`00a45d80`). The client reads only the ids: the
+    /// value is a guess (R).
+    pub fn finished_quests_packet(&self) -> Option<Vec<u8>> {
+        let done: Vec<_> = (self.state.quests.iter())
+            .filter(|(_, progress)| progress.status == QuestStatus::Completed)
+            .map(|(id, _)| (*id, 1))
+            .collect();
+        (!done.is_empty()).then(|| startup_messages::journal_set(&done))
+    }
+
     /// Every item a quest pays, with its quest.
     pub fn reward_items(&self) -> impl Iterator<Item = (u32, i32)> + '_ {
         (self.definitions.values())

@@ -64,6 +64,10 @@ impl Gateway {
                 36 | 37 if self.is_enter_world_tag(index) => {
                     wrapped(&encode_remove_effect_tag(ENTER_WORLD_TAG))
                 }
+                39 => match gameplay.and_then(Gameplay::finished_quests_packet) {
+                    Some(inner) => wrapped(&inner),
+                    None => snapshot.build_packet(index, state.guid)?,
+                },
                 // A reload can follow a calendar change without rebuilding the gateway.
                 40 => snapshot.build_coin_store(|id| gameplay.is_none_or(|g| g.coin_row_in_season(id))),
                 44 => {
