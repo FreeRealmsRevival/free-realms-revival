@@ -215,18 +215,19 @@ fn play_the_pack_of_this_world() {
     // A tale that follows Chapter 1 waits for its last quest; the others are played beside it.
     let (later, beside): (Vec<u32>, Vec<u32>) = ids.iter().partition(|id| book.chain(**id).contains(&last));
     let curves = osfr_tools::profiles::load_curves(fixture.path()).unwrap();
-    let ready = |mut state: GameplayState, tales: &[u32]| {
-        for id in tales.iter().filter(|id| opening(id)) {
-            state = book.eligible(&state, &[*id]).0;
-        }
-        angling::train(&mut state, &fixture);
-        seed_active_profile(&mut state, 43, &[]);
-        quest_loadout::equip_weapon(&mut state, 43);
-        state.profiles.as_mut().unwrap().experience.insert(43, curves[&43].xp_for(level));
-        fixture.game(Some(state))
+    let told = |state: GameplayState, tales: &[u32]| {
+        tales.iter().filter(|id| opening(id)).fold(state, |state, id| book.eligible(&state, &[*id]).0)
     };
+    state = told(state, &beside);
+    angling::train(&mut state, &fixture);
+    seed_active_profile(&mut state, 43, &[]);
+    quest_loadout::equip_weapon(&mut state, 43);
+    let at_level = |state: &mut GameplayState| {
+        state.profiles.as_mut().unwrap().experience.insert(43, curves[&43].xp_for(level));
+    };
+    at_level(&mut state);
     let (at, _) = book.giver(CHARACTER, book.records[&ids[0]].giver_npc_id).unwrap();
-    let mut client = Client::new(ready(state, &beside), at);
+    let mut client = Client::new(fixture.game(Some(state)), at);
     let nodes = std::cell::OnceCell::new();
     let play = |client: &mut Client, id: u32| {
         let quest = &book.records[&id];
@@ -253,7 +254,10 @@ fn play_the_pack_of_this_world() {
         DURING => assert_eq!(quest_status(&client.game, middle), QuestStatus::Active),
         _ => assert_eq!(quest_status(&client.game, last), QuestStatus::Completed),
     }
-    client.game = ready(client.game.state(), &later);
+    // `eligible` gives the player just the level a quest asks for.
+    let mut state = told(client.game.state(), &later);
+    at_level(&mut state);
+    client.game = fixture.game(Some(state));
     for &id in &later {
         play(&mut client, id);
     }
