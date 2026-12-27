@@ -364,10 +364,10 @@ fn level_nine_starts_the_battle() {
     );
 }
 
-/// The 41/114 start screen carries this row's instance, roster count, title,
+/// The 41/114 start screen carries this row's instance, its goal's total, title,
 /// icon, description and difficulty, and the job's previewed prizes.
 #[test]
-fn the_start_screen_carries_the_instance_and_roster_count() {
+fn the_start_screen_carries_the_instance_and_the_goals_total() {
     let fixture = Fixture::new();
     let file = battles();
     let row = battle(&file, BANDIT_HIDEOUT);
@@ -384,11 +384,8 @@ fn the_start_screen_carries_the_instance_and_roster_count() {
     );
     // The card read the client's way (0x00aa3430 to its last byte).
     let card = encounter_card::read_card(&screen);
-    assert_eq!(
-        card.goals[0].counters[2],
-        row["enemies"].as_array().unwrap().len() as i32,
-        "the screen carries the roster count"
-    );
+    // The goal names one enemy, the Bandit Thugamug, so the card asks for one and not for the whole roster.
+    assert_eq!(card.goals[0].counters[2], 1, "the screen carries the goal's total");
     let wheel: Vec<(i32, i32, i32)> = (job_prizes(row, BRAWLER).iter())
         .map(|p| (i32_field(p, "item_id"), i32_field(p, "name_id"), p["quantity"].as_i64().unwrap_or(1) as i32))
         .collect();
