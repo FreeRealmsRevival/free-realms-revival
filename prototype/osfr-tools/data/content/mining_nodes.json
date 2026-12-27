@@ -1104,13 +1104,13 @@
       "zone_definition_id": 15,
       "position": [
         758.9255,
-        18.2128,
+        17.9899,
         2242.2466
       ],
       "heading": 2.9365,
       "source_tag": "reference",
       "source_tags": {
-        "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36165."
+        "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36165. (R) Height 17.99 from the floor of zone 0; the row there says 18.2128."
       }
     },
     {
