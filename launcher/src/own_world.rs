@@ -523,8 +523,9 @@ mod login_tests {
                 Own::of(&home).map(drop).unwrap();
             }
             // With a copy of the world they come back, and this computer may read them.
+            let now = Own::of(&home).unwrap().key; // the first one was made again above
             osfr_launcher::world_backup::before_update(&home).unwrap();
-            let same = || assert_eq!(Own::of(&home).map(|again| again.key), Ok(own.key));
+            let same = || assert_eq!(Own::of(&home).map(|again| again.key), Ok(now));
             fs::remove_file(&login).unwrap();
             same();
             fs::remove_file(&login).unwrap();
@@ -572,14 +573,14 @@ mod login_tests {
             let store = home.join("server/state/identity.accounts.json");
             let knows = |key: [u8; 32]| serde_json::json!({"store": {"public_keys": {"1": [key]}}}).to_string();
             fs::remove_file(&key).unwrap();
-            for (login_here, id_here, world) in [(&other, &vec![9; 32], knows(own.key)), (&mine, &before, knows([9; 32]))] {
+            for (login_here, id_here, world) in [(&other, &vec![9; 32], knows(now)), (&mine, &before, knows([9; 32]))] {
                 fs::write(&login, login_here).unwrap();
                 fs::write(&id, id_here).unwrap();
                 fs::write(&store, world).unwrap();
                 assert!(Own::of(&home).is_err() && !key.exists());
                 assert!(fs::read(&login).unwrap() == *login_here && fs::read(&id).unwrap() == *id_here);
             }
-            fs::write(&store, knows(own.key)).unwrap();
+            fs::write(&store, knows(now)).unwrap();
             same();
             // What is left beside a file of a start that was ended is no obstacle.
             fs::remove_dir_all(home.join("server/state")).unwrap();
