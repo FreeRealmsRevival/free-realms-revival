@@ -256,21 +256,25 @@ impl Fleet {
     /// `guid`'s arena loaded. `true`: the seat is theirs, and so is a whole start screen's time from
     /// now. `false`: the match stopped waiting for loading clients, so no offer goes out.
     pub fn arrive(&mut self, guid: u64, now_ms: u64) -> bool {
+        self.set_waits();
         let open = self.game.loading_open(now_ms);
         let Some(sailor) = self.sailor_mut(guid).filter(|sailor| open && sailor.exiting.is_none()) else {
             return false;
         };
         sailor.arrived.get_or_insert(now_ms);
-        self.game.arrived(now_ms);
         true
     }
 
-    /// How long the count of the players waits for those who loaded and are not ready yet. (R) At
-    /// most the report time and one start screen after the first player loaded, whoever comes last.
-    fn hold(&self) -> u64 {
-        let unready = |sailor: &&Sailor| sailor.exiting.is_none() && sailor.reported & 0x2 == 0;
-        let arrived = self.sailors.iter().filter(unready).filter_map(|sailor| sailor.arrived);
-        arrived.max().map_or(0, |at| at.saturating_add(self.game.card_ms))
+    /// Whom the count of the players waits for, from those still in: the loading time runs from the
+    /// first of them who loaded, and one who loaded and is not ready yet has a start screen's time.
+    /// (R) At most the report time and one start screen after that first one, whoever comes last.
+    fn set_waits(&mut self) {
+        let still = || self.sailors.iter().filter(|sailor| sailor.exiting.is_none());
+        let first = still().filter_map(|sailor| sailor.arrived).min();
+        let unready = still().filter(|sailor| sailor.reported & 0x2 == 0);
+        let last = unready.filter_map(|sailor| sailor.arrived).max();
+        self.game.first_ms = first;
+        self.game.hold_until = last.map_or(0, |at| at.saturating_add(self.game.card_ms));
     }
 
     /// `guid` pressed Go. The first Go starts the match's clock; a player who comes after the
@@ -284,7 +288,7 @@ impl Fleet {
             return false;
         }
         sailor.aboard = true;
-        self.game.arrived(now_ms);
+        sailor.arrived.get_or_insert(now_ms);
         self.game.loaded(now_ms);
         true
     }
@@ -340,7 +344,7 @@ impl Fleet {
     /// counted (their own sessions send them home).
     pub fn advance(&mut self, now_ms: u64) -> Vec<u32> {
         // A departure can release the last readiness gate without another report.
-        self.game.hold_until = self.hold();
+        self.set_waits();
         let moved = self.game.report(self.all_reported(), now_ms);
         self.after(moved, now_ms)
     }
@@ -568,6 +572,28 @@ mod tests {
         assert!(fleet.report(2, GATES, last + card - 1).contains(&COUNTDOWN));
         assert_eq!(idle.advance(last + card), [WAITING_FOR_ASSETS], "nobody waits longer than that");
         assert_eq!(idle.state_of(2), EXITING);
+    }
+
+    /// The loading time runs from the first player still in, and from the start while none is.
+    #[test]
+    fn a_player_who_left_no_longer_hurries_a_loader() {
+        let content = content();
+        let load = u64::from(content.report_timeout_seconds) * 1000;
+        let limit = u64::from(content.load_timeout_seconds) * 1000;
+        let mut fleet = Fleet::new(&content, 0, &players(3)).unwrap();
+        fleet.game.loaded(0);
+        assert!(fleet.arrive(1, 5_000));
+        fleet.quit(1, 6_000);
+        fleet.advance(5_000 + load);
+        let mut late = fleet.clone();
+        assert!(fleet.arrive(2, 60_000), "nobody waited for player 2");
+        fleet.advance(60_000 + load - 1);
+        assert_eq!(fleet.state_of(3), WAITING_FOR_CLIENTS);
+        fleet.advance(60_000 + load);
+        assert_eq!(fleet.state_of(3), EXITING, "player 2 waits no longer than for anybody");
+        late.advance(limit);
+        assert!(!late.arrive(2, limit) && !late.arrive(3, limit), "everybody later than the limit");
+        assert!(late.all_out());
     }
 
     /// The board's close is each player's own; the match ends for all once everyone has closed.

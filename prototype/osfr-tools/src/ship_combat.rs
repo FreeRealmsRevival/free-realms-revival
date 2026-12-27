@@ -797,7 +797,8 @@ pub struct Match {
     results_ms: u64,
     load_ms: u64,
     card_ms: u64,
-    /// When the first player's arena had loaded: only from then on does a slower one hold anybody up.
+    /// When the arena of the first player still in had loaded: only from then on does a slower one
+    /// hold anybody up.
     first_ms: Option<u64>,
     /// The players are not counted before this, for one still on a fresh start screen.
     hold_until: u64,
@@ -837,11 +838,6 @@ impl Match {
             now_ms >= until
         });
         self.state == WAITING_FOR_CLIENTS && !over
-    }
-
-    /// A player's arena loaded.
-    fn arrived(&mut self, now_ms: u64) {
-        self.first_ms.get_or_insert(now_ms);
     }
 
     pub fn state(&self) -> u32 {
@@ -2702,7 +2698,7 @@ mod tests {
         let content = content();
         let mut game = Match::new(&content);
         game.loaded(0);
-        game.arrived(0);
+        game.first_ms = Some(0);
         let timeout = u64::from(content.report_timeout_seconds) * 1000;
         assert_eq!(game.advance(timeout), [WAITING_FOR_ASSETS]);
         assert_eq!(game.advance(2 * timeout), [WAITING_FOR_PHYSICS]);
