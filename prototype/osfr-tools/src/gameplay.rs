@@ -1955,8 +1955,9 @@ impl Gameplay {
                 .cloned()
                 .collect();
             let world = self.world.as_ref().ok_or_else(|| unloaded("world"))?;
-            out.replies
-                .extend(world.initialization(&visible, character.zone_id));
+            let actors = world.initialization(&visible, character.zone_id);
+            let markers = self.marker_packets(&npc_quests::added_npcs(&actors), &BTreeSet::new());
+            out.replies.extend(actors.into_iter().chain(markers));
         }
         self.sync_world_stage(&mut out)?;
         self.sync_field_quests(&mut out)?;
@@ -2260,8 +2261,8 @@ impl Gameplay {
         }
     }
 
-    /// Send the "Take Me There" pin (47/14) when the target of the character's own
-    /// selected quest changed: after selecting, progress, a zone change or login (R trigger
+    /// Send the "Take Me There" pin (47/14) when the target of the quest the client
+    /// follows changed: after selecting, progress, a zone change or login (R trigger
     /// rules in `quest_journal::Tracker`). No place known means nothing is sent.
     fn sync_tracked_target(&mut self, character: &CharacterState, out: &mut Outcome) {
         // A running world challenge points at its own goals and clears the pin when it ends.
@@ -2294,9 +2295,12 @@ impl Gameplay {
             battle: &battle,
             battle_enemy: &battle_enemy,
         };
-        let selected = engine.state().selected_quest_id;
+        let selected = self.followed_quest().and_then(|id| u32::try_from(id).ok());
         let open = selected.map_or_else(Vec::new, |id| engine.current_objectives(id));
         let mut wanted = crate::quest_journal::tracked_pin(selected, &open, character.zone_id, &places);
+        if let (Some(id), Some(opening)) = (selected, &self.opening) {
+            wanted = wanted.or_else(|| opening.pin(id, character.zone_id, &battle));
+        }
         self.pin_harley(&mut wanted);
         if let Some(pin) = &mut wanted && pin.quest_id == 3_958_628
             && self.mitch_needs_disguise() && let Some(position) = npc(mitch::MITCH)
@@ -3852,13 +3856,16 @@ impl Gameplay {
     }
 
     fn append_journal_updates(
-        &self,
+        &mut self,
         before: &[crate::opening::OpeningJournalEntry],
         out: &mut Outcome,
     ) -> io::Result<()> {
         let journal = self.journal.as_ref().ok_or_else(|| unloaded("journal"))?;
-        out.replies
-            .extend(journal.updates(before, &self.opening()?.journal_entries())?);
+        let after = self.opening()?.journal_entries();
+        out.replies.extend(journal.updates(before, &after)?);
+        // A new stage's 49/3 makes the client follow it.
+        let taken = after.iter().zip(before).find(|(now, then)| now.accepted && !then.accepted);
+        self.tracked_pin.opening = taken.map(|(now, _)| now.quest_id).or(self.tracked_pin.opening);
         Ok(())
     }
 

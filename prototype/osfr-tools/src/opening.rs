@@ -2,6 +2,8 @@
 //! The local quest IDs, bindings, interaction substitutes and reward economy are
 //! explicitly reconstructed. Original text/assets are loaded outside the repo.
 
+use crate::quest_journal::Pin;
+use crate::quest_markers::QuestMarker;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -536,6 +538,69 @@ impl OpeningEngine {
         } else {
             open.any(wanted)
         }
+    }
+
+    /// The mark over a guide the active stage needs now: '!' to start it, '?' to talk or turn in.
+    pub fn marker(&self, guid: u64) -> Option<QuestMarker> {
+        let guide = |actor: &OpeningActor| actor.guid == guid && actor.kind == "guide";
+        if !self.wants_actor(guid) || !self.actors().iter().any(guide) {
+            return None;
+        }
+        let accepted = self.state.stages[&self.active_stage()?.id].accepted;
+        Some(if accepted { QuestMarker::TurnIn } else { QuestMarker::Available })
+    }
+
+    /// Grows with every step of the story, so a view that drew markers knows they are old.
+    pub fn steps(&self) -> u64 {
+        let steps = |p: &OpeningProgress| {
+            u64::from(p.accepted) + u64::from(p.completed) + p.counts.iter().map(|&n| u64::from(n)).sum::<u64>()
+        };
+        self.state.stages.values().map(steps).sum()
+    }
+
+    /// The "Take Me There" pin of a held stage: its open goal, if that has a place. Changing a
+    /// job or dressing has none, as in [`crate::quest_journal::locate`]. `battle` gives the
+    /// marker of a dungeon.
+    pub fn pin(
+        &self,
+        quest_id: u32,
+        zone_id: u32,
+        battle: &dyn Fn(u32) -> Option<(u64, [f32; 3])>,
+    ) -> Option<Pin> {
+        let stage = self.active_stage().filter(|stage| stage.id == quest_id)?;
+        let progress = self.state.stages.get(&stage.id).filter(|p| p.accepted)?;
+        let actor = |wanted: &dyn Fn(&OpeningActor) -> bool| {
+            let actor = self.actors().iter().find(|actor| wanted(actor))?;
+            Some((actor.guid, actor.zone_id, actor.position))
+        };
+        (1u32..)
+            .zip(stage.objectives.iter().zip(&progress.counts))
+            .filter(|(_, (goal, count))| **count < goal.required)
+            .take(if stage.ordered { 1 } else { usize::MAX })
+            .find_map(|(objective_id, (goal, _))| {
+                let (guid, zone_id, position) = match goal.trigger {
+                    OpeningTrigger::Talk { actor_guid } | OpeningTrigger::Interact { actor_guid } => {
+                        actor(&|a| a.guid == actor_guid)
+                    }
+                    OpeningTrigger::Gather { resource_id } => actor(&|a| {
+                        matches!(a.action, Some(OpeningTrigger::Gather { resource_id: id }) if id == resource_id)
+                    }),
+                    OpeningTrigger::Craft { recipe_id } => actor(&|a| {
+                        matches!(a.action, Some(OpeningTrigger::Craft { recipe_id: id }) if id == recipe_id)
+                    }),
+                    OpeningTrigger::Defeat { definition_id } => {
+                        actor(&|a| a.kind == "enemy" && a.definition_id == definition_id)
+                    }
+                    OpeningTrigger::Visit { zone_id, position, .. } => Some((0, zone_id, position)),
+                    OpeningTrigger::DungeonCompleted { encounter_id } => battle(encounter_id)
+                        .map(|(guid, position)| (guid, crate::world::OPEN_WORLD_ZONE, position)),
+                    OpeningTrigger::ClassSelected { .. }
+                    | OpeningTrigger::CosmeticEquipped { .. }
+                    | OpeningTrigger::AbilityUsed { .. } => None,
+                }?;
+                Some(Pin { quest_id, objective_id, guid, zone_id, position })
+            })
+            .filter(|pin| pin.zone_id == zone_id)
     }
 
     pub fn active_stage(&self) -> Option<&OpeningStage> {
