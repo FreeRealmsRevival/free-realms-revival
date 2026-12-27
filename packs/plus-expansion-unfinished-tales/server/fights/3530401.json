@@ -327,7 +327,7 @@
    ]
   },
   {
-   "id": "held",
+   "id": "held_grip",
    "when": {
     "signal": {
      "name": "grip"
@@ -353,47 +353,14 @@
     },
     {
      "signal": {
-      "name": "late"
+      "name": "late_grip"
      },
      "wait_ms": 14000
     }
    ]
   },
   {
-   "id": "held_again",
-   "when": {
-    "signal": {
-     "name": "grip_again"
-    }
-   },
-   "do": [
-    {
-     "on": "actor:boss",
-     "set": {
-      "invulnerable": true
-     }
-    },
-    {
-     "phase": {
-      "n": 1
-     }
-    },
-    {
-     "say": {
-      "text_id": 7488209,
-      "how": "notice_yellow"
-     }
-    },
-    {
-     "signal": {
-      "name": "late"
-     },
-     "wait_ms": 14000
-    }
-   ]
-  },
-  {
-   "id": "asked",
+   "id": "asked_grip",
    "when": {
     "talked": {
      "tag": "actor:iliya"
@@ -454,15 +421,169 @@
    ]
   },
   {
-   "id": "by_herself",
+   "id": "by_herself_grip",
    "when": {
     "signal": {
-     "name": "late"
+     "name": "late_grip"
     }
    },
    "if": [
     {
      "phase": 1
+    },
+    {
+     "tag_alive": {
+      "tag": "actor:boss",
+      "min": 1
+     }
+    }
+   ],
+   "do": [
+    {
+     "phase": {
+      "n": 0
+     }
+    },
+    {
+     "on": "actor:iliya",
+     "say": {
+      "text_id": 7488200,
+      "how": "bubble"
+     }
+    },
+    {
+     "on": "actor:iliya",
+     "effect": {
+      "id": 15972
+     },
+     "wait_ms": 700
+    },
+    {
+     "on": "actor:boss",
+     "set": {
+      "invulnerable": false
+     }
+    },
+    {
+     "on": "actor:boss",
+     "status": {
+      "id": "stun",
+      "to": "self",
+      "ms": 6000
+     }
+    },
+    {
+     "say": {
+      "text_id": 7488201,
+      "how": "notice_green"
+     }
+    }
+   ]
+  },
+  {
+   "id": "held_grip_again",
+   "when": {
+    "signal": {
+     "name": "grip_again"
+    }
+   },
+   "do": [
+    {
+     "on": "actor:boss",
+     "set": {
+      "invulnerable": true
+     }
+    },
+    {
+     "phase": {
+      "n": 2
+     }
+    },
+    {
+     "say": {
+      "text_id": 7488209,
+      "how": "notice_yellow"
+     }
+    },
+    {
+     "signal": {
+      "name": "late_grip_again"
+     },
+     "wait_ms": 14000
+    }
+   ]
+  },
+  {
+   "id": "asked_grip_again",
+   "when": {
+    "talked": {
+     "tag": "actor:iliya"
+    }
+   },
+   "cooldown_ms": 1000,
+   "if": [
+    {
+     "phase": 2
+    },
+    {
+     "tag_alive": {
+      "tag": "actor:boss",
+      "min": 1
+     }
+    }
+   ],
+   "do": [
+    {
+     "phase": {
+      "n": 0
+     }
+    },
+    {
+     "on": "actor:iliya",
+     "say": {
+      "text_id": 7488200,
+      "how": "bubble"
+     }
+    },
+    {
+     "on": "actor:iliya",
+     "effect": {
+      "id": 15972
+     },
+     "wait_ms": 700
+    },
+    {
+     "on": "actor:boss",
+     "set": {
+      "invulnerable": false
+     }
+    },
+    {
+     "on": "actor:boss",
+     "status": {
+      "id": "stun",
+      "to": "self",
+      "ms": 6000
+     }
+    },
+    {
+     "say": {
+      "text_id": 7488201,
+      "how": "notice_green"
+     }
+    }
+   ]
+  },
+  {
+   "id": "by_herself_grip_again",
+   "when": {
+    "signal": {
+     "name": "late_grip_again"
+    }
+   },
+   "if": [
+    {
+     "phase": 2
     },
     {
      "tag_alive": {
