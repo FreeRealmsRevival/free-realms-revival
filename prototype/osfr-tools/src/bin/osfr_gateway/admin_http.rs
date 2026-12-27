@@ -828,6 +828,8 @@ fn login(shared: &Shared, request: &Request, peer: IpAddr) -> Answer {
     let store = load_store(shared)?;
     let verified = {
         let mut auth = lock(&shared.auth);
+        // Read under the lock: a challenge that somebody else got meanwhile would seem to come from the future.
+        let now = Instant::now();
         auth.verify(&store, &nonce, &key, &signature, now)
             .and_then(|token| auth.redeem_identity(&store, token.as_bytes(), now))
     };
