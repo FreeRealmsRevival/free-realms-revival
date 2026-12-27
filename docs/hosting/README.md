@@ -57,7 +57,7 @@ server's environment: `FREEREALMS_CARD_SCRIPTS=/path/to/archetypes`.
 
 The **card tournaments** (the Events button) keep `card_events.json` beside the character saves: names and results of the
 running event, the two-week Top Duelist board and the prizes that still wait. Within a minute a deleted character is taken
-out of it, and a banned one is hidden until the ban ends.
+out of it, and a banned one is hidden until the ban ends and gets no place in an event that ends during the ban.
 
 ## 3. Make your key
 

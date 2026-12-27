@@ -17,6 +17,7 @@ use osfr_tools::{
 use serde_json::json;
 use std::{
     collections::BTreeMap,
+    ops::Bound,
     path::{Path, PathBuf},
     sync::Arc,
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
@@ -29,7 +30,7 @@ const SHARE_MS: u64 = 50;
 const PRIZES_EVERY: i64 = 5;
 /// (R) Seconds until a new name, a ban or a deletion reaches the events' boards.
 const PEOPLE_EVERY: i64 = 60;
-/// (R) Prizes paid in one look, each with a character save; the rest follows a second later.
+/// (R) Prizes tried in one look, each with a character save; the rest follows a second later.
 const PRIZES_AT_ONCE: usize = 3;
 /// The events' book, beside the character save.
 const BOOK: &str = "card_events.json";
@@ -50,6 +51,8 @@ pub(super) struct CardMatches {
     /// The tournaments and where their book is kept; none without a timetable.
     events: Option<(Events, PathBuf)>,
     next_prizes: i64,
+    /// The last account a prize was tried for; the next look goes on after it.
+    last_prize: i32,
     next_people: i64,
 }
 
@@ -121,7 +124,16 @@ impl CardMatches {
     }
 }
 
-/// Every character of this server as the events know them, with the name their boards may show.
+/// The next few in `here` who are owed a prize, going round from the account after `last`: saves that
+/// fail hold up nobody else.
+fn next_owed<T: Copy>(here: &BTreeMap<i32, T>, last: i32, owed: impl Fn(i32) -> bool) -> Vec<(i32, T)> {
+    let round = here.range((Bound::Excluded(last), Bound::Unbounded)).chain(here.range(..=last));
+    round.filter(|(account, _)| owed(**account)).map(|(account, it)| (*account, *it)).take(PRIZES_AT_ONCE).collect()
+}
+
+/// Every character of this server as the events know them, with the name their boards may show. The
+/// index leaves out a name no social list takes. Such a character has no card window either (`duelist`),
+/// so none is taken for deleted while the events still know it.
 pub(super) fn people(index: &OfflineIndex, now: u64) -> BTreeMap<i32, Option<String>> {
     index.identities.keys().map(|guid| (account_id(*guid), index.name_on_a_board(*guid, "", now))).collect()
 }
@@ -279,17 +291,16 @@ impl Server {
             println!("{}", json!({"event":"card_events_save_failed","reason":error.to_string()}));
             return;
         }
-        let mut paid = 0;
-        for (account, window) in &matches.here {
-            if paid == PRIZES_AT_ONCE {
-                matches.next_prizes = now + 1;
-                break;
-            }
-            if let Some(prize) = events.owed(*account).cloned()
-                && self.pay_card_event(*window, &prize)
+        let turn = next_owed(&matches.here, matches.last_prize, |account| events.owed(account).is_some());
+        if turn.len() == PRIZES_AT_ONCE {
+            matches.next_prizes = now + 1;
+        }
+        for (account, window) in turn {
+            matches.last_prize = account;
+            if let Some(prize) = events.owed(account).cloned()
+                && self.pay_card_event(window, &prize)
             {
-                events.paid(*account);
-                paid += 1;
+                events.paid(account);
             }
         }
     }
@@ -349,6 +360,20 @@ impl Server {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn prizes_go_round_so_that_failing_saves_hold_up_nobody() {
+        let here: BTreeMap<i32, ()> = [1, 2, 3, 4, 5, i32::MAX].map(|account| (account, ())).into();
+        let turn = |last, owed: &[i32]| -> Vec<i32> {
+            next_owed(&here, last, |account| owed.contains(&account)).into_iter().map(|(account, ())| account).collect()
+        };
+        let all = [1, 2, 4, 5, i32::MAX];
+        assert_eq!(turn(0, &all), [1, 2, 4]);
+        assert_eq!(turn(4, &all), [5, i32::MAX, 1]);
+        assert_eq!(turn(i32::MAX, &all), [1, 2, 4]);
+        assert_eq!(turn(4, &[2]), [2]);
+        assert!(turn(4, &[]).is_empty());
+    }
 
     #[test]
     fn the_scripts_are_found_in_the_client_the_locale_belongs_to() {
