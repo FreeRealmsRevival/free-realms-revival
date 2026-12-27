@@ -529,8 +529,8 @@ fn the_elite_camps_spawn_in_on_zone_ready() {
     let spawned = spawned(&out);
     assert_eq!(
         spawned.len(),
-        38,
-        "24 pre-T332 always-on + 6 elite actors + 2 T889 tent bodies + 6 ninjawugs"
+        44,
+        "24 pre-T332 always-on + 6 elite actors + 2 T889 tent bodies + 6 ninjawugs + 6 of Halloween"
     );
     let mut scaled = Vec::new();
     for elite in ELITE {
