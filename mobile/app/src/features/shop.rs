@@ -259,10 +259,8 @@ impl Shop {
         } else {
             None
         };
-        // The price on the ball at the corner of the card.
-        let (mut coin, side) = (card.ball, card.ball.size().y);
-        let coin = coin.top(side * 0.62);
-        ui.icon(Rect::around(coin.center(), Vec2::splat(side * 0.46)), &Icon::file(old::COIN));
+        // The price under the coin on the card's corner.
+        let side = card.ball.size().y;
         let price = Rect { min: Vec2::new(card.ball.min.x, card.ball.max.y - side * 0.48), ..card.ball };
         old::plainly(ui, |ui| ui.line(price, Face::Bold, 14.0, old::INK, &thousands(each), 0.5));
         let mut foot = card.lower;

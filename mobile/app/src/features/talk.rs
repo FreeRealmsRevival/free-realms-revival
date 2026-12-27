@@ -11,7 +11,7 @@ use crate::{
     pad::Button,
     input::{Disc, Mode},
     stage::{On, Shape},
-    ui::{ROW, Ui},
+    ui::{ROW, TEXT, Ui},
     worlds,
 };
 use freerealms_net::{
@@ -455,9 +455,14 @@ impl Feature for Talk {
         let Some((with, panel)) = &self.open else { return };
         ui.cover(Rect { min: Vec2::ZERO, max: ui.screen.size });
         let safe = ui.safe();
-        let wide = safe.size().x.min(560.0);
-        let words = ui.measure(wide - RIMS.x - 8.0, &panel.text);
         let Some(((goodbye, end), others)) = panel.answers.split_last() else { return };
+        let most = panel.answers.iter().map(|(label, _)| ui.hud.width(Face::Title, 18.0, label)).fold(0.0, f32::max);
+        // As long as the words need. The tip ends before the small map.
+        let right = safe.max.x - if ui.compact() { 108.0 } else { 154.0 };
+        let long = panel.text.lines().map(|line| ui.hud.width(Face::Body, TEXT, line)).fold(0.0, f32::max);
+        let long = long.max(ui.hud.width(Face::Title, 19.0, &panel.title)).max(most + 60.0) + RIMS.x + 10.0;
+        let wide = long.clamp(320.0, 560.0).min(right - safe.min.x);
+        let words = ui.measure(wide - RIMS.x - 8.0, &panel.text);
         let rows = others.len() as f32 * ROW;
         let lower = rows + ROW + 48.0;
         let upper = words + TITLE + RIMS.y + OVER;
@@ -466,7 +471,8 @@ impl Feature for Talk {
         let least = upper.min(TITLE + RIMS.y + OVER + 60.0);
         let lower = lower.min((room - least).max(2.0 * ROW + 48.0));
         let upper = upper.min(room - lower + OVER);
-        let mut frame = Rect::around(safe.center(), Vec2::new(wide, upper + lower - OVER));
+        let middle = safe.center().min(Vec2::new(right - wide * 0.5, f32::MAX));
+        let mut frame = Rect::around(middle, Vec2::new(wide, upper + lower - OVER));
         let said = Rect { max: Vec2::new(frame.max.x, frame.min.y + upper), ..frame };
         let mut body = old::bubble(ui, said);
         body.max.y -= OVER;
@@ -477,7 +483,6 @@ impl Feature for Talk {
         });
         frame.min.y = said.max.y - OVER;
         // As wide as the longest answer needs, a little to the left as in the original.
-        let most = panel.answers.iter().map(|(label, _)| ui.hud.width(Face::Title, 18.0, label)).fold(0.0, f32::max);
         let blue = frame.left((most + 74.0).clamp(260.0, wide - 30.0));
         let mut body = old::answers(ui, blue);
         let mut chosen = None;

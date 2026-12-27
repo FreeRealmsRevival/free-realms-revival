@@ -746,7 +746,7 @@ impl Shared {
                     }
                     self.furthest[lane].store(0, Relaxed);
                     let mut begun = Vec::new();
-                    self.insist(lane, || self.fetch(&version, lane, item, &mut begun))?;
+                    self.insist(|| self.fetch(&version, lane, item, &mut begun))?;
                     lock(&shared).set(item, State::Fetched)?;
                     lock(&self.status).done += self.wire(Some(&version), item);
                     self.moving[lane].store(0, Relaxed);
@@ -848,7 +848,7 @@ impl Shared {
         self.pool(&missing, |lane, item| {
             self.furthest[lane].store(0, Relaxed);
             let mut begun = Vec::new();
-            self.insist(lane, || self.fetch(&version, lane, item, &mut begun))?;
+            self.insist(|| self.fetch(&version, lane, item, &mut begun))?;
             lock(&self.status).done += self.wire(Some(&version), item);
             self.moving[lane].store(0, Relaxed);
             Ok(())
@@ -866,7 +866,7 @@ impl Shared {
     fn fetch_list(&self) -> Result<Version, End> {
         let Sources { plan, releases, .. } = &self.sources;
         let small = |name: &str, limit: u64| {
-            self.insist(0, || {
+            self.insist(|| {
                 let url = format!("{releases}/{}/{name}", plan.release);
                 let mut bytes = Vec::new();
                 net::get(&self.ask(&url, 0, None, limit), |at, new| {
@@ -1076,7 +1076,7 @@ impl Shared {
 
     /// Do it until it works, the player pauses, or it is hopeless. After a failure this connection waits, longer
     /// each time, so a host in trouble is not pressed.
-    fn insist<T>(&self, lane: usize, mut run: impl FnMut() -> Result<T, Trouble>) -> Result<T, End> {
+    fn insist<T>(&self, mut run: impl FnMut() -> Result<T, Trouble>) -> Result<T, End> {
         // `refused` counts what this one file was refused, which no other file's luck makes better.
         let (mut damaged, mut tries, mut refused) = (0, 0, 0_u32);
         let mut known = net::changes(&self.hurried);

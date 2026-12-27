@@ -94,7 +94,11 @@ pub fn place(ui: &Ui, figure: bool) -> (Rect, Rect) {
 /// The left column of a window with the kinds of its things, one of them chosen; with their pictures only where it
 /// is `narrow`. The rest of the room stays in `body`.
 pub fn choose(ui: &mut Ui, body: &mut Rect, key: &str, kinds_of: &[(Icon, &str)], narrow: bool, chosen: &mut usize) -> bool {
-    let wide = if narrow { ROW + 8.0 } else { (body.size().x * 0.2).clamp(118.0, 190.0) };
+    // A name may take two lines, but no word of it is cut.
+    let words = kinds_of.iter().flat_map(|(_, label)| label.split(' '));
+    let word = words.map(|word| ui.hud.width(Face::Title, KIND, word)).fold(0.0, f32::max);
+    let named = (body.size().x * 0.2).clamp(118.0, 190.0).max(word + ROW + 14.0);
+    let wide = if narrow { ROW + 8.0 } else { named };
     let room = kinds(ui, body.left(wide));
     body.left(5.0);
     let high = (room.size().y / kinds_of.len().max(1) as f32).clamp(ROW, 52.0);
@@ -131,6 +135,10 @@ pub fn stall(ui: &mut Ui, rect: Rect, title: &str, coins: &str) -> (Rect, Stall,
     let side = rest.right((rect.size().x * 0.34).clamp(200.0_f32.min(high * 0.62), high * 0.62));
     let frame = Rect { max: vec2(side.center().x, rect.max.y), ..rect };
     whole(ui, frame, "img5319108908374027760.dds", [512.0; 2], [60.0, 60.0], [0.38, 0.52, 0.72, 1.0]);
+    // The card's lower half is clear: the panel ends under it, and its colour goes on.
+    let low = side.size().y / 512.0;
+    let under = Rect { min: vec2(frame.max.x - 12.0, side.min.y + 330.0 * low), max: side.max - vec2(34.0, 30.0) * low };
+    ui.hud.rounded(under, 10.0, [0.38, 0.50, 0.72, 1.0]);
     // The slot and the ball of the picture keep their shape: only what lies beside them is stretched.
     let (mut far, near) = (side, side.size().x * 0.5);
     let left = far.left(near);
@@ -140,7 +148,11 @@ pub fn stall(ui: &mut Ui, rect: Rect, title: &str, coins: &str) -> (Rect, Stall,
     piece(ui, left, file, half(0.0, 128.0, [60.0, 256.0, 47.0, 256.0]), scale, SUNKEN);
     piece(ui, far, file, half(128.0, 256.0, [47.0, 256.0, 79.0, 256.0]), scale, SUNKEN);
     let ball = Rect::around(vec2(side.max.x - 41.0 * scale, side.min.y + 46.0 * scale), Vec2::splat(72.0 * scale));
-    let closed = cross(ui, vec2(ball.min.x - 24.0, rect.min.y + 21.0).max(vec2(0.0, 0.0)));
+    let mut coin_at = ball;
+    let coin_at = coin_at.top(ball.size().y * 0.62);
+    ui.icon(Rect::around(coin_at.center(), Vec2::splat(ball.size().y * 0.46)), &Icon::file(COIN));
+    // In the corner of the light panel, above the card.
+    let closed = cross(ui, vec2(frame.max.x - 21.0, rect.min.y + 20.0));
     let slot = Rect::around(vec2(side.center().x, side.min.y + 116.0 * scale), Vec2::splat(92.0 * scale));
     let upper = Rect { min: vec2(side.min.x + 24.0 * scale, side.min.y + 172.0 * scale), max: vec2(side.max.x - 24.0 * scale, side.min.y + 336.0 * scale) };
     let lower = Rect { min: vec2(side.min.x + 27.0 * scale, upper.max.y + 5.0), max: vec2(side.max.x - 30.0 * scale, side.max.y - 24.0 * scale) };
@@ -232,6 +244,9 @@ pub fn answer(ui: &mut Ui, rect: Rect, label: &str, on: bool) -> bool {
     false
 }
 
+/// The size of a kind's name.
+const KIND: f32 = 15.0;
+
 /// The column of the kinds; the room for them.
 pub fn kinds(ui: &mut Ui, rect: Rect) -> Rect {
     whole(ui, rect, "img17449491484666008176.dds", [256.0, 512.0], [128.0; 2], SUNKEN);
@@ -253,7 +268,7 @@ pub fn kind(ui: &mut Ui, rect: Rect, icon: &Icon, label: &str, chosen: bool) -> 
         ui.icon(Rect::around(place.center(), Vec2::splat(30.0)), icon);
         if named {
             rest.left(3.0);
-            ui.line(rest, Face::Title, 15.0, WHITE, label, 0.0);
+            ui.two_lines(Rect { min: rest.min + vec2(0.0, 4.0), max: rest.max - vec2(0.0, 4.0) }, Face::Title, KIND, WHITE, label);
         }
     })
 }
