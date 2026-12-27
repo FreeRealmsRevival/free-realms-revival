@@ -76,18 +76,18 @@
     "named_video_stock_claims_without_item_id": 0,
     "named_content_stock_claims": 11,
     "item_names_considered": 1145,
-    "items_resolved": 2495,
+    "items_resolved": 2483,
     "items_ambiguous": 18,
     "items_unmatched": 82,
     "unique_name_id_matches_missing_from_startup": 0,
     "no_exact_name_id_match": 81,
     "member_only_flags_recovered": 0,
-    "items_with_stores_price": 2495,
+    "items_with_stores_price": 2483,
     "mapped_items_without_stores_price": 0,
     "vendors_with_runtime_item_ids": 176,
     "t797_pet_kit_rows": 326,
     "reconstructed_vendors": 69,
-    "reconstructed_stock_rows": 411,
+    "reconstructed_stock_rows": 399,
     "shop_item_rows_stocked": 98
   },
   "vendors": [
@@ -188,13 +188,12 @@
       "stock_completeness": "reconstructed_by_analogy",
       "reconstruction": {
         "kind": "reconstructed",
-        "evidence": "(R) Muglap rev 46797 identifies this farmer and his trade; client 429168 and Legacy 1752 place Coin Farmer Muglap. Same farm supplies as Wug by analogy with Vending Machine rev 46940; not a captured shelf or quote."
+        "evidence": "(R) Muglap rev 46797 identifies this farmer and his trade; client 429168 and Legacy 1752 place Coin Farmer Muglap. Same farm supplies as Wug by analogy with Vending Machine rev 46940; not a captured shelf or quote. (R) DSU: the goods that nothing on our farms uses are off the shelf (stores.json)."
       },
       "item_ids": [
         78660,
         78661,
         78662,
-        14261,
         38715,
         38716,
         38717,
@@ -206,12 +205,7 @@
         38726,
         38728,
         38730,
-        38732,
-        15963,
-        15964,
-        15965,
-        15966,
-        15967
+        38732
       ],
       "items": [
         {
@@ -318,42 +312,6 @@
           "price_source": {
             "kind": "stores.json",
             "item_id": 78662,
-            "scope": "(R) Legacy Cost, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 14261,
-          "item_name": "Briarapple Seed",
-          "source_stock_name": "Briarapple Seed",
-          "item_name_id": 435440,
-          "purchase_price_coins": 13,
-          "member_price_coins": 11,
-          "sell_price_coins": null,
-          "member_only": null,
-          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table-supplement.json",
-            "name_id": 435440,
-            "english_text": "Briarapple Seed",
-            "item_type": 1,
-            "min_profile_rank": 0,
-            "mapping_policy": "Exact client name, category and icon; no family substitution."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 14261,
             "scope": "(R) Legacy Cost, not captured NPC quote"
           },
           "runtime_eligible": true
@@ -786,186 +744,6 @@
           "price_source": {
             "kind": "stores.json",
             "item_id": 38732,
-            "scope": "(R) Legacy Cost, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 15963,
-          "item_name": "Bug Repellent",
-          "source_stock_name": "Bug Repellent",
-          "item_name_id": 434527,
-          "purchase_price_coins": 10,
-          "member_price_coins": 9,
-          "sell_price_coins": 1,
-          "member_only": null,
-          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table-supplement.json",
-            "name_id": 434527,
-            "english_text": "Bug Repellent",
-            "item_type": 1,
-            "min_profile_rank": 0,
-            "mapping_policy": "Exact client name, category and icon; no family substitution."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 15963,
-            "scope": "(R) Legacy Cost, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 15964,
-          "item_name": "Fungus Killer",
-          "source_stock_name": "Fungus Killer",
-          "item_name_id": 434526,
-          "purchase_price_coins": 10,
-          "member_price_coins": 9,
-          "sell_price_coins": 1,
-          "member_only": null,
-          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table-supplement.json",
-            "name_id": 434526,
-            "english_text": "Fungus Killer",
-            "item_type": 1,
-            "min_profile_rank": 0,
-            "mapping_policy": "Exact client name, category and icon; no family substitution."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 15964,
-            "scope": "(R) Legacy Cost, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 15965,
-          "item_name": "Dynamite",
-          "source_stock_name": "Dynamite",
-          "item_name_id": 434525,
-          "purchase_price_coins": 10,
-          "member_price_coins": 9,
-          "sell_price_coins": 1,
-          "member_only": null,
-          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table-supplement.json",
-            "name_id": 434525,
-            "english_text": "Dynamite",
-            "item_type": 1,
-            "min_profile_rank": 0,
-            "mapping_policy": "Exact client name, category and icon; no family substitution."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 15965,
-            "scope": "(R) Legacy Cost, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 15966,
-          "item_name": "Chainsaw Fuel",
-          "source_stock_name": "Chainsaw Fuel",
-          "item_name_id": 434524,
-          "purchase_price_coins": 10,
-          "member_price_coins": 9,
-          "sell_price_coins": 1,
-          "member_only": null,
-          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table-supplement.json",
-            "name_id": 434524,
-            "english_text": "Chainsaw Fuel",
-            "item_type": 1,
-            "min_profile_rank": 0,
-            "mapping_policy": "Exact client name, category and icon; no family substitution."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 15966,
-            "scope": "(R) Legacy Cost, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 15967,
-          "item_name": "Miracle Grow",
-          "source_stock_name": "Miracle Grow",
-          "item_name_id": 434523,
-          "purchase_price_coins": 20,
-          "member_price_coins": 18,
-          "sell_price_coins": null,
-          "member_only": null,
-          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
-          },
-          "item_source": {
-            "kind": "client",
-            "path": "data/release/inventory.json",
-            "name_id": 434523,
-            "english_text": "Miracle Grow",
-            "item_type": 1,
-            "min_profile_rank": 0,
-            "mapping_policy": "Exact client name, category and icon; no family substitution."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 15967,
             "scope": "(R) Legacy Cost, not captured NPC quote"
           },
           "runtime_eligible": true
@@ -2024,13 +1802,12 @@
       "stock_completeness": "reconstructed_by_analogy",
       "reconstruction": {
         "kind": "reconstructed",
-        "evidence": "Global.Text.436178, 436181, 436183, 436188 and 436190: Farmer Wug sells farming supplies including Basic Topsoil near Sanctuary. Keep Talk for plant sample advice (436189). (R) Supply, soil and seed shelves by analogy with the farm Vending Machine (wiki revision 46940); no evidence for gear at Wug. Three soil lot sizes and all prices follow FreeRealms-Legacy@9e08202 ClientItemDefinitions, also Sanctuary-main@10f129e. Not a captured vendor quote."
+        "evidence": "Global.Text.436178, 436181, 436183, 436188 and 436190: Farmer Wug sells farming supplies including Basic Topsoil near Sanctuary. Keep Talk for plant sample advice (436189). (R) Supply, soil and seed shelves by analogy with the farm Vending Machine (wiki revision 46940); no evidence for gear at Wug. Three soil lot sizes and all prices follow FreeRealms-Legacy@9e08202 ClientItemDefinitions, also Sanctuary-main@10f129e. Not a captured vendor quote. (R) DSU: the goods that nothing on our farms uses are off the shelf (stores.json)."
       },
       "item_ids": [
         78660,
         78661,
         78662,
-        14261,
         38715,
         38716,
         38717,
@@ -2042,12 +1819,7 @@
         38726,
         38728,
         38730,
-        38732,
-        15963,
-        15964,
-        15965,
-        15966,
-        15967
+        38732
       ],
       "items": [
         {
@@ -2154,42 +1926,6 @@
           "price_source": {
             "kind": "stores.json",
             "item_id": 78662,
-            "scope": "(R) Legacy Cost, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 14261,
-          "item_name": "Briarapple Seed",
-          "source_stock_name": "Briarapple Seed",
-          "item_name_id": 435440,
-          "purchase_price_coins": 13,
-          "member_price_coins": 11,
-          "sell_price_coins": null,
-          "member_only": null,
-          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table-supplement.json",
-            "name_id": 435440,
-            "english_text": "Briarapple Seed",
-            "item_type": 1,
-            "min_profile_rank": 0,
-            "mapping_policy": "Exact client name, category and icon; no family substitution."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 14261,
             "scope": "(R) Legacy Cost, not captured NPC quote"
           },
           "runtime_eligible": true
@@ -2622,186 +2358,6 @@
           "price_source": {
             "kind": "stores.json",
             "item_id": 38732,
-            "scope": "(R) Legacy Cost, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 15963,
-          "item_name": "Bug Repellent",
-          "source_stock_name": "Bug Repellent",
-          "item_name_id": 434527,
-          "purchase_price_coins": 10,
-          "member_price_coins": 9,
-          "sell_price_coins": 1,
-          "member_only": null,
-          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table-supplement.json",
-            "name_id": 434527,
-            "english_text": "Bug Repellent",
-            "item_type": 1,
-            "min_profile_rank": 0,
-            "mapping_policy": "Exact client name, category and icon; no family substitution."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 15963,
-            "scope": "(R) Legacy Cost, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 15964,
-          "item_name": "Fungus Killer",
-          "source_stock_name": "Fungus Killer",
-          "item_name_id": 434526,
-          "purchase_price_coins": 10,
-          "member_price_coins": 9,
-          "sell_price_coins": 1,
-          "member_only": null,
-          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table-supplement.json",
-            "name_id": 434526,
-            "english_text": "Fungus Killer",
-            "item_type": 1,
-            "min_profile_rank": 0,
-            "mapping_policy": "Exact client name, category and icon; no family substitution."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 15964,
-            "scope": "(R) Legacy Cost, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 15965,
-          "item_name": "Dynamite",
-          "source_stock_name": "Dynamite",
-          "item_name_id": 434525,
-          "purchase_price_coins": 10,
-          "member_price_coins": 9,
-          "sell_price_coins": 1,
-          "member_only": null,
-          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table-supplement.json",
-            "name_id": 434525,
-            "english_text": "Dynamite",
-            "item_type": 1,
-            "min_profile_rank": 0,
-            "mapping_policy": "Exact client name, category and icon; no family substitution."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 15965,
-            "scope": "(R) Legacy Cost, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 15966,
-          "item_name": "Chainsaw Fuel",
-          "source_stock_name": "Chainsaw Fuel",
-          "item_name_id": 434524,
-          "purchase_price_coins": 10,
-          "member_price_coins": 9,
-          "sell_price_coins": 1,
-          "member_only": null,
-          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table-supplement.json",
-            "name_id": 434524,
-            "english_text": "Chainsaw Fuel",
-            "item_type": 1,
-            "min_profile_rank": 0,
-            "mapping_policy": "Exact client name, category and icon; no family substitution."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 15966,
-            "scope": "(R) Legacy Cost, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 15967,
-          "item_name": "Miracle Grow",
-          "source_stock_name": "Miracle Grow",
-          "item_name_id": 434523,
-          "purchase_price_coins": 20,
-          "member_price_coins": 18,
-          "sell_price_coins": null,
-          "member_only": null,
-          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
-          },
-          "item_source": {
-            "kind": "client",
-            "path": "data/release/inventory.json",
-            "name_id": 434523,
-            "english_text": "Miracle Grow",
-            "item_type": 1,
-            "min_profile_rank": 0,
-            "mapping_policy": "Exact client name, category and icon; no family substitution."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 15967,
             "scope": "(R) Legacy Cost, not captured NPC quote"
           },
           "runtime_eligible": true

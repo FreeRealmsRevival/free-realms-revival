@@ -2,7 +2,7 @@
 //! actor shows the crop with the model of the crop's stage. The client opens the seed browser only
 //! for an actor that is a placed fixture (009e9060), so there is no second actor.
 use super::*;
-use crate::coin_plant::{Care, Plant};
+use crate::coin_plant::{Care, Plant, PlantContent};
 use crate::farm::{Deed, Farm, FarmContent, Work};
 
 /// A packet for the player who clicked alone, most often a window: `outcome` also goes to the
@@ -187,6 +187,17 @@ impl HousingService {
         Some(self.tend_plant(actor, house, guid, now, stock))
     }
 
+    /// Whether this plant is one of the longest-standing of its owner, over all their lots. One whose
+    /// days are over makes room for the next.
+    fn pays(&self, actor: u64, guid: u64, rules: &PlantContent, now: u64) -> bool {
+        let mut living: Vec<(u64, u64)> = (self.housing.plants_of(actor))
+            .filter(|(_, plant)| !plant.over(rules, now))
+            .map(|(guid, plant)| (plant.planted, guid))
+            .collect();
+        living.sort_unstable();
+        living.iter().take(rules.paying).any(|(_, paying)| *paying == guid)
+    }
+
     fn tend_plant(
         &mut self,
         actor: u64,
@@ -198,11 +209,16 @@ impl HousingService {
         let content = self.farm.clone();
         let rules = (content.as_ref().and_then(|content| content.coin_plant.as_ref()))
             .ok_or(ServiceError::Refused("This plant doesn't grow here."))?;
+        let pays = self.pays(actor, guid, rules, now);
         let farm = (self.housing.owner_farm(actor, house))
             .map_err(|_| ServiceError::Refused("Only its owner can take care of this plant."))?;
         let plant = farm.plants.get_mut(&guid).ok_or(HousingError::UnknownFixture)?;
         plant.catch_up(now);
-        let (text, coins) = match plant.click(rules, now) {
+        let care = if pays { plant.click(rules, now) } else { plant.click_unpaid(rules, now) };
+        let (text, coins) = match care {
+            Care::Unpaid => {
+                (format!("Only {} of your Jackpot Plants pay coins, and this one doesn't.", rules.paying), 0)
+            }
             Care::Watered => ("You water your Jackpot Plant.".to_owned(), 0),
             Care::Revived => ("You water your Jackpot Plant, and it comes back to life.".to_owned(), 0),
             Care::Harvested(coins) => (format!("You harvest {coins} coins from your Jackpot Plant."), coins),

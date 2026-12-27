@@ -261,6 +261,21 @@ fn vendor_stock_is_loadable_and_supported_by_content_evidence() {
             .all(|id| unresolved_keys.contains(id))
     );
 
+    // Farming goods that nothing on our farms uses are off every shelf (stores.json, tag DSU).
+    let stores = read_json(&content.join("stores.json"));
+    let off_shelf = |row: &&Value| {
+        row["source_tags"].as_array().is_some_and(|tags| tags.iter().any(|tag| tag == "DSU"))
+    };
+    let dead: Vec<&Value> = stores["items"].as_array().unwrap().iter().filter(off_shelf).collect();
+    assert_eq!(dead.len(), 6);
+    for row in dead {
+        assert!(row["purchase_price_coins"].is_null() && row["sc_price"].is_null(), "{row}");
+        let sells = |vendor: &Value| {
+            vendor["item_ids"].as_array().is_some_and(|ids| ids.contains(&row["item_id"]))
+        };
+        assert!(!vendor_rows.iter().any(sells), "{row}");
+    }
+
     let coverage = &vendor_data["coverage"];
     assert_eq!(coverage["items_resolved"].as_u64(), Some(item_rows as u64));
     assert_eq!(

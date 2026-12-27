@@ -1028,6 +1028,16 @@ impl Housing {
         Some((at.position, at.scale))
     }
 
+    /// The Jackpot Plants that stand on the lots of `owner`.
+    pub(crate) fn plants_of(&self, owner: u64) -> impl Iterator<Item = (u64, &crate::coin_plant::Plant)> {
+        (self.lots.values().filter(move |lot| lot.owner_guid == owner))
+            .filter_map(|lot| Some((lot, lot.farm.as_ref()?)))
+            .flat_map(|(lot, farm)| {
+                farm.plants.iter().filter(move |(guid, _)| lot.fixtures.contains_key(guid))
+            })
+            .map(|(guid, plant)| (*guid, plant))
+    }
+
     /// Drop the notes of plants and teleporters that are gone: an older release picks the piece up
     /// and leaves its note.
     pub(crate) fn drop_stale_notes(&mut self, house: u64) {

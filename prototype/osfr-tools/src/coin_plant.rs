@@ -1,5 +1,5 @@
 //! The Jackpot Plant (item 4977), a little tree in a house that grows coins for 30 days when it is
-//! watered every day. It isn't sold any more, but the client still has its texts and models.
+//! watered every day. The Marketplace sells it for Station Cash, as it did until 2011 (stores.json).
 //!
 //! The rules and the sums are those of the players' wiki (freerealms.fandom.com, Jackpot Plant):
 //! the water halves after 4 hours and is gone after 14; it buds 12 hours after planting or the last
@@ -28,6 +28,9 @@ pub struct PlantContent {
     pub rest: u64,
     /// (R)
     pub harvests_to_grow: u32,
+    /// (R) So many plants of one player pay, over all their lots: the longest-standing ones. Station
+    /// Cash costs nothing here, so more plants must not mean more coins.
+    pub paying: usize,
     /// For a small, a medium and a large plant.
     pub coins: [u32; 3],
     /// By size, then bare, budding and blooming, then full, half full and empty.
@@ -44,6 +47,7 @@ impl PlantContent {
             && self.buds <= self.blooms
             && self.blooms > 0
             && self.harvests_to_grow > 0
+            && self.paying > 0
     }
 }
 
@@ -69,6 +73,8 @@ pub enum Care {
     Harvested(u32),
     /// Watered a moment ago; the seconds until it blooms.
     Waits(u64),
+    /// Watered, but it is one too many to pay.
+    Unpaid,
     /// Its 30 days are over.
     Golden,
 }
@@ -87,7 +93,7 @@ impl Plant {
         (times > 0).then_some(size as usize)
     }
 
-    fn over(&self, content: &PlantContent, now: u64) -> bool {
+    pub fn over(&self, content: &PlantContent, now: u64) -> bool {
         now.saturating_sub(self.planted) >= content.life
     }
 
@@ -130,6 +136,21 @@ impl Plant {
         };
         self.look(content, now);
         care
+    }
+
+    /// A click on a plant beyond the paying ones: it lives on, and its coins stay on it.
+    pub fn click_unpaid(&mut self, content: &PlantContent, now: u64) -> Care {
+        if self.over(content, now) {
+            return self.click(content, now);
+        }
+        if let Some(size) = self.withered(content, now) {
+            (self.size, self.since) = (size as u8, now);
+        }
+        if now.saturating_sub(self.watered) >= content.rest {
+            self.watered = now;
+        }
+        self.look(content, now);
+        Care::Unpaid
     }
 
     /// After the clock was set back it goes on from there.
@@ -199,6 +220,16 @@ mod tests {
             assert_eq!(plant.click(&content, now), Care::Watered);
         }
         assert_eq!(plant.size, 2);
+    }
+
+    #[test]
+    fn a_plant_that_does_not_pay_is_watered_and_turns_to_gold() {
+        let content = content();
+        let mut plant = Plant::new(&content, START);
+        assert_eq!(plant.click_unpaid(&content, START + 24 * HOUR), Care::Unpaid);
+        assert_eq!((plant.watered, plant.since, plant.harvests), (START + 24 * HOUR, START, 0));
+        assert_eq!(plant.click(&content, START + 25 * HOUR), Care::Harvested(500), "once it pays");
+        assert_eq!(plant.click_unpaid(&content, START + 30 * 24 * HOUR), Care::Golden);
     }
 
     #[test]

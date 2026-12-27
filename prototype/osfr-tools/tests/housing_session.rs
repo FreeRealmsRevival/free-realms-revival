@@ -1105,6 +1105,72 @@ fn a_jackpot_plant_lives_in_the_house_and_cannot_go_back_into_the_bag() {
     assert!(farm.plants.is_empty() && farm.pads.is_empty());
 }
 
+/// Only the three longest-standing Jackpot Plants of a player pay, over all their lots.
+#[test]
+fn a_fourth_jackpot_plant_on_any_lot_pays_nothing() {
+    const PLANT: i32 = 4977;
+    let content = Content::with_fixtures();
+    let shipped = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content/farm.json");
+    fs::copy(shipped, content.0.join("farm.json")).unwrap();
+    item_catalogue::write(
+        &content.0,
+        &[KIT_BLOCK, PLANT].map(|id| item_catalogue::sized_row(id as u32, 64)),
+    );
+    let mut game = owning(&content, &[PLANT; 4]);
+    let list = only_list(&game.handle_in_world(&GRANT, &character(), 1_000).unwrap().replies);
+    let farm = list.records.iter().find(|lot| lot.name_id == WILDS_FARM).unwrap().instance_guid;
+    let home = starter_record(&list.records).instance_guid;
+    let go_in = |game: &mut Gameplay, lot: u64, now: u64| {
+        game.handle_in_world(&enter(lot), &character(), now).unwrap();
+        game.initialize_world(&character(), now + 1_000).unwrap();
+    };
+    go_in(&mut game, home, 2_000);
+    game.handle_in_world(&edit(true), &character(), 4_000).unwrap();
+    let item = owned(&game, PLANT)[0].0 as u32;
+    let mut guids = vec![place_item(&mut game, item)];
+    go_in(&mut game, farm, 7_000);
+    game.handle_in_world(&edit(true), &character(), 9_000).unwrap();
+    for (step, x) in [1_380.0f32, 1_383.0, 1_386.0].into_iter().enumerate() {
+        let now = 10_000 + 2_000 * step as u64;
+        let item = owned(&game, PLANT)[0].0 as u32;
+        game.handle_in_world(&ask(item), &character(), now).unwrap();
+        let mut placing = place(item);
+        for (at, value) in [(8, x), (12, 0.0), (16, 750.0)] {
+            placing[at..at + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        let placed = game.handle_in_world(&placing, &character(), now + 1_000).unwrap();
+        guids.push(updates(&placed.replies)[0].instance.guid);
+    }
+
+    // A day and an hour later all four bloom; the first of the farm is the youngest.
+    let mut state = game.state();
+    let age = |guid: u64| if guid == guids[1] { 90_000 } else { 100_000 };
+    for lot in &mut state.housing.as_mut().unwrap().lots {
+        for (guid, plant) in lot.farm.iter_mut().flat_map(|farm| &mut farm.plants) {
+            plant.planted -= age(*guid);
+            plant.since -= 90_000;
+            plant.watered -= 90_000;
+        }
+    }
+    let mut game = Gameplay::load(&content.0, Some(state)).unwrap();
+    let mut now = 20_000;
+    let mut said = |game: &mut Gameplay, plant: u64| {
+        now += 2_000;
+        let click = [&[26, 0, 8, 0][..], &fixture_actor_guid(plant).to_le_bytes(), &[0]].concat();
+        let out = game.handle_in_world(&click, &character(), now).unwrap();
+        out.replies.iter().find_map(|packet| osfr_tools::chat::system_text(packet)).unwrap()
+    };
+    go_in(&mut game, farm, 18_000);
+    assert_eq!(
+        said(&mut game, guids[1]),
+        "Only 3 of your Jackpot Plants pay coins, and this one doesn't."
+    );
+    let coins = "You harvest 500 coins from your Jackpot Plant.";
+    assert_eq!([guids[2], guids[3]].map(|plant| said(&mut game, plant)), [coins, coins]);
+    go_in(&mut game, home, 26_500);
+    assert_eq!(said(&mut game, guids[0]), coins, "the house counts with the farm");
+}
+
 /// A live edit and a re-entry use the same native actor GUID and material. Furniture,
 /// including the starter blocks, and the reusable inventory items stay independent.
 #[test]

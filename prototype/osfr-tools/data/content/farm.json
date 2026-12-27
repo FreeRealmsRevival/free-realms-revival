@@ -11,7 +11,7 @@
   "coin_plant": {
     "fixture": 4977, "golden_item": 15914, "golden_model": 2193,
     "life": 2592000, "half_empty": 14400, "empty": 50400, "withers": 129600, "buds": 43200, "blooms": 86400, "rest": 900,
-    "harvests_to_grow": 7, "coins": [500, 700, 1000],
+    "harvests_to_grow": 7, "paying": 3, "coins": [500, 700, 1000],
     "models": [
       [[2173, 2174, 2190], [2177, 2178, 3000], [2175, 2176, 2199]],
       [[2166, 2167, 2189], [2170, 2171, 2198], [2168, 2169, 2197]],
