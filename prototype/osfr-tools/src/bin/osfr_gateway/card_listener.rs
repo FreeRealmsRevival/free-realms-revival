@@ -291,7 +291,6 @@ impl CardListener {
             sales: Vec::new(),
             lobby: None,
             matches: Default::default(),
-            events: None,
         }
     }
 
