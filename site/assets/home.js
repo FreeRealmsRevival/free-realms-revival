@@ -240,7 +240,7 @@ async function start() {
     loading.hidden = true;
     return;
   }
-  const shift = () => (stage.clientWidth > 832 ? island?.setShift(.27, -.02) : island?.setShift(0, 0));
+  const stacked = matchMedia("(max-width: 62rem)"), shift = () => (stacked.matches ? island?.setShift(0, 0) : island?.setShift(.27, -.02));
   shift(); addEventListener("resize", shift);
   island.setHour(byHand ? +slider.value : realmHour(Date.now()), true);
   island.setWeather(weather, true);
