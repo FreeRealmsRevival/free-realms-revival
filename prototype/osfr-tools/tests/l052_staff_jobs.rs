@@ -480,3 +480,34 @@ fn staff_jobs_stay_out_of_trainers_and_survive_a_reward_reload() {
             .is_staff_job(REFEREE)
     );
 }
+
+/// The Pet Trainer is in no captured login. Content with the real job list still loads, and a player
+/// who logs out in the job finds its row, its level and its worn cap in the next self data.
+#[test]
+fn a_worn_added_job_comes_back_with_its_clothes_at_login() {
+    const PET_TRAINER: i32 = 121;
+    const CAP: i32 = 34_108;
+    let fixture = Fixture::with_outfit("added-job", &[(CAP, 1, "l052_cap.adr")]);
+    let (gateway, replies) = fixture.log_in(PLAYER);
+    assert!(!ids(&self_jobs(&replies)).contains(&PET_TRAINER), "not learned yet");
+    let mut saved = gateway.snapshot();
+    let game = saved.gameplay.as_mut().unwrap();
+    let jobs = game.profiles.as_mut().unwrap();
+    jobs.unlocked.insert(PET_TRAINER);
+    jobs.active = PET_TRAINER;
+    let bag = &mut game.inventory;
+    let id = bag.items.iter().map(|item| item.id).max().unwrap() + 1;
+    let cap = osfr_tools::inventory::InventoryItem { id, definition_id: CAP, tint: 0, ..bag.items[0].clone() };
+    bag.items.push(cap);
+    bag.next_instance_id = Some(i64::from(id) + 1);
+    bag.equipment.retain(|worn| (worn.profile_id, worn.slot) != (PET_TRAINER, 1));
+    let worn = osfr_tools::inventory::EquippedItem { profile_id: PET_TRAINER, slot: 1, item_id: id, category: 1 };
+    bag.equipment.push(worn.clone());
+
+    let (_, replies) = fixture.log_in_from(PLAYER, saved);
+    assert!(ids(&self_jobs(&replies)).contains(&PET_TRAINER));
+    let sent = replies.iter().find(|reply| reply.len() > 9 && reply[7..9] == [12, 0]).unwrap();
+    let sent = parse_self(sent);
+    assert_eq!(sent.jobs.active_profile_id, PET_TRAINER as u32);
+    assert!(sent.inventory.equipment.contains(&worn), "the cap is on");
+}
