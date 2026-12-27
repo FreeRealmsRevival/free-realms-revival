@@ -62,6 +62,8 @@ fn handled_requests_carry_their_handler_names() {
         (36, 12, "combat"),
         (41, 122, "encounter"),
         (41, 109, "encounter"),
+        (41, 103, "encounter_invite"),
+        (41, 105, "duel"),
         (34, 6, "derby"),
         (56, 0, "warp"),
         (58, 0, "warp"),
