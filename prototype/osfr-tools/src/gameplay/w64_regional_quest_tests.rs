@@ -591,6 +591,8 @@ fn journal_requests_route_through_the_npc_quest_engine() {
         &[INTRODUCE_YOURSELF_ID as i32],
     )
     .unwrap();
+    // Filling the panel hides Take Me There, so the minimap must show it again afterwards.
+    let button = crate::base_ui::execute_script("MiniMap.SetObjectiveTarget", &[]).unwrap();
     // What closing the journal tells the quest panel after a page selected a quest not held.
     let read_journal = |game: &mut Gameplay| -> Vec<Vec<u8>> {
         game.handle_in_world(&forged, &character, 1_004).unwrap();
@@ -605,7 +607,7 @@ fn journal_requests_route_through_the_npc_quest_engine() {
     let state = |game: &Gameplay| game.npc_quests.as_ref().unwrap().state().clone();
 
     assert_eq!(state(&game).selected_quest_id, None);
-    assert_eq!(read_journal(&mut game), [fill.clone()], "nothing tracked: the first active quest");
+    assert_eq!(read_journal(&mut game), [fill.clone(), button.clone()], "nothing tracked: the first active quest");
 
     // 47/12 selects the owned active quest and the state is marked for saving.
     let mut select = vec![47, 0, 12];
@@ -628,7 +630,7 @@ fn journal_requests_route_through_the_npc_quest_engine() {
 
     // Closing the journal fills the panel with the tracked quest, once, and only after that.
     let out = game.handle_in_world(&closed, &character, 1_007).unwrap();
-    assert_eq!(out.replies, [fill]);
+    assert_eq!(out.replies, [fill, button]);
     assert!(game.handle_in_world(&closed, &character, 1_007).unwrap().replies.is_empty());
     game.handle_in_world(&forged, &character, 1_007).unwrap();
     game.handle_in_world(&select, &character, 1_007).unwrap();

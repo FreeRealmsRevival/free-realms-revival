@@ -181,6 +181,7 @@ fn the_journal_gives_a_chosen_opening_quest_back() {
     let character = CharacterState { guid: 1, zone_id: 0, position: [0.0; 3], rotation: [1.0, 0.0, 0.0] };
     let closed = [&[194, 0, 4, 9, 0, 0, 0][..], b"StoryBook", &[4, 0, 0, 0], b"Hide", &[0; 4]].concat();
     let fill = |id: u32| crate::base_ui::execute_script("QuestHelper.PopulateHelper", &[id as i32]).unwrap();
+    let button = crate::base_ui::execute_script("MiniMap.SetObjectiveTarget", &[]).unwrap();
     // The player chooses `id`, then a page of the journal selects a quest not held.
     let mut read_after = |id: u32| -> Vec<Vec<u8>> {
         for quest in [id, 2513] {
@@ -190,6 +191,6 @@ fn the_journal_gives_a_chosen_opening_quest_back() {
         let out = game.handle_in_world(&closed, &character, 1_000).unwrap();
         out.replies.into_iter().filter(|p| p.starts_with(&[47, 0, 7])).collect()
     };
-    assert_eq!(read_after(next), [fill(next)]);
-    assert_eq!(read_after(twin), [fill(twin)]);
+    assert_eq!(read_after(next), [fill(next), button.clone()]);
+    assert_eq!(read_after(twin), [fill(twin), button]);
 }

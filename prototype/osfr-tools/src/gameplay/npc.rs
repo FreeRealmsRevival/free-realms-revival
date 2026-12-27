@@ -664,11 +664,14 @@ impl Gameplay {
         // The book can select its chapter quest again without a new 47/12, because the client
         // sends only a changed id. So the last word comes when the book is closed: filling the
         // panel anew also sets the client's own selection. Never while it is open: a changed
-        // selection could make the page select its quest again.
+        // selection could make the page select its quest again. Filling the panel hides its Take
+        // Me There button; the minimap shows it again from the target the client still has. The
+        // client's scripts always run the two in this order (`HUD.lua` `showMain`).
         if crate::quest_journal::closes_book(inner) {
             let mut out = Outcome::default();
             if std::mem::take(&mut self.tracked_pin.stray) && let Some(id) = self.followed_quest() {
                 out.replies.push(crate::base_ui::execute_script("QuestHelper.PopulateHelper", &[id])?);
+                out.replies.push(crate::base_ui::execute_script("MiniMap.SetObjectiveTarget", &[])?);
             }
             return Ok(Some(out));
         }
