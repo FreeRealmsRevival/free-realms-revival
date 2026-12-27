@@ -406,6 +406,37 @@
           "evidence": "(R) Two always-on hostile Highroad bodies (a Hooligan and a Hooligan Archer) replace their blue passive Legacy copies; level band 7-8 and 90 s respawn as mid_highroad_hooligans. Count, respawn and rates are local policy, not a recovered 2014 spawn table."
         }
       ]
+    },
+    {
+      "id": "mid_wugachug_ninjawugs",
+      "zone_id": 0,
+      "region": "Wugachug",
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "level_band": [
+        6,
+        6
+      ],
+      "leash_radius": 12.0,
+      "behaviour": "melee",
+      "members": [
+        9500000991,
+        100003200059,
+        9500000989,
+        100003200060,
+        9500000990,
+        100003200061
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442611."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The six Ninjawugs of quest 3958746 as one group. Its timer, ranges, level and behaviour are those the six rows had before."
+        }
+      ]
     }
   ],
   "enemies": [
@@ -5414,8 +5445,8 @@
       "texture_alias": "",
       "position": [
         -926,
-        -34.05,
-        -1083
+        -33.2,
+        -1078
       ],
       "heading": 1.8,
       "max_health": 120,
@@ -5775,9 +5806,9 @@
       "name": "Ghost Ninja",
       "texture_alias": "",
       "position": [
-        -974,
-        -41.2,
-        -1126
+        -984,
+        -39.3,
+        -1128
       ],
       "heading": 1.9,
       "max_health": 120,
@@ -5810,9 +5841,9 @@
       "name": "Ghost Ninja",
       "texture_alias": "",
       "position": [
-        -968,
-        -42.7,
-        -1138
+        -986,
+        -36.1,
+        -1140
       ],
       "heading": 2.9,
       "max_health": 120,
@@ -5846,8 +5877,8 @@
       "texture_alias": "",
       "position": [
         -980,
-        -39.2,
-        -1120
+        -40.6,
+        -1148
       ],
       "heading": 3.9,
       "max_health": 120,

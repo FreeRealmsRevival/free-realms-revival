@@ -40410,9 +40410,9 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        67,
+        70.5,
         24.75,
-        -419
+        -420.5
       ],
       "position_w": null,
       "rotation": [
@@ -41071,9 +41071,9 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -226.5,
-        3.62,
-        -800.5
+        -229.5,
+        3.56,
+        -802.5
       ],
       "position_w": null,
       "rotation": [

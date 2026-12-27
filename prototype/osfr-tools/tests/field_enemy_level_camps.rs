@@ -354,8 +354,8 @@ fn the_actor_and_group_counts_stay_inside_the_loader_bounds() {
     assert!(!enemies.is_empty(), "the field ships actors");
     assert_eq!(
         groups.len(),
-        14,
-        "four starter + four mid-level + two high-level + three elite + one T889 tent groups"
+        15,
+        "four starter + four mid-level + two high-level + three elite + one T889 tent + one ninjawug groups"
     );
     // The same number as in `load_field_enemies` (src/encounter/field_content.rs).
     assert!(enemies.len() <= 128, "128 actors max");

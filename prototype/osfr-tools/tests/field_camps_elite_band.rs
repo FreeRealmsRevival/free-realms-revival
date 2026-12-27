@@ -383,8 +383,8 @@ fn six_elite_camps_load_with_levels_fifteen_to_twenty() {
 
     assert_eq!(
         groups.len(),
-        14,
-        "10 pre-T332 + 3 elite groups + the T889 tent group"
+        15,
+        "10 pre-T332 + 3 elite groups + the T889 tent group + the ninjawug group"
     );
     assert_eq!(
         engine.field_guids().len(),
