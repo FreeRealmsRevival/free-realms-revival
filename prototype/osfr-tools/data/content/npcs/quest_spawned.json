@@ -25760,8 +25760,23 @@
       "location_evidence": [
         "Spawn 100000090004 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3070045,
+          "title": "Fisherman: Sunken Treasure",
+          "title_string_id": 412195,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 412196: Hilbert claims Helena knows all the details."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3070045
+      ],
       "quests_given_text": [],
       "quests_accepted": [],
       "quests_accepted_reason": "Spawn 100000090004 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record.",
@@ -31779,8 +31794,23 @@
       "location_evidence": [
         "Spawn 100000090003 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3070049,
+          "title": "Fisherman: Showing Off Your Skills",
+          "title_string_id": 410229,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 410228 and 410230."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3070049
+      ],
       "quests_given_text": [],
       "quests_accepted": [],
       "quests_accepted_reason": "Spawn 100000090003 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record.",

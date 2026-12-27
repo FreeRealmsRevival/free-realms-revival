@@ -45,7 +45,7 @@
 //!   harvesting, forging, chess and soccer read their elapsed seconds and score
 //!   from the server-built 39/18; kart reports its own elapsed time and,
 //!   with an AI field (C6), its place; the derby reports score, placement
-//!   and knock-outs; a paid fishing catch reports no result fact.
+//!   and knock-outs; a paid fishing catch reports a score of 1 for a perfect cast.
 //! * `items`: `Inventory::load`'s merged `inventory.json` +
 //!   `item-catalogue.json` definitions. A `collect_item`, `equip_item` or
 //!   `deliver_item` target must be one of them. An absent catalogue is an empty
@@ -301,11 +301,11 @@ impl Targets {
             }
         }
         // `FishingSpots::load` owns the file; a paid catch credits the spot's
-        // `game_id` to `finish_minigame` and reports no result fact.
+        // `game_id` to `finish_minigame`; its score is 1 for a perfect cast.
         for spot in read_ids(root, "fishing_spots.json", |document| {
             array_ids(document, "spots", "game_id")
         }) {
-            targets.producer(spot, []);
+            targets.producer(spot, [MinigameFact::Score]);
         }
 
         // L934: every game each Type8 file offers is a producer, read from the loaded content so a

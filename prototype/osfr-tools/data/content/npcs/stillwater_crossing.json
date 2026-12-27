@@ -6324,46 +6324,6 @@
           ]
         },
         {
-          "quest_id": 3070045,
-          "title": "Fisherman: Sunken Treasure",
-          "title_string_id": 412195,
-          "relation": "gives",
-          "source": [
-            {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Fisherman.md: Quest line > Cluster G - Big J's crew at Wintery Basin (Snowhill), row 41; name 'Fisherman: Sunken Treasure'; title id cell 2827127973 / 3897195439"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) quest id 3070045 is a stable batch key; the guide does not provide a numeric server quest id"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) source explicitly says after row 40; mapped that page label to the preceding batch content key"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-            },
-            {
-              "kind": "client",
-              "evidence": "title_string_id corrected from raw locale hash 2827127973 to Global.Text id 412195 (content_check text_raw_hash, 2026-10-15)"
-            }
-          ]
-        },
-        {
           "quest_id": 3953730,
           "title": "Catch of the Day",
           "title_string_id": 410067,
@@ -6380,15 +6340,26 @@
         3050015,
         3050016,
         3070043,
-        3070045,
         3953730,
         3070027
       ],
       "quests_given_text": [
         "Chef: Stillwater Inn (unlocks the job), Chef: Gavin Gone Missing. Reminder strings \"Stillwater - reminder:helena - stillwater inn(v2)\" (2667668579) are dev notes. Receives a flier (4062689597). Farmer's Market customer entries \"Farmer's Market - Helena\" (1773285688) and \"Helena's Shopping List\" (3414646744) exist; whether they are this Helena is unproven."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3070045,
+          "title": "Fisherman: Sunken Treasure",
+          "title_string_id": 412195,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 412213: Return to Helena in the Wintery Basin."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [

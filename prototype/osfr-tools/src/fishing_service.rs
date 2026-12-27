@@ -140,6 +140,8 @@ pub struct Caught {
     pub collection_id: i32,
     pub name_id: u32,
     pub item_id: i32,
+    /// The cast went into the middle of a school: the "perfect cast" of client text 408559 (R).
+    pub perfect: bool,
 }
 
 /// L950: 138/14 result types (Lxzxrus FishingPacketFishingResult): 0 nothing caught, 4 the catch
@@ -179,6 +181,8 @@ struct Tracked {
     /// Uncached, in-place trips have no lake coordinate system.
     school_time_ms: Option<u64>,
     lure_key: Option<String>,
+    /// An open goal of the player asks for the area's treasure.
+    treasure_sought: bool,
     cast_sequence: u32,
     playing: bool,
     /// L950: a settled catch's display, due in order (server time, packets): pulled up, then held up.
@@ -240,6 +244,7 @@ struct Attempt {
     next_at_ms: u64,
     fish_key: u32,
     fish: &'static Species,
+    perfect: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -306,7 +311,7 @@ impl FishingService {
                 !area.name.is_empty()
                     && !area.source.is_empty()
                     && !area.fish.is_empty()
-                    && area.fish.iter().chain(&area.junk).all(|key| species(key).is_some())
+                    && area.fish.iter().chain(&area.junk).chain(&area.treasure).all(|key| species(key).is_some())
                     && (1..=MAX_SCHOOLS).contains(&area.schools.len())
                     && area.schools.iter().all(School::valid)
             })
@@ -424,6 +429,7 @@ impl FishingService {
                 school_ids: Vec::new(),
                 school_time_ms: None,
                 lure_key: None,
+                treasure_sought: false,
                 cast_sequence: 0,
                 playing: false,
                 landing: Vec::new(),
@@ -556,6 +562,22 @@ impl FishingService {
             tracked.lure_key = None;
         }
         Ok(())
+    }
+
+    /// The items of the treasure in the water `guid` fishes, empty in most lakes.
+    pub fn treasure_items(&self, guid: u64) -> Vec<i32> {
+        let Some(tracked) = self.sessions.get(&guid) else { return Vec::new() };
+        let grades = |key: &'static String| (1u8..=4).map(move |grade| (key.clone(), grade));
+        tracked.area.treasure.iter().flat_map(grades)
+            .filter_map(|bound| self.item_definitions.get(&bound).copied())
+            .collect()
+    }
+
+    /// Whether an open goal of the player asks for one of [`Self::treasure_items`].
+    pub fn seek_treasure(&mut self, guid: u64, sought: bool) {
+        if let Some(tracked) = self.sessions.get_mut(&guid) {
+            tracked.treasure_sought = sought;
+        }
     }
 
     /// Refresh the client's Fish Finder catchable flags after a level change.
@@ -997,7 +1019,8 @@ impl FishingService {
                     sequence,
                     &self.item_definitions,
                 )?;
-                let approach_ms = if matches!(school, Some((_, true))) {
+                let perfect = matches!(school, Some((_, true)));
+                let approach_ms = if perfect {
                     CONTENT.timing.nibble_ms.min(PRECISION_APPROACH_MS)
                 } else {
                     CONTENT.timing.nibble_ms
@@ -1011,6 +1034,7 @@ impl FishingService {
                     next_at_ms: now_ms.saturating_add(CONTENT.timing.bite_delay_ms),
                     fish_key,
                     fish: selected,
+                    perfect,
                 });
                 change.replies.push(bobber_reply(actor, target));
                 change.replies.push(fish_run_reply(fish_key, selected));
@@ -1304,6 +1328,7 @@ fn settle_catch(
         collection_id: tracked.area.collection_id,
         name_id: fish.name_id,
         item_id: definition_id,
+        perfect: attempt.perfect,
     });
     change.quest_events.push(QuestEvent::CollectItem {
         item_id: definition_id,
@@ -1622,7 +1647,11 @@ fn select_species(
     let mut choices = Vec::new();
     let mut total = 0u64;
     // Junk bites like a fish, but only the Fish Finder's own roster is ever listed.
-    for (index, key) in fishing_area.fish.iter().chain(&fishing_area.junk).enumerate() {
+    let treasure = fishing_area.treasure.iter().filter(|&key| {
+        tracked.treasure_sought || lure.is_some_and(|lure| lure.fish.contains(key))
+    });
+    let bites = fishing_area.fish.iter().chain(&fishing_area.junk).chain(treasure);
+    for (index, key) in bites.enumerate() {
         let junk = index >= fishing_area.fish.len();
         if school.is_some_and(|id| junk || tracked.school_id(index) != id) {
             continue;
@@ -2111,9 +2140,12 @@ struct Area {
     /// name of a species that bites here.
     collection_id: i32,
     /// What bites here without being on the Fish Finder: non-fish catches (a boot, a rusty can),
-    /// and fish a quest's text sends the player here for.
+    /// and what a quest's text sends the player here for.
     #[serde(default)]
     junk: Vec<String>,
+    /// What bites only while a goal of the player asks for it, or with a lure for it on the line (R).
+    #[serde(default)]
+    treasure: Vec<String>,
     /// Where the area's fish schools float, in the coordinates of the area's own client scene
     /// (one scene per area, `fishing_spots.json`). A round fished in place at a guide (an
     /// uncached scene) gets the same coordinates, which mean nothing there (R).

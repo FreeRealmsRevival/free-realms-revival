@@ -4777,12 +4777,95 @@
     {
       "id": 3070045,
       "title_string_id": 412195,
-      "giver_npc_id": 9000000103,
+      "giver_npc_id": 9500005644,
       "prerequisite_quest_ids": [
         3070044
       ],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 412199,
+          "npc_id": 9000000103,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 412199: Talk to Helena in the Wintery Basin. 412214, 412216 and 412218 are the legend she tells."
+            }
+          ],
+          "dialogue_string_id": 412214,
+          "lines": [
+            {
+              "text_id": 412214
+            },
+            {
+              "text_id": 412216
+            },
+            {
+              "text_id": 412218
+            }
+          ]
+        },
+        {
+          "kind": "any_of",
+          "id": 2,
+          "text_string_id": 412206,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 412206/412207: the treasure lurks in the Wintery Basin waters. Client items 68004 to 68007 stand between the dynamite and the first fish."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) A chest of any size is the treasure."
+            }
+          ],
+          "count": 1,
+          "alternatives": [
+            {
+              "kind": "collect_item",
+              "item_id": 68004
+            },
+            {
+              "kind": "collect_item",
+              "item_id": 68005
+            },
+            {
+              "kind": "collect_item",
+              "item_id": 68006
+            },
+            {
+              "kind": "collect_item",
+              "item_id": 68007
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 412213,
+          "npc_id": 9000000103,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 412213, 412209."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's reward; it pays the usual few coins of the live client-only quests."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -4798,10 +4881,6 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
@@ -4810,17 +4889,18 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "client",
+          "evidence": "412196: 'Hilbert claims Helena knows all the details', so Hilbert gives the quest and not Helena."
         }
       ],
       "description_string_id": 412196,
       "intro_text_string_id": 412194,
       "end_text_string_id": 412197,
-      "enabled": false
+      "enabled": true,
+      "job": 137
     },
     {
       "id": 3070046,
@@ -5168,12 +5248,92 @@
     {
       "id": 3070049,
       "title_string_id": 410229,
-      "giver_npc_id": 9000000401,
+      "giver_npc_id": 9500005995,
       "prerequisite_quest_ids": [
         3070047
       ],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "finish_minigame",
+          "id": 1,
+          "text_string_id": 410234,
+          "minigame_id": 601,
+          "count": 3,
+          "require": {
+            "min_score": 1
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 410234, 410233: at the Frostbitten Banks. 408559: the casting ring within the target ring is a perfect cast."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Three. A catch from a cast into the middle of a school scores 1, every other 0; the client's cast message has no such field."
+            }
+          ]
+        },
+        {
+          "kind": "collect_item",
+          "id": 2,
+          "text_string_id": 410236,
+          "item_id": 68032,
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 410236; item 68032 is the Extra Large Goofy Grouper."
+            }
+          ]
+        },
+        {
+          "kind": "any_of",
+          "id": 3,
+          "text_string_id": 410238,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 410238/410239; items 68033 and 68034 are the two sizes of the Plattypus."
+            }
+          ],
+          "count": 1,
+          "alternatives": [
+            {
+              "kind": "collect_item",
+              "item_id": 68033
+            },
+            {
+              "kind": "collect_item",
+              "item_id": 68034
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 410242,
+          "npc_id": 9000000131,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 410242/410243."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's reward; it pays the usual few coins of the live client-only quests."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -5189,10 +5349,6 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
@@ -5201,17 +5357,18 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "client",
+          "evidence": "410228 and 410244 are the words of Melvin, whom 410230 names, so he gives the quest."
         }
       ],
       "description_string_id": 410230,
       "intro_text_string_id": 410228,
       "end_text_string_id": 410231,
-      "enabled": false
+      "enabled": true,
+      "job": 137
     },
     {
       "id": 3070050,

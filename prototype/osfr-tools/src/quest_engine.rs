@@ -4823,6 +4823,11 @@ impl QuestEngine {
                 })
     }
 
+    /// Whether an open step of any quest collects one of `items`.
+    pub fn wants_any_item(&self, items: &[i32]) -> bool {
+        self.state.quests.keys().any(|&id| items.iter().any(|&item| self.wants_quest_drop(id, item)))
+    }
+
     /// (R) T786: the hand-over the active step of this NPC's quest waits on, as
     /// `(item definition id, units)`. `current_objectives` limits an ordered quest to its
     /// open step, so a later delivery cannot be read early. A disabled quest is skipped, so

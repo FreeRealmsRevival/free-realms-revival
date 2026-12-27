@@ -722,6 +722,30 @@ fn every_hole_pays_the_fish_shown_and_credits_the_right_game() {
     }
 }
 
+/// The chests of the Wintery Basin would pay more than its fish: they bite for the player whose
+/// quest looks for them and with the Treasure Magnet, and for nobody else.
+#[test]
+fn treasure_bites_only_for_who_looks_for_it() {
+    let (npc, _, _, spawn, ..) = SCENES.into_iter().find(|scene| scene.2 == 564).unwrap();
+    let chests = |sought: bool, lure: Option<&str>| {
+        let mut round = Round::new(true);
+        round.spots = spots();
+        round.start_at(npc);
+        let treasure = round.service.treasure_items(PLAYER);
+        assert_eq!(BTreeSet::from_iter(treasure.iter().copied()), BTreeSet::from([68004, 68005, 68006, 68007]));
+        round.service.seek_treasure(PLAYER, sought);
+        round.service.set_lure(PLAYER, lure).unwrap();
+        (0..256u64).filter(|n| {
+            let catch = round.catch_from(spawn, T0 + 100 + n * 10_000);
+            treasure.contains(&catch.caught.unwrap().item_id)
+        }).count()
+    };
+    assert_eq!(chests(false, None), 0);
+    assert_eq!(chests(false, Some("frostflies")), 0, "another lure is no help");
+    assert!(chests(false, Some("treasure_magnet")) > 0);
+    assert!(chests(true, None) > 0);
+}
+
 /// Compare identical first rolls at different targets using only the positions
 /// the client has received. Each trial has its own server-owned cast and payout.
 fn school_catch(service: &FishingService, at: u64, [x, y, z]: [f32; 3], precise: bool) -> u32 {
