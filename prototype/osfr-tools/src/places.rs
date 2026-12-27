@@ -52,15 +52,21 @@ impl Report {
         let _ = fs::remove_file(file(accounts));
     }
 
+    /// Taken places and all places, never more taken than there are: what decides about "full", for whoever shows it.
+    pub fn players(&self, coming: &Coming) -> (u32, u32) {
+        let players = self.here.len() + coming.0.keys().filter(|id| !self.here.contains(id)).count();
+        let wire = |n: usize| u32::try_from(n).unwrap_or(u32::MAX);
+        (wire(players.min(self.places)), wire(self.places))
+    }
+
     /// Why `account` (`None`: a new one) cannot come in now. Whoever is in, or on the way in, always can.
     pub fn refuses(&self, account: Option<u64>, coming: &Coming) -> Option<Closed> {
         if account.is_some_and(|id| self.here.contains(&id) || coming.0.contains_key(&id)) {
             return None;
         }
-        let players = self.here.len() + coming.0.keys().filter(|id| !self.here.contains(id)).count();
-        if players >= self.places {
-            let wire = |n: usize| u32::try_from(n).unwrap_or(u32::MAX);
-            return Some(Closed::Full { players: wire(players.min(self.places)), places: wire(self.places) });
+        let (players, places) = self.players(coming);
+        if players >= places {
+            return Some(Closed::Full { players, places });
         }
         self.busy.then_some(Closed::Busy)
     }

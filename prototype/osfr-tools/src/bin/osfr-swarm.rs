@@ -6,7 +6,7 @@
 //! each also gets a save, and those with a `target` are on a job that can fight. `--diary FILE` keeps
 //! what each player was told and where it went, for `scripts/stress/kill.py`.
 //! `osfr-swarm --gateway 127.0.0.1:PORT --account-store ACCOUNTS.json --handoff-key-file KEY
-//! --count N --plan PLAN.json [--join-per-second 8] [--seconds 90]` plays them and prints one JSON
+//! --count N --plan PLAN.json [--first 0] [--join-per-second 8] [--seconds 90]` plays them and prints one JSON
 //! line with what they felt. `scripts/stress/scale.py` drives both.
 //!
 //! The plan is a list of `{"at":[x,y,z],"radius":m,"target":guid or 0}`; bot n takes row n modulo
@@ -414,6 +414,8 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
     }
     let store = AccountStore::load(Path::new(get("--account-store")?))?;
     let key = std::fs::read(get("--handoff-key-file")?)?;
+    // The bots before this one belong to another swarm.
+    let head_start = number("--first", 0.0)? as usize;
     let door = args.get("--door").and(args.get("--account-store")).map(Path::new);
     let seconds = Duration::from_secs_f32(number("--seconds", 90.0)?);
     let apart = Duration::from_secs_f32(1.0 / number("--join-per-second", 8.0)?.max(0.1));
@@ -493,6 +495,7 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
                         return;
                     }
                     std::thread::sleep((began + apart * n as u32).saturating_duration_since(Instant::now()));
+                    let n = head_start + n;
                     // With `--door yes`: what the login server would have said.
                     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |time| time.as_secs());
                     let closed = door.and_then(|accounts| Report::read(accounts, now))
