@@ -24,6 +24,8 @@
 //! recovered content. `count`, `locked` and level-3 permissions exist in the current schema; the
 //! legacy shape here is that schema without `count` and `build_areas`.
 
+#[allow(unused_imports)]
+use osfr_tools::farm;
 #[path = "../src/restoration/piece_028.rs"]
 #[allow(dead_code)]
 mod piece_028;
