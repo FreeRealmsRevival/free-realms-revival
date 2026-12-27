@@ -328,6 +328,8 @@ fn a_later_good_save_does_not_hide_what_a_failed_one_lost() {
     let mut later = server.sessions.remove(&next).unwrap();
     later.state_path = path;
     server.end_session(next, later, "test");
+    assert!(server.save_all().is_err(), "a save on request tells of it");
+    server.save_all().expect("once, or the world could not be copied until the server ends");
     assert!(server.shutdown().is_err());
 }
 

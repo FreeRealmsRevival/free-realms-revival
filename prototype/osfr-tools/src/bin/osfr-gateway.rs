@@ -541,6 +541,9 @@ struct SharedWorld {
     /// Whose full save failed as they left, until the server ends: a retry writes their place only, and a later visit
     /// starts from the old file.
     unsaved: BTreeSet<PathBuf>,
+    /// Those of them that no save on request has told of yet. Told once: such a save also decides whether the world may
+    /// be copied, and what is lost does not make the rest unfit for that.
+    untold: BTreeSet<PathBuf>,
     /// W162: each mounted or ride-summoning character's ride, keyed by character guid.
     rides: Staged<BTreeMap<u64, RideView>>,
     /// W177: each summoned pet, keyed by its owner's character guid.
@@ -677,6 +680,7 @@ impl SharedWorld {
             pending_placements: Staged::default(),
             lost_placements: 0,
             unsaved: BTreeSet::new(),
+            untold: BTreeSet::new(),
             players: PlayerRegistry::new(InterestPolicy::new(100.0, 64).unwrap()),
             public_looks: Staged::default(),
             rides: Staged::default(),
@@ -4122,6 +4126,7 @@ impl Server {
             if saved.is_err() {
                 fault("save");
                 self.world.unsaved.insert(session.state_path.clone());
+                self.world.untold.insert(session.state_path.clone());
                 // A broken disk must not grow a retry queue without bound or
                 // strand other owners in the world. Report any overflow at shutdown.
                 if let Some(pose) = failed_pose
