@@ -607,6 +607,8 @@ A battle file (`server/fights/<id>.json`) can be a dungeon for a group of up to 
   for one player, for two, for three, and so on; the last number is for all larger groups. After `ms` the battle hears
   the signal `held:<name>`, and again after each further `ms`; `released:<name>` when somebody steps away. A `hold` goal
   is done at the first of them. Without the goal, use the signals in your script.
+  An enemy that is stunned hears a signal once it can act again. If two signals undo each other, give their rules a
+  `phase` in `if`: signals that waited are all heard at once, and the order of the rules decides.
 - **By size.** The condition `{"players": {"min": 5}}` in a script rule counts the players in the dungeon. Like
   `holds` (at most 16 of them), it needs `rules.team`.
 - **Paid once.** A chest, the item for a bonus goal and coins that the script drops are paid once in a run, however often
