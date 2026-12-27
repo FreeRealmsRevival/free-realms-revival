@@ -4,7 +4,7 @@ import sys
 
 sys.dont_write_bytecode = True
 import pack
-import tale0, tale4, tale5  # noqa: E401, F401  (each tale fills the lists in pack)
+import tale0, tale4, tale5, tale7  # noqa: E401, F401  (each tale fills the lists in pack)
 
 pack.write_all()
 print(f"{len(pack.quests)} quests, {len(pack.people)} people, {len(pack.fights)} battles, {len(pack.text)} texts")

@@ -47,6 +47,54 @@
    "source_tags": {
     "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
    }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-note",
+   "name": "Old Folded Note",
+   "name_id": 7482800,
+   "model_id": 584,
+   "scale": 1.0,
+   "composite_effect_id": 5386,
+   "interact_range": 6,
+   "cursor_id": 17,
+   "hide_nameplate": false,
+   "notifications": [
+    {
+     "image_id": 6,
+     "name_id": 7482800,
+     "hide_overhead": true
+    }
+   ],
+   "placement_y_offset": 0.0,
+   "drop_table": [],
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-shoot",
+   "name": "Green Shoot",
+   "name_id": 7482801,
+   "model_id": 3562,
+   "scale": 1.4,
+   "composite_effect_id": 5386,
+   "interact_range": 6,
+   "cursor_id": 17,
+   "hide_nameplate": false,
+   "notifications": [
+    {
+     "image_id": 6,
+     "name_id": 7482801,
+     "hide_overhead": true
+    }
+   ],
+   "placement_y_offset": 0.0,
+   "drop_table": [],
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
   }
  ],
  "pools": [
@@ -64,6 +112,28 @@
   {
    "key": "plus-expansion-unfinished-tales-part",
    "node_type": "plus-expansion-unfinished-tales-part",
+   "zone_definition_id": 1,
+   "max_active_nodes": 6,
+   "respawn_seconds": 30,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-note",
+   "node_type": "plus-expansion-unfinished-tales-note",
+   "zone_definition_id": 1,
+   "max_active_nodes": 5,
+   "respawn_seconds": 30,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-shoot",
+   "node_type": "plus-expansion-unfinished-tales-shoot",
    "zone_definition_id": 1,
    "max_active_nodes": 6,
    "respawn_seconds": 30,
@@ -232,6 +302,171 @@
     500,
     70.0,
     1790
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530760,
+   "pool_key": "plus-expansion-unfinished-tales-note",
+   "zone_definition_id": 1,
+   "position": [
+    -970.8,
+    -35.26,
+    365.7
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530761,
+   "pool_key": "plus-expansion-unfinished-tales-note",
+   "zone_definition_id": 1,
+   "position": [
+    -1017.1,
+    -34.09,
+    375.2
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530762,
+   "pool_key": "plus-expansion-unfinished-tales-note",
+   "zone_definition_id": 1,
+   "position": [
+    -1059.1,
+    -32.14,
+    357.0
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530763,
+   "pool_key": "plus-expansion-unfinished-tales-note",
+   "zone_definition_id": 1,
+   "position": [
+    -1081.7,
+    -31.86,
+    316.6
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530764,
+   "pool_key": "plus-expansion-unfinished-tales-note",
+   "zone_definition_id": 1,
+   "position": [
+    -1076.4,
+    -30.31,
+    269.5
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530770,
+   "pool_key": "plus-expansion-unfinished-tales-shoot",
+   "zone_definition_id": 1,
+   "position": [
+    70,
+    -30.0,
+    2806
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530771,
+   "pool_key": "plus-expansion-unfinished-tales-shoot",
+   "zone_definition_id": 1,
+   "position": [
+    60,
+    -30.0,
+    2845
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530772,
+   "pool_key": "plus-expansion-unfinished-tales-shoot",
+   "zone_definition_id": 1,
+   "position": [
+    40.8,
+    -30.0,
+    2837.7
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530773,
+   "pool_key": "plus-expansion-unfinished-tales-shoot",
+   "zone_definition_id": 1,
+   "position": [
+    28.5,
+    -30.56,
+    2825
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530774,
+   "pool_key": "plus-expansion-unfinished-tales-shoot",
+   "zone_definition_id": 1,
+   "position": [
+    53.5,
+    -30.95,
+    2807
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530775,
+   "pool_key": "plus-expansion-unfinished-tales-shoot",
+   "zone_definition_id": 1,
+   "position": [
+    35.8,
+    -30.0,
+    2842.7
    ],
    "heading": 0,
    "source_tag": "reconstructed",
