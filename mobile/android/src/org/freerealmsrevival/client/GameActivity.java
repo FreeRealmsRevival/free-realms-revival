@@ -114,8 +114,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private Button way(int text, Runnable action) {
         Button button = new Button(this);
         button.setText(text);
+        Look.style(button, false);
         button.setOnClickListener(v -> action.run());
-        ways.addView(button);
+        var place = new LinearLayout.LayoutParams(-2, -2);
+        place.leftMargin = place.rightMargin = Math.round(6 * getResources().getDisplayMetrics().density);
+        ways.addView(button, place);
         return button;
     }
 

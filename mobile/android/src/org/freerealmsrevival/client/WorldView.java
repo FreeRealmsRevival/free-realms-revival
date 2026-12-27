@@ -196,6 +196,8 @@ final class WorldView extends Panel {
         field.setHint("FRW1/…");
         field.setHintTextColor(0xFF7F8CA0);
         field.setTextColor(0xFFFFFFFF);
+        field.setBackground(Look.line(getContext()));
+        field.setPadding(px(12), px(10), px(12), px(10));
         field.setSingleLine();
         // The code is a secret: no suggestions, and no keyboard that learns it.
         field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
@@ -369,8 +371,8 @@ final class WorldView extends Panel {
         for (String[] side : new String[][] {{left, below}, {right, under}}) {
             LinearLayout one = new LinearLayout(getContext());
             one.setOrientation(LinearLayout.VERTICAL);
-            one.addView(text(side[0], 17, 0xFFFFFFFF));
-            one.addView(text(side[1], 15, 0xFFB8C4D6));
+            one.addView(text(side[0], 17, Look.GOLD));
+            one.addView(text(side[1], 15, Look.WORDS));
             sides.addView(one, new LinearLayout.LayoutParams(0, -2, 1));
         }
         return sides;
@@ -473,7 +475,8 @@ final class WorldView extends Panel {
         TextView words = text((characters.isEmpty() ? "A world that cannot be read" : characters) + "\n" + date + ", "
                 + (device.isEmpty() ? Words.bytes(world.optLong("size")) : device), 15, 0xFFFFFFFF);
         LinearLayout row = new LinearLayout(getContext());
-        row.setPadding(0, px(6), 0, px(6));
+        row.setPadding(px(10), px(6), px(8), px(6));
+        row.setBackground(Look.row(getContext()));
         row.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
         row.addView(button("Go back to this", false, () -> confirm("Go back to this world?",
                 "Your present world is kept under Earlier worlds.", "Go back to it", () -> earlier(name, true))));
