@@ -102,30 +102,36 @@ impl World {
         Ok(Some(to))
     }
 
-    /// The whole copies of this world, the newest first. [`Self::restore`], [`Self::access_to`], [`Self::without_in`]
-    /// and [`Self::forget`] take their names.
+    /// The whole copies of this world, the newest first: those made here by their number, as the clock may be set
+    /// back. [`Self::restore`], [`Self::access_to`], [`Self::without_in`] and [`Self::forget`] take their names.
     pub fn copies(&self) -> Result<Vec<Copied>> {
         let _guard = self.guard()?;
-        let mut found = Vec::new();
+        let (mut numbered, mut others) = (Vec::new(), Vec::new());
         for (folder, name) in folders(&self.root)? {
             let state = folder.join("state");
             if self.copied(&name).is_none() || remainder(&state) {
                 continue;
             }
             let mark = mark(&folder);
+            let number = mark.as_ref().map(|mark| mark.number);
             let older = || {
                 let version = name.strip_prefix(OLDER)?.split("-20").next()?;
                 Some(if version == "0.7-or-older" { "0.7 or older".into() } else { shown(version, 20) })
             };
             let modified = || fs::metadata(&folder).ok()?.modified().ok()?.duration_since(UNIX_EPOCH).ok().map(|at| at.as_secs());
-            found.push(Copied {
+            let copied = Copied {
                 made: mark.as_ref().map(|mark| mark.made).or_else(modified),
                 server: mark.map(|mark| mark.server).or_else(older),
                 backup: self.listed(name, &state, size(&folder)?),
-            });
+            };
+            match number {
+                Some(number) => numbered.push((number, copied)),
+                None => others.push(copied),
+            }
         }
-        found.sort_by_key(|one| std::cmp::Reverse(one.made));
-        Ok(found)
+        numbered.sort_by_key(|(number, _)| std::cmp::Reverse(*number));
+        others.sort_by_key(|one| std::cmp::Reverse(one.made));
+        Ok(by_age(numbered.into_iter().map(|(_, copied)| copied).collect(), others))
     }
 
     /// The folder of a whole copy: only a name that is really there.
@@ -134,6 +140,17 @@ impl World {
         let (folder, _) = folders(&self.root).ok()?.into_iter().find(|(_, there)| known && there == name)?;
         folder.join("state").is_dir().then_some(folder)
     }
+}
+
+/// One list of two, the newest first, in which each keeps its own order.
+pub fn by_age(one: Vec<Copied>, other: Vec<Copied>) -> Vec<Copied> {
+    let (mut one, mut other) = (one.into_iter().peekable(), other.into_iter().peekable());
+    std::iter::from_fn(|| match (one.peek(), other.peek()) {
+        (Some(a), Some(b)) if a.made < b.made => other.next(),
+        (Some(_), _) => one.next(),
+        _ => other.next(),
+    })
+    .collect()
 }
 
 /// The key files of the newest copy made here that has any: each with its name.
@@ -313,7 +330,13 @@ mod tests {
             fs::write(copy.join(MARK), serde_json::to_vec(&mark).unwrap()).unwrap();
             copy
         });
-        let new = ["d", "e", "f", "g"].map(keep);
+        let next = keep("d");
+        let device = Device { name: String::new(), server: Version(0, 0, 0), login_key: [0; 32] };
+        let world = World { root: root.clone(), device, check: None, content: root.join("content") };
+        let listed: Vec<_> = world.copies().unwrap().into_iter().map(|one| root.join(one.backup.name)).collect();
+        assert_eq!(listed, [next.clone(), ahead[2].clone(), ahead[1].clone()]);
+        let [e, f, g] = ["e", "f", "g"].map(keep);
+        let new = [next, e, f, g];
         assert_eq!(ahead.iter().chain(&new).map(|copy| copy.exists()).collect::<Vec<_>>(), [false, false, false, false, true, true, true]);
         assert_eq!(automatic(&root).unwrap().first().unwrap().1, new[3]);
         fs::remove_dir_all(root).unwrap();

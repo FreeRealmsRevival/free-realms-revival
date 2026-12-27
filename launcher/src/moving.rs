@@ -882,8 +882,7 @@ fn list(own: &Own, world: &World, said: String, tell: &dyn Fn(Note)) -> Result<(
     // The name of an earlier world begins with the time when it was put there, by this computer's clock.
     let earlier = world.backups().map_err(|error| own.explain(&error))?.into_iter().filter(|one| one.name != own_world::TRY);
     let earlier = earlier.map(|backup| Copied { made: backup.name.split('-').next().and_then(|seconds| seconds.parse().ok()), server: None, backup });
-    let mut all: Vec<Copied> = earlier.chain(world.copies().map_err(|error| own.explain(&error))?).collect();
-    all.sort_by_key(|one| std::cmp::Reverse(one.made));
+    let all = savesync::by_age(earlier.collect(), world.copies().map_err(|error| own.explain(&error))?);
     tell(Note::Earlier(all.into_iter().map(|one| Kept { lines: kept_lines(world, &one, now), name: one.backup.name }).collect(), said));
     Ok(())
 }
