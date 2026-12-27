@@ -5,6 +5,7 @@ use crate::{
     fonts::Face,
     hud::{Color, GOLD, Rect, WHITE},
     icons::Icon,
+    pad::Button,
     input::{Disc, Key, Mode, Screen},
     stage::{On, Shape},
     classic::{self, Socket},
@@ -362,10 +363,10 @@ impl Combat {
         let alive = self.health.is_none_or(|(now, _)| now > 0);
         let new = self.strikes < KNOWS || self.idle > IDLE_S;
         if self.fighting && alive && new && game.input.buttons() && self.ability(0).is_some() && !self.near(game, LOOK).is_empty() {
-            const HINT: &str = "Keep tapping the weapon!";
-            let place = ui.slot(Edge::Top, Vec2::new(ui.hud.width(Face::Bold, 13.0, HINT) + 16.0, 26.0));
+            let hint = if ui.pad().is_some() { "Hold the right trigger!" } else { "Keep tapping the weapon!" };
+            let place = ui.slot(Edge::Top, Vec2::new(ui.hud.width(Face::Bold, 13.0, hint) + 16.0, 26.0));
             ui.hud.glass(place, 0.75);
-            ui.line(place.shrink(4.0), Face::Bold, 13.0, GOLD, HINT, 0.5);
+            ui.line(place.shrink(4.0), Face::Bold, 13.0, GOLD, hint, 0.5);
         }
     }
 
@@ -390,6 +391,9 @@ impl Combat {
             let name = label(ability.name, "Ability");
             let name = if slot == 0 { "Attack" } else { &name };
             let pressed = ui.ability(disc, orb, &Icon::Image(ability.icon), name, wait);
+            if let Some(button) = PADS.get(slot) {
+                ui.hint(disc, *button);
+            }
             let rect = Rect::around(disc.center, Vec2::splat(disc.radius * 2.0));
             if poor && wait <= 0.0 {
                 ui.hud.disc(disc, [0.0, 0.0, 0.0, 0.55], 0.0);
@@ -408,6 +412,7 @@ impl Combat {
             if ui.round(disc, None, "Next", 0.0) {
                 self.next(game);
             }
+            ui.hint(disc, Button::LeftTrigger);
         }
         if let Some(slot) = used {
             self.strike(game, slot);
@@ -505,6 +510,9 @@ fn forward(game: &mut Game, on: bool) {
     game.input.touched = touched;
 }
 
+/// What a controller uses the first abilities with.
+const PADS: [Button; 5] = [Button::RightTrigger, Button::West, Button::North, Button::LeftShoulder, Button::RightShoulder];
+
 /// The plain attack in place of the action button, the abilities in an arc over it and the jump. None is
 /// higher than the goals on a phone leave room for.
 fn discs(screen: &Screen) -> [Disc; 8] {
@@ -593,6 +601,10 @@ impl Feature for Combat {
                     let color = if by > 0 { HEAL } else if target == me { HURT } else { GOLD };
                     let number = if by > 0 { format!("+{by}") } else { by.unsigned_abs().to_string() };
                     self.float(game, target, number, color, critical);
+                    if by < 0 {
+                        let shake = if target == me { 0.8 } else { 0.35 };
+                        game.desk.shake = game.desk.shake.max(shake);
+                    }
                 }
             }
             News::Cursors(rows) => {

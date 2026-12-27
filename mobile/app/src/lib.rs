@@ -30,6 +30,7 @@ mod library;
 mod limits;
 mod look;
 mod pace;
+pub mod pad;
 mod portrait;
 mod rescue;
 mod scene;

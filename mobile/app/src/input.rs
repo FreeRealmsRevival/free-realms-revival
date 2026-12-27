@@ -164,6 +164,9 @@ pub struct Input {
     /// There is nothing for the action button to do, and it is not on the screen.
     pub idle: bool,
     pub guide: Guide,
+    /// The left stick of a controller, and whether that is what the player uses now.
+    pub pushed: Vec2,
+    pub padded: bool,
 }
 
 /// The mouse, among the interface's fingers.
@@ -280,12 +283,28 @@ impl Input {
         }
     }
 
+    /// A finger that is none: what a controller presses on the interface. It lifts where it is.
+    pub fn point(&mut self, id: u64, phase: Phase, at: Vec2) {
+        let held = self.fingers.iter().position(|f| f.id == id);
+        if phase == Phase::Down && held.is_none() {
+            self.fingers.push(Held { id, finger: Finger::Interface, start: at, still: false });
+            self.touches.push(Touch { id, phase, at });
+        } else if phase != Phase::Down
+            && let Some(held) = held
+        {
+            let at = self.fingers.remove(held).start;
+            self.touches.push(Touch { id, phase, at });
+        }
+    }
+
     /// Forget every finger and key, as when the app loses the screen.
     pub fn release(&mut self) {
         *self = Self {
             touched: self.touched,
             panel: self.panel,
             mode: self.mode,
+            guide: std::mem::take(&mut self.guide),
+            padded: self.padded,
             zones: std::mem::take(&mut self.zones),
             tilt: Tilt { down: None, ..self.tilt },
             dropped: true,
@@ -348,6 +367,9 @@ impl Input {
         }
         if !self.sticks() {
             return Vec2::ZERO;
+        }
+        if self.pushed != Vec2::ZERO {
+            return self.pushed;
         }
         let held = |key| if self.keys.contains(&key) { 1.0 } else { 0.0 };
         let v = Vec2::new(held(Key::Right) - held(Key::Left), held(Key::Forward) - held(Key::Back));

@@ -21,6 +21,7 @@ final class GameController: UIViewController, UIDocumentPickerDelegate, UITextFi
     private var lacking: URL?
     private lazy var download = Download()
     private let motion = CMMotionManager()
+    private let pad = Pad()
     private var failed = false
     /// The downloaded files are being put right, so nothing opens them.
     private var checking = false
@@ -210,7 +211,9 @@ final class GameController: UIViewController, UIDocumentPickerDelegate, UITextFi
         last = link.timestamp
         guard let client else { return }
         tilt(client)
+        pad.tell(client)
         fr_frame(client, Float(dt))
+        pad.shake(fr_shake(client))
         showRescue()
         askForWorld()
         write(client)

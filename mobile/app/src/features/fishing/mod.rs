@@ -722,7 +722,9 @@ impl Feature for Fishing {
             Phase::Reeling(_) => ("REEL", 0.0),
             _ => ("...", 1.0),
         };
-        self.pull = ui.held(Rect::around(line.center, Vec2::splat(line.radius * 2.0)));
+        let around = Rect::around(line.center, Vec2::splat(line.radius * 2.0));
+        ui.starts(around);
+        self.pull = ui.held(around);
         if let Some(finger) = &mut self.auto {
             let down = match trip.phase {
                 Phase::Ready | Phase::Bite(_) => (game.time * 3.0).fract() < 0.5,

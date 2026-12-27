@@ -19,6 +19,10 @@ void fr_release(FRClient *client);
 void fr_can_tilt(FRClient *client);
 bool fr_wants_tilt(const FRClient *client);
 void fr_tilt(FRClient *client, float x, float y, float z);
+/// `kind`: 0 no controller, 1 Xbox names, 2 PlayStation signs, 3 Nintendo names. `buttons`: bits as in `Pad.swift`.
+void fr_pad(FRClient *client, uint32_t kind, uint32_t buttons, float left_x, float left_y, float right_x, float right_y,
+            float left_trigger, float right_trigger);
+float fr_shake(FRClient *client);
 void fr_leave(FRClient *client);
 bool fr_saving(const FRClient *client);
 void fr_low_memory(FRClient *client);

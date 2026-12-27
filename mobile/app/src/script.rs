@@ -6,6 +6,7 @@ use crate::{
     feature::Open,
     hud::Rect,
     input::{Key, Mode, Phase},
+    pad::Button,
     surface::Watch,
 };
 use glam::Vec2;
@@ -29,6 +30,8 @@ pub const HELP: &str = "steps of a script (# starts a comment):
   tap <x,y>             tap there, in points
   drag <x,y> <x,y>      drag from here to there
   type <text>           write into the line that has the keyboard, and press return
+  pad <button> [secs]   a controller's button (a b x y lb rb lt rt up down left right menu view ls rs)
+  stick <left|right> <x> <y> <secs>   its stick, up and right positive
   keyboard <points>     as if the system's keyboard covered so much of the screen's lower end
   open <feature.screen> open a screen
   back                  close the newest screen
@@ -95,10 +98,10 @@ fn has(text: &str, words: &str) -> bool {
 impl Script {
     /// Read a script. Pictures with a relative name go to `folder`.
     pub fn new(text: &str, folder: &Path) -> Result<Self, String> {
-        const WORDS: [&str; 29] = [
+        const WORDS: [&str; 31] = [
             "staff", "goto", "zone", "select", "act", "press", "tap", "drag", "type", "open", "back", "away", "wait", "gone",
             "mode", "walk", "key", "turn", "look", "say", "shot", "within", "print", "unclaimed",
-            "again", "retry", "brake", "keyboard", "bare",
+            "again", "retry", "brake", "keyboard", "bare", "pad", "stick",
         ];
         let mut steps = Vec::new();
         for line in text.lines().map(|line| line.split('#').next().unwrap_or_default()).flat_map(|line| line.split(';')) {
@@ -294,6 +297,24 @@ impl Script {
             "look" => {
                 let (pitch, distance) = rest.split_once(' ').ok_or("needs pitch and metres")?;
                 (app.desk.follow.pitch, app.desk.follow.distance) = (number(pitch)?.to_radians(), number(distance)?);
+            }
+            // A controller: one button for a moment or for so many seconds, or a stick for so many.
+            "pad" => {
+                let (name, seconds) = rest.split_once(' ').unwrap_or((rest, "0.05"));
+                let button = Button::NAMES.iter().find(|(known, _)| *known == name).ok_or("needs a button")?.1;
+                // A slow frame before must not swallow it.
+                let done = begun && self.since >= number(seconds)?;
+                app.pad.press(button, !done);
+                return Ok(done);
+            }
+            "stick" => {
+                let mut parts = rest.split_whitespace();
+                let side = parts.next();
+                let mut next = || number(parts.next().ok_or("needs right, up and seconds")?);
+                let (push, done) = (Vec2::new(next()?, next()?), begun && self.since >= next()?);
+                let push = if done { Vec2::ZERO } else { push };
+                app.pad.sticks(if side == Some("left") { push } else { Vec2::ZERO }, if side == Some("right") { push } else { Vec2::ZERO });
+                return Ok(done);
             }
             "bare" => app.plain = true,
             "again" => {

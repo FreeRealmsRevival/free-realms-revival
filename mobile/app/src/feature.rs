@@ -247,6 +247,8 @@ pub struct Desk {
     pub ahead: Option<Vec3>,
     /// The run that the player left with the Quit button that all games share.
     pub given_up: Option<i32>,
+    /// How strongly a controller is to shake, 0 to 1.
+    pub shake: f32,
     /// A test plays: features may show their test screens.
     pub testing: bool,
 }
@@ -270,6 +272,7 @@ impl Desk {
             goals: false,
             ahead: None,
             given_up: None,
+            shake: 0.0,
             testing: false,
         }
     }

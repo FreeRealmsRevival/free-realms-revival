@@ -17,6 +17,11 @@ const HINTS: [(&str, &str); 3] = [
     ("Look around", "drag anywhere else"),
     ("Zoom", "two fingers apart or together"),
 ];
+const PADS: [(&str, &str); 3] = [
+    ("Walk", "left stick"),
+    ("Look around", "right stick"),
+    ("Everything else", "the menu button"),
+];
 const LINE: f32 = 22.0;
 const PAD: f32 = 12.0;
 
@@ -51,9 +56,9 @@ impl Feature for Hints {
         let frame = Rect::around(room.center(), size);
         ui.panel(frame);
         let mut body = frame.shrink(PAD);
-        for (what, how) in HINTS {
+        for (what, how) in if ui.pad().is_some() { PADS } else { HINTS } {
             let mut row = body.top(LINE);
-            ui.line(row.left(104.0), Face::Bold, TEXT, GOLD, what, 0.0);
+            ui.line(row.left(116.0), Face::Bold, TEXT, GOLD, what, 0.0);
             ui.line(row, Face::Body, TEXT, WHITE, how, 0.0);
         }
         body.top(GAP);

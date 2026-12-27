@@ -16,6 +16,7 @@ use crate::{
     classic::{self, Glass, Socket},
     hud::{Color, GOLD, Hud, Layer, Rect, WHITE},
     icons::{Icon, Icons, Picture},
+    pad::{self, Button, Kind},
     input::{Disc, Phase, Screen, Touch},
     look::{self, Plate},
 };
@@ -150,6 +151,14 @@ pub struct Memory {
     dial: [f32; 2],
     /// The buttons of the bars in the last frame that had any, in order, and those of this one.
     spots: [Vec<Spot>; 2],
+    /// Where the things of the bag are in the bar.
+    pub things: [Option<Rect>; 4],
+    /// A controller is used: whose names show, the button it stands on, how far it moves a list in this frame,
+    /// and the button that a screen offers first.
+    pub pad: Option<Kind>,
+    pub focus: Option<Label>,
+    pub wheel: f32,
+    pub first: Option<Rect>,
 }
 
 impl Memory {
@@ -188,6 +197,7 @@ impl Memory {
         self.field.take_if(|field| !std::mem::take(&mut field.fresh) && self.was.is_none());
         self.bar = None;
         self.clicked = false;
+        (self.things, self.first) = ([None; 4], None);
         self.labels.clear();
         self.words.clear();
         self.cut.clear();
@@ -572,6 +582,11 @@ impl<'a> Ui<'a> {
         let Some(place) = self.spot(spot) else { return false };
         let radius = (place.size().x * 0.5 - 1.5).min(place.size().y * 0.5);
         let disc = Disc { center: place.center(), radius: if spot.above() { 15.0 } else { radius } };
+        if let Spot::Thing(at) = spot
+            && let Some(thing) = self.memory.things.get_mut(usize::from(at))
+        {
+            *thing = Some(place);
+        }
         let pressed = self.touch(place, label, |ui, down| {
             let disc = Disc { radius: disc.radius * if down { 0.9 } else { 1.0 }, ..disc };
             classic::socket(ui, disc, socket);
@@ -581,6 +596,9 @@ impl<'a> Ui<'a> {
             }
             if wait > 0.0 {
                 ui.hud.disc(Disc { radius: disc.radius * wait.min(1.0), ..disc }, [0.0, 0.0, 0.0, 0.65], 0.0);
+            }
+            if let Some(button) = pad::of_round(label) {
+                ui.hint(disc, button);
             }
         });
         if new > 0 {
@@ -676,6 +694,51 @@ impl<'a> Ui<'a> {
         let shown = self.visible(rect);
         if shown.size().min_element() > 8.0 {
             self.memory.labels.push(Label { text: text.into(), rect: shown, layer: self.layer });
+        }
+    }
+
+    // --- a controller ---
+
+    /// Whose names the hints have, while a controller is used.
+    pub fn pad(&self) -> Option<Kind> {
+        self.memory.pad
+    }
+
+    /// The controller's name for what this button does, at its upper edge.
+    pub fn hint(&mut self, disc: Disc, button: Button) {
+        if let Some(kind) = self.memory.pad {
+            pad::badge(&mut self.hud, disc.center + Vec2::new(disc.radius * 0.72, -disc.radius * 0.72), kind, button);
+        }
+    }
+
+    /// A controller stands here first.
+    pub fn starts(&mut self, rect: Rect) {
+        self.memory.first = Some(rect);
+    }
+
+    /// Something that is held and says so, for the scripts and the controller.
+    pub fn holding(&mut self, rect: Rect, label: &str) -> bool {
+        self.note(rect, label);
+        self.held(rect)
+    }
+
+    /// A bright frame around the button that a controller stands on.
+    pub fn show_focus(&mut self, time: f32) {
+        self.memory.wheel = 0.0;
+        let Some(focus) = self.memory.focus.as_ref().filter(|_| self.memory.pad.is_some()) else { return };
+        let Rect { min, max } = focus.rect;
+        let light = 0.75 + 0.25 * (time * 5.0).sin();
+        self.hud.clip = None;
+        for (grow, wide, color) in [(3.5, 5.0, [0.25, 0.12, 0.0, 0.8]), (3.0, 3.0, [1.0, 0.84 * light, 0.25 * light, 1.0])] {
+            let (min, max) = (min - grow, max + grow);
+            for (from, to) in [
+                (min, Vec2::new(max.x, min.y + wide)),
+                (Vec2::new(min.x, max.y - wide), max),
+                (min, Vec2::new(min.x + wide, max.y)),
+                (Vec2::new(max.x - wide, min.y), max),
+            ] {
+                self.hud.rounded(Rect { min: from, max: to }, wide * 0.5, color);
+            }
         }
     }
 
@@ -879,6 +942,7 @@ impl<'a> Ui<'a> {
     }
 
     pub fn main_if(&mut self, on: bool, rect: Rect, label: &str) -> bool {
+        self.memory.first = Some(rect).filter(|_| on).or(self.memory.first);
         look::button_with(self, rect, Plate::Main, on, label, None)
     }
 
@@ -1025,6 +1089,12 @@ impl<'a> Ui<'a> {
             scroll.speed *= (-5.0 * dt).exp();
         }
         let most = (high - rect.size().y).max(0.0);
+        // A controller moves the list it stands in, and keeps the next row in sight.
+        if let Some(focus) = self.memory.focus.as_ref().filter(|focus| focus.layer == self.layer && clip.holds(focus.rect.center())) {
+            const NEAR: f32 = 34.0;
+            let to = f32::from(focus.rect.max.y > clip.max.y - NEAR) - f32::from(focus.rect.min.y < clip.min.y + NEAR);
+            scroll.offset += self.memory.wheel + to * 380.0 * dt;
+        }
         scroll.offset = scroll.offset.clamp(0.0, most);
         let offset = scroll.offset;
         let before = self.hud.clip.replace(clip);

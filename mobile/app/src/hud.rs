@@ -443,7 +443,9 @@ impl Hud {
     /// The stick while it is held, and jump and the action when they can be used.
     pub fn controls(&mut self, screen: &Screen, input: &Input, act: &Act) {
         let steers = !input.buttons();
-        if let Some((center, offset, shown)) = input.guide.shown(screen.stick_rest(), steers) {
+        // With a controller nothing lies under the thumbs but what can be done here.
+        if !input.padded
+            && let Some((center, offset, shown)) = input.guide.shown(screen.stick_rest(), steers) {
             let ground = Disc { center, radius: STICK_RADIUS };
             self.disc(ground, [0.10, 0.09, 0.24, 0.42 * shown], 0.0);
             self.disc(ground, [0.37, 0.32, 0.62, 0.9 * shown], 5.0);
@@ -455,9 +457,11 @@ impl Hud {
             self.quad([shine - 15.0, shine + 15.0], [-Vec2::ONE, Vec2::ONE], [1.0, 1.0, 1.0, 0.7 * shown], [0.0, 1.0, 0.0], None);
         }
         if input.buttons() {
-            let jump = screen.jump();
-            self.gem(jump, Glass::Blue.colors(), false);
-            self.label(jump.center, Face::Title, 19.0, WHITE, "Jump");
+            if !input.padded {
+                let jump = screen.jump();
+                self.gem(jump, Glass::Blue.colors(), false);
+                self.label(jump.center, Face::Title, 19.0, WHITE, "Jump");
+            }
             if !input.idle {
                 self.act(screen.act(), act);
             }

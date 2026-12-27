@@ -5,6 +5,7 @@ use crate::{
     backup,
     gpu::Options,
     input::Phase,
+    pad::{self, Kind},
     session::State,
     sound::Out,
     surface::{Shown, instance},
@@ -301,6 +302,31 @@ unsafe extern "system" fn Java_org_freerealmsrevival_client_Native_tilt(
     unsafe { shown(client) }.app.input.tilt.down = Vec3::new(x, y, z).try_normalize();
 }
 
+/// How a game controller stands, whenever something of it changes: see `fr_pad` in `ios.rs`.
+#[unsafe(no_mangle)]
+unsafe extern "system" fn Java_org_freerealmsrevival_client_Native_pad(
+    _: EnvUnowned,
+    _: JClass,
+    client: jlong,
+    kind: jint,
+    buttons: jint,
+    left_x: jfloat,
+    left_y: jfloat,
+    right_x: jfloat,
+    right_y: jfloat,
+    left_trigger: jfloat,
+    right_trigger: jfloat,
+) {
+    let state = pad::State {
+        left: Vec2::new(left_x, left_y),
+        right: Vec2::new(right_x, right_y),
+        triggers: Vec2::new(left_trigger, right_trigger),
+        buttons: buttons as u32,
+    };
+    // SAFETY: `Game.java` keeps the promise.
+    unsafe { shown(client) }.app.pad.set((kind != 0).then_some(state), Kind::from_shell(kind as u32));
+}
+
 /// Whether the phone's settings ask for less motion. What the player chose in the game goes first.
 #[unsafe(no_mangle)]
 unsafe extern "system" fn Java_org_freerealmsrevival_client_Native_calm(_: EnvUnowned, _: JClass, client: jlong, on: jboolean) {
@@ -419,6 +445,7 @@ unsafe extern "system" fn Java_org_freerealmsrevival_client_Native_frame(
     let client = unsafe { shown(client) };
     client.frame(dt);
     jint::from(client.app.take_typing()) | jint::from(client.app.take_world()) << 1 | jint::from(client.app.input.tilt.wanted) << 2
+        | ((client.app.take_shake().clamp(0.0, 1.0) * 255.0) as jint) << 8
 }
 
 /// What other sounds on the phone leave to the game: see `fr_sound::set_focus`. From any thread.

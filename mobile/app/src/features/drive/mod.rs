@@ -12,6 +12,7 @@ use crate::{
     fonts::Face,
     hud::{GOLD, ROUND, Rect, WHITE},
     icons::Icon,
+    pad,
     input::{Disc, Mode, STICK_RADIUS},
     library::guarded,
     stage::{On, Shape},
@@ -314,6 +315,10 @@ impl Drive {
             let push = (thumb.x / STICK_RADIUS).clamp(-1.0, 1.0);
             self.wheel = push * push.abs().sqrt();
             self.wheel
+        } else if game.input.pushed.x != 0.0 {
+            let push = game.input.pushed.x;
+            self.wheel = push * push.abs().sqrt();
+            self.wheel
         } else if let (true, Some(down), 0.0) = (self.tilt, game.input.tilt.down, walk.x) {
             self.wheel = tilted(down);
             self.wheel
@@ -324,7 +329,8 @@ impl Drive {
             self.wheel = if wanted == 0.0 { 0.0 } else { self.wheel + (wanted - self.wheel).clamp(-most, most) };
             self.wheel
         };
-        let keys = game.input.stick().is_none();
+        // A controller has its triggers for that.
+        let keys = game.input.stick().is_none() && !game.input.padded;
         let brake = self.brake || keys && walk.y < 0.0;
         let gas = self.gas || keys && walk.y > 0.0 || self.automatic && !brake;
         Controls { gas: f32::from(u8::from(gas)), brake: f32::from(u8::from(brake)), steer, boost: self.boost }
@@ -577,10 +583,13 @@ fn item(item: kart::Item) -> &'static str {
 /// A round pedal that answers as long as it is held.
 fn pedal(ui: &mut Ui, disc: Disc, label: &str, on: bool) -> bool {
     let rect = Rect::around(disc.center, Vec2::splat(disc.radius * 2.0));
-    let held = ui.held(rect);
+    let held = ui.holding(rect, label);
     let color = if held || on { [0.95, 0.65, 0.15, 0.7] } else { ROUND };
     ui.hud.knob(disc, color);
     ui.line(rect.shrink(5.0), Face::Title, 15.0, WHITE, label, 0.5);
+    if let Some(button) = pad::of_round(label) {
+        ui.hint(disc, button);
+    }
     held
 }
 

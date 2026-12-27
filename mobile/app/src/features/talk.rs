@@ -8,6 +8,7 @@ use crate::{
     fonts::Face,
     hud::{GOLD, Rect, WHITE},
     icons::Icon,
+    pad::Button,
     input::{Disc, Mode},
     stage::{On, Shape},
     ui::{GAP, ROW, Ui},
@@ -392,6 +393,7 @@ impl Feature for Talk {
             ui.hud.gem(Disc { center: place.center(), radius: 17.0 }, Glass::Violet.colors(), down);
             classic::arrow(ui, place, true, down);
         });
+        ui.hint(Disc { center: place.center(), radius: 17.0 }, Button::LeftTrigger);
         if pressed {
             self.next(game);
         }

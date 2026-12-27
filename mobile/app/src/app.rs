@@ -14,6 +14,7 @@ use crate::{
     clock::{self, Running},
     icons::{Icon, Icons},
     input::{Input, Key, Mode, Screen},
+    pad::{Button, Pad},
     library::{ChunkAt, Library, Region, chunk_at, guarded, nameless},
     limits,
     pace::Pace,
@@ -94,6 +95,7 @@ impl Default for Config {
 
 mod backdrop;
 mod bars;
+mod steer;
 use backdrop::Backdrop;
 
 /// One chunk of the land.
@@ -375,6 +377,9 @@ pub struct App {
     calm_down: f32,
     /// Always show the touch controls, whatever the last input was.
     pub show_controls: bool,
+    pub pad: Pad,
+    /// Until the held attack is asked for again.
+    again: f32,
     /// What was said is folded away.
     quiet: bool,
     /// The masks were pressed.
@@ -428,6 +433,8 @@ impl App {
             zoom: 1.0,
             calm_down: 0.0,
             quiet: false,
+            pad: Pad::default(),
+            again: 0.0,
             dance: false,
             show_controls: cfg!(any(target_os = "ios", target_os = "android")),
             show_hud: true,
@@ -1055,6 +1062,7 @@ impl App {
         self.time += dt;
         self.frame_s += (dt - self.frame_s) * 0.05;
         self.desk.stage.begin();
+        self.steer(dt);
         self.listen();
         self.enter_zone(dt);
         self.wait_for_entry(dt);
@@ -1294,6 +1302,7 @@ impl App {
         if let Some(play) = self.play.as_mut().filter(|play| play.choosing()) {
             self.world_wanted |= play.lobby.screen(&mut ui, &mut play.session, self.config.asks);
         }
+        ui.show_focus(self.time);
         (self.layer, self.icons) = (ui.finish(), icons);
         for gone in self.desk.screens.take_closed() {
             self.each(|feature, game| {
@@ -1354,6 +1363,9 @@ impl App {
         let place = Rect::new(Vec2::new(right - wide, act.center.y - act.radius - 44.0), Vec2::new(wide, 30.0));
         ui.touch(place, &words, |ui, _| {
             crate::classic::silver(ui, place);
+            if let Some(kind) = ui.pad() {
+                crate::pad::badge(&mut ui.hud, Vec2::new(place.min.x - 6.0, place.center().y), kind, Button::South);
+            }
             ui.line(place.shrink(5.0), Face::Title, 16.0, hud::WHITE, &words, 0.5);
         })
     }

@@ -4,6 +4,7 @@ use crate::{
     app::Config,
     gpu::Options,
     input::Phase,
+    pad::{Kind, State},
     sound::Out,
     surface::{Shown, instance},
 };
@@ -221,6 +222,46 @@ pub unsafe extern "C" fn fr_tilt(client: *mut Shown, x: f32, y: f32, z: f32) {
     if let Some(client) = unsafe { client.as_mut() } {
         client.app.input.tilt.down = Vec3::new(x, y, z).try_normalize();
     }
+}
+
+/// How a game controller stands, before every [`fr_frame`]. `kind`: 0 there is none, 1 its buttons have the names of an
+/// Xbox controller, 2 the signs of a PlayStation's, 3 Nintendo's names. `buttons`: a bit for each of
+/// [`crate::pad::Button`]. Up and right are positive.
+///
+/// # Safety
+/// `client` came from [`fr_start`].
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fr_pad(
+    client: *mut Shown,
+    kind: u32,
+    buttons: u32,
+    left_x: f32,
+    left_y: f32,
+    right_x: f32,
+    right_y: f32,
+    left_trigger: f32,
+    right_trigger: f32,
+) {
+    // SAFETY: the caller's promise.
+    if let Some(client) = unsafe { client.as_mut() } {
+        let state = State {
+            left: Vec2::new(left_x, left_y),
+            right: Vec2::new(right_x, right_y),
+            triggers: Vec2::new(left_trigger, right_trigger),
+            buttons,
+        };
+        client.app.pad.set((kind != 0).then_some(state), Kind::from_shell(kind));
+    }
+}
+
+/// How strongly the controller is to shake now, 0 to 1.
+///
+/// # Safety
+/// `client` came from [`fr_start`].
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fr_shake(client: *mut Shown) -> f32 {
+    // SAFETY: the caller's promise.
+    unsafe { client.as_mut() }.map_or(0.0, |client| client.app.take_shake())
 }
 
 /// Let go of every finger, as when the app loses the screen.

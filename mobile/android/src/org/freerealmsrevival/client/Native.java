@@ -15,6 +15,8 @@ final class Native {
     static final int DOWN = 0, MOVE = 1, UP = 2, CANCEL = 3;
     /** What {@link #frame} adds up. */
     static final int TYPING = 1, WORLD = 2, TILT = 4;
+    /** Where its strength of the controller's shaking begins, 0 to 255. */
+    static final int SHAKE = 8;
     /** What {@link #world} says. */
     static final int NO_WORLD = 1, STOPPING = 2, STOPPED = 3, WORLD_FAILED = 4;
     /** What {@link #standing} says: nothing to play, the world of the phone's backup, a world. */
@@ -37,6 +39,9 @@ final class Native {
     static native void shortOfMemory(long client, boolean on);
     static native void canTilt(long client);
     static native void tilt(long client, float x, float y, float z);
+    /** See {@link Pad}. */
+    static native void pad(long client, int kind, int buttons, float leftX, float leftY, float rightX, float rightY,
+            float leftTrigger, float rightTrigger);
     static native void calm(long client, boolean on);
     static native void stop(long client);
     static native void write(long client, String line, boolean done);
