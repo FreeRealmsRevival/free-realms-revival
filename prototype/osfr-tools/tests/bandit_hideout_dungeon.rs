@@ -384,7 +384,7 @@ fn the_start_screen_carries_the_instance_and_the_goals_total() {
     );
     // The card read the client's way (0x00aa3430 to its last byte).
     let card = encounter_card::read_card(&screen);
-    // The goal names one enemy, the Bandit Thugamug, so the card asks for one and not for the whole roster.
+    // The goal names one enemy, Muggenstomp, so the card asks for one and not for the whole roster.
     assert_eq!(card.goals[0].counters[2], 1, "the screen carries the goal's total");
     let wheel: Vec<(i32, i32, i32)> = (job_prizes(row, BRAWLER).iter())
         .map(|p| (i32_field(p, "item_id"), i32_field(p, "name_id"), p["quantity"].as_i64().unwrap_or(1) as i32))

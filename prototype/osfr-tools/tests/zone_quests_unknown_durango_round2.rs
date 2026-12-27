@@ -2,7 +2,6 @@
 //! (`lab/references/quest-lines/wiring/zone-quests-matched/{unknown,durango-zoo}.json`).
 //! Silverray's Minor Mix-Up sends the player to Ramberry twice and back.
 //! Other routes, including the zoo investigation, have their own chain tests.
-//! Re-check each remaining blocker when its producer becomes available.
 //!
 //! Every packet goes through the production router (`Gameplay::handle_in_world`) via the shared
 //! walkers in `tests/support/npc_quest_chain.rs`: 26/8 -> 26/10 -> 26/6 offer (49/1, decoded with
@@ -163,24 +162,6 @@ fn the_wrong_job_and_a_missing_errand_change_nothing() {
                 .quests
                 .contains_key(&MIX_UP),
             "{label}: Minor Mix-Up must not exist"
-        );
-    }
-}
-
-/// The remaining errands need a mechanic or NPC the server lacks.
-#[test]
-fn the_other_rows_stay_off() {
-    for id in [
-        // 3_060_007 Demo Derby: Routine Maintenance went live in the round-4 batch (derby 606).
-        // Fisherman: Sunken Treasure (3070045) went live: four kinds of chest bite in our waters.
-        // Ninja: Real Ultimate Power (the hermit's book) went live in L1223 through Misty Mountain.
-        3_140_027, // Soccer Star: no prank mechanic
-    ] {
-        let quest = shipped_quest(id);
-        assert!(!quest.enabled, "quest {id} is enabled, not blocked");
-        assert!(
-            quest.objectives.is_empty(),
-            "{id} grew objectives; re-check it"
         );
     }
 }

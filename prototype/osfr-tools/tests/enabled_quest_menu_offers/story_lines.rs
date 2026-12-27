@@ -698,6 +698,11 @@ fn merry_vale_is_rid_of_the_kidnappers() {
 fn red_sends_her_apprentice_after_jarvus() {
     let fixture = world(gathering::fixture());
     fixture.copy_content("mining_nodes.json");
+    // The Sunstones are ours, so the client's item table does not know them. The release carries both tables.
+    std::fs::copy(
+        content_dir().with_file_name("release").join("item-table-supplement.json"),
+        fixture.path().join("item-table-supplement.json"),
+    ).unwrap();
     let mut client = hero(&fixture, world_hunts::HAMMERING, 20);
     let mut state = client.game.state();
     gathering::train(&mut state, std::iter::once(&shipped().records[&world_hunts::HAMMERING]), &fixture);
