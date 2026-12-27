@@ -47,6 +47,8 @@ pub struct Map {
     path: Vec<Vec3>,
     /// The lights along it, on the ground.
     crumbs: Vec<Vec3>,
+    /// So many of them lie on the ground already.
+    laid: usize,
     goal: Option<Vec3>,
     wait: f32,
     /// The way shows on the ground.
@@ -165,14 +167,20 @@ impl Map {
                 let long = part[0].distance(part[1]);
                 while left <= long && self.crumbs.len() < 400 {
                     let at = part[0].lerp(part[1], left / long.max(1e-3));
-                    let floor = game.floor(at, UP).filter(|floor| (floor - at.y).abs() <= UP);
-                    self.crumbs.push(at.with_y(floor.unwrap_or(at.y) + 0.07));
+                    self.crumbs.push(at);
                     left += STEP;
                 }
                 left -= long;
             }
         }
         let Some(from) = nearest(&self.crumbs, game.player.feet) else { return };
+        // Only what shows: to look for the ground of a whole way at once would hold up a frame.
+        self.laid = self.laid.max(from);
+        for at in self.crumbs.iter_mut().take(from + (SHOWN / STEP) as usize + 2).skip(self.laid) {
+            let floor = game.floor(*at, UP).filter(|floor| (floor - at.y).abs() <= UP);
+            at.y = floor.unwrap_or(at.y) + 0.07;
+            self.laid += 1;
+        }
         let (disc, glow) = (ui.picture(&Icon::file("circle_green.dds")), ui.picture(&Icon::file("glow_spikedot_half.dds")));
         let (Some(disc), Some(glow)) = (disc, glow) else { return };
         let (eye, time) = (game.view.eye, game.time);
@@ -388,6 +396,7 @@ impl Feature for Map {
         } else if let Some(path) = map::path(packet) {
             self.path = path.into_iter().map(Vec3::from).collect();
             self.crumbs.clear();
+            self.laid = 0;
         }
     }
 
