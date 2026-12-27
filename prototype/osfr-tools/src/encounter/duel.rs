@@ -21,6 +21,9 @@ pub struct DuelArena {
     pub spots: [[f32; 3]; 2],
     /// (R) Share of a hit that counts.
     pub damage_percent: u32,
+    /// (R) Share of the healing between fights (`regenerate_health`) that works in a duel.
+    #[serde(default)]
+    pub rest_percent: u32,
     /// The host's rule, not the file's: see `duel_damage`.
     #[serde(skip)]
     pub even_health: bool,
@@ -35,6 +38,7 @@ impl DuelArena {
         validate_zone(&self.zone)?;
         if self.encounter_id == 0 || !self.spots.iter().all(|spot| valid_position(*spot))
             || !(1..=1000).contains(&self.damage_percent)
+            || self.rest_percent > 100
             || !(100..=30_000).contains(&self.hold_ms) || self.hold_pause_ms > 60_000
         {
             return Err(invalid("invalid duel arena"));
@@ -60,6 +64,7 @@ pub struct Duelist {
 pub(super) struct Duel {
     foe: Duelist,
     damage_percent: u32,
+    rest_percent: u32,
     even_health: bool,
     hold_ms: u32,
     hold_pause_ms: u64,
@@ -154,6 +159,7 @@ impl EncounterEngine {
             duel: Some(Duel {
                 foe,
                 damage_percent: arena.damage_percent,
+                rest_percent: arena.rest_percent,
                 even_health: arena.even_health,
                 hold_ms: arena.hold_ms,
                 hold_pause_ms: arena.hold_pause_ms,
@@ -209,6 +215,11 @@ impl EncounterEngine {
         let even = if duel.even_health { f64::from(duel.foe.max_health) / f64::from(self.max_health.max(1)) } else { 1.0 };
         let share = f64::from(duel.damage_percent) / 100.0 * f64::from(duel.foe.mitigation.clamp(0.0, 4.0));
         (f64::from(damage) * even * share).round() as u32
+    }
+
+    /// The share of the healing between fights this player gets now.
+    pub(super) fn rest_share(&self) -> f32 {
+        self.duel().map_or(1.0, |duel| duel.rest_percent as f32 / 100.0)
     }
 
     fn duel_mut(&mut self) -> Option<&mut Duel> {

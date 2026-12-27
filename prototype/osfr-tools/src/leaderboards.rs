@@ -366,7 +366,9 @@ impl Leaderboards {
     }
 
     /// The answer to `question` from one of the players `asking`; `name` as in [`ranked`]. Only
-    /// their own rows carry the guid, by which the client lights up a player's own row.
+    /// their own rows carry the guid. The original window marks no row with it: its script
+    /// (`HighScoreItem.update` in `MinigameStartScreen.gfx`) colors a row by a variable `me` that
+    /// it never sets.
     pub fn page(&self, question: &Question, asking: &[u64], name: impl Fn(u64, &str) -> Option<String>) -> String {
         let rows = self.boards.get(&question.board).map(|board| ranked(board, question.measure, name)).unwrap_or_default();
         let page = if question.mine {

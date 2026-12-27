@@ -2732,7 +2732,7 @@ impl eframe::App for Launcher {
                                 None => "You're playing in your own world. It stops when you close the game.".into(),
                             };
                             if realm.cards_shut {
-                                self.message += &format!(" Card games are closed for now, because another program uses port {}. They open by themselves once it's free.", osfr_launcher::CARD_PORT);
+                                self.message += &format!(" Card games and High Scores are closed for now, because another program uses port {}. They open by themselves once it's free.", osfr_launcher::CARD_PORT);
                             }
                             self.message += self.modding.told();
                             if let Some(copy) = &realm.kept_world {

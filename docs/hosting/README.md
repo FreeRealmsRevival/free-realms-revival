@@ -209,9 +209,9 @@ Restoring a copy from your PC to a new server? Set up the new server first, copy
 
 ## Staying safe
 
-- Only four ports should be open to everyone: **UDP 20041**, **UDP 20042**, **TCP 20043** and **TCP 17782** (the card game). Port 22 (SSH) is only for you, so allow
+- Only four ports should be open to everyone: **UDP 20041**, **UDP 20042**, **TCP 20043** and **TCP 17782** (the card game and High Scores). Port 22 (SSH) is only for you, so allow
   only your own home address. If your home address changes, change that rule.
-- Was your server set up with version 0.6.1 or older? Then TCP 17782 is still closed, and players who join can't play cards. Open it in
+- Was your server set up with version 0.6.1 or older? Then TCP 17782 is still closed, and players who join can't play cards or see High Scores. Open it in
   your provider's firewall, and on the server with `sudo ufw allow 17782/tcp` (not on Oracle Cloud: see [its page](Oracle-Cloud.md)).
 - Only people you invite can make an account.
 - The game's traffic isn't encrypted, so someone between you and your players could read the chat. See

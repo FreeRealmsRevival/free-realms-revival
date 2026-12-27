@@ -47,6 +47,25 @@ fn health(rig: &Rig, guid: u64) -> u32 {
     rig.host(move |s| s.test_gateway(guid).unwrap().duelist(String::new()).unwrap().health)
 }
 
+/// Whether a click by `guid` on `other` opens the player wheel.
+fn wheel_opens(rig: &mut Rig, seat: usize, guid: u64, other: u64) -> bool {
+    rig.take(seat);
+    let select = [&[26, 0, 19, 0][..], &guid.to_le_bytes(), &other.to_le_bytes()].concat();
+    rig.bot(guid).send_message(&bot::wrap(&select), "select").unwrap();
+    rig.pump(Duration::from_millis(500));
+    rig.take(seat).iter().any(|m| m.starts_with(&[26, 0, 9, 0]))
+}
+
+/// `guid` logs out and comes back with one point of health.
+fn comes_back_hurt(rig: &mut Rig, guid: u64) {
+    let path = rig.host(move |s| s.test_state_path(guid).clone());
+    rig.disconnect(guid);
+    let mut saved: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    *saved.pointer_mut("/gameplay/encounter/player_health").unwrap() = 1.into();
+    std::fs::write(&path, saved.to_string()).unwrap();
+    rig.reconnect(guid);
+}
+
 /// Everything a player owns, without the run counter.
 fn owns(rig: &Rig, guid: u64) -> serde_json::Value {
     let mut saved = serde_json::to_value(rig.host(move |s| s.test_gateway(guid).unwrap().snapshot())).unwrap();
@@ -151,6 +170,41 @@ fn a_win_in_a_fight_counts_for_the_winner_only() {
     assert_ne!(after, before[0]);
     assert!(after.to_string().contains("wiki:achievement:178:duelist"), "A is a Duelist now");
     assert!(!owns(&rig, B).to_string().contains("wiki:achievement:178:duelist"));
+}
+
+#[test]
+fn nobody_heals_by_waiting_and_the_wheel_stays_closed_in_a_duel() {
+    let mut rig = Rig::new(false);
+    let full = health(&rig, B);
+    comes_back_hurt(&mut rig, B);
+    assert!(wheel_opens(&mut rig, 0, A, B));
+    begin(&mut rig);
+    beats(&mut rig, A, B, 1);
+    let hurt = health(&rig, B);
+    for _ in 0..20 {
+        rig.host(|s| s.test_advance_clock(1_000));
+        rig.pump(Duration::from_millis(60));
+    }
+    assert_eq!(health(&rig, B), hurt);
+    assert_eq!(phase(&rig, B), Some(EncounterPhase::Fighting));
+    assert!(!wheel_opens(&mut rig, 0, A, B) && !wheel_opens(&mut rig, 1, B, A));
+
+    // Afterwards B is as hurt as before the duel, and waiting heals again.
+    beats(&mut rig, A, B, usize::MAX);
+    rig.pump(Duration::from_millis(300));
+    for guid in [A, B] {
+        rig.bot(guid).send_message(&bot::wrap(&[26, 0, 42, 0]), "close").unwrap();
+    }
+    for guid in [A, B] {
+        at_home(&mut rig, guid);
+    }
+    let hurt = health(&rig, B);
+    assert!(hurt < full, "{hurt} of {full}");
+    for _ in 0..10 {
+        rig.host(|s| s.test_advance_clock(1_000));
+        rig.pump(Duration::from_millis(60));
+    }
+    assert!(health(&rig, B) > hurt);
 }
 
 #[test]
