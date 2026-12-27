@@ -38,7 +38,7 @@ pub const BATTLE: u32 = 96;
 /// A battle with a level floor (`required_combat_level`).
 const FLOOR_BATTLE: u32 = 12340;
 /// The players a rig can seat, in seat order.
-pub const PLAYERS: [u64; 4] = [101, 202, 303, 404];
+pub const PLAYERS: [u64; 6] = [101, 202, 303, 404, 505, 606];
 pub const A: u64 = PLAYERS[0];
 pub const B: u64 = PLAYERS[1];
 pub const C: u64 = PLAYERS[2];
