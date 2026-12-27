@@ -161,14 +161,13 @@
         {"on": "actor:jintaka", "leave": {"ms": 500}}
       ]
     },
-    {"id": "late", "when": {"objective_done": {"id": "talon"}}, "once": true, "do": [{"wake": {"tag": "actor:jintaka_2"}}]},
+    {"id": "late", "when": {"objective_done": {"id": "talon"}}, "once": true, "do": [{"wake": {"tag": "actor:jintaka_2"}}, {"on": "actor:jintaka_2", "say": {"text_id": 5101796, "how": "white"}, "wait_ms": 800}]},
     {
       "id": "released",
       "when": {"objective_done": {"id": "chamber"}},
       "once": true,
       "do": [
-        {"on": "actor:jintaka_2", "say": {"text_id": 5101796, "how": "white"}},
-        {"on": "actor:jintaka_2", "say": {"text_id": 5101797, "how": "white"}, "wait_ms": 2500},
+        {"on": "actor:jintaka_2", "say": {"text_id": 5101797, "how": "white"}},
         {"on": "actor:ty", "say": {"text_id": 5101820, "how": "white"}, "wait_ms": 2500},
         {"on": "actor:kai", "say": {"text_id": 5101819, "how": "white"}, "wait_ms": 2500},
         {"signal": {"name": "flood"}, "wait_ms": 300},
