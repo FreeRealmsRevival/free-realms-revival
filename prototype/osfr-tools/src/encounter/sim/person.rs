@@ -34,6 +34,15 @@ pub struct Played {
 }
 
 impl EncounterEngine {
+    /// A copy whose fight file `id` lets a lone player take `alone` percent of the damage.
+    pub fn eased(&self, id: u32, alone: u32) -> Self {
+        let mut e = self.clone();
+        if let Some(fight) = Arc::make_mut(&mut e.fight_state.fights).get_mut(&id) {
+            Arc::make_mut(fight).rules.alone_damage_percent = alone;
+        }
+        e
+    }
+
     /// `person` plays fight file `id` alone on a copy of this engine.
     pub fn simulate_person(&self, id: u32, person: &Person, home: CharacterState, limit_ms: u64) -> io::Result<Played> {
         let mut e = self.clone();
@@ -58,6 +67,11 @@ impl EncounterEngine {
                 Trigger::PlayerWithin { point, .. } => def.points.get(point)?.first().copied(),
                 _ => None,
             })
+            .collect();
+        // Rooms a phase moves the player to are islands: nobody walks from one to the next, so only
+        // the foes of the own island count, and none before the first move.
+        let islands: Vec<_> = (def.place.rooms.iter())
+            .filter(|room| room.landing.as_ref().is_some_and(|to| to.phase.is_some()))
             .collect();
         let kind_of = |e: &Self, guid: u64| {
             let run = e.fight_run()?;
@@ -88,6 +102,7 @@ impl EncounterEngine {
             let slot = |guid| run.slot_of(guid).map(|i| &def.roster[i]);
             let foes: Vec<_> = (e.standing_enemies().into_iter())
                 .filter(|foe| slot(foe.0).is_none_or(|slot| slot.side != Side::Ally))
+                .filter(|foe| islands.is_empty() || islands.iter().any(|room| room.contains(me) && room.contains(foe.1)))
                 .collect();
             if foes.len() != standing {
                 (standing, moved_at) = (foes.len(), t);
@@ -152,6 +167,11 @@ impl EncounterEngine {
             };
             let arrived = !down && approach(&mut me, &mut heading, to, near);
             e.tick(me, job, t)?;
+            // The gateway moves a player there (`gameplay/group_arena.rs`).
+            if let Some(landing) = e.fight_run().and_then(|run| run.room_landing(me)) {
+                me = landing.at;
+                continue;
+            }
             if arrived && heart.is_none() && target.is_none() && exit.is_some() && def.place.exit_requires_use {
                 e.interact(def.guid(None), me, t);
             }
