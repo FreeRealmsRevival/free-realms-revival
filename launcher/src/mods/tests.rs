@@ -204,8 +204,9 @@ fn a_zip_adds_one_mod_and_nothing_outside_it() {
     assert_eq!(fs::read_dir(scratch.mods()).unwrap().count(), 1, "nothing half added");
     // As the Finder packs a folder that was open in it.
     let mac = manifest("mac");
-    add(&[("mac/.DS_Store", b"x"), ("mac/mod.json", &mac), ("mac/client/.DS_Store", b"x"), ("mac/client/bell.mp3", b"ID3xx"), ("__MACOSX/mac/._mod.json", b"x")]).unwrap();
+    add(&[("mac/.DS_Store", b"x"), ("mac/mod.json", &mac), ("mac/client/.DS_Store", b"x"), ("mac/client/._bell.mp3", b"x"), ("mac/client/bell.mp3", b"ID3xx"), ("__MACOSX/mac/._mod.json", b"x")]).unwrap();
     assert!(!scratch.mods().join("mac/.DS_Store").exists() && !scratch.mods().join("mac/client/.DS_Store").exists());
+    assert!(!scratch.mods().join("mac/client/._bell.mp3").exists());
     // As it packs a mod.json and a client folder that were selected themselves.
     let bare = manifest("mac-bare");
     add(&[("mod.json", &bare), ("__MACOSX/._mod.json", b"x"), ("client/bell.mp3", b"ID3xx"), ("__MACOSX/client/._bell.mp3", b"x")]).unwrap();
@@ -899,7 +900,7 @@ fn spoken_lines_go_into_the_lists_of_sounds_and_effects() {
     // A number of the game, a list that is damaged and one that is not there: silent, and said.
     fs::write(&effects, own.replace("\"2\"", "\"7300102\"")).unwrap();
     add(&voices(&pip), &mut notes);
-    assert!(notes[0].contains("1 spoken lines use numbers the game already has"), "{notes:?}");
+    assert!(notes[0].contains("the game already uses some of their numbers. Left out: 1."), "{notes:?}");
     fs::write(&effects, "<Definitions>").unwrap();
     add(&voices(&pip), &mut notes);
     fs::remove_file(&effects).unwrap();
