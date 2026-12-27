@@ -10,7 +10,7 @@ use osfr_tools::{
     login::{self, LoginConfig, LoginService, Rc4},
     login_auth::{AUTH_LIFETIME, Enrollment, LoginAuth, LoginFailures, failure_key, login_handle_hash},
     mods::{basics, named},
-    net_policy::{Admission, Bucket, IpLimiter},
+    net_policy::{Admission, Bucket, IpLimiter, one_home},
     places::{Closed, Coming, Report},
     session::{clock_reflect, decode_controls},
     soe::{
@@ -705,10 +705,10 @@ impl Broker {
                         continue;
                     }
                     let admitted =
-                        self.ips.allow(address.ip(), now) && self.global.take(1.0, 2.0, 20.0, now);
+                        self.ips.allow(one_home(address.ip()), now) && self.global.take(1.0, 2.0, 20.0, now);
                     self.peers.push(BrokerPeer {
                         stream,
-                        ip: address.ip(),
+                        ip: one_home(address.ip()),
                         started: now,
                         input: Vec::new(),
                         written: 0,
@@ -1178,7 +1178,7 @@ impl Session {
             self.service.reset_connection();
             // Validate both strings and exact end before spending the token.
             let token = native_session(bytes)?;
-            let redeemed = if broker.native_ips.allow(self.peer.ip(), Instant::now()) {
+            let redeemed = if broker.native_ips.allow(one_home(self.peer.ip()), Instant::now()) {
                 let store = AccountStore::load_shared(&options.account_store)?;
                 let packs = broker.auth.packs(token);
                 let redeemed = broker.auth.redeem_identity(&store, token, Instant::now());
