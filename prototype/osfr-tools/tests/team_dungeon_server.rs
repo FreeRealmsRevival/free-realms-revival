@@ -224,7 +224,9 @@ fn who_accepts_after_the_leader_was_lost_is_asked_again_by_the_group_inside() {
 
 #[test]
 fn who_can_not_come_yet_changes_the_job_and_is_asked_anew_by_their_go() {
-    let mut rig = Rig::party_with_fight(2, &dungeon(10, 180));
+    let mut fight = dungeon(10, 180);
+    fight["id"] = json!(group_battle_rig::FLOOR_BATTLE);
+    let mut rig = Rig::party_with_fight(2, &fight);
     let run = rig.starts_battle(A);
     rig.b_switches_to(group_battle_rig::ARCHER);
     rig.answers(B, yes(B));
