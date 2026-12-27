@@ -886,6 +886,10 @@ impl Gameplay {
             let opening_recipe = job.opening_recipe_id();
             // Only the opening's own recipe counts for its objective.
             let own = self.craft_recipe_keys(job).is_some_and(|(last, own)| last == own);
+            if own && self.opening.is_some() {
+                // The Games window switches into the job itself, which can be the goal before.
+                self.opening_equipment_events(out)?;
+            }
             if own && self.opening_craft_pending(opening_recipe) {
                 let quantity = if job == CraftingJob::Miner {
                     transaction.grants.iter().filter(|(id, _)| *id == 21785).map(|(_, n)| *n).sum()

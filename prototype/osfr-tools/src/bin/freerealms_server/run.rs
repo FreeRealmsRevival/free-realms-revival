@@ -24,7 +24,10 @@ use std::process::{Child, Command, Stdio};
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant, SystemTime};
 
-const START_LIMIT: Duration = Duration::from_secs(120);
+/// (R) A computer that always needs longer could never host. One that ends by itself is noticed at once.
+const START_LIMIT: Duration = Duration::from_secs(10 * 60);
+/// (R) Meanwhile the host reads this often that it still goes on.
+const STILL_STARTING: Duration = Duration::from_secs(2 * 60);
 /// Saving takes well under a second; a disk that is slow for this long is broken.
 const STOP_LIMIT: Duration = Duration::from_secs(30);
 /// (R) For a server that is not ready yet: nobody has played there, so nothing waits to be saved.
@@ -57,6 +60,8 @@ struct Server {
     again: Option<Instant>,
     /// It was started again and is not ready yet: since when.
     starting: Option<Instant>,
+    /// When it was started, or when the host last read that it still starts.
+    told: Instant,
     /// With several worlds: since when its report of who plays is old.
     silent: Option<Instant>,
     /// Not when it cannot write the report, as on a full disk.
@@ -122,6 +127,7 @@ pub fn run(world: &World) -> Result<u8, String> {
             crashes: Vec::new(),
             again: None,
             starting: None,
+            told: Instant::now(),
             silent: None,
             silence_counts: true,
         }).collect(),
@@ -321,7 +327,16 @@ impl Supervisor<'_> {
             self.kill(&mut child);
             return self.crashed(which, "took too long to start and was ended");
         }
+        self.still_starting(which);
         Ok(())
+    }
+
+    fn still_starting(&mut self, which: usize) {
+        let server = &mut self.servers[which];
+        if server.told.elapsed() >= STILL_STARTING {
+            server.told = Instant::now();
+            say(&format!("The {} server is still starting. This can take a few minutes on a slow or busy computer.", plain(which)));
+        }
     }
 
     fn start(&mut self, which: usize) -> Result<(), String> {
@@ -332,6 +347,7 @@ impl Supervisor<'_> {
         let log = File::options().create(true).append(true).open(&server.log).map_err(failed)?;
         server.read = log.metadata().map_err(failed)?.len();
         server.ready = false;
+        server.told = Instant::now();
         server.silence_counts = true;
         let arguments = match which {
             LOGIN => login_arguments(self.world, self.config, &self.mods.0, self.mods.1.clone()),
@@ -381,6 +397,7 @@ impl Supervisor<'_> {
             if begun.elapsed() > START_LIMIT {
                 return Err(format!("The {} server took too long to start.", plain(which)));
             }
+            self.still_starting(which);
             std::thread::sleep(Duration::from_millis(100));
         }
     }
@@ -455,6 +472,9 @@ impl Supervisor<'_> {
                 }
                 _ if begun.elapsed() > STOP_LIMIT_STARTING && !self.is_ready(which) => {
                     self.kill(&mut child);
+                    if !self.asked_to_stop() {
+                        say(&format!("The {} server did not answer and was ended.", plain(which)));
+                    }
                     break Ok(());
                 }
                 _ if begun.elapsed() > STOP_LIMIT => {

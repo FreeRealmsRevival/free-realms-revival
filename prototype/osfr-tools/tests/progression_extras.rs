@@ -778,7 +778,7 @@ fn shipped_achievement_rules_join_every_title_by_name() {
     let bindings =
         AchievementBindings::load(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content"))
             .unwrap();
-    assert!(bindings.rules().len() >= 313);
+    assert!(bindings.rules().len() >= 331);
     assert!(bindings.title_bindings().len() >= 17);
     assert_eq!(bindings.job_slug(1), Some("adventurer"));
     let mut ranks = BTreeMap::<_, Vec<_>>::new();
@@ -803,8 +803,7 @@ fn shipped_achievement_rules_join_every_title_by_name() {
 /// Why each `waiting:<event>` row has no trigger yet: the game, hook or data it needs does not
 /// exist. The first segment after `waiting:` is the key; a new waiting row must be listed here.
 const WAITING: &[(&str, &str)] = &[
-    ("quest_disabled", "the quest is not open yet; Sticker Fever I needs ten and has eight without the farm's three"),
-    ("quest_title", "the wiki questline's last quest has no record in the quest files"),
+    ("quest_disabled", "the quest is not open yet; Sticker Fever I needs ten and has nine without Mae Farnum's stew and Cleetus' second"),
     ("enemy_missing", "no enemy of that name exists in the enemy or fight files"),
     ("questline", "the client holds only the achievement's own text (Global.Text 441609 to 441612)"),
     ("pvp_duel_won_with_gleam", "the Gleam Strength buff is not in the game"),
@@ -814,7 +813,6 @@ const WAITING: &[(&str, &str)] = &[
     ("spooktacular_great_scare", "The Great Scare quest is not built"),
     ("love_arrows_hit_stone_heart", "the Stone Heart arrow game is not built"),
     // A68: live 2014 rows with no counter yet.
-    ("quest_book", "quest records carry no quest-book membership, so a whole book cannot be counted"),
     ("lost_treasure_chest_opened", "no Lost Treasure Chest exists in the world"),
 ];
 

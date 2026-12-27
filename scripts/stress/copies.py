@@ -533,7 +533,8 @@ def invited(tools: Path, folder: Path) -> list:
         lock.write_text(f"pid={hangs}\n")
         times, began = ready(), time.time()
         back = world.wait_for(lambda: ready() > times, 30)
-        world.check("one that hangs with the account file in its hand is replaced within seconds", back and time.time() - began < 15 and not lock.exists(),
+        world.check("one that hangs with the account file in its hand is replaced within seconds", back and time.time() - began < 15 and not lock.exists()
+                    and world.said("The login server did not answer and was ended."),
                     {"after_s": round(time.time() - began, 1), "lock": lock.exists()})
     finally:
         code = world.end()

@@ -318,6 +318,11 @@ impl Match {
         self.waiting().iter().position(|waited| *waited)
     }
 
+    /// The cards both seats have played: one each in every finished round.
+    pub fn moves(&self) -> u32 {
+        self.round.saturating_mul(2)
+    }
+
     /// Treasures `seat` has taken.
     pub fn taken_by(&self, seat: usize) -> usize {
         let theirs = &self.sides[1 - seat % 2].treasures;

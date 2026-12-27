@@ -151,10 +151,10 @@ fn a_won_duel_reports_the_win_when_the_window_closes() {
 }
 
 #[test]
-fn a_lost_duel_closes_without_a_result() {
+fn a_lost_duel_closes_with_a_row_for_the_results_page_and_no_result() {
     let replies = closing_packets(2);
-    assert_eq!(replies.len(), 1);
-    assert!(replies[0].starts_with(&[39, 0, 19]));
+    let subs: Vec<_> = replies.iter().map(|packet| &packet[..3]).collect();
+    assert_eq!(subs, [[39, 0, 47], [39, 0, 19]], "without the row the client shows an empty page");
 }
 
 #[test]

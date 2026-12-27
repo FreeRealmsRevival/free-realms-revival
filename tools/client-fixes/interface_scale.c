@@ -6,7 +6,8 @@
 // hands it to the program or back, and Scaleform gets the scale for movies that lay themselves out, so
 // text and shapes are drawn sharp instead of being enlarged.
 //
-// `python tools/client-fixes/interface_scale.py` compiles this and writes `interface_scale.patch`.
+// `python tools/client-fixes/interface_scale.py` compiles this twice: `interface_scale.patch` is all of it, `crash_repairs.patch` (with
+// REPAIRS_ONLY) only what keeps the game from ending by itself, for players who want the original size and look.
 // The program has one fixed base and no relocations, so its functions are called by address, and Windows'
 // through its own import table. No header is needed, so any clang builds it, on any system.
 #define WINAPI __attribute__((stdcall))
@@ -25,6 +26,7 @@ typedef void *__thiscall Move(void *window, int x, int y, int w, int h, int flag
 #define SCALE (*(float *)(GUI + 0xddb4))
 #define MOVE ((Move *)0x004072e2)
 
+#ifndef REPAIRS_ONLY
 static void *system_call(const char *library, const char *name) {
     return EXE(void *(WINAPI *)(HANDLE, LPCSTR), 0x017512e4)(EXE(HANDLE (WINAPI *)(LPCSTR), 0x017512e0)(library), name);
 }
@@ -227,11 +229,21 @@ static int WINAPI place_window(HANDLE window, HANDLE after, int x, int y, int w,
     return follow || EXE(int (WINAPI *)(HANDLE, HANDLE, int, int, int, int, DWORD), 0x017514a0)(window, after, x, y, w, h, flags);
 }
 
+#endif
+
+#define LOCK_INIT EXE(void (WINAPI *)(void *), 0x01751168)
+#define LOCK_ENTER EXE(void (WINAPI *)(void *), 0x017512bc)
+#define LOCK_LEAVE EXE(void (WINAPI *)(void *), 0x017512b8)
+#define PROTECT EXE(int (WINAPI *)(void *, DWORD, DWORD, DWORD *), 0x017513bc)
+#include "font_lock.h"
+
 /* places in the program that come here */
 
 static void __thiscall init(void *gui, float one) {          // 008a684d, was SetUiScale(1)
     ((void (__thiscall *)(void *, float))0x00818360)(gui, one);
     char *gfx = (char *)EXE(HANDLE (WINAPI *)(LPCSTR), 0x017512d8)("GFxWrap.dll");
+    if (gfx) lock_fonts(gfx);
+#ifndef REPAIRS_ONLY
     if (gfx) {
         redirect(gfx + 0x5382, 0x3c, &render_scale_at);
         redirect(gfx + 0x2153, 0x2c, &viewport_scale_at);
@@ -239,7 +251,9 @@ static void __thiscall init(void *gui, float one) {          // 008a684d, was Se
     char *window = EXE(char *, 0x01be11d0);
     RECT r;
     if (window && EXE(int (WINAPI *)(HANDLE, RECT *), 0x017514d0)(*(HANDLE *)(window + 0x34), &r)) update(r.right, r.bottom);
+#endif
 }
+#ifndef REPAIRS_ONLY
 // By the picture's size, not by the window's: coming from full screen, or back from maximised to a window that had been dragged to
 // another size, the program gives the window its size only after this.
 static void card_follow(int width, int height);
@@ -492,6 +506,8 @@ static void __cdecl card_start(int level, const char *format, const char *line) 
     replace(0x4919ec, "GetClientRect", card_get_client);
 }
 
+#endif
+
 /* help */
 
 // OnlineHelpWindow.ClearCookies, 00c04baa: the only one of the web page's functions that never asked whether there is a page.
@@ -517,16 +533,56 @@ static void __thiscall portraits(char *manager) {            // 0090d442; the ma
     ((void (__thiscall *)(void *))0x00fc4610)(base + 0x66f20);
 }
 
+/* the end of a minigame */
+
+// The server ends a minigame (009bf190), and the program shows its results (009b7170, called at 009bf3e8). For an open-world
+// challenge the scripts leave the minigame inside that call (Ui.LeaveMiniGameOrEncounter, 009bd240), which frees its state. The
+// function then still writes into it (009bf3ed, 009bf426), so another object's memory is damaged and the game ends a moment later,
+// often at 00e41833. So the function gets something else to write into when the state is gone; everything it does stays the same.
+static char *__cdecl state_left(char *games, char *state) {
+    static char nothing[0x2c4];                                            // up to the last place it writes, 2c1; its type is 0
+    for (char *known = *(char **)(games + 0x18); known; known = *(char **)(known + 0x910))
+        if (known == state) return state;
+    return nothing;
+}
+__attribute__((naked)) static void results_shown(void) {     // 009bf3e8: ecx = esi = the minigames, edi = the state, [esp+4] = its number
+    __asm__("pushl 4(%%esp)\n movl $0x9b7170, %%eax\n call *%%eax\n pushl %%edi\n pushl %%esi\n call %P0\n addl $8, %%esp\n"
+            " movl %%eax, %%edi\n ret $4" :: "i"(state_left));
+}
+
 /* before anything else: real pixels on a large screen, instead of a picture that Windows enlarges */
 
+#ifndef REPAIRS_ONLY
 __attribute__((naked, used)) void start(void) { __asm__("call %P0\n movl $0x00d83687, %%eax\n jmp *%%eax" :: "i"(entry)); }
+#else
+__attribute__((naked, used)) void start(void) { __asm__("movl $0x00d83687, %eax\n jmp *%eax"); }
+#endif
 
 /* read by interface_scale.py: where, what is there now (to be sure), and what comes there;
    0 is the one place in the script function tables that names it */
 
-enum { CALL = 1, POINTER = 2, IMPORT = 3, CODE = 4, BYTES = 5 };
+enum { CALL = 1, POINTER = 2, IMPORT = 3, CODE = 4, BYTES = 5, COMPARE = 6 };
 __attribute__((used, section(".hooks"))) static const struct { int kind, at, was; const void *now; } hooks[] = {
     { CALL, 0x008a684d, 0x00818360, init },
+    { CALL, 0x00c04baa, 0x009943c0, clear_cookies },
+    { CODE, 0x008468a0, 0x5608ec83, no_browser },
+    { CODE, 0x008630d0, 0x5d68ff6a, no_browser_start },
+    { CALL, 0x0090d442, 0x00b50330, portraits },
+    { CALL, 0x009bf3e8, 0x009b7170, results_shown },
+    // Orbit, the part of an effect that lets its particles circle (00886ea0). One of its loops compares its counter with the end at
+    // 00886f22, works out a sine and a cosine, and only then jumps back at 00886f6e. What was seen in the crashes is a write past the end
+    // of an emitter's array of positions. In tests on a Mac with 200 effects a second the program without this change
+    // crashed in all four runs, after 14 to 38 seconds; with only this change it kept running in both runs of 201 seconds. A later
+    // test saw that the jump did not follow the compare; why is not known. The same instructions in the same order otherwise:
+    // the ones between neither use the flags nor write the counter or the end.
+    { COMPARE, 0x00886f22, 3, (const void *)0x00886f6e },
+    // Four more loops of that shape, with a sine, a cosine or an arctangent between the compare and the jump. None of them is known to
+    // have failed; the same change makes sure of it.
+    { COMPARE, 0x00802542, 5, (const void *)0x00802594 },    // the edge of a wipe over the screen (WipePrimitive)
+    { COMPARE, 0x0080503b, 3, (const void *)0x00805064 },    // the dome of the sky (Sky)
+    { COMPARE, 0x00d425ca, 3, (const void *)0x00d425e2 },    // 64 sines and cosines for the ground (ChunkCache)
+    { COMPARE, 0x0115caa7, 2, (const void *)0x0115cab7 },    // the points where two boxes touch (physics)
+#ifndef REPAIRS_ONLY
     { CALL, 0x00917226, 0x009797a0, resized },
     { CALL, 0x00915fd8, 0x00910880, read_size },
     { CALL, 0x00915ffc, 0x00910880, read_size },
@@ -539,9 +595,6 @@ __attribute__((used, section(".hooks"))) static const struct { int kind, at, was
     { CALL, 0x00b01315, 0x007935a0, wide_view },
     { CALL, 0x00a6f285, 0x007935a0, wide_view },    // the story's scenes (ControllerCinematic) and rides on rails (ControllerRail)
     { CALL, 0x00aed785, 0x007935a0, wide_view },
-    { CALL, 0x00c04baa, 0x009943c0, clear_cookies },
-    { CODE, 0x008468a0, 0x5608ec83, no_browser },
-    { CODE, 0x008630d0, 0x5d68ff6a, no_browser_start },
     { CALL, 0x0082058c, 0x004072e2, set_x },
     { CALL, 0x008205dc, 0x004072e2, set_y },
     { CALL, 0x00a387c9, 0x00976630, popup_place },
@@ -582,21 +635,5 @@ __attribute__((used, section(".hooks"))) static const struct { int kind, at, was
     { POINTER, 0, 0x00c277f0, edit_get_info },
     { POINTER, 0, 0x00c27870, edit_set_size },
     { POINTER, 0, 0x00c27e80, edit_set_placement },
-    { CALL, 0x0090d442, 0x00b50330, portraits },
-    // Orbit, the part of an effect that lets its particles circle (00886ea0). One of its loops compares its counter with the end at
-    // 00886f22, works out a sine and a cosine, and only then jumps back at 00886f6e. What was seen in the crashes is a write past the end
-    // of an emitter's array of positions. In tests on a Mac with 200 effects a second the program without this change
-    // crashed in all four runs, after 14 to 38 seconds; with only this change it kept running in both runs of 201 seconds. That the
-    // compare's result is lost on the way is a guess; it was not seen directly. The same instructions in the same order otherwise:
-    // the ones between neither use the flags nor write the counter or the end.
-    { BYTES, 0x00886f22, 0xd8104d3b, (const void *)0xfc8a4cd8 }, { BYTES, 0x00886f26, 0x8bfc8a4c, (const void *)0x1024548b },
-    { BYTES, 0x00886f2a, 0xd9102454, (const void *)0xffd9c0d9 }, { BYTES, 0x00886f2e, 0xd9ffd9c0, (const void *)0x0c245cd9 },
-    { BYTES, 0x00886f32, 0xf30c245c, (const void *)0x44100ff3 }, { BYTES, 0x00886f36, 0x2444100f, (const void *)0xfed90c24 },
-    { BYTES, 0x00886f3a, 0x0ffed90c, (const void *)0x074c280f }, { BYTES, 0x00886f3e, 0xf0074c28, (const void *)0xc0c60ff0 },
-    { BYTES, 0x00886f42, 0x00c0c60f, (const void *)0xc1590f00 }, { BYTES, 0x00886f46, 0x0fc1590f, (const void *)0xf048280f },
-    { BYTES, 0x00886f4a, 0x0ff04828, (const void *)0xd9c1580f }, { BYTES, 0x00886f4e, 0x5cd9c158, (const void *)0xf30c245c },
-    { BYTES, 0x00886f52, 0x0ff30c24, (const void *)0x244c100f }, { BYTES, 0x00886f56, 0x0c244c10, (const void *)0x54280f0c },
-    { BYTES, 0x00886f5a, 0x0254280f, (const void *)0xc60ff002 }, { BYTES, 0x00886f5e, 0xc9c60ff0, (const void *)0x590f00c9 },
-    { BYTES, 0x00886f62, 0xca590f00, (const void *)0xc1580fca }, { BYTES, 0x00886f66, 0x0fc1580f, (const void *)0x0344290f },
-    { BYTES, 0x00886f6a, 0xf0034429, (const void *)0x104d3bf0 },
+#endif
 };

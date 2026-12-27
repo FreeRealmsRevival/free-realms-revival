@@ -151,7 +151,7 @@
       "id": "drunk_1",
       "when": {"talked": {"tag": "actor:mug_1"}},
       "once": true,
-      "do": [{"credit": {"id": "drink", "n": 1}}, {"on": "actor:mug_1", "leave": {"ms": 300}}, {"signal": {"name": "round_2"}, "wait_ms": 1200}]
+      "do": [{"credit": {"id": "drink", "n": 1}}, {"on": "actor:mug_1", "leave": {}}, {"signal": {"name": "round_2"}, "wait_ms": 1200}]
     },
     {
       "id": "round_2",
@@ -167,7 +167,7 @@
       "id": "drunk_2",
       "when": {"talked": {"tag": "actor:mug_2"}},
       "once": true,
-      "do": [{"credit": {"id": "drink", "n": 1}}, {"on": "actor:mug_2", "leave": {"ms": 300}}, {"signal": {"name": "round_3"}, "wait_ms": 1200}]
+      "do": [{"credit": {"id": "drink", "n": 1}}, {"on": "actor:mug_2", "leave": {}}, {"signal": {"name": "round_3"}, "wait_ms": 1200}]
     },
     {
       "id": "round_3",
@@ -179,7 +179,7 @@
       "id": "drunk_3",
       "when": {"talked": {"tag": "actor:mug_3"}},
       "once": true,
-      "do": [{"credit": {"id": "drink", "n": 1}}, {"on": "actor:mug_3", "leave": {"ms": 300}}, {"signal": {"name": "round_4"}, "wait_ms": 1200}]
+      "do": [{"credit": {"id": "drink", "n": 1}}, {"on": "actor:mug_3", "leave": {}}, {"signal": {"name": "round_4"}, "wait_ms": 1200}]
     },
     {
       "id": "round_4",
@@ -191,7 +191,7 @@
       "id": "drunk_4",
       "when": {"talked": {"tag": "actor:mug_4"}},
       "once": true,
-      "do": [{"credit": {"id": "drink", "n": 1}}, {"on": "actor:mug_4", "leave": {"ms": 300}}, {"signal": {"name": "round_5"}, "wait_ms": 1200}]
+      "do": [{"credit": {"id": "drink", "n": 1}}, {"on": "actor:mug_4", "leave": {}}, {"signal": {"name": "round_5"}, "wait_ms": 1200}]
     },
     {
       "id": "round_5",
@@ -203,7 +203,7 @@
       "id": "drunk_5",
       "when": {"talked": {"tag": "actor:mug_5"}},
       "once": true,
-      "do": [{"credit": {"id": "drink", "n": 1}}, {"on": "actor:mug_5", "leave": {"ms": 300}}]
+      "do": [{"credit": {"id": "drink", "n": 1}}, {"on": "actor:mug_5", "leave": {}}]
     },
     {
       "id": "cheat",

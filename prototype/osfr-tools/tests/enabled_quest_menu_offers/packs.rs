@@ -66,6 +66,7 @@ fn story_packs_play_from_the_first_offer_to_the_last_payment() {
             assert!(run.status.success() && said.contains("1 passed"), "{pack}: {test} {more:?}");
         };
         start(FIGHTS, true, &[]);
+        start(HELPERS, true, &[]);
         start(LEVEL, true, &[]);
         for (level, (chapter, answer)) in levels.iter().zip([(BEFORE, "0"), (DURING, "1"), (AFTER, "2")]) {
             start(PLAY, true, &[("OSFR_TEST_LEVEL", level), ("OSFR_TEST_CHAPTER", chapter), ("OSFR_TEST_ANSWER", answer)]);
@@ -84,25 +85,102 @@ const SECONDS: std::ops::RangeInclusive<f32> = 25.0..=150.0;
 /// (R) This player makes no mistake, so a child at level 1 needs some of its health left over.
 const SPARE: u32 = 5;
 
+fn battle_engine() -> osfr_tools::encounter::EncounterEngine {
+    let dir = content_dir();
+    let mut engine = osfr_tools::encounter::EncounterEngine::load(&dir, None).unwrap();
+    engine.load_behaviours(&dir.join("behaviours.json")).unwrap();
+    engine.load_power_ups(&dir.join("power_ups.json")).unwrap();
+    engine
+}
+
+fn fights_of_the_pack() -> Vec<serde_json::Value> {
+    let folder = folder(&std::env::var(PACK).unwrap()).join("server/fights");
+    let mut files: Vec<_> = std::fs::read_dir(folder).unwrap().map(|file| file.unwrap().path()).collect();
+    files.sort();
+    files.iter().map(|file| read_json(file)).collect()
+}
+
+const HELPERS: &str = "packs::the_helpers_come_every_time_a_boss_calls";
+
+/// A boss who calls at 66 % and again at 33 % gets the helpers of that wave both times.
+#[test]
+#[ignore = "started by the test above, on a world with a pack"]
+fn the_helpers_come_every_time_a_boss_calls() {
+    const PATIENCE: usize = 1_000;
+    let mut missing = Vec::new();
+    for fight in fights_of_the_pack() {
+        let id = fight["id"].as_u64().unwrap() as u32;
+        let kind = &fight["kinds"][fight["actors"]["boss"]["definition"].as_str().unwrap()];
+        // How far down the boss calls, and how many come.
+        let calls: Vec<(u64, u64)> = kind["behaviour"]["rules"].as_array().unwrap().iter().filter_map(|rule| {
+            let below = rule["when"]["health_below"]["pct"].as_u64()?;
+            let name = rule["do"].as_array().unwrap().iter().find_map(|step| step["signal"]["name"].as_str())?;
+            let waves = fight["waves"].as_array().unwrap().iter().filter(|wave| wave["when"]["signal"]["name"] == name);
+            Some((below, waves.flat_map(|wave| wave["spawn"].as_array().unwrap()).map(|s| s["count"].as_u64().unwrap()).sum()))
+        }).collect();
+        assert!(!calls.is_empty() && calls.iter().all(|call| call.1 > 0), "battle {id}: {calls:?}");
+        let mut engine = battle_engine();
+        engine.set_player_guid(CHARACTER);
+        engine.set_player_job(43, (fight["entry"]["min_combat_level"].as_u64().unwrap() as u32).max(1));
+        engine.toggle_god();
+        engine.begin(id, character_at_for(CHARACTER, 0, [-1300.0, -14.9, 337.0]), 43).unwrap();
+        engine.on_zone_ready(43, 1_000).unwrap();
+        let run = engine.fight_run().unwrap().definition().clone();
+        let boss = run.guid(Some(run.roster.iter().position(|slot| slot.key == "boss").unwrap()));
+        let (mut now, mut at) = (1_000, run.place.arrive);
+        let mut came = std::collections::BTreeSet::new();
+        let mut step = |engine: &mut osfr_tools::encounter::EncounterEngine, strike: bool| {
+            now += 700;
+            engine.tick(at, 43, now).unwrap();
+            // The helpers first: some bosses take no hit while one of them stands.
+            let target = engine.standing_enemies().into_iter().filter(|foe| !foe.2).min_by_key(|foe| foe.0 == boss);
+            if let Some((guid, place, _)) = target.filter(|_| strike) {
+                at = place;
+                engine.attack(guid, at, 43, 0, now).unwrap();
+            }
+            for foe in engine.standing_enemies() {
+                came.insert(foe.0);
+            }
+            came.len()
+        };
+        let mut there = 0;
+        for (below, promised) in calls {
+            let health = |engine: &osfr_tools::encounter::EncounterEngine| {
+                let foes = &engine.state().active.as_ref().unwrap().enemies;
+                u64::from(foes.iter().find(|foe| foe.guid == boss).unwrap().health)
+            };
+            let line = kind["max_health"].as_u64().unwrap() * below / 100;
+            let mut before = there;
+            let mut patience = 0..PATIENCE;
+            while health(&engine) > line && patience.next().is_some() {
+                // They may stand there with the very blow that called them.
+                before = there;
+                there = step(&mut engine, true);
+            }
+            assert!(health(&engine) > 0 && health(&engine) <= line, "battle {id}: the boss never came to {below} %");
+            for _ in 0..7 {
+                there = step(&mut engine, false);
+            }
+            println!("battle {id}: {} of {promised} helpers at {below} %", there - before);
+            if (there - before) as u64 != promised {
+                missing.push((id, below));
+            }
+        }
+    }
+    assert!(missing.is_empty(), "called, but not there: {missing:?}");
+}
+
 /// One Brawler alone, with the real abilities of the level (`EncounterEngine::simulate_clear`).
 #[test]
 #[ignore = "started by the test above, on a world with a pack"]
 fn one_player_wins_every_battle_of_this_world() {
-    use osfr_tools::{encounter::{sim::SimEnd, EncounterEngine}, opening_abilities::OpeningAbilities};
-    let pack = std::env::var(PACK).unwrap();
-    let dir = content_dir();
-    let mut engine = EncounterEngine::load(&dir, None).unwrap();
-    engine.load_behaviours(&dir.join("behaviours.json")).unwrap();
-    engine.load_power_ups(&dir.join("power_ups.json")).unwrap();
+    use osfr_tools::{encounter::sim::SimEnd, opening_abilities::OpeningAbilities};
+    let (engine, dir) = (battle_engine(), content_dir());
     let mut abilities = OpeningAbilities::load(&dir).unwrap();
     abilities.load_job_abilities(&dir.join("job_abilities.json")).unwrap();
     let home = character_at_for(CHARACTER, 0, [-1300.0, -14.9, 337.0]);
-    let mut files: Vec<_> = std::fs::read_dir(folder(&pack).join("server/fights")).unwrap()
-        .map(|file| file.unwrap().path()).collect();
-    files.sort();
     let mut bad = Vec::new();
-    for file in files {
-        let fight = read_json(&file);
+    for fight in fights_of_the_pack() {
         let id = fight["id"].as_u64().unwrap() as u32;
         // From the level that may enter: a tale that follows a quest for level 13 begins there.
         let first = (fight["entry"]["min_combat_level"].as_u64().unwrap() as u32).max(1);

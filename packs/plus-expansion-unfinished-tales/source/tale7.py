@@ -20,7 +20,7 @@ HOLE, MIDDLE = [35.5, -30.79, 2825], [-674.5, -67.87, 2018.5]
 pickup("note", "Old Folded Note", 584, 60, [  # one behind each of the first five murals of the Memorial Caverns
     [-970.8, -35.26, 365.7], [-1017.1, -34.09, 375.2], [-1059.1, -32.14, 357.0], [-1081.7, -31.86, 316.6], [-1076.4, -30.31, 269.5]])
 pickup("shoot", "Green Shoot", 3562, 70, [
-    [70, -30.0, 2806], [60, -30.0, 2845], [40.8, -30.0, 2837.7], [28.5, -30.56, 2825], [53.5, -30.95, 2807], [35.8, -30.0, 2842.7]], scale=1.4)
+    [70, -30.0, 2806], [60, -30.0, 2845], [38.8, -30.0, 2839.7], [28.5, -30.56, 2825], [56.5, -30.65, 2804], [35.8, -30.0, 2842.7]], scale=1.4)
 
 crown = item(90, "Third Paper Crown", "Two princesses made three crowns: one for each of them, and one for whoever comes to play. It shines like a real one.", 2610)
 
@@ -140,7 +140,7 @@ quest(5, "What Grows in the Dark", DARKTHORNE,
            ("The Overlord put it in the dark and thought that it was his. But it's a seed. He gave it earth, and it did what seeds do.",
             [("It's growing!", [("Right under his nose! I wish I could see his face.", "Look, this one's bitten.")]),
              ("He planted it himself?", [("The greatest villain of Sacred Grove, and he's a gardener. I'll never let him forget that.", "Look, this one's bitten.")])]),
-           ("You're right. Something's eating them. It must've slipped through while I read the letter. It's right behind you, by the way.", "WHAT?")]),
+           ("You're right. Something's eating them. It must've slipped through while I read the letter. I hope you brought your best weapon. It's right behind you, by the way.", "WHAT?")]),
        win(3530701, "Defeat Rootfang near the castle"),
        talk(DARKTHORNE, "Go back to Darkthorne", [
            ("That was loud. The guards want to know if you do birthdays. Now listen to the roots!", "They all lean one way."),
@@ -267,7 +267,7 @@ door(21, "Where the Roots Meet", "Where the Roots Meet", 3562, MIDDLE, 0.0, meet
 
 quest(8, "The Other Half", SPINNERETTE,
       "Go to the place where the roots meet. Help the two sisters call the other half of the Heartseed.",
-      "Go to <b>the great green shoot beside my tree</b> and touch it. That's where the roots meet, and that's where they are. Go in a <b>fighting job</b>.<br><br>"
+      "Go to <b>the great green shoot beside my tree</b> and touch it. That's where the roots meet, and that's where they are. Go in a <b>fighting job</b>, and bring your best weapon.<br><br>"
       "Whatever's down there wants them to keep quiet. Don't let it! <b>Make them talk to each other.</b>",
       [win(3530702, "Touch the great green shoot beside Spinnerette's tree"),
        talk(SPINNERETTE, "Tell Spinnerette how it went", [

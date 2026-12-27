@@ -356,10 +356,14 @@ needs = [1, 2, 2, 2, 3, 3, 4, 4, 4, 4]
 fight = {
     "schema_version": 1, "id": FIGHT, "kind": "dungeon",
     "title_id": t("The Seal Under Briarheart"),
-    "description_id": t("For one to ten players, best with friends. The Gloam Overlord is sealed away at Briarheart, and someone is picking "
+    "description_id": t("Level 18 combat job needed. "
+                        "For one to ten players, best with friends. The Gloam Overlord is sealed away at Briarheart, and someone is picking "
                         "the locks from outside. Stand at the stones and the marks together, keep Darkthorne safe, and get out of "
                         "the way when you're warned. If everyone falls, you only start that room over."),
-    "icon_id": 674, "difficulty": 5,
+    # The client's card has its own words for difficulty 3 to 5: "level 5", "level 9" and "level 13". This dungeon
+    # needs 18, so it takes 2, which has none, and our own text names the level.
+    # Its coin piles and power-ups stay those of the hardest battles.
+    "icon_id": 674, "difficulty": 2, "loot_tier": 5,
     "entry": {"min_combat_level": 18, "starter": {"definition": "door", "at": door_at, "roam": 0}},
     "place": {"zone": 1215, "arena": "bw_briarheart_caverns", "arrive": [-24.54, 25.02, -78.74], "heading": [0.64, 0, -0.77], "fall_below": 0,
               "exit_door": [-214, 18.82, -160]},
@@ -388,7 +392,8 @@ fight = {
     "holds": {"posts": {"points": "levers", "radius": 4, "needs": needs, "ms": 5000},
               "clocks": {"points": "clocks", "radius": 4, "needs": needs, "ms": 4000}},
     "waves": waves, "objectives": objectives, "script": script,
-    "rewards": {"coins": 30, "job_xp": 311, "wheel": wheel, "wheel_coins": original["wheel_coins"]},
+    # 400: what difficulty 5 pays at least.
+    "rewards": {"coins": 30, "job_xp": 400, "wheel": wheel, "wheel_coins": original["wheel_coins"]},
     "source": SOURCE,
 }
 

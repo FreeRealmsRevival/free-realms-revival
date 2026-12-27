@@ -377,6 +377,18 @@ pub fn tracked_pin(
         .filter(|pin| pin.zone_id == zone_id)
 }
 
+/// The pin of a quest whose goals are all done: the way to whoever waits for the player.
+pub fn way_back(
+    quest_id: u32,
+    objective_id: u32,
+    guid: u64,
+    zone_id: u32,
+    npc: &dyn Fn(u64) -> Option<[f32; 3]>,
+) -> Option<Pin> {
+    let position = npc(guid).filter(|_| zone_id == OPEN_WORLD_ZONE)?;
+    Some(Pin { quest_id, objective_id, guid, zone_id, position })
+}
+
 /// What the client currently shows. `update` returns the 47/14 to send when the wanted pin
 /// differs from it: a changed pin is sent, a vanished pin is cleared, and nothing is sent
 /// while there is no pin and none was shown. Not saved: a new session starts empty and the

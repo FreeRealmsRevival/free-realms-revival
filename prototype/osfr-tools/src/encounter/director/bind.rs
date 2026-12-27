@@ -33,7 +33,7 @@ const FLEE_MS: u64 = 3_000;
 const GUARDED_ANSWER_MS: u64 = 1_500;
 /// The effect tag (35/41) an ally's pose effect hangs on; live put its one tag on 2.
 const POSE_TAG: i32 = 2;
-/// A one-shot emergence must not replace the enemy's overhead marker (tag 3).
+/// A one-shot emergence must not replace the enemy's overhead marker (`wire::OVERHEAD_TAG`).
 pub(super) const WAKE_TAG: i32 = 4;
 
 /// A repeated cast replaces only its own visual, never a pose, marker or emergence.
@@ -1695,6 +1695,10 @@ impl EncounterEngine {
                 }) {
                     out.replies.push(wire::hover(guid, interact.cursor));
                 }
+                // The light over a mark or a thing to use. It ends when the actor is removed.
+                if let Some(effect) = ally.overhead_effect_id {
+                    out.replies.push(wire::attach(guid, wire::OVERHEAD_TAG, effect, 0));
+                }
                 if animation > 0 {
                     out.replies.push(wire::animation(guid, animation, true));
                 }
@@ -1806,7 +1810,13 @@ impl EncounterEngine {
                 if run.bind.exit_at.is_none() {
                     run.bind.exit_at = self.nearby_exit(run).map(|at| (at, now_ms));
                     run.bind.won_at = self.arena.pace.center;
-                    out.replies.push(crate::chat::broadcast(&self.rules.exit.won_text));
+                    let line = crate::chat::broadcast(&self.rules.exit.won_text);
+                    // A member's own hit or click opened it: the next tick tells the whole group.
+                    if self.arena.acting.is_some() && !run.bind.shared_tick && run.outcome().is_none() {
+                        run.bind.held_lines.push(line);
+                    } else {
+                        out.replies.push(line);
+                    }
                 }
                 run.bind.exit_marker_due = Some(now_ms.saturating_add(EXIT_MARKER_DELAY_MS));
                 self.send_extra(run, door, out);

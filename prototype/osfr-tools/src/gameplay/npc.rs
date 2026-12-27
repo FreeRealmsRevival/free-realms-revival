@@ -140,7 +140,7 @@ impl Gameplay {
     /// (R) A live activity closes ordinary regional NPC interaction. `handle_in_world_inner`
     /// reaches this router before the opening handlers' activity refusals, so the shared busy
     /// table has to hold here too. A refusal changes no menu, quest or save state.
-    fn busy_interaction_refusal(&self) -> Option<Outcome> {
+    pub(super) fn busy_interaction_refusal(&self) -> Option<Outcome> {
         // P-housing: a player inside a lot is "busy" with housing, yet the lot's own NPC (Farmer
         // Chug on the Wilds Farm) must answer; the reach check keeps every continent NPC out of
         // a house zone, so only lot NPCs get through. Any other activity (a groom on the farm)
@@ -762,6 +762,9 @@ impl Gameplay {
         if inner.starts_with(&[49, 0, 2, 0]) {
             let (quest_id, accept) = npc_interaction::decode_quest_reply_49_2(inner)
                 .map_err(|_| invalid("invalid quest accept/decline reply"))?;
+            if self.direct_quests && self.opening_quest_ids().contains(&quest_id) {
+                return Ok(None); // `answer_opening_window`
+            }
             let accept = accept && self.present_quest_available(quest_id);
             use super::live_events::TruffleBatch;
             let batch = self.prepare_truffle_batch(quest_id, accept)?;
@@ -855,6 +858,9 @@ impl Gameplay {
         if inner.starts_with(&[49, 0, 14, 0]) {
             let quest_id = npc_interaction::decode_quest_end_reply_49_14(inner)
                 .map_err(|_| invalid("invalid quest end reply"))?;
+            if self.direct_quests && self.opening_quest_ids().contains(&quest_id) {
+                return Ok(None); // `answer_opening_window`
+            }
             let Some(engine) = &self.npc_quests else {
                 return Ok(Some(Outcome::default()));
             };

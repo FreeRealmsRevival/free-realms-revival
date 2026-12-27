@@ -814,6 +814,9 @@ pub fn tag_remove(id: i32) -> Vec<u8> {
     b
 }
 
+/// The effect tag of the light over an actor (`overhead_effect_id`).
+pub const OVERHEAD_TAG: i32 = 3;
+
 /// 35/41 AddEffectTagCompositeEffect, 36 bytes (reader `0x008d7ad0`; the parse is strict, a
 /// shorter body is dropped): the actor, the tag, the effect, the source and eight bytes all
 /// 53 live rows leave zero. Live: tag 2, effect 5 on an enemy running home.
