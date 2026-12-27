@@ -84,9 +84,14 @@ pub struct Tuning {
 }
 
 impl Tuning {
-    pub fn load(directory: &Path) -> io::Result<Self> {
+    /// `None` when the content folder has no such file: no duels there. A file that is there and
+    /// wrong is an error.
+    pub fn load(directory: &Path) -> io::Result<Option<Self>> {
         let bad = |why: &str| io::Error::new(io::ErrorKind::InvalidData, format!("duels.json: {why}"));
-        let bytes = std::fs::read(directory.join("duels.json"))?;
+        let bytes = match std::fs::read(directory.join("duels.json")) {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
+            read => read?,
+        };
         let row: Self = serde_json::from_slice(&bytes).map_err(|error| bad(&error.to_string()))?;
         if row.schema_version != 1 || !(1_000..=600_000).contains(&row.question_ms) || row.pause_after_no_ms > 3_600_000 {
             return Err(bad("a value is out of range"));
@@ -95,7 +100,7 @@ impl Tuning {
             return Err(bad("a value is out of range"));
         }
         row.arena.validate()?;
-        Ok(row)
+        Ok(Some(row))
     }
 }
 
@@ -189,7 +194,17 @@ mod tests {
 
     fn table() -> Duels {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
-        Duels::new(Tuning { question_ms: 1_000, pause_after_no_ms: 5_000, ..Tuning::load(&dir).unwrap() })
+        Duels::new(Tuning { question_ms: 1_000, pause_after_no_ms: 5_000, ..Tuning::load(&dir).unwrap().unwrap() })
+    }
+
+    #[test]
+    fn a_folder_without_the_file_has_no_duels_and_a_wrong_file_is_an_error() {
+        let dir = std::env::temp_dir().join(format!("osfr-duel-tuning-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        assert_eq!(Tuning::load(&dir).unwrap(), None);
+        std::fs::write(dir.join("duels.json"), "{}").unwrap();
+        assert!(Tuning::load(&dir).is_err());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
