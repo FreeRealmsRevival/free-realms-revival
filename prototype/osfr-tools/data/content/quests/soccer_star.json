@@ -203,6 +203,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. Global.Text 117625 'Running Towards Soccer Stardom' is a bare name in the list 117606-117628, one for each planned job (druid, fishing and photography among them). No goal, offer or end text goes with it."
         }
       ],
       "enabled": false

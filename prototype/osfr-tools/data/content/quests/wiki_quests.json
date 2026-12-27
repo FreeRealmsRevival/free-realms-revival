@@ -40855,6 +40855,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) This quest stays disabled (L1207, 2026-11-13): its only client title, 45756, reads 'NOT LIVE - Party Scout' (one of the client's 470 'NOT LIVE - ' quest titles), so the client marks it as never shipped and a player would read the prefix on the quest card."
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. Title 45756 still reads 'NOT LIVE - Party Scout', and no other title for the quest was found."
         }
       ],
       "description_string_id": 70268,

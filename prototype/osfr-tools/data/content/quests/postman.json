@@ -130,6 +130,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. Its only client title, Global.Text 384166, reads 'NOT LIVE - It's all in the Training!': never shipped, and the player would read the prefix on the card."
         }
       ],
       "enabled": false

@@ -906,6 +906,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) Stays disabled: the wiki's 'Achieve Level 10' has no title or text in the client. The next quest, 3120010, asks for level 10 instead."
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. The client has no title and no text for it, and 3120010 'Pet Trainer: Mosey On Up' does its work: it asks for level 10."
         }
       ],
       "enabled": false

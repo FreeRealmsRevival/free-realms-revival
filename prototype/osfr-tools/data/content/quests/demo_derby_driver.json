@@ -171,6 +171,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. Global.Text 413200 'Razzle's Racket' stands among the ice cream delivery titles (413196 'Deliver More Ice Cream') and has no quest text. The client's own derby quest about Razzle is 92690 'NOT LIVE - You Think You're Tough?', so it never shipped."
         }
       ],
       "enabled": false
@@ -2783,6 +2787,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. Global.Text 402744 'Demo Derby: Frost Ridge' is an arena name, not a quest title: it stands in the list 402741-402751 of kart, derby and soccer arenas, which ends with 'Matchmaking Reserved'. No quest text goes with it."
         }
       ],
       "enabled": false
@@ -4058,6 +4066,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. Global.Text 402745 'Demo Derby: Tangletrack' is an arena name, not a quest title: it stands in the list 402741-402751 of kart, derby and soccer arenas, which ends with 'Matchmaking Reserved'. No quest text goes with it."
         }
       ],
       "enabled": false
@@ -4499,6 +4511,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+        },
+        {
+          "kind": "client",
+          "evidence": "Checked for 1.0 on 2026-12-27: stays off. Global.Text 402743 'Demo Derby: Wildwood' is an arena name, not a quest title: it stands in the list 402741-402751 of kart, derby and soccer arenas, which ends with 'Matchmaking Reserved'. No quest text goes with it."
         }
       ],
       "enabled": false
