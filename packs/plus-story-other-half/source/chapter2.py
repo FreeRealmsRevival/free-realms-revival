@@ -97,7 +97,7 @@ attacks["half_shush"] = {
 LAIR = [28, -34.4, 2800]
 quiet = fight(
     2, "The Shush", "The Shush eats every sound in Briarwood. It lands where you stand, so keep moving. And when it calls the stolen echoes, "
-    "set them free first!", 674,
+    "set them free first!", 311,
     {"zone": 1247, "arena": "bw_random_encounter_03", "arrive": [140.78, 0.74, 140.22], "exit_door": [139.73, 1.09, 148.3]},
     {"shush": shush, "echo": echo},
     {"boss": {"definition": "shush", "at": [135, 0.5, 162], "heading": 3.0, "boss": True}},
@@ -106,7 +106,7 @@ quiet = fight(
      {"id": "second", "when": {"signal": {"name": "echoes"}}, "spawn": [{"definition": "echo", "count": 3, "at": "ring"}]}],
     [{"id": "boss", "kind": "defeat", "text_id": battle("Make the Shush give the sounds back"), "target": {"actor": "boss"}, "primary": True}],
     [{"id": "free", "when": {"signal": {"name": "echoes"}}, "once": True, "do": [say("The stolen echoes fly up!", "notice_yellow")]}],
-    {"definition": "shush", "at": LAIR, "roam": 0}, 12, alone=22)
+    {"definition": "shush", "at": LAIR, "roam": 0}, 12, alone=22, prizes=14061)
 door(21, "The Shush", "The Shush", 5, LAIR, 1.0, quiet, "bw_random_encounter_03", (12, [1]))
 
 quest(12, "The Shush", mumble,

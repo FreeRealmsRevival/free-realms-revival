@@ -4,7 +4,7 @@
  "kind": "battle",
  "title_id": 7485024,
  "description_id": 7485025,
- "icon_id": 674,
+ "icon_id": 310,
  "difficulty": 2,
  "entry": {
   "min_combat_level": 0,
@@ -270,7 +270,176 @@
  "rewards": {
   "coins": 25,
   "job_xp": 50,
-  "wheel": [],
+  "wheel": [
+   {
+    "item_id": 75095,
+    "name_id": 131979,
+    "icon_id": 3153,
+    "job": 2
+   },
+   {
+    "item_id": 75409,
+    "name_id": 131153,
+    "icon_id": 3717,
+    "job": 2
+   },
+   {
+    "item_id": 75376,
+    "name_id": 131120,
+    "icon_id": 548,
+    "job": 2
+   },
+   {
+    "item_id": 2173,
+    "name_id": 422909,
+    "icon_id": 730,
+    "quantity": 3,
+    "job": 2
+   },
+   {
+    "item_id": 75065,
+    "name_id": 131949,
+    "icon_id": 3221,
+    "job": 11
+   },
+   {
+    "item_id": 75344,
+    "name_id": 131088,
+    "icon_id": 3717,
+    "job": 11
+   },
+   {
+    "item_id": 75311,
+    "name_id": 131055,
+    "icon_id": 548,
+    "job": 11
+   },
+   {
+    "item_id": 2173,
+    "name_id": 422909,
+    "icon_id": 730,
+    "quantity": 3,
+    "job": 11
+   },
+   {
+    "item_id": 75155,
+    "name_id": 132039,
+    "icon_id": 3157,
+    "job": 12
+   },
+   {
+    "item_id": 75539,
+    "name_id": 131283,
+    "icon_id": 3717,
+    "job": 12
+   },
+   {
+    "item_id": 75506,
+    "name_id": 131250,
+    "icon_id": 548,
+    "job": 12
+   },
+   {
+    "item_id": 76398,
+    "name_id": 133406,
+    "icon_id": 2446,
+    "job": 12
+   },
+   {
+    "item_id": 2173,
+    "name_id": 422909,
+    "icon_id": 730,
+    "quantity": 3,
+    "job": 12
+   },
+   {
+    "item_id": 75125,
+    "name_id": 132009,
+    "icon_id": 3099,
+    "job": 32
+   },
+   {
+    "item_id": 75474,
+    "name_id": 131218,
+    "icon_id": 3717,
+    "job": 32
+   },
+   {
+    "item_id": 75441,
+    "name_id": 131185,
+    "icon_id": 548,
+    "job": 32
+   },
+   {
+    "item_id": 76327,
+    "name_id": 133335,
+    "icon_id": 2525,
+    "job": 32
+   },
+   {
+    "item_id": 2173,
+    "name_id": 422909,
+    "icon_id": 730,
+    "quantity": 3,
+    "job": 32
+   },
+   {
+    "item_id": 75005,
+    "name_id": 131889,
+    "icon_id": 3110,
+    "job": 35
+   },
+   {
+    "item_id": 75214,
+    "name_id": 130958,
+    "icon_id": 3717,
+    "job": 35
+   },
+   {
+    "item_id": 75181,
+    "name_id": 130925,
+    "icon_id": 548,
+    "job": 35
+   },
+   {
+    "item_id": 2173,
+    "name_id": 422909,
+    "icon_id": 730,
+    "quantity": 3,
+    "job": 35
+   },
+   {
+    "item_id": 75035,
+    "name_id": 131919,
+    "icon_id": 3130,
+    "job": 43
+   },
+   {
+    "item_id": 75279,
+    "name_id": 131023,
+    "icon_id": 3717,
+    "job": 43
+   },
+   {
+    "item_id": 75246,
+    "name_id": 130990,
+    "icon_id": 548,
+    "job": 43
+   },
+   {
+    "item_id": 2173,
+    "name_id": 422909,
+    "icon_id": 730,
+    "quantity": 3,
+    "job": 43
+   },
+   {
+    "item_id": 2173,
+    "name_id": 422909,
+    "icon_id": 730,
+    "quantity": 3
+   }
+  ],
   "drops": []
  },
  "source": [

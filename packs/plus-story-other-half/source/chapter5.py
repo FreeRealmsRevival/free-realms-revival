@@ -92,7 +92,7 @@ stands = [
 COUNTING = [{"phase": 0}, {"tag_alive": {"tag": "actor:boss", "min": 1}}]
 last = fight(
     5, "The Room That Counts", "Nothing can hurt the Last Councillor while it counts. But Tally came with you! Click him, and he shouts a wrong number. "
-    "Then it loses count. Hit it!", 674,
+    "Then it loses count. Hit it!", 39242,
     {"zone": 1252, "arena": "mv_necronomicus", "arrive": [220.0, -48.77, 254.5], "exit_door": [212.0, -48.77, 253.0]},
     {"councillor": councillor, "helper": helper, "beetle": beetle},
     {"boss": {"definition": "councillor", "at": [240, -48.7, 254], "heading": -1.571, "boss": True},
@@ -105,7 +105,7 @@ last = fight(
      {"id": "shout", "when": {"talked": {"tag": "actor:tally"}}, "cooldown_ms": 1000, "if": COUNTING, "do": shout},
      {"id": "by_himself", "when": {"every": {"ms": 32000, "first_ms": 26000}}, "if": COUNTING, "do": shout},
      {"id": "stands", "when": {"signal": {"name": "lost_count"}}, "do": stands}],
-    {"definition": "councillor", "at": SEAL, "roam": 0}, 28, difficulty=3, alone=32)
+    {"definition": "councillor", "at": SEAL, "roam": 0}, 28, difficulty=3, alone=32, prizes=14006)
 door(24, "The Room That Counts", "The Crack in the Seal", 3965, SEAL, 0.8, last, "mv_necronomicus", (28, [1]))
 
 quest(28, "The Room That Counts", mumble,

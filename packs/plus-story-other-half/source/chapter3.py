@@ -110,7 +110,7 @@ attacks["half_stamp"] = {
     "note": "(R) The Other Half: the big stamp. Timing and size chosen by us; the animation and effect are the client's."}
 SQUARE = [-1230, 3.7, 320]
 ten = fight(
-    3, "Number Ten", "Number Ten is made of iron and very polite. It wants the five buttons. When it asks you to hold still, run away from it!", 674,
+    3, "Number Ten", "Number Ten is made of iron and very polite. It wants the five buttons. When it asks you to hold still, run away from it!", 310,
     {"zone": 1242, "arena": "sg_random_encounter_02", "arrive": [139.68, 1.12, 147.24], "exit_door": [143.59, 0.31, 157.32]},
     {"collector": collector, "beetle": beetle},
     {"boss": {"definition": "collector", "at": [130, 0.5, 168], "heading": 2.6, "boss": True}},
@@ -118,7 +118,7 @@ ten = fight(
     [{"id": "one", "when": {"signal": {"name": "wheels"}}, "spawn": [{"definition": "beetle", "count": 3, "at": "wheels"}]},
      {"id": "two", "when": {"signal": {"name": "wheels_again"}}, "spawn": [{"definition": "beetle", "count": 3, "at": "wheels"}]}],
     [{"id": "boss", "kind": "defeat", "text_id": battle("Keep the buttons away from Number Ten"), "target": {"actor": "boss"}, "primary": True}],
-    [], {"definition": "collector", "at": SQUARE, "roam": 0}, 19, alone=23)
+    [], {"definition": "collector", "at": SQUARE, "roam": 0}, 19, alone=23, prizes=14094)
 door(22, "Number Ten", "Number Ten", 3967, SQUARE, 1.6, ten, "sg_random_encounter_02", (19, [2]))
 
 quest(19, "Number Ten", penny_up,

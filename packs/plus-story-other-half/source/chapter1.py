@@ -119,7 +119,7 @@ attacks["half_alarm"] = {
 AT = [-1079, 4.92, 321]
 ring = fight(
     1, "Overwind", "Overwind winds up every clock in Sanctuary, and they all count down together. While his clocks run, nothing can hurt him. "
-    "So break the clocks first!", 674,
+    "So break the clocks first!", 4542,
     {"zone": 9600, "arena": "sg_random_encounter_clearing", "sky": "sky_wilds24.xml", "geometry_id": 214,
      "arrive": [134, 0.6, 134], "exit_door": [145, -0.08, 175]},
     {"overwind": overwind, "clock": clock, "beetle": beetle},
@@ -135,7 +135,7 @@ ring = fight(
      {"id": "boss", "kind": "defeat", "text_id": battle("Stop Overwind"), "target": {"actor": "boss"}, "primary": True}],
     [{"id": "shield", "when": {"fight_started": {"after_ms": 1500}}, "once": True, "do": [say("Break the clocks first! They protect him.", "notice_yellow")]},
      {"id": "open", "when": {"tag_dead": {"tag": "clocks"}}, "once": True, "do": [say("The clocks have stopped. Now get Overwind!", "notice_green")]}],
-    {"definition": "overwind", "at": AT, "roam": 0}, 6, alone=25)
+    {"definition": "overwind", "at": AT, "roam": 0}, 6, alone=25, prizes=14021)
 door(20, "Overwind", "Overwind", 1681, AT, 1.6, ring, "sg_random_encounter_clearing", (6, [1]))
 
 quest(6, "Overwind", nobody,

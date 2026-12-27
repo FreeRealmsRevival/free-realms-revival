@@ -83,7 +83,7 @@ eleven = {
         {"id": "over", "when": {"died": {}}, "once": True, "do": [say("Eleven... absent."), {"yield": {}}]}]}}
 hall = fight(
     4, "Number Eleven", "Number Eleven guards the key. It counts itself, to be sure, and then there are more of it. Break the copies first: while they stand, "
-    "nothing can hurt the real one!", 674,
+    "nothing can hurt the real one!", 39242,
     {"zone": 1249, "arena": "bs_random_encounter_01", "arrive": [161, 4.1, 131], "heading": [-0.64, 0, 0.77], "exit_door": [140, 3.62, 153]},
     {"eleven": eleven, "copy": copy},
     {"boss": {"definition": "eleven", "at": [118, 3.2, 160], "heading": 2.2, "boss": True, "protection": {"tag": "copies", "damage_percent": 0, "effect": 15523}}},
@@ -92,7 +92,7 @@ hall = fight(
      {"id": "two", "when": {"signal": {"name": "copies_again"}}, "spawn": [{"definition": "copy", "count": 3, "at": "round"}]}],
     [{"id": "boss", "kind": "defeat", "text_id": battle("Take the key from Number Eleven"), "target": {"actor": "boss"}, "primary": True}],
     [{"id": "which", "when": {"signal": {"name": "copies"}}, "once": True, "do": [say("Break the copies first!", "notice_yellow")]}],
-    {"definition": "eleven", "at": GATE, "roam": 0}, 24, alone=48)
+    {"definition": "eleven", "at": GATE, "roam": 0}, 24, alone=48, prizes=14086)
 door(23, "Number Eleven", "Number Eleven", 3933, [-2149, -33.5, 992], 2.0, hall, "bs_random_encounter_01", (24, [2]), scale=1.2)
 hall["entry"]["starter"]["at"] = [-2149, -33.5, 992]
 

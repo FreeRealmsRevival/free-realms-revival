@@ -155,6 +155,13 @@ RULES = {"knockouts": 10, "group_max": 4, "time_limit_s": 0, "retry": True,
                    "quick_loss_per_s": 500}}
 
 
+def prizes(shipped):
+    """The prize wheel of one of the original's battles. Without prizes the start window shows the client's stand-in
+    picture. Each battle here opens for one step of one quest, so nobody can collect them again and again."""
+    file = PACK.parents[1] / f"prototype/osfr-tools/data/content/fights/{shipped}.json"
+    return json.loads(file.read_text(encoding="utf-8"))["rewards"]["wheel"]
+
+
 # (R) Each battle's "alone" is the share of the damage that reaches a player without a group. A child at level 1
 # who fights back wins the first battle at the first or second try; each boss after that hits a little harder.
 def fight(number, title, about, icon, place, kinds, actors, points, waves, goals, script, starter, quest_id, **more):
@@ -162,7 +169,7 @@ def fight(number, title, about, icon, place, kinds, actors, points, waves, goals
            "description_id": battle(about), "icon_id": icon, "difficulty": more.get("difficulty", 2),
            "entry": {"min_combat_level": 0, "quest_ids": [QUEST + quest_id], "starter": starter}, "place": place,
            "rules": {**RULES, "alone_damage_percent": more["alone"]}, "kinds": kinds, "actors": actors, "points": points, "waves": waves, "objectives": goals,
-           "script": script, "rewards": {"coins": 25, "job_xp": 50, "wheel": [], "drops": []},
+           "script": script, "rewards": {"coins": 25, "job_xp": 50, "wheel": prizes(more["prizes"]), "drops": []},
            "source": why("Waves, boss, texts and rewards are ours; coins and experience stay within the shipped battles' own range.")}
     fights.append(row)
     pacing[str(row["id"])] = {"wave_gap_ms": 15000, "attack_ms": 2300,
