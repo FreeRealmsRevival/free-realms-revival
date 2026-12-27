@@ -361,7 +361,7 @@ pub fn locate(quest_id: u32, objective: &QuestObjective, places: &Places) -> Opt
     })
 }
 
-/// The tracked-target pin of the character's own selected quest (R): its first open
+/// The tracked-target pin of the quest the client follows (R): its first open
 /// objective that has a place, as long as the place is in the character's current zone.
 /// `objectives` are the quest's open objectives (`QuestEngine::current_objectives`).
 pub fn tracked_pin(
@@ -391,6 +391,11 @@ pub struct Tracker {
 }
 
 impl Tracker {
+    /// Whether the client's pin belongs to this quest.
+    pub fn points_at(&self, quest_id: i32) -> bool {
+        self.sent.is_some_and(|pin| i32::try_from(pin.quest_id) == Ok(quest_id))
+    }
+
     /// Something else sent its own 47/14, so what was sent here is no longer shown.
     pub fn forget(&mut self) {
         self.sent = None;

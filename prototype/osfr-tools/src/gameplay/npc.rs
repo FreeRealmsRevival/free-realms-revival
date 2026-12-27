@@ -633,7 +633,7 @@ impl Gameplay {
     }
 
     /// The quest the client should follow: the chosen one while it is open, else any open one.
-    fn followed_quest(&self) -> Option<i32> {
+    pub(super) fn followed_quest(&self) -> Option<i32> {
         use crate::quest_engine::QuestStatus;
         let chosen = self.tracked_pin.opening;
         let state = self.npc_quests.as_ref().map(|engine| engine.state());
@@ -666,7 +666,9 @@ impl Gameplay {
             let mut out = Outcome::default();
             if std::mem::take(&mut self.tracked_pin.stray) && let Some(id) = self.followed_quest() {
                 out.replies.push(crate::base_ui::execute_script("QuestHelper.PopulateHelper", &[id])?);
-                out.replies.push(crate::base_ui::execute_script("MiniMap.SetObjectiveTarget", &[])?);
+                if self.tracked_pin.points_at(id) {
+                    out.replies.push(crate::base_ui::execute_script("MiniMap.SetObjectiveTarget", &[])?);
+                }
             }
             return Ok(Some(out));
         }

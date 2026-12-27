@@ -182,7 +182,8 @@ fn the_journal_gives_a_chosen_opening_quest_back() {
     let closed = [&[194, 0, 4, 9, 0, 0, 0][..], b"StoryBook", &[4, 0, 0, 0], b"Hide", &[0; 4]].concat();
     let fill = |id: u32| crate::base_ui::execute_script("QuestHelper.PopulateHelper", &[id as i32]).unwrap();
     let button = crate::base_ui::execute_script("MiniMap.SetObjectiveTarget", &[]).unwrap();
-    // The player chooses `id`, then a page of the journal selects a quest not held.
+    // The player chooses `id`, then a page of the journal selects a quest not held. The panel's
+    // Take Me There button comes back only for a quest with a pin.
     let mut read_after = |id: u32| -> Vec<Vec<u8>> {
         for quest in [id, 2513] {
             let select = [&[47, 0, 12][..], &quest.to_le_bytes()].concat();
@@ -193,4 +194,73 @@ fn the_journal_gives_a_chosen_opening_quest_back() {
     };
     assert_eq!(read_after(next), [fill(next), button.clone()]);
     assert_eq!(read_after(twin), [fill(twin), button]);
+}
+
+/// The first stage taken, its job goal done: the book is next. `held` is a regional quest.
+fn reading_the_book(held: Option<u32>) -> Gameplay {
+    let mut state = OpeningEngine::load(&release(), None).unwrap().state().clone();
+    let first = state.stages.get_mut(&910001).unwrap();
+    first.accepted = true;
+    first.counts[0] = 1;
+    let opening = OpeningEngine::load(&release(), Some(state)).unwrap();
+    game_with(opening, held.map(|id| taken(id, 1, Some(id))))
+}
+
+#[test]
+fn take_me_there_follows_the_quest_the_panel_shows() {
+    // 3000011: talk to someone who has a place in the world.
+    const HELD: u32 = 3000011;
+    let mut game = reading_the_book(Some(HELD));
+    let character = CharacterState { guid: 1, zone_id: 0, position: [0.0; 3], rotation: [1.0, 0.0, 0.0] };
+    let closed = [&[194, 0, 4, 9, 0, 0, 0][..], b"StoryBook", &[4, 0, 0, 0], b"Hide", &[0; 4]].concat();
+    let button = crate::base_ui::execute_script("MiniMap.SetObjectiveTarget", &[]).unwrap();
+    // The quest and guid of the pin the client has after choosing `id`, and whether closing the
+    // book over a page of a quest not held gives the button back.
+    let choose = |game: &mut Gameplay, id: u32| {
+        let mut pin = None;
+        for quest in [id, 2513] {
+            let select = [&[47, 0, 12][..], &quest.to_le_bytes()].concat();
+            let out = game.handle_in_world(&select, &character, 1_000).unwrap();
+            pin = out.replies.into_iter().rfind(|p| p.starts_with(&[47, 0, 14])).or(pin);
+        }
+        let pin = pin.expect("another quest moves the pin");
+        let pin = (pin[3] == 1).then(|| {
+            let quest = u32::from_le_bytes(pin[4..8].try_into().unwrap());
+            (quest, u64::from_le_bytes(pin[16..24].try_into().unwrap()))
+        });
+        let out = game.handle_in_world(&closed, &character, 1_000).unwrap();
+        (pin, out.replies.contains(&button))
+    };
+    let book = 5715144128442925058;
+    assert_eq!(choose(&mut game, 910001), (Some((910001, book)), true));
+    let (pin, shown) = choose(&mut game, HELD);
+    assert_eq!((pin.map(|(quest, _)| quest), shown), (Some(HELD), true));
+    // A job goal has no place: the pin goes, and the button stays away.
+    let mut state = game.opening.as_ref().unwrap().state().clone();
+    state.stages.get_mut(&910001).unwrap().counts[0] = 0;
+    game.opening = Some(OpeningEngine::load(&release(), Some(state)).unwrap());
+    assert_eq!(choose(&mut game, 910001), (None, false));
+}
+
+#[test]
+fn the_openings_guide_carries_the_mark_of_its_stage() {
+    let darkthorne = 5715144128442925057;
+    let rows = |game: &Gameplay| {
+        let fresh = BTreeSet::from([darkthorne]);
+        let packets = game.marker_packets(&fresh, &BTreeSet::new());
+        packets.iter().map(|p| i32::from_le_bytes(p[25..29].try_into().unwrap())).collect::<Vec<_>>()
+    };
+    let new = game_with(OpeningEngine::load(&release(), None).unwrap(), None);
+    let images = new.quest_markers.content.clone().unwrap();
+    assert_eq!(rows(&new), [images.available_image_id]);
+    let mut reading = reading_the_book(None);
+    assert!(rows(&reading).is_empty(), "nothing to say to the guide now");
+    let before = reading.quest_marker_revision();
+    let mut state = reading.opening.as_ref().unwrap().state().clone();
+    state.stages.get_mut(&910001).unwrap().counts[1] = 1;
+    reading.opening = Some(OpeningEngine::load(&release(), Some(state)).unwrap());
+    assert_ne!(reading.quest_marker_revision(), before);
+    let packets = reading.quest_marker_packets(&BTreeSet::new());
+    assert_eq!(packets.len(), 1);
+    assert_eq!(packets[0][25..29], images.turnin_image_id.to_le_bytes());
 }

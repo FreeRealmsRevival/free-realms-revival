@@ -232,7 +232,7 @@ fn optional_text_changes_only_label_fields_in_full_and_add_records() {
     assert_eq!(mapped.objective_texts, vec![(700001, 700002), (505, 506)]);
     assert_eq!(
         mapped.objectives,
-        vec![(1, 12001, 1, 1, 4, 0), (2, 12002, 1, 0, 1, 0)]
+        vec![(1, 1, 1, 1, 4, 0), (2, 2, 1, 0, 1, 0)]
     );
     let mut expected = baseline.clone();
     // Independent full record offset: root count4 + quest fixed prefix107 +
@@ -356,7 +356,7 @@ fn fresh_self_removes_inherited_quests_preserves_other_fields_and_native_current
     assert_eq!(decoded.progress, 0.125);
     assert_eq!(
         decoded.objectives,
-        vec![(1, 12001, 1, 1, 4, 0), (2, 12002, 1, 0, 1, 0)]
+        vec![(1, 1, 1, 1, 4, 0), (2, 2, 1, 0, 1, 0)]
     );
     assert_eq!(i32le(&mut reader), 0); // Completed count reset for fresh campaign.
     assert_eq!(i32le(&mut reader), 900001);
@@ -400,7 +400,7 @@ fn acceptance_counter_completion_and_turnin_use_native_runtime_objective_keys() 
     let mut reader = Cursor::new(&added[0][6..]);
     assert_eq!(
         decode_quest(&mut reader).objectives[0],
-        (1, 12001, 1, 1, 4, 0)
+        (1, 1, 1, 1, 4, 0)
     );
     assert_eq!(byte(&mut reader), 1);
     assert_eq!(reader.position() as usize, reader.get_ref().len());
@@ -420,9 +420,9 @@ fn acceptance_counter_completion_and_turnin_use_native_runtime_objective_keys() 
     assert_eq!(updates[1].len(), 23);
     let mut reader = Cursor::new(&updates[0][6..]);
     assert_eq!(i32le(&mut reader), 900001);
-    // The full QuestAdd tuple above has key1, definition12001. Native
-    // 00BAF380 / 00BAB950 normalize the live hash key to definition12001.
-    assert_eq!(i32le(&mut reader), 12001);
+    // The definition ID of the QuestAdd tuple above is the live hash key (00BAF380 / 00BAB950),
+    // and it stays short: the quest panel refuses a goal line whose ID has seven digits.
+    assert_eq!(i32le(&mut reader), 1);
     assert_eq!(i32le(&mut reader), 4);
     assert_eq!(f32le(&mut reader), 0.5);
     assert_eq!(byte(&mut reader), 0);
@@ -430,7 +430,7 @@ fn acceptance_counter_completion_and_turnin_use_native_runtime_objective_keys() 
     assert_eq!(reader.position() as usize, reader.get_ref().len());
     let mut reader = Cursor::new(&updates[1][6..]);
     assert_eq!(i32le(&mut reader), 900001);
-    assert_eq!(i32le(&mut reader), 12001);
+    assert_eq!(i32le(&mut reader), 1);
     assert_eq!(f32le(&mut reader), 0.5);
     assert_eq!(i32le(&mut reader), 0);
     assert_eq!(byte(&mut reader), 0);
@@ -446,7 +446,7 @@ fn acceptance_counter_completion_and_turnin_use_native_runtime_objective_keys() 
         vec![9, 10]
     );
     for packet in &second {
-        assert_eq!(&packet[10..14], &12002i32.to_le_bytes());
+        assert_eq!(&packet[10..14], &2i32.to_le_bytes());
     }
     let mut turned_in = complete.clone();
     turned_in.rewarded = true;
@@ -544,7 +544,7 @@ fn private_captured_journal_loads_and_only_the_proven_span_changes() {
     assert_eq!(i32le(&mut reader), 1);
     assert_eq!(
         decode_quest(&mut reader).objectives[0],
-        (1, 12001, 1, 1, 4, 0)
+        (1, 1, 1, 1, 4, 0)
     );
 }
 

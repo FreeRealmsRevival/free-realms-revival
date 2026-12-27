@@ -291,22 +291,27 @@ fn take_optional_locale_id(record: &mut Value, field: &str) -> io::Result<Option
     Ok(Some(id))
 }
 
+/// The game's quest panel draws no line for a goal with a longer id (`opening_journal.rs`), so
+/// a quest numbers its goals 1, 2, 3.
+const MAX_OBJECTIVE_ID: u64 = 999_999;
+
 /// The numbers a quest's record sends as an i32 (`quest_record`). A larger one is refused here,
 /// by name, so that the content's author sees it; at login the quest could only be left out.
 fn check_record_numbers(quest: &Value) -> io::Result<()> {
-    let check = |field: &str, value: &Value| match value.as_u64() {
-        Some(number) if number > i32::MAX as u64 => Err(io::Error::new(
+    const WIRE: u64 = i32::MAX as u64;
+    let check = |field: &str, value: &Value, max: u64| match value.as_u64() {
+        Some(number) if number > max => Err(io::Error::new(
             io::ErrorKind::InvalidData,
-            format!("quest {}: {field} {number} is above {}", quest["id"], i32::MAX),
+            format!("quest {}: {field} {number} is above {max}", quest["id"]),
         )),
         _ => Ok(()),
     };
     for field in ["id", "title_string_id", "description_string_id"] {
-        check(field, &quest[field])?;
+        check(field, &quest[field], WIRE)?;
     }
     for goal in quest["objectives"].as_array().into_iter().flatten() {
-        check("objective id", &goal["id"])?;
-        check("objective text_string_id", &goal["text_string_id"])?;
+        check("objective id", &goal["id"], MAX_OBJECTIVE_ID)?;
+        check("objective text_string_id", &goal["text_string_id"], WIRE)?;
     }
     Ok(())
 }
