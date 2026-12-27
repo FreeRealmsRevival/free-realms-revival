@@ -8,10 +8,10 @@
 //! of it against this one.
 use super::{
     known,
-    run::{CHOOSING, DRAWING, FIRST_BUTTON, Input, Run, SECOND_BUTTON, Stop, player},
-    script::Scripts,
+    run::{CHOOSING, DRAWING, FIRST_BUTTON, Input, Run, SECOND_BUTTON, Stop, WATCHER, player},
+    script::{Scripts, Value},
     table::{Dice, Table},
-    world::{NO_EVENT, World},
+    world::{NO_EVENT, World, prop},
 };
 use crate::{
     card_match::{
@@ -62,6 +62,14 @@ impl Rules for Duels {
         unknown.into_iter().map(name).collect()
     }
 
+    fn sphere(&self, deck: &[i32]) -> i32 {
+        let sphere = |card: &i32| match self.scripts.cards.get(card)?.props.get(&prop::SPHERE)? {
+            Value::Int(sphere) => Some(*sphere),
+            _ => None,
+        };
+        crate::card_events::deck_sphere(deck.iter().map(|card| sphere(card).unwrap_or(0)))
+    }
+
     fn deal(&self, decks: [Vec<i32>; 2], _: [i32; 2], game_id: i32, seed: Seed) -> Box<dyn Game> {
         Box::new(Duel::new(Arc::clone(&self.scripts), decks, game_id, seed))
     }
@@ -89,16 +97,17 @@ pub(super) struct Duel {
     /// Choices a turn may have; one with more is ended by the server.
     most: usize,
     cut_short: bool,
-    /// All that each window was sent, and among it that window's own choices with how often it
-    /// must be told them. A window that comes back after a lost line plays the match again from this.
-    history: [Vec<(Option<usize>, Vec<u8>)>; 2],
+    /// All that each window was sent (the last is [`WATCHER`]'s), and among it that window's own
+    /// choices with how often it must be told them. A window that comes back after a lost line
+    /// plays the match again from this.
+    history: [Vec<(Option<usize>, Vec<u8>)>; 3],
     /// The same number for the last choice.
     last: usize,
     /// While it does, it says its own choices again: these are still to come.
     repeats: [VecDeque<Vec<u8>>; 2],
 }
 
-type Bodies = [Vec<Vec<u8>>; 2];
+type Bodies = [Vec<Vec<u8>>; 3];
 
 impl Duel {
     pub(super) fn new(scripts: Arc<Scripts>, decks: [Vec<i32>; 2], id: i32, seed: Seed) -> Self {
@@ -176,7 +185,7 @@ impl Duel {
     }
 
     fn deal(&mut self) -> Bodies {
-        let mut to = [Vec::new(), Vec::new()];
+        let mut to = Bodies::default();
         for (window, messages) in to.iter_mut().enumerate() {
             for seat in 0..2 {
                 let cards = self.start.world.table.deck_list(seat, window);
@@ -246,7 +255,9 @@ impl Duel {
         if !matches!(button, FIRST_BUTTON | SECOND_BUTTON) {
             return false;
         }
-        to[1 - seat].push(wire::button(player(seat), self.id, [button, 0, CHOOSING]));
+        for other in [1 - seat, WATCHER] {
+            to[other].push(wire::button(player(seat), self.id, [button, 0, CHOOSING]));
+        }
         if button == FIRST_BUTTON {
             self.start.world.table.hand_to_deck(seat, &mut self.start.dice);
             self.first_hand(seat, FIRST_HAND_SHOWN, to);
@@ -262,7 +273,7 @@ impl Duel {
 
 impl Game for Duel {
     fn open(&mut self) -> Step {
-        self.step([Vec::new(), Vec::new()])
+        self.step(Bodies::default())
     }
 
     /// A choice from before the line was lost is not made a second time. The window says all of
@@ -287,7 +298,7 @@ impl Game for Duel {
 
     fn act(&mut self, seat: usize, body: &[u8]) -> Option<Step> {
         let class = class_id(body).ok()?;
-        let mut to = [Vec::new(), Vec::new()];
+        let mut to = Bodies::default();
         self.last = 1;
         let done = match self.now {
             Now::Opening(mut ready) if class == wire::READY_FOR_START => {
@@ -327,8 +338,10 @@ impl Game for Duel {
 
     fn resume(&mut self, seat: usize) -> Option<Vec<Vec<u8>>> {
         let history = self.history.get(seat)?;
-        let own = history.iter().filter(|(own, _)| own.is_some());
-        self.repeats[seat] = own.map(|(_, body)| body.clone()).collect();
+        if let Some(repeats) = self.repeats.get_mut(seat) {
+            let own = history.iter().filter(|(own, _)| own.is_some());
+            *repeats = own.map(|(_, body)| body.clone()).collect();
+        }
         Some(history.iter().flat_map(|(own, body)| vec![body.clone(); own.unwrap_or(1)]).collect())
     }
 }
@@ -430,8 +443,8 @@ mod tests {
     }
 
     /// Plays from the start through `turns` turns and gives everything each window was sent.
-    fn play(duel: &mut Duel, turns: usize) -> [Vec<Vec<u8>>; 2] {
-        let mut sent = [Vec::new(), Vec::new()];
+    fn play(duel: &mut Duel, turns: usize) -> Bodies {
+        let mut sent = Bodies::default();
         let mut act = |duel: &mut Duel, seat: usize, body: Vec<u8>| {
             let step = duel.act(seat, &body).unwrap();
             for (all, new) in sent.iter_mut().zip(step.to) {
@@ -457,13 +470,18 @@ mod tests {
     #[test]
     fn a_card_window_never_learns_the_other_players_cards() {
         let sent = play(&mut duel(), 6);
-        for (seat, bodies) in sent.iter().enumerate() {
+        for (seat, bodies) in sent.iter().take(2).enumerate() {
             let own = DECKS[seat]..DECKS[seat] + 45;
             let other = DECKS[1 - seat]..DECKS[1 - seat] + 45;
             let all: Vec<i32> = bodies.iter().flat_map(|body| ints(body)).collect();
             assert!(all.iter().any(|value| own.contains(value)));
             assert!(!all.iter().any(|value| other.contains(value)));
         }
+        // Who only watches sees neither, but every choice.
+        let all: Vec<i32> = sent[WATCHER].iter().flat_map(|body| ints(body)).collect();
+        assert!(!all.iter().any(|value| DECKS.iter().any(|first| (*first..first + 45).contains(value))));
+        let choices = |bodies: &Vec<Vec<u8>>| bodies.iter().filter(|body| [59, 60, 62].contains(&class_id(body).unwrap())).count();
+        assert_eq!(choices(&sent[WATCHER]), choices(&sent[0]) + choices(&sent[1]));
         // The third turn is player 1's; the other window is told the turn, not the player.
         assert!(sent[1].contains(&wire::button(1, 1, [FIRST_BUTTON, 3, PLAYING])));
     }

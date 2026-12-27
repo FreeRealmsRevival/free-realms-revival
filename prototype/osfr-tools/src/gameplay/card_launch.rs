@@ -190,13 +190,51 @@ impl Gameplay {
             .filter(|profiles| profiles.state().unlocked.contains(&profile))
             .and_then(|profiles| profiles.activity_xp(profile))
             .filter(|xp| *xp > 0);
-        if win.coins == 0 && xp.is_none() {
+        let job_xp = xp.map(|xp| (profile, xp)).into_iter().collect();
+        self.pay_card_grant(character, win.coins, job_xp, &format!("card-duel-{}", win.started), out)
+    }
+
+    /// The prize of a tournament, once (`EarnedCards::claim_event`).
+    pub fn pay_card_event(
+        &mut self,
+        character: u64,
+        prize: &crate::card_events::Prize,
+    ) -> io::Result<Outcome> {
+        let mut out = Outcome::default();
+        if !self.earned_cards.claim_event(prize.session) {
+            return Ok(out);
+        }
+        out.changed = true;
+        let text = format!("The card event is over. You came in at place {}.", prize.place);
+        out.replies.push(chat::system(&text));
+        self.pay_card_grant(character, prize.coins, BTreeMap::new(), &format!("card-event-{}", prize.session), &mut out)?;
+        if prize.pack != 0 {
+            let won = self.open_card_pack(prize.pack, 0)?;
+            if won.changed {
+                out.replies.push(chat::system(
+                    "You also won a card pack. Its cards join your collection the next time you open the card game.",
+                ));
+            }
+            out.replies.extend(won.replies);
+        }
+        Ok(out)
+    }
+
+    fn pay_card_grant(
+        &mut self,
+        character: u64,
+        coins: u32,
+        job_xp: BTreeMap<i32, u32>,
+        key: &str,
+        out: &mut Outcome,
+    ) -> io::Result<()> {
+        if coins == 0 && job_xp.is_empty() {
             return Ok(());
         }
         let grant = crate::rewards::RewardGrant {
-            coins: win.coins,
+            coins,
             items: Vec::new(),
-            job_xp: xp.map(|xp| (profile, xp)).into_iter().collect(),
+            job_xp,
             sc: 0,
             display: crate::rewards::RewardDisplay {
                 source_guid: character,
@@ -207,16 +245,15 @@ impl Gameplay {
                 rows: Vec::new(),
             },
         };
-        let key = format!("card-duel-{}", win.started);
-        match crate::rewards::apply_grant(&self.reward_snapshot(), &grant, &key) {
+        match crate::rewards::apply_grant(&self.reward_snapshot(), &grant, key) {
             Ok((next, replies)) => {
                 out.replies.extend(replies);
                 self.adopt_reward_state(next, out)
             }
             Err(error) => {
-                eprintln!("card duel payout {key} refused: {error}");
+                eprintln!("card payout {key} refused: {error}");
                 out.replies
-                    .push(chat::system("The duel prize could not be paid right now."));
+                    .push(chat::system("The card game prize could not be paid right now."));
                 Ok(())
             }
         }

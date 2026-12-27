@@ -36,12 +36,24 @@ pub(super) struct OfflineStore {
 }
 
 #[derive(Debug)]
-struct OfflineIndex {
+pub(super) struct OfflineIndex {
     modified: SystemTime,
     /// Lower-cased display name -> guid; 0 marks a name several characters share, which
     /// `AccountStore::character_by_display_name` refuses too.
     by_name: BTreeMap<String, u64>,
-    identities: BTreeMap<u64, SocialIdentity>,
+    pub(super) identities: BTreeMap<u64, SocialIdentity>,
+    /// Banned accounts, until when (unix seconds).
+    banned: BTreeMap<u64, u64>,
+}
+
+impl OfflineIndex {
+    /// The present name a High Scores page may show: `stored` for a character newer than this
+    /// index, nothing for a banned account's.
+    pub(super) fn name_on_a_board(&self, guid: u64, stored: &str, now: u64) -> Option<String> {
+        let Some(identity) = self.identities.get(&guid) else { return Some(stored.to_owned()) };
+        let banned = self.banned.get(&identity.account_id).is_some_and(|until| now < *until);
+        (!banned).then(|| identity.name.display())
+    }
 }
 
 impl OfflineStore {
@@ -54,7 +66,7 @@ impl OfflineStore {
     }
 
     /// The index of the store file as it is now; rebuilt only when the file changed.
-    fn index(&mut self) -> Option<Arc<OfflineIndex>> {
+    pub(super) fn index(&mut self) -> Option<Arc<OfflineIndex>> {
         let modified = fs::metadata(&self.accounts).ok()?.modified().ok()?;
         if let Some(index) = &self.index
             && index.modified == modified
@@ -84,10 +96,12 @@ impl OfflineStore {
                 },
             );
         }
+        let until = |id| Some((id, store.sanctions(id).banned_until?));
         let index = Arc::new(OfflineIndex {
             modified,
             by_name,
             identities,
+            banned: store.account_ids().filter_map(until).collect(),
         });
         self.index = Some(Arc::clone(&index));
         Some(index)
@@ -896,5 +910,64 @@ mod tests {
         persist_social_changes(&before, &after).unwrap();
         let gamma_saved = SocialLists::load(&path_of(gamma), gamma_account, gamma).unwrap();
         assert!(gamma_saved.pending_from.is_empty());
+    }
+
+    /// The tournaments know every character by name, but no name of a banned one, and not at all one
+    /// that was deleted.
+    #[test]
+    fn the_card_events_learn_of_bans_and_deletions() {
+        if !test_support::bin_test_target("friends_") {
+            return;
+        }
+        use osfr_tools::account_store::AccountRole;
+        use osfr_tools::moderation::{Action, Command, run};
+        let rig = rig();
+        let (accounts, people) = store_with(&rig.scratch, &["Alpha", "Beta", "Gamma"]);
+        let [alpha, beta, gamma] = people[..] else { panic!() };
+        let change = |work: &dyn Fn(&mut AccountStore)| {
+            let mut store = AccountStore::load(&accounts).unwrap();
+            work(&mut store);
+            store.save(&accounts).unwrap();
+        };
+        change(&|store| store.set_account_role_offline(alpha.1, AccountRole::Admin).unwrap());
+        run(&accounts, alpha.1, &Command::for_account(Action::Ban, beta.1, None).unwrap(), 1_000).unwrap();
+        change(&|store| {
+            osfr_tools::account::delete_character(store, gamma.1, gamma.0);
+        });
+        let mut offline = OfflineStore::new(accounts.clone(), rig.scratch.state());
+        let index = offline.index().unwrap();
+        let known = card_matches::people(&index, 1_000);
+        let account = |guid| osfr_tools::card_service::account_id(guid);
+        assert_eq!(known.get(&account(alpha.0)), Some(&Some("Alpha Fixture".to_owned())));
+        assert_eq!(known.get(&account(beta.0)), Some(&None));
+        assert!(!known.contains_key(&account(gamma.0)));
+
+        // Without a timetable the file is cleaned too, and nothing else in it changes.
+        let book = rig.scratch.path().join("card_events.json");
+        let mut clean = || card_matches::follow_accounts(None, &book, Some(&mut offline));
+        clean().unwrap();
+        assert!(!book.exists());
+        let [one, two, three] = [alpha, beta, gamma].map(|(guid, _)| account(guid));
+        let prize = json!([{"session": 7, "place": 1, "coins": 500, "pack": 0}]);
+        let written = |three_too: bool| {
+            let met = if three_too { json!([two, three]) } else { json!([two]) };
+            let score = |met: &serde_json::Value| {
+                json!({"name": "Old Name", "points": 1, "wins": 1, "games": 2, "streak": 0, "met": met, "beaten": met})
+            };
+            let mut scores = json!({one.to_string(): score(&met), two.to_string(): score(&json!([one]))});
+            let mut owed = json!({one.to_string(): prize, two.to_string(): prize});
+            if three_too {
+                scores[three.to_string()] = score(&json!([one]));
+                owed[three.to_string()] = prize.clone();
+            }
+            json!({"session": 7, "scores": scores, "closed": false, "season": 1, "ratings": {}, "owed": owed})
+        };
+        fs::write(&book, written(true).to_string()).unwrap();
+        clean().unwrap();
+        let saved: serde_json::Value = serde_json::from_slice(&fs::read(&book).unwrap()).unwrap();
+        assert_eq!(saved, written(false));
+        fs::write(&book, "{").unwrap();
+        assert!(clean().is_err());
+        assert_eq!(fs::read(&book).unwrap(), b"{", "a file that can't be read is left alone");
     }
 }

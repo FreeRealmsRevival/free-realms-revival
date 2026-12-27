@@ -25,6 +25,7 @@
 //! an event.
 use super::card_line::{CardLine, Stream};
 use super::*;
+use osfr_tools::card_events::wire::GROUP as EVENTS_GROUP;
 use osfr_tools::card_service::{self, CardWindow};
 use serde_json::Value;
 use std::collections::VecDeque;
@@ -243,6 +244,8 @@ pub(super) fn open(options: &Options, players: usize, with_port: bool) -> io::Re
         return Ok(None);
     };
     if !with_port {
+        // Nobody else is there to play an event with.
+        let lobby = lobby.map(|lobby| osfr_tools::card_game::Lobby { events: None, ..lobby });
         return Ok(Some(CardListener { lobby, sales, ..CardListener::new(None, String::new(), 0) }));
     }
     Ok(match CardListener::bind(options.bind.ip(), port) {
@@ -250,7 +253,7 @@ pub(super) fn open(options: &Options, players: usize, with_port: bool) -> io::Re
             println!("{}", json!({"event":"card_listening","port":card.port}));
             card.room = players * PER_PLAYER;
             if let Some(lobby) = &lobby {
-                card.matches = super::card_matches::CardMatches::new(lobby);
+                card.matches = super::card_matches::CardMatches::new(lobby, &options.state);
             }
             card.lobby = lobby;
             Some(card)
@@ -722,8 +725,17 @@ impl Connection {
                 self.log_answer(body, None, "", 0, events);
                 if let Some(root) = lobby.filter(|root| self.away && group == root.group_id) {
                     self.away = false;
-                    let join = card_service::member_join(account, group, root.role, &self.name);
+                    let join = card_service::root_join(account, root, &self.name);
                     self.stream.write_all(&card_service::server_frame(&join))?;
+                    // The events lobby is left with it.
+                    self.match_commands.push_back(body.to_vec());
+                }
+                if let Some(root) = lobby.filter(|root| root.events.is_some() && group == EVENTS_GROUP) {
+                    self.away = true;
+                    for frame in card_service::events_lobby(account, root, &self.name) {
+                        self.stream.write_all(&card_service::server_frame(&frame))?;
+                    }
+                    self.match_commands.push_back(body.to_vec());
                 }
                 if let Some(root) = lobby.filter(|_| group == card_service::CASUAL_GROUP) {
                     self.away = true;
@@ -959,6 +971,7 @@ impl Server {
 
     /// T770: serve the card service once per step.
     pub(super) fn poll_card(&mut self, now_ms: u64) {
+        self.poll_card_people(now_ms);
         let Some(mut card) = self.card.take() else {
             return;
         };
@@ -1658,6 +1671,7 @@ pub(super) mod tests {
             role: 1,
             collection: starter.clone(),
             matches: Default::default(),
+            events: None,
         });
         // Both saved the same list; only the first still owns its fortieth card.
         let deck = BuiltDeck {
@@ -1741,6 +1755,7 @@ pub(super) mod tests {
             role: 1,
             collection: cards.clone(),
             matches: Default::default(),
+            events: None,
         };
         card.lobby = Some(lobby);
         let guid = 5041u64;
@@ -1871,6 +1886,7 @@ pub(super) mod tests {
             role: 1,
             collection: cards,
             matches: Default::default(),
+            events: None,
         });
         let mut player = client(&card);
         log_in(&mut card, &mut player, "", "78", Ok(5041));
@@ -2051,6 +2067,7 @@ pub(super) mod tests {
                 role: 2,
                 collection: Vec::new(),
                 matches: Default::default(),
+                events: None,
             }),
             "the listener gets the content's lobby, not a default"
         );
