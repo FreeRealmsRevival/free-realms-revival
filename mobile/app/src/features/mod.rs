@@ -68,6 +68,7 @@ features! {
     characters::Characters,
     gallery::Gallery,
     housing::Housing,
+    farm::Farm,
     effects::Shown,
     licences::Licences,
     // After whatever else takes a place on the screen.

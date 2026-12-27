@@ -11,6 +11,7 @@ pub mod combat;
 pub mod derby;
 pub mod effects;
 pub mod encounter;
+pub mod farm;
 pub mod fishing;
 pub mod garage;
 pub mod housing;
