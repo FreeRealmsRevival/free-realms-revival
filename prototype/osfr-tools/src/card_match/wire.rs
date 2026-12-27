@@ -14,7 +14,7 @@ pub const CONCEDE_GAME: i32 = 160;
 pub const READY_FOR_START: i32 = 117;
 pub const PLAY_CARD: i32 = 59;
 pub const SYNCH_POINT: i32 = 73;
-const SET_PLAYER: i32 = 65;
+const SET_OBSERVER_MODE: i32 = 66;
 pub const REVEAL_CARDS: i32 = 128;
 pub const CARD_PICKED: i32 = 60;
 /// A button of the game's own speech bubble.
@@ -35,7 +35,7 @@ const LAUNCH_GAME: i32 = 90008;
 pub const PLAYER_ROLE: i32 = 2;
 /// The role "Watch" joins with (`103717e0`).
 pub const WATCHER_ROLE: i32 = 3;
-/// A watcher's number in the game: any above 2 makes the window an observer (65, `10115200`).
+/// A watcher's number in the game, after the players' 1 and 2.
 const WATCHER_NUMBER: i32 = 3;
 /// 124: from here on the match counts as started (`10180010`).
 pub const RUNNING: i32 = 4;
@@ -507,9 +507,15 @@ pub fn button(player: i32, game_id: i32, fields: [i32; 3]) -> Vec<u8> {
     body
 }
 
-/// 65 v2, no fields but its level's: the window belongs to nobody who plays (`10115200`).
-pub fn only_watches(game_id: i32) -> Vec<u8> {
-    game_command(SET_PLAYER, 2, WATCHER_NUMBER, game_id)
+/// 66 v2 (reader `10114d80`, `10114e70`): the window of `account` only watches. Only this makes it
+/// show both players' sides and offer no choices. It settles once whose side is at the bottom
+/// (`10334ed0`), so this goes before [`setup`]; a game it can't name yet is its newest one (`100e93a0`).
+pub fn only_watches(account: i32, game_id: i32) -> Vec<u8> {
+    let mut body = game_command(SET_OBSERVER_MODE, 2, WATCHER_NUMBER, game_id);
+    for value in [1, account] {
+        put_int(&mut body, value);
+    }
+    body
 }
 
 /// 90007 v13 (readers `10115a60` and `1046fb60`) for the player in `place` of `accounts`, who play

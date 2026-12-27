@@ -730,8 +730,8 @@ impl Matches {
         let start = [
             wire::match_state(account, id, wire::RUNNING),
             wire::launch(account, id),
+            wire::only_watches(account, id),
             wire::setup(WATCHER, players, id, minutes * 60),
-            wire::only_watches(id),
             wire::catching_up(account, true),
         ];
         for body in start.into_iter().chain(bodies).chain([wire::catching_up(account, false)]) {
