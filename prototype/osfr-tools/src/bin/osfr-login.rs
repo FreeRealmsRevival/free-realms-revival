@@ -499,17 +499,21 @@ impl Broker {
         self.answer(path, body, peer, now).to_vec()
     }
 
-    /// Type 12, for the server list (`launcher/src/numbers.rs` reads it): 1, flags (1 too busy, 2 has packs), the players
-    /// and the places, then this version with its length before it. The usual refusal unless the host has the server
-    /// listed and the game server runs. No names, no addresses.
+    /// Type 12, for the server list (`launcher/src/numbers.rs` reads it): 1, flags (1 too busy, 2 has packs, 4 as many
+    /// accounts as the host allows), the players and the places, then this version with its length before it. The usual
+    /// refusal unless the host has the server listed and the game server runs. No names, no addresses.
     fn how_full(&mut self, path: &std::path::Path, now: Instant) -> Option<[u8; 69]> {
         let report = playing_now(path, self.copies, unix_now()).filter(|_| self.listed)?;
         self.coming.expire(&report.here, now);
         let (players, places) = report.players(&self.coming);
         let packs = !self.packs.is_empty() || !self.mods.is_empty();
+        let no_more = self.enrollment.as_ref().is_some_and(|enrollment| {
+            AccountStore::load(path).is_ok_and(|store| store.account_ids().count() >= enrollment.max_accounts)
+        });
+        let flags = u8::from(report.busy) | u8::from(packs) << 1 | u8::from(no_more) << 2;
         let version = option_env!("OSFR_RELEASE_VERSION").filter(|v| v.len() <= 32).unwrap_or_default();
         let mut reply = [0; 69];
-        (reply[0], reply[1], reply[10]) = (1, u8::from(report.busy) | u8::from(packs) << 1, version.len() as u8);
+        (reply[0], reply[1], reply[10]) = (1, flags, version.len() as u8);
         reply[2..6].copy_from_slice(&players.to_le_bytes());
         reply[6..10].copy_from_slice(&places.to_le_bytes());
         reply[11..11 + version.len()].copy_from_slice(version.as_bytes());
@@ -1870,6 +1874,8 @@ mod tests {
         report.write(&door.1, 1).unwrap();
         door.0.packs.push((1, "pack".into()));
         assert_eq!(door.0.reply(&door.1, HOW_FULL, [127, 0, 0, 1].into(), now)[..10], [1, 3, 3, 0, 0, 0, 3, 0, 0, 0]);
+        door.0.enrollment.as_mut().unwrap().max_accounts = 1;
+        assert_eq!(door.0.reply(&door.1, HOW_FULL, [127, 0, 0, 1].into(), now)[1], 7, "Ann has the only account");
         Report::remove(&door.1, 1);
         assert_eq!(door.0.reply(&door.1, HOW_FULL, [127, 0, 0, 1].into(), now), refused, "no game server");
         // Its own limit: a login is not charged for it, and a flood of questions stops.
