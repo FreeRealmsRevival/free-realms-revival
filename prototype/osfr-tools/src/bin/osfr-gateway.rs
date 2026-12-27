@@ -538,7 +538,8 @@ struct SharedWorld {
     // Failed final writes retain a pose, never a copy of the owner's inventory.
     pending_placements: Staged<BTreeMap<PathBuf, CharacterState>>,
     lost_placements: usize,
-    /// Whose last full save failed. A retry writes their place only, so the rest is still missing.
+    /// Whose full save failed as they left, until the server ends: a retry writes their place only, and a later visit
+    /// starts from the old file.
     unsaved: BTreeSet<PathBuf>,
     /// W162: each mounted or ride-summoning character's ride, keyed by character guid.
     rides: Staged<BTreeMap<u64, RideView>>,
@@ -4118,9 +4119,7 @@ impl Server {
                 }
                 Ok(())
             });
-            if saved.is_ok() {
-                self.world.unsaved.remove(&session.state_path);
-            } else {
+            if saved.is_err() {
                 fault("save");
                 self.world.unsaved.insert(session.state_path.clone());
                 // A broken disk must not grow a retry queue without bound or

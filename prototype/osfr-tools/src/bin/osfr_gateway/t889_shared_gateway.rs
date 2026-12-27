@@ -311,6 +311,26 @@ fn a_waiting_pose_from_the_old_zone_never_refuses_the_next_login() {
     assert!(server.shutdown().is_err(), "the rest of that save is still missing");
 }
 
+/// The next visit loads the old file, so the full save at its end brings nothing back.
+#[test]
+fn a_later_good_save_does_not_hide_what_a_failed_one_lost() {
+    let Some(mut table) = table("t889-lost", TURNSTILE_AT, [BRAWLER, BRAWLER]) else {
+        return;
+    };
+    let [first, next] = [table.keys[0], table.keys[1]];
+    let server = &mut table.server;
+    let session = server.sessions.remove(&first).unwrap();
+    let path = session.state_path.clone();
+    fs::remove_file(&path).unwrap();
+    fs::create_dir(&path).unwrap();
+    server.end_session(first, session, "test");
+    fs::remove_dir(&path).unwrap();
+    let mut later = server.sessions.remove(&next).unwrap();
+    later.state_path = path;
+    server.end_session(next, later, "test");
+    assert!(server.shutdown().is_err());
+}
+
 /// L096 (owner 2026-11-01: the speedway gates, not NPCs, let you into the races): the two actors
 /// the live server stood on the Wildwood turnstile offer the race and the derby; the racer who
 /// stood in for the gate (Johnny Thunder) no longer offers the race.
