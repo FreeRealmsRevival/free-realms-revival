@@ -75,7 +75,7 @@ def read(path):
 def records(folder):
     return [row for path in sorted(folder.glob("*.json")) for row in read(path)["records"]]
 
-FORMATS = (2, 3)  # a check of another kind of pack sets its own
+FORMATS = (2, 3, 4)  # a check of another kind of pack sets its own
 
 
 class Checker:
@@ -384,11 +384,13 @@ class Checker:
         pack, manifest = self.pack, read(self.pack / "mod.json")
         if manifest["format"] not in FORMATS or manifest["id"] != pack.name:
             self.fail("mod.json", f"needs format {' or '.join(map(str, FORMATS))}, and the folder's name as its id")
+        if manifest["format"] < 4 and any(re.search(r'"job_xp": \{[^}]*"0":', json.dumps(quest)) for quest in self.quests):
+            self.fail("mod.json", "needs format 4: a quest pays job XP to whatever job is being played")
         story = [pack / "server" / "jobs.json"]
         for part in ("quests", "npcs"):
             found = sorted((pack / "server" / part).glob("*.json"))
             story += found
-            if [path.name for path in found] != [f"{pack.name}.json"] and (found or 4 not in FORMATS):
+            if [path.name for path in found] != [f"{pack.name}.json"] and (found or 2 in FORMATS):
                 self.fail(part, f"must be one file called {pack.name}.json, so that it never meets another pack's")
         self.size = sum(path.stat().st_size for path in story if path.exists())
         if self.size > MAX_STORY_BYTES:
