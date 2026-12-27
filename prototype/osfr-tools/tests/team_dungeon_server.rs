@@ -503,3 +503,27 @@ fn who_loads_during_the_click_or_joins_after_it_meets_no_ghosts() {
     joins(&mut rig, C, run);
     looks(&mut rig, 2);
 }
+
+/// The last goal opens the way out: whoever clicked, everybody reads that the battle is won.
+#[test]
+fn a_click_that_opens_the_way_out_tells_the_whole_group_once() {
+    let mut fight = dungeon_with_a_crate();
+    fight["objectives"].as_array_mut().unwrap().truncate(1);
+    let mut rig = Rig::party_with_fight(3, &fight);
+    let run = rig.starts_battle(A);
+    joins(&mut rig, B, run);
+    joins(&mut rig, C, run);
+    rig.settle();
+    let lines = |rig: &Rig, who: usize| {
+        rig.inbox[who].iter().filter_map(|m| osfr_tools::chat::broadcast_text(m)).collect::<Vec<_>>()
+    };
+    let before = [0, 1, 2].map(|who| lines(&rig, who).len());
+    opens_the_crate(&mut rig, A);
+    rig.until("the line on every screen", |rig| (0..3).all(|who| lines(rig, who).len() > before[who]));
+    rig.pump(Duration::from_millis(600));
+    let won = lines(&rig, 0)[before[0]..].to_vec();
+    assert_eq!(won.len(), 1, "{won:?}");
+    for who in 1..3 {
+        assert_eq!(lines(&rig, who)[before[who]..], won, "player {who}");
+    }
+}
