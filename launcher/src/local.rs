@@ -789,12 +789,14 @@ fn nobody_answers(broker: SocketAddr) -> io::Result<()> {
 
 /// The gateway's own reasons that a player can do something about, in the player's words.
 fn why_refused(log: &str) -> Option<&'static str> {
+    // The card game and the portraits may have lost their port before, and the server went on without them.
+    let end = last_words(log.as_bytes());
     if log.contains("a world is still being moved in here") {
         Some("A move of your world was cut off. Press PLAY again: the launcher finishes the move first, then starts the game.")
-    } else if ["(os error 48)", "(os error 98)", "(os error 10048)"].iter().any(|taken| log.contains(taken)) {
+    } else if ["(os error 48)", "(os error 98)", "(os error 10048)"].iter().any(|taken| end.contains(taken)) {
         // "Address already in use" on macOS, Linux and Windows; its words are in the system's language.
         Some(PORTS_TAKEN)
-    } else if log.contains("(os error 10013)") {
+    } else if end.contains("(os error 10013)") {
         Some(PORT_KEPT)
     } else if log.contains("account store lock") && log.contains("is held") {
         Some("The last start of your world was cut off. Wait a minute, then press PLAY again.")
@@ -1177,8 +1179,8 @@ impl Drop for LocalRealm {
 }
 
 impl LocalRealm {
-    /// Stops the servers, and says whether each of them ended by itself and without an error, so with everything saved.
-    pub fn stop(&mut self) -> bool {
+    /// Stops the servers. If one did not end by itself and without an error, so with everything saved: its log.
+    pub fn stop(&mut self) -> Result<(), PathBuf> {
         // Only the handles this launcher started; never a process found by name.
         // A server with a pipe stops by itself when that closes, and saves first: the gateway may
         // still hold some seconds of a player's way.
@@ -1199,18 +1201,16 @@ impl LocalRealm {
             }
             std::thread::sleep(Duration::from_millis(20));
         }
-        let mut saved = true;
-        for mut child in self.children.drain(..).rev() {
-            saved &= matches!(child.try_wait(), Ok(Some(ending)) if ending.success());
+        let mut saved = Ok(());
+        // The gateway comes last here, and its log says more about saves.
+        for (mut child, name) in self.children.drain(..).zip(["gateway", "login"]).rev() {
+            if !matches!(child.try_wait(), Ok(Some(ending)) if ending.success()) {
+                saved = Err(self.log_dir.join(format!("{name}.log")));
+            }
             let _ = child.kill();
             let _ = child.wait();
         }
         saved
-    }
-
-    /// Where the server says what went wrong.
-    pub fn log(&self) -> PathBuf {
-        self.log_dir.join("gateway.log")
     }
 }
 
@@ -1324,6 +1324,8 @@ mod tests {
         // A server that found the port taken by itself, and no second try without the mods.
         assert_eq!(why_refused("osfr-login: Address already in use (os error 48)\n"), Some(PORTS_TAKEN));
         assert_eq!(why_refused("osfr-gateway: Windows keeps port 20042 (... (os error 10013))\n"), Some(PORT_KEPT));
+        let other = "{\"event\":\"card_unavailable\",\"reason\":\"... (os error 10013)\"}\nosfr-gateway: the content is damaged\n";
+        assert_eq!(why_refused(other), None);
         let mut tries = 0;
         let failed = without_faulty::<()>(&["one".into()], |_| {
             tries += 1;
@@ -1353,10 +1355,10 @@ mod tests {
             (realm.stop(), started.elapsed())
         };
         let quick = stop(&format!("sleep 1; echo saved >'{}/saved'", dir.display()));
-        assert!(dir.join("saved").is_file() && quick.0 && quick.1 < STOP_TIMEOUT);
+        assert!(dir.join("saved").is_file() && quick.0.is_ok() && quick.1 < STOP_TIMEOUT);
         let hung = stop("exec sleep 60");
-        assert!(!hung.0 && hung.1 < STOP_TIMEOUT + Duration::from_secs(5));
-        assert!(!stop("exit 1").0, "a save failed");
+        assert!(hung.0.is_err() && hung.1 < STOP_TIMEOUT + Duration::from_secs(5));
+        assert_eq!(stop("exit 1").0, Err(dir.join("gateway.log")), "a save failed");
         // Longer than the limit, but it goes on saving.
         fs::remove_file(dir.join("saved")).unwrap();
         stop(&format!("for n in 1 2 3; do sleep 4; echo $n; done; echo saved >'{}/saved'", dir.display()));

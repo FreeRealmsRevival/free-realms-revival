@@ -19,7 +19,7 @@ use crate::{
     Error, Header, Id, Result, Sheet, Snapshot, Version,
     accounts::{self, Access, Accounts, device_keys, saved},
     hex, now, random, sha256, shown,
-    snapshot::{Entry, FORMAT, Kind, LINEAGE, MAX_BYTES, MAX_HEADER, WORLD_FORMAT, is_json, kind},
+    snapshot::{Entry, FORMAT, Kind, LINEAGE, MAX_BYTES, MAX_HEADER, WORLD_FORMAT, is_json, is_note, kind},
     stats::{self, Curves},
 };
 pub use save_moves::{left_locks_go, lock_from_the_future};
@@ -838,6 +838,7 @@ impl World {
     fn install(&self, world: &Snapshot, tip: Header, first: bool) -> Result<Imported> {
         let staging = self.root.join("state.incoming");
         let mut files: Files = tip.files.iter().map(|file| file.path.clone()).zip(world.files.iter().cloned()).collect();
+        files.retain(|path, _| !is_note(path));
         let accounts = world.accounts()?;
         let (account, others) = (Some(accounts.owner), accounts.has_others());
         files.insert(accounts::FILE.into(), self.with_our_keys(accounts)?);

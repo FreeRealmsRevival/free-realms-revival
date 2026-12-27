@@ -308,6 +308,7 @@ fn a_waiting_pose_from_the_old_zone_never_refuses_the_next_login() {
     assert!(server.world.pending_placements.is_empty());
     let saved = osfr_tools::game_store::read_snapshot(&path).unwrap();
     assert_eq!(saved.character.zone_id, 48000001, "the saved zone change stays");
+    assert!(server.shutdown().is_err(), "the rest of that save is still missing");
 }
 
 /// L096 (owner 2026-11-01: the speedway gates, not NPCs, let you into the races): the two actors

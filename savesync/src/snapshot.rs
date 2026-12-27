@@ -169,7 +169,7 @@ impl Header {
         let mut seen = BTreeSet::new();
         for file in &self.files {
             // Without case: two names may be one file on Windows, Android and iOS.
-            if kind(&file.path) != Kind::Progress || !seen.insert(file.path.to_ascii_lowercase()) {
+            if !(kind(&file.path) == Kind::Progress || is_note(&file.path)) || !seen.insert(file.path.to_ascii_lowercase()) {
                 return Err(Error::Damaged("a file name"));
             }
         }
@@ -332,6 +332,12 @@ pub(crate) fn kind(path: &str) -> Kind {
     if saved && ours && parts.len() <= 4 && parts.iter().all(safe) { Kind::Progress } else { Kind::Unknown }
 }
 
+/// Servers before 0.8.0 do not know these two and send them with a world that a newer one has used. They are taken for
+/// what they are, and stay behind: a device has its own.
+pub(crate) fn is_note(path: &str) -> bool {
+    [PLACES, WORLD_FORMAT].contains(&path.to_ascii_lowercase().as_str())
+}
+
 /// What the server notes at a login beside the accounts (`osfr_tools::mods::named`).
 const PACKS: &str = "identity.accounts.packs.json";
 /// Who is inside just now (`osfr_tools::places`).
@@ -432,6 +438,29 @@ mod tests {
             odd.header = odd.header.seal().unwrap();
             assert!(refused(&odd), "{name:?}");
         }
+    }
+
+    /// What a server before 0.8.0 sends after it went back to a world of a newer one.
+    #[test]
+    fn the_notes_of_a_newer_server_are_let_through_and_stay_behind() {
+        use osfr_tools::{account::{AccountFlags, SlotPolicy}, account_store::AccountStore};
+        let mut sent = world(&[(PLACES, b"{}"), (WORLD_FORMAT, b"{}"), ("guilds.json", b"{}")]);
+        let mut store = AccountStore::new();
+        store.create_account(sha256(b"local"), AccountFlags::NEW_ACCOUNT, SlotPolicy { max_characters: 6 }).unwrap();
+        let path = std::env::temp_dir().join(format!("savesync-notes-{}.json", std::process::id()));
+        store.save(&path).unwrap();
+        sent.files[0] = std::fs::read(&path).unwrap();
+        std::fs::remove_file(&path).unwrap();
+        (sent.header.files[0].size, sent.header.files[0].sha256) = (sent.files[0].len() as u32, hex(&sha256(&sent.files[0])));
+        sent.header = sent.header.seal().unwrap();
+        let sent = Snapshot::decode(&sent.encode().unwrap()).unwrap();
+        let root = std::env::temp_dir().join(format!("savesync-notes-{}", std::process::id()));
+        let device = crate::Device { name: "PC".into(), server: Version(0, 8, 0), login_key: [1; 32] };
+        let here = crate::World::open(&root, device, None).unwrap();
+        here.import(&sent, crate::Replace::IfNewer).unwrap();
+        let there = |name: &str| root.join("state").join(name).exists();
+        assert!(there("guilds.json") && there(accounts::FILE) && !there(PLACES) && !there(WORLD_FORMAT));
+        std::fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]
