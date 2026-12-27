@@ -138,7 +138,8 @@ fn drive(row: u32, speed: f32) -> Race {
     let start = countdown.countdown_started_ms + green.at_ms - countdown.countdown_offset_ms;
     let countdown_poses = kart.tick(start - 1).unwrap();
     let mut sent = kart.tick(start).unwrap();
-    for slot in 1..=7 {
+    let drivers = if row == 277 { 5 } else { 7 };
+    for slot in 1..=drivers {
         let pose = |p: &&Vec<u8>| sub(p) == Some(5) && (p[80] >> 3) & 7 == slot;
         let grid = registered.iter().find(pose).unwrap();
         let mut clock = u32_at(grid, 81);
@@ -616,6 +617,22 @@ fn the_shipped_place_goals_carry_a_placement_requirement() {
     for row in [628, 629, 630, 633, 635, 636, 637, 640, 642, 643, 644, 647, 649, 650] {
         assert!(checked.contains(&row), "row {row} has a gated goal");
     }
+}
+
+/// The video of the Racing Tutorial shows six racers, the player included.
+#[test]
+fn the_racing_tutorial_has_six_racers() {
+    let ai = KartAi::load(&content()).unwrap().unwrap();
+    let tracks = kart_tracks::load(&content()).unwrap();
+    let track = &tracks["sh_kt_track"];
+    let field = |row| ai.field(Some(row), "sh_kt_track", &track.race, track.start_basis()).unwrap();
+    assert_eq!((field(277).count(), field(28).count()), (5, 7));
+    let race = drive(277, 40.0);
+    let counts: Vec<u32> = (race.before_green.iter().chain(&race.after_green))
+        .filter(|f| sub(f) == Some(4))
+        .map(|f| u32_at(f, 4))
+        .collect();
+    assert!(!counts.is_empty() && counts.iter().all(|c| *c == 5), "{counts:?}");
 }
 
 #[test]
