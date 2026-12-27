@@ -111,7 +111,7 @@ const BINDINGS: &[Binding] = &[
         file: "cobblestone_village.json",
         greeting: 140533,
         hash: 317487775,
-        dat_line: 8406,
+        dat_line: 8407,
         guide: BRAWLER_GUIDE,
         guide_line: 90,
         guide_row: "| C1 | Brawler: Bringing Back Brazenfist |",
