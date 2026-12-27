@@ -94,11 +94,15 @@ fn lobby() -> Matches {
 
 /// The client's 94, as `1043dda0` fills it.
 fn new_match(deck: &str, friends_only: bool) -> Vec<u8> {
+    new_match_with(deck, if friends_only { &[1, 3] } else { &[3] })
+}
+
+/// `restrictions`: 1 for friends only, 3 for "Allow Observers".
+fn new_match_with(deck: &str, restrictions: &[i32]) -> Vec<u8> {
     let mut body = sync_command(ADD_GROUPS, 1, [0, 1, 104, 3, 104, 3, 0, 23, 1, 3]);
     for value in [0xFB1, 22, 4, 1, 1, 1, 0xFA5, 22, 4, 6, 1] {
         put_int(&mut body, value);
     }
-    let restrictions: &[i32] = if friends_only { &[1, 3] } else { &[3] };
     put_int(&mut body, restrictions.len() as i32);
     for value in restrictions {
         put_int(&mut body, *value);
@@ -267,12 +271,11 @@ fn a_match_between_friends_is_watched_by_friends_and_only_so_many() {
 
 #[test]
 fn a_match_made_without_allow_observers_is_watched_by_nobody() {
-    let asked = wire::new_match(&new_match("Good", false)).unwrap();
-    assert!(asked.watchable);
-    let mut without = new_match("Good", false);
-    let list = without.windows(8).rposition(|part| part == [1, 0, 0, 0, 3, 0, 0, 0]).unwrap();
-    without[list + 4] = 4;
-    assert!(!wire::new_match(&without).unwrap().watchable);
+    let lists: [(&[i32], bool); 4] = [(&[3], true), (&[1, 3], true), (&[1], false), (&[], false)];
+    for (restrictions, watchable) in lists {
+        let asked = wire::new_match(&new_match_with("Good", restrictions)).unwrap();
+        assert_eq!(asked.watchable, watchable, "{restrictions:?}");
+    }
 
     let mut matches = lobby();
     let (id, _, _) = started(&mut matches);
@@ -350,7 +353,11 @@ fn a_fault_in_one_match_ends_that_match_only() {
     for account in [first, second] {
         assert_eq!((refusals(&said, account), classes(&said, account)), (BROKEN.to_owned(), vec![107, 161]));
     }
-    assert!(classes(&said, KIM).is_empty() && classes(&said, LEO).is_empty());
+    // The others only lose the match they could have watched from their list.
+    for account in [KIM, LEO] {
+        let heard: Vec<_> = said.iter().filter(|said| said.to == account).map(|said| &said.body).collect();
+        assert_eq!(heard, [&wire::unlist(account, id)]);
+    }
     let turn = matches.tables[&other].accounts()[0];
     matches.command(2, turn, &wire::game_command(MOVE, 3, turn, other), SEED);
     assert_eq!(matches.tables[&other].game.as_ref().unwrap().waiting, [false, true]);

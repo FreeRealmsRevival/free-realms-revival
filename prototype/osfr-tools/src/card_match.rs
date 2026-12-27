@@ -1051,7 +1051,8 @@ impl Matches {
                 if see == table.shown.contains(account) {
                     continue;
                 }
-                let running = see && table.game.is_some();
+                // A player who comes back is told by `start_messages`, in the order of a start.
+                let running = see && table.game.is_some() && table.seat(*account).is_none();
                 let body = if see {
                     let players: Vec<(i32, String)> =
                         table.seats.iter().map(|seat| (seat.account, seat.name.clone())).collect();
