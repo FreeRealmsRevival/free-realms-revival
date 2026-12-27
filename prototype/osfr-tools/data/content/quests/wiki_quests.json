@@ -51306,13 +51306,13 @@
       ],
       "rewards": [
         {
-          "coins": 5,
+          "coins": 88,
           "items": [],
           "job_xp": {},
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The battle pays its own prizes."
+              "kind": "wiki",
+              "evidence": "Free Realms Wiki, Quest:A Sweetwater Climb: 88 coins and Brawler's Power Shard of Durability II, which has no row in our item table."
             }
           ]
         }
