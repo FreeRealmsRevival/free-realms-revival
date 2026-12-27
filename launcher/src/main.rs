@@ -2677,12 +2677,11 @@ impl eframe::App for Launcher {
                     match result {
                         Ok((child, responder, realm)) => {
                             self.child = Some((child, responder));
+                            self.message = "Playing on this computer. Your own world stops when you close the game.".into();
+                            self.message += self.modding.told();
                             self.local = Some(realm);
                             self.count_start();
                             self.start_announcer();
-                            self.message =
-                                "Playing on this computer. Your own world stops when you close the game."
-                                    .into();
                             self.tell_size_trouble();
                         }
                         Err(error) if self.runner.takes(&error, &self.starting) => self.message = "The game was not started.".into(),
@@ -2724,6 +2723,7 @@ impl eframe::App for Launcher {
                                 Some(hint) => format!("The game is starting. Keep the launcher open while you play. {hint}"),
                                 None => "The game is starting. Keep the launcher open while you play.".into(),
                             };
+                            self.message += self.modding.told();
                             self.tell_size_trouble();
                         }
                         Err(error) if error.starts_with(UNPROTECTED) => {
