@@ -291,29 +291,39 @@ fn take_optional_locale_id(record: &mut Value, field: &str) -> io::Result<Option
     Ok(Some(id))
 }
 
-/// The game's quest panel draws no line for a goal with a longer id (`opening_journal.rs`), so
-/// a quest numbers its goals 1, 2, 3.
-const MAX_OBJECTIVE_ID: u64 = 999_999;
-
 /// The numbers a quest's record sends as an i32 (`quest_record`). A larger one is refused here,
 /// by name, so that the content's author sees it; at login the quest could only be left out.
 fn check_record_numbers(quest: &Value) -> io::Result<()> {
-    const WIRE: u64 = i32::MAX as u64;
-    let check = |field: &str, value: &Value, max: u64| match value.as_u64() {
-        Some(number) if number > max => Err(io::Error::new(
+    let check = |field: &str, value: &Value| match value.as_u64() {
+        Some(number) if number > i32::MAX as u64 => Err(io::Error::new(
             io::ErrorKind::InvalidData,
-            format!("quest {}: {field} {number} is above {max}", quest["id"]),
+            format!("quest {}: {field} {number} is above {}", quest["id"], i32::MAX),
         )),
         _ => Ok(()),
     };
     for field in ["id", "title_string_id", "description_string_id"] {
-        check(field, &quest[field], WIRE)?;
+        check(field, &quest[field])?;
     }
     for goal in quest["objectives"].as_array().into_iter().flatten() {
-        check("objective id", &goal["id"], MAX_OBJECTIVE_ID)?;
-        check("objective text_string_id", &goal["text_string_id"], WIRE)?;
+        check("objective id", &goal["id"])?;
+        check("objective text_string_id", &goal["text_string_id"])?;
     }
     Ok(())
+}
+
+/// The game's quest panel draws no line for a goal with a longer id (`opening_journal.rs`).
+const MAX_SHOWN_GOAL_ID: u64 = 999_999;
+
+/// One line in the log for a quest that has such goals. It works all the same, so it loads.
+fn warn_unshown_goal(quest: &Value, file: &Path) {
+    let mut goals = quest["objectives"].as_array().into_iter().flatten().filter_map(|goal| goal["id"].as_u64());
+    if let Some(goal) = goals.find(|goal| *goal > MAX_SHOWN_GOAL_ID) {
+        let file = file.file_name().unwrap_or_default().to_string_lossy();
+        eprintln!(
+            "quest_warning file={file} quest {}: goal id {goal} is above {MAX_SHOWN_GOAL_ID}, the game can't show its text",
+            quest["id"]
+        );
+    }
 }
 
 #[derive(Deserialize)]
@@ -1451,6 +1461,7 @@ impl QuestEngine {
                 // A disabled quest is never sent, so its numbers do no harm.
                 if record["enabled"] != Value::Bool(false) {
                     check_record_numbers(&record)?;
+                    warn_unshown_goal(&record, &path);
                 }
                 let object = record
                     .as_object_mut()

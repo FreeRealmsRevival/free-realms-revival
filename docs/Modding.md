@@ -482,8 +482,8 @@ Clothes with a model of their own need `"format": 3`. Your item's `model` is `yo
 ### People and quests
 
 New people go in `server/npcs/your-mod.json` and new quests in `server/quests/your-mod.json`, written like the game's own
-files in those folders. Number a quest's goals 1, 2, 3: the game shows no goal with an `id` above 999999, so the server
-refuses one. A quest also needs a place in a job's list, in `server/jobs.json`:
+files in those folders. Number a quest's goals 1, 2, 3: a goal's `id` must be 999999 or lower, or the game shows no text
+for it. A quest also needs a place in a job's list, in `server/jobs.json`:
 
 ```json
 { "records": [ { "id": "adventurer", "quest_ids": { "$append": [4100001] } } ] }
