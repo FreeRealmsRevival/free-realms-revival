@@ -831,7 +831,7 @@ impl Gameplay {
         let mut guns = None;
         if !arena.waiting_go && fleet.exiting(me).is_none() {
             if let Some(place) = place.filter(|_| playing) {
-                told.extend(fleet.plunder.refloat(me, now_ms, place, &content));
+                told.extend(fleet.plunder.refloat(me, now_ms, place, &content).into_iter().flatten());
                 told.extend(fleet.plunder.release(me, now_ms));
             }
             if flying {
