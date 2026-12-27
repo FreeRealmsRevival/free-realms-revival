@@ -11,6 +11,7 @@ use std::fs;
 use std::net::{TcpListener, UdpSocket};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Output, Stdio};
+use std::sync::atomic::{AtomicU16, Ordering};
 use std::time::{Duration, Instant};
 
 struct Host {
@@ -31,11 +32,15 @@ impl Host {
     fn new(name: &str) -> Self {
         let data = std::env::temp_dir().join(format!("freerealms-cli-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&data);
-        // Three different free ports: all held until the last is known.
-        let game = UdpSocket::bind("127.0.0.1:0").unwrap();
-        let login = UdpSocket::bind("127.0.0.1:0").unwrap();
-        let accounts = TcpListener::bind("127.0.0.1:0").unwrap();
-        let ports = [game.local_addr(), login.local_addr(), accounts.local_addr()].map(|at| at.unwrap().port());
+        // Three free ports below the ones that systems hand out: a bot of another test could get one of those meanwhile.
+        static NEXT: AtomicU16 = AtomicU16::new(0);
+        let ports = loop {
+            let first = 21_000 + (std::process::id() % 100) as u16 * 100 + NEXT.fetch_add(3, Ordering::Relaxed) % 99;
+            let ports = [first, first + 1, first + 2];
+            if ports.iter().all(|port| UdpSocket::bind(("127.0.0.1", *port)).is_ok() && TcpListener::bind(("127.0.0.1", *port)).is_ok()) {
+                break ports;
+            }
+        };
         Self { data, ports }
     }
 
