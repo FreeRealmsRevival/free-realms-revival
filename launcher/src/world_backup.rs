@@ -14,8 +14,9 @@ use zeroize::Zeroizing;
 const KEPT: usize = 5;
 const PROFILE: &str = "local-realm";
 /// In the profile of the own world: this computer's login, and what friends and the list know this server by.
-const PROFILE_FILES: [&str; 4] = ["profile.json", KEY, "realm/server.id", "realm/listing.key"];
+const PROFILE_FILES: [&str; 4] = ["profile.json", KEY, SERVER_ID, "realm/listing.key"];
 const KEY: &str = "key.ed25519";
+const SERVER_ID: &str = "realm/server.id";
 
 /// Before an update. The error says in the player's words why there is no copy, and then nothing may be updated.
 pub fn before_update(root: &Path) -> Result<(), String> {
@@ -77,6 +78,16 @@ pub fn bring_lost_keys(root: &Path, profile: &Path) {
             None => log::warn!("{name} is lost, and only copies of another login have one"),
         }
     }
+    // The login names it too. With a new one the server would refuse that login at every start.
+    let id = profile.join(SERVER_ID);
+    if filled(&id).is_none()
+        && let Ok(Some(server)) = server_of(profile)
+    {
+        match write_back(&server, &id) {
+            Ok(()) => log::info!("{SERVER_ID} was written again from the login"),
+            Err(error) => log::warn!("{SERVER_ID} could not be written again: {error}"),
+        }
+    }
 }
 
 /// What is in the file. `None`: it is lost, or empty.
@@ -88,7 +99,7 @@ fn filled(file: &Path) -> Option<Zeroizing<Vec<u8>>> {
 fn server_of(profile: &Path) -> Result<Option<Vec<u8>>, ()> {
     let login = filled(&profile.join("profile.json")).and_then(|bytes| serde_json::from_slice::<auth::Profile>(&bytes).ok());
     let login = login.map(|login| login.server_identity.to_vec());
-    let id = filled(&profile.join("realm/server.id")).map(|id| id.to_vec());
+    let id = filled(&profile.join(SERVER_ID)).map(|id| id.to_vec());
     if login.is_some() && id.is_some() && login != id { Err(()) } else { Ok(login.or(id)) }
 }
 
@@ -100,20 +111,23 @@ fn known_keys(root: &Path) -> Vec<[u8; 32]> {
     lists.filter_map(|keys| keys.as_array()).flatten().filter_map(|key| serde_json::from_value(key.clone()).ok()).collect()
 }
 
-/// Whole or not at all, and never over a file with something in it.
 fn bring_back(from: &Path, to: &Path) -> io::Result<()> {
-    let bytes = Zeroizing::new(fs::read(from)?);
+    write_back(&Zeroizing::new(fs::read(from)?), to)
+}
+
+/// Whole or not at all, and never over a file with something in it.
+fn write_back(bytes: &[u8], to: &Path) -> io::Result<()> {
     if fs::symlink_metadata(to).is_ok_and(|file| file.is_file() && file.len() == 0) {
         fs::remove_file(to)?;
     }
     // A login with the folder's permissions, as a plain copy has on Windows, is refused at every start.
     if to.ends_with("profile.json") || to.ends_with(KEY) {
-        return auth::write_private(to, &bytes).map_err(io::Error::other);
+        return auth::write_private(to, bytes).map_err(io::Error::other);
     }
     to.parent().map_or(Ok(()), fs::create_dir_all)?;
     let new = platform::beside_new(to)?;
     let mut file = fs::File::create_new(&new)?;
-    let written = file.write_all(&bytes).and_then(|()| file.sync_all());
+    let written = file.write_all(bytes).and_then(|()| file.sync_all());
     drop(file); // Windows renames no open file
     written.and_then(|()| platform::rename_new(&new, to)).inspect_err(|_| {
         let _ = fs::remove_file(&new);

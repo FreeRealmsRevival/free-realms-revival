@@ -558,6 +558,13 @@ mod login_tests {
                 same();
             }
             assert_eq!(fs::read(&id).unwrap(), before);
+            // No copy has the server's id, but the login names it.
+            for keys in savesync::kept_keys(&home.join("server")) {
+                let _ = fs::remove_file(keys.join("profile/realm/server.id"));
+            }
+            fs::remove_file(&id).unwrap();
+            same();
+            assert_eq!(fs::read(&id).unwrap(), before);
             // Copies of an earlier login: this one is for another server, or the world knows another key.
             let mine = fs::read(&login).unwrap();
             let other = auth::Profile { server_identity: [9; 32], ..auth::load_profile(LOCAL_PROFILE).unwrap() };
