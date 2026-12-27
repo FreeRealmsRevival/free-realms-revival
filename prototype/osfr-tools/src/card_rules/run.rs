@@ -404,8 +404,14 @@ impl Run {
             && self.world.number(card, prop::KIND) != kind::EVENT;
         let archetype = |card| self.world.table.archetype(card).unwrap_or(0);
         let (name, way) = if hidden { FACE_DOWN_CARD } else { (archetype(card), action) };
-        let target = (target != 0).then(|| (target, archetype(target)));
-        self.say_others(seat, wire::play(player(seat), self.game, card, name, target, way));
+        let up = self.world.in_play().contains(&target) && self.world.number(target, prop::FACE_DOWN) == 0;
+        for window in [1 - seat, WATCHER] {
+            // A target that lies face down keeps its name from all but its owner.
+            let known = up || self.open.contains(&target) || self.world.owner(target) == window + 1;
+            let target_name = if known { archetype(target) } else { wire::UNKNOWN_CARD };
+            let target = (target != 0).then_some((target, target_name));
+            self.said.push((window, wire::play(player(seat), self.game, card, name, target, way)));
+        }
         if !hidden {
             self.open.insert(card);
         }
