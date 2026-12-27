@@ -5,6 +5,7 @@ use crate::{auth, local, platform};
 use savesync::World;
 use std::{
     fs,
+    io::{self, Write},
     path::{Path, PathBuf},
 };
 
@@ -44,12 +45,34 @@ pub fn bring_lost_keys(root: &Path, profile: &Path) {
         if fs::metadata(&to).is_ok_and(|file| file.len() > 0) {
             continue;
         }
-        let done = to.parent().map_or(Ok(()), fs::create_dir_all).and_then(|()| fs::copy(&from, &to));
-        match done {
-            Ok(_) => log::info!("{name} came back from the last copy of the world"),
+        match bring_back(&from, &to) {
+            Ok(()) => log::info!("{name} came back from the last copy of the world"),
             Err(error) => log::warn!("{name} could not come back: {error}"),
         }
     }
+}
+
+/// Whole or not at all, and never over a file with something in it.
+fn bring_back(from: &Path, to: &Path) -> io::Result<()> {
+    let bytes = zeroize::Zeroizing::new(fs::read(from)?);
+    if bytes.is_empty() {
+        return Err(io::Error::other("the copy is empty too"));
+    }
+    if fs::symlink_metadata(to).is_ok_and(|file| file.is_file() && file.len() == 0) {
+        fs::remove_file(to)?;
+    }
+    // A login with the folder's permissions, as a plain copy has on Windows, is refused at every start.
+    if to.ends_with("profile.json") || to.ends_with("key.ed25519") {
+        return auth::write_private(to, &bytes).map_err(io::Error::other);
+    }
+    to.parent().map_or(Ok(()), fs::create_dir_all)?;
+    let new = platform::beside_new(to)?;
+    let mut file = fs::File::create_new(&new)?;
+    let written = file.write_all(&bytes).and_then(|()| file.sync_all());
+    drop(file); // Windows renames no open file
+    written.and_then(|()| platform::rename_new(&new, to)).inspect_err(|_| {
+        let _ = fs::remove_file(&new);
+    })
 }
 
 #[cfg(test)]

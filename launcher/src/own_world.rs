@@ -429,6 +429,47 @@ pub(crate) mod tests {
         fs::remove_dir_all(root).unwrap();
     }
 
+    /// The launcher ends between the two markers of a world in which the player is no admin.
+    #[test]
+    fn a_role_that_came_with_a_world_survives_a_cut_off_note() {
+        let (root, own) = played("role", "Ari");
+        let enrolled = own.realm.join("enrolled");
+        fs::create_dir(&enrolled).unwrap(); // the write of it fails
+        let world = own.open().unwrap();
+        let _ = fs::remove_file(own.realm.join("admin"));
+        assert!(own.mark(&world, true).is_err());
+        assert!(own.realm.join("admin").is_file());
+        fs::remove_dir(&enrolled).unwrap();
+        own.prepare().unwrap();
+        assert_eq!(asked(&root), "");
+        assert_eq!(fs::read_to_string(enrolled).unwrap(), "7");
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    /// The launcher ended while the first world of a computer came in. PLAY must go on with that world, not
+    /// make an empty one, and must leave the player's account and role in it as they are.
+    #[test]
+    fn play_finishes_a_cut_off_move_before_it_looks_for_an_account() {
+        let (there, theirs) = played("phone", "Ari");
+        let world = theirs.open().unwrap().snapshot().unwrap().unwrap();
+
+        let (here, own) = launcher("cut-off");
+        own.open().unwrap().import(&world, Replace::IfNewer).unwrap();
+        fs::rename(own.server.join("state"), own.server.join("state.ready")).unwrap();
+        fs::remove_file(here.join("asked")).unwrap(); // the check of the world that came in
+        own.prepare().unwrap();
+        assert_eq!(asked(&here), "");
+        assert_eq!(fs::read_to_string(own.realm.join("enrolled")).unwrap(), "7");
+        assert!(own.realm.join("admin").is_file() && own.server.join("state/savesync.json").is_file());
+        [there, here].into_iter().for_each(|root| fs::remove_dir_all(root).unwrap());
+    }
+}
+
+/// Also on Windows, where a login file needs permissions of its own.
+#[cfg(test)]
+mod login_tests {
+    use super::*;
+
     /// The launcher ended after it made the key and before it saved the login. In a process of its own, with
     /// folders of its own.
     #[test]
@@ -479,6 +520,17 @@ pub(crate) mod tests {
                 fs::write(file, before).unwrap();
                 Own::of(&home).map(drop).unwrap();
             }
+            // With a copy of the world they come back, and this computer may read them.
+            osfr_launcher::world_backup::before_update(&home).unwrap();
+            let same = || assert_eq!(Own::of(&home).map(|again| again.key), Ok(own.key));
+            fs::remove_file(&login).unwrap();
+            same();
+            fs::remove_file(&login).unwrap();
+            fs::remove_file(&key).unwrap();
+            same();
+            fs::remove_file(&login).unwrap();
+            empty(&key);
+            same();
             // What is left beside a file of a start that was ended is no obstacle.
             fs::remove_dir_all(home.join("server/state")).unwrap();
             for file in [&login, &key] {
@@ -488,47 +540,16 @@ pub(crate) mod tests {
             Own::of(&home).map(drop).unwrap();
             return;
         }
-        let root = launcher("key").0.canonicalize().unwrap(); // links are refused on the way to a key
-        fs::create_dir_all(root.join("Library/Application Support")).unwrap();
+        let root = std::env::temp_dir().join(format!("osfr-own-key-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&root).unwrap();
+        #[cfg(unix)]
+        let root = root.canonicalize().unwrap(); // links are refused on the way to a key
         let mut child = std::process::Command::new(std::env::current_exe().unwrap());
-        child.args(["--exact", "own_world::tests::a_key_without_its_login_is_used", "--nocapture"]);
-        let out = child.env(HOME, &root).env("HOME", &root).env("XDG_CONFIG_HOME", &root).output().unwrap();
-        assert!(out.status.success(), "{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+        child.args(["--exact", "own_world::login_tests::a_key_without_its_login_is_used", "--nocapture"]);
+        let out = child.env(HOME, &root).env("APPDATA", &root).env("HOME", &root).env("XDG_CONFIG_HOME", &root).output().unwrap();
+        let said = String::from_utf8_lossy(&out.stdout);
+        assert!(out.status.success() && said.contains("1 passed"), "{said}{}", String::from_utf8_lossy(&out.stderr));
         fs::remove_dir_all(root).unwrap();
-    }
-
-    /// The launcher ends between the two markers of a world in which the player is no admin.
-    #[test]
-    fn a_role_that_came_with_a_world_survives_a_cut_off_note() {
-        let (root, own) = played("role", "Ari");
-        let enrolled = own.realm.join("enrolled");
-        fs::create_dir(&enrolled).unwrap(); // the write of it fails
-        let world = own.open().unwrap();
-        let _ = fs::remove_file(own.realm.join("admin"));
-        assert!(own.mark(&world, true).is_err());
-        assert!(own.realm.join("admin").is_file());
-        fs::remove_dir(&enrolled).unwrap();
-        own.prepare().unwrap();
-        assert_eq!(asked(&root), "");
-        assert_eq!(fs::read_to_string(enrolled).unwrap(), "7");
-        fs::remove_dir_all(root).unwrap();
-    }
-
-    /// The launcher ended while the first world of a computer came in. PLAY must go on with that world, not
-    /// make an empty one, and must leave the player's account and role in it as they are.
-    #[test]
-    fn play_finishes_a_cut_off_move_before_it_looks_for_an_account() {
-        let (there, theirs) = played("phone", "Ari");
-        let world = theirs.open().unwrap().snapshot().unwrap().unwrap();
-
-        let (here, own) = launcher("cut-off");
-        own.open().unwrap().import(&world, Replace::IfNewer).unwrap();
-        fs::rename(own.server.join("state"), own.server.join("state.ready")).unwrap();
-        fs::remove_file(here.join("asked")).unwrap(); // the check of the world that came in
-        own.prepare().unwrap();
-        assert_eq!(asked(&here), "");
-        assert_eq!(fs::read_to_string(own.realm.join("enrolled")).unwrap(), "7");
-        assert!(own.realm.join("admin").is_file() && own.server.join("state/savesync.json").is_file());
-        [there, here].into_iter().for_each(|root| fs::remove_dir_all(root).unwrap());
     }
 }
