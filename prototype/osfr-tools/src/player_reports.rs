@@ -246,13 +246,16 @@ impl Book {
         remove_leftovers(file)?;
         let heard = Heard::new(&limits);
         let mut book = Self { file: file.into(), limits, heard, sent: HashMap::new(), looked: now };
-        match book.forget(now) {
-            // Another world has the file just now: `tick` looks again at once.
+        match crate::playing::alone("reports") {
+            Ok(_copies) => {
+                book.forget(now)?;
+                // Before anybody is told that this server takes reports.
+                book.store(None, |_| true)?;
+            }
+            // Another world has the file just now, so it can be written, and is not touched here: `tick` looks at once.
             Err(error) if error.kind() == io::ErrorKind::WouldBlock => book.looked = 0,
-            looked => looked?,
+            Err(error) => return Err(error),
         }
-        // Before anybody is told that this server takes reports.
-        book.store(None, |_| true)?;
         Ok(book)
     }
 
@@ -306,7 +309,7 @@ impl Book {
     pub fn tick(&mut self, now: u64) {
         if now.abs_diff(self.looked) >= HOUR {
             self.looked = now;
-            if let Err(error) = self.forget(now) {
+            if let Err(error) = crate::playing::alone("reports").and_then(|_copies| self.forget(now)) {
                 eprintln!("player reports: {error}");
             }
         }
@@ -314,9 +317,8 @@ impl Book {
 
     /// Delete what is too old, but only if an earlier look saw nearly the same date: an hour ago or longer, and at
     /// most a third of the days a report is kept. A clock that jumps ahead therefore deletes nothing at once. The
-    /// time of the last look is in a file, for servers that never run for an hour.
+    /// time of the last look is in a file, for servers that never run for an hour. The caller holds the file's lock.
     fn forget(&self, now: u64) -> io::Result<()> {
-        let _copies = crate::playing::alone("reports")?;
         let mark = self.file.with_file_name("last-look");
         let last = fs::read_to_string(&mark).ok().and_then(|text| text.trim().parse::<u64>().ok());
         let ago = last.and_then(|last| now.checked_sub(last));
@@ -352,8 +354,8 @@ impl Book {
         written
     }
 
-    /// The file is read again each time, so what the host deletes in it stays deleted. Rows that cannot be read
-    /// stay as they are, whatever their age.
+    /// The caller holds the file's lock. The file is read again each time, so what the host deletes in it stays deleted.
+    /// Rows that cannot be read stay as they are, whatever their age.
     fn store(&self, new: Option<&Report>, keep: impl Fn(&Report) -> bool) -> io::Result<()> {
         let old = match fs::read(&self.file) {
             Err(error) if error.kind() == io::ErrorKind::NotFound => Vec::new(),
