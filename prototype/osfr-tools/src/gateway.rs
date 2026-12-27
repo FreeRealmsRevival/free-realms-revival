@@ -1198,6 +1198,14 @@ impl Gateway {
         }
     }
 
+    /// A world of one's own, which nobody else can join, makes its player an admin. That is no
+    /// reason to put Referee and Enforcer into a new player's job list.
+    pub fn withhold_staff_jobs(&mut self) {
+        if let Some(game) = self.gameplay.as_deref_mut() {
+            game.set_staff_jobs(false);
+        }
+    }
+
     /// (R) Re-read on use so online demotion takes effect in every session.
     /// An unreadable store, missing account or missing role fails closed.
     pub fn refresh_role(&mut self) {

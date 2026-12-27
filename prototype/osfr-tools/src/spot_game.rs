@@ -364,6 +364,7 @@ impl SpotGame {
             // Bounded by `checked_win`; `as` floors a finite score.
             score: score as u32,
             elapsed_seconds: u32::try_from(elapsed).unwrap_or(u32::MAX),
+            moves: None,
         };
         let content = &self.content;
         // `finish` changes nothing on an error.

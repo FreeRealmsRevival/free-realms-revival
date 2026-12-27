@@ -132,6 +132,9 @@ pub struct AiRow {
     /// Multiplies every AI pace on this row; unset is 1.
     #[serde(default)]
     pub pace_scale: Option<f32>,
+    /// How many of the drivers race on this row, from slot 1; unset is all of them.
+    #[serde(default)]
+    pub drivers: Option<u8>,
     #[serde(default)]
     pub rival: Option<Rival>,
 }
@@ -356,7 +359,10 @@ impl KartAi {
                     && r.name_string_id > 0
                     && r.model_id > 0
             });
-            if row.game_id == 0 || !rows.insert(row.game_id) || !scale_ok || !rival_ok {
+            let drivers_ok = row.drivers.is_none_or(|n| {
+                (1..=MAX_AI as u8).contains(&n) && row.rival.as_ref().is_none_or(|r| r.slot <= n)
+            });
+            if row.game_id == 0 || !rows.insert(row.game_id) || !scale_ok || !rival_ok || !drivers_ok {
                 return Err(invalid(format!("invalid kart ai row {}", row.game_id)));
             }
         }
@@ -451,7 +457,8 @@ impl KartAi {
         let right = [f64::from(basis[0]), f64::from(basis[2])];
         let fwd = [f64::from(basis[6]), f64::from(basis[8])];
         let mut racers = Vec::new();
-        for spec in &self.file.racers {
+        let drivers = row_cfg.and_then(|r| r.drivers).unwrap_or(MAX_AI as u8);
+        for spec in self.file.racers.iter().filter(|spec| spec.slot <= drivers) {
             let rival = row_cfg
                 .and_then(|r| r.rival.as_ref())
                 .filter(|r| r.slot == spec.slot);

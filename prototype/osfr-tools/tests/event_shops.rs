@@ -313,7 +313,7 @@ fn unshelved_coin_store_items_are_in_the_window_at_a_safe_price() {
     const ALPINE_HAT: i32 = 79_219;
     const SKATER_BEANIE: i32 = 79_493;
     let added: Vec<_> = rows().into_values().filter(|row| row["coin_shop"] == true).collect();
-    assert_eq!(added.len(), 83);
+    assert_eq!(added.len(), 91);
     let mut shop = shop_from(&stores(), 1_000, 0);
     let window = shop.handle(&[165, 0, 8, 0]).unwrap().replies;
     let list = window.iter().find(|p| p.starts_with(&[165, 0, 9, 0])).unwrap();
@@ -337,6 +337,31 @@ fn unshelved_coin_store_items_are_in_the_window_at_a_safe_price() {
     assert!((1_000 - 270..=1_000 - 243).contains(&shop.inventory().state().coins));
     let again = shop.handle(&[165, 0, 8, 0]).unwrap().replies;
     assert!(again.iter().any(|p| p == list), "still listed when the window opens again");
+}
+
+/// "Buy More Seeds" opens the Coin Shop's seeds: each that grows on the farm is there, for coins only,
+/// and one bought too early waits in the bag, because the farm asks for its level at planting.
+#[test]
+fn every_seed_of_the_farm_is_in_the_coin_shop_and_its_level_counts_at_planting() {
+    let content = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let snapshot: Value = serde_json::from_slice(&fs::read(content.join("startup/snapshot.json")).unwrap()).unwrap();
+    let captured: BTreeSet<i64> = (snapshot["catalogues"]["coin_store"]["static_items"].as_array().unwrap().iter())
+        .map(|row| row["id"].as_i64().unwrap())
+        .collect();
+    let farm = osfr_tools::farm::FarmContent::load(&content).unwrap().unwrap();
+    assert_eq!(farm.crops.len(), 20);
+    let rows = rows();
+    for crop in &farm.crops {
+        let (id, row) = (i64::from(crop.seed_item), &rows[&i64::from(crop.seed_item)]);
+        assert!(captured.contains(&id) || row["coin_shop"] == true, "{id}");
+        let mut shop = shop_from(&stores(), 30, 0);
+        assert!(!shop.handle(&coin_buy(crop.seed_item, 3)).unwrap().changed, "{id}: 30 coins do not pay for three");
+        assert_eq!(shop.inventory().state().coins, 30);
+        assert!(shop.handle(&coin_buy(crop.seed_item, 1)).unwrap().changed, "{id}");
+        assert!([30 - 13, 30 - 11].contains(&shop.inventory().state().coins), "{id}");
+        let planted = osfr_tools::farm::Farm::default().plant(&farm, 1, crop.blueprint);
+        assert_eq!(planted.is_ok(), crop.farm_level == 1, "{id}");
+    }
 }
 
 #[test]

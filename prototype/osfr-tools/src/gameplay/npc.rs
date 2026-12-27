@@ -762,6 +762,9 @@ impl Gameplay {
         if inner.starts_with(&[49, 0, 2, 0]) {
             let (quest_id, accept) = npc_interaction::decode_quest_reply_49_2(inner)
                 .map_err(|_| invalid("invalid quest accept/decline reply"))?;
+            if self.direct_quests && self.opening_quest_ids().contains(&quest_id) {
+                return Ok(None); // `answer_opening_window`
+            }
             let accept = accept && self.present_quest_available(quest_id);
             use super::live_events::TruffleBatch;
             let batch = self.prepare_truffle_batch(quest_id, accept)?;
@@ -862,6 +865,9 @@ impl Gameplay {
         if inner.starts_with(&[49, 0, 14, 0]) {
             let quest_id = npc_interaction::decode_quest_end_reply_49_14(inner)
                 .map_err(|_| invalid("invalid quest end reply"))?;
+            if self.direct_quests && self.opening_quest_ids().contains(&quest_id) {
+                return Ok(None); // `answer_opening_window`
+            }
             let Some(engine) = &self.npc_quests else {
                 return Ok(Some(Outcome::default()));
             };

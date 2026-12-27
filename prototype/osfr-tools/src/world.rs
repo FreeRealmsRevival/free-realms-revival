@@ -1370,6 +1370,9 @@ impl NpcVisibility {
         {
             if engine.entrance(guid).is_none() || !self.content_keys.contains_key(&guid) {
                 self.add_static_actor(guid, &name, name_id, model_id, position, icon);
+                // As the shared view sends it. For an NPC only 35/12 sets actor `+0x145` bit 0x20
+                // (`00962f30`), and the X key passes over whoever lacks it (`00baf6e0`, `0095ffa0`).
+                self.set_cursor(guid, Some(npc_presentation::BATTLE));
             }
         }
         for (guid, marker) in engine.battle_markers() {

@@ -821,6 +821,7 @@ fn verify_reports_are_checked_against_the_board_and_ignored_zero_values() {
         ))
         .unwrap();
     assert!(has_text(&stopped, "OnGameStoppedMsg"));
+    assert!(stopped.replies.iter().any(|packet| packet.starts_with(&[39, 0, 47])), "an empty results page");
     assert!(!engine.active());
     assert_eq!(engine.state().completed, 0);
 }

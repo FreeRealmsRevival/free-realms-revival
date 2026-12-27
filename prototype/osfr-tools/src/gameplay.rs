@@ -2307,6 +2307,10 @@ impl Gameplay {
         if let (Some(id), Some(opening)) = (selected, &self.opening) {
             wanted = wanted.or_else(|| opening.pin(id, character.zone_id, &battle));
         }
+        wanted = wanted.or_else(|| {
+            let (guid, objective_id) = engine.returning_to(selected?)?;
+            crate::quest_journal::way_back(selected?, objective_id, guid, character.zone_id, &npc)
+        });
         self.pin_harley(&mut wanted);
         if let Some(pin) = &mut wanted && pin.quest_id == 3_958_628
             && self.mitch_needs_disguise() && let Some(position) = npc(mitch::MITCH)
@@ -2504,6 +2508,7 @@ impl Gameplay {
         }
         staged.refresh_opening_pickups(self, character.zone_id, &mut out)?;
         staged.append_journal_updates(&before, &mut out)?;
+        staged.follow_opening_answer(inner, &before, character.guid, &mut out)?;
         *self = staged;
         Ok(out)
     }
@@ -4007,6 +4012,9 @@ impl Gameplay {
             }
             return Ok(out);
         }
+        if self.answer_opening_window(inner, character, &mut out)? {
+            return Ok(out);
+        }
         let interaction = if inner.starts_with(&[26, 0, 8, 0]) {
             if inner.len() != 13 || inner[12] > 1 {
                 return Err(invalid("malformed opening interaction"));
@@ -4076,6 +4084,10 @@ impl Gameplay {
                         self.start_tutorial_craft(job, character, now_ms, &mut out)?;
                         return Ok(out);
                     }
+                    if self.direct_quests && let Some(window) = self.opening()?.window(guid) {
+                        out.replies.push(self.opening_window_packet(&window, character.guid)?);
+                        return Ok(out);
+                    }
                     let gather_before = match actor.action {
                         Some(OpeningTrigger::Gather { resource_id }) => {
                             Some((resource_id, self.gather_count(resource_id)))
@@ -4122,29 +4134,7 @@ impl Gameplay {
                     }
                     self.opening_equipment_events(&mut out)?;
                     self.sync_world_stage(&mut out)?;
-                    let pending =
-                        self.opening()?.active_stage().and_then(|stage| {
-                            if stage.giver_guid != guid {
-                                return None;
-                            }
-                            let progress = &self.opening.as_ref()?.state().stages[&stage.id];
-                            if !progress.accepted {
-                                return None;
-                            }
-                            stage.objectives.iter().zip(&progress.counts).find_map(
-                                |(goal, count)| {
-                                    if *count >= goal.required {
-                                        return None;
-                                    }
-                                    match goal.trigger {
-                                        crate::opening::OpeningTrigger::DungeonCompleted {
-                                            encounter_id,
-                                        } => Some(encounter_id),
-                                        _ => None,
-                                    }
-                                },
-                            )
-                        });
+                    let pending = self.pending_opening_cave(guid);
                     if let Some(id) = pending {
                         self.enter_opening_cave(id, character, &mut out)?;
                     } else if selection {
@@ -4339,7 +4329,7 @@ impl Gameplay {
         // F576: only an unlock or a reward changes profiles; a plain footstep scans nothing.
         for reward in result.rewards {
             self.grant_earned(reward.coins, &reward.items, out)?;
-            let xp = self.payout_boost().stars(25);
+            let xp = self.payout_boost().stars(opening_quests::STARS);
             let level = self.active_job_level();
             let profiles = self.profiles_mut()?;
             let previous_xp = profiles

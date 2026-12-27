@@ -227,6 +227,24 @@ pub struct OpeningEngine {
     selected_profile: Option<i32>,
 }
 
+/// The offer (49/1) or end screen (49/13) a person of the campaign opens when talked to.
+#[derive(Clone, Debug)]
+pub struct OpeningWindow {
+    pub quest_id: u32,
+    pub actor: u64,
+    pub ends: bool,
+    /// What the person says in it.
+    pub text_id: u32,
+    pub title_id: u32,
+    pub description_id: u32,
+    pub reward: OpeningReward,
+}
+
+/// Hero's Journal has only the makers' test lines ("It's time to slay the dragon...") where the
+/// others have an offer and an end line, and the original showed a banner alone (video
+/// 3caQP-As968, 318 to 418 s). Talk to Captain Sunspark has no lines, so it opens none (R).
+const UNSPOKEN_TITLES: [u32; 2] = [4419559, 5100609];
+
 /// One objective for the player. The content's own wording is a worker's note in places, and saves
 /// hold its hash, so it is put right here.
 pub fn goal_line(goal: &OpeningObjective, count: u32) -> String {
@@ -528,6 +546,8 @@ impl OpeningEngine {
                     actor.guid == guid && matches!(actor.action,
                         Some(OpeningTrigger::Gather { resource_id: id }) if id == resource_id)
                 }),
+                // Talking to the giver leads into the cave, again after leaving it too.
+                OpeningTrigger::DungeonCompleted { .. } => stage.giver_guid == guid,
                 _ => false,
             }
         };
@@ -550,6 +570,42 @@ impl OpeningEngine {
         Some(if accepted { QuestMarker::TurnIn } else { QuestMarker::Available })
     }
 
+    /// The window talking to this person opens now. The client's texts lie together: the offer
+    /// line one below the title, the end line two above it (`scripts/quest_text_backfill.py`).
+    ///
+    /// (R) The Last Best Hope is offered on purpose, though the original started it by itself about
+    /// 5 s after Hero's Journal and closing the book led into its battle (same video). There the
+    /// player stood in the cave already; ours is moved there, so they are asked first.
+    pub fn window(&self, actor: u64) -> Option<OpeningWindow> {
+        let stage = self.active_stage().filter(|s| !UNSPOKEN_TITLES.contains(&s.title_id))?;
+        let progress = self.state.stages.get(&stage.id)?;
+        let ends = progress.accepted;
+        let ready = if ends {
+            let mut open = (stage.objectives.iter().zip(&progress.counts)).filter(|(goal, n)| **n < goal.required);
+            stage.turnin_guid == actor
+                && open.all(|(goal, _)| {
+                    matches!(goal.trigger, OpeningTrigger::Talk { actor_guid } if actor_guid == actor)
+                })
+        } else {
+            stage.giver_guid == actor
+        };
+        (ready && self.near_actor(actor)).then(|| OpeningWindow {
+            quest_id: stage.id,
+            actor,
+            ends,
+            text_id: if ends { stage.title_id + 2 } else { stage.title_id.saturating_sub(1) },
+            title_id: stage.title_id,
+            description_id: stage.description_id,
+            reward: stage.reward.clone(),
+        })
+    }
+
+    /// The same window, found by the quest an answer names.
+    pub fn window_of(&self, quest_id: u32) -> Option<OpeningWindow> {
+        let stage = self.active_stage().filter(|stage| stage.id == quest_id)?;
+        [stage.giver_guid, stage.turnin_guid].into_iter().find_map(|actor| self.window(actor))
+    }
+
     /// Grows with every step of the story, so a view that drew markers knows they are old.
     pub fn steps(&self) -> u64 {
         let steps = |p: &OpeningProgress| {
@@ -558,9 +614,10 @@ impl OpeningEngine {
         self.state.stages.values().map(steps).sum()
     }
 
-    /// The "Take Me There" pin of a held stage: its open goal, if that has a place. Changing a
-    /// job or dressing has none, as in [`crate::quest_journal::locate`]. `battle` gives the
-    /// marker of a dungeon.
+    /// The "Take Me There" pin of a held stage: its open goal, if that has a place, and whoever
+    /// waits for the player once every goal is done. Changing a job or dressing has none, as in
+    /// [`crate::quest_journal::locate`]. `battle` gives the marker of a dungeon; one without a
+    /// marker is entered through the stage's giver.
     pub fn pin(
         &self,
         quest_id: u32,
@@ -573,6 +630,12 @@ impl OpeningEngine {
             let actor = self.actors().iter().find(|actor| wanted(actor))?;
             Some((actor.guid, actor.zone_id, actor.position))
         };
+        let guide = |guid: u64| actor(&|a| a.guid == guid);
+        if stage.objectives.iter().zip(&progress.counts).all(|(goal, count)| *count >= goal.required) {
+            let (guid, place, position) = guide(stage.turnin_guid)?;
+            let objective_id = stage.objectives.len() as u32;
+            return (place == zone_id).then_some(Pin { quest_id, objective_id, guid, zone_id, position });
+        }
         (1u32..)
             .zip(stage.objectives.iter().zip(&progress.counts))
             .filter(|(_, (goal, count))| **count < goal.required)
@@ -593,7 +656,8 @@ impl OpeningEngine {
                     }
                     OpeningTrigger::Visit { zone_id, position, .. } => Some((0, zone_id, position)),
                     OpeningTrigger::DungeonCompleted { encounter_id } => battle(encounter_id)
-                        .map(|(guid, position)| (guid, crate::world::OPEN_WORLD_ZONE, position)),
+                        .map(|(guid, position)| (guid, crate::world::OPEN_WORLD_ZONE, position))
+                        .or_else(|| guide(stage.giver_guid)),
                     OpeningTrigger::ClassSelected { .. }
                     | OpeningTrigger::CosmeticEquipped { .. }
                     | OpeningTrigger::AbilityUsed { .. } => None,

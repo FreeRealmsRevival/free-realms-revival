@@ -1354,7 +1354,7 @@ impl EncounterEngine {
             } else {
                 goal_progress(d, active)
             };
-            out.replies.extend(card::goal_opened(&card::goal_row(d.objective_id, false, goal)));
+            out.replies.extend(card::goal_opened(&card::own_goal(d, goal)));
             out.replies.extend(card::goal_counted(d.objective_id, count));
         }
         if active.phase == EncounterPhase::Won {

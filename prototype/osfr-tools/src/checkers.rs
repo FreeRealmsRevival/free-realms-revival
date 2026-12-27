@@ -328,6 +328,7 @@ pub(crate) struct Tally {
     captured_kings: u32,
     crowned: u32,
     lost_normal: u32,
+    turns: u32,
 }
 
 impl Tally {
@@ -338,6 +339,7 @@ impl Tally {
         let gone = |side| (before.own(side).count() as u32).saturating_sub(after.own(side).count() as u32);
         let gone_kings = |side| kings(before, side).saturating_sub(kings(after, side));
         let foe = 1 - me;
+        self.turns += 1;
         self.captured += gone(foe);
         self.captured_kings += gone_kings(foe);
         self.crowned += kings(after, me).saturating_sub(kings(before, me));
@@ -430,11 +432,15 @@ pub struct CheckersTable {
 struct Finish {
     won: bool,
     elapsed_seconds: u32,
+    moves: u32,
 }
 
 impl Activity for Finish {
     fn score(&self) -> u32 {
         0
+    }
+    fn moves(&self) -> Option<u32> {
+        Some(self.moves)
     }
     fn finish(&self) -> Option<ActivityFinish> {
         Some(ActivityFinish {
@@ -649,6 +655,7 @@ impl CheckersTable {
             let finish = Finish {
                 won,
                 elapsed_seconds: u32::try_from(elapsed).unwrap_or(u32::MAX),
+                moves: self.tally.turns,
             };
             let wheel = self.runs.current_game_id().and_then(|game| self.wheel(game)).unwrap_or_default();
             let run = match (won, payer) {
@@ -740,6 +747,7 @@ impl CheckersTable {
             let finish = Finish {
                 won,
                 elapsed_seconds: u32::try_from(elapsed).unwrap_or(u32::MAX),
+                moves: tally.turns,
             };
             let grant = win_grant(player);
             let settlement = won.then_some((rewards, &grant));

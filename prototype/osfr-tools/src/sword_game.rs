@@ -490,6 +490,7 @@ impl SwordGame {
             // Bounded by `checked_total`; `as` floors a finite total.
             score: score as u32,
             elapsed_seconds: u32::try_from(elapsed).unwrap_or(u32::MAX),
+            moves: None,
         };
         let wheel = self.wheel().cloned();
         let content = &self.content;
