@@ -89,13 +89,13 @@ fn layers(gpu: &Gpu) -> Result<[View; 5], String> {
     };
     let grass = drawn(gpu, SIDE, |u, v| {
         let k = 0.28 * blades(u, v, 1) + 0.44 * grain(u, v, 52, 2) + 0.28 * grain(u, v, 7, 3);
-        shade([0.38 + 0.12 * grain(u, v, 5, 4), 0.69, 0.22], 0.74 + 0.44 * k, 0.05)
+        shade([0.42 + 0.12 * grain(u, v, 5, 4), 0.60, 0.21], 0.68 + 0.44 * k, 0.05)
     })?;
     let clover = drawn(gpu, SIDE, |u, v| {
         let spot = grain(u, v, 34, 5);
         let k = 0.5 * grain(u, v, 60, 6) + 0.5 * spot;
         let flower = (spot > 0.93) as u8 as f32;
-        let green = shade([0.27, 0.61, 0.24], 0.66 + 0.58 * k, 0.05);
+        let green = shade([0.30, 0.55, 0.22], 0.64 + 0.56 * k, 0.05);
         let white = [0.93, 0.92, 0.86, 0.05];
         std::array::from_fn(|i| green[i] + (white[i] - green[i]) * flower)
     })?;

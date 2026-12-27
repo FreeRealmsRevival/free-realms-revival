@@ -34,23 +34,25 @@ def face(u, v):
     c = mix(c, mul(skin, .62), .55 * clamp((abs(x) - .34) / .22))                    # The cheeks turn away.
     c = mix(c, mul(skin, .70), .45 * clamp((.20 - y) / .12))
     for s in (-1, 1):
-        c = mix(c, (.80, .46, .36), .22 * clamp(1 - math.hypot((x - s * .27) / .13, (y - .40) / .09)))
-        c = mix(c, mul(skin, .55), .60 * clamp(1 - math.hypot((x - s * .165) / .125, (y - .545) / .062)))   # The hollow of the eye.
-        ex, ey = (x - s * .165) / .074, (y - .528 - .010 * s * (x - s * .165) / .074) / .026
+        c = mix(c, (.86, .46, .36), .38 * clamp(1 - math.hypot((x - s * .27) / .13, (y - .40) / .09)))
+        c = mix(c, mul(skin, .68), .55 * clamp(1 - math.hypot((x - s * .165) / .130, (y - .560) / .062)))   # The hollow of the eye.
+        ex, ey = (x - s * .165) / .078, (y - .540 - .006 * s * (x - s * .165) / .078) / .032
         lid = ex * ex + ey * ey
         if lid < 1: c = (.88, .86, .80) if ey < .55 else (.62, .58, .52)
-        if lid < 1 and math.hypot(x - s * .162, (y - .528) * 1.1) < .029: c = (.26, .36, .36)
-        if lid < 1 and math.hypot(x - s * .162, (y - .528) * 1.1) < .014: c = (.06, .05, .05)
-        if 1 <= lid < 1.7: c = (.24, .14, .10) if ey > .25 else mul(skin, .66)
-        brow = .600 + .030 * (1 - ((x - s * .19) / .13) ** 2) - .010 * (abs(x) < .10)
-        if abs(y - brow) < .013 + .008 * (abs(x) < .20) and .075 < s * x < .29: c = (.30, .13, .08)
-        c = mix(c, mul(skin, .60), .5 * clamp(1 - math.hypot((x - s * .052) / .030, (y - .385) / .020)))    # Beside the nose.
-    if abs(x) < .030 and .40 < y < .58: c = mix(c, mul(skin, 1.12), .5)
-    lip = .272 + .5 * x * x
-    if abs(x) < .115 and abs(y - lip) < .0065: c = (.38, .19, .15)
-    elif abs(x) < .095 and lip < y < lip + .020 * (1 - (x / .1) ** 2): c = mix(c, (.66, .36, .30), .8)
-    elif abs(x) < .085 and lip - .028 * (1 - (x / .09) ** 2) < y < lip: c = mix(c, (.76, .46, .38), .8)
-    if abs(x) < .06 and abs(y - .222) < .008: c = mul(skin, .70)
+        if lid < 1 and math.hypot(x - s * .162, (y - .541) * 1.1) < .034: c = mix((.30, .46, .44), (.14, .24, .26), clamp((y - .525) / .035))
+        if lid < 1 and math.hypot(x - s * .162, (y - .541) * 1.1) < .016: c = (.07, .06, .06)
+        if math.hypot(x - s * .162 - .012, y - .553) < .0065: c = (.92, .92, .88)
+        if 1 <= lid < 1.7: c = (.27, .15, .10) if ey > .25 else mul(skin, .76)
+        brow = .612 + .030 * (1 - ((x - s * .185) / .125) ** 2)
+        thick = .015 * clamp((.305 - s * x) / .16) * clamp((s * x - .065) / .03)
+        if thick > .002: c = mix(c, (.36, .16, .09), clamp((thick - abs(y - brow)) / .006 + .4))
+        c = mix(c, mul(skin, .62), .7 * clamp(1 - math.hypot((x - s * .040) / .030, (y - .398) / .016)))    # Beside the nose.
+    if .40 < y < .58: c = mix(c, mul(skin, 1.10), .55 * clamp(1 - abs(x) / .045))
+    lip = .284 + 2.3 * x * x
+    if abs(x) < .135 and abs(y - lip) < .0065: c = (.45, .21, .16)
+    elif abs(x) < .110 and lip < y < lip + .017 * (1 - (x / .115) ** 2): c = mix(c, (.74, .40, .33), .8)
+    elif abs(x) < .100 and lip - .026 * (1 - (x / .105) ** 2) < y < lip: c = mix(c, (.84, .50, .42), .8)
+    c = mix(c, mul(skin, .74), .5 * clamp(1 - math.hypot(x / .07, (y - .232) / .012)))
     return c
 
 
@@ -123,23 +125,23 @@ def make():
     for f in bend(ball((.108, .148, .126), 26, 18), jaw):
         ahead = all(p[2] > -.001 for p, _, _ in f)
         m.add([[(p, n, (.5 + math.atan2(p[0], p[2]) / math.pi, (p[1] + .148) / .296)) for p, n, _ in f]] if ahead else [f], "HEAD", FACE if ahead else SKIN, at, shade=1.05)
-    m.add(bend(ball((.0135, .036, .021), 10, 9), lambda p: (p[0] * (1 - .35 * clamp(p[1] / .04)), p[1], p[2] - .30 * max(p[1], 0))), "HEAD", SKIN, (0, 1.694, .127), turn((1, 0, 0), -9), shade=1.0)
+    m.add(bend(ball((.0130, .027, .013), 12, 9), lambda p: (p[0] * (1 - .55 * clamp(p[1] / .03)), p[1], p[2] - .38 * max(p[1], 0))), "HEAD", SKIN, (0, 1.693, .1235), turn((1, 0, 0), -6), shade=1.0)
     for s in (1, -1):
         m.add(ball((.014, .034, .024), 9, 7), "HEAD", SKIN, (s * .108, 1.695, .0))
     crown = [f for f in ball((.118, .156, .140), 26, 18) if min(p[1] for p, _, _ in f) > (.050 if sum(p[2] for p, _, _ in f) > 0 else -.105)]
     m.add(crown, "HEAD", HAIR, at)
-    for a, low in ((-68, 1.640), (-50, 1.712), (-30, 1.745), (-8, 1.760), (16, 1.750), (38, 1.728), (58, 1.700), (74, 1.640)):       # Hair over the brow.
+    for a, low in ((-68, 1.640), (-50, 1.708), (-30, 1.752), (-8, 1.764), (16, 1.756), (38, 1.730), (58, 1.695), (74, 1.640)):       # Hair over the brow.
         a = math.radians(a)
-        top, tip = (.070 * math.sin(a), 1.806, .080 * math.cos(a)), (.128 * math.sin(a + .1), low, .148 * math.cos(a + .1))
-        m.add(pipe([top, add(mix(top, tip, .55), (.018 * math.sin(a), .008, .018 * math.cos(a))), tip], [.026, .022, .005], 7, 4), "HEAD", HAIR, shade=1.06)
+        top, tip = (.060 * math.sin(a), 1.782, .066 * math.cos(a)), (.128 * math.sin(a + .1), low, .148 * math.cos(a + .1))
+        m.add(pipe([top, add(mix(top, tip, .55), (.016 * math.sin(a), -.004, .016 * math.cos(a))), tip], [.026, .022, .005], 7, 4), "HEAD", HAIR, shade=1.06)
     m.add(ring(.030, .013, 12, 6), "TAIL", STRING, (0, 1.70, -.165), turn((1, 0, 0), 62))
     m.add(pipe([(0, 1.71, -.14), (0, 1.71, -.22), (.01, 1.60, -.27), (.0, 1.44, -.24)], [.022, .044, .040, .005], 9, 5), "TAIL", HAIR)
     # The hat of the job: a broad brim, up at one side, and a feather.
     brim = lambda p: (p[0] * .96, p[1] + .9 * max(0, p[0] - .06) ** 1.35 - .10 * clamp(p[2] / .26) ** 2 * .3, p[2])
     tilt = both(turn((1, 0, 0), -7), turn((0, 0, 1), 4))
-    m.add(bend(lathe([(.120, -.004), (.226, -.012), (.232, .0), (.225, .009), (.122, .013), (.114, .085), (.086, .125), (.0, .122)], 28, 2), brim), "HEAD", HAT, (0, 1.795, -.006), tilt)
-    m.add(bend(lathe([(.125, .012), (.120, .042), (.114, .044)], 28, 2), brim), "HEAD", GOLD, (0, 1.795, -.006), tilt)
-    m.add(put(bend(plate([(.0, 0), (.045, .06), (.050, .17), (.0, .30), (-.030, .17), (-.024, .06)], .012), lambda p: (p[0], p[1], p[2] - 1.6 * p[1] ** 2))), "HEAD", STRING, (.112, 1.825, -.02), both(turn((0, 0, 1), -20), turn((1, 0, 0), -30)), shade=1.1)
+    m.add(bend(lathe([(.120, -.004), (.226, -.012), (.232, .0), (.225, .009), (.122, .013), (.114, .085), (.086, .125), (.0, .122)], 28, 2), brim), "HEAD", HAT, (0, 1.784, -.006), tilt)
+    m.add(bend(lathe([(.125, .012), (.120, .042), (.114, .044)], 28, 2), brim), "HEAD", GOLD, (0, 1.784, -.006), tilt)
+    m.add(put(bend(plate([(.0, 0), (.045, .06), (.050, .17), (.0, .30), (-.030, .17), (-.024, .06)], .012), lambda p: (p[0], p[1], p[2] - 1.6 * p[1] ** 2))), "HEAD", STRING, (.112, 1.814, -.02), both(turn((0, 0, 1), -20), turn((1, 0, 0), -30)), shade=1.1)
 
     for s, side in ((1, "L"), (-1, "R")):
         arm, elbow, hand = (s * .205, SHOULDER - .015, 0), (s * .262, ELBOW, 0), (s * .279, WRIST + .02, .008)
@@ -151,8 +153,8 @@ def make():
         m.add(put(ring(.047, .013, 14, 6), add(elbow, (s * .002, -.035, 0))), f"{side}_ELBOW", GOLD)
         m.add(pipe([mix(elbow, hand, .55), hand], [.050, .056], 11), f"{side}_ELBOW", LEATHER, shade=1.2)
         m.add(ball((.034, .050, .042), 11, 8), f"{side}_HAND", LEATHER, (s * .280, .902, .012), shade=1.2)
-        m.add(ball((.029, .050, .040), 9, 7), f"{side}_HAND", SKIN, (s * .280, .860, .022))
-        m.add(ball((.013, .030, .015), 7, 6), f"{side}_HAND", SKIN, (s * .254, .885, .050), turn((1, 0, 0), -24))
+        m.add(ball((.034, .058, .047), 10, 7), f"{side}_HAND", SKIN, (s * .280, .854, .022))
+        m.add(ball((.0155, .036, .018), 7, 6), f"{side}_HAND", SKIN, (s * .254, .885, .050), turn((1, 0, 0), -24))
         hip, knee, ankle = (s * .088, .95, 0), (s * .10, KNEE, 0), (s * .105, .14, 0)
         m.add(ball((.088, .085, .088), 12, 8), f"{side}_LEG", TROUSERS, (s * .080, .95, 0), shade=.75)
         m.add(pipe([hip, mix(hip, knee, .5), knee], [.094, .098, .086], 12, 3), f"{side}_LEG", TROUSERS, shade=.88)

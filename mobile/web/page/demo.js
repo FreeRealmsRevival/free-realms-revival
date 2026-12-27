@@ -223,8 +223,17 @@ function play(root, canvas, demo, pack, { load, foot, failed, more, size, query 
     b.addEventListener("click", (e) => { if (e.detail === 0) act(); });
     return b;
   };
-  const bars = add("div", "fr-bars", '<div class="fr-job" title="Adventurer"><svg viewBox="0 0 24 24"><path fill="#8a5735" d="M1.500 14.500C5 18 19 18 22.500 14.500c-1.500-.6-3-.4-5 .2L16 7.500c-.4-1.600-2.400-1-4-1s-3.600-.6-4 1L6.500 14.700c-2-.6-3.500-.8-5-.2z"/><path fill="#ffce4a" d="M7 12.300c3 1.300 7 1.300 10 0l.5 2.400c-3.500 1.300-7.500 1.300-11 0z"/><path fill="#46a7e8" d="M16.500 11c-.5-4 1-7 4.500-9 .5 4-1 7.500-4.500 9z"/></svg><b>1</b></div><div class="fr-bar"><i></i><b></b></div><div class="fr-bar fr-energy"><i></i></div>');
-  const [health, energy] = bars.querySelectorAll("i"), healthText = bars.querySelector(".fr-bar b");
+  const who = add("div", "fr-who", `<div class="fr-metal"><svg viewBox="0 0 64 64"><path fill="#5f93c4" d="M0 0h64v64H0z"/><path fill="#86b4db" d="M0 0h64v26C44 34 18 34 0 28z"/>
+    <path fill="#7c2f1b" d="M17 26c-3 12-2 22 2 28h27c3-7 3-18 0-28z"/><path fill="#c98f69" d="M27 44h11v12H27z"/><path fill="#e0ad86" d="M21 28c0 13 4 22 11.500 22S44 41 44 28z"/>
+    <path fill="#7c2f1b" d="M19 33c3-1 5-4 6-7l4 3 5-3 4 3 4-3c1 3 2 6 4 7V22H19z"/><path fill="#fbf6ea" d="M24.500 35.500q3-2 5.500.3-3 2-5.500-.3zM35.500 35.800q2.800-2.300 5.500-.3-2.600 2.300-5.500.3z"/><circle cx="27.500" cy="35.500" r="1.300" fill="#31505a"/><circle cx="38" cy="35.500" r="1.300" fill="#31505a"/>
+    <path fill="none" stroke="#a5573f" stroke-linecap="round" stroke-width="1.300" d="M28.500 43.500c2.500 2 5.500 2 8 0"/><path fill="none" stroke="#c4875f" stroke-width="1.200" d="M33 36.500l1 4-2 .3"/>
+    <path fill="#a3241f" d="M9 64c1-8 8-11 17-12l6.500 5 6.500-5c9 1 15 4 16 12z"/><path fill="#33597a" d="M24 51c5 4 12 4 17 0l1 5c-6 4-13 4-19 0z"/>
+    <path fill="#4a321f" d="M5 22c9 6 45 6 54-3 1 7-9 12-27 12S6 29 5 22z"/><path fill="#6a4a30" d="M18 23c0-9 2-16 6-17 5 2 11 2 16 0 5 1 7 8 7 16-8 4-20 4-29 1z"/><path fill="#c79a4b" d="M18 19c9 4 20 4 29-1v4c-8 4-20 4-29 1z"/><path fill="#3a6e94" d="M45 20c1-8 5-14 12-18 1 9-3 16-10 19z"/></svg></div><span>Adventurer</span><b>1</b>`);
+  const CURL = '<svg class="fr-curl" viewBox="0 0 46 84" aria-hidden="true"><defs><linearGradient id="fr-steel" x2="0" y2="1"><stop stop-color="#fbfdff"/><stop offset=".35" stop-color="#a9b9cd"/><stop offset=".6" stop-color="#75869f"/><stop offset="1" stop-color="#d6e0eb"/></linearGradient></defs><g fill="none" stroke-linecap="round"><path id="fr-curled" stroke="#22314c" stroke-width="13" d="M48 13C24 9 9 24 10 44c1 20 25 27 30 11 3-10-8-16-14-9"/><path stroke="url(#fr-steel)" stroke-width="9" d="M48 13C24 9 9 24 10 44c1 20 25 27 30 11 3-10-8-16-14-9"/></g></svg>';
+  const dock = add("div", "fr-dock", `${CURL}<div class="fr-metal"><div class="fr-bar fr-health"><i></i><b></b></div>
+    <svg class="fr-swords" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="url(#fr-steel)" stroke="#22314c" stroke-width="2"/><circle cx="24" cy="24" r="16.500" fill="#27458c" stroke="#22314c" stroke-width="1.500"/><g stroke-linecap="round" fill="none"><path stroke="#eef4fa" stroke-width="3.600" d="M14.500 13.500L30 30M33.500 13.500L18 30"/><path stroke="#e2a93c" stroke-width="2.800" d="M26 33l7-7M22 33l-7-7M31 31l3.500 3.500M17 31l-3.500 3.500"/></g></svg>
+    <div class="fr-bar fr-energy"><i></i><b></b></div></div>${CURL}`);
+  const [health, energy] = dock.querySelectorAll("i"), [healthText, energyText] = dock.querySelectorAll("b");
   const tracker = add("div", "fr-tracker fr-box");
   const boss = add("div", "fr-boss", '<span></span><div class="fr-bar"><i></i></div>');
   const corner = add("div", "fr-corner");
@@ -367,17 +376,32 @@ function play(root, canvas, demo, pack, { load, foot, failed, more, size, query 
     down() { down.hidden = false; },
     up() { down.hidden = true; },
   };
-  const finish = (paid) => {
-    if (ended) return;
+  /** A box in the middle with the way to the full game, and one to go on here. */
+  const card = (title, html, stay) => {
     ended = true;
     keys.clear();
-    const card = root.appendChild(make("div", "fr-card", `<section class="fr-box" role="dialog" aria-label="The end of the demo"><h1>The warpstone shines!</h1>
-      <div class="fr-pay"${paid ? "" : " hidden"}><span>${paid?.coins} coins</span><span>${paid?.stars} stars</span><span>a little light</span></div>
-      <p>That was one small island of our own. The full game is bigger, uses the original world, and is free as well.</p>
-      <div class="fr-row"><a class="fr-link" target="_top">Get the full game</a><button type="button" class="fr-quiet">Stay a little</button></div></section>`));
+    const card = root.appendChild(make("div", "fr-card", `<section class="fr-box" role="dialog" aria-label="${title}"><h1>${title}</h1>${html}
+      <div class="fr-row"><a class="fr-link" target="_top">Get the full game</a><button type="button" class="fr-quiet">${stay}</button></div></section>`));
     card.querySelector("a").href = more;
     card.querySelector("button").onclick = () => { card.remove(); ended = false; canvas.focus({ preventScroll: true }); };
     card.querySelector("a").focus({ preventScroll: true });
+  };
+  const finish = (paid) => {
+    if (ended) return;
+    card("The warpstone shines!", `
+      <div class="fr-pay"${paid ? "" : " hidden"}><span><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#a86a12"/><circle cx="16" cy="15" r="13" fill="#f6bf3c"/><circle cx="16" cy="15" r="9.500" fill="#e09f22"/><path fill="#fbe08a" d="M16 8l2 4.600 5 .4-3.800 3.300 1.200 4.900L16 18.600l-4.400 2.600 1.200-4.900L9 13l5-.4z"/></svg>${paid?.coins} coins</span><span><svg viewBox="0 0 32 32"><path fill="#1f5fb0" d="M16 1l4.700 9.700L31 12l-7.600 7.300L25.400 30 16 24.800 6.600 30l2-10.700L1 12l10.300-1.300z"/><path fill="#7cc6ff" d="M16 5l3.500 7.200 7.800 1-5.700 5.500 1.400 7.900-7-3.900-7 3.900 1.400-7.900-5.700-5.500 7.800-1z"/></svg>${paid?.stars} stars</span><span><svg viewBox="0 0 32 32"><path fill="#8d9db3" d="M11 3h10v4H11z"/><path fill="#dff1fa" d="M9 7h14l2 6v13q0 4-4 4H11q-4 0-4-4V13z"/><circle cx="16" cy="19" r="8" fill="#ffd98a"/><circle cx="16" cy="19" r="4.500" fill="#ffab2e"/></svg>a little light</span></div>
+      <p>That was one small island of our own. The full game is bigger, uses the original world, and is free as well.</p>`, "Stay a little");
+  };
+  /** Said once: five seconds of play with fewer than eight pictures in each. */
+  let slow = { frames: 0, seconds: -1 };
+  const crawl = (seconds) => {
+    if (!slow || !begun || ended || talk) return;
+    slow.seconds += Math.min(seconds, 2);
+    slow.frames += slow.seconds > 0;
+    if (slow.seconds < 5) return;
+    const crawls = slow.frames / slow.seconds < 8;
+    slow = crawls ? null : { frames: 0, seconds: 0 };
+    if (crawls) card("This is hard work here", "<p>The browser draws the island very slowly on this computer. Often it helps to turn on hardware acceleration in its settings, or to use another browser.</p>", "Play anyway");
   };
 
   // --- each frame
@@ -387,13 +411,14 @@ function play(root, canvas, demo, pack, { load, foot, failed, more, size, query 
     health.style.transform = share(seen.health);
     healthText.textContent = `${seen.health[0]} / ${seen.health[1]}`;
     energy.style.transform = share(seen.energy);
+    energyText.textContent = `${seen.energy[0]} / ${seen.energy[1]}`;
     seen.rest.forEach((rest, i) => {
       slots[i].style.setProperty("--rest", Math.min(1, rest / RESTS[i]).toFixed(3));
       slots[i].classList.toggle("fr-poor", seen.energy[0] < COSTS[i]);
     });
     ask.hidden = !seen.talk || !!talk || ended;
-    skills.style.visibility = talk ? "hidden" : "";
-    hint.style.visibility = talk ? "hidden" : "";
+    skills.style.visibility = dock.style.visibility = talk ? "hidden" : "";
+    hint.style.visibility = talk || !ask.hidden ? "hidden" : "";
     const here = new Set();
     let big = null;
     for (const mark of seen.marks) {
@@ -439,6 +464,7 @@ function play(root, canvas, demo, pack, { load, foot, failed, more, size, query 
       const [width, height] = size();
       if (width !== w || height !== h) demo.resize(([w, h] = [width, height])[0], height);
       const dt = Math.min((now - last) / 1000, 1);
+      crawl((now - last) / 1000);
       last = now;
       if (times.push(dt) > 600) times.shift();
       const has = (k) => +keys.has(k);

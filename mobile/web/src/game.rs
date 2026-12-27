@@ -416,7 +416,10 @@ impl Demo {
         if self.gaze > 0.0 {
             let way = self.lamp_at - self.me.feet;
             let near = 1.0 - (-2.2 * dt).exp();
-            self.look.x += actor::turn_between(self.look.x, way.z.atan2(way.x)) * near;
+            let there = way.z.atan2(way.x);
+            // A little past it, or the player's hat stands before it.
+            self.look.x += actor::turn_between(self.look.x, there + 0.30) * near;
+            self.me.yaw += actor::turn_between(self.me.yaw, there) * near;
             self.look.y += (0.02 - self.look.y) * near;
         }
         self.distance = (self.distance * zoom.clamp(0.5, 2.0)).clamp(3.0, 14.0);
