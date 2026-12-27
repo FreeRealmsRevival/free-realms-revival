@@ -1313,6 +1313,20 @@ impl Fight {
         !self.place.open_world
     }
 
+    /// Its `died` rule makes this actor give up (`yield`): beaten, it still stands there and may speak.
+    pub(super) fn gives_up(&self, index: usize) -> bool {
+        let slot = &self.roster[index];
+        let own = self.actors.get(&slot.key).and_then(|row| row.behaviour.as_ref());
+        own.or_else(|| self.resolved.get(&slot.kind)?.behaviour.as_ref())
+            .and_then(|b| b.get("rules")?.as_array())
+            .is_some_and(|rules| rules.iter().any(|rule| {
+                rule["when"].get("died").is_some()
+                    && rule["do"].as_array().is_some_and(|acts| {
+                        acts.iter().any(|act| act == "yield" || act.get("yield").is_some())
+                    })
+            }))
+    }
+
     pub fn knockouts(&self) -> u32 {
         self.rules.knockouts.unwrap_or(match self.kind {
             Kind::Battle => BATTLE_KNOCKOUTS,

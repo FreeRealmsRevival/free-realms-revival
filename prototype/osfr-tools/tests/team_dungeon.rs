@@ -786,3 +786,37 @@ fn a_stunned_enemy_hears_a_signal_when_it_can_act_again() {
     assert!(!asleep(&rig), "answered after the stun");
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// Lukov is freed, not killed: his farewell comes after the goal, when the run calls him beaten.
+/// An enemy that does not give up is gone and says nothing.
+#[test]
+fn who_gave_up_still_speaks_to_the_whole_group() {
+    for (gives_up, heard) in [(true, 1), (false, 0)] {
+        let mut fight = dungeon(json!({}));
+        if gives_up {
+            fight["kinds"]["chief"]["behaviour"] = json!({"rules": [
+                {"id": "freed", "when": {"died": {}}, "once": true, "do": [{"yield": {}}]}]});
+        }
+        fight["script"].as_array_mut().unwrap().push(json!({
+            "id": "farewell", "when": {"objective_done": {"id": "chief"}}, "once": true,
+            "do": [{"say": {"text_id": 7_549_001, "how": "green"}, "on": "actor:chief", "wait_ms": 500}]}));
+        let (dir, engine) = engine_with(&[fight]);
+        let mut rig = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10), (BRAWLER, 10)]).unwrap();
+        rig.wait(300).unwrap();
+        first_room(&mut rig);
+        hold_levers(&mut rig);
+        rig.wait(300).unwrap();
+        defeat(&mut rig, &[0], "chief");
+        let chief = guid(&rig, "chief");
+        let mut lines = [0; 2];
+        for _ in 0..20 {
+            rig.step(100).unwrap();
+            for (seat, lines) in rig.seats.iter().zip(&mut lines) {
+                *lines += seat.replies.iter().filter(|p| p.starts_with(&[15, 0, 4, 0])
+                    && p[4..12] == chief.to_le_bytes() && p[12..16] == 7_549_001_i32.to_le_bytes()).count();
+            }
+        }
+        assert_eq!(lines, [heard; 2], "gives up: {gives_up}");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+}

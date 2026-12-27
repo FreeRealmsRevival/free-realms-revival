@@ -82,14 +82,14 @@ impl Held {
 
 /// An enemy-side packet every member's client needs, and no packet about the acting player
 /// (the arena names the player's own actor 1, which is a different character on each client):
-/// enemy health, spawn, removal, effects, motion, animation and the boss bar, and the objective
-/// count. Window dressing for one member (damage popups, results, wheel) is not.
+/// enemy health, spawn, removal, effects, motion, animation and the boss bar, what an actor says,
+/// an enemy that gives up (35/28, and 35/11 for its map dot), and the objective count. Window dressing for one member (damage popups, results, wheel) is not.
 fn public_reply(inner: &[u8]) -> bool {
     let (offset, listed) = match inner.get(..4) {
         Some([125, 0, ..]) => (2, true),
         Some([35, 0, 3, 0]) => (6, true),
-        Some([35, 0, 12, 0]) => (8, true), // after the i32 count
-        Some([35, 0, 2 | 5 | 8 | 16, 0] | [32, 0, 9, 0]) => (4, true),
+        Some([35, 0, 11 | 12, 0]) => (8, true), // after the i32 count
+        Some([35, 0, 2 | 5 | 8 | 16 | 28, 0] | [32, 0, 9, 0] | [15, 0, 4, 0]) => (4, true),
         Some([45, 0, 1 | 2, _]) => return true,
         _ => (0, false),
     };
@@ -505,6 +505,16 @@ mod public_reply_tests {
         let step = osfr_tools::world_events::piece_052::movement_packet;
         assert!(!public_reply(&step(acade, [0.; 3], [0., 0., 1.])));
         assert!(public_reply(&step(0x4f50_454e_0000_0007, [0.; 3], [0., 0., 1.])));
+    }
+
+    /// Ten bots freed Lukov on a real server: only the one with the last hit heard him.
+    #[test]
+    fn last_words_and_giving_up_reach_the_whole_group() {
+        let enemy = 0x4f50_454e_0000_0007;
+        for (head, pad) in [([15, 0, 4, 0], 0), ([35, 0, 28, 0], 0), ([35, 0, 11, 0], 4)] {
+            assert!(public_reply(&packet(head, pad, enemy)), "enemy {head:?}");
+            assert!(!public_reply(&packet(head, pad, 1)), "the acting player {head:?}");
+        }
     }
 
     #[test]
