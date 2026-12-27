@@ -807,7 +807,7 @@ fn shipped_achievement_rules_join_every_title_by_name() {
 const WAITING: &[(&str, &str)] = &[
     ("quest_title", "the wiki questline's last quest has no record in the quest files"),
     ("enemy_missing", "no enemy of that name exists in the enemy or fight files"),
-    ("questline", "the questline has no quest records yet"),
+    ("questline", "the client holds only the achievement's own text (Global.Text 441609 to 441612)"),
     ("pvp_duel_won", "there is no player-versus-player duel"),
     ("pvp_duel_won_with_gleam", "no PvP duel and no Gleam Strength buff"),
     ("pvp_duel_won_with_gloam", "no PvP duel and no Gloam Power buff"),
