@@ -27,23 +27,31 @@ fn share_lone_runs(server: &mut Server) {
     }
 }
 
+/// (R) So often a player is asked back into a run, when they give no answer.
+const MOST_ASKED: u8 = 3;
+
 /// Who let the invitation back run out is asked again; who answered it is not (`encounter_invites`).
 fn forget_unanswered(server: &mut Server, now_ms: u64) {
     for instance in server.membership.arena_instances() {
-        let Some(arena) = server.membership.arena(instance).filter(|arena| !arena.back.is_empty()) else { continue };
-        let mut arena = arena.clone();
-        let missed: Vec<u64> = (arena.back.iter().copied())
-            .filter(|&guid| {
-                let row = server.membership.invites_mut().live(guid, now_ms);
-                !row.is_some_and(|row| row.run == instance)
-            })
-            .collect();
+        let Some(asked) = server.membership.arena(instance).map(|arena| &arena.back).filter(|back| !back.is_empty()) else {
+            continue;
+        };
+        let mut missed: Vec<u64> = asked.iter().copied().collect();
+        missed.retain(|&guid| {
+            let row = server.membership.invites_mut().live(guid, now_ms);
+            !row.is_some_and(|row| row.run == instance)
+        });
         if missed.is_empty() {
             continue;
         }
+        let Some(mut arena) = server.membership.arena(instance).cloned() else { continue };
         for guid in missed {
             arena.back.remove(&guid);
-            arena.away.insert(guid);
+            let times = arena.missed.entry(guid).or_default();
+            *times += 1;
+            if *times < MOST_ASKED {
+                arena.away.insert(guid);
+            }
         }
         server.membership.install_arena(instance, arena);
     }

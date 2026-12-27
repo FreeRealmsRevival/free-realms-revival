@@ -243,6 +243,46 @@ fn a_player_who_left_the_keyboard_does_not_keep_the_others_on_the_ground() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+/// Standing where the team needs somebody is no sign of life; a turn is one.
+#[test]
+fn a_player_away_from_the_keyboard_on_a_wanted_place_does_not_keep_the_others_down() {
+    let (dir, _, mut rig) = group(json!({"lives_per_player": 0}), 3);
+    first_room(&mut rig);
+    knock_out(&mut rig, 1);
+    knock_out(&mut rig, 2);
+    rig.seats[0].at = [40., 0., -6.];
+    for turn in 0..45_u8 {
+        rig.act(0, |engine, now| {
+            engine.stands([40., 0., -6.], [f32::from(turn), 0., 1.], now);
+            Ok(Default::default())
+        }).unwrap();
+        rig.wait(1_000).unwrap();
+    }
+    assert_eq!(state(&rig, "levers"), GoalState::Active, "one is not enough");
+    assert_eq!(rig.run().unwrap().team_restarts(), 0, "somebody is there");
+    rig.wait(25_000).unwrap();
+    assert_eq!(rig.run().unwrap().team_restarts(), 0);
+    rig.wait(20_000).unwrap();
+    assert_eq!(rig.run().unwrap().team_restarts(), 1, "nobody is there");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn the_last_life_stays_with_who_took_it() {
+    let (dir, _, mut rig) = group(json!({"lives_per_player": 1}), 3);
+    for _ in 0..2 {
+        knock_out(&mut rig, 0);
+        rig.wait(20_000).unwrap();
+        assert!(rig.seats[0].engine.player_health().0 > 0);
+    }
+    knock_out(&mut rig, 0);
+    knock_out(&mut rig, 1);
+    rig.wait(20_000).unwrap();
+    assert!(rig.seats[0].engine.player_health().0 > 0, "the third life was theirs");
+    assert_eq!(rig.seats[1].engine.player_health().0, 0);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 #[test]
 fn leaving_and_coming_back_is_no_way_to_stand_up() {
     let (dir, engine, mut rig) = group(json!({"lives_per_player": 0}), 2);

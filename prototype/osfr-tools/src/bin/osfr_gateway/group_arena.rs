@@ -189,6 +189,7 @@ pub(super) fn prepare(
 pub(super) fn attach(membership: &mut World, mut arena: SharedArena, run: i32, joiner: u64, now_ms: u64) {
     arena.wake(now_ms);
     arena.back.remove(&joiner);
+    arena.missed.remove(&joiner);
     arena.members.insert(joiner);
     membership.install_arena(run, arena);
 }

@@ -136,6 +136,9 @@ pub struct Holding {
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct Part {
     acted: Option<u64>,
+    /// Their last sign of life: a blow, a click, a step, a turn, a hit taken. Only standing where the
+    /// team needs somebody is none, though it counts for the pay.
+    awake: Option<u64>,
     fought_ms: u64,
 }
 
@@ -200,6 +203,10 @@ impl TeamRun {
         self.parts.entry(who).or_default().acted = Some(now_ms);
     }
 
+    fn woke(&mut self, who: u64, now_ms: u64) {
+        self.parts.entry(who).or_default().awake = Some(now_ms);
+    }
+
     fn count_time(&mut self, elapsed: u64, now_ms: u64) {
         let within = |part: &Part, ms: u64| part.acted.is_some_and(|at| now_ms.saturating_sub(at) < ms);
         if !self.parts.values().any(|part| within(part, FIGHT_MS)) {
@@ -217,8 +224,8 @@ impl TeamRun {
     fn nobody_fights(&self, party: impl Iterator<Item = u64>, size: usize, now_ms: u64) -> bool {
         let standing: Vec<u64> = party.filter(|who| !self.down.contains(who)).collect();
         !self.down.is_empty() && self.down.len() + standing.len() >= size && standing.iter().all(|who| {
-            let acted = self.parts.get(who).and_then(|part| part.acted);
-            acted.is_none_or(|at| now_ms.saturating_sub(at) >= FIGHT_MS)
+            let awake = self.parts.get(who).and_then(|part| part.awake);
+            awake.is_none_or(|at| now_ms.saturating_sub(at) >= FIGHT_MS)
         })
     }
 
@@ -345,6 +352,22 @@ impl EncounterEngine {
         let me = self.my_guid();
         if let Some(run) = self.run.run.as_mut().filter(|run| run.team().is_some()) {
             run.bind.team.acted(me, now_ms);
+            run.bind.team.woke(me, now_ms);
+        }
+    }
+
+    /// Where this player stands and looks. A step or a turn shows that somebody is there.
+    pub fn stands(&mut self, at: [f32; 3], facing: [f32; 3], now_ms: u64) {
+        let old = self.fight_state.seen.stands.replace((at, facing));
+        if old.is_some_and(|old| old != (at, facing)) {
+            self.woke(now_ms);
+        }
+    }
+
+    pub(in crate::encounter) fn woke(&mut self, now_ms: u64) {
+        let me = self.my_guid();
+        if let Some(run) = self.run.run.as_mut().filter(|run| run.team().is_some()) {
+            run.bind.team.woke(me, now_ms);
         }
     }
 
@@ -365,9 +388,11 @@ impl EncounterEngine {
     pub(super) fn team_lets_stand(&mut self) -> bool {
         let me = self.my_guid();
         let Some(run) = self.run.run.as_mut() else { return true };
-        let Some(team) = run.team() else { return true };
-        // `falls` already counts this one: the last life is theirs while it is not exceeded.
-        let spent = run.bind.team.falls > team.lives_per_player * u32::from(run.group.max(1));
+        if run.team().is_none() {
+            return true;
+        }
+        // Who took the last life keeps it, whoever falls after them.
+        let spent = run.bind.team.fallen.contains(&me);
         // Behind the open door the fight is won, and nobody has to lie there for it.
         if !run.exit_open && (run.bind.team.wipe.is_some() || spent) {
             return false;

@@ -40,6 +40,8 @@ pub struct SharedArena {
     pub away: BTreeSet<u64>,
     /// Members who were asked back in: they need no party for it.
     pub back: BTreeSet<u64>,
+    /// How often each of them let that question run out.
+    pub missed: BTreeMap<u64, u8>,
     /// Everybody lost their connection: nothing moves since then, until one of them is back.
     pub(super) kept_since: Option<u64>,
     /// When the last such wait began.
@@ -160,6 +162,7 @@ impl EncounterEngine {
             sessions: BTreeMap::new(),
             away: BTreeSet::new(),
             back: BTreeSet::new(),
+            missed: BTreeMap::new(),
             kept_since: None,
             waited_since: None,
             faulted: false,
@@ -268,6 +271,7 @@ impl EncounterEngine {
     /// Enemy damage the shared run dealt this member (its own health, knockout and results).
     pub fn receive_arena_damage(&mut self, damage: u32, now_ms: u64) -> EncounterOutcome {
         let mut out = EncounterOutcome::default();
+        self.woke(now_ms);
         self.take_enemy_damage(damage, now_ms, &mut out);
         self.present_results(now_ms, &mut out);
         out

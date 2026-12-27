@@ -153,7 +153,10 @@ fn answer(
     };
     if !reply.accept || world.social.ignores_either(guid, row.inviter) {
         membership.invites_mut().answer(guid, now_ms); // The party is not touched.
-        not_back(membership, row.run, guid);
+        // (R) The client may say no by itself when its countdown ends: that is no answer.
+        if row.deadline_ms.saturating_sub(now_ms) > LAST_MOMENT_MS {
+            not_back(membership, row.run, guid);
+        }
         return Ok(());
     }
     // Who lost the connection in that run may go back into it, party or not.
@@ -200,6 +203,9 @@ fn answer(
     }
     Ok(())
 }
+
+/// (R) A no this close to the end of the countdown may be the client's own.
+const LAST_MOMENT_MS: u64 = 2_000;
 
 /// The question whether they come back into this team dungeon is answered.
 fn not_back(membership: &mut World, run: i32, guid: u64) {

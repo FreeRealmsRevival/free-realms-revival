@@ -185,6 +185,30 @@ fn who_missed_the_way_back_is_asked_again_and_who_said_no_is_not() {
     assert!(!rig.has_invite(B), "no is an answer");
 }
 
+/// The client may answer no by itself when its countdown ends. Three questions are enough.
+#[test]
+fn a_no_at_the_last_moment_is_no_answer_and_the_questions_have_an_end() {
+    let mut rig = Rig::party_with_fight(2, &dungeon(10, 180));
+    let run = rig.starts_battle(A);
+    joins(&mut rig, B, run);
+    rig.pump(Duration::from_millis(400));
+    rig.disconnect(B);
+    rig.until("A alone", |rig| members(rig, run) == Some(BTreeSet::from([A])));
+    rig.reconnect(B);
+    rig.until("the first question", |rig| rig.has_invite(B));
+    rig.host(|s| s.test_advance_clock(29_000));
+    rig.answers(B, Reply { accept: false, ..yes(B) });
+    rig.pump(Duration::from_millis(600));
+    rig.host(|s| s.test_advance_clock(5_000));
+    rig.pump(Duration::from_millis(300));
+    assert!(rig.has_invite(B), "the second question");
+    rig.host(|s| s.test_advance_clock(31_000));
+    rig.until("the third question", |rig| rig.has_invite(B));
+    rig.host(|s| s.test_advance_clock(31_000));
+    rig.pump(Duration::from_millis(600));
+    assert!(!rig.has_invite(B), "no fourth one");
+}
+
 #[test]
 fn nobody_is_asked_back_in_by_people_they_blocked() {
     let mut rig = Rig::party_with_fight(2, &dungeon(10, 180));

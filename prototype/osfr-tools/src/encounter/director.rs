@@ -179,6 +179,8 @@ pub(super) struct Seen {
     /// This player's first step in the run is done.
     pub(super) inside: bool,
     pub(super) restarts: u32,
+    /// Where this player stood and looked at the last step.
+    pub(super) stands: Option<([f32; 3], [f32; 3])>,
 }
 
 /// The engine's own slot for the run in progress (session only, like the arena clocks). A
