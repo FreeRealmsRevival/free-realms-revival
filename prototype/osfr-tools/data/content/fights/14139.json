@@ -7,7 +7,7 @@
   "icon_id": 11409,
   "difficulty": 2,
   "entry": {"starter": {"definition": "orchid", "at": [-1063.5, 17.4, -1214.5], "roam": 0}, "quest_ids": [3958735], "min_combat_level": 4},
-  "place": {"zone": 1291, "arena": "ss_nekark_cave", "arrive": [226, 12.41, 171], "heading": [0.2, 0, 1], "exit_door": [224.5, 12.6, 172]},
+  "place": {"zone": 1291, "arena": "ss_nekark_cave", "arrive": [226, 12.41, 171], "heading": [0.2, 0, 1], "exit_door": [224.5, 12.6, 172], "exit_requires_use": true},
   "rules": {
     "knockouts": 5,
     "group_max": 4,

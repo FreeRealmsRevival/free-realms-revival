@@ -7,7 +7,7 @@
   "icon_id": 9555,
   "difficulty": 3,
   "entry": {"starter": {"definition": "queen", "at": [-635.7705, 2.445744, 247.195], "roam": 0}, "quest_ids": [3958748], "min_combat_level": 5},
-  "place": {"zone": 1292, "arena": "FabledRealms", "arrive": [-622, 2.7, 247], "heading": [-1, 0, 0], "exit_door": [-613, 3.3, 246]},
+  "place": {"zone": 1292, "arena": "FabledRealms", "arrive": [-622, 2.7, 247], "heading": [-1, 0, 0], "exit_door": [-613, 3.3, 246], "exit_requires_use": true},
   "rules": {
     "knockouts": 5,
     "group_max": 4,

@@ -7,7 +7,7 @@
   "icon_id": 9555,
   "difficulty": 2,
   "entry": {"starter": {"definition": "king", "at": [-122.85, -45.91, -1382.31], "roam": 0}, "quest_ids": [3958731], "min_combat_level": 3},
-  "place": {"zone": 1248, "arena": "ss_random_encounter_01", "arrive": [139.16, 0.29, 143.9], "exit_door": [143.29, 0.49, 156.34]},
+  "place": {"zone": 1248, "arena": "ss_random_encounter_01", "arrive": [139.16, 0.29, 143.9], "exit_door": [143.29, 0.49, 156.34], "exit_requires_use": true},
   "rules": {
     "knockouts": 5,
     "group_max": 4,
