@@ -211,17 +211,25 @@ fn pick(chosen: Option<(u64, f32)>, near: Option<(u64, f32)>) -> Option<u64> {
     who.map(|(guid, _)| guid)
 }
 
+/// Whether the player went away from the one they tapped, to somebody else or far enough.
+pub(super) fn left(game: &Game, chosen: u64) -> bool {
+    let near = beside(game, None).first().map(|(_, guid)| *guid);
+    let with = |guid: u64| Some((guid, away(game, guid)?));
+    pick(with(chosen), near.and_then(with)) != Some(chosen)
+}
+
+fn away(game: &Game, guid: u64) -> Option<f32> {
+    let person = game.person(guid)?;
+    Some(Vec2::new(person.feet.x - game.player.feet.x, person.feet.z - game.player.feet.z).length())
+}
+
 impl Talk {
     /// Whom the action button is about: the one the player tapped, unless they went on to somebody else.
     fn meant(&self, game: &Game) -> Option<u64> {
-        let away = |guid: u64| {
-            let person = game.person(guid)?;
-            Some(Vec2::new(person.feet.x - game.player.feet.x, person.feet.z - game.player.feet.z).length())
-        };
         let walks = game.desk.mode() == Mode::Walk && !game.desk.goals;
         let near = if walks { beside(game, self.held).first().map(|(_, guid)| *guid) } else { None };
         let chosen = game.desk.selected.filter(|guid| game.person(*guid).is_some_and(|person| person.actor.interactable));
-        let with = |guid: Option<u64>| guid.and_then(|guid| Some((guid, away(guid)?)));
+        let with = |guid: Option<u64>| guid.and_then(|guid| Some((guid, away(game, guid)?)));
         pick(with(chosen), with(near))
     }
 

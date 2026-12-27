@@ -11,7 +11,7 @@ use crate::{
     classic::{self, Socket},
     ui::{Edge, GAP, ROW, Spot, Ui},
 };
-use super::talk::REACH;
+use super::talk::{REACH, left};
 use freerealms_net::{
     Event, text,
     wire::{
@@ -726,7 +726,8 @@ impl Feature for Combat {
     fn action(&self, game: &Game) -> Option<Action> {
         let chosen = game.desk.selected.and_then(|guid| self.foe(guid));
         let fight = || Action { word: "Fight".into(), icon: Some(Icon::file("icon_UI_context_fight01_64.dds")), ..Action::default() };
-        if chosen.is_some_and(Foe::starts) {
+        let gone = game.desk.selected.is_some_and(|guid| left(game, guid));
+        if chosen.is_some_and(Foe::starts) && !gone {
             let person = game.desk.selected.and_then(|guid| game.person(guid));
             let name = person.map_or_else(String::new, |person| person.actor.shown());
             return Some(Action { name, who: game.desk.selected, ..fight() });
