@@ -36,6 +36,9 @@ pub use repeat::{QuestRepeat, Repeats};
 
 pub(crate) const TRUFFLE_SHUFFLE: u32 = 3_958_181;
 const SMITHY_MERCHANDISE: u32 = 3_020_003;
+/// Show Promoter and Nature's Cure: the same errand to several people.
+const FLIERS: u32 = 3_958_110;
+const SNEEZING_UNICORNS: u32 = 3_958_849;
 const BAG_HAND_INS: [u32; 4] = [TRUFFLE_SHUFFLE, 3_010_032, 3_150_021, 3_160_034];
 
 pub(crate) fn inventory_turnin(quest_id: u32) -> bool {
@@ -730,6 +733,13 @@ impl QuestDefinition {
                 // Missing Patrol, Gailug, the Bat Cave and Noggle: distinct
                 // sites in any order, then the report. Never count a respawn twice.
                 while matches!(goals.get(end).map(|g| &g.kind), Some(ObjectiveKind::CollectNode { .. })) {
+                    end += 1;
+                }
+            } else if matches!(self.id, FLIERS | SNEEZING_UNICORNS)
+                && matches!(goals[first].kind, ObjectiveKind::TalkToNpc { .. })
+            {
+                // One goal for each person, in any order; nobody counts twice. The giver is last.
+                while matches!(goals.get(end).map(|g| &g.kind), Some(ObjectiveKind::TalkToNpc { npc_id }) if *npc_id != self.giver_npc_id) {
                     end += 1;
                 }
             } else if (inventory_turnin(self.id) || (first == 0 && self.id == SMITHY_MERCHANDISE))
@@ -4099,6 +4109,10 @@ fn repair_counters(
                     }
                     _ => {}
                 }
+            }
+            if *id == FLIERS && let [picked, given @ 0..=3, back] = progress.counts[..] && definition.objectives.len() == 5 {
+                // One counter for all three people became a goal for each.
+                progress.counts = vec![picked, u32::from(given > 0), u32::from(given > 1), u32::from(given > 2), back];
             }
             if *id == 3_090_003 && progress.counts.len() == 1 && definition.objectives.len() == 3 {
                 // Legacy House Call ended at Greyli. Preserve his open reward and paid history.

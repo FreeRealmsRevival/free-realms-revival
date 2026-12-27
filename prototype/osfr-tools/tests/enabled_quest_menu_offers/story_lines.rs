@@ -795,3 +795,42 @@ fn wugachug_keeps_its_sasparilla_from_the_bixies() {
         assert_eq!(play(&fixture, &mut client, id, &[CAPTIVE, GUARD]), [caught; 2], "after {id}");
     }
 }
+
+/// An errand to several people counts each of them once, in any order, and a save in the middle of
+/// Show Promoter from the time of the single counter goes on where it was.
+#[test]
+fn nobody_counts_twice_for_an_errand_to_several_people() {
+    let fixture = world(gathering::fixture());
+    for (id, first, people) in [(3_958_110, 1, 3), (3_958_849, 0, 5)] {
+        let book = shipped();
+        let quest = &book.records[&id];
+        let who: Vec<u64> = quest.objectives[first..first + people].iter().map(|g| g["npc_id"].as_u64().unwrap()).collect();
+        let mut client = hero(&fixture, id, 20);
+        let (at, giver) = book.giver(CHARACTER, quest.giver_npc_id).unwrap();
+        client.at = at;
+        client.walk(giver, Some(id)).unwrap();
+        client.send(quest_reply(id, true)).unwrap();
+        let mut state = client.game.state();
+        let saved = &mut state.npc_quests.as_mut().unwrap().quests.get_mut(&id).unwrap().counts;
+        saved[..first].fill(1);
+        client.game = fixture.game(Some(state));
+        for (met, &npc) in who.iter().rev().enumerate() {
+            for _ in 0..people {
+                let (at, actor) = book.giver(CHARACTER, npc).unwrap();
+                client.at = at;
+                client.now += 10;
+                npc_quest_chain::talk(&mut client.game, &client.at, actor, client.now);
+            }
+            let given: u32 = counts(&client.game, id)[first..first + people].iter().sum();
+            assert_eq!(given, met as u32 + 1, "quest {id}, {npc} asked {people} times");
+        }
+    }
+    for given in 0..=3 {
+        let mut state = hero(&fixture, 3_958_110, 20).game.state();
+        state.npc_quests.as_mut().unwrap().quests.insert(3_958_110, QuestProgress { status: QuestStatus::Active, counts: vec![1, given, 0] });
+        let game = fixture.game(Some(state));
+        let now = counts(&game, 3_958_110);
+        assert_eq!((now.len(), now[0], now[1..4].iter().sum::<u32>(), now[4]), (5, 1, given, 0));
+        assert_eq!(quest_status(&game, 3_958_110), QuestStatus::Active);
+    }
+}

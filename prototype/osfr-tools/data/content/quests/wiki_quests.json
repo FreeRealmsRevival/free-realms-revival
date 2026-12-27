@@ -39403,9 +39403,10 @@
           "quantity": 1
         },
         {
-          "kind": "any_of",
+          "kind": "talk_to_npc",
           "id": 2,
           "text_string_id": 93238,
+          "npc_id": 9500000774,
           "source": [
             {
               "kind": "wiki",
@@ -39417,36 +39418,53 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) three Talks with the five drawn Snowhill people nearest Snowi hand the fliers out (any_of does not refuse one person twice)"
-            }
-          ],
-          "count": 3,
-          "alternatives": [
-            {
-              "kind": "talk_to_npc",
-              "npc_id": 9500000774
-            },
-            {
-              "kind": "talk_to_npc",
-              "npc_id": 9500000747
-            },
-            {
-              "kind": "talk_to_npc",
-              "npc_id": 9000000208
-            },
-            {
-              "kind": "talk_to_npc",
-              "npc_id": 9500000779
-            },
-            {
-              "kind": "talk_to_npc",
-              "npc_id": 9000000076
+              "evidence": "(R) The three drawn Snowhill people nearest Snowi, a goal for each, in any order, so that each counts once."
             }
           ]
         },
         {
           "kind": "talk_to_npc",
           "id": 3,
+          "text_string_id": 93238,
+          "npc_id": 9500000747,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Hand out the fliers (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_show_promoter_dc8c4a)."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "MiniGameData has no Show Promoter row"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The three drawn Snowhill people nearest Snowi, a goal for each, in any order, so that each counts once."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 93238,
+          "npc_id": 9000000208,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Hand out the fliers (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_show_promoter_dc8c4a)."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "MiniGameData has no Show Promoter row"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The three drawn Snowhill people nearest Snowi, a goal for each, in any order, so that each counts once."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
           "text_string_id": 93240,
           "source": [
             {
@@ -56750,32 +56768,10 @@
       ],
       "objectives": [
         {
-          "kind": "any_of",
+          "kind": "talk_to_npc",
           "id": 1,
           "text_string_id": 413249,
-          "count": 5,
-          "alternatives": [
-            {
-              "kind": "talk_to_npc",
-              "npc_id": 9500006063
-            },
-            {
-              "kind": "talk_to_npc",
-              "npc_id": 9500006064
-            },
-            {
-              "kind": "talk_to_npc",
-              "npc_id": 9500006065
-            },
-            {
-              "kind": "talk_to_npc",
-              "npc_id": 9500006066
-            },
-            {
-              "kind": "talk_to_npc",
-              "npc_id": 9500006067
-            }
-          ],
+          "npc_id": 9500006063,
           "source": [
             {
               "kind": "client",
@@ -56783,13 +56779,77 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) Five of them."
+              "evidence": "(R) Five Unicorns, a goal for each, in any order, so that each counts once."
             }
           ]
         },
         {
           "kind": "talk_to_npc",
           "id": 2,
+          "text_string_id": 413249,
+          "npc_id": 9500006064,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413249, 413250: the rest of the Unicorns in Unicorn Forest."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five Unicorns, a goal for each, in any order, so that each counts once."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 413249,
+          "npc_id": 9500006065,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413249, 413250: the rest of the Unicorns in Unicorn Forest."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five Unicorns, a goal for each, in any order, so that each counts once."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 413249,
+          "npc_id": 9500006066,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413249, 413250: the rest of the Unicorns in Unicorn Forest."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five Unicorns, a goal for each, in any order, so that each counts once."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 413249,
+          "npc_id": 9500006067,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 413249, 413250: the rest of the Unicorns in Unicorn Forest."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five Unicorns, a goal for each, in any order, so that each counts once."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 6,
           "text_string_id": 413549,
           "npc_id": 9500000856,
           "source": [
