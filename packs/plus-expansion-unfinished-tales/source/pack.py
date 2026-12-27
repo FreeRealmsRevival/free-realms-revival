@@ -88,8 +88,10 @@ def person(number, name, model, at, heading, greeting, zone=("Sanctuary", 10), g
         "greeting_string_id": label(greeting), "quest_ids_given": [], "quests_given": [], "quests_accepted": [],
         "vendor_stock": None, "services": [], "source": why(),
     }
-    if gate:
-        row["quest_gate"] = {key: QUEST + base + value if key != "objectives" else value for key, value in gate.items()}
+    if gate:  # one gate, or a list of gates that must all be open
+        full = [{key: QUEST + base + value if key != "objectives" else value for key, value in one.items()}
+                for one in (gate if isinstance(gate, list) else [gate])]
+        row["quest_gate"] = full if isinstance(gate, list) else full[0]
     if pages:
         row["explainer_topics"] = [{"label_string_id": names(button), "body_string_id": names(page)} for button, page in pages]
     people.append(row)
@@ -219,7 +221,17 @@ def write(path, value):
     path.write_text(json.dumps(value, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def open_at_battle_level():
+    """A tale begins at the level of its hardest battle, so nobody is stopped in the middle of the story. Only its first
+    quest asks for the level: who has begun goes on in any job, and needs the level again only at the battle."""
+    for row in quests:
+        if row["id"] % 100 == 1:
+            row["min_level"] = max(f["entry"]["min_combat_level"] for f in fights
+                                   if f["entry"]["quest_ids"][0] // 100 == row["id"] // 100)
+
+
 def write_all():
+    open_at_battle_level()
     write("text/en_us.json", {str(key): text[key] for key in sorted(text)})
     write(f"server/quests/{ID}.json", {"schema_version": 1, "records": quests})
     write(f"server/npcs/{ID}.json", {"schema_version": 1, "records": people})

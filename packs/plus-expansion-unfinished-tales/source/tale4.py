@@ -23,7 +23,7 @@ pickup("crystal", "Piece of Crystal", 3081, 60, [
 nameless = person(1, "Man Without a Name", SMITH, RUIN, 1.571, "Is it suppertime yet?",
                   gate={"after_completed": 1, "until_completed": 3})
 brenden = person(2, "Brenden Caliburn", SMITH, RUIN, 1.571, "Brenden. Brenden Caliburn. I like saying it.",
-                 gate={"after_completed": 3, "until_completed": 5})
+                 gate=[{"after_completed": 3, "until_completed": 5}, {"unless_quest": 5, "objectives": [4]}])
 brenden_back = person(3, "Brenden Caliburn", SMITH, HOME, 1.571, "Have you eaten?", gate={"quest": 5, "objectives": [4]})
 person(4, "Brenden Caliburn", SMITH, HOME, 1.571, "Have you eaten?", gate={"after_completed": 5})
 lukov = person(5, "Lukov", 404, BEDSIDE, 1.571, "I slept for nine hours. It was wonderful.", gate={"quest": 5, "objectives": [2, 3, 4]})

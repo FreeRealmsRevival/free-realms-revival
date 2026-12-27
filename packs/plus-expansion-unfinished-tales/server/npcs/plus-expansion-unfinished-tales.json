@@ -287,10 +287,18 @@
      "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
     }
    ],
-   "quest_gate": {
-    "after_completed": 4120403,
-    "until_completed": 4120405
-   }
+   "quest_gate": [
+    {
+     "after_completed": 4120403,
+     "until_completed": 4120405
+    },
+    {
+     "unless_quest": 4120405,
+     "objectives": [
+      4
+     ]
+    }
+   ]
   },
   {
    "npc_id": 9790200403,

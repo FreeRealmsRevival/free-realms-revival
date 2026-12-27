@@ -35,7 +35,8 @@ TAKEN_TEXT = {7009498, 7063109, 7081077, 7164032, 7204182, 7238629, 7257356, 728
               7533989, 7552530, 7617981, 7649613, 7681115, 7791623, 7810730}
 TAG = re.compile(r'</?[biu]>|<br>|<font color="#[0-9a-fA-F]{6}">|</font>')
 ODD = re.compile("[\x00-\x1f\x7f-\x9f\u2028-\u202e\u2066-\u2069\ufffe-\U0010ffff]")
-GATES = ({"after_completed"}, {"until_completed"}, {"after_completed", "until_completed"}, {"quest", "objectives"})
+GATES = ({"after_completed"}, {"until_completed"}, {"after_completed", "until_completed"}, {"quest", "objectives"},
+         {"unless_quest", "objectives"})
 MAX_LINES, MAX_CHOICES, MAX_DEPTH = 16, 5, 2  # quest_dialogue.rs
 # The longest texts the shipped quests and trainers show: an answer has 26 letters, a line 420, an introduction 534.
 MAX_ANSWER, MAX_LINE, MAX_BODY, MAX_LABEL, MAX_GOAL = 26, 420, 534, 49, 60
@@ -288,20 +289,42 @@ class Checker:
         way = math.degrees(math.atan2(there[1] - here[1], there[0] - here[0]))
         return abs((way - 45 * WINDS.index(word) + 180) % 360 - 180)
 
+    @staticmethod
+    def parts(gate):
+        """A person has one gate, or a list of gates that must all be open."""
+        return gate if isinstance(gate, list) else [gate]
+
     def together(self, first, second, done_before):
         """Whether two people with these gates can stand in the world at the same time."""
+        return not any(self.apart(one, other, done_before) for one in self.parts(first) for other in self.parts(second))
+
+    def apart(self, first, second, done_before):
         for one, other in ((first, second), (second, first)):
             end, start = one.get("until_completed"), other.get("after_completed", other.get("quest"))
-            if end and start and (start == end or end in done_before(start)):
-                return False
+            if end and start and (end == other.get("after_completed") or end in done_before(start)):
+                return True
+            if one.get("unless_quest") and one["unless_quest"] == other.get("quest") and {*other["objectives"]} <= {*one["objectives"]}:
+                return True
             if one.get("quest") and one.get("quest") == other.get("quest") and not {*one["objectives"]} & {*other["objectives"]}:
-                return False
+                return True
             if one.get("quest") and other.get("quest") and one["quest"] in done_before(other["quest"]):
-                return False
+                return True
             if "quest" in one and other.get("after_completed") and (
                     other["after_completed"] == one["quest"] or one["quest"] in done_before(other["after_completed"])):
-                return False
-        return True
+                return True
+        return False
+
+    def level_wanted(self, quest):
+        """The level at which this quest may begin: a story that starts here must not stop a player before a battle."""
+        ours = {q["id"]: q["prerequisite_quest_ids"] for q in self.quests}
+        if any(need in ours for need in quest["prerequisite_quest_ids"]):
+            return 1
+        story, size = {quest["id"]}, 0
+        while size != len(story):
+            size = len(story)
+            story |= {i for i, needs in ours.items() if story & {*needs}}
+        return max([fight["entry"]["min_combat_level"] for fight in getattr(self, "fights", [])
+                    if story & {*fight["entry"].get("quest_ids", [])}], default=1)
 
     def two_places(self, done_before):
         """One person seen twice needs a line that says so; the row names it."""
@@ -396,18 +419,18 @@ class Checker:
                     before[quest_id] |= {need} | done_before(need)
             return before[quest_id]
 
-        gates = {n["npc_id"]: n["quest_gate"] for n in self.npcs if "quest_gate" in n}
-        for npc, gate in list(gates.items()):
-            named = {gate[k] for k in ("after_completed", "until_completed", "quest") if k in gate}
-            goals = {goal["id"] for goal in quests.get(gate.get("quest"), {}).get("objectives", [])}
+        gates = {n["npc_id"]: list(self.parts(n["quest_gate"])) for n in self.npcs if "quest_gate" in n}
+        for npc, gate in ((npc, gate) for npc, parts in gates.items() for gate in list(parts)):
+            named = {gate[k] for k in ("after_completed", "until_completed", "quest", "unless_quest") if k in gate}
+            goals = {goal["id"] for goal in quests.get(gate.get("quest", gate.get("unless_quest")), {}).get("objectives", [])}
             if set(gate) not in GATES or not named <= quests.keys() or not set(gate.get("objectives", [])) <= goals:
                 self.fail(f"npc {npc}", "has a quest_gate the format does not know, or one for a quest or goal that is not here")
-                del gates[npc]
+                gates[npc].remove(gate)
         for quest in self.quests:
             needs = [(quest["giver_npc_id"], None)] + [(g["npc_id"], g["id"]) for g in quest["objectives"] if "npc_id" in g]
-            for npc, goal in needs:
-                gate = gates.get(npc, {})
-                if "quest" in gate and (gate["quest"] != quest["id"] or goal not in gate["objectives"]):
+            for npc, goal, gate in ((npc, goal, gate) for npc, goal in needs for gate in gates.get(npc, [])):
+                if "quest" in gate and (gate["quest"] != quest["id"] or goal not in gate["objectives"]) or (
+                        gate.get("unless_quest") == quest["id"] and goal in gate["objectives"]):
                     self.fail(f"quest {quest['id']}", f"npc {npc} is not there for it")
                 if "after_completed" in gate and gate["after_completed"] not in done_before(quest["id"]):
                     self.fail(f"quest {quest['id']}", f"npc {npc} may not have come yet")
@@ -475,8 +498,10 @@ class Checker:
                     here = self.npc_ids.get(goal.get("npc_id"), {}).get("position")
                     for text_id in re.findall(r'"text_id": (\d+)', json.dumps(goal.get("lines", []))):
                         self.compass(where, int(text_id), (here[0], here[2]) if here else spots[0])
-            if quest.get("job") or quest.get("members_only") or quest.get("min_level", 1) > 1 or quest.get("live_event"):
+            if quest.get("job") or quest.get("members_only") or quest.get("live_event"):
                 self.fail(where, "is closed to a new player")
+            if quest.get("min_level", 1) != (level := self.level_wanted(quest)):
+                self.fail(where, f"must have min_level {level}: only a story's first quest asks for a level, that of its hardest battle")
             if quest.get("repeatable", False) != ("repeat_hours" in quest):
                 self.fail(where, "repeatable and repeat_hours go together")
             if odd := quest.get("acceptance", {}).keys() - ACCEPTANCE_FIELDS:

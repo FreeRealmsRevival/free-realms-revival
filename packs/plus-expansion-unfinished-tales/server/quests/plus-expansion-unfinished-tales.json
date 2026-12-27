@@ -128,7 +128,8 @@
      "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
     }
    ],
-   "enabled": true
+   "enabled": true,
+   "min_level": 5
   },
   {
    "id": 4120102,
@@ -805,7 +806,8 @@
      "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
     }
    ],
-   "enabled": true
+   "enabled": true,
+   "min_level": 5
   },
   {
    "id": 4120202,
@@ -1388,7 +1390,8 @@
      "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
     }
    ],
-   "enabled": true
+   "enabled": true,
+   "min_level": 8
   },
   {
    "id": 4120302,
@@ -2007,7 +2010,8 @@
      "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
     }
    ],
-   "enabled": true
+   "enabled": true,
+   "min_level": 13
   },
   {
    "id": 4120402,
@@ -2775,7 +2779,8 @@
      "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
     }
    ],
-   "enabled": true
+   "enabled": true,
+   "min_level": 14
   },
   {
    "id": 4120502,
@@ -3541,7 +3546,8 @@
      "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
     }
    ],
-   "enabled": true
+   "enabled": true,
+   "min_level": 16
   },
   {
    "id": 4120602,
@@ -4138,7 +4144,8 @@
      "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
     }
    ],
-   "enabled": true
+   "enabled": true,
+   "min_level": 18
   },
   {
    "id": 4120702,
