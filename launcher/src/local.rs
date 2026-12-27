@@ -758,6 +758,12 @@ fn admin_address(startup: &[u8]) -> Option<SocketAddr> {
     None
 }
 
+/// The server has just kept a copy of the world as an older version left it, in this folder.
+fn kept_world(startup: &[u8]) -> Option<PathBuf> {
+    let events = startup.split(|&b| b == b'\n').filter_map(|line| serde_json::from_slice::<serde_json::Value>(line).ok());
+    events.take(200).find(|event| event["event"] == "older_world_kept")?["folder"].as_str().map(PathBuf::from)
+}
+
 /// PLAY, while a game has the world: that of another launcher window, as a rule.
 pub const PLAYED_ELSEWHERE: &str = "Free Realms is already running from another launcher window. Close that game first.";
 
@@ -787,11 +793,14 @@ fn why_refused(log: &str) -> Option<&'static str> {
     }
 }
 
+/// How the server's own words begin when it cannot keep an older version's world (`osfr_tools::older_world`).
+const NO_ROOM: &str = "There is no room for a copy of your world.";
+
 /// The error that a server ends with, on its last line behind its own name.
 fn last_words(log: &[u8]) -> String {
     let log = String::from_utf8_lossy(log);
     let last = log.lines().rev().find_map(|line| line.strip_prefix("osfr-")?.split_once(": "));
-    last.map_or_else(String::new, |(_, error)| format!(": {}", error.chars().take(300).collect::<String>()))
+    last.map_or_else(String::new, |(_, error)| format!(": {}", error.chars().take(600).collect::<String>()))
 }
 
 /// What the window and a start of the local realm tell each other while the servers load.
@@ -888,11 +897,13 @@ pub struct LocalRealm {
     pub log_dir: PathBuf,
     /// The server identity friends compare with what their launcher shows.
     pub identity: [u8; 32],
+    /// Where this start has kept the world as an older version left it.
+    pub kept_world: Option<PathBuf>,
 }
 
-/// Too slow, cancelled, or another server has the ports ([`PORTS_TAKEN`]): trying without some mods would not help.
+/// Too slow, cancelled, no room on the disk, or another server has the ports ([`PORTS_TAKEN`]): trying without some mods would not help.
 fn no_mods_fault(error: &io::Error) -> bool {
-    matches!(error.kind(), io::ErrorKind::TimedOut | io::ErrorKind::Interrupted | io::ErrorKind::AddrInUse)
+    matches!(error.kind(), io::ErrorKind::TimedOut | io::ErrorKind::Interrupted | io::ErrorKind::AddrInUse | io::ErrorKind::StorageFull)
 }
 
 /// Start with all of `mods`, or else without those that keep the server from starting, which are
@@ -996,6 +1007,7 @@ impl LocalRealm {
             admin_addr: None,
             log_dir,
             identity,
+            kept_world: None,
         };
         let saves = settings.server_stops_with_stdin();
         let gateway = gateway_args(settings, client, &plan);
@@ -1027,6 +1039,7 @@ impl LocalRealm {
         } else {
             realm.wait(|| udp_taken(plan.gateway), "gateway", watch)?;
         }
+        realm.kept_world = fs::read(realm.log_dir.join("gateway.log")).ok().and_then(|log| kept_world(&log));
         // Not earlier: for a second window with the same world the gateway has the better answer.
         nobody_answers(realm.broker)?;
         let login = login_args(settings, client, &plan);
@@ -1093,6 +1106,10 @@ impl LocalRealm {
                     let log = self.log_dir.join(format!("{name}.log"));
                     let said = fs::read(&log).unwrap_or_default();
                     let what = format!("The local {name} stopped ({status}){}; see {}", last_words(&said), log.display());
+                    if let Some(at) = what.find(NO_ROOM) {
+                        let why = what[at..].split("; see ").next().unwrap_or_default();
+                        return Err(io::Error::new(io::ErrorKind::StorageFull, why));
+                    }
                     return Err(match why_refused(&String::from_utf8_lossy(&said)) {
                         Some(why) => {
                             log::warn!("{what}");
@@ -1191,6 +1208,14 @@ mod tests {
         assert_eq!(adopt_install(&old, &home), home);
         assert_eq!(adopt_install(&home, &home), home);
         fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn the_copy_of_an_older_world_is_found_in_the_servers_log() {
+        let log = br#"{"event":"older_world_kept","folder":"/home/x/server/world-from-0.7"}
+{"event":"listening"}"#;
+        assert_eq!(kept_world(log), Some("/home/x/server/world-from-0.7".into()));
+        assert_eq!(kept_world(br#"{"event":"listening"}"#), None);
     }
 
     #[test]

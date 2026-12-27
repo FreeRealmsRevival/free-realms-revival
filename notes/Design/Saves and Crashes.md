@@ -47,9 +47,26 @@ time while a trade is being written, starts it again and compares all saves with
 
 ## Going back to an older server
 
-Servers up to 0.7.3 open an account file of at most 1 MiB; a larger one stops their start. The first save by a newer
-server therefore keeps the last file of the older one as `state/identity.accounts.older.json`. To go back, stop the
-server and put that file in the place of `state/identity.accounts.json`. Accounts and characters made since are then
-missing. While the present file is under 1 MiB the older server opens it as it is, and the copy is not needed. The copy
-holds the same private data as the account file, so an account removed later is still in it: a host who has settled on
-the new version may delete it.
+Go back only with the copy that the new version makes, never by putting single files back. The numbers of characters
+and accounts go on: an old account file beside newer saves gives a new player somebody else's character. Servers up to
+0.7.3 also open an account file of at most 1 MiB, and some newer saves they cannot read at all.
+
+`older_world.rs` makes that copy at the first start on a world of an older version, before anything is written:
+
+- **All of it:** accounts, characters, houses, guilds and the rest of `state/`. `freerealms-server` adds its settings
+  and keys, so its `restore` takes the folder: `backups/freerealms-from-0.7-or-older-<date>`. The launcher and the phone
+  have `server/world-from-0.7-or-older-<date>`; to go back, put its `state` in the place of `server/state`.
+- **Which version:** worlds up to 0.7.3 do not say who wrote them. From 0.8.0 on `state/world-format.json` does.
+- **Whole or not at all:** the folder is called `.partial` until all of it is on the disk. One that was cut off is made
+  again.
+- **Once:** not with every release, only when `FORMAT` goes up, and again if an older server was on the world since. No
+  program of ours overwrites or deletes it.
+- **No room, no start:** the server says how much is needed and leaves the world as it is.
+- **One set of data:** the cloud installer backs up before an update, for its own way back. If those files are the same,
+  the copy shares them (hard links), and the nightly cleaning of old backups does not touch the copy.
+
+What was played since the update is lost on the way back. The copy holds the same private data as the world, so an
+account removed later is still in it: a host who has settled on the new version may delete it.
+
+Tried with the public 0.7.3 server for macOS and ten bots: played there, updated, played, went back with the copy, played
+there again, updated again; and with a full disk.

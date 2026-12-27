@@ -8,9 +8,10 @@ use super::admin::{self, player_name};
 use super::api::Session;
 use super::config::{Access, Config};
 use super::doctor::{self, Level, SERVERS};
-use super::files::{Running, World, fingerprint, random};
+use super::files::{Running, World, fingerprint, hold_saves, random};
 use super::mods;
 use super::system::{self, FINISHED, STOP, clean, write_private};
+use osfr_tools::older_world::{Kept, keep};
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::fs::{self, File};
@@ -77,6 +78,7 @@ pub fn run(world: &World) -> Result<u8, String> {
         let _ = fs::remove_file(old);
     }
     world.clear_old_locks();
+    keep_older_world(world)?;
     let identity = world.identity()?;
     world.secret("listing.key")?;
     world.ensure_accounts()?;
@@ -112,6 +114,17 @@ pub fn run(world: &World) -> Result<u8, String> {
     clean_stop?;
     say("Stopped. Everything is saved.");
     Ok(0)
+}
+
+/// A complete copy, as `backup` makes it, before this version changes a world of an older one. If the installer has just
+/// made its backup, the two share their files.
+pub fn keep_older_world(world: &World) -> Result<(), String> {
+    let _saves = hold_saves(&world.data)?;
+    if let Kept::In(copy) = keep(&world.state(), &world.backups(), "freerealms-from-", |to| world.copy_settings(to))? {
+        say(&format!("An older version ran this world last. A copy of all of it, as it was, is kept in {}", copy.display()));
+        say("To go back to that version, install it and use: freerealms-server restore with that folder. Never put single files back.");
+    }
+    Ok(())
 }
 
 impl Supervisor<'_> {

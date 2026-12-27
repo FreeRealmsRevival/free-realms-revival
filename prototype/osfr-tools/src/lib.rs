@@ -136,6 +136,7 @@ pub mod nameplate;
 pub mod net_policy;
 pub mod udp_wait;
 pub mod offer_boosts;
+pub mod older_world;
 pub mod npc_ambient;
 pub mod npc_interaction;
 pub mod npc_life;

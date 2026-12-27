@@ -50,6 +50,9 @@ pub fn setup(world: &World, args: &Arguments) -> Result<u8, String> {
     };
 
     world.make_private()?;
+    if !new {
+        super::run::keep_older_world(world)?;
+    }
     if let Some(source) = args.get("--import") {
         import(world, source)?;
     }

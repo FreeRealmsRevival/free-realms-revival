@@ -3050,6 +3050,7 @@ impl Server {
             .map_err(|error| format!("gateway save lease: {error}"))?;
         osfr_tools::name_filter::set_realm(options.account_store.as_deref().unwrap_or(&options.state));
         // Only now: in an unfinished transfer (`Unfinished`) nothing may be made in `state/`.
+        launch::keep_older_world(&options)?;
         if options.rules.cheats {
             osfr_tools::server_rules::remember_cheats(options.state.parent().unwrap_or(Path::new("")))?;
         }

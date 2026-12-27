@@ -2679,9 +2679,11 @@ impl eframe::App for Launcher {
                             self.local = Some(realm);
                             self.count_start();
                             self.start_announcer();
-                            self.message =
-                                "Playing on this computer. Your own world stops when you close the game."
-                                    .into();
+                            let kept = self.local.as_ref().and_then(|realm| realm.kept_world.as_ref());
+                            self.message = kept.map_or_else(
+                                || "Playing on this computer. Your own world stops when you close the game.".into(),
+                                |copy| format!("Your world now runs on a newer version. A copy from before the update is kept in {}", copy.display()),
+                            );
                             self.tell_size_trouble();
                         }
                         Err(error) if self.runner.takes(&error, &self.starting) => self.message = "The game was not started.".into(),

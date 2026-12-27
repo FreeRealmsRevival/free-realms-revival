@@ -13,6 +13,24 @@ pub(super) struct Launch {
     pub player_reports: Option<PathBuf>,
 }
 
+/// With the lease on the save, before anything is written. Only the layout that the launcher, the phone and
+/// `freerealms-server` use: a folder `state` with the accounts and the characters. The last of these has made its
+/// copy already, with the server's keys and settings.
+pub(super) fn keep_older_world(options: &Options) -> Result<(), String> {
+    use osfr_tools::older_world::{Kept, keep};
+    let Some(world) = options.state.parent().filter(|folder| folder.file_name().is_some_and(|name| name == "state")) else {
+        return Ok(());
+    };
+    let (Some(beside), Some(accounts)) = (world.parent(), &options.account_store) else { return Ok(()) };
+    if accounts.parent() != Some(world) {
+        return Ok(());
+    }
+    if let Kept::In(copy) = keep(world, beside, "world-from-", |_| Ok(()))? {
+        event(json!({"event": "older_world_kept", "folder": copy}));
+    }
+    Ok(())
+}
+
 impl Launch {
     pub(super) fn parse(mut args: impl Iterator<Item = String>) -> Result<Self, Box<dyn std::error::Error>> {
         let mut max_sessions = MAX_SESSIONS;
