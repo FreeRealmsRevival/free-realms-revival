@@ -652,6 +652,10 @@ fn readable(line: &str, event: &Value) -> Option<String> {
         "player_reports_numbers_unchecked" => Some(format!(
             "the account numbers in the player reports could not be checked{reason}: after an old backup, look at the characters before you ban by number"
         )),
+        "claim_journal_unreadable" => Some(format!(
+            "nobody can join: a gift, letter or code that was cut short cannot be finished, because its file cannot be used{reason}. \
+             Stop the server, move this file to another place and start again. At worst, what was being handed out at that moment is lost"
+        )),
         "trade_recovery_pending" => Some("a trade that was cut short waits to be repaired".into()),
         "trade_journal_recovered" => Some("a trade that was cut short was repaired".into()),
         "character_save_failed" => Some(format!(

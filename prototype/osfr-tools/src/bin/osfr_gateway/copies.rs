@@ -59,7 +59,9 @@ pub(super) fn borrow(options: &Options, world: &SharedWorld, guid: u64) -> io::R
 /// starts. The others do not start again, so it is finished before anybody uses the character.
 fn settle(options: &Options, guid: u64) -> io::Result<()> {
     if let Some(accounts) = &options.account_store {
-        osfr_tools::gifts::claim::recover(accounts, |guid| character_state_path(&options.state, guid))?;
+        osfr_tools::gifts::claim::recover(accounts, |guid| character_state_path(&options.state, guid))
+            // It is one file for everybody: nobody gets into any world until the host has done something.
+            .inspect_err(|error| event(json!({"event":"claim_journal_unreadable","reason":error.to_string()})))?;
     }
     let saves = character_state_path(&options.state, guid);
     let Some(directory) = saves.parent() else { return Ok(()) };
