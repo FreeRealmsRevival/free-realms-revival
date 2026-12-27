@@ -31,6 +31,8 @@ use signs::Signs;
 use std::collections::{HashMap, VecDeque};
 
 const CARD: &str = "card";
+/// How far the name and the arrow over the action button reach up from it.
+const NAME: f32 = 47.0;
 const JOURNAL: &str = "journal";
 const BANNER_S: f32 = 4.0;
 /// (R) A quest that was accepted begins within a frame or two.
@@ -240,7 +242,14 @@ impl Quests {
         let line = rows.join("\n");
         let words = ui.measure(wide - 28.0, &line);
         let far = if way.is_some() { 18.0 } else { 0.0 };
-        let high = classic::HEAD + classic::LIP + if self.folded { 0.0 } else { words + far + 2.0 };
+        let high = |rows: f32| classic::HEAD + classic::LIP + if rows > 0.0 { rows + 2.0 } else { 0.0 };
+        // On a phone two lines of a goal leave no room for the way under them: it takes the title's place,
+        // or the panel would lie on the name over the action button.
+        let act = ui.screen.act();
+        let above = act.center.y - act.radius - NAME;
+        let tight = !self.folded && above - ui.next_right() < high(words + far);
+        let far = if tight { 0.0 } else { far };
+        let high = high(if self.folded { 0.0 } else { words + far });
         let rect = ui.slot(Edge::Right, Vec2::new(wide, high));
         ui.cover(rect);
         let (head, mut body) = classic::side_panel(ui, rect, &Icon::file("icon_ui_gamedock_quests.dds"));
@@ -251,12 +260,12 @@ impl Quests {
         };
         match &way {
             // Beside the picture in the bump.
-            Some(way) if self.folded => go(ui, Rect { min: head.min + Vec2::new(24.0, 0.0), ..head }, WHITE, way),
+            Some(way) if self.folded || tight => go(ui, Rect { min: head.min + Vec2::new(24.0, 0.0), ..head }, WHITE, way),
             _ => classic::title(ui, head, &name),
         }
         if !self.folded {
             ui.paragraph(body.top(words + 2.0), WHITE, &line);
-            if let Some(way) = &way {
+            if let Some(way) = way.as_ref().filter(|_| !tight) {
                 go(ui, body, GOLD, way);
             }
         }

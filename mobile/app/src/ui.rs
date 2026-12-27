@@ -460,6 +460,11 @@ impl<'a> Ui<'a> {
         self.safe().size().y - self.memory.corner[0] - GAP
     }
 
+    /// Where the next place at the right side begins, while it still goes into the first column.
+    pub fn next_right(&self) -> f32 {
+        self.safe().min.y + self.memory.corner[0] + GAP + self.edges[Edge::Right as usize].along
+    }
+
     /// A phone rather than a tablet or a desktop window.
     pub fn compact(&self) -> bool {
         self.screen.size.min_element() < 500.0
