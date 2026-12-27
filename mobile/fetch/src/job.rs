@@ -1122,7 +1122,9 @@ impl Shared {
                         let mut hold = lock(&self.hold);
                         *hold = Some(hold.map_or(until, |before| before.max(until)));
                     }
-                    (if tries > HICCUPS { Problem::Host } else { Problem::None }, Duration::from_secs(1 << (tries - 1)).min(LONGEST_WAIT))
+                    // Silence took long enough to be news the first time, unless something came on another connection.
+                    let silent = matches!(miss.why, Why::Silent) && self.flowed.load(Relaxed) == flowed;
+                    (if silent || tries > HICCUPS { Problem::Host } else { Problem::None }, Duration::from_secs(1 << (tries - 1)).min(LONGEST_WAIT))
                 }
             };
             if problem != Problem::None {
