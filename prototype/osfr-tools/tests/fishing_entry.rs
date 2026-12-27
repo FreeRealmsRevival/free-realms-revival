@@ -722,8 +722,8 @@ fn every_hole_pays_the_fish_shown_and_credits_the_right_game() {
     }
 }
 
-/// The chests of the Wintery Basin would pay more than its fish: they bite for the player whose
-/// quest looks for them and with the Treasure Magnet, and for nobody else.
+/// The chests of the Wintery Basin bite for the player whose quest looks for them and with the
+/// Treasure Magnet, in open water and in the schools, and for nobody else.
 #[test]
 fn treasure_bites_only_for_who_looks_for_it() {
     let (npc, _, _, spawn, ..) = SCENES.into_iter().find(|scene| scene.2 == 564).unwrap();
@@ -744,6 +744,28 @@ fn treasure_bites_only_for_who_looks_for_it() {
     assert_eq!(chests(false, Some("frostflies")), 0, "another lure is no help");
     assert!(chests(false, Some("treasure_magnet")) > 0);
     assert!(chests(true, None) > 0);
+
+    // A school is back where it was first seen every 40 seconds.
+    let in_schools = |sought: bool| {
+        let mut round = Round::new(true);
+        round.spots = spots();
+        let registration = round.start_at(npc);
+        let treasure = round.service.treasure_items(PLAYER);
+        round.service.seek_treasure(PLAYER, sought);
+        let mut at = T0;
+        registration.replies.iter().filter(|r| r.starts_with(&[138, 0, 11, 0])).map(|reply| {
+            let [x, y, z] = fishing_packets::school(reply).position;
+            let from = [x - 10.0, y + 1.0, z];
+            round.service.set_anchor(PLAYER, Vec4 { x: from[0], y: from[1], z, w: 1.0 }).unwrap();
+            (0..96).filter(|_| {
+                at += 40_000;
+                round.service.tick(PLAYER, at).unwrap();
+                treasure.contains(&round.catch_from(from, at).caught.unwrap().item_id)
+            }).count()
+        }).collect::<Vec<_>>()
+    };
+    assert!(in_schools(false).iter().all(|&found| found == 0));
+    assert!(in_schools(true).iter().all(|&found| found > 0), "every school hides a chest");
 }
 
 /// Compare identical first rolls at different targets using only the positions

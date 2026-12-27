@@ -1653,7 +1653,9 @@ fn select_species(
     let bites = fishing_area.fish.iter().chain(&fishing_area.junk).chain(treasure);
     for (index, key) in bites.enumerate() {
         let junk = index >= fishing_area.fish.len();
-        if school.is_some_and(|id| junk || tracked.school_id(index) != id) {
+        // Treasure that bites at all also lies under the schools, each piece under one (R).
+        let in_school = !junk || fishing_area.treasure.contains(key);
+        if school.is_some_and(|id| !in_school || tracked.school_id(index) != id) {
             continue;
         }
         let Some(fish) = species(key) else { continue };
