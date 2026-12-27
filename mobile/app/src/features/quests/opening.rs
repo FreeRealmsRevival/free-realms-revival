@@ -130,7 +130,8 @@ impl Stage {
     }
 
     fn need_of(&self, goal: &Goal) -> Option<Need> {
-        self.needs.iter().find(|(id, _)| *id == goal.id).map(|(_, need)| *need)
+        // From 0.8.0 on the server numbers the goals of a quest from 1; the last two digits are the same.
+        self.needs.iter().find(|(id, _)| *id == goal.id || *id % 100 == goal.id).map(|(_, need)| *need)
     }
 }
 
@@ -160,6 +161,10 @@ mod tests {
             assert_eq!(stage.objectives.len(), ours.needs.len());
             for (goal, (id, need)) in stage.objectives.iter().zip(ours.needs) {
                 assert_eq!(goal.id as i32, *id);
+                // By its number from 1, as a server from 0.8.0 on sends it.
+                let number = ours.needs.iter().position(|(one, _)| one == id).unwrap() as i32 + 1;
+                let sent = Goal { id: number, name: 0, about: 0, count: 0, required: 1 };
+                assert_eq!(ours.need_of(&sent), Some(*need));
                 let expected = match goal.trigger {
                     OpeningTrigger::Talk { actor_guid } | OpeningTrigger::Interact { actor_guid } => At(index(actor_guid)),
                     OpeningTrigger::ClassSelected { profile_id } => Work(profile_id),

@@ -63,6 +63,8 @@ pub struct Log {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Offer {
     pub quest: u32,
+    /// Who offers it, where the server says so.
+    pub actor: Option<u64>,
     pub name: i32,
     pub intro: i32,
     pub about: i32,
@@ -122,7 +124,10 @@ pub fn news(message: &[u8]) -> Option<News> {
             r.skip(5)?;
             // An offer whose reward cannot be read is still an offer.
             let reward = bundle(&mut r).unwrap_or_default();
-            News::Offered(Offer { quest, name, intro, about, reward })
+            // Behind them stand six bytes.
+            let last = message.len().checked_sub(14).filter(|at| *at > 24).and_then(|at| Reader(&message[at..]).u64());
+            let actor = last.filter(|guid| *guid != 0);
+            News::Offered(Offer { quest, actor, name, intro, about, reward })
         }
         3 => {
             let (quest, again) = record(&mut r)?;
@@ -312,13 +317,13 @@ mod tests {
         let Some(News::Added { quest, again: false, track: true }) = news(added) else { panic!("{added:?}") };
         assert_eq!((quest.id, quest.name, quest.about, quest.goals.len()), (910001, 4419559, 4419560, 2));
         let goal = quest.goals[1];
-        assert_eq!((goal.id, goal.name, goal.count, goal.required, goal.done()), (91000102, 4419602, 0, 1, false));
+        assert_eq!((goal.id, goal.name, goal.count, goal.required, goal.done()), (2, 4419602, 0, 1, false));
         whole(added, news);
 
         let mut one = taken.clone();
         one[0].objectives[0].count = 1;
         let said: Vec<_> = journal.updates(&taken, &one).unwrap().iter().filter_map(|m| news(m)).collect();
-        let (quest, goal) = (910001, 91000101);
+        let (quest, goal) = (910001, 1);
         assert_eq!(said, [News::Counted { quest, goal, count: 1 }, News::GoalDone { quest, goal }]);
         let mut done = one.clone();
         done[0].objectives[1].count = 1;
@@ -337,7 +342,7 @@ mod tests {
             [&[1][..], &words(&[25, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 4, 1]), rows, &words(&[0])].concat()
         };
         let offer = |reward: &[u8]| {
-            [&[49, 0][..], &words(&[1, 501, 11, 0, 12, 13, 0]), &[0], reward, &[0; 14]].concat()
+            [&[49, 0][..], &words(&[1, 501, 11, 0, 12, 13, 0]), &[0], reward, &9u64.to_le_bytes(), &[0; 6]].concat()
         };
         let reward = Reward {
             coins: 25,
@@ -346,7 +351,7 @@ mod tests {
             name: 4,
             prizes: vec![Prize { icon: 31, name: 77, count: 2, item: 1234 }],
         };
-        let expected = |reward| Some(News::Offered(Offer { quest: 501, name: 12, intro: 11, about: 13, reward }));
+        let expected = |reward| Some(News::Offered(Offer { quest: 501, actor: Some(9), name: 12, intro: 11, about: 13, reward }));
         assert_eq!(news(&offer(&bundle(&row(1)))), expected(reward.clone()));
         assert_eq!(news(&offer(&bundle(&row(23)))), expected(Reward::default()));
         let paid = [&[50, 0, 1][..], &bundle(&row(1))].concat();

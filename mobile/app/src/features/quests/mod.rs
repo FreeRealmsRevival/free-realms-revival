@@ -522,10 +522,10 @@ impl Feature for Quests {
                 game.hear(STARTED);
             }
         }
-        // Whoever gives thanks is known; who offers was just talked to.
+        // Whoever gives thanks is known; who offers was mostly just talked to.
         let who = match self.cards.front().filter(|_| self.up) {
             Some(Card::End(end)) => Some(end.actor),
-            Some(Card::Offer(_)) => game.desk.offers,
+            Some(Card::Offer(offer)) => offer.actor.filter(|guid| game.person(*guid).is_some()).or(game.desk.offers),
             _ => None,
         };
         if let Some(who) = who.filter(|_| who != game.desk.speaker) {
