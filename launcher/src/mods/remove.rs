@@ -9,6 +9,9 @@ use std::{
 const NOT_OURS: &str = "This folder is not a mod of this launcher, or it is a link. Nothing was deleted. Press Open mods folder to look at it.";
 const CHANGED: &str = "This mod was moved or changed. Nothing was deleted. Try again.";
 
+/// The end of a folder's name while it is being deleted: one that no player picks by chance.
+const GOING: &str = ".removed-by-launcher";
+
 /// Whether [`remove`] would take it: a real folder with a real `mod.json`, straight inside `mods`.
 pub fn removable(found: &Found, mods: &Path) -> bool {
     let real = |path: &Path, folder: bool| fs::symlink_metadata(path).is_ok_and(|about| if folder { about.is_dir() } else { about.is_file() });
@@ -36,7 +39,7 @@ pub fn remove(found: &Found, root: &Path) -> Result<()> {
     }
     clear_leftovers(&mods);
     // `list` passes over names that begin with a dot, so half a mod is never seen.
-    let aside = mods.join(format!(".{}.gone", found.title));
+    let aside = mods.join(format!(".{}{GOING}", found.title));
     let failed = |error| format!("The mod could not be removed, and is as it was. Is one of its files open? ({error})");
     if fs::symlink_metadata(&aside).is_ok() {
         fs::remove_dir_all(&aside).map_err(failed)?;
@@ -45,11 +48,11 @@ pub fn remove(found: &Found, root: &Path) -> Result<()> {
     fs::remove_dir_all(&aside).map_err(|error| format!("The mod is removed, but some of its files are still in {}. ({error})", aside.display()))
 }
 
-/// What an earlier removal could not delete: real folders named `.NAME.gone`, straight inside `mods`.
+/// What an earlier removal could not delete: real folders named `.NAME.removed-by-launcher`, straight inside `mods`.
 fn clear_leftovers(mods: &Path) {
     for entry in fs::read_dir(mods).into_iter().flatten().flatten() {
         let name = entry.file_name();
-        let ours = name.to_str().and_then(|name| name.strip_prefix('.')?.strip_suffix(".gone")).is_some_and(|title| !title.is_empty() && !title.starts_with('.'));
+        let ours = name.to_str().and_then(|name| name.strip_prefix('.')?.strip_suffix(GOING)).is_some_and(|title| !title.is_empty() && !title.starts_with('.'));
         if ours && entry.file_type().is_ok_and(|kind| kind.is_dir()) {
             let _ = fs::remove_dir_all(entry.path());
         }

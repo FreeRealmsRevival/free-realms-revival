@@ -72,11 +72,11 @@ fn a_mod_that_changed_while_the_question_was_open_stays() {
     assert!(mods::remove(&asked, &root).unwrap_err().contains("moved or changed"));
     assert_eq!(names(&root), ["hat.off", "sky"]);
     // What an earlier removal left goes with the next one; other hidden folders stay.
-    for name in [".old.gone", ".gone", ".keep"] {
+    for name in [".old.removed-by-launcher", ".removed-by-launcher", ".mine.gone"] {
         fs::create_dir_all(root.join("mods").join(name).join("client")).unwrap();
     }
     mods::remove(&found(&root, "sky"), &root).unwrap();
-    assert_eq!(names(&root), [".gone", ".keep", "hat.off"]);
+    assert_eq!(names(&root), [".mine.gone", ".removed-by-launcher", "hat.off"]);
     fs::remove_dir_all(root).unwrap();
 }
 
