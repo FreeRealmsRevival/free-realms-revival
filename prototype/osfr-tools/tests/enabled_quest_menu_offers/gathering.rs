@@ -190,7 +190,7 @@ fn two_smelts_supply_each_ten_bar_order() {
 fn miner_records_require_the_iron_score_gold_ore_and_plunkawugs_grade() {
     let fixture = fixture();
     fixture.copy_content("recipes.json");
-    check_records(fixture, "Miner records", |q| matches!(q.id, 3100017 | 3100025 | 3956080));
+    check_records(fixture, "Miner records", |q| matches!(q.id, 3100010 | 3100011 | 3100017 | 3100025 | 3956080));
 }
 
 #[test]
@@ -224,7 +224,7 @@ fn gathering_boards_pay_their_quests_from_real_chains_and_falls() {
     fixture.copy_content("mining_nodes.json");
     check_records(fixture, "gathering", |q| {
         // The record challenges and Rucks have their own boundary runs above.
-        !matches!(q.id, 3100017 | 3100025 | 3953285 | 3953168 | 3953373)
+        !matches!(q.id, 3100010 | 3100017 | 3100025 | 3953285 | 3953168 | 3953373)
             && !sorts_mail(q)
             && q.objectives.iter().any(|o| board(q, o).is_some())
             && q.objectives.iter().all(|o| {
@@ -557,6 +557,7 @@ impl Client {
             .unwrap() as u32;
         if quest.id == 3100025 { assert_eq!((id, total), (99, 40)); }
         let minimum = match quest.id {
+            3100010 => 72_000,
             3100017 => 100_000,
             3953285 => 50_000,
             3953168 => 65_000,
