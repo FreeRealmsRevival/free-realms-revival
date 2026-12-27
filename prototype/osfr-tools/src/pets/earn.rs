@@ -190,6 +190,10 @@ pub(super) struct EarnSession {
     day: u64,
     /// Every item definition that becomes a pet, for the bag search of `reconcile_inventory`.
     adoption_items: Arc<BTreeSet<i32>>,
+    /// Care done since the quest engine last looked, with the pet's mood after it.
+    care: Vec<(super::CareWork, u32)>,
+    /// The end of the last trick that earned Pet Trainer XP (session ms).
+    pub(super) trick_paid_until_ms: u64,
 }
 
 impl EarnSession {
@@ -204,6 +208,8 @@ impl EarnSession {
             swept_at: None,
             day: 0,
             adoption_items,
+            care: Vec::new(),
+            trick_paid_until_ms: 0,
         }
     }
 
@@ -213,6 +219,8 @@ impl EarnSession {
 
     pub(super) fn reset(&mut self) {
         self.check = true;
+        self.care.clear();
+        self.trick_paid_until_ms = 0;
         self.full_told = false;
         self.swept_at = None;
     }
@@ -285,6 +293,17 @@ impl PetService {
     /// Whether the row with this key was already paid.
     pub fn has_earned(&self, key: &str) -> bool {
         self.roster.earn.granted.contains(key)
+    }
+
+    pub(super) fn note_care(&mut self, work: super::CareWork, now: u64) {
+        let pet = self.active.and_then(|active| self.pet(active.pet_id));
+        let needs = pet.and_then(|pet| super::decayed(&self.content.need_policy, pet, true, now));
+        self.earn.care.push((work, needs.map_or(0, |needs| needs.mood as u32)));
+    }
+
+    /// The care done since the last call, each with the pet's mood (0 to 100) after it.
+    pub(crate) fn take_care(&mut self) -> Vec<(super::CareWork, u32)> {
+        std::mem::take(&mut self.earn.care)
     }
 
     /// Add `amount` to a counter. Counters no row names are not stored.

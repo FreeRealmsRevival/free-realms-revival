@@ -778,7 +778,6 @@ fn shipped_achievement_rules_join_every_title_by_name() {
     let bindings =
         AchievementBindings::load(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content"))
             .unwrap();
-    // Every row except the five retired Pet Trainer ranks has a rule (and so does each title).
     assert!(bindings.rules().len() >= 313);
     assert!(bindings.title_bindings().len() >= 17);
     assert_eq!(bindings.job_slug(1), Some("adventurer"));
@@ -794,8 +793,7 @@ fn shipped_achievement_rules_join_every_title_by_name() {
             assert_eq!(title.unwrap().title, [17, 2, 14538, 1339]);
         }
     }
-    assert!(!ranks.contains_key("pet_trainer"));
-    assert_eq!(ranks.len(), 16);
+    assert_eq!(ranks.len(), 17);
     for (job, mut levels) in ranks {
         levels.sort_unstable();
         assert_eq!(levels, [4, 8, 12, 16, 20], "{job}");
@@ -913,14 +911,6 @@ fn every_achievement_has_a_trigger_or_a_stated_reason() {
         let (kind, arg) = key.split_once(':').unwrap_or((key, ""));
         let threshold = row["threshold"].as_u64();
         match kind {
-            "retired" => {
-                // Pet Trainer was removed 2009-12-14 (A-V check); only its five rank rows.
-                if !name.starts_with("Pet Trainer: Level") || arg.is_empty() || threshold.is_some()
-                {
-                    problems.push(format!("{name}: retired without the Pet Trainer reason"));
-                }
-                continue;
-            }
             "waiting" => {
                 let mut parts = arg.split(':');
                 let event = parts.next().unwrap();
@@ -1009,10 +999,8 @@ fn every_achievement_has_a_trigger_or_a_stated_reason() {
                 for n in arg.split('|') {
                     let n: u32 = n.parse().unwrap_or(0);
                     let child = rows.iter().find(|r| number(r) == n);
-                    if child.is_none_or(|c| {
-                        c["counter_key"].as_str().unwrap_or("").starts_with("retired")
-                    }) {
-                        problems.push(format!("{name}: sum row names {n}, missing or retired"));
+                    if child.is_none() {
+                        problems.push(format!("{name}: sum row names {n}, which is missing"));
                     }
                 }
             }

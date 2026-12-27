@@ -1326,7 +1326,10 @@ impl KartGateway {
             for word in [id as i32, -1, -1] {
                 started.extend(word.to_le_bytes());
             }
-            return Ok(vec![started]);
+            let row = self.row();
+            let lesson = row.and_then(|row| self.rows.as_ref()?.lesson(row));
+            let lesson = lesson.map(|script| crate::base_ui::execute_script(script, &[]));
+            return Ok([Some(started), lesson.transpose()?].into_iter().flatten().collect());
         }
         let (subtype, _) = crate::kart_entry::decode_inner(inner).map_err(invalid)?;
         let replies = if matches!(subtype, 9 | 2) {

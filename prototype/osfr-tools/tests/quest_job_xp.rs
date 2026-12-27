@@ -1224,6 +1224,19 @@ fn configured_job_xp_and_job_gates_match_the_task_table() {
             KART_DRIVER,
             30,
         ),
+        // The Advanced Racing Tutorial after it. No source we have records its reward,
+        // so it repeats 3080002's.
+        (
+            "kart_driver.json",
+            3_080_051,
+            MUSTANG,
+            &[3_080_002],
+            5,
+            &[],
+            Some(KART_DRIVER),
+            KART_DRIVER,
+            30,
+        ),
         // T726: the Seaside Board of Tourism Sponsorship (Petal Oceanmist, 9500000613, its
         // talk target and hand-in; QF: offered by Amber Violet, the wiki's giver);
         // the wiki's 13 coins, and 30 Kart Driver XP repeating 3080002's rung.
@@ -1553,6 +1566,7 @@ fn configured_job_xp_and_job_gates_match_the_task_table() {
             3_100_004 => "(R) T411:",
             3_080_007 | 3_080_009 => "(R) T732:",
             3_080_019 => "(R) T726:",
+            3_080_051 => "(R) Advanced lesson:",
             3_080_008 => "(R) 2026-11-08:",
             3_110_003 => "(R) L1221:",
             _ => "",

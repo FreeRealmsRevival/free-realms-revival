@@ -63,6 +63,7 @@ pub mod encounter_invite;
 mod endless_effects;
 pub mod enemies;
 pub mod event_calendar;
+pub mod farm;
 pub mod fishing;
 pub mod fishing_service;
 pub mod forging;

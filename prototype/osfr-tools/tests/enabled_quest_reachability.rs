@@ -126,7 +126,9 @@ impl Catalogue {
         // placed/extra/excluded filters the 35/2 update uses, and `content_key`
         // maps the runtime guid to the content NPC. Re-filtering authored rows
         // here would silently fork a loader rule.
-        let drawn = visibility.teleport_targets(OPEN_WORLD_ZONE);
+        let mut drawn = visibility.teleport_targets(OPEN_WORLD_ZONE);
+        // Farmer Chug stands on the player's own Wilds Farm (`houses.json`, zone 34).
+        drawn.extend(visibility.teleport_targets(34));
         let drawn_actors = drawn.iter().map(|target| target.guid).collect();
         let drawable = (drawn.into_iter())
             .filter_map(|target| visibility.content_key(target.guid))
@@ -291,7 +293,7 @@ impl Catalogue {
     /// Objective kinds whose target this gate resolves. Everything else is only
     /// bounded by the split loader; the target test prints the gap.
     fn unchecked_objective_kinds(&self) -> BTreeSet<&str> {
-        const CHECKED: [&str; 19] = [
+        const CHECKED: [&str; 21] = [
             "enter_fight",
             "fight_goal",
             "talk_to_npc",
@@ -311,6 +313,8 @@ impl Catalogue {
             "use_ability",
             "use_item",
             "any_of",
+            "farm_work",
+            "pet_care",
         ];
         self.enabled()
             .flat_map(|quest| quest.objectives.iter())
@@ -639,6 +643,13 @@ impl Catalogue {
                             ));
                 }
             }
+            "farm_work" => {
+                let farm = read_json(&content_dir().join("farm.json"));
+                let known = |seed: &serde_json::Value| (farm["crops"].as_array().unwrap().iter()).any(|crop| crop["seed_item"] == *seed);
+                if goal.get("seed_item").is_some_and(|seed| !known(seed)) {
+                    violations.push(format!("{owner} (farm_work): no crop of farm.json grows from this seed"));
+                }
+            }
             // T790: an any-of has no target of its own; walk every alternative as the leaf
             // kind it is, so each id resolves in its own shipped set.
             "any_of" => {
@@ -853,7 +864,8 @@ fn shipped_minigame_producers_are_pinned() {
         // L930: a kart finish credits the MiniGameData row it ran as, no longer the speedway id 31:
         // 28 (Wildwood Kart Racing) and the Wildwood challenge rows 628-634; P-kart-racing adds the
         // other speedways 37, 38, 567, 578-580 with their rows 635-655 and 1103. L952: the Soccer Tutorial
-        // row 1030 is a soccer row. L961: the Feeling the Beat! songs 201-204, and 205 (Very Hard,
+        // row 1030 is a soccer row. The Racing Tutorial (277, 279, 281) and the Advanced Racing
+        // Tutorial (278, 280, 282) are races the server starts and settles. L961: the Feeling the Beat! songs 201-204, and 205 (Very Hard,
         // offered at a music stand). L962: the Tower Defense
         // games 150-161, 250-261, 350-361 and the basic 450-457. Pirate's Plunder's arenas are
         // 1032-1034.
@@ -878,7 +890,8 @@ fn shipped_minigame_producers_are_pinned() {
             192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 209, 212, 214,
             215, 216, 218, 219, 224, 226, 227, 228, 229, 232, 234, 235, 236, 238, 239, 240, 241,
             242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258,
-            259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 270, 276, 283, 284, 285, 286, 287,
+            259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 270, 276, 277,
+            278, 279, 280, 281, 282, 283, 284, 285, 286, 287,
             288, 289, 290, 301, 302, 305, 306, 310, 311, 313, 314, 315, 322, 323, 324, 325, 326,
             327, 328, 329, 330, 331, 332, 333, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359,
             360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 375, 376, 377, 378, 379, 380, 381, 383, 385, 387,
@@ -1706,17 +1719,21 @@ fn every_authored_pet_trick_step_names_a_bundled_trick() {
     let mut steps = 0;
     for quest in read_quests(&root) {
         for goal in &quest.objectives {
-            if goal["kind"].as_str() != Some("perform_pet_trick") {
-                continue;
+            // A goal with a choice of tricks names each of them.
+            let choices = goal["alternatives"].as_array().into_iter().flatten();
+            for step in std::iter::once(goal).chain(choices) {
+                if step["kind"].as_str() != Some("perform_pet_trick") {
+                    continue;
+                }
+                steps += 1;
+                let trick = as_u32(&step["trick_id"]).unwrap_or(0);
+                assert!(
+                    targets.pet_tricks.contains(&trick),
+                    "quest {} objective {}: trick {trick} is not a bundled pets.json trick id",
+                    quest.id,
+                    goal["id"].as_u64().unwrap_or(0)
+                );
             }
-            steps += 1;
-            let trick = as_u32(&goal["trick_id"]).unwrap_or(0);
-            assert!(
-                targets.pet_tricks.contains(&trick),
-                "quest {} objective {}: trick {trick} is not a bundled pets.json trick id",
-                quest.id,
-                goal["id"].as_u64().unwrap_or(0)
-            );
         }
     }
     assert!(

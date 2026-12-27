@@ -346,7 +346,9 @@ fn check_sale(
     let merchant = u64::from(window.fields[3]) | (u64::from(window.fields[4]) << 32);
     let old = buyer.inventory_state();
     let coins = old.coins;
-    let count = count_definition(old, item);
+    // A pack of topsoil arrives as its pieces, everything else as itself.
+    let (piece, pieces) = osfr_tools::farm::bought(item);
+    let count = count_definition(old, piece);
     let adoptions = |game: &Gameplay| {
         game.pets_document().iter().flat_map(|r| r["pets"].as_array()).flatten()
             .filter(|p| p["adoption_item_definition_id"] == item).count()
@@ -364,9 +366,9 @@ fn check_sale(
     assert_eq!(after.coins, coins - price, "{merchant} item {item}: wrong debit");
     if let Some(before) = pets {
         assert_eq!(adoptions(buyer), before + 1, "{merchant}: adoption {item}");
-        assert_eq!(count_definition(after, item), count, "unconsumed adoption {item}");
+        assert_eq!(count_definition(after, piece), count, "unconsumed adoption {item}");
     } else {
-        assert_eq!(count_definition(after, item), count + 1, "{merchant} item {item}: delivery");
+        assert_eq!(count_definition(after, piece), count + pieces, "{merchant} item {item}: delivery");
     }
 }
 

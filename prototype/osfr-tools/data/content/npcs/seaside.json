@@ -29944,7 +29944,19 @@
       "quests_given_text": [
         "Pet Trainer: Down by the Bay (title 1765787762); Pet Trainer: Shake Your Groove Thing (title 2243731891, teaches Dance at level 20); Pet Trainer: Seek the Master (title 4224690749). See Pet Trainer"
       ],
-      "quests_accepted": [],
+      "quests_accepted": [
+        {
+          "quest_id": 3120022,
+          "title": "Pet Trainer: Down by the Bay",
+          "title_string_id": 90092,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90093 'Find Moanna the Pet Trainer in Seaside.': the quest ends with this trainer."
+            }
+          ]
+        }
+      ],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",

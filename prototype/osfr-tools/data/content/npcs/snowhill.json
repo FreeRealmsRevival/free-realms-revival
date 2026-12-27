@@ -30490,10 +30490,23 @@
               "evidence": "(R) Bind the guide/video giver to the existing Mustang Alli content key 9500000759; no numeric retail giver id is recovered."
             }
           ]
+        },
+        {
+          "quest_id": 3080051,
+          "title": "Advanced Racing Tutorial",
+          "title_string_id": 117324,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Mustang Alli's end text of the Racing Tutorial (117330) sends the player to this one; no source names its giver."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3080002
+        3080002,
+        3080051
       ],
       "quests_given_text": [
         "Racing Tutorial (see Kart Driver page)."

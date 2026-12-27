@@ -916,6 +916,8 @@ pub struct InstanceData {
     pub unknown22: String,
     pub unknown23: String,
     pub unknown24: bool,
+    /// The farm record (`farm::native::record`), sent as it is.
+    pub farm: Option<Vec<u8>>,
 }
 
 impl InstanceData {
@@ -962,7 +964,8 @@ impl InstanceData {
         writer.string(&self.unknown22)?;
         writer.string(&self.unknown23)?;
         writer.bool(self.unknown24);
-        writer.bool(false); // R: no factory instance data is available in this model.
+        writer.bool(self.farm.is_some());
+        writer.out.extend(self.farm.iter().flatten());
         Ok(writer.finish())
     }
 
@@ -1033,6 +1036,7 @@ impl InstanceData {
             unknown22: reader.string()?,
             unknown23: reader.string()?,
             unknown24: reader.bool()?,
+            farm: None,
         };
         if reader.bool()? {
             return Err(invalid("127/28 factory instance payload is unsupported"));

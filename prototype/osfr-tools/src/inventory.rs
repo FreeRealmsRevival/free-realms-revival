@@ -728,6 +728,16 @@ impl Inventory {
                 return Err(invalid("invalid inventory profiles"));
             }
         }
+        // The captured login proves an equipment span for each of its own jobs. An added job has none:
+        // its worn items reach the client in its own row of the self data (`added_rows`).
+        let captured_jobs: Vec<i32> = profiles.keys().copied().collect();
+        // Content without a job list filters nothing by job, and stays so.
+        if !profiles.is_empty() {
+            for (id, allowed_classes) in crate::profiles::added_jobs() {
+                let job = Profile { id, allowed_classes, slots: (1..=5).collect() };
+                profiles.entry(id).or_insert(job);
+            }
+        }
         let initial_state = manifest.initial_state;
         let mut supported_equipment = initial_state
             .as_ref()
@@ -792,10 +802,7 @@ impl Inventory {
         }
         if !kinds.contains(&("coins".into(), 0))
             || !kinds.contains(&("items".into(), 0))
-            || content
-                .profiles
-                .keys()
-                .any(|id| !kinds.contains(&("equipment".into(), *id)))
+            || captured_jobs.iter().any(|id| !kinds.contains(&("equipment".into(), *id)))
         {
             return Err(invalid("missing proven inventory span"));
         }

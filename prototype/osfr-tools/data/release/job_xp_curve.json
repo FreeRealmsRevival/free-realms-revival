@@ -5,7 +5,7 @@
     "L926 (owner 2026-11-02: a decently hard but rewarding XP system; players keep one character).",
     "(R) The server owns the thresholds: the client only draws the rank and the percent toward the next one.",
     "(R) total_to_20 per job: max(the job's one-time quest stars in the archived fanbyte wiki / 0.45, 7,500), so the one-time quests reach about level 14; jobs with fast repeatable quests (combat contracts at one repeat per 15 minutes) are raised so about 12 hours of repeatables plus the job's main activity finish level 20. Level n -> n+1 needs total * n^1.5 / sum(1..19 of n^1.5).",
-    "L927 (owner-approved, (R)): activity_xp is the XP one unit of the job's repeatable activity pays, so about 12 hours of the main activity after the quests reaches level 20: Card Duelist 466 per duel, Kart Driver 97 per race, Postman 93 per mail round, Chef 86 per cook, Blacksmith 77 per forge, Miner 63 per mining round, Demo Derby Driver 78 per match, Adventurer 14 per exploration coin, Warrior 2 / Wizard 6 / Brawler 4 / Medic 3 / Archer 4 / Ninja 4 per kill, Fisherman 8 per catch, Soccer Star 72 per match. Pet Trainer has none. A site uses its own constant when a job has no activity_xp. A field kill pays the active job's per-kill rate in place of its level-band XP (a row that pays none stays unpaid); a Chef harvesting win and a cook both pay the Chef rate; smelting pays no rate.",
+    "L927 (owner-approved, (R)): activity_xp is the XP one unit of the job's repeatable activity pays, so about 12 hours of the main activity after the quests reaches level 20: Card Duelist 466 per duel, Kart Driver 97 per race, Postman 93 per mail round, Chef 86 per cook, Blacksmith 77 per forge, Miner 63 per mining round, Demo Derby Driver 78 per match, Adventurer 14 per exploration coin, Warrior 2 / Wizard 6 / Brawler 4 / Medic 3 / Archer 4 / Ninja 4 per kill, Fisherman 8 per catch, Soccer Star 72 per match. Pet Trainer 3 per finished pet trick, which is faster: a trick lasts 4.7 to 14 s, so the 4,587 XP left after the quests take about 2 to 6 hours of tricks without a pause. A site uses its own constant when a job has no activity_xp. A field kill pays the active job's per-kill rate in place of its level-band XP (a row that pays none stays unpaid); a Chef harvesting win and a cook both pay the Chef rate; smelting pays no rate.",
     "Inputs: lab/references/fanbyte-wiki-20261102/quests.json (stars per quest, repeatable flag); lab/autopilot/opus/RESUME.md 2026-11-02 XP proposal."
   ],
   "jobs": [
@@ -24,7 +24,7 @@
     {"profile_id": 49, "job": "Demo Derby Driver", "total_to_20": 20400, "activity_xp": 78, "activity": "match", "source": "one-time 9,194"},
     {"profile_id": 52, "job": "Soccer Star", "total_to_20": 7500, "activity_xp": 99, "activity": "match", "source": "one-time 574 (harvest gaps): floor; activity_xp C9 2026-11-12: the fanbyte Snowy Scrimmage primary goal, 99 stars a match"},
     {"profile_id": 120, "job": "Card Duelist", "total_to_20": 81300, "activity_xp": 466, "activity": "duel", "source": "one-time 36,600"},
-    {"profile_id": 121, "job": "Pet Trainer", "total_to_20": 7500, "source": "job removed 2009-12-14: floor"},
+    {"profile_id": 121, "job": "Pet Trainer", "total_to_20": 7500, "activity_xp": 3, "activity": "pet trick", "source": "one-time 2,913: floor; activity_xp (R)"},
     {"profile_id": 137, "job": "Fisherman", "total_to_20": 7500, "activity_xp": 8, "activity": "catch", "source": "one-time 240; 10 repeatables x 32 (harvest gaps): floor"}
   ]
 }
