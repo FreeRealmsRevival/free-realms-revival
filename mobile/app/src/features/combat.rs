@@ -445,18 +445,21 @@ impl Combat {
         let calm = !arc && game.desk.mode() == Mode::Walk;
         let orb = self.orb();
         // The pet and the shop yield to these, and only the empty places to them: else the two would change turns.
-        let own = |spot| matches!(spot, Spot::Ability(_) | Spot::Thing(_));
+        let own = |spot| matches!(spot, Spot::Ability(..) | Spot::Thing(_));
         let room = ui.dock_left(|spot| own(spot) || matches!(spot, Spot::Pet | Spot::Shop));
         let filled = self.items.bar.iter().filter(|slot| !slot.is_empty()).count();
         let known = (0..FIRST).filter(|slot| self.ability(*slot).is_some()).count();
         let orbs = if calm { FIRST.min(room.saturating_sub(filled)).max(known) } else { 0 };
-        let mut spare = ui.dock_left(own).saturating_sub(orbs + filled);
         let mut used = None;
-        for (slot, at) in (0..orbs).zip(0u8..) {
+        // Between two fights a healing one is always at hand.
+        let heals = (0..self.bar.len()).find(|slot| self.ability(*slot).is_some_and(|ability| combat::heals(ability.id)));
+        let extra = heals.filter(|slot| calm && *slot >= orbs);
+        let mut spare = ui.dock_left(own).saturating_sub(orbs + usize::from(extra.is_some()) + filled);
+        for slot in (0..orbs).chain(extra) {
             let ability = self.ability(slot);
             let name = ability.map_or("No ability yet".into(), |ability| label(ability.name, "Ability"));
             let icon = ability.map(|ability| Icon::Image(ability.icon));
-            if ui.dock(Spot::Ability(at), &name, (orb, icon.as_ref()), (0, 0.0)) && ability.is_some() {
+            if ui.dock(Spot::Ability(slot as u8, heals == Some(slot)), &name, (orb, icon.as_ref()), (0, 0.0)) && ability.is_some() {
                 used = Some(slot);
             }
         }

@@ -357,7 +357,8 @@ pub enum Edge {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Spot {
     Menu,
-    Ability(u8),
+    /// Which, and whether it heals.
+    Ability(u8, bool),
     Bag,
     Thing(u8),
     Pet,
@@ -376,13 +377,13 @@ impl Spot {
         self >= Self::Gifts
     }
 
-    /// Which stay in a full bar: those with a low number. The menu has the others too.
-    fn rank(self) -> u8 {
+    /// Which stay in a full bar: those with a low number. In a fight the way off a mount is not worth a potion.
+    fn rank(self, fights: bool) -> u8 {
         match self {
-            Self::Menu | Self::Bag => 0,
-            Self::Ride => 1,
+            Self::Menu | Self::Bag | Self::Ability(_, true) => 0,
+            Self::Ride if !fights => 1,
             Self::Thing(_) => 2,
-            Self::Ability(_) => 3,
+            Self::Ability(..) => 3,
             Self::Pet => 4,
             _ => 5,
         }
@@ -541,8 +542,12 @@ impl<'a> Ui<'a> {
     fn dock_room(&self) -> (f32, f32) {
         let act = self.screen.act();
         // In a fight the button for the next enemy stands there.
-        let fights = !self.spots(false).any(|spot| matches!(spot, Spot::Ability(_) | Spot::Shop));
-        (self.corner(3).min.x + GAP, act.center.x - act.radius - if fights { 54.0 } else { GAP })
+        (self.corner(3).min.x + GAP, act.center.x - act.radius - if self.fights() { 54.0 } else { GAP })
+    }
+
+    /// The abilities are under the thumb then.
+    fn fights(&self) -> bool {
+        !self.spots(false).any(|spot| matches!(spot, Spot::Ability(..) | Spot::Shop))
     }
 
     /// How many buttons the bar at the bottom has room for.
@@ -555,7 +560,8 @@ impl<'a> Ui<'a> {
     fn shown(&self, above: bool) -> Vec<Spot> {
         let mut spots: Vec<_> = self.spots(above).copied().collect();
         if !above && spots.len() > self.dock_most() {
-            spots.sort_by_key(|spot| (spot.rank(), *spot));
+            let fights = self.fights();
+            spots.sort_by_key(|spot| (spot.rank(fights), *spot));
             spots.truncate(self.dock_most());
             spots.sort();
         }
