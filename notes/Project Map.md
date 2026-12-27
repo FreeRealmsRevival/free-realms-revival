@@ -1,6 +1,6 @@
 # Project Map
 
-Generated from the code at `251c54492` by `scripts/project_map.py`; rerun it after a merge instead of editing by hand.
+Generated from the code at `4dd768a8b` by `scripts/project_map.py`; rerun it after a merge instead of editing by hand.
 System status (what works in the client) is not here: it lives in the per-game checklist sheets and native runs.
 
 Columns: module, lines, used by the gateway/gameplay hub/a binary, test files naming it, purpose (its first doc line).
@@ -9,7 +9,7 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 
 | Module | Lines | Hub | Tests | Purpose |
 |---|---:|---|---:|---|
-| `abilities.rs` | 1007 | yes | 56 | Small, data-driven ability resolver. |
+| `abilities.rs` | 1007 | yes | 57 | Small, data-driven ability resolver. |
 | `account.rs` | 519 | yes | 48 | Account ownership and pre-game character request handlers. |
 | `account_store.rs` | 1259 | yes | 94 | Versioned account/character JSON storage. |
 | `activity_portal.rs` | 1030 | yes | 19 | W150: the activity portal list (167/1/1), its refresh (167/1/4) and the Play choice (167/1/2). |
@@ -27,7 +27,7 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `card_rules.rs` | 17 |  | 0 | The card game's rules engine. |
 | `card_service.rs` | 1435 |  | 4 | T763: the Card Duelist (TCG) service wire, decoded from `tcg/FreeRealmsTCG.dll` (lab/content/tcg/analysis/lead-login-decode-2026-10-26.md): the compact integer  |
 | `character_store.rs` | 224 | yes | 189 | One local character snapshot. |
-| `chat.rs` | 262 | yes | 153 | The original client's chat request and system-message wire shapes. |
+| `chat.rs` | 262 | yes | 154 | The original client's chat request and system-message wire shapes. |
 | `checkers.rs` | 1277 | yes | 7 | L104: checkers rules and movie text for client minigame type 7 (MiniGameData 21, the live Games window row 514), played against the server. |
 | `checkers_lobby.rs` | 308 |  | 0 | A lobby game of checkers: the one board two clients share. |
 | `chess.rs` | 2356 |  | 20 | Chess table service for client minigame type 6. |
@@ -39,21 +39,21 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `collection_coins.rs` | 478 |  | 9 | Which collection entry each placed exploration coin ticks (T449) and the live authoring overlay (T525). |
 | `combat.rs` | 440 | yes | 113 | A deliberately small, original sandbox encounter using verified NPC framing. |
 | `consumable_effects.rs` | 756 | yes | 15 | T473: the per-player timed effect stack behind treats, cakes and transformations. |
-| `content.rs` | 1921 | yes | 486 | Versioned offline content records. |
+| `content.rs` | 1921 | yes | 487 | Versioned offline content records. |
 | `content_cache.rs` | 192 | yes | 0 | Parsed content that logins share. |
 | `cooking.rs` | 1278 | yes | 65 | Original Cooking GFx protocol with reconstructed phase tuning. |
 | `daily_wheel.rs` | 872 | yes | 1 | The daily wheels ("Spin For The Win!"): offer the spins, open the movie, answer the movie's messages, draw and pay the prize, and keep each character's spins. |
-| `derby.rs` | 3923 |  | 36 | Native Demo Derby packets and a bounded server-authoritative bout candidate. |
+| `derby.rs` | 3923 |  | 35 | Native Demo Derby packets and a bounded server-authoritative bout candidate. |
 | `derby_gateway.rs` | 1267 | yes | 12 | Optional ordinary-entry binding for the native demolition derby. |
 | `dev_teleport.rs` | 828 | yes | 7 | Developer-only `realm goto` relocation to a named actor in the world zone. |
 | `duel.rs` | 254 | yes | 22 | Duels between two players: the question, its answer and who may ask whom. |
 | `embedded.rs` | 11 |  | 27 | The servers and the headless client as library calls, for the mobile client (`mobile/net`): iOS starts no other programs. |
-| `encounter.rs` | 1983 | yes | 161 | Local opening encounters over community-documented native packets. |
+| `encounter.rs` | 1983 | yes | 162 | Local opening encounters over community-documented native packets. |
 | `encounter_invite.rs` | 316 | yes | 5 | T440 (Shared World slice 5): the ordinary group-encounter invitation. |
 | `endless_effects.rs` | 96 |  | 0 | Effects the client never ends by itself: they have a particle part that goes on for ever and no lifetime of their own. |
 | `enemies.rs` | 854 |  | 112 | Instance-scoped enemies. |
 | `event_calendar.rs` | 791 |  | 15 | The event calendar: which events exist, what each brings, and when each runs. |
-| `farm.rs` | 385 |  | 32 | Farming on the player's own lot: what grows in each bed, by the clock. |
+| `farm.rs` | 393 |  | 34 | Farming on the player's own lot: what grows in each bed, by the clock. |
 | `fishing.rs` | 920 |  | 24 | Free Realms fishing (`BaseFishingPacket`, opcode 138): wire codec and session tracker. |
 | `fishing_service.rs` | 2239 | yes | 8 | Server-authoritative fishing service for native minigame type 21. |
 | `forging.rs` | 1780 | yes | 27 | Forging139 drives the original match-three movie with a server-owned board. |
@@ -62,7 +62,7 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `game_room.rs` | 548 | yes | 2 | The game lobby's rooms: who opened the list, who sits in which game, and when it starts. |
 | `game_rules.rs` | 328 | yes | 16 | Account membership and local game-rule policy. |
 | `game_store.rs` | 451 | yes | 69 | Version-seven character, gameplay, housing, pet and recipe snapshots, committed together. |
-| `gameplay.rs` | 4815 | yes | 316 | Local gameplay integration. |
+| `gameplay.rs` | 4825 | yes | 316 | Local gameplay integration. |
 | `gateway.rs` | 2095 | yes | 258 | Per-character application gateway backed by a private, verified reference. |
 | `gm_panel.rs` | 238 |  | 1 | L072: the referee (GM) panel's chat protocol, for the client mod from Sanctuary PR #163. |
 | `group_play.rs` | 129 |  | 0 | PB2 group play: the tunable values of shared credit and the job a group row shows. |
@@ -75,9 +75,9 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `housing.rs` | 1679 | yes | 38 | Housing / property / furniture placement state for one restored server. |
 | `housing_native.rs` | 1350 |  | 8 | Native housing placement codecs. |
 | `housing_rating.rs` | 428 |  | 1 | Housing directory wire format. |
-| `housing_service.rs` | 3172 | yes | 8 | Housing integration service: the callable seam between the recovered native housing requests, the restored `housing` state machine and the live character `Inven |
+| `housing_service.rs` | 3177 | yes | 8 | Housing integration service: the callable seam between the recovered native housing requests, the restored `housing` state machine and the live character `Inven |
 | `identity.rs` | 566 | yes | 83 | One native-created local character. |
-| `inventory.rs` | 2592 | yes | 257 | Typed local inventory state and evidenced inventory packet shapes. |
+| `inventory.rs` | 2608 | yes | 257 | Typed local inventory state and evidenced inventory packet shapes. |
 | `inventory_item_table.rs` | 189 |  | 0 | T877: the release item table, `item-table.json` beside `inventory.json`. |
 | `inventory_missing_models.rs` | 54 |  | 0 | Clothes whose model file the game never had for one of the four bodies: not in the client's packs and not on the asset host (asked 2026-12-24). |
 | `inventory_stand_ins.rs` | 196 |  | 0 | Clothes of a pack with a model of their own, sent to a player whose client has not got the pack. |
@@ -105,7 +105,7 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `linked_identity.rs` | 511 | yes | 0 | (R) The optional shared ID (`identity/DESIGN.md`): checks the issuer's signed statement in an AUTH2 login and keeps which account it belongs to. |
 | `lobby_wire.rs` | 369 |  | 1 | Family 101: the game lobby's packets, as the client reads them (`HandleLobbyPacket` `00923210`, header `008d90b0`: `i16 101, i8 sub`). |
 | `login.rs` | 975 | yes | 170 | Minimal loopback external-login protocol (LoginUdp_6). |
-| `login_auth.rs` | 531 | yes | 7 | (R) Launcher key-pair authentication, not recovered Free Realms protocol. |
+| `login_auth.rs` | 534 | yes | 7 | (R) Launcher key-pair authentication, not recovered Free Realms protocol. |
 | `loot_tables.rs` | 354 |  | 1 | L084 (Sanctuary port P3): keyed loot tables of weighted entries. |
 | `mail_sorting.rs` | 65 | yes | 5 | L103: Mail Sorting, the Postman's minigame, on the shared Type8 engine. |
 | `main.rs` | 307 |  | 35 |  |
@@ -114,7 +114,7 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `mining.rs` | 3584 | yes | 61 | Mining18 (TYPE8) shared match-three engine for the original `game_mining.gfx` movie. |
 | `mining_lifecycle.rs` | 518 |  | 0 | Mining adapter for the shared minigame run lifecycle. |
 | `moderation.rs` | 320 | yes | 4 | L042 staff moderation: mute, kick and ban, stored per account in the account store as unix seconds (ids only, never names). |
-| `mods.rs` | 1162 | yes | 6 | World mods: small folders of JSON changes a host lays over the world content. |
+| `mods.rs` | 1221 | yes | 7 | World mods: small folders of JSON changes a host lays over the world content. |
 | `mounts.rs` | 1821 | yes | 22 | Session-scoped mount ownership and actor lifecycle. |
 | `movement.rs` | 504 | yes | 61 | Transport-free validation for client-reported player positions. |
 | `music_game.rs` | 1123 | yes | 4 | L123: "Feeling the Beat!", client minigame type 9 (MiniGameData 201-205; the Games window rows 511-513 and 568 are 201-204, and every song is offered at a music |
@@ -131,33 +131,33 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `obstacles.rs` | 1281 | yes | 7 | Zone obstacle meshes from the client's placed `CDTA` collision assets (T534). |
 | `offer_boosts.rs` | 342 |  | 2 | The Marketplace panel on every minigame offer (P-games-window): which store bundles an offer advertises, and the session's watch over the offer that is open. |
 | `older_world.rs` | 271 |  | 0 | One complete copy of a world that an older server wrote, made before this one changes anything. |
-| `opening.rs` | 1028 | yes | 212 | Bounded, persistent opening-story progression from private recovered content. |
-| `opening_abilities.rs` | 708 | yes | 12 | Basic native hotbars from private, pinned community metadata. |
+| `opening.rs` | 1073 | yes | 213 | Bounded, persistent opening-story progression from private recovered content. |
+| `opening_abilities.rs` | 708 | yes | 13 | Basic native hotbars from private, pinned community metadata. |
 | `opening_journal.rs` | 609 | yes | 2 | Native opening quest journal, derived from the preserved client readers. |
-| `opening_world.rs` | 148 | yes | 8 | Native actors and interaction menus for the bounded opening content. |
+| `opening_world.rs` | 167 | yes | 8 | Native actors and interaction menus for the bounded opening content. |
 | `operator_terms.rs` | 136 |  | 1 | `operator-terms.txt` beside `server.conf`: whoever runs a server that other people can reach accepts docs/Server-operator-terms.md first. |
 | `pathing.rs` | 590 | yes | 2 | Answer to the client's path request (98/1): the objective breadcrumb and Take Me There. |
 | `pet_follow.rs` | 872 |  | 2 | T455: server-owned pet following. |
 | `pets.rs` | 4185 | yes | 64 | Saved pet roster and bounded client-shaped pet state. |
 | `placed_cakes.rs` | 659 | yes | 4 | T556: placed birthday cakes, part 1 of 2. |
 | `placement.rs` | 422 |  | 110 | Authoring checks over the same JSON that Studio edits and the server loads. |
-| `places.rs` | 217 | yes | 49 | Who has a place on a server, told by the game server to the login server in a file beside the accounts. |
+| `places.rs` | 217 | yes | 50 | Who has a place on a server, told by the game server to the login server in a file beside the accounts. |
 | `player_gm_menu.rs` | 227 |  | 0 | L081 (owner 2026-10-31): the admin-only GM wheel on another player's click wheel. |
 | `player_radial.rs` | 523 | yes | 4 | Player radial menu and Inspect (W143, Unrouted Client Requests brief #13). |
 | `player_reports.rs` | 650 |  | 1 | Player reports: one player tells the host about another one. |
-| `players.rs` | 1155 | yes | 82 | Live player sessions and deterministic area-of-interest message fanout. |
+| `players.rs` | 1155 | yes | 83 | Live player sessions and deterministic area-of-interest message fanout. |
 | `portrait_upload.rs` | 375 |  | 2 | L071: the Fotomat portrait upload. |
 | `position_saves.rs` | 228 | yes | 0 | Saves of where a player stands, written behind the server's loop. |
-| `power_ups.rs` | 470 | yes | 19 | Combat power-up drop tables: content schema, bounded loader, pure roll. |
-| `profiles.rs` | 1103 | yes | 184 | Native class selection backed by verified private profile payloads. |
+| `power_ups.rs` | 470 | yes | 20 | Combat power-up drop tables: content schema, bounded loader, pure roll. |
+| `profiles.rs` | 1103 | yes | 185 | Native class selection backed by verified private profile payloads. |
 | `progression_extras.rs` | 2168 | yes | 20 | Collections, achievements, titles and claim-window state. |
 | `quest_dialogue.rs` | 299 | yes | 0 | T543: multi-line quest talk conversations with player responses and retries. |
 | `quest_engine.rs` | 5066 | yes | 136 | Definition-driven quest state and protocol sequence candidate. |
-| `quest_journal.rs` | 390 | yes | 10 | Quest journal requests from the client: select a tracked quest (47/12), lock the selection (47/13) and start a breadcrumb quest (49/15). |
+| `quest_journal.rs` | 406 | yes | 10 | Quest journal requests from the client: select a tracked quest (47/12), lock the selection (47/13) and start a breadcrumb quest (49/15). |
 | `quest_markers.rs` | 194 | yes | 5 | Quest markers: the 35/10 and 35/11 packets and the rule that picks each NPC's marker. |
 | `quest_offer_block.rs` | 236 |  | 0 | Why a quest giver cannot offer a quest now: the one gate list `offer_denial` and `accept` read, kept finer than [`QuestDenial`] so an NPC click that offers noth |
 | `quest_repeat.rs` | 298 |  | 0 | Repeatable quests and completion counts (owner 2026-11-11: a "Repeatable" checkbox and "every N hours", 24 being daily; fanbyte: Going Batty "is repeatable once |
-| `quests.rs` | 714 | yes | 203 | Persistent local quest counters and a reconstructed checkpoint activity. |
+| `quests.rs` | 714 | yes | 204 | Persistent local quest counters and a reconstructed checkpoint activity. |
 | `realm_events.rs` | 734 |  | 0 | Realm events: what keeps the world lively, as data (`realm_events.json`, which only packs bring; without the file nothing here runs and the game is the restored |
 | `recipe_book.rs` | 425 | yes | 3 | Recipe-book start (client request 26/24) at a real crafting station, and the recipe window a station interaction opens (server command 26/25, [`open_window`]). |
 | `recipes.rs` | 769 | yes | 27 | Crafting recipe content. |
@@ -209,7 +209,7 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `trick_or_treat.rs` | 189 |  | 1 | Trick-or-Treat (Fanbyte FR_Quest:Trick-or-Treat, Tips). |
 | `udp_wait.rs` | 128 | yes | 0 | One UDP receive that waits a moment and loses nothing. |
 | `vehicle_parts.rs` | 507 |  | 1 | Vehicle loadouts: what the garage edits, the login self packet carries, and 137 and 139 move (sheet `kart-garage` section 5). |
-| `world.rs` | 3186 | yes | 292 | Content-backed zone instances, player membership, and transfer staging. |
+| `world.rs` | 3186 | yes | 294 | Content-backed zone instances, player membership, and transfer staging. |
 | `world_challenge.rs` | 2115 | yes | 5 | L937: in-world timed challenges, the client's minigame TYPE 1 ("SAMPLE"). |
 | `world_events.rs` | 3483 | yes | 12 | T458: world events, part 1. |
 | `world_notice.rs` | 165 | yes | 1 | `realm broadcast <text>`: one server-owned announcement for every online session. |
@@ -223,9 +223,9 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 |---|---:|---|---:|---|
 | `admin/audit.rs` | 278 |  | 26 | The staff audit log: one JSON row per staff write (who, when, what, on whom, before and after), in numbered segments `admin-audit/000001.jsonl`, ... |
 | `admin/icons.rs` | 496 |  | 13 | Item icons for the GM panel (`GET /admin/icon/<item_id>`), read from the server operator's client install and never stored in the repository. |
-| `admin/mod.rs` | 60 |  | 485 | GM panel (G1): the Admin Core. |
+| `admin/mod.rs` | 60 |  | 486 | GM panel (G1): the Admin Core. |
 | `admin/moderation.rs` | 117 | yes | 4 | The panel's moderation ops (`POST /admin/api/players/{id}/moderate`). |
-| `admin/names.rs` | 63 |  | 271 | The names the panel shows for ids the other routes give: jobs by profile id (`jobs.json`) and regional quests by id (`quests/*.json`), each quest's title throug |
+| `admin/names.rs` | 63 |  | 273 | The names the panel shows for ids the other routes give: jobs by profile id (`jobs.json`) and regional quests by id (`quests/*.json`), each quest's title throug |
 | `admin/roles.rs` | 99 |  | 43 | Who may do what on the GM panel. |
 | `admin/roster.rs` | 400 |  | 90 | Who is on the server: the online list, the all-players search and a player's profile. |
 
@@ -233,7 +233,7 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 
 | Module | Lines | Hub | Tests | Purpose |
 |---|---:|---|---:|---|
-| `bank/mod.rs` | 509 |  | 485 | P-banking: personal storage on the client's own packets and window (wiki "Banking", added 2012-12-04). |
+| `bank/mod.rs` | 509 |  | 486 | P-banking: personal storage on the client's own packets and window (wiki "Banking", added 2012-12-04). |
 
 ## bin
 
@@ -245,23 +245,23 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `bin/freerealms_server/backup.rs` | 89 | yes | 2 | `backup` and `restore`: a plain folder with the settings, the players and the server's keys. |
 | `bin/freerealms_server/config.rs` | 392 | yes | 43 | The one settings file, `server.conf`: `key = value` lines a person can read and change. |
 | `bin/freerealms_server/doctor.rs` | 189 | yes | 1 | `doctor`: every reason the server might not start or not be reached, each with what to do. |
-| `bin/freerealms_server/files.rs` | 839 | yes | 158 | The data folder. |
-| `bin/freerealms_server/game.rs` | 234 | yes | 335 | The few files the server needs from its owner's own copy of the game, which we may not ship. |
-| `bin/freerealms_server/mods.rs` | 171 | yes | 6 | `freerealms-server mods`: the host's world mods and look packs (`osfr_tools::mods`, docs/Modding.md). |
-| `bin/freerealms_server/run.rs` | 686 | yes | 275 | `run`: start the game server, then the login server, watch both, and stop both cleanly. |
+| `bin/freerealms_server/files.rs` | 839 | yes | 159 | The data folder. |
+| `bin/freerealms_server/game.rs` | 234 | yes | 336 | The few files the server needs from its owner's own copy of the game, which we may not ship. |
+| `bin/freerealms_server/mods.rs` | 171 | yes | 7 | `freerealms-server mods`: the host's world mods and look packs (`osfr_tools::mods`, docs/Modding.md). |
+| `bin/freerealms_server/run.rs` | 686 | yes | 276 | `run`: start the game server, then the login server, watch both, and stop both cleanly. |
 | `bin/freerealms_server/setup.rs` | 540 | yes | 23 | `setup`: a few questions, or flags; then the data folder, the settings file, the secrets, and copies of the world content and of the player's own game data. |
 | `bin/freerealms_server/system.rs` | 538 | yes | 43 | What differs between Windows and the others: owner-only folders, the stop signals, and running as root. |
 | `bin/freerealms_server/terms.rs` | 100 | yes | 2 | The operator terms: a server that other people can reach starts only after its host accepted them. |
 | `bin/osfr-account.rs` | 316 | yes | 3 | (R) Host-only account provisioning. |
-| `bin/osfr-bot.rs` | 1794 | yes | 14 | Headless bot client: speaks the SOE UDP protocol to a local osfr-gateway, logs in like the native client (login, 13 ready, 10 loaded) and plays a scripted flow. |
-| `bin/osfr-gateway.rs` | 4417 | yes | 22 | One local character and zone, using private reference initialization data. |
+| `bin/osfr-bot.rs` | 1831 | yes | 14 | Headless bot client: speaks the SOE UDP protocol to a local osfr-gateway, logs in like the native client (login, 13 ready, 10 loaded) and plays a scripted flow. |
+| `bin/osfr-gateway.rs` | 4423 | yes | 22 | One local character and zone, using private reference initialization data. |
 | `bin/osfr-login.rs` | 1967 | yes | 9 | Explicitly local native character creation/selection service. |
 | `bin/osfr-splash.rs` | 29 | yes | 0 | Prints the `LoadingScreen.xml` the client reads from its install folder, built from `splash_screens.json` (`osfr_tools::splash_screens`). |
 | `bin/osfr-swarm.rs` | 800 | yes | 0 | Many `osfr-bot` players in one process, to find out how many a server holds. |
 | `bin/osfr-terrain.rs` | 738 | yes | 0 | Build a zone's ground-height grid and, with `--obstacles`, its placed-object collision mesh from the client's terrain chunks. |
 | `bin/osfr_gateway/admin_gifts.rs` | 159 | yes | 0 | gifts-codes: the panel's Gifts & Codes routes over `osfr_tools::gifts::admin`. |
 | `bin/osfr_gateway/admin_grants.rs` | 169 | yes | 0 | A preview is a trial on a disposable copy. |
-| `bin/osfr_gateway/admin_http.rs` | 1441 | yes | 0 | GM panel (G1): the web admin panel's HTTP API and files, served on their own threads. |
+| `bin/osfr_gateway/admin_http.rs` | 1443 | yes | 0 | GM panel (G1): the web admin panel's HTTP API and files, served on their own threads. |
 | `bin/osfr_gateway/admin_http_tests.rs` | 708 | yes | 0 | GM panel (G1) through the production path: a real `Server` with account-store sessions bound by handoff tickets (the L042 rig), the panel's listener on an ephem |
 | `bin/osfr_gateway/admin_move.rs` | 208 | yes | 0 | L043: carry out a committed admin `realm move`. |
 | `bin/osfr_gateway/admin_wire.rs` | 1176 | yes | 0 | gm-panel integration: the panel routes G1 registered, each wired to the facade its builder made, with one staff audit row (`admin::audit`) for every applied wri |
@@ -275,13 +275,13 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `bin/osfr_gateway/card_matches.rs` | 437 | yes | 0 | Card matches between two players on this server: tells `osfr_tools::card_match` which windows are open and who sits behind them, passes their commands on and se |
 | `bin/osfr_gateway/character_admin.rs` | 601 | yes | 4 | G3 (gm-panel): the gateway host of `osfr_tools::character_admin`, the one facade G1's admin routes and the `realm give/take/coins <First Last> ...` chat words c |
 | `bin/osfr_gateway/client_area_routing.rs` | 572 | yes | 1 | T457: the gateway side of `osfr_tools::client_areas`. |
-| `bin/osfr_gateway/control.rs` | 199 | yes | 51 | Stop and save requests from the program that runs this server on a thread. |
-| `bin/osfr_gateway/delivery.rs` | 525 | yes | 28 | Application-delivery framing for the gateway: one place that wraps an inner packet in the 5/1 tunnel the client decodes, builds a chat refusal, fans a server no |
+| `bin/osfr_gateway/control.rs` | 200 | yes | 51 | Stop and save requests from the program that runs this server on a thread. |
+| `bin/osfr_gateway/delivery.rs` | 532 | yes | 28 | Application-delivery framing for the gateway: one place that wraps an inner packet in the 5/1 tunnel the client decodes, builds a chat refusal, fans a server no |
 | `bin/osfr_gateway/direct_packets.rs` | 154 | yes | 0 | Direct (unreliable) application packets: alone, or batched into a Multi frame. |
 | `bin/osfr_gateway/door.rs` | 293 | yes | 33 | The door of a full or overloaded server. |
 | `bin/osfr_gateway/dormant_fields.rs` | 43 | yes | 0 | Dormant by default: a shared field with nobody in it ticks once more, then sleeps. |
 | `bin/osfr_gateway/duels.rs` | 535 | yes | 2 | Duels on the shared gateway: "Duel" on a player's click wheel asks the other player with the client's own window; their yes or no comes back here. |
-| `bin/osfr_gateway/encounter_invites.rs` | 330 | yes | 0 | T440 (Shared World slice 5): the group encounter invitation route. |
+| `bin/osfr_gateway/encounter_invites.rs` | 334 | yes | 0 | T440 (Shared World slice 5): the group encounter invitation route. |
 | `bin/osfr_gateway/f120_fishing_hour_reconnect.rs` | 624 | yes | 0 |  |
 | `bin/osfr_gateway/f160_field_views.rs` | 499 | yes | 0 | F160: shared-field view reconciliation around readiness/world-load loss, and the per-recipient delivery isolation that keeps one full queue out of the tick. |
 | `bin/osfr_gateway/f161_pet_adoption_persist.rs` | 462 | yes | 1 | F161: a pet adoption spends an inventory certificate and adds a pet in one session commit. |
@@ -289,7 +289,7 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `bin/osfr_gateway/f276_field_session_save.rs` | 219 | yes | 1 | F276: a refused field action through the real session writes no character save. |
 | `bin/osfr_gateway/f3_derby_pose.rs` | 435 | yes | 0 | F3 (rc-0136 m-derby): a solo derby driven the way the client drives it. |
 | `bin/osfr_gateway/f4_world_dressing.rs` | 160 | yes | 1 | rc-0136 F4: world dressing answers a click, through the socket path (`test_support::Table`, the shipped `data/content` with `data/release` laid over it, as a re |
-| `bin/osfr_gateway/farewell.rs` | 141 | yes | 3 | What a player is told when the server ends their visit: the host closes the world, a kick, a ban. |
+| `bin/osfr_gateway/farewell.rs` | 141 | yes | 4 | What a player is told when the server ends their visit: the host closes the world, a kick, a ban. |
 | `bin/osfr_gateway/fishing_fixtures.rs` | 74 | yes | 3 | Wire builders shared by the gateway fishing regressions. |
 | `bin/osfr_gateway/fotomat_routing.rs` | 296 | yes | 1 | T519: the Fotomat 156/2 and 115 through `Session::dispatch_message`, the same staging/commit/route path a socket datagram takes. |
 | `bin/osfr_gateway/friends_routing.rs` | 1044 | yes | 0 | Friends window requests: add (26/14), remove (26/15), answer a request (26/17) and ignore (26/30), read as the client writes them, with the target found among l |
@@ -300,7 +300,7 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `bin/osfr_gateway/gm_panel_routing.rs` | 248 | yes | 0 | L072: the referee panel's `!gm` lines, answered here because only the gateway sees every player. |
 | `bin/osfr_gateway/gm_powers_routing.rs` | 1033 | yes | 0 | G5: carry out the staff powers (`osfr_tools::gm_powers`) on live sessions. |
 | `bin/osfr_gateway/gm_powers_tests.rs` | 614 | yes | 0 | G5: the staff powers through the production path, in account-store mode, on the L043 rig: a real `Server`, sessions bound by login tickets, `realm` chat through |
-| `bin/osfr_gateway/group_arena.rs` | 518 | yes | 0 | T441 (Shared World slice 6): grouped players in one battle run share one arena. |
+| `bin/osfr_gateway/group_arena.rs` | 554 | yes | 0 | T441 (Shared World slice 6): grouped players in one battle run share one arena. |
 | `bin/osfr_gateway/group_play.rs` | 173 | yes | 0 | PB2 group play on the shared gateway, once per server tick (from `group_arena::tick`): 1. |
 | `bin/osfr_gateway/house_visits.rs` | 655 | yes | 0 | T872 house visits: another player's lot, served to a visitor and kept live. |
 | `bin/osfr_gateway/housing_directory.rs` | 458 | yes | 0 | Shared housing directory. |
@@ -358,6 +358,7 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `bin/osfr_gateway/tests.rs` | 1995 | yes | 298 |  |
 | `bin/osfr_gateway/tick_stats.rs` | 387 | yes | 0 | Gateway tick timing for the stress gate (T431, plan 3.6). |
 | `bin/osfr_gateway/travel_routing.rs` | 233 | yes | 0 | Friend teleport (op 58): the host's side. |
+| `bin/osfr_gateway/voice_lines.rs` | 290 | yes | 0 | The spoken lines of quest windows (`tables/voices.json` of a mod). |
 | `bin/osfr_gateway/w163_trade_routing.rs` | 514 | yes | 0 |  |
 | `bin/osfr_gateway/w173_chat_settings_routing.rs` | 622 | yes | 0 |  |
 | `bin/osfr_gateway/world_event_routing.rs` | 250 | yes | 0 | T458: the gateway host's side of world events (`osfr_tools::world_events`). |
@@ -381,24 +382,24 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 
 | Module | Lines | Hub | Tests | Purpose |
 |---|---:|---|---:|---|
-| `card_rules/battle.rs` | 175 |  | 99 | A battle of two sides in one column, in the client's order (`10432540`). |
+| `card_rules/battle.rs` | 175 |  | 100 | A battle of two sides in one column, in the client's order (`10432540`). |
 | `card_rules/feats.rs` | 133 |  | 0 | What each player did in one match, for the achievements. |
 | `card_rules/known.rs` | 266 |  | 70 | Which cards the engine can run. |
-| `card_rules/moves.rs` | 236 |  | 99 | Cards on their way: drawn, turned up as points or flips, moved, and gone to the discards. |
-| `card_rules/play.rs` | 644 |  | 85 | One match as the server runs it. |
+| `card_rules/moves.rs` | 236 |  | 100 | Cards on their way: drawn, turned up as points or flips, moved, and gone to the discards. |
+| `card_rules/play.rs` | 644 |  | 86 | One match as the server runs it. |
 | `card_rules/replay.rs` | 293 |  | 133 | Holds the engine against games the original engine played with itself. |
 | `card_rules/reveal.rs` | 142 |  | 1 | Looking at cards, and what the other window is told a hidden card is. |
-| `card_rules/run.rs` | 898 | yes | 275 | Playing the scripts: a turn, the cards and abilities in it, hunting, battle and points. |
-| `card_rules/script.rs` | 575 |  | 30 | Reader of the card scripts (`tcg/data/archetypes`): three archives of zlib streams holding cards (`index.dat`), actions (`actionIndex.dat`) and rules (`ruleInde |
-| `card_rules/table.rs` | 417 |  | 237 | The things on the table of one match and their numbers. |
-| `card_rules/world.rs` | 714 | yes | 292 | The state of one match as the scripts see it, and the answers to their questions. |
+| `card_rules/run.rs` | 898 | yes | 276 | Playing the scripts: a turn, the cards and abilities in it, hunting, battle and points. |
+| `card_rules/script.rs` | 575 |  | 31 | Reader of the card scripts (`tcg/data/archetypes`): three archives of zlib streams holding cards (`index.dat`), actions (`actionIndex.dat`) and rules (`ruleInde |
+| `card_rules/table.rs` | 417 |  | 239 | The things on the table of one match and their numbers. |
+| `card_rules/world.rs` | 714 | yes | 294 | The state of one match as the scripts see it, and the answers to their questions. |
 
 ## character_admin
 
 | Module | Lines | Hub | Tests | Purpose |
 |---|---:|---|---:|---|
 | `character_admin/live.rs` | 663 |  | 251 | G3: the gameplay half of `crate::character_admin`, compiled as a child of `gameplay` (`gameplay/admin_move.rs` includes it). |
-| `character_admin/mod.rs` | 929 |  | 485 | G3 (gm-panel): staff character and inventory editing, the plain types and the parts that need no session. |
+| `character_admin/mod.rs` | 929 |  | 486 | G3 (gm-panel): staff character and inventory editing, the plain types and the parts that need no session. |
 | `character_admin/quest_set.rs` | 187 |  | 0 | G3: the quest engine's staff setter, compiled as a child of `quest_engine` (which includes this file) so an edit keeps the engine's own bookkeeping (pending off |
 
 ## derby
@@ -438,20 +439,20 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `encounter/battle_drops.rs` | 203 |  | 0 | T658: chance item drops on a field-battle win (`drops` rows in `field_battles.json`). |
 | `encounter/battle_items.rs` | 240 |  | 1 | L088 (Sanctuary port P4c): battle items, the orbs and spheres thrown from the item bar. |
 | `encounter/behaviour.rs` | 689 |  | 45 | Enemy behaviour rows: the `behaviours.json` presets, a row's own overrides and the engine's per-enemy lookup. |
-| `encounter/brain/program.rs` | 924 |  | 5 | The behaviour language as loaded data: one stance, a list of when / if / do rules and the attacks they name (combat design 8.1, 8.2), with the load-time limits  |
-| `encounter/brain/step.rs` | 354 |  | 225 | One decision of one enemy: what it remembers between decisions and the pure function that turns a view into acts (combat design 8.3). |
+| `encounter/brain/program.rs` | 924 |  | 6 | The behaviour language as loaded data: one stance, a list of when / if / do rules and the attacks they name (combat design 8.1, 8.2), with the load-time limits  |
+| `encounter/brain/step.rs` | 354 |  | 226 | One decision of one enemy: what it remembers between decisions and the pure function that turns a view into acts (combat design 8.3). |
 | `encounter/brain.rs` | 179 |  | 11 | The behaviour language's runtime: one stance plus when / if / do rules per enemy (combat design section 8). |
-| `encounter/card.rs` | 332 |  | 120 | The encounter's start card (41/114 EncounterDetailsResponse) and the goal rows it lists. |
+| `encounter/card.rs` | 337 |  | 121 | The encounter's start card (41/114 EncounterDetailsResponse) and the goal rows it lists. |
 | `encounter/combat_rules.rs` | 340 |  | 9 | Combat rules that are timing and chance, not scale: the attack gate, energy, critical hits, job identity, the knockout timers and the death delay. |
 | `encounter/combat_scale.rs` | 561 |  | 32 | The combat scale: how hard players hit, how tough they are, which levels open each weapon tier, and how enemy rows follow. |
 | `encounter/director/bind.rs` | 2390 |  | 63 | The engine side of a fight: loading the files, turning a roster into engine rows, and carrying out what a run asks for (spawns, the exit door, goal rows, the sc |
 | `encounter/director/entrances.rs` | 796 |  | 25 | The actors a player clicks to open a dungeon or a battle (`entrances.json`): a dungeon's door at its point of interest, a wandering battle's starter creature, a |
-| `encounter/director/fight.rs` | 2400 | yes | 86 | One fight file (`data/content/fights/<id>.json`, combat design section 10): its shape, the load-time checks and the roster every run of it uses. |
+| `encounter/director/fight.rs` | 2419 | yes | 88 | One fight file (`data/content/fights/<id>.json`, combat design section 10): its shape, the load-time checks and the roster every run of it uses. |
 | `encounter/director/grexan.rs` | 190 | yes | 0 | Fanbyte FR_Place_Grexan_s_Camp_7403b385: Buttercup's rescued pet fights and can die. |
 | `encounter/director/rehearsal.rs` | 349 |  | 1 | Studio runs the edited roster in a private arena. |
-| `encounter/director/run.rs` | 1352 | yes | 275 | One fight in progress, as a pure state machine (combat design sections 10 and 11): it reads facts (`on_fact`) and the clock (`tick`) and answers with what the e |
-| `encounter/director/team.rs` | 968 |  | 16 | Team dungeons: what a fight file's `rules.team` and `holds` add to a run (all of it (R)). |
-| `encounter/director.rs` | 281 | yes | 25 | Fights as data: waves, objectives, the fight script, the exit door and the knockout limit (combat design sections 10 and 11). |
+| `encounter/director/run.rs` | 1354 | yes | 276 | One fight in progress, as a pure state machine (combat design sections 10 and 11): it reads facts (`on_fact`) and the clock (`tick`) and answers with what the e |
+| `encounter/director/team.rs` | 977 |  | 16 | Team dungeons: what a fight file's `rules.team` and `holds` add to a run (all of it (R)). |
+| `encounter/director.rs` | 281 | yes | 27 | Fights as data: waves, objectives, the fight script, the exit door and the knockout limit (combat design sections 10 and 11). |
 | `encounter/duel.rs` | 278 | yes | 22 | A duel, as one duelist's engine sees it. |
 | `encounter/facts.rs` | 139 |  | 69 | What a fight reports to the rest of the server: kills and fight events (combat design section 12). |
 | `encounter/field.rs` | 1324 |  | 280 | Overworld field enemies and battle markers at runtime: wander and chase AI and the battle start screen. |
@@ -462,10 +463,10 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `encounter/field_rewards.rs` | 707 |  | 2 | Field-kill rewards: the bounded level-band table, the one coin/job-XP payout and the one quest event each credited player present at the claim receives for a se |
 | `encounter/kits/cast.rs` | 729 |  | 53 | The engine side of a kit cast: refusals, the strike applied through the engine's own hit path, energy, traits, helpers, and the facts quests read. |
 | `encounter/kits/equipment.rs` | 295 |  | 98 | Worn PassiveAbilityId values, distinct from job traits and slot-7 active abilities. |
-| `encounter/kits/status.rs` | 663 |  | 116 | `status_effects.json`: one status table and one book for players and enemies alike, so a stun from a kit ability and a stun from an enemy attack are the same co |
-| `encounter/kits/table.rs` | 1032 |  | 237 | `weapon_kits.json`: the kit table, read once and resolved so a cast needs no lookups. |
+| `encounter/kits/status.rs` | 663 |  | 117 | `status_effects.json`: one status table and one book for players and enemies alike, so a stun from a kit ability and a stun from an enemy attack are the same co |
+| `encounter/kits/table.rs` | 1032 |  | 239 | `weapon_kits.json`: the kit table, read once and resolved so a cast needs no lookups. |
 | `encounter/kits.rs` | 673 |  | 19 | The 2014 weapon kits: the action bar comes from the weapon, and one resolver turns a slot press into a strike (combat design section 6). |
-| `encounter/load.rs` | 251 |  | 451 |  |
+| `encounter/load.rs` | 251 |  | 452 |  |
 | `encounter/looping.rs` | 24 |  | 4 | Effects the client never ends by itself: named `..._loop` in its `ActorCompositeEffectDefinitions`, and without the `defaultLifeTime` that ends others of that n |
 | `encounter/pacing.rs` | 422 | yes | 6 | Instance pacing (the owner, rc-0136, 2026-11-11). |
 | `encounter/pickups.rs` | 586 |  | 34 | Personal ground pickups. |
@@ -475,8 +476,8 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `encounter/scale/catalogue.rs` | 166 |  | 199 | The enemy catalogue: the kinds of `enemies.json` as the live engine reads them (combat design section 7). |
 | `encounter/scale.rs` | 197 |  | 72 | Combat numbers by rank and tier: the one place kits, the brain and the director ask for health and damage (combat design section 5), and the enemy catalogue (se |
 | `encounter/shared.rs` | 850 |  | 252 | Shared field state: one overworld enemy simulation per instance, shared by every participant, and its engine entry points. |
-| `encounter/sim.rs` | 234 |  | 8 | The simulate-a-clear the balance tools and the pacing test share (rc-0136, enemy tuning): a scripted solo player of a job and level plays one fight on a copy of |
-| `encounter/sim_team.rs` | 362 |  | 2 | A group in one shared run without a server: what the gateway's arena driver does each tick (`osfr_gateway/group_arena.rs`), on copies of the engine. |
+| `encounter/sim.rs` | 250 |  | 9 | The simulate-a-clear the balance tools and the pacing test share (rc-0136, enemy tuning): a scripted solo player of a job and level plays one fight on a copy of |
+| `encounter/sim_team.rs` | 378 |  | 2 | A group in one shared run without a server: what the gateway's arena driver does each tick (`osfr_gateway/group_arena.rs`), on copies of the engine. |
 | `encounter/skills.rs` | 707 |  | 8 | Job skills: abilities, damage over time, buffs, stuns, mitigation, energy and critical hits. |
 | `encounter/skirmish.rs` | 174 |  | 3 | (R) A field creature outside open combat is a way into a fight, not a second target. |
 | `encounter/strikes.rs` | 284 |  | 5 | Direct hits and shared enemy-death settlement for players and allies. |
@@ -508,7 +509,7 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `gameplay/developer_teleport.rs` | 626 | yes | 2 |  |
 | `gameplay/duel.rs` | 85 | yes | 22 | A duel, seen by one player's gameplay session. |
 | `gameplay/encounter_rewards.rs` | 183 | yes | 2 | Encounter payout application: one reward at a time, with the live wallet and active job deciding whether the pair can be represented. |
-| `gameplay/farming.rs` | 90 | yes | 16 | Farming in the world session: binds `housing_service/farming.rs` to the bag, the clock and the client's packets (a click on a bed, and family 188). |
+| `gameplay/farming.rs` | 94 | yes | 17 | Farming in the world session: binds `housing_service/farming.rs` to the bag, the clock and the client's packets (a click on a bed, and family 188). |
 | `gameplay/field_battle/rehearsal_tests.rs` | 229 | yes | 0 |  |
 | `gameplay/field_battle.rs` | 435 | yes | 1 | Field-battle start screen, prize preflight and arena entry. |
 | `gameplay/fishing_scene.rs` | 213 | yes | 2 | T514: a fishing round at a hole whose scene the client has (`client_scene_cached`) is fished in that scene, in the housing pattern (`gameplay/housing.rs`). |
@@ -524,7 +525,7 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `gameplay/kart_garage.rs` | 1136 | yes | 2 | The Kart & Demo Derby Garage, first slice (sheet `kart-garage`): the Games row shows the offer with the encounter's Kind at 12, and Go zones the player into `sg |
 | `gameplay/kart_rows.rs` | 24 | yes | 7 | L930: kart row selection at entry (the derby's `derby_rows.rs`, for the kart race). |
 | `gameplay/knockout.rs` | 50 | yes | 25 | Knockout on the gameplay side: field damage that can knock the player out, and the paid revive back up. |
-| `gameplay/l1208_opening_twins.rs` | 160 | yes | 0 | L1208: an opening stage and a regional quest record can be the same client quest (one title id: Fighting off the Pack 910007 = Fighting the Pack 3000009). |
+| `gameplay/l1208_opening_twins.rs` | 195 | yes | 0 | L1208: an opening stage and a regional quest record can be the same client quest (one title id: Fighting off the Pack 910007 = Fighting the Pack 3000009). |
 | `gameplay/live_events/presents/tests.rs` | 330 | yes | 298 |  |
 | `gameplay/live_events/presents.rs` | 182 | yes | 3 | FRX-120: the 2012 Big Present #3 (Polar Bear). |
 | `gameplay/live_events/truffles.rs` | 37 | yes | 0 | Fenwink gives five of a single flavor for trading (FR_Quest:Truffle_Shuffle). |
@@ -540,8 +541,8 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `gameplay/npc/dressing.rs` | 162 | yes | 6 | rc-0136 F4: world dressing that answers a click. |
 | `gameplay/npc/mailbox.rs` | 195 | yes | 3 | Mail's gameplay side (gm-panel G2). |
 | `gameplay/npc/sc_display.rs` | 98 | yes | 0 | F3 (rc-0136, owner: "sellable sc mounts and pets aren't clickable to open the shop menu in the overworld"): the Station Cash ride and pet displays that stand in |
-| `gameplay/npc.rs` | 2705 | yes | 184 | NPC interaction router: the 26/x, 45/7, 49/x, 165/x and 66/x families, NPC visibility, and the dialogue, merchant and quest-offer packet builders. |
-| `gameplay/npc_quests.rs` | 895 | yes | 81 | NPC quest glue: catalogue binding, breadcrumbs, eligibility and quest events for NPC interactions. |
+| `gameplay/npc.rs` | 2749 | yes | 184 | NPC interaction router: the 26/x, 45/7, 49/x, 165/x and 66/x families, NPC visibility, and the dialogue, merchant and quest-offer packet builders. |
+| `gameplay/npc_quests.rs` | 895 | yes | 82 | NPC quest glue: catalogue binding, breadcrumbs, eligibility and quest events for NPC interactions. |
 | `gameplay/npc_turnin.rs` | 57 | yes | 0 | Saved turn-in replay: a pending 49/13 end screen is re-sent only in a batch that also carries its opener's 35/2 AddNpc, on both the per-session and shared-field |
 | `gameplay/occupation.rs` | 436 | yes | 10 | What a player is doing right now, and what each activity blocks. |
 | `gameplay/offer_extras.rs` | 164 | yes | 0 | P-games-window: the shared minigame window's extras on `Gameplay`: the offer's Marketplace panel (`crate::offer_boosts`) and the loading screens (`crate::splash |
@@ -552,7 +553,7 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `gameplay/pet_quest.rs` | 41 | yes | 0 | T788: the accepted pet trick feeds the quest engine. |
 | `gameplay/pirates_arena.rs` | 974 | yes | 1 | L963: Pirate's Plunder's match shell for `Gameplay`. |
 | `gameplay/placement_watch.rs` | 618 | yes | 0 | Per-session watch of the live-world placement table. |
-| `gameplay/portal_games.rs` | 329 | yes | 1 | L095/L097: Games window glue for `Gameplay`: the live rows over the assembled catalogue, the per-player lists, and Play for the kart race and the derby. |
+| `gameplay/portal_games.rs` | 330 | yes | 1 | L095/L097: Games window glue for `Gameplay`: the live rows over the assembled catalogue, the per-player lists, and Play for the kart race and the derby. |
 | `gameplay/power_up_use.rs` | 270 | yes | 0 | T222: the held combat power-up's use request and its own key slot. |
 | `gameplay/profile_outfit.rs` | 46 | yes | 0 | Public appearance updates after a profile or outfit change. |
 | `gameplay/progression.rs` | 836 | yes | 17 | Progress-driven achievements over authoritative gameplay state. |
@@ -567,11 +568,11 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `gameplay/reward_adoption.rs` | 267 | yes | 0 | D004: minigame reward adoption regressions. |
 | `gameplay/rides/pet_earn.rs` | 255 | yes | 0 | Earned pets in `Gameplay`: the verified facts that move a pet's earn counters, and the tick step that hands over the pets they earn. |
 | `gameplay/rides/pet_treasure.rs` | 113 | yes | 0 | T533: the owner's pet treasure chest in `Gameplay`: the world tick of the hunt and the click (26/8) that opens the chest. |
-| `gameplay/rides.rs` | 848 | yes | 22 | Ride and pet glue for `Gameplay`; the rules live in `crate::mounts` and `crate::pets`. |
+| `gameplay/rides.rs` | 852 | yes | 22 | Ride and pet glue for `Gameplay`; the rules live in `crate::mounts` and `crate::pets`. |
 | `gameplay/s15_npc_transactions.rs` | 914 | yes | 0 | T254 / restructure S15 step 0: one 26/10 NPC menu choice is one transaction. |
 | `gameplay/s6_characterization.rs` | 803 | yes | 1 | Private fixture checks that need server-internal movie clocks or private appliers. |
 | `gameplay/sc_earnings.rs` | 198 | yes | 0 | T229: Station Cash earned by server-verified completions. |
-| `gameplay/seeds.rs` | 39 | yes | 19 | (R) Deterministic seams for tests and offline fixtures. |
+| `gameplay/seeds.rs` | 39 | yes | 21 | (R) Deterministic seams for tests and offline fixtures. |
 | `gameplay/shared_content.rs` | 231 | yes | 1 | The big parts of a content folder every login shares (`content_cache`), built once in the order one session's load needs them. |
 | `gameplay/soccer_session.rs` | 169 | yes | 0 | Starting a soccer match: the Games window row, a soccer gate, or the row an open quest names (L932). |
 | `gameplay/spot_table.rs` | 92 | yes | 0 | Spot the Difference's glue for `Gameplay`: Play on a Games window row or a telescope offers that game, and its lifecycle and movie packets route to it. |
@@ -584,10 +585,11 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `gameplay/tower_defense_table.rs` | 131 | yes | 0 | L962: Tower Defense's glue for `Gameplay`: Play on a Games window row offers that game, and its lifecycle and movie packets route to it. |
 | `gameplay/travel.rs` | 822 | yes | 23 | Travel: the Atlas table as content, the friend teleport and the rescues that keep a player from being stranded. |
 | `gameplay/treasure_war_table.rs` | 167 | yes | 1 | Treasure War's glue for `Gameplay`: Play on the Games window row, the client's own card doors (they send the same join) or the arena keeper offers a game agains |
+| `gameplay/voices.rs` | 24 | yes | 0 | The spoken lines of mods, as one player may hear them (`mods::SPOKEN`). |
 | `gameplay/w104_quest_tests.rs` | 505 | yes | 0 |  |
-| `gameplay/w64_regional_quest_tests.rs` | 3288 | yes | 0 |  |
+| `gameplay/w64_regional_quest_tests.rs` | 3313 | yes | 0 |  |
 | `gameplay/w95_vendor_coin_store_regressions.rs` | 175 | yes | 0 |  |
-| `gameplay/world_challenge/tests.rs` | 1295 | yes | 298 | L937: the in-world challenge through the real packet path: the giver's 26/8 menu, the 26/10 choice, the client's Go (39/5), clicks (26/8), the tick, and the end |
+| `gameplay/world_challenge/tests.rs` | 1320 | yes | 298 | L937: the in-world challenge through the real packet path: the giver's 26/8 menu, the 26/10 choice, the client's Go (39/5), clicks (26/8), the tick, and the end |
 | `gameplay/world_challenge.rs` | 632 | yes | 5 | L937: in-world timed challenges (client minigame TYPE 1) in `Gameplay`. |
 
 ## gateway
@@ -595,12 +597,12 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | Module | Lines | Hub | Tests | Purpose |
 |---|---:|---|---:|---|
 | `gateway/admin_move.rs` | 176 | yes | 0 | L043: the moved character's side of an admin `realm move`. |
-| `gateway/application_preload.rs` | 109 | yes | 0 | Application requests handled around the gateway's pre-world gate: W174's accepted and discarded quiet list, and the login-time Fotomat 156/2 that the client sen |
+| `gateway/application_preload.rs` | 110 | yes | 0 | Application requests handled around the gateway's pre-world gate: W174's accepted and discarded quiet list, and the login-time Fotomat 156/2 that the client sen |
 | `gateway/companions.rs` | 70 |  | 4 | Ride and pet glue on a session gateway (W162/W177), moved verbatim from the hub (T458). |
 | `gateway/duel.rs` | 57 | yes | 22 | One duelist's side of a duel: the server stages these on a clone of the player's gateway. |
 | `gateway/encounter_join.rs` | 50 |  | 0 | T440: the invited member's side of a group encounter. |
 | `gateway/group_arena.rs` | 233 | yes | 0 | T441: a group's shared battle run, as one session's gateway sees it: lend the World's arena to the engine around one staged action, and the member-side steps of |
-| `gateway/radial_routing.rs` | 206 |  | 0 |  |
+| `gateway/radial_routing.rs` | 210 |  | 0 |  |
 | `gateway/staff.rs` | 159 |  | 7 | Staff `realm` words on a session gateway: `realm role` and the L042 moderation commands, and (gm-panel G2) every mail packet, `crate::mail::chat`. |
 | `gateway/startup_source.rs` | 178 | yes | 0 | Where the gateway's startup base comes from: the validated capture folder (`--reference`, lab use) or the repo's own `<content>/startup/` files, which need no c |
 | `gateway/startup_stream.rs` | 203 |  | 0 | The login/ready startup stream: the typed snapshot's 46 messages with their live substitutions. |
@@ -614,13 +616,13 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `gifts/claim/receipt/tests.rs` | 322 |  | 298 |  |
 | `gifts/claim/receipt.rs` | 281 |  | 14 | The final atomic replace (character save, or inbox for an item code) commits the payout. |
 | `gifts/claim.rs` | 535 | yes | 73 | The client's Claim window (`HandlerClaimSystem`, Marketplace > Claim) for gifts, answered by the gateway before gameplay sees the packet (`Gateway::staff_packet |
-| `gifts/mod.rs` | 1076 |  | 485 | Gifts and codes (gifts-codes piece, owner 2026-11-11): the original's free items, from the website profile page's ad offers and from published codes, handed out |
+| `gifts/mod.rs` | 1076 |  | 486 | Gifts and codes (gifts-codes piece, owner 2026-11-11): the original's free items, from the website profile page's ad offers and from published codes, handed out |
 
 ## gm_powers
 
 | Module | Lines | Hub | Tests | Purpose |
 |---|---:|---|---:|---|
-| `gm_powers/mod.rs` | 373 |  | 485 | G5: staff powers for the original 2014 client: spectate, invisible, freeze, follow, bring, goto, send, waypoints and the fly exemption. |
+| `gm_powers/mod.rs` | 373 |  | 486 | G5: staff powers for the original 2014 client: spectate, invisible, freeze, follow, bring, goto, send, waypoints and the fly exemption. |
 | `gm_powers/tests.rs` | 386 |  | 298 |  |
 | `gm_powers/waypoints.rs` | 114 |  | 5 | G5: each staff member's saved spots (`realm waypoint save/go/list/del`), keyed by account. |
 
@@ -635,7 +637,7 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | Module | Lines | Hub | Tests | Purpose |
 |---|---:|---|---:|---|
 | `housing_service/creative.rs` | 145 |  | 3 | T870 creative decorate catalog: every row of `housing_fixtures.json` is placeable without owning it, and a piece placed that way never becomes an item. |
-| `housing_service/farming.rs` | 241 |  | 16 | Farming on a lot with a field (`farm.json`, `lots`). |
+| `housing_service/farming.rs` | 279 |  | 17 | Farming on a lot with a field (`farm.json`, `lots`). |
 | `housing_service/surfaces.rs` | 311 |  | 4 | (R) A finish is a reusable bag item, not an actor the player can place or pick up. |
 | `housing_service/teleport.rs` | 168 |  | 34 | Same-lot pad routing (R). |
 
@@ -644,23 +646,23 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | Module | Lines | Hub | Tests | Purpose |
 |---|---:|---|---:|---|
 | `mail/admin.rs` | 348 | yes | 26 | The mail facade every front end calls: G1's `/admin/api/mail*` routes and the `realm mail` chat command (`chat.rs`, started by the gateway host). |
-| `mail/chat.rs` | 624 | yes | 153 | Mail in the player's own session, answered by the gateway before gameplay sees the packet (`Gateway::staff_packet`): the chat commands, a town postbox click and |
-| `mail/mod.rs` | 587 |  | 485 | Staff and system mail (gm-panel G2): one mailbox per character, sends to one, several or everyone, the "You have N new messages" notice, and claim, read and del |
+| `mail/chat.rs` | 624 | yes | 154 | Mail in the player's own session, answered by the gateway before gameplay sees the packet (`Gateway::staff_packet`): the chat commands, a town postbox click and |
+| `mail/mod.rs` | 587 |  | 486 | Staff and system mail (gm-panel G2): one mailbox per character, sends to one, several or everyone, the "You have N new messages" notice, and claim, read and del |
 
 ## mods
 
 | Module | Lines | Hub | Tests | Purpose |
 |---|---:|---|---:|---|
-| `mods/basics.rs` | 475 | yes | 8 | What a format 2 mod adds by number, and the limits both sides hold it to. |
-| `mods/items.rs` | 275 |  | 266 | New items of a format 2 mod: `server/items.json`, rows with names for their fields, becomes rows of the item table (`inventory_item_table.rs`), so the server tr |
+| `mods/basics.rs` | 551 | yes | 8 | What a format 2 mod adds by number, and the limits both sides hold it to. |
+| `mods/items.rs` | 275 |  | 267 | New items of a format 2 mod: `server/items.json`, rows with names for their fields, becomes rows of the item table (`inventory_item_table.rs`), so the server tr |
 | `mods/named.rs` | 35 | yes | 97 | Which packs of this server a player's launcher has put into the player's client. |
-| `mods/numbers.rs` | 41 |  | 50 | Two mods that both use one number for a new quest or person. |
+| `mods/numbers.rs` | 41 |  | 51 | Two mods that both use one number for a new quest or person. |
 
 ## name_filter
 
 | Module | Lines | Hub | Tests | Purpose |
 |---|---:|---|---:|---|
-| `name_filter/chat.rs` | 318 | yes | 153 | Listed words in free text are starred out, and nothing else changes. |
+| `name_filter/chat.rs` | 318 | yes | 154 | Listed words in free text are starred out, and nothing else changes. |
 
 ## npc_ambient
 
@@ -680,7 +682,7 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 
 | Module | Lines | Hub | Tests | Purpose |
 |---|---:|---|---:|---|
-| `party_planner/mod.rs` | 571 |  | 485 | Party planners and their venues (the early-2010 party update, PB3). |
+| `party_planner/mod.rs` | 571 |  | 486 | Party planners and their venues (the early-2010 party update, PB3). |
 | `party_planner/tests.rs` | 294 |  | 298 |  |
 | `party_planner/wire.rs` | 204 |  | 190 | The packets a party uses, all the client's own. |
 
@@ -697,7 +699,7 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `pets/earn.rs` | 523 |  | 20 | Earned pets: a pet is a reward for playing, never a coin purchase (owner decision 2026-11-09). |
 | `pets/grooming.rs` | 386 |  | 4 | T488: pet grooming and petting. |
 | `pets/idle.rs` | 494 |  | 72 | T531: pet idle life and thought bubbles. |
-| `pets/treasure.rs` | 611 |  | 11 | T533: pet treasure. |
+| `pets/treasure.rs` | 611 |  | 12 | T533: pet treasure. |
 | `pets/tricks.rs` | 434 |  | 11 | T489: pet tricks. |
 
 ## player_reports
@@ -711,14 +713,14 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | Module | Lines | Hub | Tests | Purpose |
 |---|---:|---|---:|---|
 | `realm_events/ledger.rs` | 370 |  | 56 | What must survive a restart, in one file beside the account store: the weekly goals, the task boards, the slots that ended, and every reward still owed. |
-| `realm_events/run.rs` | 694 | yes | 275 | The running events: slots, places, the four goals and who helped. |
+| `realm_events/run.rs` | 694 | yes | 276 | The running events: slots, places, the four goals and who helped. |
 | `realm_events/tests.rs` | 448 |  | 298 | The shipped pack is the fixture: what it says must load, scale, start over and pay once. |
 
 ## ship_combat
 
 | Module | Lines | Hub | Tests | Purpose |
 |---|---:|---|---:|---|
-| `ship_combat/battle.rs` | 302 |  | 99 | Cannon fire between ships: the guns a ship carries, the balls in the air and the hulls they strike. |
+| `ship_combat/battle.rs` | 302 |  | 100 | Cannon fire between ships: the guns a ship carries, the balls in the air and the hulls they strike. |
 | `ship_combat/captains.rs` | 582 |  | 3 | The AI captains: the ships the server sails beside the player. |
 | `ship_combat/fleet.rs` | 629 |  | 3 | A Pirate's Plunder match shared by its players: the round (`Plunder`), the match's states on one clock, and each player's own way in and out. |
 | `ship_combat/navigation.rs` | 109 |  | 2 | The gateway's own per-zone GCNK heights and placed-object meshes. |
@@ -740,7 +742,7 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 ## Elsewhere
 
 - `src/restoration/`: 91 restoration pieces (client behaviour recovered piece by piece).
-- `prototype/osfr-tools/tests/`: 723 test files; `tests/spine_rules.rs` holds the hub line budgets.
+- `prototype/osfr-tools/tests/`: 724 test files; `tests/spine_rules.rs` holds the hub line budgets.
 - `prototype/osfr-tools/data/content/` and `data/release/`: the gameplay content the gateway loads.
 - `scripts/`: harness, release, audit and data tools (`run-local-baseline.py`, `lua_bridge.py`, `asset_delivery.py`).
 - `notes/Native Map/`: the decoded client functions; `notes/Research/` and `notes/Design/`: evidence and design references (snapshots; verify against the code).
