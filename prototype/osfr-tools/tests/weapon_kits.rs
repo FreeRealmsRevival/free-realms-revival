@@ -792,8 +792,12 @@ fn a_hit_shows_one_impact_on_its_victim() {
         (11, "medic/incision+triage", 0, None, None),             // nothing else shows
     ] {
         let mut e = f.load(job, 20);
-        let (item_id, _) = item_of(kit);
-        e.equip_weapon(job, WeaponFacts { item_id, ..Default::default() });
+        // Forbidden Magic is known by its name and description, not by an item number.
+        let weapon = match kit {
+            "ninja/ninja_s_slash+shuriken_toss" => WeaponFacts { item_text: [442439, 442445], ..Default::default() },
+            _ => WeaponFacts { item_id: item_of(kit).0, ..Default::default() },
+        };
+        e.equip_weapon(job, weapon.clone());
         let out = e.cast_slot(slot, 101, [0.0; 3], job, 1000).unwrap();
         let of = |head: [u8; 4]| out.replies.iter().filter(move |p| p.starts_with(&head));
         let landing = of([36, 0, 4, 0]).next().map(|p| id(p, 16 + 32 * id(p, 12) as usize + 26));
@@ -808,7 +812,7 @@ fn a_hit_shows_one_impact_on_its_victim() {
         let weak = Fixture::new(1, 0, false);
         std::fs::copy(shipped("combat_wire.json"), weak.0.join("combat_wire.json")).unwrap();
         let mut e = weak.load(job, 20);
-        e.equip_weapon(job, WeaponFacts { item_id, ..Default::default() });
+        e.equip_weapon(job, weapon);
         let out = e.cast_slot(slot, 101, [0.0; 3], job, 1000).unwrap();
         let hits: Vec<_> = out.replies.iter().filter(|p| p.starts_with(&[32, 0, 7, 0])).collect();
         assert!(!hits.is_empty() && hits.iter().all(|p| id(p, 36) == 5631), "{kit}: a knockout shows");
