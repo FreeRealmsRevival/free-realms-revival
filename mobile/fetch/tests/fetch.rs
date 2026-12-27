@@ -47,6 +47,8 @@ enum Mood {
     Cuts,
     /// Has enough of us.
     Refuses,
+    /// Sends the large chunk slowly and breaks off after a tenth of it each time; refuses everything else.
+    Trickles,
 }
 
 type Files = Arc<Mutex<HashMap<String, Vec<u8>>>>;
@@ -136,6 +138,9 @@ fn answer(mut out: TcpStream, files: &Files, mood: &Mutex<Mood>, asked: &Mutex<V
         return None;
     }
     let whole = body.len();
+    if mood == Mood::Trickles && whole < 10_000 || mood == Mood::Trickles && whole == 300_000 {
+        return write!(out, "HTTP/1.1 403 No\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").ok();
+    }
     let start = from - usize::from(mood == Mood::WrongRange && from > 0);
     body.drain(..start);
     match mood {
@@ -154,6 +159,13 @@ fn answer(mut out: TcpStream, files: &Files, mood: &Mutex<Mood>, asked: &Mutex<V
         write!(out, "Content-Encoding: deflate\r\n").ok()?;
     }
     write!(out, "Content-Length: {}\r\nConnection: close\r\n\r\n", body.len()).ok()?;
+    if mood == Mood::Trickles {
+        for piece in body[..body.len().min(whole / 10 + 1)].chunks(whole / 40) {
+            out.write_all(piece).ok()?;
+            std::thread::sleep(Duration::from_millis(150));
+        }
+        return None;
+    }
     let breaks = mood == Mood::Drops && !again || mood == Mood::StartsOver && whole == 300_000;
     let sent = if breaks { body.len() / 2 } else { body.len() };
     out.write_all(&body[..sent]).ok()
@@ -552,6 +564,27 @@ fn a_short_break_of_all_connections_is_no_news() {
     game.host.set(Mood::Honest);
     let seen = until(&fetcher, 5, |status| status.phase == Phase::Ready);
     assert!(seen.iter().all(|status| status.phase != Phase::Waiting));
+}
+
+/// While bytes come, however slowly and with however many breaks, the page says so and nothing is given up. A host that
+/// refuses the other files is not asked for them each second meanwhile.
+#[test]
+fn a_slow_line_that_breaks_often_brings_a_chunk() {
+    let (game, mut fetcher) = Game::listed("slow");
+    let chunk = game.host.files.lock().unwrap().iter().filter(|(path, _)| path.starts_with("/chunks")).map(|(_, body)| body.len()).max();
+    game.host.set(Mood::Cuts);
+    fetcher.start(false, false);
+    until(&fetcher, 20, |status| (status.phase, status.problem) == (Phase::Waiting, Problem::Host));
+    game.host.set(Mood::Trickles);
+    until(&fetcher, 20, |status| status.phase == Phase::Downloading);
+    let seen = until(&fetcher, 40, |status| status.done >= chunk.unwrap() as u64);
+    assert!(seen[0].done < chunk.unwrap() as u64 / 5, "{:?}", seen[0]);
+    assert!(seen.iter().all(|status| status.phase == Phase::Downloading));
+    let asked = game.host.asked();
+    let small = asked.iter().filter(|line| line.starts_with("/releases")).count();
+    assert!(asked.len() - small >= 10 && small <= 5, "{asked:?}");
+    game.host.set(Mood::Honest);
+    until(&fetcher, 20, |status| status.phase == Phase::Ready);
 }
 
 /// Neither a long pause nor a connection of the network before holds back a download that can go on.

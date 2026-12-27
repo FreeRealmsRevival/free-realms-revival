@@ -745,7 +745,8 @@ impl Shared {
                         self.room_for(&version, &lock(&shared).missing())?;
                     }
                     self.furthest[lane].store(0, Relaxed);
-                    self.insist(lane, || self.fetch(&version, lane, item))?;
+                    let mut begun = Vec::new();
+                    self.insist(lane, || self.fetch(&version, lane, item, &mut begun))?;
                     lock(&shared).set(item, State::Fetched)?;
                     lock(&self.status).done += self.wire(Some(&version), item);
                     self.moving[lane].store(0, Relaxed);
@@ -846,7 +847,8 @@ impl Shared {
         self.count(Phase::Downloading, missing.iter().map(|&item| self.wire(Some(&version), item)).sum());
         self.pool(&missing, |lane, item| {
             self.furthest[lane].store(0, Relaxed);
-            self.insist(lane, || self.fetch(&version, lane, item))?;
+            let mut begun = Vec::new();
+            self.insist(lane, || self.fetch(&version, lane, item, &mut begun))?;
             lock(&self.status).done += self.wire(Some(&version), item);
             self.moving[lane].store(0, Relaxed);
             Ok(())
@@ -1075,12 +1077,22 @@ impl Shared {
     /// Do it until it works, the player pauses, or it is hopeless. After a failure this connection waits, longer
     /// each time, so a host in trouble is not pressed.
     fn insist<T>(&self, lane: usize, mut run: impl FnMut() -> Result<T, Trouble>) -> Result<T, End> {
-        let (mut damaged, mut tries) = (0, 0);
+        // `refused` counts what this one file was refused, which no other file's luck makes better.
+        let (mut damaged, mut tries, mut refused) = (0, 0, 0_u32);
+        let mut known = net::changes(&self.hurried);
+        let mut changed = || {
+            let now = net::changes(&self.hurried);
+            std::mem::replace(&mut known, now) != now
+        };
+        let mut flowed = self.flowed.load(Relaxed);
         loop {
             while lock(&self.hold).is_some_and(|until| Instant::now() < until) {
                 self.nap()?;
+                if changed() {
+                    (tries, refused) = (0, 0);
+                    break;
+                }
             }
-            let (flowed, changes) = (self.flowed.load(Relaxed), net::changes(&self.hurried));
             let fault = match run() {
                 Ok(value) => {
                     self.flows();
@@ -1089,9 +1101,11 @@ impl Shared {
                 Err(Trouble::Disk(error)) => return Err(error.into()),
                 Err(Trouble::Net(fault)) => fault,
             };
-            self.moving[lane].store(0, Relaxed);
-            // What came meanwhile, here or on another connection, came from a host that works.
-            if self.flowed.load(Relaxed) != flowed || net::changes(&self.hurried) != changes {
+            // What came since the last failure, here or on another connection, came from a host that works.
+            let before = std::mem::replace(&mut flowed, self.flowed.load(Relaxed));
+            if changed() {
+                (tries, refused) = (0, 0);
+            } else if flowed != before {
                 tries = 0;
             }
             // Whether another connection's luck is a sign for this one: not if the host refuses just this file.
@@ -1117,14 +1131,17 @@ impl Shared {
                         return Err(End::Failed(Problem::Host));
                     }
                     shared = !matches!(miss.why, Why::Status(_));
+                    refused += u32::from(!shared);
                     if let Some(after) = miss.after {
                         let until = Instant::now() + Duration::from_secs(after.min(120));
                         let mut hold = lock(&self.hold);
                         *hold = Some(hold.map_or(until, |before| before.max(until)));
                     }
                     // Silence took long enough to be news the first time, unless something came on another connection.
-                    let silent = matches!(miss.why, Why::Silent) && self.flowed.load(Relaxed) == flowed;
-                    (if silent || tries > HICCUPS { Problem::Host } else { Problem::None }, Duration::from_secs(1 << (tries - 1)).min(LONGEST_WAIT))
+                    let silent = matches!(miss.why, Why::Silent) && flowed == before;
+                    let longer = if shared { tries } else { tries.max(refused) } - 1;
+                    let wait = Duration::from_secs(1 << longer.min(6)).min(LONGEST_WAIT);
+                    (if silent || tries > HICCUPS { Problem::Host } else { Problem::None }, wait)
                 }
             };
             if problem != Problem::None {
@@ -1134,11 +1151,11 @@ impl Shared {
             /// (R) The least pause when only another connection's luck ends it.
             const LEAST: Duration = Duration::from_secs(1);
             let since = Instant::now();
-            let (until, flowed, changes) = (since + wait, self.flowed.load(Relaxed), net::changes(&self.hurried));
+            let until = since + wait;
             while Instant::now() < until {
                 self.nap()?;
-                if net::changes(&self.hurried) != changes {
-                    tries = 0;
+                if changed() {
+                    (tries, refused) = (0, 0);
                     break;
                 }
                 if shared && since.elapsed() >= LEAST && self.flowed.load(Relaxed) != flowed {
@@ -1153,6 +1170,14 @@ impl Shared {
         if self.stopped() { Err(End::Stopped) } else { Ok(()) }
     }
 
+    /// So much of its file or chunk is here. A host that starts over and breaks off again brings nothing new.
+    fn arrives(&self, lane: usize, bytes: u64) {
+        if self.furthest[lane].fetch_max(bytes, Relaxed) < bytes {
+            self.flows();
+        }
+        self.moving[lane].store(bytes, Relaxed);
+    }
+
     /// New bytes arrive, so the host works.
     fn flows(&self) {
         self.flowed.fetch_add(1, Relaxed);
@@ -1162,15 +1187,15 @@ impl Shared {
         }
     }
 
-    fn fetch(&self, version: &Version, lane: usize, item: usize) -> Result<(), Trouble> {
+    /// `begun` keeps what came of a chunk until the next try, which goes on from there.
+    fn fetch(&self, version: &Version, lane: usize, item: usize, begun: &mut Vec<u8>) -> Result<(), Trouble> {
         let plan = &self.sources.plan;
         let Some(chunk) = plan.chunks.get(item) else {
             return self.fetch_file(version, lane, &version.files[item - plan.chunks.len()]);
         };
         let mobile_data = self.mobile_data.load(Relaxed);
-        let body = net::chunk(&self.sources, chunk, mobile_data, &self.hurried, [&self.stop, &self.halt], |bytes| {
-            self.moving[lane].store(bytes, Relaxed);
-        })?;
+        let stop = [&self.stop, &self.halt];
+        let body = net::chunk(&self.sources, chunk, begun, mobile_data, &self.hurried, stop, |bytes| self.arrives(lane, bytes))?;
         for part in &chunk.parts {
             let bytes = &body[part.from..part.from + part.length];
             if sha256(bytes) != part.sha256 {
@@ -1209,11 +1234,7 @@ impl Shared {
                 }
                 file.write_all(new)?;
                 end = place + new.len() as u64;
-                // A host that starts over and breaks off again brings nothing new.
-                if self.furthest[lane].fetch_max(end, Relaxed) < end {
-                    self.flows();
-                }
-                self.moving[lane].store(end, Relaxed);
+                self.arrives(lane, end);
                 Ok::<(), Trouble>(())
             })?;
         }

@@ -139,7 +139,7 @@ impl Join {
                 let mut body = ui.window("Your own world is ready to play", Vec2::new(560.0, 300.0));
                 let ok = body.bottom(ROW);
                 for text in [
-                    "You can play everything in your own world on this device. Your characters and all their things are safe.",
+                    "You can play in your own world on this device. A few activities aren't on phones yet. Your characters and all their things are safe.",
                     "Playing with others isn't available here right now. To play, pick your own world and tap Play.",
                 ] {
                     let high = ui.paragraph(body, WHITE, text);
