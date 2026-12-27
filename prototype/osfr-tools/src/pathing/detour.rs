@@ -52,6 +52,14 @@ fn flat(a: Point, b: Point) -> f32 {
     (a[0] - b[0]).hypot(a[2] - b[2])
 }
 
+/// How near the straight walk from `a` to `b` comes to `p`.
+fn passes(a: Point, b: Point, p: Point) -> f32 {
+    let (x, z) = (b[0] - a[0], b[2] - a[2]);
+    let part = ((p[0] - a[0]) * x + (p[2] - a[2]) * z) / (x * x + z * z).max(f32::EPSILON);
+    let part = part.clamp(0.0, 1.0);
+    (a[0] + x * part - p[0]).hypot(a[2] + z * part - p[2])
+}
+
 struct Ground<'a> {
     terrain: &'a Terrain,
     zone: u32,
@@ -193,11 +201,12 @@ fn search(ground: &mut Ground<'_>, from: Point, to: Point, stopped: &[Point]) ->
     }
     path.reverse();
     let path: Vec<Point> = path.into_iter().skip(1).filter_map(|cell| place(ground, cell)).collect();
-    // Keep a corner only where the straight walk to the one after it is blocked (all that are
-    // left, when the work is used up).
+    // Keep a corner only where the straight walk to the one after it is blocked or passes what
+    // stopped the player, which the ground does not show (all that are left, when the work is
+    // used up).
     let (mut corners, mut here) = (Vec::new(), from);
     for pair in path.windows(2) {
-        if !ground.clear(here, pair[1], 0.0) {
+        if stopped.iter().any(|at| passes(here, pair[1], *at) < STOPPED_M) || !ground.clear(here, pair[1], 0.0) {
             corners.push(pair[0]);
             here = pair[0];
         }
