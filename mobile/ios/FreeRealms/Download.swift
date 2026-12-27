@@ -102,6 +102,8 @@ final class DownloadController: UIViewController {
     private lazy var pictures = Show(back: back)
     private let heading = UILabel()
     private let detail = UILabel()
+    /// Both.
+    private lazy var said = Look.scrolling([heading, detail])
     private let bar = ProgressBar()
     private let reached = UILabel()
     private let amount = UILabel()
@@ -180,7 +182,7 @@ final class DownloadController: UIViewController {
         counts.spacing = 2
         foot.addArrangedSubview(counts)
         foot.addArrangedSubview(buttons)
-        for part in [pictures.words, heading, detail, line, bar, foot] { column.addArrangedSubview(part) }
+        for part in [pictures.words, said, line, bar, foot] { column.addArrangedSubview(part) }
         column.axis = .vertical
         column.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(column)
@@ -192,6 +194,7 @@ final class DownloadController: UIViewController {
             column.centerYAnchor.constraint(equalTo: view.centerYAnchor),
             column.wide(540),
             column.widthAnchor.constraint(lessThanOrEqualTo: safe.widthAnchor, constant: -52),
+            column.heightAnchor.constraint(lessThanOrEqualTo: safe.heightAnchor, constant: -36),
         ]
         low = [
             column.leadingAnchor.constraint(equalTo: safe.leadingAnchor, constant: 20),
@@ -217,6 +220,7 @@ final class DownloadController: UIViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        said.flashScrollIndicators()
         timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in self?.show() }
     }
 
@@ -374,7 +378,7 @@ final class DownloadController: UIViewController {
         endBackground()
         bar.part = 1
         bar.isHidden = false
-        for part in [heading, detail, reached, pictures.dots, amount, hint, second] { part.isHidden = true }
+        for part in [said, reached, pictures.dots, amount, hint, second] { part.isHidden = true }
         pictures.words.isHidden = false
         pictures.end("Your world is ready", "Everything is here. Come in.")
         set(main, "Enter")
@@ -480,7 +484,7 @@ final class DownloadController: UIViewController {
         let plays = running && !waits
         pictures.waits = waits
         detail.textColor = waits ? .label : Look.words
-        (heading.isHidden, detail.isHidden) = (plays, plays)
+        said.isHidden = plays
         pictures.words.isHidden = !plays
         pictures.dots.isHidden = !plays
         (reached.isHidden, hint.isHidden) = (!plays, !plays)

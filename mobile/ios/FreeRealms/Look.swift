@@ -11,11 +11,11 @@ enum Look {
     static let rim = UIColor(red: 0.52, green: 0.67, blue: 0.86, alpha: 1)
     static let row = UIColor(red: 0.09, green: 0.19, blue: 0.35, alpha: 1)
 
-    /// Thick round letters, as large as the player wants them.
+    /// Thick round letters, as large as the player wants them and a small phone has room for.
     static func font(_ style: UIFont.TextStyle, _ size: CGFloat) -> UIFont {
         let plain = UIFont.systemFont(ofSize: size, weight: .heavy)
         let round = plain.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: size) } ?? plain
-        return UIFontMetrics(forTextStyle: style).scaledFont(for: round)
+        return UIFontMetrics(forTextStyle: style).scaledFont(for: round, maximumPointSize: size * 1.6)
     }
 
     /// Green goes on with what the player came for; the others are light brown.
@@ -51,6 +51,31 @@ enum Look {
         night.frame = view.bounds
         night.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.insertSubview(night, at: 0)
+    }
+
+    /// Words that scroll where they do not fit, with a large text on a small phone, so that the buttons
+    /// under them stay on the screen.
+    static func scrolling(_ words: [UIView]) -> UIScrollView {
+        let (scroll, stack) = (UIScrollView(), UIStackView(arrangedSubviews: words))
+        stack.axis = .vertical
+        stack.spacing = 16
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        scroll.alwaysBounceVertical = false
+        // Larger than this a small phone would show a word or two at a time.
+        scroll.maximumContentSizeCategory = .accessibilityLarge
+        scroll.addSubview(stack)
+        // It gives way before a button does.
+        let height = scroll.heightAnchor.constraint(equalTo: stack.heightAnchor)
+        height.priority = UILayoutPriority(740)
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
+            stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
+            stack.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
+            stack.widthAnchor.constraint(equalTo: scroll.widthAnchor),
+            height,
+        ])
+        return scroll
     }
 
     /// A panel behind something, a little larger than that.

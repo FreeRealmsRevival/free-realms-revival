@@ -36,6 +36,8 @@ final class WorldController: UIViewController {
 
     private let heading = UILabel()
     private let detail = UILabel()
+    /// Both.
+    private lazy var said = Look.scrolling([heading, detail])
     private let extra = UIStackView()
     private let buttons = UIStackView()
     private let column = UIStackView()
@@ -75,7 +77,7 @@ final class WorldController: UIViewController {
         extra.spacing = 12
         column.axis = .vertical
         column.spacing = 16
-        [heading, detail, extra, buttons].forEach(column.addArrangedSubview)
+        [said, extra, buttons].forEach(column.addArrangedSubview)
         whole.spacing = 24
         whole.alignment = .center
         whole.addArrangedSubview(column)
@@ -84,7 +86,8 @@ final class WorldController: UIViewController {
         _ = Look.panel(behind: whole, in: view)
         let safe = view.safeAreaLayoutGuide
         let middle = whole.centerYAnchor.constraint(equalTo: safe.centerYAnchor)
-        middle.priority = .defaultHigh
+        // The keyboard moves it up rather than taking height from the words.
+        middle.priority = UILayoutPriority(700)
         NSLayoutConstraint.activate([
             whole.centerXAnchor.constraint(equalTo: safe.centerXAnchor),
             middle,
@@ -134,6 +137,8 @@ final class WorldController: UIViewController {
         actions.forEach { $0.isEnabled = false }
         DispatchQueue.main.asyncAfter(deadline: .now() + (task == nil ? 0.4 : 1)) { actions.forEach { $0.isEnabled = true } }
         if let side { whole.addArrangedSubview(side) }
+        said.contentOffset = .zero
+        said.flashScrollIndicators()
         UIAccessibility.post(notification: .screenChanged, argument: heading)
     }
 
