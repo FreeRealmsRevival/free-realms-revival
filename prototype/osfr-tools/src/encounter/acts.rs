@@ -112,7 +112,7 @@ impl EncounterEngine {
             Act::Drop(table) => {
                 if let Some(at) = self.enemy(guid).map(|(_, s)| s.position) {
                     let mut run = if field { None } else { self.run.run.take() };
-                    let pays = run.as_mut().is_none_or(|run| self.drop_pays(run, guid, table.clone()));
+                    let pays = run.as_mut().is_none_or(|run| self.drop_pays(run, guid, table, out));
                     if !field {
                         self.run.run = run;
                     }

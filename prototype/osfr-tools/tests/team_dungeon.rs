@@ -362,6 +362,76 @@ fn chests_bonus_items_and_scripted_coins_pay_once_however_often_the_room_starts(
 }
 
 #[test]
+fn leaving_and_entering_again_does_not_fill_a_chest_or_the_scripts_pile() {
+    let (dir, mut engine) = engine_with(&[rich()]);
+    engine.load_power_ups(&content().join("power_ups.json")).unwrap();
+    let mut got = Vec::new();
+    for _ in 0..2 {
+        let mut rig = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10)]).unwrap();
+        rig.wait(300).unwrap();
+        for (actor, at) in [("chest", [5., 0., 0.]), ("crate", [5., 0., 3.])] {
+            let guid = guid(&rig, actor);
+            rig.click(0, guid, at).unwrap();
+        }
+        let chest = rig.seats[0].rewards.iter().map(|reward| reward.coins).sum::<u32>();
+        rig.seats[0].at = [5., 0., 40.];
+        rig.wait(1_500).unwrap();
+        got.push((chest, rig.seats[0].engine.pile_coins() > 0));
+        engine = rig.seats.remove(0).engine;
+        engine.exit().unwrap();
+    }
+    assert_eq!(got, [(500, true), (125, false)]);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_chest_stays_shut_for_who_did_too_little() {
+    let mut fight = rich();
+    fight["rules"]["team"]["least_share"] = json!(25);
+    let (dir, engine) = engine_with(&[fight]);
+    let mut rig = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10), (BRAWLER, 10)]).unwrap();
+    rig.wait(300).unwrap();
+    first_room(&mut rig);
+    let chest = guid(&rig, "chest");
+    for (seat, coins) in [(1, 0), (0, 500)] {
+        rig.click(seat, chest, [5., 0., 0.]).unwrap();
+        assert_eq!(rig.seats[seat].rewards.iter().map(|reward| reward.coins).sum::<u32>(), coins);
+    }
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// The same table in a later room is another drop, also when that room comes in a later try.
+#[test]
+fn a_drop_in_a_later_room_is_not_taken_for_the_first_one() {
+    let mut fight = rich();
+    fight["script"].as_array_mut().unwrap().push(json!({
+        "id": "second_pile", "when": {"objective_done": {"id": "levers"}},
+        "do": [{"drop_power_ups": {"table": "dome_bronze", "at": "pile"}}]}));
+    let (dir, mut engine) = engine_with(&[fight]);
+    engine.load_power_ups(&content().join("power_ups.json")).unwrap();
+    let mut rig = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10)]).unwrap();
+    rig.wait(300).unwrap();
+    let guid = guid(&rig, "crate");
+    rig.click(0, guid, [5., 0., 3.]).unwrap();
+    let mut coins = Vec::new();
+    let mut collect = |rig: &mut TeamRig| {
+        rig.seats[0].at = [5., 0., 40.];
+        rig.wait(1_500).unwrap();
+        coins.push(rig.seats[0].engine.pile_coins());
+    };
+    collect(&mut rig);
+    first_room(&mut rig);
+    rig.wait(4_000).unwrap();
+    knock_out(&mut rig, 0);
+    rig.wait(6_500).unwrap();
+    assert_eq!(rig.run().unwrap().team_restarts(), 1);
+    hold_levers(&mut rig);
+    collect(&mut rig);
+    assert!(coins[0] > 0 && coins[1] > coins[0], "{coins:?}");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
 fn a_chest_pays_the_smaller_part_after_the_days_full_clear() {
     let (dir, engine) = engine_with(&[rich()]);
     let mut rig = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10)]).unwrap();

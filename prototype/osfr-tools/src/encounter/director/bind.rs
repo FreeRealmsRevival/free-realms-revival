@@ -1483,7 +1483,7 @@ impl EncounterEngine {
                     Act::Drop(table) => {
                         let at = def.place.arrive;
                         let kill = (def.guid(None), now_ms);
-                        let pays = self.drop_pays(run, kill.0, table.clone());
+                        let pays = self.drop_pays(run, kill.0, &table, out);
                         self.drop_power_ups(&table, kill, at, now_ms, 1, pays, out);
                     }
                     // A wake by tag shows below; the rest need an actor.
@@ -1511,7 +1511,7 @@ impl EncounterEngine {
                 // The run is in hand here, and it knows what it has paid.
                 DirectorAct::Actor { guid, act: Act::Drop(table) } => {
                     if let Some(at) = self.enemy(guid).map(|(_, s)| s.position) {
-                        let pays = self.drop_pays(run, guid, table.clone());
+                        let pays = self.drop_pays(run, guid, &table, out);
                         self.drop_power_ups(&table, (guid, now_ms), at, now_ms, 1, pays, out);
                     }
                 }
@@ -2039,6 +2039,10 @@ impl EncounterEngine {
                 out.replies.push(crate::chat::actor_say(
                     guid, chest.blocked_text_id, chest.announce_blocked.then_some(3),
                 ));
+                return;
+            }
+            if self.did_too_little() {
+                out.feedback = Some("Help your team first. Then you can open this.".into());
                 return;
             }
             self.run_fact(&Signal::Talked { guid }, now_ms, out);
