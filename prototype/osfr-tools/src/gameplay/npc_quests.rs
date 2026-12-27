@@ -755,11 +755,16 @@ impl Gameplay {
         actors.iter().filter(|a| a.kind == "guide" && !self.opening_twins.contains(&a.guid))
     }
 
+    /// Those of them the client has now.
+    fn spawned_guides(&self) -> impl Iterator<Item = u64> {
+        self.opening_guides().map(|a| a.guid).filter(|guid| self.quest_markers.spawned.contains(guid))
+    }
+
     /// Shared-field path: refresh the markers of NPCs the client already `known`s after the quest
     /// revision moved (new NPCs get theirs from [`Self::shared_npc_view`]).
     pub fn quest_marker_packets(&self, known: &BTreeSet<u64>) -> Vec<Vec<u8>> {
-        let guides = self.opening_guides().map(|a| a.guid);
-        self.marker_packets(&BTreeSet::new(), &known.iter().copied().chain(guides).collect())
+        let known = known.iter().copied().chain(self.spawned_guides()).collect();
+        self.marker_packets(&BTreeSet::new(), &known)
     }
 
     /// Per-player path: after a batch, add markers for the NPCs it spawned and, when the quest
@@ -770,7 +775,7 @@ impl Gameplay {
         let added = added_npcs(packets);
         let stale = match &self.npc_visibility {
             Some(visibility) if self.quest_markers.rendered != revision => {
-                let guides = self.opening_guides().map(|a| a.guid).filter(|guid| !added.contains(guid));
+                let guides = self.spawned_guides().filter(|guid| !added.contains(guid));
                 visibility.visible().difference(&added).copied().chain(guides).collect()
             }
             _ => BTreeSet::new(),

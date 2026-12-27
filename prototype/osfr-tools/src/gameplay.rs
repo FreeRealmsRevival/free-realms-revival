@@ -1843,6 +1843,7 @@ impl Gameplay {
         }
         self.noggle_flight = None;
         self.harley = None;
+        self.quest_markers.spawned.clear();
         // Login catch-up is not a new in-world celebration.
         self.achievement_session.player = None;
         if let Some(replies) = self.housing_loaded().or_else(|| self.minigame_scene_loaded()) {
@@ -1943,7 +1944,9 @@ impl Gameplay {
                 .collect();
             let world = self.world.as_ref().ok_or_else(|| unloaded("world"))?;
             let actors = world.initialization(&visible, character.zone_id);
-            let markers = self.marker_packets(&npc_quests::added_npcs(&actors), &BTreeSet::new());
+            let added = npc_quests::added_npcs(&actors);
+            let markers = self.marker_packets(&added, &BTreeSet::new());
+            self.quest_markers.spawned = added;
             out.replies.extend(actors.into_iter().chain(markers));
         }
         self.sync_world_stage(&mut out)?;
