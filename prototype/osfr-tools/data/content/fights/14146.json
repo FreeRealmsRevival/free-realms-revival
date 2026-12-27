@@ -86,7 +86,8 @@
     {"id": "first", "when": {"fight_started": {"after_ms": 6500}}, "spawn": [{"definition": "ninja", "count": 3, "at": "ring"}]},
     {"id": "second", "when": {"wave_left": {"wave": "first"}}, "spawn": [{"definition": "ninja", "count": 3, "at": "ring"}]}
   ],
-  "objectives": [{"id": "boss", "kind": "defeat", "text_id": 76347, "target": {"actor": "boss"}, "primary": true}],
+  "objectives": [{"id": "boss", "kind": "defeat", "text_id": 76347, "target": {"actor": "boss"}, "primary": true},
+    {"id": "ninjas", "kind": "defeat", "text_id": 418533, "target": {"waves": ["first", "second"]}, "primary": true}],
   "script": [
     {
       "id": "taunt",
