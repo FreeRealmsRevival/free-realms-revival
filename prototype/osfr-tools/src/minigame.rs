@@ -155,16 +155,10 @@ impl Wheel {
 }
 
 impl WheelSlice {
-    /// The slot as a type-1 Item entry; its body is the base reader's (`0103c460`): hidden,
-    /// icon, tint, name, quantity, item id, parameter, empty string, text colour, members-only.
+    /// The slot as a type-1 Item entry.
     pub fn row(&self) -> RewardBundleRow {
-        let mut body = vec![0];
         let quantity = i32::try_from(self.quantity).unwrap_or(1);
-        for value in [self.icon_id, 0, self.name_id, quantity, self.item_id, 0, 0, 0] {
-            body.extend(value.to_le_bytes());
-        }
-        body.push(0);
-        RewardBundleRow { type_id: 1, body }
+        RewardBundleRow::item(self.item_id, quantity, [0, 0, self.icon_id, self.name_id], None)
     }
 }
 

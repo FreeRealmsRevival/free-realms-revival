@@ -56,7 +56,7 @@ mod sc_earn;
 mod terrain;
 
 use field_battle_fixture::*;
-use npc_quest_chain::{gateway_active_job as active_job, gateway_profile_xp as profile_xp};
+use npc_quest_chain::{bundle_items, promised_items, gateway_active_job as active_job, gateway_profile_xp as profile_xp};
 
 /// The new battle. 12340 was free on this base; the row is found by this id
 /// and test 1 also pins its published values.
@@ -1259,7 +1259,7 @@ impl QuestSession {
             .find(|packet| packet_family(packet, 49, 13) && u32_at(packet, 14) == quest)
             .unwrap_or_else(|| panic!("quest {quest} releases its 49/13 end screen"))
             .to_vec();
-        assert_eq!(end.len(), 99, "the empty-display reward bundle is 99 bytes");
+        assert_eq!(bundle_items(&end[26..], 4), promised_items(quest), "the items in the window");
         assert_eq!(u64_at(&end, 6), GEOFFREY, "the end screen names the actor");
         assert_eq!(u32_at(&end, 18), end_text, "49/13 carries the end text");
         end

@@ -197,8 +197,9 @@ fn item_bundle(
     item_id: i32,
     definition_id: i32,
     quantity: u32,
-    [tint, icon_tint, icon_id, name_id]: [i32; 4],
+    look: [i32; 4],
 ) -> io::Result<Vec<u8>> {
+    let [_, _, icon_id, name_id] = look;
     if item_id <= 0 {
         return Err(invalid("reward item instance id must be positive"));
     }
@@ -230,17 +231,8 @@ fn item_bundle(
     bytes.extend_from_slice(&1i32.to_le_bytes()); // one entry
 
     bytes.extend_from_slice(&ENTRY_TYPE_ITEM.to_le_bytes());
-    bytes.push(0); // not hidden
-    bytes.extend_from_slice(&icon_id.to_le_bytes());
-    bytes.extend_from_slice(&icon_tint.to_le_bytes());
-    bytes.extend_from_slice(&name_id.to_le_bytes());
-    bytes.extend_from_slice(&quantity.to_le_bytes());
-    bytes.extend_from_slice(&definition_id.to_le_bytes());
-    bytes.extend_from_slice(&tint.to_le_bytes());
-    bytes.extend_from_slice(&0i32.to_le_bytes()); // empty description
-    bytes.extend_from_slice(&0i32.to_le_bytes()); // item text color
-    bytes.push(0); // not members only
-    bytes.extend_from_slice(&item_id.to_le_bytes());
+    let entry = crate::rewards::RewardBundleRow::item(definition_id, quantity as i32, look, Some(item_id));
+    bytes.extend_from_slice(&entry.body);
 
     bytes.extend_from_slice(&0i32.to_le_bytes()); // appended final word
     Ok(bytes)

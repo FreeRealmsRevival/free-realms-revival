@@ -996,6 +996,29 @@ pub fn end_screen_reward(end: &[u8]) -> (u32, u32) {
     )
 }
 
+/// The items (definition, count) a 49/1 or 49/13 reward bundle shows, read as the client does:
+/// the entry count at 61 (`008e7930`), then per entry its type, the 34 bytes of the base reader
+/// (`0103c460`) and, as the bundle's first byte is 1, one more word (`0103c5c0`). `after` is
+/// how many bytes of the packet follow the bundle.
+pub fn bundle_items(bundle: &[u8], after: usize) -> Vec<(i32, i32)> {
+    let word = |at: usize| i32::from_le_bytes(bundle[at..at + 4].try_into().unwrap());
+    if bundle[0] == 0 {
+        assert_eq!(bundle[..69], [0; 69], "a quest without a reward sends the empty bundle");
+        return Vec::new();
+    }
+    let count = usize::try_from(word(61)).unwrap();
+    assert_eq!(bundle.len(), 69 + count * 42 + after, "entries and closing word fill the bundle");
+    (0..count)
+        .map(|entry| {
+            let at = 65 + entry * 42;
+            assert_eq!((word(at), bundle[at + 4]), (1, 0), "a visible item entry");
+            assert!(word(at + 5) > 0 && word(at + 13) > 0, "with a picture and a name");
+            assert_eq!((word(at + 25), word(at + 29), word(at + 33), bundle[at + 37], word(at + 38)), (0, 0, 0, 0, 0));
+            (word(at + 21), word(at + 17))
+        })
+        .collect()
+}
+
 /// The ending profile is explicit: a quest's reward map names its own job, which
 /// need not be the profile the character has active at turn-in. `expected_profile_xp`
 /// is that profile's share, not the 49/13 star word (every profile summed).
@@ -1030,16 +1053,28 @@ pub fn finish_quest(
     completed
 }
 
-/// The first goal line of a shipped quest record.
-fn first_goal_text(id: u32) -> u32 {
+/// A shipped quest record.
+fn quest_record(id: u32) -> Value {
     let files = std::fs::read_dir(content_dir().join("quests")).unwrap();
     files
         .map(|file| read_json(&file.unwrap().path()))
-        .find_map(|doc| {
-            let quest = doc["records"].as_array()?.iter().find(|quest| quest["id"] == id)?;
-            quest["objectives"][0]["text_string_id"].as_u64()
-        })
-        .unwrap_or_else(|| panic!("quest {id}: no first goal line")) as u32
+        .find_map(|doc| doc["records"].as_array()?.iter().find(|quest| quest["id"] == id).cloned())
+        .unwrap_or_else(|| panic!("quest {id}: no record"))
+}
+
+/// The first goal line of a shipped quest record.
+fn first_goal_text(id: u32) -> u32 {
+    let line = quest_record(id)["objectives"][0]["text_string_id"].as_u64();
+    line.unwrap_or_else(|| panic!("quest {id}: no first goal line")) as u32
+}
+
+/// What [`bundle_items`] reads when the windows of a shipped quest show every promised item, as
+/// they do for a session without an identity.
+pub fn promised_items(id: u32) -> Vec<(i32, i32)> {
+    let word = |value: &Value| value.as_i64().unwrap() as i32;
+    let quest = quest_record(id);
+    let items = quest["rewards"].as_array().into_iter().flatten().flat_map(|reward| reward["items"].as_array()).flatten();
+    items.map(|item| (word(&item["definition_id"]), word(&item["count"]))).collect()
 }
 
 /// One imported community zone quest: giver, the ordered Talk steps before the

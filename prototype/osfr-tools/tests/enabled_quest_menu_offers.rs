@@ -1639,6 +1639,13 @@ fn play_route(
     };
     let (pay, _) = quest.reward_totals(active_job(&client.game));
     assert_eq!(end_screen_reward(&end), (pay, quest.reward_stars()), "quest {id}");
+    // The window names the items this player is paid; the Mystery Reward names none.
+    let promised: Vec<_> = (quest.rewards.iter()).flat_map(|reward| reward["items"].as_array().into_iter().flatten())
+        .map(|item| (item["definition_id"].as_i64().unwrap() as i32, item["count"].as_i64().unwrap() as i32)).collect();
+    let shown = npc_quest_chain::bundle_items(&end[26..], 4);
+    assert!(shown.iter().all(|item| promised.contains(item)), "quest {id}: its window shows {shown:?} of {promised:?}");
+    let held = |c: &Client| promised.iter().map(|item| gateway_vendor::count_definition(c.game.inventory_state(), item.0)).collect::<Vec<_>>();
+    let held_before = held(client);
     let scythes = |c: &Client| gateway_vendor::count_definition(c.game.inventory_state(), 75102);
     let before_scythes = (id == 3110022).then(|| scythes(client));
     let snack = matches!(id, 3953323 | 3953324);
@@ -1657,6 +1664,10 @@ fn play_route(
     if id == 3010034 { assert_eq!(pay, 98, "Bilter's bounty, separate from the wheel"); }
     let archer_xp = (id == 3010031).then(|| npc_quest_chain::profile_xp(&client.game, 35));
     let paid = client.send(quest_end_reply(id)).unwrap();
+    for ((item, _), (before, after)) in promised.iter().zip(held_before.into_iter().zip(held(client))) {
+        let named: i32 = shown.iter().filter(|row| row.0 == *item).map(|row| row.1).sum();
+        assert_eq!(after - before, named as u32, "quest {id}: the window names what is paid of {item}");
+    }
     if let Some(xp) = archer_xp {
         assert_eq!(pay, 60);
         assert_eq!(npc_quest_chain::profile_xp(&client.game, 35), xp + 263);

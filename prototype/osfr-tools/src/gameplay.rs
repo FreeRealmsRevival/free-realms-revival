@@ -3829,7 +3829,7 @@ impl Gameplay {
             out.replies.push(
                 // The u16 "prefix" variants (W72 v5) are gone: the client header
                 // has no such field (native run 142216).
-                quest_offer_packet_with(engine, quest_id, *intro)
+                quest_offer_packet_with(engine, quest_id, self.quest_item_rows(quest_id), *intro)
                     .map_err(|_| invalid("NPC quest offer could not be encoded"))?,
             );
         }

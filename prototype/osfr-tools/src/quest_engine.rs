@@ -2135,14 +2135,47 @@ impl QuestEngine {
     /// summed job-XP stars and counted display rows cannot drift. The bundle is
     /// display-only: sending it grants nothing.
     pub fn quest_reward_bundle(&self, quest_id: u32) -> io::Result<Vec<u8>> {
+        self.quest_reward_bundle_with(quest_id, Vec::new())
+    }
+
+    /// The same body with the entries of [`Self::announced_items`], which the inventory draws.
+    pub fn quest_reward_bundle_with(&self, quest_id: u32, items: Vec<RewardBundleRow>) -> io::Result<Vec<u8>> {
         let quest = self.definitions.get(&quest_id).ok_or_else(|| invalid("unknown quest reward"))?;
-        encode_quest_reward_bundle(&self.run_reward(quest))
+        encode_quest_reward_bundle(&self.shown_reward(quest, items))
+    }
+
+    /// The items both screens may name: what the quest itself promises. The draw of the Mystery
+    /// Reward stays a secret until it is paid.
+    pub fn announced_items(&self, quest_id: u32) -> &[rewards::ItemGrant] {
+        self.definitions.get(&quest_id).map_or(&[], |quest| &quest.reward.items)
+    }
+
+    fn shown_reward<'a>(
+        &self,
+        quest: &'a QuestDefinition,
+        items: Vec<RewardBundleRow>,
+    ) -> std::borrow::Cow<'a, RewardGrant> {
+        let mut reward = self.run_reward(quest);
+        if !items.is_empty() {
+            reward.to_mut().display.rows.extend(items);
+        }
+        reward
     }
 
     /// Build the populated quest end screen from the saved definition (R field defaults).
     pub fn quest_end_packet(&self, quest_id: u32, actor_id: u64) -> io::Result<Vec<u8>> {
+        self.quest_end_packet_with(quest_id, actor_id, Vec::new())
+    }
+
+    /// The same screen with the entries of [`Self::announced_items`].
+    pub fn quest_end_packet_with(
+        &self,
+        quest_id: u32,
+        actor_id: u64,
+        items: Vec<RewardBundleRow>,
+    ) -> io::Result<Vec<u8>> {
         let quest = self.definitions.get(&quest_id).ok_or_else(|| invalid("unknown quest end definition"))?;
-        let reward = self.run_reward(quest);
+        let reward = self.shown_reward(quest, items);
         if let Some(packet) = self.empty_end(quest_id, actor_id, &reward) {
             return Ok(packet);
         }

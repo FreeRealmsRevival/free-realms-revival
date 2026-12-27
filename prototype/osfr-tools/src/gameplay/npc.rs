@@ -2532,16 +2532,10 @@ fn coin_merchant_packets(
     Ok((packets, stock))
 }
 
-pub(super) fn quest_offer_packet(
-    engine: &crate::quest_engine::QuestEngine,
-    quest_id: u32,
-) -> Result<Vec<u8>, npc_interaction::NpcInteractionError> {
-    quest_offer_packet_with(engine, quest_id, None)
-}
-
 pub(super) fn quest_offer_packet_with(
     engine: &crate::quest_engine::QuestEngine,
     quest_id: u32,
+    items: Vec<crate::rewards::RewardBundleRow>,
     intro_override: Option<u32>,
 ) -> Result<Vec<u8>, npc_interaction::NpcInteractionError> {
     // The 49/1 reader's common-prefix dword is the quest ID. Subsequent fields
@@ -2571,7 +2565,7 @@ pub(super) fn quest_offer_packet_with(
         // authored coins, summed job-XP stars and counted display rows. Display only;
         // the 49/14 turn-in still pays.
         reward_bundle_body: engine
-            .quest_reward_bundle(quest_id)
+            .quest_reward_bundle_with(quest_id, items)
             .map_err(|_| npc_interaction::NpcInteractionError::InvalidPacket)?,
         trailing_dwords: [0; 2],
         trailing_float_bits: 0,
@@ -2750,7 +2744,7 @@ mod tests {
             .expect("display rows are not validated at engine construction")
         };
 
-        let offered = quest_offer_packet_with(&engine(3), 7, None).expect("entry type 3 is read");
+        let offered = quest_offer_packet_with(&engine(3), 7, Vec::new(), None).expect("entry type 3 is read");
         let decoded = crate::npc_interaction::decode_quest_offer_49_1(&offered)
             .expect("the populated offer decodes");
         let body = decoded.reward_bundle_body;
@@ -2769,7 +2763,7 @@ mod tests {
         assert_eq!(i32::from_le_bytes(body[103..107].try_into().unwrap()), 0);
 
         assert_eq!(
-            quest_offer_packet_with(&engine(2), 7, None).unwrap_err(),
+            quest_offer_packet_with(&engine(2), 7, Vec::new(), None).unwrap_err(),
             npc_interaction::NpcInteractionError::InvalidPacket
         );
     }

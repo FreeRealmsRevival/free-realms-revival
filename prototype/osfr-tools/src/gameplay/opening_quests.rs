@@ -67,11 +67,13 @@ impl Gameplay {
     /// The offer or end screen of an opening quest, as the regional quests send theirs.
     pub(super) fn opening_window_packet(&self, window: &OpeningWindow, player_guid: u64) -> io::Result<Vec<u8>> {
         let name_id = window.title_id;
+        let items: Vec<_> = (window.reward.items.iter())
+            .map(|&(definition_id, count)| ItemGrant { definition_id, count })
+            .collect();
+        let rows = self.item_rows(&items);
         let reward = RewardGrant {
             coins: window.reward.coins,
-            items: (window.reward.items.iter())
-                .map(|&(definition_id, count)| ItemGrant { definition_id, count })
-                .collect(),
+            items,
             job_xp: BTreeMap::from([(self.profiles()?.active(), STARS)]),
             sc: 0,
             display: RewardDisplay {
@@ -80,7 +82,7 @@ impl Gameplay {
                 reward_kind: 0,
                 icon_id: 0,
                 name_id: i32::try_from(name_id).unwrap_or(0),
-                rows: Vec::new(),
+                rows,
             },
         };
         if window.ends {

@@ -39,6 +39,26 @@ pub struct RewardBundleRow {
     pub body: Vec<u8>,
 }
 
+impl RewardBundleRow {
+    /// A type-1 Item entry in the order of the client's base reader (`0103c460`): hidden, icon, icon
+    /// tint, name, quantity, item id, tint, empty string, text color, members-only. `instance` is
+    /// the trailing word, which `0103c5c0` reads only in a bundle whose first byte is 1.
+    pub fn item(
+        definition_id: i32,
+        quantity: i32,
+        [tint, icon_tint, icon_id, name_id]: [i32; 4],
+        instance: Option<i32>,
+    ) -> Self {
+        let mut body = vec![0];
+        for value in [icon_id, icon_tint, name_id, quantity, definition_id, tint, 0, 0] {
+            body.extend(value.to_le_bytes());
+        }
+        body.push(0);
+        body.extend(instance.into_iter().flat_map(i32::to_le_bytes));
+        Self { type_id: 1, body }
+    }
+}
+
 /// Display-only fields for family 50/subtype 1. Rows never mutate inventory or progression.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

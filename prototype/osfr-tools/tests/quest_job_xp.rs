@@ -27,10 +27,10 @@
 mod npc_quest_chain;
 
 use npc_quest_chain::{
-    Fixture, accept, active_job, assert_no_offer, assert_packet_changes_nothing,
+    Fixture, accept, active_job, assert_no_offer, assert_packet_changes_nothing, bundle_items,
     character_at_for as character_in_zone, coins, content_dir, copy_tree, counts, finish_quest,
     interact, menu_option, npc_interact, npc_select, offer, pending_turnin, profile_xp,
-    quest_abandon, quest_end_reply, quest_reply, quest_status, realm_level, saved, seed_active_profile,
+    promised_items, quest_abandon, quest_end_reply, quest_reply, quest_status, realm_level, saved, seed_active_profile,
     seed_quest, select_job, send, talk, talk_step,
 };
 use osfr_tools::{
@@ -107,8 +107,8 @@ fn character_at_for(guid: u64, npc_id: u64) -> CharacterState {
     character_in_zone(guid, zone_id, position)
 }
 
-/// 26/6 releases the 49/13 the final Talk held. These rows carry no display rows, so the
-/// client-reader bundle (`008e7930`) is exactly 99 bytes and the stars dword at `31..35`
+/// 26/6 releases the 49/13 the final Talk held. The bundle (`008e7930`) shows every
+/// promised item and the stars dword at `31..35`
 /// must be the quest's configured job XP; the shared helper checks the actor and end text.
 fn release_end_screen(
     game: &mut Gameplay,
@@ -127,11 +127,7 @@ fn release_end_screen(
         expected_end_text,
         now,
     );
-    assert_eq!(
-        end.len(),
-        99,
-        "quest {quest_id}: the populated reward bundle keeps the client-reader length"
-    );
+    assert_eq!(bundle_items(&end[26..], 4), promised_items(quest_id), "quest {quest_id}: the items in its window");
     assert_eq!(
         i32::from_le_bytes(end[31..35].try_into().unwrap()),
         i32::try_from(expected_xp).unwrap(),

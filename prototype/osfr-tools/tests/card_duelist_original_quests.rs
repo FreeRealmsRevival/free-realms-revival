@@ -17,7 +17,7 @@ mod card_duelist;
 
 use card_duelist::{
     CARD_DUELIST, CHARACTER, DOMINIC, ESTHER, ESTHER_THE_BRAINS, POE, POES_BEST_DECK, SAM, accept,
-    assert_no_offer, at, card_duelist, coins, content_dir, counts, fixture_with,
+    assert_no_offer, at, bundle_items, card_duelist, coins, content_dir, counts, fixture_with,
     learn_card_duelist, objective_complete, offer, pending_turnin, profile_xp, quest_status, talk,
 };
 use osfr_tools::{
@@ -122,11 +122,12 @@ fn esther_the_brains_starts_at_dominic_and_meeting_esther_advances_it() {
 fn poes_best_deck_is_offered_by_poe_with_its_xp() {
     let fixture = fixture_with(&[POES_BEST_DECK]);
     let mut game = card_duelist(&fixture);
-    // Recorded 1304 bundle: 0 coins, 300 XP (the cap's item row is the T318/T412 gap).
-    assert_eq!(
-        offered_reward(&mut game, &at(POE), POE, POES_BEST_DECK),
-        (0, 300)
-    );
+    // Recorded 1304 bundle: 0 coins, 300 XP and one Duelist Nature Cap.
+    let offered = offer(&mut game, &at(POE), POE, POES_BEST_DECK, 5_000);
+    let card = offered.replies.iter().find(|packet| packet.starts_with(&[49, 0, 1, 0])).expect("the 49/1 offer card");
+    let shown = decode_quest_offer_49_1(card).unwrap().reward_bundle_body;
+    assert_eq!((shown[1..5].to_vec(), shown[5..9].to_vec()), (vec![0; 4], 300u32.to_le_bytes().to_vec()));
+    assert_eq!(bundle_items(&shown, 0), [(51_187, 1)]);
     assert_eq!(quest_status(&game, POES_BEST_DECK), QuestStatus::Offered);
 }
 

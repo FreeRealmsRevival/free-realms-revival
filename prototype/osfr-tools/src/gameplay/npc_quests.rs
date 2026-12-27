@@ -1,7 +1,7 @@
 //! NPC quest glue: catalogue binding, breadcrumbs, eligibility and quest events for NPC interactions.
 #[path = "holiday_treats.rs"]
 mod holiday_treats;
-use super::npc::quest_offer_packet;
+use super::npc::quest_offer_packet_with;
 use super::*;
 use crate::quest_markers::{QuestMarker, encode_add_notifications, encode_remove_notifications, marker_for};
 
@@ -332,7 +332,7 @@ impl Gameplay {
                         .as_ref()
                         .ok_or_else(|| invalid("NPC quest engine is unavailable"))?;
                     out.replies.push(
-                        quest_offer_packet(engine, quest_id)
+                        quest_offer_packet_with(engine, quest_id, self.quest_item_rows(quest_id), None)
                             .map_err(|_| invalid("NPC quest offer could not be encoded"))?,
                     );
                     npc_event(serde_json::json!({
@@ -357,7 +357,7 @@ impl Gameplay {
                         .npc_quests
                         .as_ref()
                         .ok_or_else(|| invalid("NPC quest engine is unavailable"))?
-                        .quest_end_packet(quest_id, actor_id)?;
+                        .quest_end_packet_with(quest_id, actor_id, self.quest_item_rows(quest_id))?;
                     out.replies.push(packet);
                 }
                 crate::quest_engine::OutboundMessage::Quest(message) => {
