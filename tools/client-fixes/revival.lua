@@ -10,6 +10,8 @@
 -- 9. The bars come back when the window for picking a pet, house or mount closes.
 -- 10. A game menu opened with Escape while a game loads goes away when that game's start window comes.
 -- 11. A quest offered right after another was handed in keeps its "No! I decline." button.
+-- 12. "Buy More Seeds" on the farm opens the seeds of the Coin Shop.
+-- 13. A shopkeeper's goods no longer look on sale because they cannot be sold back.
 local CASH, closing = "realm sc 5000", 0
 
 -- "Buy" and "Add Station Cash" enter the same state, so the pointer tells them apart.
@@ -107,6 +109,36 @@ for _, name in ipairs({ "Show", "SetMarketplaceState" }) do
     end
     return show(self, page, ...)
   end
+end
+
+-- The seed window sends the player to the Station Cash shelves for seeds, which are empty here.
+local openShop = MarketplaceHandler.Show
+function MarketplaceHandler.Show(self, page, category, ...)
+  local shelf = MarketplaceCategoryIds
+  if tostring(page) == MarketplaceEnum.STORE and category and (category == shelf.SEEDS or category == shelf.FARMING) then
+    page, category = MarketplaceEnum.COIN_STORE, Housing.CATID_SEED
+  end
+  return openShop(self, page, category, ...)
+end
+
+-- The client hands the shop window "cannot be sold back" where that wants "is on sale" (the 18th value),
+-- so seeds and many other goods stood on the red sale tile. Coin goods here are never on sale.
+local fillTile = NpcMerchantV2.SetDataInSwfByIndex
+function NpcMerchantV2.SetDataInSwfByIndex(self, index)
+  if self.mode ~= "CoinStore" then return fillTile(self, index) end
+  local find = self.GetSwf
+  local movie = find(self)
+  if not movie then return end
+  local reader = {}
+  function reader.Invoke(_, name, ...)
+    local values, count = { ... }, select("#", ...)
+    if name == "setItemBackFromLua" then values[18] = 0 end
+    return movie:Invoke(name, unpack(values, 1, count))
+  end
+  self.GetSwf = function() return reader end
+  local ok, problem = pcall(fillTile, self, index)
+  self.GetSwf = find
+  if not ok then error(problem, 0) end
 end
 
 -- The welcome window's membership offers come this way, which goes on with the page it just opened.

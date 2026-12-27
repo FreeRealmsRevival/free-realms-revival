@@ -56,7 +56,8 @@
     "B3": "(R) Rebuilt ride definitions in item-table-supplement.json bound to mounts.json; price_provenance distinguishes seasonal sales from earn-only values.",
     "B2S": "(R) B2S event shops (scripts/event_shops.py): the row follows the 2026-11-11 event audits: Coin Shop rows sell for coins and Marketplace rows for Station Cash at the source price, live_event limits it to its event, stock_per_event / stock_group / per_player limit it, and reward-only items are not sold; price_provenance names the audit and the source.",
     "PAL": "(R) PAL: tint_group_id is palette 1 as in the captured Coin Shop list (startup/snapshot.json, 165/1 word 3), not the other palette or none that Legacy CoinStoreItems.TintGroupId gives. Evidence: of the 43 rows where the list says 1 and Legacy says 3, the item's own default colour is in palette 1 for 40 and in palette 3 for 3 (client TintGroupMappings.txt). What the 2014 server accepted is not known.",
-    "PET": "(R) PET: a pet that nothing in the game gave. It is sold for Station Cash, which players earn, on the Marketplace's Pets shelf; live_event keeps a festive pet to its event. price_provenance says why it costs what it costs."
+    "PET": "(R) PET: a pet that nothing in the game gave. It is sold for Station Cash, which players earn, on the Marketplace's Pets shelf; live_event keeps a festive pet to its event. price_provenance says why it costs what it costs.",
+    "FRM": "(R) FRM: a seed of the seed window (the client's FactoryBlueprints.txt) that no shopkeeper stocks: the price, discount and NoSale of the other seeds. The captured Coin Shop list (startup/snapshot.json, 165/1) has the 13 others in category 302; these eight join them there."
   },
   "source_tag_order": [
     "item/category/tint",
@@ -91,6 +92,14 @@
     {"item_id":38728,"category_id":302,"tint_group_id":0,"purchase_price_coins":13,"member_discount_percent":10,"member_price_coins":11,"sell_price_coins":null,"no_sale":true,"source_tags":["L2","L4","R2","L3","RVS"]},
     {"item_id":38730,"category_id":302,"tint_group_id":0,"purchase_price_coins":13,"member_discount_percent":10,"member_price_coins":11,"sell_price_coins":null,"no_sale":true,"source_tags":["L2","L4","R2","L3","RVS"]},
     {"item_id":38732,"category_id":302,"tint_group_id":0,"purchase_price_coins":13,"member_discount_percent":10,"member_price_coins":11,"sell_price_coins":null,"no_sale":true,"source_tags":["L2","L4","R2","L3","RVS"]},
+    {"item_id":38721,"category_id":302,"tint_group_id":0,"purchase_price_coins":13,"member_discount_percent":10,"member_price_coins":11,"sell_price_coins":null,"no_sale":true,"coin_shop":true,"source_tags":["FRM"]},
+    {"item_id":38723,"category_id":302,"tint_group_id":0,"purchase_price_coins":13,"member_discount_percent":10,"member_price_coins":11,"sell_price_coins":null,"no_sale":true,"coin_shop":true,"source_tags":["FRM"]},
+    {"item_id":38725,"category_id":302,"tint_group_id":0,"purchase_price_coins":13,"member_discount_percent":10,"member_price_coins":11,"sell_price_coins":null,"no_sale":true,"coin_shop":true,"source_tags":["FRM"]},
+    {"item_id":38727,"category_id":302,"tint_group_id":0,"purchase_price_coins":13,"member_discount_percent":10,"member_price_coins":11,"sell_price_coins":null,"no_sale":true,"coin_shop":true,"source_tags":["FRM"]},
+    {"item_id":38729,"category_id":302,"tint_group_id":0,"purchase_price_coins":13,"member_discount_percent":10,"member_price_coins":11,"sell_price_coins":null,"no_sale":true,"coin_shop":true,"source_tags":["FRM"]},
+    {"item_id":38731,"category_id":302,"tint_group_id":0,"purchase_price_coins":13,"member_discount_percent":10,"member_price_coins":11,"sell_price_coins":null,"no_sale":true,"coin_shop":true,"source_tags":["FRM"]},
+    {"item_id":38733,"category_id":302,"tint_group_id":0,"purchase_price_coins":13,"member_discount_percent":10,"member_price_coins":11,"sell_price_coins":null,"no_sale":true,"coin_shop":true,"source_tags":["FRM"]},
+    {"item_id":78035,"category_id":302,"tint_group_id":0,"purchase_price_coins":13,"member_discount_percent":10,"member_price_coins":11,"sell_price_coins":null,"no_sale":true,"coin_shop":true,"source_tags":["FRM"]},
     {"item_id":15963,"category_id":307,"tint_group_id":0,"purchase_price_coins":10,"member_discount_percent":10,"member_price_coins":9,"sell_price_coins":1,"no_sale":false,"source_tags":["L2","L4","R2","T633","RVS"]},
     {"item_id":15964,"category_id":307,"tint_group_id":0,"purchase_price_coins":10,"member_discount_percent":10,"member_price_coins":9,"sell_price_coins":1,"no_sale":false,"source_tags":["L2","L4","R2","T633","RVS"]},
     {"item_id":15965,"category_id":307,"tint_group_id":0,"purchase_price_coins":10,"member_discount_percent":10,"member_price_coins":9,"sell_price_coins":1,"no_sale":false,"source_tags":["L2","L4","R2","T633","RVS"]},
