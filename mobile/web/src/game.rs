@@ -426,8 +426,10 @@ impl Demo {
             self.look.y += (0.02 - self.look.y) * near;
         }
         let near = 1.0 - (-4.0 * dt).exp();
-        self.close += (if talks { 1.0 } else { 0.0 } - self.close) * near;
-        if talks && turn_x == 0.0 && turn_y == 0.0 {
+        // Not behind the last card: there the warpstone is to be seen.
+        let closer = talks && !self.lit;
+        self.close += (if closer { 1.0 } else { 0.0 } - self.close) * near;
+        if closer && turn_x == 0.0 && turn_y == 0.0 {
             // Over the player's shoulder, with Chatty's face in the picture.
             let way = Vec2::from(island::GUIDE) - self.me.feet.xz();
             let aside = if self.aspect() < 1.0 { 0.42 } else { 0.62 };
