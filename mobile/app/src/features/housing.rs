@@ -871,11 +871,11 @@ impl Feature for Housing {
 
     fn tap(&mut self, game: &mut Game, at: Vec2, actor: Option<u64>) -> bool {
         let Some(home) = &self.home else { return false };
-        let hit = home.pieces.keys().copied().find(|id| actor == Some(housing::actor(*id)));
         if !home.editing {
-            // Furniture has nothing to say.
-            return hit.is_some();
+            // `talk` asks the server: a teleporter takes the player along, and a vault opens.
+            return false;
         }
+        let hit = home.pieces.keys().copied().find(|id| actor == Some(housing::actor(*id)));
         self.chosen = hit.or_else(|| self.nearest(game, at));
         true
     }

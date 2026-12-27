@@ -633,6 +633,9 @@ fn silent(game: &Game, guid: u64) -> String {
 fn unanswered(name: &str, file: &str) -> String {
     /// (R) How the files of scenery begin; those of people and animals begin with what they are.
     const SCENERY: [&str; 6] = ["sg_", "sh_", "gw_", "hsg_", "evnt_", "env_"];
+    if name.is_empty() {
+        return "Nothing happens.".into();
+    }
     match SCENERY.iter().any(|start| file.starts_with(start)) {
         true if file.contains("_mailbox") => {
             "This mailbox belongs to someone else. You can read your mail at the mailboxes in town.".into()
