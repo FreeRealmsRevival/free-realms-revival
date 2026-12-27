@@ -3,6 +3,7 @@
 //!
 //! - `wine/frr-build`: the build in there, "SHA256 NAME". Launchers before 0.8 did not write it.
 //! - `wine.before/` and `prefix.before/`: what was there before the update.
+//! - `wine.gone/` and `prefix.gone/`: on their way out. Deleting takes a while, and a stop may leave half a folder.
 //! - `wine-asked`: the build that the player was asked about, or that did not work, so nobody is asked twice.
 use super::*;
 
@@ -31,13 +32,45 @@ struct Places {
     prefix: PathBuf,
     wine_before: PathBuf,
     prefix_before: PathBuf,
+    wine_gone: PathBuf,
+    prefix_gone: PathBuf,
 }
 
 impl Places {
     fn of(data: &Path) -> Self {
-        let [wine, prefix, wine_before, prefix_before] = ["wine", "prefix", "wine.before", "prefix.before"].map(|name| data.join(name));
-        Self { wine, prefix, wine_before, prefix_before }
+        let [wine, prefix, wine_before, prefix_before, wine_gone, prefix_gone] =
+            ["wine", "prefix", "wine.before", "prefix.before", "wine.gone", "prefix.gone"].map(|name| data.join(name));
+        Self { wine, prefix, wine_before, prefix_before, wine_gone, prefix_gone }
     }
+
+    /// The Windows folder from before the update takes its place again, if there is one.
+    fn older_prefix(&self) -> std::io::Result<()> {
+        if !there(&self.prefix_before) {
+            return Ok(());
+        }
+        aside(&self.prefix, &self.prefix_gone)?;
+        fs::rename(&self.prefix_before, &self.prefix)
+    }
+
+    /// What is on its way out only takes up room, so it is no reason to stop.
+    fn clear(&self) {
+        for folder in [&self.wine_gone, &self.prefix_gone].into_iter().filter(|folder| there(folder)) {
+            if let Err(error) = fs::remove_dir_all(folder) {
+                log::warn!("wine: {} could not be deleted: {error}", folder.display());
+            }
+        }
+    }
+}
+
+/// In one step, if it is there.
+fn aside(folder: &Path, gone: &Path) -> std::io::Result<()> {
+    if !there(folder) {
+        return Ok(());
+    }
+    if there(gone) {
+        fs::remove_dir_all(gone)?;
+    }
+    fs::rename(folder, gone)
 }
 
 /// The SHA-256 and the name of the build in the folder `wine`.
@@ -57,8 +90,7 @@ pub fn newer() -> Option<Newer> {
     let (base, choice) = (base().ok()?, choice());
     let kind = kind_in(&base, &choice).filter(|_| platform::USES_WINE)?;
     let data = data(&base, kind);
-    let ours = choice.as_os_str().is_empty() || choice == private_wine(&data, kind);
-    ours.then(|| newer_in(&data, kind, build(platform::NAME, kind)?)).flatten()
+    ours(&choice, &data, kind).then(|| newer_in(&data, kind, build(platform::NAME, kind)?)).flatten()
 }
 
 fn newer_in(data: &Path, kind: Kind, build: &'static Build) -> Option<Newer> {
@@ -89,15 +121,19 @@ pub fn before() -> Option<String> {
 /// Finish what a stop in the middle of an update or of a way back left.
 pub(super) fn recover(data: &Path) -> std::io::Result<()> {
     let at = Places::of(data);
-    if !there(&at.prefix) && there(&at.prefix_before) {
-        fs::rename(&at.prefix_before, &at.prefix)?;
+    let older = !there(&at.wine) && there(&at.wine_before);
+    // The older Wine may not open the folder that the newer one changed.
+    if older || !there(&at.prefix) {
+        at.older_prefix()?;
     }
-    if !there(&at.wine) && there(&at.wine_before) {
+    if older {
         fs::rename(&at.wine_before, &at.wine)?;
+        not_ready(data);
     }
     if !there(&at.wine_before) && there(&at.prefix_before) {
         fs::remove_dir_all(&at.prefix_before)?; // a copy that no update came after
     }
+    at.clear();
     Ok(())
 }
 
@@ -164,17 +200,13 @@ pub(super) fn back(data: &Path, kind: Kind) -> std::io::Result<bool> {
     }
     rest(data, kind)?;
     // The folder first: a stop between the two leaves the older folder with the newer Wine, which may open it.
-    if there(&at.prefix_before) {
-        if there(&at.prefix) {
-            fs::remove_dir_all(&at.prefix)?;
-        }
-        fs::rename(&at.prefix_before, &at.prefix)?;
-    }
+    at.older_prefix()?;
     let tried = build_in(&at.wine, kind).0;
-    fs::remove_dir_all(&at.wine)?;
+    aside(&at.wine, &at.wine_gone)?;
     fs::rename(&at.wine_before, &at.wine)?;
     not_ready(data);
     let _ = fs::write(data.join(ASKED), tried);
+    at.clear();
     Ok(true)
 }
 
@@ -192,8 +224,8 @@ pub fn go_back() -> Result<()> {
 
 /// The game has run with the Wine that is here: the older one goes.
 pub fn proven() {
-    let Ok(base) = base() else { return };
-    let Some(kind) = kind_in(&base, &choice()) else { return };
+    let (Ok(base), choice) = (base(), choice()) else { return };
+    let Some(kind) = kind_in(&base, &choice).filter(|kind| ours(&choice, &data(&base, *kind), *kind)) else { return };
     if let Ok(_lock) = Lock::take(&base)
         && let Err(error) = forget_before(&data(&base, kind))
     {
@@ -203,11 +235,10 @@ pub fn proven() {
 
 fn forget_before(data: &Path) -> std::io::Result<()> {
     let at = Places::of(data);
-    for folder in [at.prefix_before, at.wine_before] {
-        if there(&folder) {
-            fs::remove_dir_all(folder)?;
-        }
-    }
+    // The Wine first and in one step: half of one must never come back, nor a whole one without its folder.
+    aside(&at.wine_before, &at.wine_gone)?;
+    aside(&at.prefix_before, &at.prefix_gone)?;
+    at.clear();
     Ok(())
 }
 
@@ -300,6 +331,7 @@ mod tests {
     #[test]
     fn a_stop_at_any_step_leaves_a_wine_with_a_folder_it_may_open() {
         // After the copy; then with the older Wine moved away; then in the middle of the way back.
+        let gone = |data: &Path| ["wine.gone", "prefix.gone"].iter().any(|name| data.join(name).exists());
         let data = folder("stops");
         let to = |from: &str, to: &str| fs::rename(data.join(from), data.join(to)).unwrap();
         copy(&data.join("prefix"), &data.join("prefix.before")).unwrap();
@@ -310,11 +342,27 @@ mod tests {
         recover(&data).unwrap();
         assert_eq!(state(&data), ("old".into(), "old".into(), [false; 2]));
         put(&data, Kind::Normal, &data.join("wine.new")).unwrap();
-        fs::remove_dir_all(data.join("prefix")).unwrap();
+        fs::write(data.join("prefix/system.reg"), "changed").unwrap();
+        to("prefix", "prefix.gone");
         recover(&data).unwrap();
-        assert_eq!(state(&data), ("new".into(), "old".into(), [true, false]));
+        assert_eq!((state(&data), gone(&data)), (("new".into(), "old".into(), [true, false]), false));
         assert!(back(&data, Kind::Normal).unwrap());
-        assert_eq!(state(&data), ("old".into(), "old".into(), [false; 2]));
+        assert_eq!((state(&data), gone(&data)), (("old".into(), "old".into(), [false; 2]), false));
+        // The newer Wine is lost after it changed the folder.
+        let update = || {
+            next(&data);
+            put(&data, Kind::Normal, &data.join("wine.new")).unwrap();
+            fs::write(data.join("prefix/system.reg"), "changed").unwrap();
+        };
+        update();
+        fs::remove_dir_all(data.join("wine")).unwrap();
+        recover(&data).unwrap();
+        assert_eq!((state(&data), gone(&data)), (("old".into(), "old".into(), [false; 2]), false));
+        // The game has run, and the older one was on its way out.
+        update();
+        to("wine.before", "wine.gone");
+        recover(&data).unwrap();
+        assert_eq!((state(&data), gone(&data)), (("new".into(), "changed".into(), [false; 2]), false));
         fs::remove_dir_all(data).unwrap();
     }
 }

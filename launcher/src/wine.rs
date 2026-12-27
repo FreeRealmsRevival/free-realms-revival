@@ -238,6 +238,11 @@ fn private_wine(data: &Path, kind: Kind) -> PathBuf {
     data.join("wine").join(if cfg!(target_os = "macos") && kind == Kind::Normal { IN_APP[0] } else { "bin/wine" })
 }
 
+/// The Wine in use is the one that we downloaded, or would be.
+fn ours(choice: &Path, data: &Path, kind: Kind) -> bool {
+    choice.as_os_str().is_empty() || choice == private_wine(data, kind)
+}
+
 /// A Mac program for Intel and nothing else, by its Mach-O header. A script is none: it could start any Wine.
 fn is_intel_mac(program: &Path) -> bool {
     const INTEL: [u8; 4] = [7, 0, 0, 1];
@@ -927,10 +932,15 @@ pub fn ready() -> Result<Wine> {
     let _lock = Lock::take(&base)?;
     let disk = |error: std::io::Error| format!("Could not prepare the Windows folder for the game: {error}");
     fs::create_dir_all(&data).map_err(disk)?;
-    update::recover(&data).map_err(disk)?;
+    // With a Wine of the player's own, the folder and what is kept of ours stay as they are.
+    let ours = ours(&choice, &data, kind);
+    if ours {
+        update::recover(&data).map_err(disk)?;
+    }
     let first = ready_in(&base, &choice, kind, &data);
     // A newer build that does not work here goes, and the one before it comes back.
-    if let Err(error) = &first
+    if ours
+        && let Err(error) = &first
         && update::back(&data, kind).map_err(disk)?
     {
         log::warn!("wine: the newer build does not work, so the one before it is back: {error}");
