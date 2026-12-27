@@ -27,8 +27,8 @@ function place() {
   const left = Math.min(box.width - bubble.offsetWidth - 8, Math.max(8, x + canvas.left - box.left - bubble.offsetWidth / 2));
   bubble.style.transform = `translate(${left}px, ${Math.max(4, y + canvas.top - box.top - bubble.offsetHeight - 10)}px)`;
 }
-const LINES = ["Whee!", "Again! Again!", "My hair does this by itself.", "It is snowing in Snowhill. It is always snowing in Snowhill.", "Psst. The warpstone hums. I hum back.",
-  "Race you round the lake at Camp Chatty! Guess who it is named after.", "Have you seen a sock?", "That kart has no brakes. I checked. Twice.", "Meet me in Sanctuary. I am the orange one.", "That tickles!"];
+const LINES = ["Whee!", "Again! Again!", "My hair does this by itself.", "It's snowing in Snowhill. It's always snowing in Snowhill.", "Psst. The warpstone hums. I hum back.",
+  "Race you around the lake at Camp Chatty! Guess who it's named after.", "Have you seen a sock?", "That kart has no brakes. I checked. Twice.", "Meet me in Sanctuary. I'm the orange one.", "That tickles!"];
 let line = 0;
 
 // ---- Time of day ----
@@ -60,7 +60,7 @@ function showToday() {
     return item;
   }));
   $("no-event").hidden = on.length > 0;
-  $("next-event").textContent = `Next: ${next.event[0]}, from ${dayName(next.event[1])}. That is ${next.days === 1 ? "tomorrow" : `in ${next.days} days`}.${next.event[3] ? ` ${next.event[3]}` : ""}`;
+  $("next-event").textContent = `Up next: ${next.event[0]}, starting ${dayName(next.event[1])}. That's ${next.days === 1 ? "tomorrow" : `in ${next.days} days`}.${next.event[3] ? ` ${next.event[3]}` : ""}`;
 }
 
 // ---- Weather ----
@@ -100,7 +100,7 @@ function showShelf() {
   $("shelf").replaceChildren(...LOST.map(([id, name, hint]) => {
     const item = make("li"), button = make("button");
     button.type = "button"; button.dataset.lost = id;
-    button.setAttribute("aria-label", "Something is missing here. Get a hint");
+    button.setAttribute("aria-label", "Something is missing here. Get a hint.");
     button.append(face(id));
     // First press: a hint, and the island turns there. Second press picks it up, so no mouse is needed.
     button.addEventListener("click", () => {
@@ -108,7 +108,7 @@ function showShelf() {
       if (hinted === id) return island ? island.act(id) : pickUp(id);
       hinted = id;
       for (const other of document.querySelectorAll("[data-lost]")) other.setAttribute("aria-pressed", String(other === button));
-      shelfText(`${hint} ${island ? "Press it on the island, or press here again" : "Press here again"} to pick it up.`);
+      shelfText(`${hint} ${island ? "Pick it up on the island, or press here again" : "Press here again to pick it up"}.`);
       island?.hint(id);
     });
     item.append(button);
@@ -122,18 +122,18 @@ function pickUp(id) {
   setTimeout(() => { if (!hinted) island?.hint(""); }, 900);
   const left = LOST.length - found.size;
   $("lost-count").textContent = `${found.size} of ${LOST.length} found`;
-  shelfText(left ? `${name}. ${text}` : `${name}. ${text} That was the last one: everything is back where it belongs. Royal Lost Property thanks you!`);
-  speak(left ? `You found it! ${left === 1 ? "One is" : `${left} are`} still missing.` : "ALL of it! Party!", left ? 3.4 : 8);
+  shelfText(left ? `${name}. ${text}` : `${name}. ${text} That was the last one! Everything's back where it belongs. Royal Lost Property thanks you!`);
+  speak(left ? `You found it! ${left === 1 ? "Just one" : left} to go.` : "That's all of them! Party!", left ? 3.4 : 8);
   if (!left) { island?.party(14); [523, 659, 784, 1047].forEach((tone, i) => setTimeout(blip, i * 130, tone)); }
 }
 
 // ---- Poll ----
 const ANSWERS = {
-  quest: ["adventurer", "A good choice. The opening story is waiting, and 1,194 more quests after it."],
-  kart: ["kart_driver", "Bring a helmet. The tutorial for racing is missing, so your first race is your lesson."],
-  fish: ["fisherman", "When the fish shows a question mark, tug."],
-  home: ["chef", "Everybody gets a first house. The sofa is up to you."],
-  dance: ["soccer_star", "Put down a boombox in the middle of Sanctuary. No further plan is needed."],
+  quest: ["adventurer", "Good choice! The opening story is waiting, with 1,194 more quests after it."],
+  kart: ["kart_driver", "Bring a helmet. The racing tutorial is missing, so you'll learn on the track."],
+  fish: ["fisherman", "When you see a question mark over the fish, tug!"],
+  home: ["chef", "Everyone gets a first house. The sofa is up to you."],
+  dance: ["soccer_star", "Set down a boombox in the middle of Sanctuary. That's the whole plan."],
 };
 function vote(event) {
   event.preventDefault();
@@ -141,7 +141,7 @@ function vote(event) {
   box.hidden = false;
   if (!choice) { box.textContent = "Pick one first."; return; }
   const [hat, text] = ANSWERS[choice];
-  box.textContent = `${text} Result so far: 100% of you agree with you. We do not count votes, so that is all we know.`;
+  box.textContent = `${text} Results so far: 100% of you agree with you. We don't count votes, so that's all we know.`;
   setJob(hat);
 }
 
@@ -169,7 +169,7 @@ function showPicture(event) {
 // ---- The book ----
 function openBook() {
   const book = $("book"), leaves = [...book.querySelectorAll(".leaf")], list = make("div");
-  list.setAttribute("role", "tablist"); list.setAttribute("aria-label", "The honest book");
+  list.setAttribute("role", "tablist"); list.setAttribute("aria-label", "The honest truth");
   const tabs = leaves.map((leaf) => {
     const tab = make("button", leaf.dataset.tab);
     tab.type = "button"; tab.id = `${leaf.id}-tab`;
@@ -249,7 +249,7 @@ async function start() {
   if (calm.matches) $("stop").hidden = true;
   run();
   requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add("awake")));
-  setTimeout(() => { if (island && !bubble.classList.contains("on")) { island.wave(); speak("Hi, I am Chatty! Poke me."); } }, 1600);
+  setTimeout(() => { if (island && !bubble.classList.contains("on")) { island.wave(); speak("Hi, I'm Chatty! Poke me!"); } }, 1600);
 }
 new IntersectionObserver(([seen]) => {
   onScreen = seen.isIntersecting;
