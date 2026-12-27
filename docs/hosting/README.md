@@ -56,6 +56,10 @@ reason once at startup (`card_rules_unavailable`). Make the file again and insta
 `tcg/data/archetypes` from your game (six files, under 2 MB) to any folder the server can read, and set that folder in the
 server's environment: `FREEREALMS_CARD_SCRIPTS=/path/to/archetypes`.
 
+The **card tournaments** (the Events button) keep `card_events.json` beside the character saves: names and results of the
+running event, the two-week Top Duelist board and the prizes that still wait. Within a minute a deleted character is taken
+out of it, and a banned one is hidden until the ban ends and gets no place in an event that ends during the ban.
+
 ## 3. Make your key
 
 You sign in to your server with a key file instead of a password. In the same window:
