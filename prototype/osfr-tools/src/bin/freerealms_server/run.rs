@@ -34,6 +34,8 @@ const CRASH_WINDOW: Duration = Duration::from_secs(600);
 const LOG_LIMIT: u64 = 32 * 1024 * 1024;
 /// (R) See `end_silent`.
 const SILENCE: Duration = Duration::from_secs(30);
+/// (R) For a world that says that it waits for another one: that one is ended long before.
+const WAITING_SILENCE: Duration = Duration::from_secs(150);
 const PLAYERS_EVERY: Duration = Duration::from_secs(5);
 /// (R) Meanwhile nobody hears a stop request or sees a crash, so a game server that hangs gets no more than this.
 const PLAYERS_LIMIT: Duration = Duration::from_secs(2);
@@ -207,15 +209,19 @@ impl Supervisor<'_> {
             return;
         }
         let report = Report::read_of(&self.world.accounts(), copy_number(which), admin::now());
+        let waits = osfr_tools::playing::waits(&self.world.state(), copy_number(which));
+        let limit = if waits { WAITING_SILENCE } else { SILENCE };
         let server = &mut self.servers[which];
         if report.is_some() || !server.ready || !server.silence_counts || server.child.is_none() {
             server.silent = None;
-        } else if server.silent.get_or_insert_with(Instant::now).elapsed() > SILENCE {
+        } else if server.silent.get_or_insert_with(Instant::now).elapsed() > limit {
             say(&format!("The {} server does not answer any more and is ended.", plain(which)));
             if let Some(child) = &mut server.child {
                 let _ = child.kill();
                 let _ = child.wait();
             }
+            // `watch` starts it again.
+            server.ready = false;
             self.servers.iter_mut().for_each(|server| server.silent = None);
         }
     }
@@ -321,6 +327,8 @@ impl Supervisor<'_> {
             if self.asked_to_stop() {
                 return Ok(false);
             }
+            // This one may be waiting for a lock that another world has and does not give back.
+            (0..self.servers.len()).for_each(|other| self.end_silent(other));
             let ended = match &mut self.servers[which].child {
                 Some(child) => child.try_wait().ok().flatten(),
                 None => return Err(format!("The {} server is not running.", plain(which))),

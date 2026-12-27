@@ -30,6 +30,8 @@ const MOMENT: Duration = Duration::from_millis(50);
 /// (R) For a file that copies write whole. Longer, since a row that is not written is lost; only a server that hangs
 /// holds one so long.
 const FILE_MOMENT: Duration = Duration::from_millis(200);
+/// (R) Who waits longer than this for the gift lock says so in a file ([`waits`]).
+const LONG_WAIT: Duration = Duration::from_secs(1);
 
 static LOCKS: OnceLock<Locks> = OnceLock::new();
 
@@ -139,6 +141,7 @@ impl Drop for Entered {
 /// `save_lease::take_with_copies`.
 pub fn share(state: &Path, number: u32) -> io::Result<()> {
     let locks = Locks::open(state, number)?;
+    let _ = fs::remove_file(waiting(&locks.folder, number)); // Of one that was killed while it waited.
     LOCKS.set(locks).map_err(|_| io::Error::other("this server is a copy already"))?;
     sent_out(); // Asked of the one before.
     Ok(())
@@ -254,17 +257,30 @@ impl Drop for GiftLock {
     }
 }
 
+fn waiting(folder: &Path, copy: u32) -> PathBuf {
+    folder.join(format!("waits-{copy}"))
+}
+
+/// Whether this copy has been waiting for the gift lock, so that another one hangs and not this one. For the program
+/// that looks after the copies; `saves` is their folder of saves.
+pub fn waits(saves: &Path, copy: u32) -> bool {
+    waiting(&beside(saves, FOLDER), copy).exists()
+}
+
 /// Waits: every holder has it for milliseconds, and a gift cannot be half given. A server that hangs with it stops the
 /// others until `freerealms-server` ends it. The caller holds the lock inside the process.
 pub(crate) fn gift_lock() -> GiftLock {
-    let file = LOCKS.get().map(|locks| &locks.gifts);
-    if let Some(file) = file {
+    let Some(locks) = LOCKS.get() else { return GiftLock(None) };
+    if !matches!(lock_until(&locks.gifts, Instant::now() + LONG_WAIT), Ok(true)) {
+        let note = waiting(&locks.folder, locks.number);
+        let _ = File::create(&note);
         // An interrupted wait starts again. Nobody goes on without the lock.
-        while file.lock().is_err() {
+        while locks.gifts.lock().is_err() {
             std::thread::sleep(Duration::from_millis(5));
         }
+        let _ = fs::remove_file(note);
     }
-    GiftLock(file)
+    GiftLock(Some(&locks.gifts))
 }
 
 #[cfg(test)]
