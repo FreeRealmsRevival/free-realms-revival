@@ -1222,6 +1222,10 @@ fn play_route(
             client.pelt_snowmen(quest, i);
             continue;
         }
+        if world_hunts::drops_samples(id) && objective["kind"] == "collect_item" {
+            client.hunt_samples(quest, i);
+            continue;
+        }
         if battles::fight_step(objective) || (fights.is_some() && objective["kind"] == "collect_item") {
             if let Some(route) = &mut fights {
                 client.fight_waves(quest, i, *route.next().unwrap());

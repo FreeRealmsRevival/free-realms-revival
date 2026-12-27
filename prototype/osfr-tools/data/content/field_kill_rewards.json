@@ -636,6 +636,86 @@
         }
       ],
       "in_fight": 14029
+    },
+    {
+      "definition_id": 930017,
+      "item_id": 96000010,
+      "chance": 50,
+      "quest_id": 3020035,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439767: necklaces come from the Manguana in Sunstone Valley."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Sandscale Hunter; half of the kills drop one, the usual chance of a quest drop."
+        }
+      ]
+    },
+    {
+      "definition_id": 930018,
+      "item_id": 96000010,
+      "chance": 50,
+      "quest_id": 3020035,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439767: necklaces come from the Manguana in Sunstone Valley."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Sandscale Scavenger; half of the kills drop one, the usual chance of a quest drop."
+        }
+      ]
+    },
+    {
+      "definition_id": 930067,
+      "item_id": 96000010,
+      "chance": 50,
+      "quest_id": 3020035,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439767: necklaces come from the Manguana in Sunstone Valley."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Sandscale Magus and Water Seeker; half of the kills drop one, the usual chance of a quest drop."
+        }
+      ]
+    },
+    {
+      "definition_id": 3965,
+      "item_id": 96000011,
+      "chance": 100,
+      "quest_id": 3020035,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439769: armor samples come from the Skullz Brawlers."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Only one Brawler stands in the valley, so every Brawler carries a sample."
+        }
+      ]
+    },
+    {
+      "definition_id": 3936,
+      "item_id": 96000012,
+      "chance": 50,
+      "quest_id": 3020037,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439785: shinies come from the Robgoblins in the Scrap Yard."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The Kaboomers of the Scrap Yard; half of the kills drop one, the usual chance of a quest drop."
+        }
+      ]
     }
   ]
 }

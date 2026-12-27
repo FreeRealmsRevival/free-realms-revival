@@ -29181,8 +29181,20 @@
       "quests_given_text": [
         "Middle stop of Blacksmith: Scrap Surfin': \"Speak with Scrapsmith Crackle\" (1253461415); wants a Motorsmith Tank Top (3135964703)."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3020037,
+          "title": "Blacksmith: Scrap Surfin'",
+          "title_string_id": 439722,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 439788 sends the player to the Robgoblin Scrapsmith; 439724 is Crackle's welcome to the scrap yard."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
