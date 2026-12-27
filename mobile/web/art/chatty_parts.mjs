@@ -1,11 +1,11 @@
-// Chatty's parts for chatty.py: node parts.js FILE.json
-// chatty.js and shapes.js are the website's own (site/assets/island), unchanged. There every corner has a colour of
+// Chatty's parts for chatty.py: node chatty_parts.mjs FILE.json
+// He is the figure of the website's island (site/assets/island). There every corner has a colour of
 // its own and the graphics card paints the strokes of fur and hair; our models have a picture instead. So the colours,
 // the strokes and the website's screen tones are painted into one: shapes that go round or lie flat as a map of their
 // grid, everything small as a strip from one end of its colours to the other.
 import { writeFileSync } from "node:fs";
-import { M, Mesh, blend, clamp, cross, dot, hex, mix, smooth, sub, unit } from "./shapes.js";
-import { JOINTS, buildChatty, poseChatty } from "./chatty.js";
+import { M, Mesh, blend, clamp, cross, dot, hex, mix, smooth, sub, unit } from "../../../site/assets/island/shapes.js";
+import { JOINTS, buildChatty, poseChatty } from "../../../site/assets/island/chatty.js";
 
 const SIDE = 1024, LIGHT = [1.62, 1.47, 1.27];        // The warm light that the painted colours are seen in.
 const picture = new Float32Array(SIDE * SIDE * 3).fill(.05), shapes = new Map();

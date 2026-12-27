@@ -1,6 +1,6 @@
-"""Chatty the treeble, who shows visitors around: python chatty.py OUT. Needs Node 18.
+"""Chatty the treeble, who shows visitors around: python chatty.py OUT. Needs Node 22.
 
-His shape is the website's (`chatty/chatty.js`, drawn by us from looking at him); here he gets joints and movement."""
+His shape is the website's (`site/assets/island/chatty.js`, drawn by us from looking at him); here he gets joints and movement."""
 import base64, json, subprocess, sys, tempfile
 from pathlib import Path
 
@@ -13,7 +13,7 @@ HIDE, SHUT = .02, .007         # How far behind the eye a lid waits, and how far
 def make():
     with tempfile.TemporaryDirectory() as made:
         file = Path(made) / "parts.json"
-        subprocess.run(["node", Path(__file__).parent / "chatty/parts.js", file], check=True)
+        subprocess.run(["node", Path(__file__).parent / "chatty_parts.mjs", file], check=True)
         got = json.loads(file.read_text())
     m, at = Model(1), got["joints"]
     eyes = {side: (tuple(eye["at"]), tuple(eye["out"])) for side, eye in at["eyes"].items()}
