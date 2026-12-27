@@ -195,14 +195,19 @@ fn a_view_broken_for_everybody_blames_the_field_though_only_one_is_built() {
     let Some(mut table) = table() else { return };
     let newcomer = table.keys[3];
     let server = &mut table.server;
-    for now in [1_000, 1_500, 2_000] {
+    let mut now = 1_000;
+    for _ in 0..3 {
         tick_and_step(server, now);
+        now = later(server, now);
     }
+    // A settled view is built again after a second; on a slow disk that is over too soon.
+    server.sessions.values_mut().for_each(|session| session.npc_view_due_ms = u64::MAX);
     PANIC_IN_VIEW.set([1, 2, 3, 4].into());
-    tick_and_step(server, 2_100); // within the second in which a settled view is not built again
+    tick_and_step(server, now);
     assert!(server.membership.frozen_field(0).is_none(), "settled views are not built");
     server.sessions.get_mut(&newcomer).unwrap().npc_view_position = None;
-    tick_and_step(server, 3_000);
+    now = later(server, now);
+    tick_and_step(server, now);
     PANIC_IN_VIEW.set(Default::default());
     assert_eq!(server.sessions.len(), 4, "nobody is sent away");
     assert!(server.membership.frozen_field(0).is_some(), "the field freezes");
