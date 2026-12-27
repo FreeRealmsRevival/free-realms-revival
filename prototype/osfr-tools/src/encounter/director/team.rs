@@ -402,7 +402,8 @@ impl EncounterEngine {
 
     /// An enemy's blow sends this player flying and keeps them down for `ms`.
     pub(in crate::encounter) fn pushed(&mut self, ms: u32, now_ms: u64) {
-        self.fight_state.seen.pushed_until = now_ms + u64::from(ms) + PUSH_MS;
+        let until = &mut self.fight_state.seen.pushed_until;
+        *until = (*until).max(now_ms + u64::from(ms) + PUSH_MS);
     }
 
     fn woke(&mut self, now_ms: u64) {
