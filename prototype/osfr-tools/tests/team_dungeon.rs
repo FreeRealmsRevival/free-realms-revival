@@ -693,7 +693,10 @@ fn a_battle_grows_with_the_highest_level_and_hits_each_player_by_their_own() {
 fn a_grown_battle_comes_back_from_its_save_with_the_same_wounds() {
     let (dir, mut engine) = engine_with(&[growing()]);
     let at = [9., 0., 0.];
-    let first = |engine: &EncounterEngine| engine.state().active.as_ref().unwrap().enemies[0].clone();
+    let first = |engine: &EncounterEngine| {
+        // The chief still sleeps.
+        engine.state().active.as_ref().unwrap().enemies.iter().find(|enemy| !enemy.dormant).unwrap().clone()
+    };
     engine.set_player_job(BRAWLER, 20);
     engine.begin(ID, home(), BRAWLER).unwrap();
     engine.on_zone_ready(BRAWLER, 1_000).unwrap();
@@ -729,7 +732,9 @@ fn a_stunned_enemy_hears_a_signal_when_it_can_act_again() {
          "do": [{"signal": {"name": "go"}, "on": "actor:g1"}]},
         {"id": "in", "when": {"signal": {"name": "answer"}}, "do": [{"wake": {"tag": "actor:chief"}}]}
     ]);
-    let (dir, engine) = engine_with(&[fight]);
+    let (dir, _) = engine_with(&[fight]);
+    std::fs::copy(content().join("status_effects.json"), dir.join("status_effects.json")).unwrap();
+    let engine = EncounterEngine::load(&dir, None).unwrap();
     let mut rig = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10); 2]).unwrap();
     rig.wait(1_500).unwrap();
     let g1 = guid(&rig, "g1");
