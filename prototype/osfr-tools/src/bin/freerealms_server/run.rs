@@ -197,6 +197,7 @@ impl Supervisor<'_> {
                 if now != listed {
                     listed = now;
                     say("The list of invited players changed.");
+                    self.servers[LOGIN].ready = false; // One that hangs gets the short wait: nobody plays there.
                     if let Err(error) = self.end(LOGIN) {
                         say(&error);
                     }
@@ -317,9 +318,7 @@ impl Supervisor<'_> {
             && let Some(mut child) = server.child.take()
         {
             // Nobody plays there yet, and to ask it to stop could take half a minute more.
-            let _ = child.kill();
-            let _ = child.wait();
-            self.world.clear_locks_of(child.id());
+            self.kill(&mut child);
             return self.crashed(which, "took too long to start and was ended");
         }
         Ok(())
@@ -432,6 +431,13 @@ impl Supervisor<'_> {
         self.servers[which].ready
     }
 
+    /// The locks that it held would keep the next one out for a minute.
+    fn kill(&self, child: &mut Child) {
+        let _ = child.kill();
+        let _ = child.wait();
+        self.world.clear_locks_of(child.id());
+    }
+
     /// Close a server's input and wait until it has saved and gone.
     fn end(&mut self, which: usize) -> Result<(), String> {
         let Some(mut child) = self.servers[which].child.take() else { return Ok(()) };
@@ -448,13 +454,11 @@ impl Supervisor<'_> {
                     ));
                 }
                 _ if begun.elapsed() > STOP_LIMIT_STARTING && !self.is_ready(which) => {
-                    let _ = child.kill();
-                    let _ = child.wait();
+                    self.kill(&mut child);
                     break Ok(());
                 }
                 _ if begun.elapsed() > STOP_LIMIT => {
-                    let _ = child.kill();
-                    let _ = child.wait();
+                    self.kill(&mut child);
                     break Err(format!("The {} server did not stop in time and was ended.", plain(which)));
                 }
                 _ => std::thread::sleep(Duration::from_millis(50)),

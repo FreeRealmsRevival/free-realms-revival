@@ -522,6 +522,19 @@ def invited(tools: Path, folder: Path) -> list:
         world.check("and a world that crashes meanwhile starts again", back, {"after_s": round(time.time() - began, 1)})
         listens = lambda: "osfr-login" in subprocess.run(["ps", "-axwwo", "ppid=,command="], capture_output=True, text=True).stdout.split(f"{world.run.pid} ", 1)[-1]
         world.check("the login server comes back by itself", world.wait_for(listens, 40))
+        # One that hangs while it has the account file, at the next change of the list.
+        ready = lambda: (world.data / "logs/osfr-login.log").read_text("utf-8", "replace").count('"auth_listening"')
+        world.wait_for(lambda: ready() >= 2, 20)
+        rows = subprocess.run(["ps", "-axwwo", "pid=,ppid=,command="], capture_output=True, text=True).stdout.splitlines()
+        hangs = next((int(row.split()[0]) for row in rows if int(row.split()[1]) == world.run.pid and "osfr-login" in row), 0)
+        send(hangs, signal.SIGSTOP)
+        lock = world.accounts.with_name("identity.accounts.json.lock")
+        world.host("invite", "somebody-else")
+        lock.write_text(f"pid={hangs}\n")
+        times, began = ready(), time.time()
+        back = world.wait_for(lambda: ready() > times, 30)
+        world.check("one that hangs with the account file in its hand is replaced within seconds", back and time.time() - began < 15 and not lock.exists(),
+                    {"after_s": round(time.time() - began, 1), "lock": lock.exists()})
     finally:
         code = world.end()
         shutil.rmtree(own)
