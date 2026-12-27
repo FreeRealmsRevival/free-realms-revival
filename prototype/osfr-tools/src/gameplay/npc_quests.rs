@@ -302,7 +302,7 @@ impl Gameplay {
 
     /// What the journal's sticker page shows as done.
     pub(crate) fn finished_quests_packet(&self) -> Option<Vec<u8>> {
-        self.npc_quests.as_ref()?.finished_quests_packet()
+        Some(self.npc_quests.as_ref()?.finished_quests_packet())
     }
 
     fn sync_quest_actors(&mut self) -> bool {
