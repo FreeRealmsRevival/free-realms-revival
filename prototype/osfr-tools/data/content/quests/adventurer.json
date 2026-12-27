@@ -6351,12 +6351,6 @@
               }
             ]
           }
-        ],
-        "source": [
-          {
-            "kind": "client",
-            "evidence": "Global.Text 5100411: put on the lucky hat I gave ya."
-          }
         ]
       }
     },
