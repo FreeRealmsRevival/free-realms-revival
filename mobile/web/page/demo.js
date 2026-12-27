@@ -152,30 +152,48 @@ export async function mount(place, { more = "../download.html" } = {}) {
   if (typeof WebAssembly !== "object" || typeof DecompressionStream !== "function" || !(navigator.gpu || window.WebGL2RenderingContext)) {
     return failed("This browser is too old for the demo. It runs in a current Chrome, Edge, Firefox or Safari (16.4 or later).", "missing: WebAssembly, DecompressionStream or WebGL 2");
   }
-  let pack, code, wasm;
+  let pack, code;
   try {
     let got = 0;
     const bar = foot.querySelector("progress");
     const progress = (bytes) => { got += bytes; bar.value = Math.min(got / WEIGHT, 1); small.textContent = `${(got / 1e6).toFixed(1)} MB`; };
-    [wasm, code, pack] = await Promise.all([import(new URL("demo_wasm.js", FILES)), fetched("demo.wasm.gz", progress), fetched("demo.pack.gz", progress)]);
-    small.textContent = "Raising the island…";
-    await new Promise((go) => setTimeout(go, 30));
-    await wasm.default({ module_or_path: code });
+    [code, pack] = await Promise.all([fetched("demo.wasm.gz", progress), fetched("demo.pack.gz", progress)]);
   } catch (error) {
     return failed("The demo could not be loaded. Is the connection still there?", error);
   }
+  small.textContent = "Raising the island…";
+  await new Promise((go) => setTimeout(go, 30));
   const sharp = () => Math.min(window.devicePixelRatio || 1, matchMedia("(pointer: coarse)").matches ? 1.5 : 2);
   const size = () => [root.clientWidth, root.clientHeight].map((side) => Math.max(1, Math.round(side * sharp())));
   const query = new URLSearchParams(location.search);
-  let demo;
-  const old = query.has("webgl");
-  for (const webgl of old ? [true] : [false, true]) {
+  /** Start, or fail: a program that breaks while it waits for the graphics never answers, but the window hears of it. */
+  const begin = async (webgl) => {
+    // A program that broke is of no more use, so the second try has one of its own.
+    const wasm = await import(new URL(webgl ? "demo_wasm.js?webgl" : "demo_wasm.js", FILES));
+    await wasm.default({ module_or_path: code });
+    [canvas.width, canvas.height] = size();
+    let broke, late;
+    const trouble = new Promise((_, no) => {
+      broke = (e) => { if ((e.error ?? e.reason) instanceof WebAssembly.RuntimeError) no(e.error ?? e.reason); };
+      late = setTimeout(() => no(new Error("the graphics did not answer")), 30000);
+    });
+    addEventListener("error", broke);
+    addEventListener("unhandledrejection", broke);
     try {
-      [canvas.width, canvas.height] = size();
-      demo = await wasm.Demo.start(canvas, pack, webgl);
+      return await Promise.race([wasm.Demo.start(canvas, pack, webgl), trouble]);
+    } finally {
+      clearTimeout(late);
+      removeEventListener("error", broke);
+      removeEventListener("unhandledrejection", broke);
+    }
+  };
+  let demo;
+  for (const webgl of query.has("webgl") || !navigator.gpu ? [true] : [false, true]) {
+    try {
+      demo = await begin(webgl);
       break;
     } catch (error) {
-      if (webgl) return failed("The demo needs WebGPU or WebGL 2, and this browser gives it neither. Often it helps to turn on hardware acceleration, or to use another browser.", error);
+      if (webgl) return failed("The demo needs WebGPU or WebGL 2, and here neither works. Often it helps to turn on hardware acceleration, or to use another browser.", error);
       console.warn("WebGPU did not work, now WebGL 2:", error);
       // A canvas keeps the first kind of drawing it was asked for.
       const fresh = make("canvas", "");
@@ -183,6 +201,7 @@ export async function mount(place, { more = "../download.html" } = {}) {
       canvas = fresh;
     }
   }
+  code = null;
   canvas.tabIndex = 0;
   play(root, canvas, demo, pack, { load, foot, failed, more, size, query });
 }
@@ -448,6 +467,10 @@ function play(root, canvas, demo, pack, { load, foot, failed, more, size, query 
     if (begun) awake ? noise.context?.resume() : noise.context?.suspend();
   };
   document.addEventListener("visibilitychange", wake);
+  canvas.addEventListener("webglcontextlost", () => {
+    running = false;
+    failed("The computer took the graphics away from the demo.", "webglcontextlost");
+  });
 
   const start = make("button", "");
   start.type = "button";
