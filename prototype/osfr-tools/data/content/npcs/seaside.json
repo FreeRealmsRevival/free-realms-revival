@@ -12516,11 +12516,18 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 442867 and 442873 are the legendary coin's offer and thanks, not a separate greeting."
+          }
         ]
       },
       "heading": -1.6041,
       "model_id": 321,
-      "model_file_name": "human_f_diana.adr"
+      "model_file_name": "human_f_diana.adr",
+      "greeting_reason": "Global.Text 442867 and 442873 are the legendary coin's offer and thanks, not a separate greeting."
     },
     {
       "npc_id": 9000000070,
