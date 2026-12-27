@@ -110,6 +110,10 @@ impl CardMatches {
             return;
         };
         events.tick(now);
+        // Before the pairing, or the two who brought no deck meet again at once.
+        for account in self.matches.absent() {
+            events.rest(account);
+        }
         let matches = &self.matches;
         let pairs = events.pairs(now, |one| matches.is_free(one), |one, two| matches.may_meet(one, two));
         for pair in pairs {
@@ -117,9 +121,6 @@ impl CardMatches {
                 events.started(id, pair);
                 println!("{}", json!({"event":"card_event_match","match":id,"players":pair}));
             }
-        }
-        for account in self.matches.absent() {
-            events.rest(account);
         }
     }
 }
@@ -408,6 +409,42 @@ impl Server {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use osfr_tools::{card_match::{Game, Seed}, card_service::member_join};
+
+    /// No game is dealt here.
+    struct NoGame;
+    impl Rules for NoGame {
+        fn unplayable(&self, _: &[i32]) -> Vec<String> {
+            Vec::new()
+        }
+        fn deal(&self, _: [Vec<i32>; 2], _: [i32; 2], _: i32, _: Seed) -> Box<dyn Game> {
+            unreachable!()
+        }
+    }
+
+    #[test]
+    fn two_who_brought_no_deck_are_not_paired_again() {
+        let timetable = serde_json::from_value(json!({
+            "utc_offset_minutes": 0, "first_start_minutes": 0, "length_minutes": 1440, "pause_minutes": 0,
+            "per_day": 1, "pairing_seconds": 1, "deck_seconds": 60, "place_coins": [], "taking_part_coins": 0,
+            "winner_pack": 0
+        }));
+        let mut card = CardMatches {
+            matches: Matches::new(Some(Arc::new(NoGame)), Default::default(), CASUAL_GROUP),
+            events: Some((Events::new(timetable.unwrap()), PathBuf::new())),
+            ..CardMatches::default()
+        };
+        const START: i64 = 1_798_329_600;
+        for account in [1, 2] {
+            card.matches.enter(0, Duelist { account, ..Duelist::default() });
+            assert!(card.for_events(START, account, "", &member_join(0, events::GROUP, 1, "")));
+        }
+        for second in 0..=70 {
+            card.matches.tick(second * 1_000);
+            card.run_events(START + i64::try_from(second).unwrap(), second * 1_000);
+            assert_eq!(card.matches.is_free(1), second >= 60, "{second}");
+        }
+    }
 
     #[test]
     fn prizes_go_round_so_that_failing_saves_hold_up_nobody() {

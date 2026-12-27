@@ -5,9 +5,9 @@ use super::Session;
 use crate::card_service::{Reader, put_int, put_string, sync_command};
 use std::io;
 
-/// The lobby group the client opens its events screen for, and its type (`1037c67b`).
+/// The lobby group the client opens its events screen for (`1037c67b`): the number of the group or of
+/// the one around it, not its type.
 pub const GROUP: i32 = 8;
-pub const GROUP_TYPE: i32 = 8;
 
 const SET_READY: i32 = 479;
 const REQUEST_BOARD: i32 = 515;
