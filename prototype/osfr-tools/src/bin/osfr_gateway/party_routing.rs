@@ -37,6 +37,20 @@ const OVER: &str = "The party is over. Thanks for coming!";
 const HOST_LEFT: &str = "The host has left, so the party is over.";
 const LEFT: &str = "You have left the party.";
 
+/// Whether `child` may be a word that sends the player to a party or back: a row of the planner's
+/// dialog, an accepted invitation or a typed word.
+pub(super) fn may_move(me: &Session, child: &[u8], membership: &World) -> bool {
+    let party = |inner: &[u8]| match inner.get(..4) {
+        Some([26, 0, 6, 0]) => membership.parties().prompted(me.id),
+        Some([127, 0, 19, 0]) => wire::accepted(inner).is_some(),
+        Some([15, 0, 1, 0]) => {
+            chat::request(inner, me.character_guid).ok().flatten().is_some_and(|text| wire::word(&text).is_some())
+        }
+        _ => false,
+    };
+    child.get(7..).is_some_and(party)
+}
+
 /// One child of a client message, before gameplay. `true`: it was a party message and is answered.
 pub(super) fn route(
     me: &mut Session,

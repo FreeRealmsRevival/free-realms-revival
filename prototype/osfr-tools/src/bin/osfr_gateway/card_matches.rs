@@ -2,7 +2,7 @@
 //! open and who sits behind them, passes their commands on and sends the answers. Who a player is,
 //! their name, decks, friends and ignores and whether the account is a child's all come from the
 //! server, never from the window.
-use super::{Server, card_listener::CardListener, save, wrap_application};
+use super::{Server, SessionId, card_listener::CardListener, save, wrap_application};
 use osfr_tools::{
     card_events::{self, Events, wire as events},
     card_game::{Lobby, StarterCard, collection_with},
@@ -27,12 +27,17 @@ const SHARE_MS: u64 = 50;
 const PRIZES_EVERY: i64 = 5;
 /// The events' book, beside the character save.
 const BOOK: &str = "card_events.json";
+/// (R) A window's line and the player's own word that they closed the game (39/6) take different ways.
+/// The word counts this long after the line; a player who closes a dead window later may come back.
+const CLOSING_MS: u64 = 5_000;
 
 #[derive(Default)]
 pub(super) struct CardMatches {
     matches: Matches,
     /// The window each player is known to have open.
     here: BTreeMap<i32, CardWindow>,
+    /// Windows whose line just went: when, and the game session they belonged to.
+    gone: BTreeMap<i32, (u64, SessionId)>,
     /// When the running share of work began, and how much of it is used up.
     share_ms: u64,
     worked: Duration,
@@ -138,7 +143,8 @@ impl Server {
         for window in card.windows() {
             // A window whose session ended or opened another one no longer counts.
             // Its line would keep its place until it had been silent for long.
-            if self.card_session(window).is_some() {
+            if let Some(session) = self.card_session(window) {
+                card.matches.gone.insert(account_id(window.character), (now_ms, session.id));
                 open.insert(account_id(window.character), window);
             } else {
                 card.close(window, "session_over");
@@ -155,6 +161,18 @@ impl Server {
                 }
             }
         }
+        card.matches.gone.retain(|account, (seen_ms, session)| {
+            if open.contains_key(account) {
+                return true;
+            }
+            let closed = self.sessions.values().find(|live| live.id == *session)
+                .and_then(|live| live.gateway.gameplay())
+                .is_some_and(|game| !game.card_game_open());
+            if closed {
+                card.matches.matches.left(now_ms, *account);
+            }
+            !closed && now_ms.saturating_sub(*seen_ms) < CLOSING_MS
+        });
         for (account, window) in open {
             if !card.matches.here.contains_key(&account)
                 && let Some(player) = self.duelist(window, card.starter())

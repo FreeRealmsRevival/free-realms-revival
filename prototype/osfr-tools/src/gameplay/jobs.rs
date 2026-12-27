@@ -71,9 +71,15 @@ impl Gameplay {
         Ok(())
     }
 
-    /// L936: leaving a race or match keeps the activity's job; only a race or match saved before
-    /// L936 still names a prior job to go back to. Either way the on-foot action bar is sent for
-    /// the job the player ends in, as the old exit's `restore_job` did.
+    /// Call before the switch into `job` that a game with a start window makes: the switch belongs to
+    /// starting the game (client 101319), so closing that window before Go gives the old job back.
+    pub(super) fn remember_job_before(&mut self, job: i32) {
+        self.job_before_game = self.profiles.as_ref().map(|profiles| profiles.active()).filter(|active| *active != job);
+    }
+
+    /// L936: leaving a race or match keeps the activity's job, unless it was never started; else only
+    /// a race or match saved before L936 names a prior job to go back to. Either way the on-foot
+    /// action bar is sent for the job the player ends in, as the old exit's `restore_job` did.
     pub(super) fn leave_activity_job(
         &mut self,
         previous: Option<i32>,

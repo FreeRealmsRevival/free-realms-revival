@@ -337,6 +337,10 @@ impl Parties {
         self.prompts.insert(session, (planner, now_ms.saturating_add(60_000)));
     }
 
+    pub fn prompted(&self, session: SessionId) -> bool {
+        self.prompts.contains_key(&session)
+    }
+
     pub fn close_prompt(&mut self, session: SessionId, now_ms: u64) -> Option<u64> {
         let (planner, expires) = self.prompts.remove(&session)?;
         (now_ms < expires).then_some(planner)

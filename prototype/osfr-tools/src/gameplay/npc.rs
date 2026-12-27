@@ -1757,6 +1757,7 @@ impl Gameplay {
             out.replies.push(chat::system("Check your kart and its parts in the garage before racing."));
             return Ok(out);
         }
+        self.remember_job_before(48);
         let profiles = self
             .profiles
             .as_mut()
