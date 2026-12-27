@@ -15,6 +15,7 @@ use gateway_packets::{body, interact, login_with_version, select, wrap};
 use osfr_tools::{
     character_store::CharacterState, chat, gameplay::GameplayState, gateway::Gateway,
     inventory::InventoryItem,
+    opening::OpeningEngine,
     startup_world::{parse_add_npc, NpcSpawn},
 };
 use serde_json::Value;
@@ -350,16 +351,22 @@ fn the_farnums_send_the_player_to_each_other() {
         let packet = window.iter().find(|p| p.starts_with(&[49, 0, 1, 0])).expect("an offer");
         u64::from(u32::from_le_bytes(packet[10..14].try_into().unwrap()))
     };
-    let marked = |packets: &Packets, guid: u64| {
-        let guid = guid.to_le_bytes();
-        packets.iter().any(|p| p.starts_with(&[35, 0, 10, 0]) && p.windows(8).any(|w| w == guid))
-    };
     for (quest, (sender, from), (giver, to)) in [
         (910_004, (PAPPY, AT_PAPPY), (MAE, AT_MAE)),
         (910_005, (MAE, AT_MAE), (CLEETUS, AT_CLEETUS)),
         (910_008, (CLEETUS, AT_CLEETUS), (PAPPY, AT_PAPPY)),
     ] {
         let row = rows.iter().find(|row| row["id"] == quest).unwrap();
+        let mut early = Player::before(quest, to);
+        let giver_guid = early.farnum(giver);
+
+        let state = early.gateway.snapshot().gameplay.unwrap().opening;
+        let engine = OpeningEngine::load(release(), state).unwrap();
+        let at = engine.stages().iter().position(|stage| stage.id == quest).unwrap();
+        let [before, stage] = [&engine.stages()[at - 1], &engine.stages()[at]];
+        assert!(engine.marker(before.turnin_guid).is_some(), "quest {quest}: a mark over the sender");
+        assert!(engine.marker(stage.giver_guid).is_none(), "quest {quest}: none over the giver");
+
         let mut player = Player::before(quest, from);
         let window = player.talk(player.farnum(sender));
         assert_eq!(offer(&window), Some(quest));
@@ -367,18 +374,15 @@ fn the_farnums_send_the_player_to_each_other() {
         let accepted = player.answer(quest, true);
         assert!(accepted.iter().any(|p| p.starts_with(&[49, 0, 3, 0])), "quest {quest} is taken");
         assert_eq!(player.counts(quest)[0], 0, "the walk is still to do");
-        let giver_guid = player.farnum(giver);
         assert_eq!(pin(&accepted), Some((quest, giver_guid)));
-        assert!(marked(&accepted, giver_guid), "a mark over the giver");
 
         let mut save = player.gateway.snapshot();
         save.character.position = to;
         let mut there = Player::load(save.character, save.gameplay);
-        there.talk(there.farnum(giver));
+        there.talk(giver_guid);
         assert_eq!(there.counts(quest)[0], 1, "quest {quest}: the giver was reached");
 
-        let mut early = Player::before(quest, to);
-        let window = early.talk(early.farnum(giver));
+        let window = early.talk(giver_guid);
         assert_eq!(offer(&window), Some(quest));
         assert_eq!(text(&window), row["description_id"].as_u64().unwrap());
     }
