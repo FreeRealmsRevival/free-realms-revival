@@ -140,7 +140,7 @@ fn quest() -> QuestDefinition {
     QuestDefinition {
         id: QUEST,
         title: "Lights Out".into(),
-        description: "Dust has put out the warpstone.".into(),
+        description: "Dust bunnies stole the warpstone's shine.".into(),
         giver_npc_id: GUIDE,
         turnin_npc_id: GUIDE,
         prerequisite_quest_ids: Vec::new(),
@@ -149,7 +149,7 @@ fn quest() -> QuestDefinition {
         objectives: vec![
             goal(1, BUNNIES, "Sweep up dust bunnies in the meadow", ObjectiveKind::KillActorKind { actor_kind_id: BUNNY as u32 }),
             goal(2, 1, "Wake Grandmother Fluff in the hollow", ObjectiveKind::KillActorKind { actor_kind_id: GRANDMOTHER as u32 }),
-            goal(3, 1, "Tell Chatty", ObjectiveKind::TalkToNpc { npc_id: GUIDE }),
+            goal(3, 1, "Tell Chatty the good news", ObjectiveKind::TalkToNpc { npc_id: GUIDE }),
         ],
         reward: RewardGrant {
             coins: 50,
@@ -272,7 +272,7 @@ impl World {
             self.grandmother = true;
             let come = self.enemies.enter_instance(HOLLOW, None)?;
             self.out.packets.extend(come.messages);
-            self.out.told.push(Told::Notice { text: "Something large turns over in its sleep, in the hollow beyond the meadow.".into() });
+            self.out.told.push(Told::Notice { text: "Something big is stirring in the hollow past the meadow...".into() });
         }
         Ok(())
     }
@@ -285,8 +285,8 @@ impl World {
         let say = |pages: &[&'static str], button, then| Told::Talk { name, pages: pages.to_vec(), button, then };
         let told = match self.status() {
             Some(QuestStatus::Completed) => say(
-                &["Look at it glow! You did that. I am going to tell everybody. Twice.", "There is a much bigger world past the water, you know. You would like it there."],
-                "Goodbye, Chatty",
+                &["Look at it glow! You did that! I'm going to tell everybody. Twice.", "You know, there's a much bigger world out past the water. I think you'd love it."],
+                "See you, Chatty!",
                 "end",
             ),
             Some(QuestStatus::Active) => {
@@ -297,19 +297,19 @@ impl World {
                     let outcome = self.quests.begin_turnin(QUEST, GUIDE);
                     self.quest_news(outcome)?;
                     say(
-                        &["She was sleeping on the shine the whole time? And I told everybody it was squirrels.", "Quick, look up at the hill. Wait for it. There!", "This is for you. And keep the little light. It likes you, I can tell."],
-                        "Thank you",
+                        &["She was sleeping on the shine the whole time? And I've been telling everyone it was squirrels!", "Quick, look up at the hill! Wait for it...", "Here, this is for you. Keep the little light, too. I can tell it likes you!"],
+                        "Thanks, Chatty!",
                         "finish",
                     )
                 } else {
-                    say(&["The meadow is up the path and to the right. Sweep gently. No, wait. Sweep hard."], "On my way", "close")
+                    say(&["The meadow's up the path and to the right. Sweep gently. No, wait... sweep hard!"], "On my way!", "close")
                 }
             }
             _ => {
                 self.quests.offer(QUEST, GUIDE);
                 say(
-                    &["Oh good, a visitor! I am Chatty. I do the talking here, so somebody else has to do the walking.", "See the warpstone up on the hill? It has gone dark. Dust bunnies carried off every bit of the shine, and now nobody can warp in or out.", "You have a broom. I have advice. Would you sweep the meadow?"],
-                    "I will do it",
+                    &["Oh good, a visitor! I'm Chatty! I do the talking around here, so you'll have to do the walking.", "See the warpstone up on that hill? It's gone dark! The dust bunnies ran off with all its shine, and now nobody can warp in or out.", "You've got a broom, and I've got advice. Think you could sweep up the meadow?"],
+                    "I'm on it!",
                     "accept",
                 )
             }
