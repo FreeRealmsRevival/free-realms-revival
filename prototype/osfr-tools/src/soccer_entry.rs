@@ -1241,6 +1241,21 @@ impl Session {
         Ok(replies)
     }
 
+    /// What a room's player still has on screen when the match goes from under them: the room's
+    /// list, which only their own start closes, or the running game with the world's bars away.
+    /// `entering`: the match was not offered to them yet.
+    pub(crate) fn lost_packets(&self, entering: bool) -> Vec<Vec<u8>> {
+        if entering || !self.offer.is_empty() {
+            return vec![crate::lobby_wire::close()];
+        }
+        let playing = self.run_state() == Some(RunState::Playing);
+        let Some(instance) = self.service.instance_id(self.human).filter(|_| playing) else {
+            return Vec::new();
+        };
+        let removal = crate::minigame::state_remove_packet(instance, self.game.id as i32);
+        std::iter::once(removal).chain(crate::minigame::world_bars_packet()).collect()
+    }
+
     pub(crate) fn borrow_match(&mut self, table: &HostedSoccer) {
         self.service = table.service.clone();
     }
@@ -1364,11 +1379,14 @@ mod tests {
         assert_eq!(seat.scene().scene, "bw_soccer");
         seat.offer_hosted(&content, None).unwrap();
         let instance = seat.service.instance_id(player.guid).unwrap();
+        assert_eq!(seat.lost_packets(false), [vec![101, 0, 7]], "lost in the load: the list closes");
         let loaded = seat.hosted_loaded().unwrap();
         let launch = loaded.iter().position(|p| p.starts_with(&[39, 0, 17])).unwrap();
         let close = loaded.iter().position(|p| p == &[101, 0, 7]).unwrap();
         assert!(launch < close);
         assert!(seat.hosted_loaded().unwrap().is_empty());
+        let lost = seat.lost_packets(false);
+        assert!(lost[0].starts_with(&[39, 0, 19]) && lost.len() == 2, "the game goes, the bars come back");
         assert!(table.watch(100).unwrap().is_empty(), "uncommitted readiness is private");
         seat.publish_match(&mut table);
         assert!(table.watch(200).unwrap().is_empty(), "waiting for the first seat");

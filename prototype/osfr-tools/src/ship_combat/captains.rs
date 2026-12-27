@@ -252,12 +252,17 @@ impl Bot {
                 self.down = Some(Down::Refloating(now_ms.saturating_add(WHIRLPOOL_HOLD_MS)));
                 battle::respawn(self.guid, self.hull.health(&self.ship), home).to_vec()
             }
-            Some(Down::Refloating(until)) if until <= now_ms => {
-                self.down = None;
-                vec![self.launch()]
-            }
-            _ => Vec::new(),
+            _ => self.release(now_ms).into_iter().collect(),
         }
+    }
+
+    /// Its hold on the pad or behind a whirlpool ending: the state that lets it go.
+    pub(super) fn release(&mut self, now_ms: u64) -> Option<Vec<u8>> {
+        let over = matches!(self.down, Some(Down::Refloating(until)) if until <= now_ms);
+        over.then(|| {
+            self.down = None;
+            self.launch()
+        })
     }
 
     /// Whether it is out of the fight.
@@ -522,6 +527,24 @@ mod tests {
         assert!(has([94, 0, 17, 0]), "the hold shows");
         assert_eq!(bot.gold, treasure.value);
         assert_eq!(bot.hold, 0);
+    }
+
+    /// Sunk, it comes back whole on its pad, hidden until the hold ends, also after the whistle.
+    #[test]
+    fn a_sunk_captain_is_shown_again_on_its_pad() {
+        let content = content();
+        let place = content.arenas[0].clone();
+        let mut bot = content.crew(&place).remove(0);
+        let (home, health) = (bot.at, bot.ship.health);
+        bot.at[0] += 50.0;
+        bot.strike(health, home, 1_000, 100);
+        assert_eq!(bot.release(9_000), None, "it must come back to its pad first");
+        let hidden = [ship_state(bot.guid, 1, health, 0), reset_ship(bot.guid, home, 0.0)];
+        assert_eq!(bot.recover(1_100, home, 0), hidden);
+        assert_eq!(bot.release(1_100), None, "held");
+        let shown = player_state(bot.guid, health, 0);
+        assert_eq!(bot.release(1_100 + WHIRLPOOL_HOLD_MS), Some(shown));
+        assert!(!bot.down());
     }
 
     /// It fires only with the player in its guns' arc and reach, from the side that faces them.

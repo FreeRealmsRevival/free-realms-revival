@@ -1976,6 +1976,11 @@ impl Plunder {
         out
     }
 
+    /// Lets go the captains whose hold is over, for when they no longer sail.
+    pub(crate) fn release_crew(&mut self, now_ms: u64) -> Vec<Vec<u8>> {
+        self.crew.iter_mut().filter_map(|bot| bot.release(now_ms)).collect()
+    }
+
     /// After the whistle only resolve visual splashes. No late kills, drops or changes to
     /// placement between the first and last player's quest settlements.
     pub(crate) fn landings(&mut self, now_ms: u64, content: &Content, out: &mut Vec<Vec<u8>>) {
@@ -3093,7 +3098,8 @@ mod tests {
         assert_eq!(round.refloat(7, 9_000, &place, &content), None, "still going down");
         let home = place.docks[0].bank;
         assert_eq!(round.release(7, 9_100), None, "a sunk ship must refloat first");
-        assert_eq!(round.refloat(7, 9_100, &place, &content), Some(battle::respawn(7, ship.health, home)));
+        let hidden = [ship_state(7, 1, ship.health, 0), reset_ship(7, home, 0.0)];
+        assert_eq!(round.refloat(7, 9_100, &place, &content), Some(hidden));
         assert_eq!(round.me().position, Some(home));
         let free = round.release(7, 9_100 + WHIRLPOOL_HOLD_MS);
         assert_eq!(free, Some(player_state(7, ship.health, 0)));
