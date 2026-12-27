@@ -33,4 +33,5 @@ person(2, "Nana Yarnwell", 24, [-1390, -26.2, 366], 3.6, "Sit down, dear! The bo
      "Finish her quest Dead Ends first.<br><br><b>Wake Up, Dorn:</b> Headmaster Merk in Sunstone Valley found something. "
      "Finish Saving a Friend and Feel Better Flowers first.<br><br><b>The Other Half:</b> talk to Queen Valerian after Chapter 1."),
     ("Is there another one?", "Oh, yes. I never run out, dear.<br><br><b>The Exiles' Letter:</b> Guard Snapdragon here in Sanctuary got a letter from Snorg. "
-     "Finish Chapter 1, The Search for Snorg and Fond Memories first.")])
+     "Finish Chapter 1, The Search for Snorg and Fond Memories first.<br><br>"
+     "<b>The Snow That Melts:</b> Mayor Crystalline in Snowhill hears something dripping. Finish Key to the City first.")])

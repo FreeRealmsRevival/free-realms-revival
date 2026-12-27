@@ -12,6 +12,7 @@ PACK = Path(__file__).resolve().parent.parent
 ID = PACK.name
 SOURCE = "(R) The Unfinished Tales: a new story by this project, not part of the original game."
 QUEST, TEXT, SMALL, PERSON = 4120000, 7400000, 3530000, 9790200000
+TAKEN = {7430430}  # the client's own text file has another text under the key of this number
 text, quests, people, nodes, spawns, bodies, fights, doors, items, attacks = {}, [], [], [], [], [], [], [], [], {}
 pacing = {}
 
@@ -28,6 +29,7 @@ class Texts:
     def __call__(self, words):
         if words is None:
             return None
+        self.at += self.at in TAKEN
         assert self.at < self.end, f"block full at {self.at}"
         text[self.at] = words
         self.at += 1

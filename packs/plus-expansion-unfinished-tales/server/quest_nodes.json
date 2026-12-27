@@ -1,6 +1,54 @@
 {
  "node_types": [
   {
+   "key": "plus-expansion-unfinished-tales-splinter",
+   "name": "Black Splinter",
+   "name_id": 7481200,
+   "model_id": 3934,
+   "scale": 0.1,
+   "composite_effect_id": 5386,
+   "interact_range": 6,
+   "cursor_id": 17,
+   "hide_nameplate": false,
+   "notifications": [
+    {
+     "image_id": 6,
+     "name_id": 7481200,
+     "hide_overhead": true
+    }
+   ],
+   "placement_y_offset": 0.0,
+   "drop_table": [],
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-letter",
+   "name": "Note in the Ice",
+   "name_id": 7481201,
+   "model_id": 584,
+   "scale": 1.0,
+   "composite_effect_id": 5386,
+   "interact_range": 6,
+   "cursor_id": 17,
+   "hide_nameplate": false,
+   "notifications": [
+    {
+     "image_id": 6,
+     "name_id": 7481201,
+     "hide_overhead": true
+    }
+   ],
+   "placement_y_offset": 0.0,
+   "drop_table": [],
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
    "key": "plus-expansion-unfinished-tales-crystal",
    "name": "Piece of Crystal",
    "name_id": 7481600,
@@ -99,6 +147,28 @@
  ],
  "pools": [
   {
+   "key": "plus-expansion-unfinished-tales-splinter",
+   "node_type": "plus-expansion-unfinished-tales-splinter",
+   "zone_definition_id": 1,
+   "max_active_nodes": 6,
+   "respawn_seconds": 30,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-letter",
+   "node_type": "plus-expansion-unfinished-tales-letter",
+   "zone_definition_id": 1,
+   "max_active_nodes": 1,
+   "respawn_seconds": 30,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
    "key": "plus-expansion-unfinished-tales-crystal",
    "node_type": "plus-expansion-unfinished-tales-crystal",
    "zone_definition_id": 1,
@@ -144,6 +214,111 @@
   }
  ],
  "spawns": [
+  {
+   "id": 3530360,
+   "pool_key": "plus-expansion-unfinished-tales-splinter",
+   "zone_definition_id": 1,
+   "position": [
+    338,
+    26.3,
+    440
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530361,
+   "pool_key": "plus-expansion-unfinished-tales-splinter",
+   "zone_definition_id": 1,
+   "position": [
+    330,
+    26.2,
+    448
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530362,
+   "pool_key": "plus-expansion-unfinished-tales-splinter",
+   "zone_definition_id": 1,
+   "position": [
+    346,
+    26.8,
+    440
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530363,
+   "pool_key": "plus-expansion-unfinished-tales-splinter",
+   "zone_definition_id": 1,
+   "position": [
+    341.3,
+    27.5,
+    451.3
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530364,
+   "pool_key": "plus-expansion-unfinished-tales-splinter",
+   "zone_definition_id": 1,
+   "position": [
+    402.3,
+    42.1,
+    422.3
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530365,
+   "pool_key": "plus-expansion-unfinished-tales-splinter",
+   "zone_definition_id": 1,
+   "position": [
+    411.5,
+    42.95,
+    431.5
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530370,
+   "pool_key": "plus-expansion-unfinished-tales-letter",
+   "zone_definition_id": 1,
+   "position": [
+    631.4,
+    39.76,
+    438.4
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
   {
    "id": 3530460,
    "pool_key": "plus-expansion-unfinished-tales-crystal",

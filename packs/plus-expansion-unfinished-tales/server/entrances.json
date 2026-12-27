@@ -33,6 +33,38 @@
    ]
   },
   {
+   "id": "plus_expansion_unfinished_tales_301",
+   "kind": "starter",
+   "title": "The King of Slush",
+   "guid": 9790200320,
+   "encounter_id": 3530351,
+   "name": "King of Slush",
+   "name_id": 7481204,
+   "model_id": 140,
+   "scale": 1.0,
+   "at": [
+    584,
+    44.6,
+    432
+   ],
+   "heading": 1.1,
+   "roam": 0,
+   "fight": 3530301,
+   "scene": "sh_random_encounter_01",
+   "quest_gate": {
+    "quest": 4120303,
+    "objectives": [
+     2
+    ]
+   },
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. The person who opens the battle, in a place chosen by us."
+    }
+   ]
+  },
+  {
    "id": "plus_expansion_unfinished_tales_401",
    "kind": "starter",
    "title": "Bring Iliya",
