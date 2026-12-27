@@ -9,10 +9,10 @@ use crate::{
     actor::{WALK_SPEED, stand},
     feature::{Entry, Feature, Game},
     ground,
-    hud::WHITE,
+    hud::{Rect, WHITE},
     icons::Icon,
     library::Library,
-    ui::{Edge, ROW, Ui},
+    ui::Ui,
 };
 use fr_assets::{Error, Result, adr, dme, gr2, xml};
 use freerealms_net::{
@@ -550,14 +550,18 @@ impl Feature for Mounts {
         self.stride(game);
         self.place(game);
         if self.riding.is_some() {
-            let place = ui.slot(Edge::TopRight, Vec2::new(84.0, ROW));
-            if ui.button(place, "Get off") {
+            let ride = self.rides.iter().find(|ride| ride.out).or(self.rides.first());
+            let icon = ride.map_or_else(|| Icon::file("icon_UI_context_use01_64.dds"), |ride| Icon::Set(ride.icon));
+            let pressed = ui.dock("Get off", &icon, 0);
+            let place = ui.last();
+            ui.icon(Rect::new(place.max - 20.0, Vec2::splat(20.0)), &Icon::file("icon_UI_context_friend_unignore01_64.dds"));
+            if pressed {
                 game.send(&mounts::dismount());
             }
         } else if !self.rides.is_empty() && !game.desk.goals {
             // Not in a battle: the server refuses it there, and the enemy's bar needs the room.
-            let place = ui.slot(Edge::TopRight, Vec2::new(72.0, ROW));
-            if ui.button_if(self.called.is_none(), place, "Ride") {
+            let icon = Icon::Set(self.rides[0].icon);
+            if ui.dock("Ride", &icon, 0) && self.called.is_none() {
                 self.ride_or_choose(game);
             }
         }

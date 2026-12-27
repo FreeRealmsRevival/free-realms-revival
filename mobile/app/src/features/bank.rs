@@ -2,6 +2,7 @@
 use super::bag::{describe, icon, note, side_window, with, words};
 use crate::{
     feature::{Feature, Game},
+    icons::Icon,
     ui::{FAINT, GAP, ROW, Ui},
 };
 use freerealms_net::wire::{
@@ -100,7 +101,7 @@ impl Feature for Bank {
         let shown: Vec<Stack> = here.copied().collect();
         if shown.is_empty() {
             let words = if self.tab == 0 { "Your bag is empty." } else { "Your bank is empty." };
-            return ui.text(body.top(ROW), FAINT, words);
+            return ui.empty(body, &Icon::Image(397), words);
         }
         ui.grid(&format!("bank.{}", self.tab), body, shown.len(), Vec2::splat(62.0), |ui, i, cell| {
             let stack = shown[i];

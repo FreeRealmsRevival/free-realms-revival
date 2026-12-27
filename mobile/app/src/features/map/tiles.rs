@@ -1,6 +1,12 @@
 //! The client's own map: every zone has a table of square pictures and where they lie. Up is north,
 //! which is +x; right is east, +z.
-use crate::{hud::Rect, icons::Icon, library::Library, ui::Ui};
+use crate::{
+    hud::{Rect, WHITE},
+    icons::Icon,
+    input::Disc,
+    library::Library,
+    ui::Ui,
+};
 use fr_assets::Image;
 use glam::{Vec2, Vec3};
 use std::collections::HashSet;
@@ -50,6 +56,13 @@ fn drawn(picture: &Image) -> bool {
     blocks.is_some_and(|blocks| blocks.len() >= BLOCKS)
 }
 
+/// Where a tile lies on the screen.
+fn place(tile: &Tile, rect: Rect, look: Look) -> Rect {
+    let west = look.screen(rect, Vec3::new(tile.at.x + tile.size.x, 0.0, tile.at.y));
+    // A hair over the edge, or the seams show.
+    Rect::new(west, Vec2::new(tile.size.y, tile.size.x) / look.metres + 0.3)
+}
+
 impl Tiles {
     /// `open`: the open world, whose many pictures all show something.
     pub fn enter(&mut self, library: &Library, zone: &str, open: bool) {
@@ -77,13 +90,22 @@ impl Tiles {
         self.tiles.iter().fold((Vec2::MAX, Vec2::MIN), |(min, max), tile| (min.min(tile.at), max.max(tile.at + tile.size)))
     }
 
+    /// The same in a round window.
+    pub fn through(&self, ui: &mut Ui, disc: Disc, look: Look) {
+        let rect = Rect::around(disc.center, Vec2::splat(disc.radius * 2.0));
+        for tile in &self.tiles {
+            let place = place(tile, rect, look);
+            if place.meets(&rect) && let Some(picture) = ui.picture(&tile.icon) {
+                ui.hud.through(disc, place, &picture, WHITE);
+            }
+        }
+    }
+
     pub fn draw(&self, ui: &mut Ui, rect: Rect, look: Look) {
         let outside = ui.hud.clip.replace(rect);
         ui.hud.rect(rect, [0.10, 0.20, 0.28, 1.0]);
         for tile in &self.tiles {
-            let west = look.screen(rect, Vec3::new(tile.at.x + tile.size.x, 0.0, tile.at.y));
-            // A hair over the edge, or the seams show.
-            let place = Rect::new(west, Vec2::new(tile.size.y, tile.size.x) / look.metres + 0.3);
+            let place = place(tile, rect, look);
             if place.meets(&rect) {
                 ui.icon(place, &tile.icon);
             }

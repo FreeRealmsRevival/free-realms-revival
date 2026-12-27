@@ -28,6 +28,7 @@ mod library;
 mod limits;
 mod look;
 mod pace;
+mod portrait;
 mod rescue;
 mod scene;
 #[cfg(any(feature = "scripts", not(any(target_os = "ios", target_os = "android"))))]

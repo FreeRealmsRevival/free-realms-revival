@@ -20,6 +20,8 @@ pub const NEWS: [Op; 14] = [
     Op::Kind(36, 3),
     Op::Kind(36, 5),
 ];
+/// The cursors that stand over people and things.
+pub const CURSORS: Op = Op::Kind(35, 12);
 /// The knockout's window opens and goes.
 pub const DOWN: [Op; 2] = [Op::Kind(41, 125), Op::Kind(41, 126)];
 

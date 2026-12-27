@@ -5,7 +5,7 @@ use crate::{
     cast::{Cast, Tables, View},
     creator::Lobby,
     effects::Drawn,
-    feature::{self, Desk, Entry, Feature, Follow, Game},
+    feature::{self, Action, Desk, Entry, Feature, Follow, Game},
     features,
     fonts::{self, Face, Fonts},
     gpu::Gpu,
@@ -13,10 +13,11 @@ use crate::{
     hud::{self, Hud, Layer, Rect},
     clock::{self, Running},
     icons::{Icon, Icons},
-    input::{Input, Key, Mode, Screen},
+    input::{Disc, Input, Key, Mode, Screen},
     library::{ChunkAt, Library, Region, chunk_at, guarded, nameless},
     limits,
     pace::Pace,
+    portrait::Portrait,
     rescue::{Footing, Next, REQUEST, Rescue, Step},
     scene::{Camera, Environment, Frame, Frustum, Scene, Stats},
     session::{Session, State, client_folder, plain, solo_files},
@@ -353,7 +354,10 @@ pub struct App {
     /// The player chose "World" in the menu.
     world_wanted: bool,
     /// Whose the action button is and what it says, and the camera of the last frame.
-    action: Option<(&'static str, String)>,
+    action: Option<(&'static str, Action)>,
+    /// Whom it was about last, and since when.
+    offered: (Option<u64>, f32),
+    portrait: Portrait,
     seen: View,
     /// The names on the screen as last drawn, the front one last.
     names: Vec<(Rect, u64)>,
@@ -371,6 +375,8 @@ pub struct App {
     /// Always show the touch controls, whatever the last input was.
     pub show_controls: bool,
     pub show_hud: bool,
+    /// No numbers at the top, not even in a test.
+    pub plain: bool,
     /// The window cannot be seen.
     hidden: bool,
     time: f32,
@@ -398,6 +404,9 @@ impl App {
             layer: Layer::default(),
             world_wanted: false,
             action: None,
+            plain: false,
+            offered: (None, 0.0),
+            portrait: Portrait::default(),
             seen: View::default(),
             names: Vec::new(),
             arrivals: 0,
@@ -932,7 +941,11 @@ impl App {
                 self.arrivals += 1;
                 self.settled = false;
             }
-            Event::Own(actor) => cast.dress_own(actor),
+            Event::Own(actor) => {
+                self.desk.name = actor.shown();
+                self.portrait.hear(actor);
+                cast.dress_own(actor);
+            }
             Event::Added(actor) if actor.guid != own => cast.add((**actor).clone()),
             Event::Moved { guid, position, heading } => cast.moved(*guid, *position, *heading),
             Event::Animated { guid, animation, base } if *guid == own => cast.animated_own(*animation, *base),
@@ -1063,11 +1076,12 @@ impl App {
                 }
                 self.backdrop.get_or_insert_with(|| Backdrop::open(&cast.library)).update(dt);
             } else {
-                // Sitters that came too late.
-                drop(cast.posed());
                 if self.backdrop.take().is_some() {
                     self.scene.put_easel_away();
                 }
+                let letters = self.fonts.borrow().group.clone();
+                self.portrait.update(cast, &mut self.scene, &self.gpu, &letters);
+                self.desk.portrait = self.portrait.picture.clone();
             }
         }
         let pressed = self.input.take_pressed();
@@ -1234,6 +1248,7 @@ impl App {
         let hud = Hud::new(self.screen.scale, self.fonts.clone());
         let icons = self.icons.take();
         let mut ui = Ui::new(self.screen, hud, icons.as_ref(), &mut memory, dt);
+        let mut pressed = false;
         if entered {
             let shown = self.desk.screens.shown();
             if shown.iter().all(|screen| screen.beside) {
@@ -1244,6 +1259,7 @@ impl App {
                     ui.hud.clip = None;
                     feature.hud(game, &mut ui);
                 });
+                pressed = self.offer(&mut ui);
             }
             for (screen, layer) in shown.into_iter().zip(1..) {
                 (ui.layer, ui.hud.clip) = (layer, None);
@@ -1277,7 +1293,14 @@ impl App {
         self.each(|feature, game| {
             action = action.take().or_else(|| Some((feature.name(), feature.action(game)?)));
         });
+        let who = action.as_ref().and_then(|(_, action): &(_, Action)| action.who);
+        if self.offered.0 != who {
+            self.offered = (who, self.time);
+        }
         self.action = action;
+        if pressed && !self.calming() {
+            self.interact();
+        }
         /// (R) Long enough for a thumb that was attacking to stop.
         const CALM_DOWN_S: f32 = 1.5;
         if self.desk.modes.now().1 == Mode::Fight {
@@ -1304,11 +1327,36 @@ impl App {
 
     fn menu_button(&mut self, ui: &mut Ui) {
         if !self.entries().is_empty() {
-            let place = ui.slot(Edge::TopRight, Vec2::new(72.0, ROW));
-            if ui.button(place, "Menu") {
+            let place = ui.slot(Edge::TopRight, Vec2::splat(ROW));
+            let disc = Disc { center: place.center(), radius: ROW * 0.5 - 1.0 };
+            let pressed = ui.touch(place, "Menu", |ui, down| {
+                ui.hud.knob(disc, if down { [0.04, 0.13, 0.28, 0.85] } else { hud::ROUND });
+                for y in [-7.0, 0.0, 7.0] {
+                    ui.hud.rounded(Rect::around(disc.center + Vec2::new(0.0, y), Vec2::new(20.0, 3.4)), 1.7, hud::WHITE);
+                }
+            });
+            if pressed {
                 self.desk.screens.open(MENU);
             }
         }
+    }
+
+    /// Over the action button: whom or what it is about. That does the same.
+    fn offer(&self, ui: &mut Ui) -> bool {
+        let controls = (self.show_controls || self.input.touched) && self.input.buttons();
+        let Some((_, action)) = self.action.as_ref().filter(|_| controls && !self.calming()) else { return false };
+        if action.name.is_empty() {
+            return false;
+        }
+        let words = action.name.clone();
+        let act = ui.screen.act();
+        let wide = (ui.hud.width(Face::Title, 15.0, &words) + 22.0).min(250.0);
+        let right = act.center.x + act.radius + 4.0;
+        let place = Rect::new(Vec2::new(right - wide, act.center.y - act.radius - 38.0), Vec2::new(wide, 30.0));
+        ui.touch(place, &words, |ui, _| {
+            ui.hud.glass(place, 0.8);
+            ui.line(place.shrink(5.0), Face::Title, 15.0, hud::GOLD, &words, 0.5);
+        })
     }
 
     /// Out of a game whose own Quit button is gone, see [`WayOut`].
@@ -1520,8 +1568,11 @@ impl App {
         }
         let [left, top, ..] = self.screen.insets;
         let stick = self.screen.stick_rest();
-        let min = Vec2::new(left + 12.0, top + 28.0);
-        let max = Vec2::new(min.x + (self.screen.size.x - left) * 0.6, stick.center.y - stick.radius - GAP);
+        // Under what stands in the upper left corner.
+        let corner = Rect::new(Vec2::new(left, top), Vec2::splat(100.0));
+        let low = self.ui.taken().into_iter().filter(|other| corner.holds(other.min)).map(|other| other.max.y + GAP);
+        let min = Vec2::new(left + 12.0, low.fold(top + 28.0, f32::max));
+        let max = Vec2::new(min.x + (self.screen.size.x - left) * 0.42, stick.center.y - stick.radius - GAP);
         let mut taken = self.ui.taken();
         let hud = Hud::new(self.screen.scale, self.fonts.clone());
         taken.extend(self.warning(&hud).map(|(place, _)| place));
@@ -1532,14 +1583,16 @@ impl App {
     /// fit, the newest.
     fn said(&self, hud: &Hud) -> Option<(Vec2, Vec<(String, f32)>)> {
         /// Rows for one line: some of the server's fill the screen.
-        const ROWS: usize = 3;
+        const ROWS: usize = 2;
         let room = self.said_room()?;
         let parts = |(line, seconds): &(String, f32)| {
             let parts = hud.wrap(Face::Body, SAID, line, room.size().x).into_iter().take(ROWS);
             parts.map(|part| (part, seconds.min(1.0))).collect::<Vec<_>>()
         };
         let mut rows: Vec<_> = self.desk.lines.iter().flat_map(parts).collect();
-        rows.drain(..rows.len().saturating_sub((room.size().y / SAID_ROW) as usize));
+        /// More than this at once lies over the world.
+        const MOST: usize = 5;
+        rows.drain(..rows.len().saturating_sub(MOST.min((room.size().y / SAID_ROW) as usize)));
         Some((room.min, rows))
     }
 
@@ -1561,7 +1614,7 @@ impl App {
                 return hud.message(screen, &["Free Realms".into(), doing.into(), ".".repeat(self.time as usize % 4)]);
             }
         }
-        let selected = self.desk.selected;
+        let selected = self.desk.selected.or(self.desk.meant);
         let mode = self.input.mode();
         let controls = (self.show_controls || self.input.touched) && !matches!(mode, Mode::Window | Mode::Board);
         // Nothing shines through a panel or a button.
@@ -1597,10 +1650,12 @@ impl App {
             self.desk.stage.label(hud, &self.seen, self.icons.as_ref(), cast, self.player.feet, &covered);
         }
         if controls {
-            let act = self.action.as_ref().map_or("DANCE", |(_, words)| words.as_str());
-            hud.controls(screen, &self.input, if self.calming() { "" } else { act });
+            let action = self.action.as_ref().map(|(_, action)| action).filter(|_| !self.calming());
+            let word = if self.calming() { "" } else { action.map_or("Dance", |action| &action.word) };
+            let picture = action.and_then(|action| self.icons.as_ref()?.get(action.icon.as_ref()?));
+            hud.controls(screen, &self.input, &hud::Act { word, picture, age: self.time - self.offered.1 });
         }
-        if self.desk.testing {
+        if self.desk.testing && !self.plain {
             let p = self.player.feet;
             let line = format!(
                 "{:3.0} fps  {:.0} {:.0} {:.0}  {} others  {} draws {}k tris{}",

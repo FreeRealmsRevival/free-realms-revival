@@ -6,7 +6,7 @@ use crate::{
     fonts::Face,
     hud::{GOLD, WHITE},
     icons::Icon,
-    ui::{FAINT, GAP, ROW, Ui},
+    ui::{GAP, ROW, Ui},
 };
 use freerealms_net::{
     text,
@@ -88,7 +88,7 @@ impl Feature for Recipes {
         let station = STATIONS[self.tab.min(2)].0;
         let rows: Vec<&Recipe> = self.recipes.0.values().filter(|recipe| recipe.station == station).collect();
         if rows.is_empty() {
-            return ui.text(body.top(ROW), FAINT, "You have not learned a recipe of this kind yet.");
+            return ui.empty(body, &Icon::Image(4096), "You have not learned a recipe of this kind yet.");
         }
         if let Some(recipe) = self.chosen.and_then(|id| self.recipes.0.get(&id)) {
             let mut side = body.right(body.size().x * 0.5);

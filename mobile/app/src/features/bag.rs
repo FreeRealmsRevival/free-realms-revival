@@ -7,7 +7,7 @@ use crate::{
     icons::Icon,
     input::{Disc, Mode},
     look,
-    ui::{Edge, FAINT, GAP, ROW, TEXT, Ui},
+    ui::{FAINT, GAP, ROW, TEXT, Ui},
 };
 use freerealms_net::{
     text,
@@ -26,6 +26,8 @@ mod figure;
 pub(super) use figure::{Dyes, Figure};
 
 const MAIN: &str = "main";
+/// `icon_ui_gamedock_inventory`.
+const ICON: i32 = 397;
 const CELL: f32 = 62.0;
 /// The client's item type of style cards (`gameplay::style_card_use`).
 const STYLE_CARD: i32 = 12;
@@ -404,34 +406,13 @@ impl Feature for Bag {
     }
 
     fn menu(&self) -> Option<Entry> {
-        // `icon_ui_gamedock_inventory`.
-        Some(Entry { label: "Bag", icon: Icon::Image(397), screen: MAIN })
+        Some(Entry { label: "Bag", icon: Icon::Image(ICON), screen: MAIN })
     }
 
     fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
-        // Who drives or plays a game uses nothing from the bag.
-        let on_foot = matches!(game.desk.mode(), Mode::Walk | Mode::Fight);
-        if !on_foot || self.items.bar.iter().all(items::BarSlot::is_empty) {
-            return;
-        }
-        const SIDE: f32 = 50.0;
-        let mut row = ui.slot(Edge::Bottom, Vec2::new((SIDE + GAP) * BAR_SLOTS as f32, SIDE));
-        for (place, slot) in self.items.bar.iter().enumerate() {
-            let cell = row.left(SIDE + GAP);
-            if slot.is_empty() {
-                continue;
-            }
-            let disc = Disc { center: cell.center(), radius: SIDE * 0.5 };
-            let name = text(slot.name).unwrap_or_default();
-            // What the server has switched off looks like one that still waits.
-            let wait = if slot.enabled { slot.wait() } else { 1.0 };
-            let pressed = ui.round(disc, Some(&Icon::item(slot.icon, slot.tint, 0)), &name, wait);
-            if slot.count > 1 {
-                ui.count(cell, slot.count as u32);
-            }
-            if pressed && wait == 0.0 {
-                game.send(&items::use_bar(place, game.me()));
-            }
+        // In a fight the bar at the bottom has what is needed of it.
+        if game.desk.mode() == Mode::Walk && !game.desk.goals && ui.dock("Bag", &Icon::Image(ICON), 0) {
+            game.open(MAIN);
         }
     }
 
@@ -459,7 +440,7 @@ impl Feature for Bag {
         }
         let shown = self.list().to_vec();
         if shown.is_empty() {
-            return ui.text(body.top(ROW), FAINT, "There is nothing of this kind in your bag.");
+            return ui.empty(body, &Icon::Image(397), "There is nothing of this kind in your bag.");
         }
         ui.grid(&format!("bag.{}", self.filter), body, shown.len(), Vec2::splat(CELL), |ui, i, cell| {
             let Some(stack) = self.items.stacks.get(&shown[i]).copied() else { return };

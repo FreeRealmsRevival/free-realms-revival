@@ -9,14 +9,30 @@ use crate::{
     app::World,
     cast::{Cast, Person, View},
     ground,
-    icons::Icon,
+    icons::{Icon, Picture},
     input::{Input, Key, Mode},
     stage::{Mark, On, Paint, Shape, Shot, Stage},
     ui::{self, Ui},
 };
 use freerealms_net::{Client, Event, Zone, wire::{Op, READ}};
 use glam::{Vec2, Vec3};
-use std::collections::VecDeque;
+use std::{collections::VecDeque, sync::Arc};
+
+/// What the action button does now.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Action {
+    pub word: String,
+    pub icon: Option<Icon>,
+    /// Whom or what it is about, to be shown beside the button.
+    pub name: String,
+    pub who: Option<u64>,
+}
+
+impl From<&str> for Action {
+    fn from(word: &str) -> Self {
+        Self { word: word.into(), ..Self::default() }
+    }
+}
 
 /// A button of the main menu that opens one of the feature's screens.
 #[derive(Debug, Clone, PartialEq)]
@@ -68,7 +84,7 @@ pub trait Feature {
 
     /// What the action button does now, if this feature has a use for it. The first that has one gets
     /// the button, `talk` as the last of all.
-    fn action(&self, _game: &Game) -> Option<String> {
+    fn action(&self, _game: &Game) -> Option<Action> {
         None
     }
 
@@ -210,12 +226,17 @@ pub struct Desk {
     pub follow: Follow,
     /// The actor the player chose.
     pub selected: Option<u64>,
+    /// Whom the action button is about while nobody is chosen: their name stands out like a chosen one's.
+    pub meant: Option<u64>,
     /// Who was chosen for the player, as the one of a quest. An attacker takes their place.
     pub offered: Option<u64>,
     /// What was said, with the seconds it still shows. It waits while a window or panels leave it no room.
     pub lines: VecDeque<(String, f32)>,
     /// Something is wrong and stays so: it is on the screen until this is `None` again.
     pub warning: Option<String>,
+    /// The player's own name, and their head as a picture once it is painted.
+    pub name: String,
+    pub portrait: Option<Arc<Picture>>,
     /// Where the player is; `None` before the first zone.
     pub zone: Option<Zone>,
     /// Draw the player's own body. A feature that puts them into a kart draws it itself.
@@ -238,6 +259,9 @@ impl Desk {
             stage: Stage::default(),
             follow,
             selected: None,
+            meant: None,
+            name: String::new(),
+            portrait: None,
             offered: None,
             lines: VecDeque::new(),
             warning: None,
@@ -255,6 +279,7 @@ impl Desk {
         self.screens.clear();
         self.modes = Modes::default();
         self.stage.clear();
+        self.meant = None;
         (self.selected, self.show_me, self.goals, self.ahead, self.given_up) = (None, true, false, None, None);
     }
 
@@ -273,7 +298,7 @@ impl Desk {
     }
 
     pub fn say(&mut self, line: impl Into<String>) {
-        const SHOWN_S: f32 = 9.0;
+        const SHOWN_S: f32 = 7.0;
         const MOST: usize = 6;
         /// (R) More than the rows that one line gets on a tablet.
         const LETTERS: usize = 600;

@@ -7,7 +7,7 @@ use crate::{
     scene::HudVertex,
 };
 use glam::Vec2;
-use std::{cell::RefCell, ops::Range, rc::Rc, sync::Arc};
+use std::{cell::RefCell, f32::consts::TAU, ops::Range, rc::Rc, sync::Arc};
 
 pub type Color = [f32; 4];
 pub const WHITE: Color = [1.0; 4];
@@ -164,6 +164,29 @@ pub struct Cut {
     pub edges: [f32; 4],
 }
 
+/// What the action button shows.
+pub struct Act<'a> {
+    pub word: &'a str,
+    pub picture: Option<Arc<Picture>>,
+    /// Seconds since it is there for this one.
+    pub age: f32,
+}
+
+/// The part of a shape inside a box, one side of that after the other.
+fn crop(mut shape: Vec<Vec2>, place: Rect) -> Vec<Vec2> {
+    let sides = [(Vec2::X, place.min.x), (Vec2::NEG_X, -place.max.x), (Vec2::Y, place.min.y), (Vec2::NEG_Y, -place.max.y)];
+    for (way, edge) in sides {
+        let deep = |at: Vec2| at.dot(way) - edge;
+        let next = shape.iter().skip(1).chain(shape.first());
+        shape = shape.iter().zip(next).flat_map(|(a, b)| {
+            let (from, to) = (deep(*a), deep(*b));
+            let cross = (from >= 0.0) != (to >= 0.0);
+            [(from >= 0.0).then_some(*a), cross.then(|| a.lerp(*b, from / (from - to)))]
+        }).flatten().collect();
+    }
+    shape
+}
+
 impl Hud {
     pub fn new(scale: f32, fonts: Rc<RefCell<Fonts>>) -> Self {
         Self { scale, fonts, layer: Layer::default(), clip: None, turn: None, shadow: true }
@@ -190,10 +213,14 @@ impl Hud {
             }
         };
         let [a, b, c, d] = [corner(false, false), corner(true, false), corner(false, true), corner(true, true)];
-        let first = self.layer.vertices.len() as u32;
-        self.layer.vertices.extend([a, b, c, c, b, d]);
         // A box or disc reads no picture, so it goes on with any run.
-        let plain = shape[0] == 0.0;
+        self.push(&[a, b, c, c, b, d], shape[0] == 0.0, picture);
+    }
+
+    fn push(&mut self, vertices: &[HudVertex], plain: bool, picture: Option<Arc<Picture>>) {
+        let first = self.layer.vertices.len() as u32;
+        self.layer.vertices.extend(vertices);
+        let end = self.layer.vertices.len() as u32;
         let same = |a: &Option<Arc<Picture>>, b: &Option<Arc<Picture>>| match (a, b) {
             (Some(a), Some(b)) => Arc::ptr_eq(a, b),
             (None, None) => true,
@@ -201,9 +228,9 @@ impl Hud {
         };
         match self.layer.runs.last_mut() {
             Some(run) if run.clip == self.clip && (plain || same(&run.picture, &picture)) => {
-                run.vertices.end = first + 6;
+                run.vertices.end = end;
             }
-            _ => self.layer.runs.push(Run { vertices: first..first + 6, picture, clip: self.clip }),
+            _ => self.layer.runs.push(Run { vertices: first..end, picture, clip: self.clip }),
         }
     }
 
@@ -333,6 +360,26 @@ impl Hud {
         self.quad([disc.center - r, disc.center + r], [Vec2::ZERO, Vec2::ONE], color, shape, Some(picture.clone()));
     }
 
+    /// The part of a picture lying at `place` that is inside a disc: a round window on something larger.
+    pub fn through(&mut self, disc: Disc, place: Rect, picture: &Arc<Picture>, color: Color) {
+        /// (R) Its edge lies under a frame.
+        const CORNERS: u8 = 40;
+        let around = (0..CORNERS).map(|i| disc.center + Vec2::from_angle(TAU * f32::from(i) / f32::from(CORNERS)) * disc.radius);
+        let shape = crop(around.collect(), place);
+        let size = place.size();
+        let vertex = |at: Vec2| HudVertex {
+            position: (at * self.scale).to_array(),
+            uv: ((at - place.min) / size).to_array(),
+            color,
+            shape: [3.0, 0.0, 0.0],
+        };
+        let fan = shape.windows(2).skip(1).flat_map(|pair| [shape[0], pair[0], pair[1]].map(vertex));
+        let vertices: Vec<_> = fan.collect();
+        if !vertices.is_empty() {
+            self.push(&vertices, false, Some(picture.clone()));
+        }
+    }
+
     /// A frame made from a picture; `scale` is the points of one of its texels.
     pub fn frame(&mut self, rect: Rect, picture: &Arc<Picture>, cut: Cut, scale: f32, color: Color) {
         let [left, top, right, bottom] = cut.edges;
@@ -376,15 +423,35 @@ impl Hud {
     }
 
     /// The stick, and jump and the action when they can be used.
-    pub fn controls(&mut self, screen: &Screen, input: &Input, act: &str) {
+    pub fn controls(&mut self, screen: &Screen, input: &Input, act: &Act) {
         let rest = screen.stick_rest();
         let (center, offset) = input.stick().unwrap_or((rest.center, Vec2::ZERO));
         self.knob(Disc { center, radius: STICK_RADIUS }, ROUND);
         self.knob(Disc { center: center + offset, radius: 25.0 }, [0.55, 0.76, 0.98, 0.65]);
         if input.buttons() {
             self.button(screen.jump(), "JUMP");
-            self.button(screen.act(), act);
+            self.act(screen.act(), act);
         }
+    }
+
+    /// The action button. With something to do it is bright, has a picture and jumps up once.
+    fn act(&mut self, place: Disc, act: &Act) {
+        let Some(picture) = &act.picture else {
+            return self.button(Disc { radius: place.radius * 0.84, ..place }, act.word);
+        };
+        // Up to a fifth larger and back, twice.
+        let hop = (act.age * 14.0).sin().max(0.0) * 0.22 * (1.0 - act.age / 0.45).clamp(0.0, 1.0);
+        let disc = Disc { radius: place.radius * (1.0 + hop), ..place };
+        self.disc(Disc { radius: disc.radius + 2.5, ..disc }, [0.10, 0.06, 0.0, 0.7], 0.0);
+        self.disc(disc, GOLD, 0.0);
+        let inner = Disc { radius: disc.radius - 3.5, ..disc };
+        self.disc(inner, [0.07, 0.36, 0.66, 1.0], 0.0);
+        let shine = Rect::around(inner.center - Vec2::new(0.0, inner.radius * 0.3), Vec2::splat(inner.radius * 1.4));
+        self.quad([shine.min, shine.max], [-Vec2::ONE, Vec2::ONE], [1.0, 1.0, 1.0, 0.35], [0.0, 1.0, 0.0], None);
+        let r = inner.radius;
+        self.picture(Rect::around(inner.center - Vec2::new(0.0, r * 0.2), Vec2::splat(r * 1.3)), picture, WHITE);
+        let wide = self.width(Face::Title, 1.0, act.word).max(0.1);
+        self.label(inner.center + Vec2::new(0.0, r * 0.62), Face::Title, (r * 0.46).min(r * 1.5 / wide), WHITE, act.word);
     }
 
     /// Lines in the middle of the screen, the first one larger.

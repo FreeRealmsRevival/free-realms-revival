@@ -3,8 +3,9 @@ use super::Tell;
 use crate::{
     feature::Game,
     hud::{GOLD, Rect, WHITE},
+    icons::Icon,
     look,
-    ui::{Entry, FAINT, GAP, ROW, TEXT, Ui},
+    ui::{Entry, GAP, ROW, TEXT, Ui},
 };
 use freerealms_net::wire::{
     server::name_filter::star,
@@ -17,9 +18,6 @@ use std::collections::VecDeque;
 const KEPT: usize = 120;
 /// The server drops the same words said again sooner (`social_chat::CHAT_SPEED_DUP_MS`, and a little).
 const AGAIN_S: f32 = 1.2;
-
-/// Size of the chat button.
-pub const BUTTON: Vec2 = Vec2::new(84.0, ROW);
 
 /// The channels of the server that work, in the order of the tabs. `Area` is missing: no area of the
 /// server has a channel. So is `MembersOnly`: nobody is told whether they are one.
@@ -88,10 +86,8 @@ impl Chat {
         // Beside the keyboard there is room for the line and for what was said, but not for the tabs.
         let writing = ui.covered() > 0.0;
         let named = TABS[self.tab.min(TABS.len() - 1)].1;
-        let mut body = ui.window(&if writing { format!("Chat: {named}") } else { "Chat".into() }, super::GRID);
-        if writing {
-            body.max.y = body.max.y.min(ui.open_room().max.y);
-        } else {
+        let (mut body, _) = ui.form(&if writing { format!("Chat: {named}") } else { "Chat".into() }, super::GRID);
+        if !writing {
             ui.tabs(body.top(ROW), &TABS.map(|tab| tab.1), &mut self.tab);
             body.top(GAP);
         }
@@ -135,22 +131,21 @@ impl Chat {
             self.send(game, channel, guild);
         }
         if let Some(missing) = missing {
-            ui.paragraph(body, FAINT, missing);
+            ui.empty(body, &Icon::file(super::PEOPLE), missing);
             return;
         }
         // The newest is at the top: a finger that opens this need not scroll first.
         let wide = body.size().x - 8.0;
         let shown: Vec<&Line> = self.lines.iter().rev().filter(|line| Self::shows(channel, line)).collect();
         if shown.is_empty() {
-            ui.paragraph(body, FAINT, "Nothing was said here yet. Never write your real name, your address or a password.");
+            ui.empty(body, &Icon::file(super::PEOPLE), "Nothing was said here yet. Never write your real name, your address or a password.");
         }
         let words: Vec<String> = shown.iter().map(|line| line.words(game.me())).collect();
         let highs: Vec<f32> = words.iter().map(|text| ui.measure(wide - 16.0, text).max(TEXT) + 14.0).collect();
         // Beside a few lines there is room for what counts everywhere.
         const CARE: &str = "Never write your real name, your address or a password. Tap a line to mute or report who said it.";
-        let high = ui.measure(wide, CARE);
-        if !shown.is_empty() && !writing && highs.iter().sum::<f32>() + high + GAP < body.size().y {
-            ui.paragraph(body.bottom(high), FAINT, CARE);
+        if !shown.is_empty() && !writing {
+            super::below(ui, body, highs.iter().sum(), CARE);
         }
         let place = body;
         ui.scroll("social.lines", body, highs.iter().sum(), |ui, mut content| {

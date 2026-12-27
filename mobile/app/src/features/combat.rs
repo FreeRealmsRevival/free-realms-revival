@@ -1,7 +1,7 @@
 //! Fighting, in the world and inside a battle: who is an enemy, the chosen target, the attack and the
 //! abilities with their energy and rest, health, and what every blow did.
 use crate::{
-    feature::{Feature, Game},
+    feature::{Action, Feature, Game},
     fonts::Face,
     hud::{Color, GOLD, Rect, WHITE},
     icons::Icon,
@@ -15,7 +15,7 @@ use freerealms_net::{
     wire::{
         Op,
         combat::{self, Ability, Blow, Cursor, News},
-        items::Items,
+        items::{self, Items},
         minigame,
         talk,
     },
@@ -27,8 +27,6 @@ use std::{
 };
 
 const RED: Color = [0.86, 0.16, 0.14, 1.0];
-const GREEN: Color = [0.25, 0.72, 0.28, 1.0];
-const BLUE: Color = [0.22, 0.48, 0.92, 1.0];
 const HURT: Color = [1.0, 0.42, 0.36, 1.0];
 const HEAL: Color = [0.55, 1.0, 0.55, 1.0];
 const DULL: Color = [0.85, 0.85, 0.85, 1.0];
@@ -368,30 +366,11 @@ impl Combat {
         }
     }
 
-    /// The player's own health and energy at the bottom.
-    fn vitals(&self, ui: &mut Ui) {
-        let Some((now, most)) = self.health.filter(|(_, most)| *most > 0) else { return };
-        let full = now >= most && self.energy.is_none_or(|(now, most)| now >= most);
-        if self.bar.iter().all(Option::is_none) && full || full && !self.fighting {
-            return;
-        }
-        let wide = (ui.screen.size.x - 420.0).clamp(130.0, 260.0);
-        let mut place = ui.slot(Edge::Bottom, Vec2::new(wide, 32.0));
-        // On a phone the button for the next enemy is in the way of the middle.
-        let next = switch(&ui.screen);
-        let over = (place.max.x - (next.center.x - next.radius - GAP)).max(0.0);
-        (place.min.x, place.max.x) = (place.min.x - over, place.max.x - over);
-        ui.bar(place.top(17.0), now as f32 / most as f32, GREEN, &format!("{now} / {most}"));
-        place.top(3.0);
-        if let Some((now, most)) = self.energy.filter(|(_, most)| *most > 0) {
-            ui.bar(place.top(12.0), now as f32 / most as f32, BLUE, &format!("{now}"));
-        }
-    }
-
-    fn buttons(&mut self, game: &mut Game, ui: &mut Ui) {
+    /// The abilities under the thumb, in a fight and where one is near. Whether they are there.
+    fn buttons(&mut self, game: &mut Game, ui: &mut Ui) -> bool {
         let near = self.near(game, LOOK);
         if !game.input.buttons() || self.bar.is_empty() || !self.fighting && near.is_empty() {
-            return;
+            return false;
         }
         if let Some(thing) = game.desk.selected.filter(|guid| self.usable(game, *guid)) {
             self.thing = Some(thing);
@@ -437,6 +416,67 @@ impl Combat {
             self.stop(game);
             game.desk.selected = Some(thing);
             tap(game, Key::Act);
+        }
+        true
+    }
+
+    /// The bar at the bottom: what of the bag is at hand, and before it the first abilities of the job while they
+    /// do not lie under the thumb.
+    fn tray(&mut self, game: &mut Game, ui: &mut Ui, arc: bool) {
+        /// The abilities that the original's bar has.
+        const FIRST: usize = 4;
+        const BETWEEN: f32 = 5.0;
+        const PAD: f32 = 5.0;
+        // Who drives or plays a game uses nothing of it.
+        if !matches!(game.desk.mode(), Mode::Walk | Mode::Fight) {
+            return;
+        }
+        let calm = !arc && game.desk.mode() == Mode::Walk;
+        let abilities: Vec<_> = (0..FIRST).filter(|_| calm).filter_map(|slot| Some((slot, self.ability(slot)?))).collect();
+        let things: Vec<_> = self.items.bar.iter().enumerate().filter(|(_, slot)| !slot.is_empty()).collect();
+        let count = abilities.len() + things.len();
+        if count == 0 {
+            return;
+        }
+        let part = if abilities.is_empty() || things.is_empty() { 0.0 } else { GAP };
+        let long = |side: f32| count as f32 * (side + BETWEEN) - BETWEEN + part + 2.0 * PAD;
+        let side = [ROW, 40.0, 37.0].into_iter().find(|side| long(*side) <= ui.between_thumbs()).unwrap_or(34.0);
+        let place = ui.slot(Edge::Bottom, Vec2::new(long(side), side + 2.0 * PAD));
+        ui.cover(place);
+        ui.hud.glass(place, 0.45);
+        let mut row = place.shrink(PAD);
+        let mut cell = || {
+            let cell = row.left(side);
+            row.left(BETWEEN);
+            Disc { center: cell.center(), radius: side * 0.5 }
+        };
+        let mut used = None;
+        for (slot, ability) in &abilities {
+            let name = label(ability.name, "Ability");
+            if ui.round(cell(), Some(&Icon::Image(ability.icon)), &name, 0.0) {
+                used = Some(*slot);
+            }
+        }
+        let mut request = None;
+        for (at, slot) in things {
+            let mut disc = cell();
+            disc.center.x += part;
+            // What the server has switched off looks like one that still waits.
+            let wait = if slot.enabled { slot.wait() } else { 1.0 };
+            let name = text(slot.name).unwrap_or_default();
+            let pressed = ui.round(disc, Some(&Icon::item(slot.icon, slot.tint, 0)), &name, wait);
+            if slot.count > 1 {
+                ui.count(Rect::around(disc.center, Vec2::splat(side)), slot.count as u32);
+            }
+            if pressed && wait == 0.0 {
+                request = Some(items::use_bar(at, game.me()));
+            }
+        }
+        if let Some(request) = request {
+            game.send(&request);
+        }
+        if let Some(slot) = used {
+            self.strike(game, slot);
         }
     }
 
@@ -666,14 +706,17 @@ impl Feature for Combat {
         true
     }
 
-    fn action(&self, game: &Game) -> Option<String> {
+    fn action(&self, game: &Game) -> Option<Action> {
         let chosen = game.desk.selected.and_then(|guid| self.foe(guid));
+        let fight = || Action { word: "Fight".into(), icon: Some(Icon::file("icon_UI_context_fight01_64.dds")), ..Action::default() };
         if chosen.is_some_and(Foe::starts) {
-            return Some("FIGHT".into());
+            let person = game.desk.selected.and_then(|guid| game.person(guid));
+            let name = person.map_or_else(String::new, |person| person.actor.shown());
+            return Some(Action { name, who: game.desk.selected, ..fight() });
         }
         let ready = chosen.is_some_and(Foe::fights) || game.desk.selected.is_none() && !self.near(game, LOOK).is_empty();
         // The button with the picture of the attack lies over it.
-        ready.then(|| if self.ability(0).is_some() { String::new() } else { "FIGHT".into() })
+        ready.then(|| if self.ability(0).is_some() { Action::default() } else { fight() })
     }
 
     fn act(&mut self, game: &mut Game) -> bool {
@@ -710,8 +753,8 @@ impl Feature for Combat {
                 ui.line(place, Face::Title, 17.0, WHITE, &line, 0.5);
             }
         }
-        self.vitals(ui);
-        self.buttons(game, ui);
+        let arc = self.buttons(game, ui);
+        self.tray(game, ui, arc);
         for float in &self.floats {
             let Some(at) = game.view.point(float.at + Vec3::Y * float.age * 0.9) else { continue };
             let [r, g, b, _] = float.color;

@@ -11,10 +11,10 @@ use crate::{
     icons::Icon,
     input::{Disc, Mode},
     stage::On,
-    ui::{Edge, FAINT, GAP, ROW, TEXT, Ui},
+    ui::{FAINT, GAP, ROW, TEXT, Ui},
 };
 use freerealms_net::{
-    Event, text,
+    ActorKind, Event, text,
     wire::{
         Op,
         map::{self, Kind, Place},
@@ -116,20 +116,25 @@ fn dot(ui: &mut Ui, at: Vec2, radius: f32, color: Color) {
 
 impl Map {
     /// The player, the goal and the way to it, over a map drawn before.
-    fn overlay(&self, game: &Game, ui: &mut Ui, rect: Rect, look: Look) {
+    /// `round`: in a round window as wide as the box.
+    fn overlay(&self, game: &Game, ui: &mut Ui, rect: Rect, look: Look, round: bool) {
+        let (middle, radius) = (rect.center(), rect.size().x * 0.5);
         let outside = ui.hud.clip.replace(rect);
         for part in self.path.windows(2) {
             let (a, b) = (look.screen(rect, part[0]), look.screen(rect, part[1]));
             let steps = (a.distance(b) / 5.0).ceil().clamp(1.0, 60.0);
             for i in 0..steps as u32 {
                 let at = a.lerp(b, i as f32 / steps);
-                ui.hud.disc(Disc { center: at, radius: 1.5 }, GOAL, 0.0);
+                if !round || at.distance(middle) < radius - 3.0 {
+                    ui.hud.disc(Disc { center: at, radius: 1.5 }, GOAL, 0.0);
+                }
             }
         }
         if let Some(goal) = goal(game) {
             // A goal beyond the edge shows there.
             let inside = rect.shrink(9.0);
-            let at = look.screen(rect, goal).clamp(inside.min, inside.max);
+            let at = look.screen(rect, goal);
+            let at = if round { middle + (at - middle).clamp_length_max(radius - 7.0) } else { at.clamp(inside.min, inside.max) };
             dot(ui, at, 6.0, GOAL);
         }
         let me = look.screen(rect, game.player.feet);
@@ -160,20 +165,31 @@ impl Map {
 
     fn small(&self, game: &mut Game, ui: &mut Ui) {
         let side = if ui.compact() { 104.0 } else { 150.0 };
-        let rect = ui.slot(Edge::TopRight, Vec2::splat(side));
+        let place = ui.dial(side);
+        // The ring of the original, whose north stands out of it.
+        let rect = Rect::around(place.center(), Vec2::splat(side * 0.94));
+        let (middle, radius) = (rect.center(), rect.size().x * 0.5);
         let look = Look { middle: Vec2::new(game.player.feet.x, game.player.feet.z), metres: SMALL };
-        ui.hud.rounded(rect.shrink(-2.0), 5.0, RIM);
-        self.tiles.draw(ui, rect, look);
-        let outside = ui.hud.clip.replace(rect);
+        ui.hud.disc(Disc { center: middle, radius: radius + 1.0 }, [0.10, 0.20, 0.28, 1.0], 0.0);
+        self.tiles.through(ui, Disc { center: middle, radius }, look);
         for place in &self.places {
             let at = look.screen(rect, Vec3::from(place.at));
-            if rect.holds(at) {
+            if at.distance(middle) < radius - 6.0 {
                 ui.icon(Rect::around(at, Vec2::splat(20.0)), &icon(place));
             }
         }
-        ui.hud.clip = outside;
-        self.overlay(game, ui, rect, look);
-        if ui.tapped(rect) {
+        for person in game.cast.people().filter(|person| person.actor.kind == ActorKind::Player) {
+            let at = look.screen(rect, person.feet);
+            if at.distance(middle) < radius - 6.0 {
+                dot(ui, at, 3.0, [0.35, 0.80, 1.0, 1.0]);
+            }
+        }
+        self.overlay(game, ui, rect, look, true);
+        match ui.picture(&Icon::file("ui_hud_minimap_front_north.dds")) {
+            Some(ring) => ui.hud.picture(place, &ring, WHITE),
+            None => ui.hud.disc(Disc { center: middle, radius: radius + 2.0 }, RIM, 3.0),
+        }
+        if ui.touch(place, "Map", |_, _| {}) {
             game.open(ATLAS);
         }
     }
@@ -231,7 +247,7 @@ impl Map {
             }
         }
         ui.hud.clip = outside;
-        self.overlay(game, ui, body, look);
+        self.overlay(game, ui, body, look, false);
         if let Some((_, id)) = nearest {
             self.chosen = Some(id);
         }

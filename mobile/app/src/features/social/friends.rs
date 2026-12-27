@@ -2,6 +2,7 @@
 use super::{Sure, Tell};
 use crate::{
     feature::Game,
+    icons::Icon,
     ui::{Entry, FAINT, GAP, ROW, TEXT, Ui},
 };
 use freerealms_net::wire::{
@@ -143,9 +144,11 @@ impl Circle {
     }
 
     pub fn screen(&mut self, game: &mut Game, ui: &mut Ui, tell: &mut Tell) {
-        let mut body = ui.window("Friends", super::GRID);
-        ui.tabs(body.top(ROW), &["Near", "Friends", "Group", "Not heard"], &mut self.tab);
-        body.top(GAP);
+        let (mut body, writing) = ui.form("Friends", super::GRID);
+        if !writing {
+            ui.tabs(body.top(ROW), &["Near", "Friends", "Group", "Not heard"], &mut self.tab);
+            body.top(GAP);
+        }
         let mut foot = body.bottom(ROW);
         body.bottom(GAP);
         // A name, a word about them, their guid.
@@ -178,14 +181,11 @@ impl Circle {
             }
         };
         if rows.is_empty() {
-            ui.paragraph(body, FAINT, empty);
+            ui.empty(body, &Icon::file(super::PEOPLE), empty);
         } else if self.tab != 3 {
             // Beside a short list there is room to say what can be done with it.
             const HELP: &str = "Tap a name to whisper, trade, or see what they wear.";
-            let high = ui.measure(body.size().x, HELP);
-            if rows.len() as f32 * (ROW + 2.0) + high + GAP < body.size().y {
-                ui.paragraph(body.bottom(high), FAINT, HELP);
-            }
+            super::below(ui, body, rows.len() as f32 * (ROW + 2.0), HELP);
         }
         ui.list("social.people", body, rows.len(), ROW + 2.0, |ui, i, row| {
             let (guid, name, what) = &rows[i];
@@ -214,6 +214,7 @@ impl Circle {
         let label = if self.tab == 1 { "Ask to be friends" } else { "Invite" };
         if ui.main_if(ready, ask, label) || done && ready {
             let name = std::mem::take(&mut self.name);
+            ui.stop_writing();
             game.send(&if self.tab == 1 {
                 social::add_friend(name.trim())
             } else {

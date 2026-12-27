@@ -142,6 +142,8 @@ pub struct Memory {
     slots: Vec<Rect>,
     /// How far down the buttons of the top right corner go: in the last frame, and in this one.
     corner: [f32; 2],
+    /// How much of the width the round map in that corner takes, in the same way.
+    dial: [f32; 2],
 }
 
 impl Memory {
@@ -189,6 +191,7 @@ impl Memory {
         self.slots.clear();
         // Under a window nothing stands there. What comes back after it is not to jump.
         let [before, now] = self.corner;
+        self.dial = [if now > 0.0 { self.dial[1] } else { self.dial[0] }, 0.0];
         self.corner = [if now > 0.0 { now } else { before }.max(ROW), 0.0];
     }
 
@@ -392,12 +395,15 @@ impl<'a> Ui<'a> {
     /// the jump button: buttons that do not fit in the corner go on in a second row, what does not fit at
     /// the right in a second column, and what is too large gets less than it asked for.
     pub fn slot(&mut self, edge: Edge, size: Vec2) -> Rect {
-        /// (R) The part of the width that the corner's buttons may take from the middle.
+        /// (R) The part of the width that the corner's buttons may take from the middle; less beside a map.
         const CORNER: f32 = 0.34;
+        const BESIDE: f32 = 0.25;
         let safe = self.safe();
+        let dial = self.memory.dial[0];
         let top = safe.min.y + self.memory.corner[0] + GAP;
         let (jump, slack) = (self.screen.jump(), 1.2);
         let (room, corner) = match edge {
+            Edge::TopRight if dial > 0.0 => (Vec2::new((safe.size().x * BESIDE).max(3.0 * ROW + 2.0 * GAP), safe.size().y), true),
             Edge::TopRight => (Vec2::new(safe.size().x * CORNER, safe.size().y), true),
             Edge::Right => (Vec2::new(safe.size().x, jump.center.y - jump.radius * slack - top), false),
             Edge::Top | Edge::Bottom => (safe.size(), false),
@@ -413,17 +419,80 @@ impl<'a> Ui<'a> {
         used.along += long + GAP;
         used.thick = used.thick.max(thick);
         let min = match edge {
-            Edge::TopRight => Vec2::new(safe.max.x - along - size.x, safe.min.y + across),
+            Edge::TopRight => Vec2::new(safe.max.x - dial - along - size.x, safe.min.y + across),
             Edge::Top => Vec2::new(safe.center().x - size.x * 0.5, safe.min.y + along),
             Edge::Right => Vec2::new(safe.max.x - across - size.x, top + along),
-            Edge::Bottom => Vec2::new(safe.center().x - size.x * 0.5, safe.max.y - along - size.y),
+            Edge::Bottom => {
+                // Between the thumbs, where it fits there.
+                let (left, right) = self.thumbs();
+                let middle = safe.center().x - size.x * 0.5;
+                let x = if right - left >= size.x { middle.clamp(left, right - size.x) } else { middle };
+                Vec2::new(x, safe.max.y - along - size.y)
+            }
         };
-        let place = Rect::new(min.min(safe.max - size).max(safe.min), size);
+        let mut place = Rect::new(min.min(safe.max - size).max(safe.min), size);
+        if edge == Edge::Top {
+            place = self.beside(place);
+            self.edges[edge as usize].along = place.max.y - safe.min.y + GAP;
+        }
         if corner {
             self.memory.corner[1] = self.memory.corner[1].max(place.max.y - safe.min.y);
         }
         self.memory.slots.push(place);
         place
+    }
+
+    /// A place at the top clear of what stands at its sides: moved over a little, or down under it.
+    fn beside(&self, place: Rect) -> Rect {
+        let middle = place.center().x;
+        let others = || self.memory.slots.iter().filter(|other| other.shrink(-GAP * 0.5).meets(&Rect { min: Vec2::new(0.0, place.min.y), max: Vec2::new(self.screen.size.x, place.max.y) }));
+        let left = others().filter(|other| other.center().x < middle).map(|other| other.max.x + GAP).fold(self.safe().min.x, f32::max);
+        let right = others().filter(|other| other.center().x >= middle).map(|other| other.min.x - GAP).fold(self.safe().max.x, f32::min);
+        let size = place.size();
+        if right - left >= size.x {
+            return Rect::new(Vec2::new(place.min.x.clamp(left, right - size.x), place.min.y), size);
+        }
+        let low = others().filter(|other| other.meets(&place)).map(|other| other.max.y + GAP).fold(place.min.y, f32::max);
+        Rect::new(Vec2::new(place.min.x, low), size)
+    }
+
+    /// Where the left thumb's place ends and the right one's begins.
+    fn thumbs(&self) -> (f32, f32) {
+        let (stick, act) = (self.screen.stick_rest(), self.screen.act());
+        (stick.center.x + stick.radius + GAP, act.center.x - act.radius - GAP)
+    }
+
+    pub fn between_thumbs(&self) -> f32 {
+        let (left, right) = self.thumbs();
+        right - left
+    }
+
+    /// The place of the round map in the top right corner; the buttons stand at its left.
+    pub fn dial(&mut self, side: f32) -> Rect {
+        let safe = self.safe();
+        let place = Rect::new(Vec2::new(safe.max.x - side, safe.min.y), Vec2::splat(side));
+        self.memory.dial[1] = side + GAP;
+        self.memory.corner[1] = self.memory.corner[1].max(side);
+        self.memory.slots.push(place);
+        place
+    }
+
+    /// The place that was given out last.
+    pub fn last(&self) -> Rect {
+        self.memory.slots.last().copied().unwrap_or(self.safe())
+    }
+
+    /// A round button of the group beside the map, with how much of it is new.
+    pub fn dock(&mut self, label: &str, icon: &Icon, new: u32) -> bool {
+        let place = self.slot(Edge::TopRight, Vec2::splat(ROW));
+        let pressed = self.round(Disc { center: place.center(), radius: ROW * 0.5 - 1.0 }, Some(icon), label, 0.0);
+        if new > 0 {
+            let mark = Disc { center: Vec2::new(place.max.x - 6.0, place.min.y + 7.0), radius: 9.0 };
+            self.hud.disc(Disc { radius: 10.5, ..mark }, WHITE, 0.0);
+            self.hud.disc(mark, [0.85, 0.12, 0.10, 1.0], 0.0);
+            self.line(Rect::around(mark.center, Vec2::splat(18.0)), Face::Bold, 11.0, WHITE, &new.min(99).to_string(), 0.5);
+        }
+        pressed
     }
 
     // --- fingers ---
@@ -530,6 +599,27 @@ impl<'a> Ui<'a> {
         lines.len() as f32 * TEXT * 1.35
     }
 
+    /// What a place says that has nothing to show, or little: a picture and a line below it, in the middle.
+    pub fn empty(&mut self, rect: Rect, icon: &Icon, text: &str) {
+        /// (R)
+        const PICTURE: f32 = 72.0;
+        let wide = rect.size().x.min(440.0);
+        let lines = self.hud.wrap(Face::Body, TEXT, text, wide);
+        let words = lines.len() as f32 * TEXT * 1.35;
+        // Without room for both the words are what counts.
+        let side = PICTURE.min(rect.size().y - words - GAP);
+        let side = if side < 32.0 { 0.0 } else { side };
+        let mut place = Rect::around(rect.center(), Vec2::new(wide, (side + GAP + words).min(rect.size().y)));
+        if side > 0.0 {
+            let row = place.top(side);
+            self.icon(Rect::around(row.center(), Vec2::splat(side)), icon);
+            place.top(GAP);
+        }
+        for line in &lines {
+            self.line(place.top(TEXT * 1.35), Face::Body, TEXT, FAINT, line, 0.5);
+        }
+    }
+
     /// The height a paragraph needs.
     pub fn measure(&self, wide: f32, text: &str) -> f32 {
         self.hud.wrap(Face::Body, TEXT, head(text, PARAGRAPH), wide).len() as f32 * TEXT * 1.35
@@ -614,6 +704,26 @@ impl<'a> Ui<'a> {
         head.right(ROW);
         self.line(head, Face::Title, TITLE, GOLD, title, 0.5);
         body
+    }
+
+    /// A window with a line to write in at its lower end. While the keyboard is up the window is what that
+    /// leaves of the screen, with its title in a smaller line; the second value says so. Then a screen
+    /// shows the line, its button and one text, and nothing else.
+    pub fn form(&mut self, title: &str, size: Vec2) -> (Rect, bool) {
+        if self.covered() == 0.0 {
+            return (self.window(title, size), false);
+        }
+        let screen = Rect { min: Vec2::ZERO, max: self.screen.size };
+        self.hud.rect(screen, [0.0, 0.0, 0.0, 0.45]);
+        let open = self.open_room();
+        self.panel(open);
+        let mut body = Rect { min: open.min + Vec2::new(12.0, 8.0), max: open.max - Vec2::new(12.0, 18.0) };
+        let back = body.left(ROW).top(ROW);
+        self.back |= look::back(self, back);
+        body.left(GAP);
+        self.line(body.top(20.0), Face::Title, 16.0, GOLD, title, 0.0);
+        body.top(4.0);
+        (body, true)
     }
 
     // --- things to press ---

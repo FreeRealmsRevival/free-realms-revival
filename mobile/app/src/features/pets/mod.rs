@@ -9,9 +9,9 @@ use crate::{
     fonts::Face,
     hud::{GOLD, Rect, WHITE},
     icons::Icon,
-    input::Disc,
+    input::{Disc, Mode},
     stage::{On, Shape, Shot},
-    ui::{Edge, FAINT, GAP, ROW, Ui},
+    ui::{FAINT, GAP, ROW, Ui},
 };
 use draw::{Drawing, Grade, Shapes};
 use freerealms_net::{
@@ -835,9 +835,9 @@ impl Feature for Pets {
     }
 
     fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
-        let Some((pet, _)) = self.out else { return };
-        let place = ui.slot(Edge::TopRight, Vec2::new(64.0, ROW));
-        if ui.button(place, "Pet") {
+        let Some((pet, _)) = self.out.filter(|_| game.desk.mode() == Mode::Walk && !game.desk.goals) else { return };
+        let icon = self.pets.iter().find(|one| one.id == pet).map_or_else(|| Icon::file("icon_ui_gamedock_pets_64.dds"), |one| Icon::Set(one.icon));
+        if ui.dock("Pet", &icon, 0) {
             self.chosen = pet;
             game.open(PET);
         }

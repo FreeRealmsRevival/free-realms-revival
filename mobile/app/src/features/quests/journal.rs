@@ -7,6 +7,7 @@ use super::{
 use crate::{
     fonts::Face,
     hud::{GOLD, WHITE},
+    icons::Icon,
     ui::{FAINT, GAP, ROW, TEXT, Ui},
 };
 use glam::Vec2;
@@ -43,7 +44,7 @@ impl Journal {
             let rows = names.len();
             ui.list("quests.finished", list, rows, ROW, |ui, i, row| _ = ui.item(row, None, &title(names[i]), ""));
             let text = if rows == 0 { "You have not finished a quest yet." } else { "Well done!" };
-            ui.line(body, Face::Body, TEXT, FAINT, text, 0.5);
+            ui.empty(body, &Icon::file("icon_ui_gamedock_quests.dds"), text);
             return None;
         }
         let followed = match book.now() {

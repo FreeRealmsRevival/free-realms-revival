@@ -24,6 +24,7 @@ use std::{
     f32::consts::{PI, TAU},
 };
 
+const CONDO: i32 = 38460;
 const HOUSES: &str = "main";
 const TRAY: &str = "furniture";
 const OPTIONS: &str = "options";
@@ -579,7 +580,7 @@ impl Housing {
         }
         let Some(houses) = self.houses.as_ref().filter(|houses| !houses.is_empty()) else {
             let words = if game.client.is_none() { "Not connected." } else { "Looking for your houses..." };
-            return ui.text(body.top(ROW), FAINT, words);
+            return ui.empty(body, &Icon::Image(CONDO), words);
         };
         let (here, entering) = (self.home.as_ref().map(|home| home.id), self.entering.map(|(id, _)| id));
         let mut go = None;
@@ -618,7 +619,7 @@ impl Housing {
         // The walls and floors begin with what the house was built with.
         let own = usize::from(self.tab > 0);
         if wares.is_empty() && own == 0 {
-            ui.paragraph(body, FAINT, EMPTY);
+            ui.empty(body, &Icon::Image(CONDO), EMPTY);
             return;
         }
         if own > 0 {
@@ -882,10 +883,20 @@ impl Feature for Housing {
         let Some(home) = &self.home else { return };
         let names: &[&str] =
             if home.editing { &["Furniture", "Undo", "Options", "Done"] } else { &["Decorate", "Leave"] };
-        // Down the side: what the server says stands at the top.
+        /// (R)
+        const WIDE: f32 = 84.0;
+        // Who decorates needs the middle for the furniture.
+        let mut row = home.editing.then(|| ui.slot(Edge::Top, Vec2::new(4.0 * (WIDE + GAP) - GAP, ROW)));
         let mut pressed = "";
         for name in names {
-            let place = ui.slot(Edge::Right, Vec2::new(84.0, ROW));
+            let place = match &mut row {
+                Some(row) => {
+                    let place = row.left(WIDE);
+                    row.left(GAP);
+                    place
+                }
+                None => ui.slot(Edge::Right, Vec2::new(WIDE, ROW)),
+            };
             if ui.button_if(*name != "Undo" || !self.steps.is_empty(), place, name) {
                 pressed = name;
             }
@@ -922,8 +933,6 @@ impl Feature for Housing {
     }
 
     fn menu(&self) -> Option<Entry> {
-        /// The picture of the first house.
-        const CONDO: i32 = 38460;
         Some(Entry { label: "Houses", icon: Icon::Image(CONDO), screen: HOUSES })
     }
 }

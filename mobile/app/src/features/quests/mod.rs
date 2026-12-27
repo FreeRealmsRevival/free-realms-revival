@@ -10,7 +10,7 @@ use crate::{
     fonts::Face,
     hud::{GOLD, Rect, WHITE},
     icons::Icon,
-    input::Mode,
+    input::{Disc, Mode},
     ui::{Edge, FAINT, GAP, ROW, TEXT, Ui},
 };
 use freerealms_net::{
@@ -51,6 +51,8 @@ enum Card {
 
 #[derive(Default)]
 pub struct Quests {
+    /// The reminder shows no more than a name.
+    folded: bool,
     book: Book,
     journal: Journal,
     signs: Signs,
@@ -219,13 +221,42 @@ impl Quests {
         };
         let way = self.signs.target.map(|target| way(game, target.place));
         let wide = if ui.compact() { 200.0 } else { 240.0 };
-        let words = ui.measure(wide - 2.0 * PAD, &line).min(5.0 * TEXT * 1.35);
+        // All of it stands in the journal, which a tap opens.
+        let most = if ui.compact() { 3 } else { 5 };
+        let mut rows = ui.hud.wrap(Face::Body, TEXT, &line, wide - 2.0 * PAD - 12.0);
+        if rows.len() > most {
+            rows.truncate(most);
+            rows[most - 1].push_str("...");
+        }
+        let line = rows.join("\n");
+        let words = ui.measure(wide - 2.0 * PAD, &line);
         let high = 20.0 + words + if way.is_some() { 18.0 } else { 0.0 } + 2.0 * PAD;
-        let rect = ui.slot(Edge::Right, Vec2::new(wide, high));
+        let rect = ui.slot(Edge::Right, Vec2::new(wide, if self.folded { ROW - 8.0 } else { high }));
         ui.hud.glass(rect, 0.62);
-        let tapped = ui.tapped(rect);
+        // The corner folds it to its name, and that opens it again.
+        let corner = Rect { min: Vec2::new(rect.max.x - ROW, rect.min.y), max: Vec2::new(rect.max.x, rect.min.y + (ROW - 8.0)) };
+        let fold = ui.touch(corner, if self.folded { "Unfold" } else { "Fold" }, |ui, _| {
+            let up = if self.folded { -1.0 } else { 1.0 };
+            let tip = corner.center() + Vec2::new(8.0, -3.0 * up);
+            for i in 0u8..=5 {
+                let step = f32::from(i) * 1.2;
+                for side in [-step, step] {
+                    ui.hud.disc(Disc { center: tip + Vec2::new(side, step * up), radius: 1.5 }, WHITE, 0.0);
+                }
+            }
+        });
+        self.folded ^= fold;
+        let tapped = !fold && ui.tapped(rect);
         let mut body = rect.shrink(PAD);
-        ui.line(body.top(20.0), Face::Bold, TEXT, GOLD, &name, 0.0);
+        let mut head = body.top(20.0);
+        head.right(24.0);
+        ui.line(head, Face::Bold, TEXT, GOLD, &name, 0.0);
+        if self.folded && !fold {
+            if tapped {
+                self.folded = false;
+            }
+            return;
+        }
         ui.paragraph(body.top(words), WHITE, &line);
         if let Some(way) = way {
             ui.line(body, Face::Bold, 13.0, FAINT, &way, 0.0);

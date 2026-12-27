@@ -5,6 +5,7 @@ use crate::{
     fonts::Face,
     hud::{GOLD, Rect, WHITE},
     icons::Icon,
+    input::Mode,
     library::Library,
     ui::{FAINT, GAP, ROW, TEXT, Ui},
 };
@@ -320,7 +321,7 @@ impl Rewards {
 }
 
 fn empty(ui: &mut Ui, body: Rect, text: &str) {
-    ui.line(body, Face::Body, TEXT, FAINT, text, 0.5);
+    ui.empty(body, &Icon::file("icon_ui_gamedock_collections.dds"), text);
 }
 
 impl Feature for Rewards {
@@ -437,6 +438,15 @@ impl Feature for Rewards {
 
     fn closed(&mut self, _: &mut Game, _: &'static str) {
         (self.asked, self.sure) = (false, false);
+    }
+
+    /// Only while something waits.
+    fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
+        let calm = game.desk.mode() == Mode::Walk && !game.desk.goals && !self.gifts.is_empty();
+        if calm && ui.dock("Gifts", &Icon::file("icon_ui_claim_gift_64.dds"), self.gifts.len() as u32) {
+            self.tab = 3;
+            game.open(MAIN);
+        }
     }
 
     fn menu(&self) -> Option<Entry> {

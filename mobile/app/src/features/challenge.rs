@@ -1,10 +1,11 @@
 //! Timed challenges in the open world: the clock, the way to the next place, and the things to take
 //! or use. The start, the goals, Quit and the result are the common windows of `movie`.
 use crate::{
-    feature::{Feature, Game},
+    feature::{Action, Feature, Game},
     features::finger,
     fonts::Face,
     hud::{GOLD, WHITE},
+    icons::Icon,
     input::Key,
     stage::{On, Shape},
     ui::{Edge, Ui},
@@ -185,8 +186,13 @@ impl Feature for Challenge {
         true
     }
 
-    fn action(&self, game: &Game) -> Option<String> {
-        self.at_hand(game).filter(|_| self.on()).map(|_| "TAKE".into())
+    fn action(&self, game: &Game) -> Option<Action> {
+        self.at_hand(game).filter(|_| self.on()).map(|guid| Action {
+            word: "Take".into(),
+            icon: Some(Icon::file("icon_UI_context_collect01_64.dds")),
+            who: Some(guid),
+            ..Action::default()
+        })
     }
 
     fn act(&mut self, game: &mut Game) -> bool {

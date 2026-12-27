@@ -5,7 +5,8 @@ use super::GRID;
 use crate::{
     age::{self, Answer, Gate},
     fonts::Face,
-    hud::{GOLD, WHITE},
+    hud::{GOLD, Rect, WHITE},
+    icons::Icon,
     ui::{Entry, FAINT, GAP, ROW, TEXT, Ui},
     worlds::{self, Book, Details, Known, Trip},
 };
@@ -182,9 +183,22 @@ impl Join {
     // --- the question ---
 
     fn ask(&mut self, ui: &mut Ui) -> (Step, bool) {
-        let mut body = ui.window("One question first", Vec2::new(560.0, 400.0));
+        let (mut body, writing) = ui.form("One question first", Vec2::new(560.0, 400.0));
         let mut buttons = body.bottom(ROW);
         body.bottom(GAP);
+        if writing {
+            let next = buttons.right(160.0);
+            buttons.right(GAP);
+            let done = ui.entry("social.year", buttons, &mut self.year, "Year", 4, (Entry::Number, TEXT));
+            let year = age::birth_year(self.month, &self.year, age::today());
+            let month = self.month.checked_sub(1).and_then(|month| MONTHS.get(month as usize));
+            let words = month.map_or("Choose the month after this.".into(), |month| format!("{month}, and which year?"));
+            ui.paragraph(body, WHITE, &format!("{words} The month and year are not saved and not sent to anyone."));
+            return match year.filter(|_| ui.main_if(year.is_some(), next, "Next") || done) {
+                Some(year) => (Step::Check(year), false),
+                None => (Step::Ask, false),
+            };
+        }
         ui.line(body.top(22.0), Face::Bold, 16.0, WHITE, "Which month and year were you born?", 0.0);
         body.top(4.0);
         let across = if body.size().x > 540.0 { 6 } else { 4 };
@@ -256,7 +270,7 @@ impl Join {
         let mut next = Step::List;
         if worlds.is_empty() {
             let text = "Do you know somebody who runs a Free Realms world? Ask them for its join details, then press Add a world. You get your own characters there. Your own world stays as it is.";
-            ui.paragraph(body, WHITE, text);
+            ui.empty(body, &Icon::file(super::PEOPLE), text);
         }
         ui.list("social.worlds", body, worlds.len(), ROW + 4.0, |ui, i, row| {
             let world = &worlds[i];
@@ -306,17 +320,28 @@ impl Join {
     }
 
     fn add(&mut self, ui: &mut Ui) -> Step {
-        let mut body = ui.window("Add a world", Vec2::new(620.0, 280.0));
+        const WHAT: &str = "Paste the join details that the owner of the world sent you: its address and its server identity.";
+        let (mut body, writing) = ui.form("Add a world", Vec2::new(620.0, 280.0));
         let mut buttons = body.bottom(ROW);
-        let high = ui.paragraph(body, WHITE, "Paste the join details that the owner of the world sent you: its address and its server identity.");
-        body.top(high + GAP);
-        let done = ui.entry("social.details", body.top(ROW), &mut self.pasted, "Realm address: ...", PASTED, (Entry::Word, TEXT));
-        body.top(GAP);
-        ui.paragraph(body, GOLD, &self.error);
-        if ui.button(buttons.left(140.0), "Go back") {
+        let next = buttons.right(160.0);
+        buttons.right(GAP);
+        let line = if writing {
+            let wrong = !self.error.is_empty();
+            ui.paragraph(body, if wrong { GOLD } else { WHITE }, if wrong { &self.error } else { WHAT });
+            buttons
+        } else {
+            let high = ui.paragraph(body, WHITE, WHAT);
+            body.top(high + GAP);
+            let line = body.top(ROW);
+            body.top(GAP);
+            ui.paragraph(body, GOLD, &self.error);
+            line
+        };
+        let done = ui.entry("social.details", line, &mut self.pasted, "Realm address: ...", PASTED, (Entry::Word, TEXT));
+        if !writing && ui.button(buttons.left(140.0), "Go back") {
             return Step::List;
         }
-        if !(ui.main_if(!self.pasted.trim().is_empty(), buttons.right(160.0), "Next") || done) {
+        if !(ui.main_if(!self.pasted.trim().is_empty(), next, "Next") || done) {
             return Step::Add;
         }
         let details = match worlds::details(&self.pasted) {
@@ -374,8 +399,16 @@ impl Join {
     }
 
     fn server(&mut self, details: Details, identity: [u8; 32], ui: &mut Ui) -> Step {
-        let mut body = ui.window("Your account there", Vec2::new(620.0, 330.0));
+        const RULE: &str = "3 to 32 letters from a to z, digits, - or _. Do not use your real name.";
+        let (mut body, writing) = ui.form("Your account there", Vec2::new(620.0, 330.0));
         let mut buttons = body.bottom(ROW);
+        let next = buttons.right(160.0);
+        buttons.right(GAP);
+        if writing {
+            ui.paragraph(body, WHITE, RULE);
+            let done = ui.entry("social.handle", buttons, &mut self.handle, "Account name for this world", 32, (Entry::Word, TEXT));
+            return self.named(details, identity, (next, done), ui);
+        }
         let who = worlds::fingerprint(&identity);
         ui.line(body.top(24.0), Face::Bold, TEXT, GOLD, &format!("Server: {who}"), 0.0);
         let sure = if details.identity.is_some() {
@@ -387,12 +420,17 @@ impl Join {
         body.top(high + GAP);
         let done = ui.entry("social.handle", body.top(ROW), &mut self.handle, "Account name for this world", 32, (Entry::Word, TEXT));
         body.top(GAP);
-        ui.paragraph(body, FAINT, "3 to 32 letters from a to z, digits, - or _. Do not use your real name. There is no password: this device has a key for this server alone.");
+        ui.paragraph(body, FAINT, &format!("{RULE} There is no password: this device has a key for this server alone."));
         if ui.button(buttons.left(140.0), "Go back") {
             return Step::List;
         }
+        self.named(details, identity, (next, done), ui)
+    }
+
+    /// Go on with the account name, by the button or by return.
+    fn named(&mut self, details: Details, identity: [u8; 32], (next, done): (Rect, bool), ui: &mut Ui) -> Step {
         let valid = worlds::valid_handle(&self.handle);
-        if !(ui.main_if(valid, buttons.right(160.0), "Next") || done && valid) {
+        if !(ui.main_if(valid, next, "Next") || done && valid) {
             return Step::Server(details, identity);
         }
         match self.realm(details.login, details.broker, identity, Some(&self.handle)) {

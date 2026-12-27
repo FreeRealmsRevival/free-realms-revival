@@ -194,7 +194,7 @@ pub struct Person {
     base: String,
     once: Option<String>,
     /// Whether nothing stands between the camera and this actor, and when to look again.
-    clear: bool,
+    pub clear: bool,
     look_again: f32,
     height: f32,
     /// What stands this near to it is its own, such as the walls of a forge.
@@ -600,11 +600,8 @@ impl Cast {
         named.min_by(|a, b| a.feet.distance(from).total_cmp(&b.feet.distance(from))).map(|p| p.actor.guid)
     }
 
-    /// Whom the action button is for while nobody is chosen: the nearest that answers a click, but no player.
-    pub fn nearest(&self, from: Vec3, reach: f32) -> Option<u64> {
-        let near = self.people.values().filter(|p| p.actor.interactable && p.actor.kind != ActorKind::Player);
-        let near = near.map(|p| (p.feet.distance(from), p.actor.guid)).filter(|(away, _)| *away <= reach);
-        near.min_by(|a, b| a.0.total_cmp(&b.0)).map(|(_, guid)| guid)
+    pub fn people(&self) -> impl Iterator<Item = &Person> {
+        self.people.values()
     }
 
     pub fn len(&self) -> usize {

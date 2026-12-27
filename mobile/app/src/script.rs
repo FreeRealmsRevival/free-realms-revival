@@ -43,6 +43,7 @@ pub const HELP: &str = "steps of a script (# starts a comment):
   turn <degrees>        turn the camera
   look <pitch> <metres> camera pitch in degrees, and its distance
   say <text>            a chat line
+  bare                  no line of numbers at the top, for pictures to show
   again                 leave the world, which saves it, and enter it again as after a new start of the app
   again connected       lose only the connection, and wait until the player is back
   shot <file.png>       draw a picture
@@ -94,10 +95,10 @@ fn has(text: &str, words: &str) -> bool {
 impl Script {
     /// Read a script. Pictures with a relative name go to `folder`.
     pub fn new(text: &str, folder: &Path) -> Result<Self, String> {
-        const WORDS: [&str; 28] = [
+        const WORDS: [&str; 29] = [
             "staff", "goto", "zone", "select", "act", "press", "tap", "drag", "type", "open", "back", "away", "wait", "gone",
             "mode", "walk", "key", "turn", "look", "say", "shot", "within", "print", "unclaimed",
-            "again", "retry", "brake", "keyboard",
+            "again", "retry", "brake", "keyboard", "bare",
         ];
         let mut steps = Vec::new();
         for line in text.lines().map(|line| line.split('#').next().unwrap_or_default()).flat_map(|line| line.split(';')) {
@@ -294,6 +295,7 @@ impl Script {
                 let (pitch, distance) = rest.split_once(' ').ok_or("needs pitch and metres")?;
                 (app.desk.follow.pitch, app.desk.follow.distance) = (number(pitch)?.to_radians(), number(distance)?);
             }
+            "bare" => app.plain = true,
             "again" => {
                 if !begun {
                     self.arrivals = app.arrivals;

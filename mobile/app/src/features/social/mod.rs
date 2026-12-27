@@ -12,10 +12,11 @@ mod questions;
 mod trade;
 
 use crate::{
-    feature::{Entry, Feature, Game},
+    feature::{Action, Entry, Feature, Game},
     fonts::Face,
     hud::{GOLD, Rect, WHITE},
     icons::Icon,
+    input::Mode,
     ui::{Edge, FAINT, GAP, ROW, TEXT, Ui},
     worlds,
 };
@@ -35,6 +36,16 @@ use std::collections::{HashMap, HashSet, VecDeque};
 
 /// The size of a window with a list.
 const GRID: Vec2 = Vec2::new(720.0, 460.0);
+/// The picture for everything about other players.
+const PEOPLE: &str = "icon_ui_friends_64.dds";
+
+/// Below a short list there is room to say what can be done with it.
+fn below(ui: &mut Ui, mut body: Rect, list: f32, text: &str) {
+    body.top(list + GAP);
+    if body.size().y > ui.measure(body.size().x, text) {
+        ui.empty(body, &Icon::file(PEOPLE), text);
+    }
+}
 /// Less than the server's `player_radial::DEFAULT_REACH_M`, for whoever walks.
 const REACH: f32 = 35.0;
 
@@ -345,7 +356,7 @@ impl Social {
         body.top(GAP);
         ui.line(body.top(22.0), Face::Bold, TEXT, GOLD, "Waiting for your answer", 0.0);
         if self.questions.len() == 0 {
-            ui.text(body.top(24.0), FAINT, "Nobody has asked you anything.");
+            ui.empty(body, &Icon::file(PEOPLE), "Nobody has asked you anything. Friends, groups, guilds and trades that others offer you wait here.");
         }
         self.questions.list(game, ui, body);
         if ui.button(foot.right(200.0), "Leave this world") {
@@ -652,9 +663,14 @@ impl Feature for Social {
         }
     }
 
-    fn action(&self, game: &Game) -> Option<String> {
+    fn action(&self, game: &Game) -> Option<Action> {
         let person = game.desk.selected.and_then(|guid| game.person(guid))?;
-        (person.actor.kind == ActorKind::Player && worlds::visiting().is_some()).then(|| "MEET".into())
+        (person.actor.kind == ActorKind::Player && worlds::visiting().is_some()).then(|| Action {
+            word: "Meet".into(),
+            icon: Some(Icon::file("icon_ui_friends_64.dds")),
+            name: person.actor.shown(),
+            who: Some(person.actor.guid),
+        })
     }
 
     fn act(&mut self, game: &mut Game) -> bool {
@@ -671,22 +687,16 @@ impl Feature for Social {
         if worlds::visiting().is_none() {
             return;
         }
-        let label = if self.chat.unread > 0 { format!("Chat {}", self.chat.unread.min(99)) } else { "Chat".into() };
-        let place = ui.slot(Edge::TopRight, chat::BUTTON);
-        if ui.button(place, &label) {
+        let calm = game.desk.mode() == Mode::Walk && !game.desk.goals;
+        if (calm || self.chat.unread > 0) && ui.dock("Chat", &Icon::file("icon_ui_friends_messaging_64.dds"), self.chat.unread) {
             game.open("chat");
+        }
+        if calm && ui.dock("Friends", &Icon::file("icon_ui_friends_64.dds"), 0) {
+            game.open("friends");
         }
         if self.questions.len() > 0 {
             let wide = ui.safe().size().x.min(460.0);
-            // Under the buttons of a narrow screen.
-            let mut place = ui.slot(Edge::Top, Vec2::new(wide, 2.0 * ROW + 3.0 * GAP));
-            if ui.safe().size().x < 860.0 {
-                place = Rect::new(place.min + Vec2::new(0.0, ROW + GAP), place.size());
-            } else {
-                // Beside the corner, whose buttons and map take up to a third of the width (`Ui::slot`).
-                let over = place.max.x + GAP - (ui.safe().max.x - ui.safe().size().x * 0.34);
-                place = Rect::new(place.min - Vec2::new(over.max(0.0), 0.0), place.size());
-            }
+            let place = ui.slot(Edge::Top, Vec2::new(wide, 2.0 * ROW + 3.0 * GAP));
             self.questions.over_world(game, ui, place);
         }
     }
@@ -730,7 +740,7 @@ impl Feature for Social {
     }
 
     fn menu(&self) -> Option<Entry> {
-        let icon = Icon::file("icon_ui_friends_64.dds");
+        let icon = Icon::file(PEOPLE);
         Some(Entry { label: "Play with others", icon, screen: "main" })
     }
 }

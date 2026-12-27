@@ -133,7 +133,7 @@ impl Market {
         if self.shown.is_empty() {
             let waits = self.bundles.is_empty();
             let why = if waits { "The shop has not shown its goods yet." } else { "There is nothing here now." };
-            return ui.text(body.shrink(2.0), FAINT, why);
+            return ui.empty(body, &Icon::Image(797), why);
         }
         let key = format!("market.{}", self.aisles.get(self.aisle).map_or(0, |(id, ..)| *id));
         ui.list(&key, body, self.shown.len(), ROW, |ui, i, place| {

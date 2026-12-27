@@ -51,7 +51,7 @@ impl Screen {
 
     pub fn act(&self) -> Disc {
         let [_, _, right, bottom] = self.insets;
-        Disc { center: self.size - Vec2::new(right + 160.0, bottom + 56.0), radius: 30.0 }
+        Disc { center: self.size - Vec2::new(right + 160.0, bottom + 56.0), radius: 36.0 }
     }
 
     /// Where a finger takes the stick rather than the camera.
@@ -505,7 +505,7 @@ mod tests {
                 assert!(d.center.x - d.radius >= left && d.center.x + d.radius <= screen.size.x - right);
                 assert!(d.center.y + d.radius <= screen.size.y - bottom);
             }
-            assert!(screen.jump().center.distance(screen.act().center) > 1.2 * (38.0 + 30.0));
+            assert!(screen.jump().center.distance(screen.act().center) > 1.2 * (38.0 + 36.0));
         }
     }
 }

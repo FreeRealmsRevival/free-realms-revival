@@ -36,6 +36,8 @@ macro_rules! features {
 }
 
 features! {
+    // Before what stands at the top, which keeps off it.
+    status::Status,
     drive::Drive,
     combat::Combat,
     encounter::Encounter,

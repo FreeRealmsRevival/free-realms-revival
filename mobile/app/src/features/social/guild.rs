@@ -3,7 +3,8 @@ use super::{Sure, Tell};
 use crate::{
     feature::Game,
     fonts::Face,
-    hud::{GOLD, WHITE},
+    hud::GOLD,
+    icons::Icon,
     ui::{Entry, FAINT, GAP, ROW, TEXT, Ui},
 };
 use freerealms_net::wire::social::{self, Guild, GuildMember, GuildNews, MemberNews, Name, Rank};
@@ -117,38 +118,46 @@ impl Hall {
     pub fn screen(&mut self, game: &mut Game, ui: &mut Ui, tell: &mut Tell) {
         let me = game.me();
         let Some(guild) = &self.guild else {
-            let mut body = ui.window("Guild", super::GRID);
+            let (mut body, _) = ui.form("Guild", super::GRID);
             let mut foot = body.bottom(ROW);
             let words = if self.may_create == Some(false) {
                 "You are not in a guild. To start one you need one job at level 15. You can also wait for an invitation."
             } else {
                 "You are not in a guild. Start one with a name of 3 to 32 letters, or wait for an invitation."
             };
-            ui.paragraph(body, WHITE, words);
+            body.bottom(GAP);
+            ui.empty(body, &Icon::file(super::PEOPLE), words);
             // The server says who may only on entering a world, so whoever got to level 15 since then may
             // try; it refuses the others in words.
             let create = foot.right(150.0);
             foot.right(GAP);
-            ui.entry("social.guild", foot, &mut self.name, "Name of the guild", 32, (Entry::Word, TEXT));
-            if ui.main_if(self.name.trim().chars().count() >= 3, create, "Start a guild") {
+            let done = ui.entry("social.guild", foot, &mut self.name, "Name of the guild", 32, (Entry::Word, TEXT));
+            let ready = self.name.trim().chars().count() >= 3;
+            if ui.main_if(ready, create, "Start a guild") || done && ready {
+                ui.stop_writing();
                 game.send(&social::create_guild(self.name.trim()));
             }
             return;
         };
-        let mut body = ui.window(&guild.name, super::GRID);
+        let (mut body, writing) = ui.form(&guild.name, super::GRID);
         let mut foot = body.bottom(ROW);
         body.bottom(GAP);
         let invites = self.may_invite(me);
         if let Some(motto) = &mut self.motto {
-            let mut line = body.top(ROW);
+            // While the keyboard is up there is room for one line.
+            let mut line = if writing { foot } else { body.top(ROW) };
             let save = line.right(100.0);
             line.right(GAP);
             let done = ui.field("social.motto", line, motto, "Motto of the guild", 200);
             if ui.main(save, "Save") || done {
                 game.send(&social::set_motto(guild.guid, motto.trim()));
                 self.motto = None;
+                ui.stop_writing();
             }
-        } else {
+            if writing {
+                return;
+            }
+        } else if !writing {
             let mut line = body.top(ROW);
             if invites && ui.button(line.right(100.0), "Motto") {
                 self.motto = Some(guild.motto.clone());

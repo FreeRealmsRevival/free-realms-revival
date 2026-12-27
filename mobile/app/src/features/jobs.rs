@@ -71,7 +71,7 @@ impl Feature for Jobs {
             let new = self.teachable.iter().filter(|job| !self.items.jobs.contains_key(&job.job));
             let rows: Vec<&Teachable> = new.collect();
             if rows.is_empty() {
-                return ui.text(body.top(ROW), FAINT, "You have learned every job.");
+                return ui.empty(body, &Icon::Image(399), "You have learned every job.");
             }
             if let Some(job) = rows.iter().find(|job| Some(job.job) == self.chosen) {
                 let mut side = body.right(body.size().x * 0.5);

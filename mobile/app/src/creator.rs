@@ -29,7 +29,7 @@ use freerealms_net::{Actor, CharacterRow, Choice, Draft, MAX_CHARACTERS, Offer, 
 use glam::{Mat4, Vec2, Vec3};
 use std::{collections::HashMap, f32::consts::FRAC_PI_2, sync::Arc};
 
-mod faces;
+pub(crate) mod faces;
 use faces::Faces;
 
 /// Where the figure stands in the world, and the way the camera looks at it, from x towards z.
@@ -69,6 +69,13 @@ const FRONT: f32 = FRAC_PI_2;
 const PAUSE_S: f32 = 0.5;
 /// The longest names the server takes, and a little more, so that it can say so itself.
 const LETTERS: usize = 20;
+
+/// The client's light for portraits, from beside the camera.
+pub(crate) fn light(library: &Library) -> Option<Environment> {
+    let light = sky::Sky::load(library, "sky_portrait").and_then(|sky| sky.environment(library, 12.0));
+    let light = light.inspect_err(|error| library.failed("the creator's sky", error)).ok()?;
+    Some(Environment { to_sun: Vec3::new(-0.35, 0.55, 0.85).normalize(), ..light })
+}
 
 pub struct Lobby {
     open: bool,
@@ -261,13 +268,7 @@ impl Lobby {
 
     fn prepare(&mut self, library: &Library) {
         if self.light.is_none() {
-            let light = sky::Sky::load(library, "sky_portrait").and_then(|sky| sky.environment(library, 12.0));
-            let light = light.inspect_err(|error| library.failed("the creator's sky", error));
-            // The client's light for portraits, from beside the camera.
-            self.light = light.ok().map(|light| Environment {
-                to_sun: Vec3::new(-0.35, 0.55, 0.85).normalize(),
-                ..light
-            });
+            self.light = light(library);
         }
         if self.tints.is_empty()
             && let Ok(bytes) = library.read_loose("Resources/Tints.xml")
