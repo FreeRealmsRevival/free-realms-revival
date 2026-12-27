@@ -106,6 +106,7 @@ pub(super) const ROUTES: &[(u32, &[u32])] = &[
     (3_958_807, &[12311]),
     (3_958_808, &[14151, 14151, 14151]),
     (3_958_810, &[14152]),
+    (3_958_833, &[14012, 14012]),
     (world_hunts::HAMMERING, &[14154]),
 ];
 /// Enemies that open a fight of their own where they stand: the quest-gated ones of the invaded
@@ -718,5 +719,23 @@ fn the_palace_is_put_in_order_after_geoffrey() {
     for id in 3_958_820..=3_958_826 {
         assert_eq!(play(&fixture, &mut client, id, &[DISMISSED, ON_THE_ROAD, RECRUITED]),
             [id < 3_958_824, false, id >= 3_958_825], "after {id}");
+    }
+}
+
+/// Briarheart Palace: Reli's hint, Sorrowspine's four tasks, the search for a food tester and his
+/// first meal. The tester leaves Wugachug once he is hired and then stands in the palace.
+#[test]
+fn briarheart_palace_gets_its_vitamins_its_frogs_and_a_food_tester() {
+    const IN_WUGACHUG: u64 = 9_500_000_992;
+    const IN_THE_PALACE: u64 = 9_500_006_054;
+    let fixture = world(gathering::fixture());
+    let mut client = hero(&fixture, 3_958_830, 20);
+    for id in 3_958_830..=3_958_834 {
+        play(&fixture, &mut client, id, &[]);
+    }
+    let mut client = hero(&fixture, 3_958_835, 20);
+    for id in [3_958_835, 3_958_836] {
+        let hired = id == 3_958_836;
+        assert_eq!(play(&fixture, &mut client, id, &[IN_WUGACHUG, IN_THE_PALACE]), [!hired, hired], "after {id}");
     }
 }

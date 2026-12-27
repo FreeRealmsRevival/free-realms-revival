@@ -54809,6 +54809,672 @@
         }
       ],
       "enabled": true
+    },
+    {
+      "id": 3958830,
+      "title_string_id": 390104,
+      "intro_text_string_id": 390103,
+      "description_string_id": 390105,
+      "end_text_string_id": 390106,
+      "giver_npc_id": 9500000143,
+      "prerequisite_quest_ids": [
+        3000054
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 390109,
+          "npc_id": 9500000216,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 390109."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 390103, 390104, 390105, 390106: offer, title, summary and ending."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) After Royally Thirsty Mushrooms, his first task. His hint about Sorrowspine (390103) is the offer; the block has no other."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958831,
+      "title_string_id": 390215,
+      "intro_text_string_id": 390214,
+      "description_string_id": 390216,
+      "end_text_string_id": 390217,
+      "giver_npc_id": 9500000216,
+      "prerequisite_quest_ids": [
+        3958830
+      ],
+      "objectives": [
+        {
+          "kind": "interact_actor",
+          "id": 1,
+          "text_string_id": 390226,
+          "actor_guid": 100000090052,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 390226, 390227: the long-haired cat, which stands in the palace already."
+            }
+          ]
+        },
+        {
+          "kind": "interact_actor",
+          "id": 2,
+          "text_string_id": 390229,
+          "actor_guid": 100000090053,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 390229, 390230: the hyper dog, which stands in the palace already."
+            }
+          ]
+        },
+        {
+          "kind": "interact_actor",
+          "id": 3,
+          "text_string_id": 390231,
+          "actor_guid": 100000090054,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 390231, 390232: the lazy cat, which stands in the palace already."
+            }
+          ]
+        },
+        {
+          "kind": "interact_actor",
+          "id": 4,
+          "text_string_id": 390233,
+          "actor_guid": 100000090055,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 390233, 390234: the dalmation, which stands in the palace already."
+            }
+          ]
+        },
+        {
+          "kind": "interact_actor",
+          "id": 5,
+          "text_string_id": 390235,
+          "actor_guid": 100000090056,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 390235, 390236: the dark-haired cat, which stands in the palace already."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 6,
+          "text_string_id": 390241,
+          "npc_id": 9500000216,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 390241."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 12,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Twelve coins, a little more than an errand; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 390214, 390215, 390216, 390217: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958832,
+      "title_string_id": 390271,
+      "intro_text_string_id": 390270,
+      "description_string_id": 390272,
+      "end_text_string_id": 390273,
+      "giver_npc_id": 9500000216,
+      "prerequisite_quest_ids": [
+        3958831
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 390304,
+          "node_type": "quest-tome-page",
+          "quantity": 8,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 390304, 390305, 390294: the pages on the palace floor."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Eight pages. The timed game of goal 390314 is played as this walk through the hall, without a clock."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 391151,
+          "npc_id": 9500000216,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391151."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 12,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Twelve coins, a little more than an errand; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 390270, 390271, 390272, 390273: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958833,
+      "title_string_id": 391140,
+      "intro_text_string_id": 391139,
+      "description_string_id": 391141,
+      "end_text_string_id": 391142,
+      "giver_npc_id": 9500000216,
+      "prerequisite_quest_ids": [
+        3958832
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 391147,
+          "kinds": [
+            2834
+          ],
+          "count": 1,
+          "in_fight": 14012,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391147, 391148: in the Croaking Vale."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 391149,
+          "kinds": [
+            1551
+          ],
+          "count": 1,
+          "in_fight": 14012,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391149, 391144: in the Croaking Vale."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 391151,
+          "npc_id": 9500000216,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391151."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 38,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 38 coins, as Hidden in Mugwort's Hollow, another battle of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391139, 391140, 391141, 391142: offer, title, summary and ending."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) After Sorrowspine's Secret, whose ending tells of the smuggled frogs. The frogs of 391145 are the battle's own second goal; they are not asked for here, because they are to be rescued \"along the way\" (391144) and a won battle would otherwise have to be played again."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level 9, because the Croaking Vale lets nobody in below it."
+        }
+      ],
+      "enabled": true,
+      "min_level": 9
+    },
+    {
+      "id": 3958834,
+      "title_string_id": 391160,
+      "intro_text_string_id": 391159,
+      "description_string_id": 391161,
+      "end_text_string_id": 391162,
+      "giver_npc_id": 9500000216,
+      "prerequisite_quest_ids": [
+        3958833
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 391165,
+          "node_type": "quest-druidic-tome",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391165, 391166, 391171: a tome buried in Shrouded Glade."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Behind the druid academy; the spot is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 391167,
+          "npc_id": 9500000216,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391167."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 12,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Twelve coins, a little more than an errand; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391159, 391160, 391161, 391162: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958835,
+      "title_string_id": 390864,
+      "intro_text_string_id": 390863,
+      "description_string_id": 390865,
+      "end_text_string_id": 390866,
+      "giver_npc_id": 9000000067,
+      "prerequisite_quest_ids": [
+        3000050
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 390045,
+          "npc_id": 9500000143,
+          "dialogue_string_id": 391096,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 391096
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 390045, spoken 391096."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 391088,
+          "npc_id": 9000000146,
+          "dialogue_string_id": 391098,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 391098
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391088, spoken 391098."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 391090,
+          "npc_id": 9500000992,
+          "dialogue_string_id": 391102,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 391102
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391090, spoken 391102."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 391092,
+          "npc_id": 9500000291,
+          "dialogue_string_id": 391100,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 391100
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391092, spoken 391100."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 391094,
+          "npc_id": 9500000143,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391094."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 12,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Twelve coins, a little more than an errand; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 390863, 390864, 390865, 390866: offer, title, summary and ending."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) After The Queen's Last Hope, for she speaks of her exile openly. Who says which answer follows from 391104 (Nomnomalug likes it spicy) and from the greeting to the princess in 391100, which fits a chugawug in exile."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958836,
+      "title_string_id": 391105,
+      "intro_text_string_id": 391104,
+      "description_string_id": 391106,
+      "end_text_string_id": 391107,
+      "giver_npc_id": 9500000143,
+      "prerequisite_quest_ids": [
+        3958835
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 391110,
+          "npc_id": 9500000992,
+          "dialogue_string_id": 391116,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 391116
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391110, spoken 391116."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 391112,
+          "npc_id": 9500000209,
+          "dialogue_string_id": 391118,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 391118
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391112, spoken 391118."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 391115,
+          "npc_id": 9500000143,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391115."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 12,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Twelve coins, a little more than an errand; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391104, 391105, 391106, 391107: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958837,
+      "title_string_id": 391120,
+      "intro_text_string_id": 391119,
+      "description_string_id": 391121,
+      "end_text_string_id": 391122,
+      "giver_npc_id": 9500000143,
+      "prerequisite_quest_ids": [
+        3958836
+      ],
+      "objectives": [
+        {
+          "kind": "craft_recipe",
+          "id": 1,
+          "text_string_id": 38664,
+          "recipe_id": 52,
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 38664, 391124, 391126: cook Spicy Vegetable Stirfry at any cooking table."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 391127,
+          "npc_id": 9500000143,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391127."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 391129,
+          "npc_id": 9500006054,
+          "dialogue_string_id": 391135,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 391135
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391129, spoken 391135."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 391131,
+          "npc_id": 9000000067,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391131."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 26,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 26 coins, as Something to Snack On, another meal cooked for somebody; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391119, 391120, 391121, 391122: offer, title, summary and ending."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391119: \"Since you're a chef\"."
+        }
+      ],
+      "enabled": true,
+      "job": 45
     }
   ]
 }

@@ -49155,6 +49155,324 @@
           }
         ]
       }
+    },
+    {
+      "npc_id": 9500006054,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Nomnomalug",
+      "name_reason": null,
+      "name_string_id": 116883,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 116883
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Briarwood",
+      "zone_id": 2,
+      "zone_reason": null,
+      "region_pages": [
+        "Briarwood"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Royal food tester of Briarheart Palace"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        45.0,
+        -31.05,
+        2817.0
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.564642,
+        0.0,
+        0.825336
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The place in the hall is chosen; there only once he is hired.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The place in the hall is chosen; there only once he is hired."
+        }
+      ],
+      "heading": 1.2,
+      "model_id": 221,
+      "model_file_name": "chugawug_m_02.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "after_completed": 3958836
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall is chosen; there only once he is hired."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall is chosen; there only once he is hired."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall is chosen; there only once he is hired."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall is chosen; there only once he is hired."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall is chosen; there only once he is hired."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall is chosen; there only once he is hired."
+          }
+        ]
+      }
     }
   ]
 }

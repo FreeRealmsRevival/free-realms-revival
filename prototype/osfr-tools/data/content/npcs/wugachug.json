@@ -11827,11 +11827,20 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:432; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1666 (ModelId=221, ModelFileName=chugawug_m_02.adr, NameId=116883)."
           }
+        ],
+        "quest_gate": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391116, 391107: He says farewell to Wugachug (391116) and tastes in the palace from then on (391107)."
+          }
         ]
       },
       "heading": 3.11798,
       "model_id": 221,
-      "model_file_name": "chugawug_m_02.adr"
+      "model_file_name": "chugawug_m_02.adr",
+      "quest_gate": {
+        "until_completed": 3958836
+      }
     },
     {
       "npc_id": 9500000993,

@@ -17324,12 +17324,25 @@
               "evidence": "title_string_id corrected from raw locale hash 534913627 to Global.Text id 90970 (content_check text_raw_hash, 2026-10-15)"
             }
           ]
+        },
+        {
+          "quest_id": 3958835,
+          "title": "Interviewing the Tasters",
+          "title_string_id": 390864,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 390863, 390864: this offer."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
         3000003,
         3000047,
-        3000050
+        3000050,
+        3958835
       ],
       "quests_given_text": [
         "Chapter 1: One Last Favor, Chapter 1: The Queen's Last Hope (wiki). Hero's Journal and tutorial: Adventurer."
@@ -31009,9 +31022,49 @@
       "location_evidence": [
         "Briarheart Palace (client 2797610098)."
       ],
-      "quests_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958830,
+          "title": "Briarheart Palace Procedures",
+          "title_string_id": 390104,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 390103, 390104: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958836,
+          "title": "Nom Nom",
+          "title_string_id": 391105,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391104, 391105: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958837,
+          "title": "Meal for a Princess",
+          "title_string_id": 391120,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391119, 391120: this offer."
+            }
+          ]
+        }
+      ],
       "quest_ids_given": [
-        3000054
+        3000054,
+        3958830,
+        3958836,
+        3958837
       ],
       "quests_given_text": [
         "Water the potted mushrooms (client 507442319, 1252717626). Picks a taste tester for Darkthorne in the Chef line (3382179465)."
@@ -66106,8 +66159,62 @@
       "location_evidence": [
         "\"In the Briarheart palace near Darkthorne\" (client 479509963, 1452182447)."
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958831,
+          "title": "High Class Vitamins",
+          "title_string_id": 390215,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 390214, 390215: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958832,
+          "title": "Sorrowspine's Secret",
+          "title_string_id": 390271,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 390270, 390271: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958833,
+          "title": "Slimy Hopping Friends",
+          "title_string_id": 391140,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391139, 391140: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958834,
+          "title": "Sorrowspine's Hope",
+          "title_string_id": 391160,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391159, 391160: this offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958831,
+        3958832,
+        3958833,
+        3958834
+      ],
       "quests_given_text": [
         "Sorrowspine's Hope (title only); the palace quest group (Royally Thirsty Mushrooms, Briarheart Palace Procedures, High Class Vitamins, Sorrowspine's Secret, Slimy Hopping Friends) on the Adventurer page."
       ],

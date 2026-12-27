@@ -1264,7 +1264,8 @@
   {"npc_id": 9500006046, "name": "Royal Guard Recruit", "town": "spawned", "string_ids": [6303772]},
   {"npc_id": 9500006047, "name": "Royal Guard Recruit", "town": "spawned", "string_ids": [6303773]},
   {"npc_id": 9500006048, "name": "Royal Guard Recruit", "town": "spawned", "string_ids": [6303774]},
-  {"npc_id": 9500006052, "name": "Diana", "town": "spawned", "string_ids": [15749]}
+  {"npc_id": 9500006052, "name": "Diana", "town": "spawned", "string_ids": [15749]},
+  {"npc_id": 9500006054, "name": "Nomnomalug", "town": "spawned", "string_ids": [6303775]}
  ],
  "texts": {
   "6300000": "I hide the eggs, I count the eggs, and I still find one in my shoe every spring.",
@@ -3137,6 +3138,7 @@
   "6303771": "Stand straight. Salute. Breathe. Most people forget the third one.",
   "6303772": "This bridge is safe. I've checked it nine times today.",
   "6303773": "I polish my helmet every morning. You never know who might ask.",
-  "6303774": "One day, somebody's going to need a guard. I'll be the one who's already standing here."
+  "6303774": "One day, somebody's going to need a guard. I'll be the one who's already standing here.",
+  "6303775": "Nomnomalug taste breakfast. Nomnomalug taste it again, just to be sure."
  }
 }
