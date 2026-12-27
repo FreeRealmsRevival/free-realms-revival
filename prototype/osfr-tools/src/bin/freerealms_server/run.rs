@@ -23,7 +23,10 @@ use std::process::{Child, Command, Stdio};
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant, SystemTime};
 
-const START_LIMIT: Duration = Duration::from_secs(120);
+/// (R) A computer that always needs longer could never host. One that ends by itself is noticed at once.
+const START_LIMIT: Duration = Duration::from_secs(10 * 60);
+/// (R) Meanwhile the host reads this often that it still goes on.
+const STILL_STARTING: Duration = Duration::from_secs(2 * 60);
 /// Saving takes well under a second; a disk that is slow for this long is broken.
 const STOP_LIMIT: Duration = Duration::from_secs(30);
 /// More crashes than this within the window end the run: something is really wrong.
@@ -270,6 +273,7 @@ impl Supervisor<'_> {
     /// `Ok(false)`: a stop was asked for meanwhile.
     fn wait_ready(&mut self, which: usize) -> Result<bool, String> {
         let begun = Instant::now();
+        let mut told = begun;
         loop {
             self.show(which);
             if self.servers[which].ready {
@@ -293,6 +297,10 @@ impl Supervisor<'_> {
             }
             if begun.elapsed() > START_LIMIT {
                 return Err(format!("The {} server took too long to start.", plain(which)));
+            }
+            if told.elapsed() >= STILL_STARTING {
+                told = Instant::now();
+                say(&format!("The {} server is still starting. This can take a few minutes on a slow or busy computer.", plain(which)));
             }
             std::thread::sleep(Duration::from_millis(100));
         }
