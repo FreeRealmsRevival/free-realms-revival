@@ -443,6 +443,41 @@
       "id": "spawn:9500000774",
       "looks_like": "snow_days",
       "reason": "the themed-party merchant all year (A Luau, Party for Pets, Winter Party); the holiday outfit is his look"
+    },
+    {
+      "id": "node:101329",
+      "looks_like": "halloween",
+      "reason": "a ghost of the Flying Dragon Dojo in the year-round Seaside story (quest 3958734), as the ghosts that stand there all year"
+    },
+    {
+      "id": "node:101330",
+      "looks_like": "halloween",
+      "reason": "a ghost of the Flying Dragon Dojo in the year-round Seaside story (quest 3958734), as the ghosts that stand there all year"
+    },
+    {
+      "id": "node:101331",
+      "looks_like": "halloween",
+      "reason": "a ghost of the Flying Dragon Dojo in the year-round Seaside story (quest 3958734), as the ghosts that stand there all year"
+    },
+    {
+      "id": "enemy:100003200062",
+      "looks_like": "halloween",
+      "reason": "a ghost of the Flying Dragon Dojo in the year-round Seaside story (quest 3958733), as the ghosts that stand there all year"
+    },
+    {
+      "id": "enemy:100003200063",
+      "looks_like": "halloween",
+      "reason": "a ghost of the Flying Dragon Dojo in the year-round Seaside story (quest 3958733), as the ghosts that stand there all year"
+    },
+    {
+      "id": "enemy:100003200064",
+      "looks_like": "halloween",
+      "reason": "a ghost of the Flying Dragon Dojo in the year-round Seaside story (quest 3958733), as the ghosts that stand there all year"
+    },
+    {
+      "id": "enemy:100003200065",
+      "looks_like": "halloween",
+      "reason": "a ghost of the Flying Dragon Dojo in the year-round Seaside story (quest 3958733), as the ghosts that stand there all year"
     }
   ]
 }

@@ -406,6 +406,37 @@
           "evidence": "(R) Two always-on hostile Highroad bodies (a Hooligan and a Hooligan Archer) replace their blue passive Legacy copies; level band 7-8 and 90 s respawn as mid_highroad_hooligans. Count, respawn and rates are local policy, not a recovered 2014 spawn table."
         }
       ]
+    },
+    {
+      "id": "mid_wugachug_ninjawugs",
+      "zone_id": 0,
+      "region": "Wugachug",
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "level_band": [
+        6,
+        6
+      ],
+      "leash_radius": 12.0,
+      "behaviour": "melee",
+      "members": [
+        9500000991,
+        100003200059,
+        9500000989,
+        100003200060,
+        9500000990,
+        100003200061
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442611."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The six Ninjawugs of quest 3958746 as one group. Its timer, ranges, level and behaviour are those the six rows had before."
+        }
+      ]
     }
   ],
   "enemies": [
@@ -5367,6 +5398,1338 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) Spots, number and fighting values are chosen after the Roughriders."
+        }
+      ]
+    },
+    {
+      "guid": 100003200053,
+      "definition_id": 1414010,
+      "model_id": 4201,
+      "name_id": 5101588,
+      "name": "Gloamling",
+      "texture_alias": "",
+      "position": [
+        -935,
+        -32.65,
+        -1075
+      ],
+      "heading": 0.9,
+      "max_health": 120,
+      "damage": 4,
+      "boss": false,
+      "level": 4,
+      "quest_ids": [
+        3958734
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5101541, 5101588."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Spots, number and fighting values are chosen after the Corrupted Wolves."
+        }
+      ]
+    },
+    {
+      "guid": 100003200054,
+      "definition_id": 1414010,
+      "model_id": 4201,
+      "name_id": 5101588,
+      "name": "Gloamling",
+      "texture_alias": "",
+      "position": [
+        -926,
+        -33.2,
+        -1078
+      ],
+      "heading": 1.8,
+      "max_health": 120,
+      "damage": 4,
+      "boss": false,
+      "level": 4,
+      "quest_ids": [
+        3958734
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5101541, 5101588."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Spots, number and fighting values are chosen after the Corrupted Wolves."
+        }
+      ]
+    },
+    {
+      "guid": 100003200055,
+      "definition_id": 1414010,
+      "model_id": 4201,
+      "name_id": 5101588,
+      "name": "Gloamling",
+      "texture_alias": "",
+      "position": [
+        -920,
+        -28.5,
+        -1068
+      ],
+      "heading": 2.7,
+      "max_health": 120,
+      "damage": 4,
+      "boss": false,
+      "level": 4,
+      "quest_ids": [
+        3958734
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5101541, 5101588."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Spots, number and fighting values are chosen after the Corrupted Wolves."
+        }
+      ]
+    },
+    {
+      "guid": 100003200056,
+      "definition_id": 1414010,
+      "model_id": 4201,
+      "name_id": 5101588,
+      "name": "Gloamling",
+      "texture_alias": "",
+      "position": [
+        -911,
+        -31.75,
+        -1077
+      ],
+      "heading": 3.6,
+      "max_health": 120,
+      "damage": 4,
+      "boss": false,
+      "level": 4,
+      "quest_ids": [
+        3958734
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5101541, 5101588."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Spots, number and fighting values are chosen after the Corrupted Wolves."
+        }
+      ]
+    },
+    {
+      "guid": 9500000991,
+      "definition_id": 1414201,
+      "model_id": 4465,
+      "name_id": 442611,
+      "name": "Ninjawug Blademaster",
+      "texture_alias": "",
+      "position": [
+        -63.09,
+        39.04,
+        -455.56
+      ],
+      "heading": 0.0,
+      "max_health": 200,
+      "damage": 6,
+      "boss": false,
+      "level": 6,
+      "quest_ids": [],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442611."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) One of each stands on this slope in npcs/wugachug.json, where the places are reconstructed."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The second of each, level 6 and the fighting values are chosen."
+        }
+      ]
+    },
+    {
+      "guid": 100003200059,
+      "definition_id": 1414201,
+      "model_id": 4465,
+      "name_id": 442611,
+      "name": "Ninjawug Blademaster",
+      "texture_alias": "",
+      "position": [
+        -72,
+        37.45,
+        -434
+      ],
+      "heading": 1.1,
+      "max_health": 200,
+      "damage": 6,
+      "boss": false,
+      "level": 6,
+      "quest_ids": [],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442611."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) One of each stands on this slope in npcs/wugachug.json, where the places are reconstructed."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The second of each, level 6 and the fighting values are chosen."
+        }
+      ]
+    },
+    {
+      "guid": 9500000989,
+      "definition_id": 1414202,
+      "model_id": 4464,
+      "name_id": 442612,
+      "name": "Ninjawug Archer",
+      "texture_alias": "",
+      "position": [
+        -61.14,
+        36.88,
+        -442.89
+      ],
+      "heading": 2.2,
+      "max_health": 200,
+      "damage": 6,
+      "boss": false,
+      "level": 6,
+      "quest_ids": [],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442612."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) One of each stands on this slope in npcs/wugachug.json, where the places are reconstructed."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The second of each, level 6 and the fighting values are chosen."
+        }
+      ]
+    },
+    {
+      "guid": 100003200060,
+      "definition_id": 1414202,
+      "model_id": 4464,
+      "name_id": 442612,
+      "name": "Ninjawug Archer",
+      "texture_alias": "",
+      "position": [
+        -68,
+        37.15,
+        -428
+      ],
+      "heading": 3.3,
+      "max_health": 200,
+      "damage": 6,
+      "boss": false,
+      "level": 6,
+      "quest_ids": [],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442612."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) One of each stands on this slope in npcs/wugachug.json, where the places are reconstructed."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The second of each, level 6 and the fighting values are chosen."
+        }
+      ]
+    },
+    {
+      "guid": 9500000990,
+      "definition_id": 1414203,
+      "model_id": 4467,
+      "name_id": 442613,
+      "name": "Ninjawug Bixie-rider",
+      "texture_alias": "",
+      "position": [
+        -75.3,
+        38.27,
+        -442.27
+      ],
+      "heading": 4.4,
+      "max_health": 200,
+      "damage": 6,
+      "boss": false,
+      "level": 6,
+      "quest_ids": [],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442613."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) One of each stands on this slope in npcs/wugachug.json, where the places are reconstructed."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The second of each, level 6 and the fighting values are chosen."
+        }
+      ]
+    },
+    {
+      "guid": 100003200061,
+      "definition_id": 1414203,
+      "model_id": 4467,
+      "name_id": 442613,
+      "name": "Ninjawug Bixie-rider",
+      "texture_alias": "",
+      "position": [
+        -84,
+        35.85,
+        -436
+      ],
+      "heading": 5.5,
+      "max_health": 200,
+      "damage": 6,
+      "boss": false,
+      "level": 6,
+      "quest_ids": [],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442613."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) One of each stands on this slope in npcs/wugachug.json, where the places are reconstructed."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The second of each, level 6 and the fighting values are chosen."
+        }
+      ]
+    },
+    {
+      "guid": 100003200062,
+      "definition_id": 1414011,
+      "model_id": 945,
+      "name_id": 5101517,
+      "name": "Ghost Ninja",
+      "texture_alias": "",
+      "position": [
+        -980,
+        -39.9,
+        -1138
+      ],
+      "heading": 0.9,
+      "max_health": 120,
+      "damage": 4,
+      "boss": false,
+      "level": 4,
+      "quest_ids": [
+        3958733
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100980, 5101517."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) A small group for this quest alone, on the empty beach west of the dojo: the ghosts that haunt it for everybody are level 9 and stay so. Spots, number and fighting values are chosen after the Gloamlings of the next quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200063,
+      "definition_id": 1414011,
+      "model_id": 945,
+      "name_id": 5101517,
+      "name": "Ghost Ninja",
+      "texture_alias": "",
+      "position": [
+        -984,
+        -39.3,
+        -1128
+      ],
+      "heading": 1.9,
+      "max_health": 120,
+      "damage": 4,
+      "boss": false,
+      "level": 4,
+      "quest_ids": [
+        3958733
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100980, 5101517."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) A small group for this quest alone, on the empty beach west of the dojo: the ghosts that haunt it for everybody are level 9 and stay so. Spots, number and fighting values are chosen after the Gloamlings of the next quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200064,
+      "definition_id": 1414011,
+      "model_id": 945,
+      "name_id": 5101517,
+      "name": "Ghost Ninja",
+      "texture_alias": "",
+      "position": [
+        -986,
+        -36.1,
+        -1140
+      ],
+      "heading": 2.9,
+      "max_health": 120,
+      "damage": 4,
+      "boss": false,
+      "level": 4,
+      "quest_ids": [
+        3958733
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100980, 5101517."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) A small group for this quest alone, on the empty beach west of the dojo: the ghosts that haunt it for everybody are level 9 and stay so. Spots, number and fighting values are chosen after the Gloamlings of the next quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200065,
+      "definition_id": 1414011,
+      "model_id": 945,
+      "name_id": 5101517,
+      "name": "Ghost Ninja",
+      "texture_alias": "",
+      "position": [
+        -980,
+        -40.6,
+        -1148
+      ],
+      "heading": 3.9,
+      "max_health": 120,
+      "damage": 4,
+      "boss": false,
+      "level": 4,
+      "quest_ids": [
+        3958733
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100980, 5101517."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) A small group for this quest alone, on the empty beach west of the dojo: the ghosts that haunt it for everybody are level 9 and stay so. Spots, number and fighting values are chosen after the Gloamlings of the next quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200066,
+      "definition_id": 1415901,
+      "model_id": 220,
+      "name_id": 440711,
+      "name": "Bixie Soldier",
+      "texture_alias": "",
+      "position": [
+        -1498.52,
+        -33.09,
+        253.08
+      ],
+      "heading": 1.46,
+      "max_health": 100,
+      "damage": 4,
+      "boss": false,
+      "level": 1,
+      "quest_ids": [
+        3958791
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440711, 4420131."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33094."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the other Bixie Soldiers of level 1. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200067,
+      "definition_id": 1415901,
+      "model_id": 220,
+      "name_id": 440711,
+      "name": "Bixie Soldier",
+      "texture_alias": "",
+      "position": [
+        -1495.47,
+        -33.21,
+        245.24
+      ],
+      "heading": 0.9,
+      "max_health": 100,
+      "damage": 4,
+      "boss": false,
+      "level": 1,
+      "quest_ids": [
+        3958791
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440711, 4420131."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33097."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the other Bixie Soldiers of level 1. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200068,
+      "definition_id": 1415901,
+      "model_id": 220,
+      "name_id": 440711,
+      "name": "Bixie Soldier",
+      "texture_alias": "",
+      "position": [
+        -1474.15,
+        -33.41,
+        249.71
+      ],
+      "heading": -0.1,
+      "max_health": 100,
+      "damage": 4,
+      "boss": false,
+      "level": 1,
+      "quest_ids": [
+        3958791
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440711, 4420131."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33098."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the other Bixie Soldiers of level 1. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200069,
+      "definition_id": 1415901,
+      "model_id": 220,
+      "name_id": 440711,
+      "name": "Bixie Soldier",
+      "texture_alias": "",
+      "position": [
+        -1485.99,
+        -33.2,
+        259.68
+      ],
+      "heading": 0.23,
+      "max_health": 100,
+      "damage": 4,
+      "boss": false,
+      "level": 1,
+      "quest_ids": [
+        3958791
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440711, 4420131."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33130."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the other Bixie Soldiers of level 1. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200070,
+      "definition_id": 1415901,
+      "model_id": 220,
+      "name_id": 440711,
+      "name": "Bixie Soldier",
+      "texture_alias": "",
+      "position": [
+        -1478.73,
+        -33.24,
+        270.06
+      ],
+      "heading": -0.05,
+      "max_health": 100,
+      "damage": 4,
+      "boss": false,
+      "level": 1,
+      "quest_ids": [
+        3958791
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440711, 4420131."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33131."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the other Bixie Soldiers of level 1. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200071,
+      "definition_id": 1415901,
+      "model_id": 220,
+      "name_id": 440711,
+      "name": "Bixie Soldier",
+      "texture_alias": "",
+      "position": [
+        -1464.02,
+        -33.78,
+        263.58
+      ],
+      "heading": -0.82,
+      "max_health": 100,
+      "damage": 4,
+      "boss": false,
+      "level": 1,
+      "quest_ids": [
+        3958791
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440711, 4420131."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33156."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the other Bixie Soldiers of level 1. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200072,
+      "definition_id": 1415902,
+      "model_id": 218,
+      "name_id": 440713,
+      "name": "Bixie Pikeman",
+      "texture_alias": "",
+      "position": [
+        -1475,
+        -36.95,
+        60
+      ],
+      "heading": 0.4,
+      "max_health": 130,
+      "damage": 3,
+      "boss": false,
+      "level": 2,
+      "quest_ids": [
+        3958794
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440713, 441785, 4420137."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The field at the Bixie Hive, the western one (442488, 4420139). Spots, number and values are chosen. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200073,
+      "definition_id": 1415902,
+      "model_id": 218,
+      "name_id": 440713,
+      "name": "Bixie Pikeman",
+      "texture_alias": "",
+      "position": [
+        -1470,
+        -37.0,
+        92
+      ],
+      "heading": 1.0,
+      "max_health": 130,
+      "damage": 3,
+      "boss": false,
+      "level": 2,
+      "quest_ids": [
+        3958794
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440713, 441785, 4420137."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The field at the Bixie Hive, the western one (442488, 4420139). Spots, number and values are chosen. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200074,
+      "definition_id": 1415902,
+      "model_id": 218,
+      "name_id": 440713,
+      "name": "Bixie Pikeman",
+      "texture_alias": "",
+      "position": [
+        -1484,
+        -36.5,
+        92
+      ],
+      "heading": 1.9,
+      "max_health": 130,
+      "damage": 3,
+      "boss": false,
+      "level": 2,
+      "quest_ids": [
+        3958794
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440713, 441785, 4420137."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The field at the Bixie Hive, the western one (442488, 4420139). Spots, number and values are chosen. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200075,
+      "definition_id": 1415902,
+      "model_id": 218,
+      "name_id": 440713,
+      "name": "Bixie Pikeman",
+      "texture_alias": "",
+      "position": [
+        -1445,
+        -36.5,
+        85
+      ],
+      "heading": -0.8,
+      "max_health": 130,
+      "damage": 3,
+      "boss": false,
+      "level": 2,
+      "quest_ids": [
+        3958794
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440713, 441785, 4420137."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The field at the Bixie Hive, the western one (442488, 4420139). Spots, number and values are chosen. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200076,
+      "definition_id": 1415902,
+      "model_id": 218,
+      "name_id": 440713,
+      "name": "Bixie Pikeman",
+      "texture_alias": "",
+      "position": [
+        -1432,
+        -36.7,
+        92
+      ],
+      "heading": -1.4,
+      "max_health": 130,
+      "damage": 3,
+      "boss": false,
+      "level": 2,
+      "quest_ids": [
+        3958794
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440713, 441785, 4420137."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The field at the Bixie Hive, the western one (442488, 4420139). Spots, number and values are chosen. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200077,
+      "definition_id": 1415902,
+      "model_id": 218,
+      "name_id": 440713,
+      "name": "Bixie Pikeman",
+      "texture_alias": "",
+      "position": [
+        -1420,
+        -36.7,
+        100
+      ],
+      "heading": -2.0,
+      "max_health": 130,
+      "damage": 3,
+      "boss": false,
+      "level": 2,
+      "quest_ids": [
+        3958794
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440713, 441785, 4420137."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The field at the Bixie Hive, the western one (442488, 4420139). Spots, number and values are chosen. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200078,
+      "definition_id": 1415903,
+      "model_id": 218,
+      "name_id": 440714,
+      "name": "Buzzuz",
+      "texture_alias": "",
+      "position": [
+        -1455,
+        -36.75,
+        88
+      ],
+      "heading": 0.2,
+      "max_health": 420,
+      "damage": 8,
+      "boss": false,
+      "level": 3,
+      "quest_ids": [
+        3958794
+      ],
+      "respawn_seconds": 60,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440714, 441787, 4420137; 4420139: near the Hive."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The field at the Bixie Hive, the western one (442488, 4420139). Spots, number and values are chosen. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200079,
+      "definition_id": 1415905,
+      "model_id": 3976,
+      "name_id": 439212,
+      "name": "Feathered Drake Ambusher",
+      "texture_alias": "",
+      "position": [
+        779.8812,
+        5.89,
+        2233.676
+      ],
+      "heading": -0.3329,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3020042
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439212, 440008."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36137."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the Skullz of the valley. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200080,
+      "definition_id": 1415905,
+      "model_id": 3976,
+      "name_id": 439212,
+      "name": "Feathered Drake Ambusher",
+      "texture_alias": "",
+      "position": [
+        782.2321,
+        0.37,
+        2269.4165
+      ],
+      "heading": -2.6863,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3020042
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439212, 440008."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36140."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the Skullz of the valley. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200081,
+      "definition_id": 1415905,
+      "model_id": 3976,
+      "name_id": 439212,
+      "name": "Feathered Drake Ambusher",
+      "texture_alias": "",
+      "position": [
+        762.9169,
+        1.31,
+        2281.9592
+      ],
+      "heading": 0.4737,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3020042
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439212, 440008."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36166."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the Skullz of the valley. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200082,
+      "definition_id": 1415905,
+      "model_id": 3976,
+      "name_id": 439212,
+      "name": "Feathered Drake Ambusher",
+      "texture_alias": "",
+      "position": [
+        731.4434,
+        8.28,
+        2348.1257
+      ],
+      "heading": 1.6116,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3020042
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439212, 440008."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36171."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the Skullz of the valley. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200083,
+      "definition_id": 1415905,
+      "model_id": 3976,
+      "name_id": 439212,
+      "name": "Feathered Drake Ambusher",
+      "texture_alias": "",
+      "position": [
+        704.5163,
+        6.7,
+        2359.2007
+      ],
+      "heading": -1.4759,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3020042
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439212, 440008."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36175."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the Skullz of the valley. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200084,
+      "definition_id": 1415904,
+      "model_id": 3978,
+      "name_id": 439211,
+      "name": "Feathered Drake Defender",
+      "texture_alias": "",
+      "position": [
+        763.6072,
+        4.83,
+        2303.6611
+      ],
+      "heading": 2.5845,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3020042
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439211, 440008."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36167."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the Skullz of the valley. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200085,
+      "definition_id": 1415904,
+      "model_id": 3978,
+      "name_id": 439211,
+      "name": "Feathered Drake Defender",
+      "texture_alias": "",
+      "position": [
+        756.0531,
+        3.36,
+        2296.6187
+      ],
+      "heading": 2.898,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3020042
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439211, 440008."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36168."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the Skullz of the valley. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200086,
+      "definition_id": 1415904,
+      "model_id": 3978,
+      "name_id": 439211,
+      "name": "Feathered Drake Defender",
+      "texture_alias": "",
+      "position": [
+        769.7192,
+        2.71,
+        2340.5164
+      ],
+      "heading": 1.3734,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3020042
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439211, 440008."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36169."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the Skullz of the valley. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200087,
+      "definition_id": 1415904,
+      "model_id": 3978,
+      "name_id": 439211,
+      "name": "Feathered Drake Defender",
+      "texture_alias": "",
+      "position": [
+        718.5734,
+        7.89,
+        2355.1177
+      ],
+      "heading": -2.0749,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3020042
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439211, 440008."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36174."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the Skullz of the valley. Seen only by the player on this quest."
         }
       ]
     }

@@ -73,6 +73,10 @@
     {"scene": "ss_cray_caves", "zone_id": 1209, "sky": "sky_cray_caves.xml", "geometry_id": 214, "arrive": [387.7, 84.9, 122.57], "exit_door": [155, 71.04, 253], "stage": [363, 81.01, 136.4], "source": [{"kind": "client", "evidence": "ss_cray_caves.gzne and all 4 of its terrain chunks are in a full install; Resources/SKY/sky_cray_caves.xml is there (client name)"}, {"kind": "reference", "evidence": "community fork (Sanctuary, BubbaJoeX fork, AGPL) Resources/Zones/ss_cray_caves.json: Id 1209, Sky sky_cray_caves.xml, SpawnPosition"}, {"kind": "reconstructed", "evidence": "(R) Geometry 214. Stage on first wreck shelf; exit by the bright lower pool bank, ZU7vyBXtrrA 320–322s."}]},
     {"scene": "ss_random_encounter_01", "zone_id": 1248, "sky": "sky_seaside24.xml", "geometry_id": 214, "arrive": [139.16, 0.29, 143.9], "exit_door": [142.45, 1.42, 151.7], "stage": [142.45, 1.42, 151.7], "source": [{"kind": "client", "evidence": "ss_random_encounter_01.gzne and all 4 of its terrain chunks are in a full install; Resources/SKY/sky_seaside24.xml is there ((R) fork choice)"}, {"kind": "reference", "evidence": "community fork (Sanctuary, BubbaJoeX fork, AGPL) Resources/Zones/ss_random_encounter_01.json: Id 1248, Sky sky_seaside24.xml, SpawnPosition"}, {"kind": "reconstructed", "evidence": "(R) geometry id 214 (the clearing's value); the exit door is the fork layout's; the stage, where a battle written for the clearing is set down, is the exit door's spot (the fork lists no wave here). Not loaded natively yet."}]},
     {"scene": "wc_sweetwater_climb", "zone_id": 1230, "sky": "sky_wugachug24.xml", "geometry_id": 214, "arrive": [345.2, 18.07, 205.7], "exit_door": [66, 74.091, 113], "stage": [311.28, 23.53, 207.23], "source": [{"kind": "client", "evidence": "wc_sweetwater_climb.gzne and all 36 of its terrain chunks are in a full install; Resources/SKY/sky_wugachug24.xml is there (client name)"}, {"kind": "reconstructed", "evidence": "(R) oklesZnelUk 174 s, f_g_J3CBXu8 172–202 s and l-KJnbZShSk 160–162 s: entry, approach and exit from the recorded minimap registered to wc_sweetwater_climb and client floor."}]},
+    {"scene": "ss_nekark_cave", "zone_id": 1291, "sky": "sky_den_of_secrets.xml", "geometry_id": 214, "arrive": [226, 12.41, 171], "exit_door": [224.5, 12.6, 172], "stage": [215, 7.12, 248], "source": [{"kind": "client", "evidence": "ss_nekark_cave.gzne is in the players' packs; its cave is cave_dojo_kraken_01, floor heights from that model's collision."}, {"kind": "video", "evidence": "1ps4QFcmi0Q, QJEHVYJWq1Y: arrival in the northern passage."}, {"kind": "reconstructed", "evidence": "(R) Zone 1291, sky and geometry as for the neighbouring cave scenes."}]},
+    {"scene": "FabledRealms", "zone_id": 1292, "sky": "sky_seaside24.xml", "geometry_id": 214, "arrive": [-462, -48.8, -1468], "exit_door": [-458, -48.8, -1462], "stage": [-480, -48.8, -1490], "source": [{"kind": "client", "evidence": "The world's own scene, for Nekark's stretch of coast."}, {"kind": "reconstructed", "evidence": "(R) Zone 1292 is an empty copy of it for one party."}]},
+    {"scene": "wc_party_crashers", "zone_id": 1293, "sky": "sky_wugachug24.xml", "geometry_id": 214, "arrive": [313, 24.77, 196], "exit_door": [313, 24.77, 201], "stage": [313, 24.76, 180], "source": [{"kind": "client", "evidence": "wc_party_crashers.gzne is in the players' packs."}, {"kind": "reconstructed", "evidence": "(R) Zone 1293, sky and geometry as for Sweetwater Climb."}]},
+    {"scene": "wc_invasion", "zone_id": 1294, "sky": "sky_wugachug24.xml", "geometry_id": 214, "arrive": [424, 70.66, 612], "exit_door": [418, 71.35, 606], "stage": [436, 69.57, 636], "source": [{"kind": "client", "evidence": "wc_invasion.gzne is in the players' packs."}, {"kind": "reconstructed", "evidence": "(R) Zone 1294, sky and geometry as for Sweetwater Climb."}]},
     {"scene": "mv_necronomicus", "zone_id": 1252, "sky": "sky_den_of_secrets.xml", "geometry_id": 214, "arrive": [220.0, -48.77, 254.5], "exit_door": [212.0, -48.77, 253.0], "stage": [185.0, -49.93, 262.0], "source": [{"kind": "client", "evidence": "mv_necronomicus.gzne and all 4 of its terrain chunks are in the players' packs; its cave is mv_cavern_01, floor heights from that model's collision."}, {"kind": "reconstructed", "evidence": "(R) zone 1252 and geometry 214 are ours; the sky is that of the Den of Secrets, the same cave. The arrival stands inside the client's invisible barrier at [228.6, -48.8, 258.7]."}]}
   ],
   "entrances": [
@@ -313,7 +317,165 @@
         {"kind": "reconstructed", "evidence": "(R) Place a stationary selector facing Wilds road fork 305 northwest of Jarvie. Zone 0 height grid and obstacle rays support the spot, not a recovered retail location. Use the mage and scale from Sanctuary-BubbaJoeX Npcs.json 46140. Local GUID, encounter and step gate; the distant hut for 14078 remains separate."}
       ]
     },
-    {"id": "necronomicus_unleashed", "kind": "door", "title": "Necronomicus Unleashed", "guid": 100003000132, "encounter_id": 13146, "name": "Necromancer's Lair", "name_id": 442494, "model_id": 271, "scale": 3.0, "at": [-792.0, -48.85, -701.0], "heading": -1.571, "roam": 0.0, "fight": 14136, "scene": "mv_necronomicus", "source": [{"kind": "client", "evidence": "Global.Text 442598: 'Use the secret passage behind the mushrooms near the Den of Secrets'; 442596 'Necronomicus Unleashed' (title), 442494 'Necromancer's Lair'. The client's own invisible barrier (cave_02_manmade_blockade_invisible.agr, 'Necromancer's Lair Blocker') closes that passage at [-795.4, -48.8, -701.3], and the cave mushroom bw_mushroom_05_caveAlt01 stands beside it at [-790.6, -48.5, -707.1]."}, {"kind": "wiki", "evidence": "'within the caverns leading to the Den of Secrets, beyond a swirling portal of Gloam magic': data/content/dungeons/necronomicus_unleashed.json."}, {"kind": "reconstructed", "evidence": "(R) The door stands 3 m before that barrier, on its floor. No capture or video shows the original portal, so the actor is the invisible cube (model 271) at scale 3, as at the Den of Secrets; the guid and the encounter id are ours. The quest that opened it is not asked for."}]}
+    {"id": "necronomicus_unleashed", "kind": "door", "title": "Necronomicus Unleashed", "guid": 100003000132, "encounter_id": 13146, "name": "Necromancer's Lair", "name_id": 442494, "model_id": 271, "scale": 3.0, "at": [-792.0, -48.85, -701.0], "heading": -1.571, "roam": 0.0, "fight": 14136, "scene": "mv_necronomicus", "source": [{"kind": "client", "evidence": "Global.Text 442598: 'Use the secret passage behind the mushrooms near the Den of Secrets'; 442596 'Necronomicus Unleashed' (title), 442494 'Necromancer's Lair'. The client's own invisible barrier (cave_02_manmade_blockade_invisible.agr, 'Necromancer's Lair Blocker') closes that passage at [-795.4, -48.8, -701.3], and the cave mushroom bw_mushroom_05_caveAlt01 stands beside it at [-790.6, -48.5, -707.1]."}, {"kind": "wiki", "evidence": "'within the caverns leading to the Den of Secrets, beyond a swirling portal of Gloam magic': data/content/dungeons/necronomicus_unleashed.json."}, {"kind": "reconstructed", "evidence": "(R) The door stands 3 m before that barrier, on its floor. No capture or video shows the original portal, so the actor is the invisible cube (model 271) at scale 3, as at the Den of Secrets; the guid and the encounter id are ours. The quest that opened it is not asked for."}]},
+    {"id": "seaside_king", "kind": "starter", "title": "Stemming the Tide", "guid": 100000004197, "encounter_id": 13147, "name": "King of Low Tide", "name_id": 5101484, "model_id": 4446, "scale": 1.0, "at": [-122.85, -45.91, -1382.31], "heading": 0.43854, "roam": 0.0, "fight": 14137, "scene": "ss_random_encounter_01", "quest_gate": {"quest": 3958731, "objectives": [1]}, "source": [{"kind": "client", "evidence": "Global.Text 5100972, 5101484."}, {"kind": "reconstructed", "evidence": "(R) Opens only while its goal is current; the King's own body opens it."}]},
+    {"id": "seaside_past", "kind": "starter", "title": "History of the Dojo", "guid": 9500000634, "encounter_id": 13148, "name": "The Great Koodini", "name_id": 21311, "model_id": 779, "scale": 1.0, "at": [-379.9159, -6.578961, -1168.87], "heading": -1.892321, "roam": 0.0, "fight": 14138, "scene": "ss_nekark_cave", "quest_gate": {"quest": 3958732, "objectives": [2]}, "source": [{"kind": "client", "evidence": "Global.Text 5101533, 5101566."}, {"kind": "reconstructed", "evidence": "(R) Opens only while its goal is current; Koodini himself shows the past."}]},
+    {"id": "seaside_guests", "kind": "starter", "title": "Unwanted Guests", "guid": 100003100049, "encounter_id": 13149, "name": "Gloamling", "name_id": 5101588, "model_id": 4201, "scale": 1.0, "at": [-1063.5, 17.4, -1214.5], "heading": 0, "roam": 0.0, "fight": 14139, "scene": "ss_nekark_cave", "quest_gate": {"quest": 3958735, "objectives": [1]}, "source": [{"kind": "client", "evidence": "Global.Text 5101842."}, {"kind": "reconstructed", "evidence": "(R) Opens only while its goal is current; the spot is the lit round door of the dojo. No recording shows the way in. The client draws neither battle marker nor prompt for a starter with the invisible cube, so a Gloamling guards the door."}]},
+    {"id": "seaside_kraken", "kind": "starter", "title": "Defeat the Kraken", "guid": 100000003839, "encounter_id": 13150, "name": "Nekark", "name_id": 5101589, "model_id": 4429, "scale": 1.0, "at": [-513.62, -47.7, -1526.5], "heading": 0.341213, "roam": 0.0, "fight": 14140, "scene": "FabledRealms", "quest_gate": {"quest": 3958736, "objectives": [1]}, "source": [{"kind": "client", "evidence": "Global.Text 5100992, 5101844."}, {"kind": "reconstructed", "evidence": "(R) Opens only while its goal is current; Nekark's own body opens it."}]},
+    {"id": "wugachug_contest", "kind": "starter", "title": "Chug-a-Mug Challenge", "guid": 100003100050, "encounter_id": 13151, "name": "The Party Tent", "name_id": 2462, "model_id": 3148, "scale": 1.0, "at": [60, 24.7, -439], "heading": 0.0, "roam": 0.0, "fight": 14141, "scene": "wc_party_crashers", "quest_gate": {"quest": 3958740, "objectives": [1]}, "source": [{"kind": "client", "evidence": "Global.Text 2462, 5101336, 5101361."}, {"kind": "reconstructed", "evidence": "(R) Opens only while its goal is current; a mug before the party tent stands for its door."}]},
+    {"id": "wugachug_outpost", "kind": "starter", "title": "Ninjawug Outpost", "guid": 9500000977, "encounter_id": 13152, "name": "General Wugashima", "name_id": 442916, "model_id": 4468, "scale": 1.0, "at": [-78.52924, 69.5702, -322.4223], "heading": -0.94, "roam": 0.0, "fight": 14142, "scene": "wc_invasion", "quest_gate": {"quest": 3958747, "objectives": [1]}, "source": [{"kind": "client", "evidence": "Global.Text 442667, 5101389."}, {"kind": "reconstructed", "evidence": "(R) Opens only while its goal is current; the general's own body opens it."}]},
+    {"id": "wugachug_raven", "kind": "starter", "title": "Raven's Haven", "guid": 100000002913, "encounter_id": 13153, "name": "Bugawug Queen", "name_id": 442884, "model_id": 4472, "scale": 1.0, "at": [-635.7705, 2.445744, 247.195], "heading": 1.501029, "roam": 0.0, "fight": 14143, "scene": "FabledRealms", "quest_gate": {"quest": 3958748, "objectives": [2]}, "source": [{"kind": "client", "evidence": "Global.Text 5101467, 5101469."}, {"kind": "reconstructed", "evidence": "(R) Opens only while its goal is current; the Queen's own body opens it."}]},
+    {"id": "rainbow_end", "kind": "starter", "title": "At the End of the Rainbow", "guid": 9500000434, "encounter_id": 13154, "name": "Yuriah", "name_id": 115655, "model_id": 458, "scale": 1.0, "at": [-806.871319, -51.344, -679.167091], "heading": -0.834, "roam": 0.0, "fight": 14144, "scene": "mv_den_of_secrets", "quest_gate": {"quest": 3958750, "objectives": [1, 2, 3, 4, 5]}, "source": [{"kind": "client", "evidence": "Global.Text 74298, 115677."}, {"kind": "reconstructed", "evidence": "(R) Opens only while one of its goals is current; Yuriah's own body at the Den opens it."}]},
+    {"id": "shadows_rise", "kind": "starter", "title": "The Shadows Rise", "guid": 100003100051, "encounter_id": 13155, "name": "Kazuo the Dragon", "name_id": 415195, "model_id": 390, "scale": 1.0, "at": [-1433, -15.5, -900], "heading": 0.4, "roam": 0.0, "fight": 14145, "scene": "sg_cliffs_of_insanity", "quest_gate": {"quest": 3958758, "objectives": [2]}, "source": [{"kind": "client", "evidence": "Global.Text 416952, 416954."}, {"kind": "reconstructed", "evidence": "(R) Kazuo waits at the foot of Danger Peaks only while this goal is current; spot chosen on free ground beside the way in."}]},
+    {"id": "niobe_ambush", "kind": "starter", "title": "Finding the Phoenix", "guid": 100003100052, "encounter_id": 13156, "name": "Niobe", "name_id": 76013, "model_id": 354, "scale": 1.0, "at": [-111, 21.9, 802], "heading": -1.3, "roam": 0.0, "fight": 14146, "scene": "sg_random_encounter_clearing", "quest_gate": {"quest": 3958785, "objectives": [2, 3]}, "source": [{"kind": "client", "evidence": "Global.Text 418531, 417415."}, {"kind": "reconstructed", "evidence": "(R) Stands there until Rokuro is free, so whoever leaves without him can go back in; spot chosen beside the way into Mugwort's Hollow."}]},
+    {"id": "pengubowler", "kind": "starter", "title": "Pengy Rescue", "guid": 100003100054, "encounter_id": 13158, "name": "Champion Pengubowler", "name_id": 41652, "model_id": 146, "scale": 1.4, "at": [256, 51.8, 176], "heading": -1.2, "roam": 0.0, "fight": 14148, "scene": "sh_yeti_cave", "quest_gate": {"quest": 3958778, "objectives": [1]}, "source": [{"kind": "client", "evidence": "Global.Text 417467, 41652."}, {"kind": "reconstructed", "evidence": "(R) Stands there only while its goal is current; spot chosen before the door of Hot Springs Haven."}]},
+    {"id": "wugachug_geomancer", "kind": "starter", "title": "Robgoblin Geomancer!", "guid": 100003100053, "encounter_id": 13157, "name": "Robgoblin Geomancer", "name_id": 71841, "model_id": 191, "scale": 1.3, "at": [-22, 0.3, -554], "heading": 0.0, "roam": 0.0, "fight": 14147, "scene": "sg_random_encounter_02", "quest_gate": {"quest": 3958775, "objectives": [1]}, "source": [{"kind": "client", "evidence": "Global.Text 417400, 71841."}, {"kind": "reconstructed", "evidence": "(R) Stands there only while its goal is current; spot chosen on the flat bank south of Wugachug, height from zone_0.hgt."}]},
+    {
+      "id": "wilds_stompenmugg",
+      "kind": "starter",
+      "title": "Stompenmugg",
+      "guid": 9500000321,
+      "encounter_id": 13159,
+      "name": "Stompenmugg",
+      "name_id": 441706,
+      "model_id": 200,
+      "scale": 1.0,
+      "at": [
+        -2164.069,
+        -39.33209,
+        -89.84216
+      ],
+      "heading": 0.341838,
+      "roam": 0.0,
+      "fight": 14149,
+      "scene": "FabledRealms",
+      "quest_gate": {
+        "quest": 3958800,
+        "objectives": [
+          1
+        ]
+      },
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441827, 4420155."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Opens only while its goal is current; her own body opens it."
+        }
+      ]
+    },
+    {
+      "id": "wilds_jintaka",
+      "kind": "starter",
+      "title": "Jintaka",
+      "guid": 100000004128,
+      "encounter_id": 13160,
+      "name": "Jintaka",
+      "name_id": 440724,
+      "model_id": 4094,
+      "scale": 1.0,
+      "at": [
+        -1175.537,
+        -22.50011,
+        -729.2814
+      ],
+      "heading": -1.582647,
+      "roam": 0.0,
+      "fight": 14150,
+      "scene": "FabledRealms",
+      "quest_gate": {
+        "quest": 3958805,
+        "objectives": [
+          2
+        ]
+      },
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441863, 4420171."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Opens only while its goal is current; his own body opens it."
+        }
+      ]
+    },
+    {
+      "id": "wilds_den",
+      "kind": "starter",
+      "title": "Secrets of the Den",
+      "guid": 100003100055,
+      "encounter_id": 13161,
+      "name": "Mayor McFairy",
+      "name_id": 41231,
+      "model_id": 454,
+      "scale": 1.0,
+      "at": [
+        -801.0,
+        -51.53,
+        -682.0
+      ],
+      "heading": -0.834,
+      "roam": 0.0,
+      "fight": 14151,
+      "scene": "mv_den_of_secrets",
+      "quest_gate": {
+        "quest": 3958808,
+        "objectives": [
+          1,
+          2,
+          3
+        ]
+      },
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441880, 441885."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The Mayor waits at the Den only while one of these goals is current; the spot is chosen. His other body stays in town."
+        }
+      ]
+    },
+    {
+      "id": "wilds_necronomicus",
+      "kind": "starter",
+      "title": "Unmasking the Villain",
+      "guid": 100003100056,
+      "encounter_id": 13162,
+      "name": "Necronomicus",
+      "name_id": 440729,
+      "model_id": 4224,
+      "scale": 1.0,
+      "at": [
+        -788.0,
+        -49.08,
+        -702.0
+      ],
+      "heading": -1.571,
+      "roam": 0.0,
+      "fight": 14152,
+      "scene": "mv_necronomicus",
+      "quest_gate": {
+        "quest": 3958810,
+        "objectives": [
+          2
+        ]
+      },
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441900, 441903; Models.txt 4224."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The stranger of the caravan waits in the passage only while this goal is current; the spot is chosen."
+        }
+      ]
+    }
   ],
   "held": [
     {"id": "king_of_the_ring", "title": "King of the Ring", "kind": "dungeon", "reason": "proven, held: field battle 12400 (field_battles.json) is this battle; its Brawling Ring stands in Cobblestone Village and opens it (tests/brawler_mongo_chain.rs), so an entrance would stand a second ring"},

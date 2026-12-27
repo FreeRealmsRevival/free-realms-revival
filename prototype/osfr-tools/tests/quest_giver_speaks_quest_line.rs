@@ -81,3 +81,60 @@ fn an_offer_left_open_is_offered_again_in_session_and_after_a_reload() {
     back.open_quests_directly();
     assert_eq!(offers(&talk(&mut back, &character, DARREL, 3_000).replies), 1);
 }
+
+/// Alonzo answers for the Captain's errand and has a quest of his own to give: the answer is
+/// heard first and his offer waits as a choice. Glerga's step has no line, so hers opens at once.
+#[test]
+fn a_goals_own_line_is_heard_before_the_speakers_next_offer() {
+    use npc_quest_chain::{QUEST_CHOICE, dialogue_choice, send};
+    use osfr_tools::npc_interaction::{decode_dialogue_26_3, decode_quest_offer_49_1};
+    use osfr_tools::quest_engine::{QuestProgress, QuestStatus};
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    for (quest, counts, npc, file, line, next) in [
+        (3_958_727, vec![1, 1, 0, 0, 0], 9_500_000_548, "seaside.json", Some(5_101_033), 3_950_175),
+        (3_950_125, vec![0, 0, 0, 0], 9_000_000_332, "wilds.json", None, 3_954_498),
+    ] {
+        let mut state = zone_player(&fixture, CHARACTER, ADVENTURER).state();
+        let goal = counts.iter().position(|&n| n == 0).unwrap();
+        state.npc_quests.as_mut().unwrap().quests
+            .insert(quest, QuestProgress { status: QuestStatus::Active, counts });
+        let mut game = fixture.game_as(CHARACTER, Some(state));
+        game.open_quests_directly();
+        let here = character_at_for(CHARACTER, 0, content_position(file, npc));
+        let mut heard = talk(&mut game, &here, npc, 1_000);
+        assert_eq!(game.state().npc_quests.unwrap().quests[&quest].counts[goal], 1, "{quest}");
+        let bubble = heard.replies.iter().find(|p| p.starts_with(&[26, 0, 3, 0]));
+        assert_eq!(bubble.map(|p| decode_dialogue_26_3(p).unwrap().initial_dwords[0]), line, "{quest}");
+        if line.is_some() {
+            assert_eq!(offers(&heard.replies), 0, "{quest}: the offer covered the line");
+            heard = send(&mut game, &here, &dialogue_choice(QUEST_CHOICE), 1_010);
+        }
+        let card = heard.replies.iter().find(|p| p.starts_with(&[49, 0, 1, 0])).expect("the next offer");
+        let card = decode_quest_offer_49_1(card).unwrap();
+        assert_eq!(card.quest_id, next);
+    }
+}
+
+/// The Captain opens the Seaside line at level 3: before that he says so instead of only "Hello!".
+#[test]
+fn a_giver_whose_quest_waits_for_a_level_names_it() {
+    use osfr_tools::quest_engine::{QuestProgress, QuestStatus};
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    for (giver, file, how) in [
+        (9_500_000_565, "seaside.json", "playing a job of level 3"),
+        // Docaloc takes any trained combat job, whichever is being played.
+        (9_000_000_071, "briarwood.json", "with a combat job of level 15"),
+    ] {
+        // The Captain's errand to Queensfields (3958814) is open to everybody and comes first.
+        // Once it is done, only the quests that want a level are left.
+        let mut state = zone_player(&fixture, CHARACTER, ADVENTURER).state();
+        state.npc_quests.as_mut().unwrap().quests
+            .insert(3_958_814, QuestProgress { status: QuestStatus::Completed, counts: vec![1] });
+        let mut game = fixture.game_as(CHARACTER, Some(state));
+        let here = character_at_for(CHARACTER, 0, content_position(file, giver));
+        let talked = talk(&mut game, &here, giver, 1_000);
+        assert_eq!(offers(&talked.replies), 0);
+        let said: Vec<_> = talked.replies.iter().filter_map(|p| osfr_tools::chat::system_text(p)).collect();
+        assert_eq!(said, [format!("There is a quest here for you. Come back {how} or higher.")]);
+    }
+}

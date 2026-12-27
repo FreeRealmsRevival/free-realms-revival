@@ -1940,7 +1940,72 @@
       "prerequisite_quest_ids": [
         3150016
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 388588,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388588 'Defeat Bandit Guards at the Bandit Hideout'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 10 of the 23 guards in the Hideout; no source gives the number."
+            }
+          ],
+          "model_id": 1300223,
+          "in_fight": 12360,
+          "count": 10
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 388594,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388594 'Stomp out Bandit Stompers'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 4: one Thugawug Bandits battle; no source gives the number."
+            }
+          ],
+          "model_id": 950013,
+          "count": 4
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "text_string_id": 388596,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388596 'Run off Thugawug Bandits'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 5 Bandit Patrolmen: one road battle; no source gives the number."
+            }
+          ],
+          "model_id": 3460,
+          "count": 5
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 388599,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388599 'Head back up to Caleb Sleepyswing ...'."
+            }
+          ],
+          "npc_id": 9000000040
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
@@ -1975,10 +2040,6 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
@@ -1997,7 +2058,8 @@
       "description_string_id": 388366,
       "intro_text_string_id": 388364,
       "end_text_string_id": 388367,
-      "enabled": false
+      "enabled": true,
+      "job": 32
     },
     {
       "id": 3150018,

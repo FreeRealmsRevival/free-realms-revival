@@ -221,7 +221,6 @@ fn every_named_enemy_body_is_routed_unless_it_belongs_elsewhere() {
         "Evil Postman", // The river-fork body starts Return to Sender.
         // L1193: the Legacy body 4115 is the Thugawug Thug! battle's starter (entrances.json).
         "Thugawug Thug!",
-        "Ninja Apprentice",
         "Robgoblin Tinkerer",
         "Robgoblin Mechanic",
         "Robgoblin Shinyseeker",
@@ -262,6 +261,11 @@ fn every_named_enemy_body_is_routed_unless_it_belongs_elsewhere() {
         "Snake",
         // Has its definition since the combat quests went on (Ka-Boom or Not To Boom).
         "Robgoblin Kaboomer",
+        // The Wilds South quests hunt them.
+        "Ninja Apprentice",
+        "Ninja Deceiver",
+        "Bandit Patrolman",
+        "Thugawug Stomper",
     ];
     let camps = camps();
     let taken: BTreeSet<u64> = camps.iter().flat_map(members).collect();
@@ -280,8 +284,9 @@ fn every_named_enemy_body_is_routed_unless_it_belongs_elsewhere() {
             seen.insert(name);
             // A Shady Smuggler on the boss smuggler's spot is the one named exception.
             let boss_spot = name == "Shady Smuggler" && row["legacy_npc_id"] == 2834;
-            assert!(
-                taken.contains(guid) || boss_spot,
+            // One Patrolman stays beside Lugabow, and the Bumbler stands on one Stomper's spot.
+            let stays = matches!(*guid, 100_000_004_341 | 100_000_003_491);
+            assert_ne!(taken.contains(guid), stays || boss_spot,
                 "{name} {guid} still stands as a friendly actor"
             );
         }

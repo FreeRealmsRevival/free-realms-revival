@@ -195,6 +195,9 @@ impl From<GrantFailure> for io::Error {
     }
 }
 
+/// The `job_xp` key of a quest open to every job: the job the player turns it in with.
+pub(crate) const ACTIVE_JOB: i32 = 0;
+
 /// The first non-zero `job_xp` entry the profile snapshot has not unlocked. `apply_grant`
 /// refuses such a grant as [`GrantFailure::LockedProfile`], which `QuestEngine::finish_turnin`
 /// turns into a clean refusal for a save written before a quest gained its job XP (R).
@@ -223,7 +226,7 @@ pub fn apply_grant(
         return Ok((state.clone(), Vec::new()));
     }
     // L087: a live booster raises the coins and stars this grant pays and shows.
-    let grant = &boosted(grant, state.boost);
+    let grant = &for_active_job(boosted(grant, state.boost), state.profiles.active);
     if state.inventory.state().items.len() > state.bag_capacity {
         return Err(GrantFailure::BagFull);
     }
@@ -355,6 +358,15 @@ pub fn apply_grant(
     outgoing.extend(sc_replies);
     next.applied_grant_keys.insert(grant_key.to_owned());
     Ok((next, outgoing))
+}
+
+/// (R) Pay the [`ACTIVE_JOB`] share to the job being played, as a won battle does.
+fn for_active_job(mut grant: RewardGrant, active: i32) -> RewardGrant {
+    if let Some(amount) = grant.job_xp.remove(&ACTIVE_JOB) {
+        let xp = grant.job_xp.entry(active).or_default();
+        *xp = xp.saturating_add(amount);
+    }
+    grant
 }
 
 fn boosted(grant: &RewardGrant, boost: Boost) -> RewardGrant {

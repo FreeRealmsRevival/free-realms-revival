@@ -278,7 +278,8 @@ fn every_job_paid_or_gated_by_an_enabled_quest_has_a_learn_path() {
             let paid = quest["rewards"].as_array().unwrap().iter();
             let paid = paid.flat_map(|reward| reward["job_xp"].as_object().into_iter().flatten());
             let paid = paid.map(|(profile, _)| profile.parse::<i64>().unwrap());
-            for profile in quest["job"].as_i64().into_iter().chain(paid) {
+            // Key 0 pays the job being played, which the player has by then.
+            for profile in quest["job"].as_i64().into_iter().chain(paid.filter(|profile| *profile != 0)) {
                 needed.insert((i32::try_from(profile).unwrap(), id));
             }
         }

@@ -29,14 +29,25 @@ impl Client {
         let id = quest.id;
         let goal = &quest.objectives[i];
         let needed = goal["count"].as_u64().unwrap() as u32;
-        let actor = FIELD["enemies"].as_array().unwrap().iter().find(|row| {
-            row["definition_id"] == goal["model_id"] && row["instance"].is_null()
+        let kind = if goal["model_id"].is_null() { &goal["kinds"][0] } else { &goal["model_id"] };
+        let row = FIELD["enemies"].as_array().unwrap().iter().find(|row| {
+            row["definition_id"] == *kind && row["instance"].is_null()
                 && row["quest_ids"].as_array().is_none_or(|ids| {
                     ids.is_empty() || ids.iter().any(|q| *q == id)
                 })
-        }).unwrap_or_else(|| panic!("quest {id}: no accessible selector for {}", goal["model_id"]));
-        let guid = actor["guid"].as_u64().unwrap();
-        self.at = character_at_for(CHARACTER, 0, serde_json::from_value(actor["position"].clone()).unwrap());
+        });
+        let guid = row.map_or_else(
+            || story_lines::camp_member(kind.as_u64().unwrap() as u32),
+            |row| row["guid"].as_u64().unwrap(),
+        );
+        self.at.zone_id = 0;
+        self.now += 100;
+        self.game.tick(&self.at, self.now).unwrap();
+        let position = row.map(|row| serde_json::from_value(row["position"].clone()).unwrap())
+            .unwrap_or_else(|| {
+                self.game.known_actors(&self.at).iter().find(|a| a.guid == guid).unwrap().position
+            });
+        self.at = character_at_for(CHARACTER, 0, position);
         let mut kills = 0;
         while kills < needed {
             self.now += 100;
@@ -44,8 +55,14 @@ impl Client {
             let mut arena = quest_battle::enter(&mut self.game, &self.at, guid, id, &mut self.now);
             assert_eq!(npc_quest_chain::active_job(&self.game), quest.job.unwrap_or(43), "quest {id}");
             loop {
+                let standing = self.game.state().encounter.unwrap().active.unwrap().enemies;
                 let lethal = quest_battle::kill(&mut self.game, &mut arena, &mut self.now);
-                kills += 1;
+                // An Archer's volley can fell the whole pack with one shot. Each body counts once.
+                let after = self.game.state().encounter.unwrap().active.unwrap().enemies;
+                let felled = standing.iter().filter(|a| a.health > 0 && !a.dormant
+                    && after.iter().any(|b| b.guid == a.guid && b.health == 0)).count() as u32;
+                assert!(felled > 0, "quest {id}: nobody fell");
+                kills = needed.min(kills + felled);
                 assert!(objective_update(&lethal, id, i as u32 + 1, kills), "quest {id} kill {kills}");
                 assert_eq!(counts(&self.game, id)[i], kills, "quest {id}");
                 if kills == needed {

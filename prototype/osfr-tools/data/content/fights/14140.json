@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "id": 14140,
+  "kind": "battle",
+  "title_id": 5100949,
+  "description_id": 5100950,
+  "icon_id": 9555,
+  "difficulty": 3,
+  "entry": {"starter": {"definition": "nekark", "at": [-513.62, -47.7, -1526.5], "roam": 0}, "quest_ids": [3958736], "min_combat_level": 5},
+  "place": {"zone": 1292, "arena": "FabledRealms", "arrive": [-462, -48.8, -1468], "heading": [-0.6, 0, -0.8], "exit_door": [-458, -48.8, -1462]},
+  "rules": {
+    "knockouts": 5,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}
+  },
+  "kinds": {
+    "nekark": {
+      "definition_id": 1414100,
+      "name": "Nekark",
+      "name_id": 5101589,
+      "model_id": 4429,
+      "rank": "boss",
+      "boss": true,
+      "nameplate": "normal",
+      "target_radius": 5,
+      "behaviour": {
+        "notice": 60,
+        "chase_limit": 60,
+        "move_speed": 1,
+        "stance": {"move": "hold", "attack": "nekark_ink"},
+        "rules": [
+          {
+            "id": "sweep",
+            "when": {"every": {"ms": 9000, "first_ms": 4000}},
+            "if": [{"target_within": 13}],
+            "do": [{"attack": {"id": "nekark_sweep"}}]
+          }
+        ]
+      }
+    },
+    "orchid": {
+      "definition_id": 1414101,
+      "name": "Orchid Eventide",
+      "name_id": 5101587,
+      "model_id": 4447,
+      "rank": "normal",
+      "side": "ally",
+      "nameplate": "normal",
+      "max_health": 9000,
+      "damage": 150
+    },
+    "arm_4430": {
+      "definition_id": 1414102,
+      "name": "Nekark's Tentacle",
+      "name_id": 0,
+      "model_id": 4430,
+      "rank": "tough",
+      "nameplate": "hidden",
+      "tags": ["tentacle"],
+      "target_radius": 2.5,
+      "behaviour": {"notice": 20, "chase_limit": 60, "move_speed": 1, "stance": {"move": "hold", "attack": "tentacle_slam"}}
+    },
+    "arm_4431": {
+      "definition_id": 1414103,
+      "name": "Nekark's Tentacle",
+      "name_id": 0,
+      "model_id": 4431,
+      "rank": "tough",
+      "nameplate": "hidden",
+      "tags": ["tentacle"],
+      "target_radius": 2.5,
+      "behaviour": {"notice": 20, "chase_limit": 60, "move_speed": 1, "stance": {"move": "hold", "attack": "tentacle_slam"}}
+    },
+    "arm_4432": {
+      "definition_id": 1414104,
+      "name": "Nekark's Tentacle",
+      "name_id": 0,
+      "model_id": 4432,
+      "rank": "tough",
+      "nameplate": "hidden",
+      "tags": ["tentacle"],
+      "target_radius": 2.5,
+      "behaviour": {"notice": 20, "chase_limit": 60, "move_speed": 1, "stance": {"move": "hold", "attack": "tentacle_slam"}}
+    },
+    "arm_4433": {
+      "definition_id": 1414105,
+      "name": "Nekark's Tentacle",
+      "name_id": 0,
+      "model_id": 4433,
+      "rank": "tough",
+      "nameplate": "hidden",
+      "tags": ["tentacle"],
+      "target_radius": 2.5,
+      "behaviour": {"notice": 20, "chase_limit": 60, "move_speed": 1, "stance": {"move": "hold", "attack": "tentacle_slam"}}
+    },
+    "arm_4434": {
+      "definition_id": 1414106,
+      "name": "Nekark's Tentacle",
+      "name_id": 0,
+      "model_id": 4434,
+      "rank": "tough",
+      "nameplate": "hidden",
+      "tags": ["tentacle"],
+      "target_radius": 2.5,
+      "behaviour": {"notice": 20, "chase_limit": 60, "move_speed": 1, "stance": {"move": "hold", "attack": "tentacle_slam"}}
+    }
+  },
+  "actors": {
+    "boss": {"definition": "nekark", "at": [-513.62, -47.7, -1526.5], "heading": 0.341, "boss": true, "protection": {"tag": "tentacle", "damage_percent": 0}},
+    "orchid": {
+      "definition": "orchid",
+      "at": [-466, -48.8, -1474],
+      "heading": 3.7,
+      "assist": {"target": "tentacle", "interval_ms": 2300, "reach": 4, "animation": 1001}
+    },
+    "arm_1": {"definition": "arm_4430", "at": [-484.1, -47.7, -1506.8], "heading": 0.713},
+    "arm_2": {"definition": "arm_4431", "at": [-495.6, -47.7, -1493.8], "heading": 0.532},
+    "arm_3": {"definition": "arm_4432", "at": [-506.8, -47.7, -1486.7], "heading": 0.407},
+    "arm_4": {"definition": "arm_4433", "at": [-518.9, -47.7, -1481.8], "heading": 0.407},
+    "arm_5": {"definition": "arm_4431", "at": [-478, -47.7, -1522], "heading": 1.2},
+    "arm_6": {"definition": "arm_4430", "at": [-490, -47.7, -1478], "heading": 0.4},
+    "arm_7": {"definition": "arm_4432", "at": [-470, -47.7, -1494], "heading": 0.9},
+    "arm_8": {"definition": "arm_4433", "at": [-503, -47.7, -1472], "heading": 0.3},
+    "arm_9": {"definition": "arm_4434", "at": [-497, -47.7, -1515], "heading": 0.6},
+    "arm_10": {"definition": "arm_4434", "at": [-514, -47.7, -1500], "heading": 0.3}
+  },
+  "objectives": [
+    {"id": "arms", "kind": "defeat", "text_id": 5100992, "target": {"tag": "tentacle"}, "count": 10, "primary": true},
+    {"id": "nekark", "kind": "defeat", "text_id": 5101531, "target": {"actor": "boss"}, "delay_ms": 5000, "primary": true}
+  ],
+  "script": [
+    {
+      "id": "plan",
+      "when": {"fight_started": {"after_ms": 1500}},
+      "once": true,
+      "do": [{"on": "actor:orchid", "say": {"text_id": 5101853, "how": "white"}}]
+    },
+    {
+      "id": "now",
+      "when": {"objective_done": {"id": "arms"}},
+      "once": true,
+      "do": [{"on": "actor:orchid", "say": {"text_id": 5101854, "how": "white"}}]
+    },
+    {
+      "id": "won",
+      "when": {"objective_done": {"id": "nekark"}},
+      "once": true,
+      "do": [{"on": "actor:orchid", "say": {"text_id": 5101855, "how": "white"}}]
+    }
+  ],
+  "rewards": {"coins": 25, "job_xp": 50, "wheel": [], "drops": []},
+  "source": [
+    {"kind": "client", "evidence": "Global.Text 5100948-5100951, 5100992, 5101531, 5101589, 5101853-5101855."},
+    {
+      "kind": "client",
+      "evidence": "Nekark's and five arms' own bodies stand at these spots of the client's world; 5101120-5101129 name ten arms, two of them squid-ended. Models.txt 4429-4434, 4447."
+    },
+    {
+      "kind": "video",
+      "evidence": "ulQgc4FLiYI (166 s), wgbVWGO6UMA: open sea off the beach, the arms one after another in black ink, then Nekark, who stays where he is, sweeps and throws water."
+    },
+    {"kind": "wiki", "evidence": "Nekark: eight arms and two tentacles must fall first; Orchid Eventide helps."},
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) He was a world boss; here the quest opens its own copy of the coast, so that one player can win it and the open beach stays calm. Five more arm places, ranks, level 5 and rewards are chosen. His weapons and trousers have no item rows."
+    }
+  ]
+}

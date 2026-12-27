@@ -316,7 +316,9 @@ These need version 0.8.0 or newer of the launcher and the server, and `"format":
 
 - a battle for more than four players (`rules.group_max` above 4);
 - a team dungeon (`rules.team`), places held together (`holds`), or a `players` condition;
-- a battle that grows with the level (`rules.grow_with_level`).
+- a battle that grows with the level (`rules.grow_with_level`);
+- a battle that is easier for a player alone only while a quest says so (`rules.alone_damage_gate`);
+- a quest that pays job XP to whatever job is being played (`"job_xp": {"0": 60}` in its `rewards`).
 
 ### Numbers
 

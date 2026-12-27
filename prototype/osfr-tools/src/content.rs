@@ -1818,7 +1818,8 @@ pub(crate) fn valid_node_type(node_type: &str) -> bool {
         && !node_type.chars().any(char::is_control)
 }
 
-/// (R) Job XP may only name a positive profile id declared by `jobs.json`. The split
+/// (R) Job XP may only name a positive profile id declared by `jobs.json`, or
+/// `rewards::ACTIVE_JOB`. The split
 /// quest loader (`quest_engine::definition_from_content`) shares this rule, so the two
 /// content paths cannot drift; `scripts/content_check.py` audits the authored JSON.
 pub(crate) fn job_xp_profile_unknown(
@@ -1828,7 +1829,9 @@ pub(crate) fn job_xp_profile_unknown(
     job_xp
         .keys()
         .copied()
-        .find(|profile| *profile <= 0 || !profile_known(*profile))
+        .find(|&profile| {
+            profile != crate::rewards::ACTIVE_JOB && (profile <= 0 || !profile_known(profile))
+        })
 }
 
 fn validate_reward(

@@ -1320,6 +1320,11 @@ impl NpcInteraction {
         }
     }
 
+    /// Whether this person has a record here, and so something to answer.
+    pub(crate) fn knows(&self, npc_id: u64) -> bool {
+        self.content.npcs.contains_key(&npc_id)
+    }
+
     /// Whether `npc_id` is still this session's active NPC and the player stands in its reach.
     /// The 26/10 start gate checks range once; a later 26/6 answer (T543 quest conversation)
     /// repeats it so a player who walked or teleported away cannot keep answering.

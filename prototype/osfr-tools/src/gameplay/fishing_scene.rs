@@ -194,7 +194,7 @@ mod tests {
             .map(|entry| (entry.id, entry.name_id as u32)).collect();
         let mut land = |collection_id, name_id, item_id| {
             let mut out = Outcome::default();
-            game.record_catch(Caught { collection_id, name_id, item_id }, 77, &mut out).unwrap();
+            game.record_catch(Caught { collection_id, name_id, item_id, perfect: false }, 77, &mut out).unwrap();
             let found = game.progression_extras.collections().clone();
             (out, found)
         };

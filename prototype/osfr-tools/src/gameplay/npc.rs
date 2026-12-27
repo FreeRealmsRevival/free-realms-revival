@@ -274,8 +274,12 @@ impl Gameplay {
             && let Some(actor) = crate::le::u64(inner, 4)
             && let Some(encounter) = self.encounter.as_ref()
             && encounter.is_field_actor(actor)
-            // A quest giver can also start a lesson at one particular journal step.
-            && encounter.entrance(actor).is_none_or(|(battle, _)| !self.quest_battle_locked(battle))
+            // A quest giver can also start a lesson at one particular journal step. A foe with nothing
+            // to say is told off below while its own step is not open; the wrong job is refused at Go.
+            && encounter.entrance(actor).is_none_or(|(battle, _)| !self.quest_battle_locked(battle)
+                || self.quest_step_closed(battle) && self.npc_interaction.as_ref().is_some_and(|menu| {
+                    !self.content_npc_key(actor).is_some_and(|key| menu.knows(key))
+                }))
         {
             // An old or guessed 26/8 must not open another quest's card.
             if inner.starts_with(&[26, 0, 8, 0])
@@ -1919,6 +1923,7 @@ impl Gameplay {
         if let Some(line) = delivery {
             context.body_string_id = Some(line);
         }
+        let mut spoke = delivery.is_some();
         if let Some(engine) = &mut self.npc_quests {
             let quest =
                 engine.on_event(crate::quest_engine::QuestEvent::TalkToNpc { npc_id: key })?;
@@ -1926,6 +1931,8 @@ impl Gameplay {
             // blank in native run 215840), never another quest's offer (A51).
             if let Some(line) = engine.step_dialogue_for(&quest, context.body_string_id) {
                 context.body_string_id = Some(line);
+                // The stock thanks is no line worth holding an offer back for.
+                spoke |= line != crate::quest_engine::STOCK_THANKS;
             }
             self.append_npc_quest_outcome_synced(quest, out)?;
         }
@@ -2033,9 +2040,9 @@ impl Gameplay {
                     context.body_string_id = Some(389671);
                     "gumbo_choice"
                 }
-                // Keep a delivery reply visible, with other offers (e.g. Bears on
-                // the Loose!) as choices rather than an unrelated full-screen card.
-                Some(quest_id) if lone && delivery.is_none() => {
+                // Keep a finished step's line and a delivery reply visible, with other offers
+                // (e.g. Bears on the Loose!) as choices rather than an unrelated full-screen card.
+                Some(quest_id) if lone && !spoke => {
                     if let Some(engine) = self.npc_quests.as_mut() {
                         let result = engine.offer(quest_id, key);
                         self.append_npc_quest_outcome(result, out)?;
@@ -2134,6 +2141,15 @@ impl Gameplay {
                 out.replies.push(crate::chat::broadcast(text));
             }
             event["quests"] = self.npc_offer_blocks(key);
+            // (R) A giver whose quest only waits for a level says so; the client has no such line.
+            if let (Some(engine), Some(people)) = (&self.npc_quests, &self.npc_interaction)
+                && let Some((need, combat)) = engine.level_wanted(&people.quest_candidates(key, engine), key)
+            {
+                let with = if combat { "with a combat job" } else { "playing a job" };
+                out.replies.push(chat::system(&format!(
+                    "There is a quest here for you. Come back {with} of level {need} or higher."
+                )));
+            }
         }
         npc_event(event);
         Ok(())

@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "id": 14138,
+  "kind": "battle",
+  "title_id": 5100974,
+  "description_id": 5100934,
+  "icon_id": 11409,
+  "difficulty": 2,
+  "entry": {"starter": {"definition": "kai", "at": [-379.92, -6.58, -1168.87], "roam": 0}, "quest_ids": [3958732], "min_combat_level": 3},
+  "place": {"zone": 1291, "arena": "ss_nekark_cave", "arrive": [226, 12.41, 171], "heading": [0.2, 0, 1], "exit_door": [224.5, 12.6, 172]},
+  "rules": {
+    "knockouts": 5,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}
+  },
+  "kinds": {
+    "kai": {
+      "definition_id": 1413801,
+      "name": "Kai",
+      "name_id": 5101602,
+      "model_id": 23,
+      "rank": "normal",
+      "side": "ally",
+      "nameplate": "normal",
+      "max_health": 9000,
+      "damage": 120
+    },
+    "ty": {
+      "definition_id": 1413802,
+      "name": "Ty",
+      "name_id": 5101579,
+      "model_id": 908,
+      "rank": "normal",
+      "side": "ally",
+      "nameplate": "normal",
+      "max_health": 9000,
+      "damage": 120
+    },
+    "jintaka": {"definition_id": 1413803, "name": "Jintaka", "name_id": 5101788, "model_id": 4094, "rank": "object", "side": "ally", "nameplate": "normal"},
+    "slash": {
+      "definition_id": 1413804,
+      "name": "Shadow Talon",
+      "name_id": 5101515,
+      "model_id": 395,
+      "rank": "normal",
+      "nameplate": "normal",
+      "tags": ["talon"],
+      "behaviour": {"notice": 30, "chase_limit": 60, "move_speed": 4.5, "stance": {"move": "chase", "attack": "peaks_ninja_slash"}}
+    },
+    "throw": {
+      "definition_id": 1413805,
+      "name": "Shadow Talon",
+      "name_id": 5101515,
+      "model_id": 396,
+      "rank": "normal",
+      "nameplate": "normal",
+      "tags": ["talon"],
+      "behaviour": {"notice": 30, "chase_limit": 60, "move_speed": 4.5, "stance": {"move": "chase", "attack": "peaks_shuriken"}}
+    }
+  },
+  "actors": {
+    "kai": {
+      "definition": "kai",
+      "at": [229, 12.08, 173],
+      "heading": 0,
+      "tags": ["masters"],
+      "assist": {"target": "talon", "interval_ms": 2300, "reach": 4, "animation": 1001}
+    },
+    "ty": {
+      "definition": "ty",
+      "at": [223, 12.56, 175],
+      "heading": 0,
+      "tags": ["masters"],
+      "assist": {"target": "talon", "interval_ms": 2300, "reach": 4, "animation": 1001}
+    },
+    "jintaka": {"definition": "jintaka", "at": [205, 7.0, 238], "heading": 1.571},
+    "jintaka_2": {"definition": "jintaka", "at": [283, 14.59, 234], "heading": -1.571, "dormant": true}
+  },
+  "points": {
+    "way_in": [
+      [231, 11.0, 190],
+      [234, 11.52, 207],
+      [232, 13.88, 222],
+      [236, 14.49, 240],
+      [237, 14.66, 255],
+      [230, 12.61, 264],
+      [218, 12.23, 266],
+      [208, 10.5, 266],
+      [200, 9.73, 262],
+      [205, 7.03, 250],
+      [211, 6.95, 246]
+    ],
+    "way_on": [
+      [205, 7.03, 250],
+      [200, 9.73, 262],
+      [208, 10.5, 266],
+      [218, 12.23, 266],
+      [230, 12.61, 264],
+      [237, 14.66, 255],
+      [236, 14.49, 240],
+      [243, 13.49, 231],
+      [250, 13.66, 231],
+      [262, 15.58, 233],
+      [267, 14.87, 233]
+    ],
+    "way_out": [[262, 15.58, 233], [250, 13.66, 231], [243, 13.49, 231], [232, 13.88, 222], [234, 11.52, 207], [231, 11.0, 190], [228, 12.2, 175]],
+    "lake": [[215, 7.12, 248], [222, 7.21, 242], [215, 6.99, 238], [208, 6.85, 240], [211, 6.89, 255]],
+    "corridor": [[250, 13.66, 231], [243, 13.49, 231], [262, 15.58, 233], [236, 14.49, 240]]
+  },
+  "waves": [
+    {
+      "id": "first",
+      "when": {"signal": {"name": "talon"}},
+      "spawn": [{"definition": "slash", "count": 3, "at": "lake"}, {"definition": "throw", "count": 2, "at": "lake"}]
+    },
+    {
+      "id": "second",
+      "when": {"signal": {"name": "flood"}},
+      "spawn": [{"definition": "slash", "count": 3, "at": "corridor"}, {"definition": "throw", "count": 1, "at": "corridor"}]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "learn",
+      "kind": "escort",
+      "text_id": 5101551,
+      "target": {"tag": "masters"},
+      "primary": true,
+      "route": "way_in",
+      "speed": 5.5,
+      "follow_m": 18
+    },
+    {"id": "talon", "kind": "defeat", "text_id": 5101556, "target": {"waves": ["first"]}, "primary": true},
+    {"id": "chamber", "kind": "escort", "text_id": 0, "target": {"tag": "masters"}, "primary": true, "route": "way_on", "speed": 5.5, "follow_m": 18},
+    {"id": "more", "kind": "defeat", "text_id": 5101560, "target": {"waves": ["second"]}, "primary": true},
+    {
+      "id": "escape",
+      "kind": "escort",
+      "text_id": 5101821,
+      "target": {"tag": "masters"},
+      "primary": true,
+      "route": "way_out",
+      "speed": 5.5,
+      "follow_m": 18
+    }
+  ],
+  "script": [
+    {
+      "id": "words",
+      "when": {"objective_done": {"id": "learn"}},
+      "once": true,
+      "do": [
+        {"on": "actor:kai", "say": {"text_id": 5101791, "how": "white"}},
+        {"on": "actor:jintaka", "say": {"text_id": 5101793, "how": "white"}, "wait_ms": 3500},
+        {"on": "actor:kai", "say": {"text_id": 5101792, "how": "white"}, "wait_ms": 3500},
+        {"on": "actor:jintaka", "say": {"text_id": 5101794, "how": "white"}, "wait_ms": 3500},
+        {"on": "actor:jintaka", "say": {"text_id": 5101795, "how": "white"}, "wait_ms": 3000},
+        {"signal": {"name": "talon"}, "wait_ms": 300},
+        {"on": "actor:jintaka", "leave": {"ms": 500}}
+      ]
+    },
+    {"id": "late", "when": {"objective_done": {"id": "talon"}}, "once": true, "do": [{"wake": {"tag": "actor:jintaka_2"}}, {"on": "actor:jintaka_2", "say": {"text_id": 5101796, "how": "white"}, "wait_ms": 800}]},
+    {
+      "id": "released",
+      "when": {"objective_done": {"id": "chamber"}},
+      "once": true,
+      "do": [
+        {"on": "actor:jintaka_2", "say": {"text_id": 5101797, "how": "white"}},
+        {"on": "actor:ty", "say": {"text_id": 5101820, "how": "white"}, "wait_ms": 2500},
+        {"on": "actor:kai", "say": {"text_id": 5101819, "how": "white"}, "wait_ms": 2500},
+        {"signal": {"name": "flood"}, "wait_ms": 300},
+        {"on": "actor:jintaka_2", "leave": {"ms": 500}}
+      ]
+    }
+  ],
+  "rewards": {"coins": 25, "job_xp": 50, "wheel": [], "drops": []},
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 5100932-5100935, 5101515, 5101551, 5101556, 5101560, 5101579, 5101602, 5101788, 5101791-5101797, 5101819-5101821."
+    },
+    {
+      "kind": "video",
+      "evidence": "1ps4QFcmi0Q (121 s): in from the north with two masters, the words with Jintaka in the lake, five Shadow Talon, the pearl chamber, four more in the passage, out by the north."
+    },
+    {"kind": "client", "evidence": "ss_nekark_cave.gzne; Models.txt 23, 395, 396, 908, 4094. Heights from the collision of cave_dojo_kraken_01."},
+    {"kind": "reconstructed", "evidence": "(R) Who says which master line, the walking order, ranks, level 3 and rewards are chosen. The masters cannot fall."}
+  ]
+}

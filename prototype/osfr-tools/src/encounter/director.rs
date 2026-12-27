@@ -242,6 +242,8 @@ pub struct FightState {
     /// Enemies cannot hurt this player before then: they stood up from a knockout (the fight
     /// grace of `combat_rules.json` `revive.fight_grace_ms`).
     pub(super) guarded_until: u64,
+    /// The journal did not open this run's `alone_damage_gate` when the run began.
+    pub(super) full_damage: bool,
     /// When the tick first saw this player's run over with its results card up (the fallback
     /// returns `revive.lost_exit_ms` and `won_exit_ms` count from it).
     pub(super) over_since: Option<u64>,

@@ -1955,6 +1955,30 @@
           "relation": "gives"
         },
         {
+          "quest_id": 3010018,
+          "title": "Contract: Bowman for Hire",
+          "title_string_id": 388258,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388258, between Eddie's other contracts in the client's string table; 388260 is the hand-in."
+            }
+          ],
+          "relation": "gives"
+        },
+        {
+          "quest_id": 3010025,
+          "title": "Contract: No Boundaries on Bounties",
+          "title_string_id": 388331,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388331, between Eddie's other contracts in the client's string table; 388333 is the hand-in."
+            }
+          ],
+          "relation": "gives"
+        },
+        {
           "quest_id": 3010031,
           "title": "Contract: That'll Teach 'Em",
           "title_string_id": 388483,
@@ -1969,6 +1993,8 @@
       ],
       "quest_ids_given": [
         3010010,
+        3010018,
+        3010025,
         3010031
       ],
       "quests_given_text": [
@@ -1983,6 +2009,28 @@
             {
               "kind": "video",
               "evidence": "NxCRMj7CYrM 424–484s: contract available during Achieve Level 5. Four separate quotas at 494s; 996–998s return prompt. Hand-in at 1244s."
+            }
+          ]
+        },
+        {
+          "quest_id": 3010018,
+          "title": "Contract: Bowman for Hire",
+          "title_string_id": 388258,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388253: Return to Eddie Eagle Eyes."
+            }
+          ]
+        },
+        {
+          "quest_id": 3010025,
+          "title": "Contract: No Boundaries on Bounties",
+          "title_string_id": 388331,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388253: Return to Eddie Eagle Eyes."
             }
           ]
         },

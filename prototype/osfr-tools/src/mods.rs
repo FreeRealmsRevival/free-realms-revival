@@ -313,15 +313,15 @@ const AREA: Part = Part { what: "a new area", format: 3, here: true };
 const EVENT: Part = Part { what: "a realm event", format: 3, here: true };
 const SPEECH: Part = Part { what: "\"how\": \"speak\"", format: 3, here: true };
 const TEAM: Part = Part { what: "a battle for a team", format: 4, here: true };
+const EASED: Part = Part { what: "\"alone_damage_gate\"", format: 4, here: true };
+const ANY_JOB: Part = Part { what: "\"job_xp\" for job 0", format: 4, here: true };
 
 /// What in a server file only format 3 or 4 has. Earlier releases take most of it and do nothing with it.
 fn needed(name: &str, change: &Value) -> Option<Part> {
-    fn speaks(value: &Value) -> bool {
+    fn has(value: &Value, part: fn(&Map<String, Value>) -> bool) -> bool {
         match value {
-            Value::Object(fields) => {
-                fields.get("say").is_some_and(|say| say["how"] == "speak") || fields.values().any(speaks)
-            }
-            Value::Array(rows) => rows.iter().any(speaks),
+            Value::Object(fields) => part(fields) || fields.values().any(|value| has(value, part)),
+            Value::Array(rows) => rows.iter().any(|row| has(row, part)),
             _ => false,
         }
     }
@@ -349,8 +349,12 @@ fn needed(name: &str, change: &Value) -> Option<Part> {
         Some(AREA)
     } else if name == "realm_events.json" {
         Some(EVENT)
+    } else if name.starts_with("quests/") && has(change, |row| row.get("job_xp").is_some_and(|xp| xp.get("0").is_some())) {
+        Some(ANY_JOB)
+    } else if name.starts_with("fights/") && change["rules"].get("alone_damage_gate").is_some() {
+        Some(EASED)
     } else {
-        speaks(change).then_some(SPEECH)
+        has(change, |row| row.get("say").is_some_and(|say| say["how"] == "speak")).then_some(SPEECH)
     }
 }
 
@@ -1045,6 +1049,7 @@ mod tests {
         let scratch = Scratch::new("format-3");
         let folder = scratch.make("fresh");
         let speak = json!({"presets": {"bun": {"rules": [{"do": [{"telegraph": {"say": {"text": "Shh", "how": "speak"}}}]}]}}});
+        let paid = json!({"records": [{"id": 4_100_001, "rewards": [{"job_xp": {"0": 60}}]}]});
         let rows = [
             ("areas/attic.json", json!({}), AREA),
             ("realm_events.json", json!({}), EVENT),
@@ -1054,6 +1059,8 @@ mod tests {
             ("fights/3.json", json!({"holds": {}}), TEAM),
             ("fights/5.json", json!({"rules": {"grow_with_level": true}}), TEAM),
             ("fights/4.json", json!({"waves": [{"if": [{"players": {"min": 5}}]}]}), TEAM),
+            ("quests/fresh.json", paid, ANY_JOB),
+            ("fights/9.json", json!({"rules": {"alone_damage_gate": null}}), EASED),
         ];
         for (name, content, part) in rows {
             let _ = fs::remove_dir_all(folder.join("server"));

@@ -2675,6 +2675,11 @@ impl Gameplay {
         now_ms: u64,
     ) -> io::Result<Option<Outcome>> {
         let profiles = self.reward_profiles();
+        let treasure = self.fishing.treasure_items(character.guid);
+        if !treasure.is_empty() {
+            let sought = self.npc_quests.as_ref().is_some_and(|quests| quests.wants_any_item(&treasure));
+            self.fishing.seek_treasure(character.guid, sought);
+        }
         let change =
             match self
                 .fishing
@@ -2731,7 +2736,20 @@ impl Gameplay {
             }
         }
         for event in minigame_events {
+            // (R) A catch from a perfect cast also reports a score of 1, for the goals that ask
+            // for one. No achievement counts a fishing game, so nothing else reads it.
+            let crate::quest_engine::QuestEvent::FinishMinigame { minigame_id } = event else { continue };
             self.npc_quest_event(event, &mut out)?;
+            if change.caught.is_some_and(|caught| caught.perfect) {
+                let result = crate::quest_engine::MinigameResult {
+                    score: Some(1),
+                    ..crate::quest_engine::MinigameResult::finished_at(None)
+                };
+                self.npc_quest_event(
+                    crate::quest_engine::QuestEvent::MinigameResult { minigame_id, result },
+                    &mut out,
+                )?;
+            }
         }
         self.leave_fishing_hole(&mut out)?;
         Ok(Some(out))

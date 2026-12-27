@@ -55,3 +55,28 @@ assert any_of_findings(1, [collect(0), collect(501)]) == [prefix + ".alternative
 assert any_of_findings(0, [collect(500), collect(501)]) == [prefix + ".count"]
 assert any_of_findings(1_000_001, [collect(500), collect(501)]) == [prefix + ".count"]
 print("ok any_of")
+
+# A quest may return to a person and name several enemy kinds; the mistakes near both still show.
+def goal_findings(*goals):
+    checker = content_check.Checker(Path(__file__).with_name("no-client"))
+    checker.actor_kinds = {930008}
+    quest = {"id": 1, "enabled": False, "objectives": [
+        {"id": i + 1, "source": [{"kind": "reconstructed", "evidence": "(R) test"}], **g}
+        for i, g in enumerate(goals)]}
+    checker.check_file("quests/test.json", {"records": [quest]})
+    checker.check_quest("quests/test.json", "records[0]", quest)
+    checker.finish()
+    return sorted((f["code"], f["path"]) for f in checker.findings
+                  if f["code"] in ("quest_objective_invalid", "duplicate_list_id", "model_missing"))
+
+there = {"kind": "talk_to_npc", "npc_id": 5, "text_string_id": 70}
+back = {**there, "text_string_id": 71}
+hunt = lambda *kinds: {"kind": "defeat", "kinds": list(kinds), "count": 3}
+goal = "records[0].objectives[%s]"
+assert goal_findings(there, hunt(930008), back) == []
+assert goal_findings(there, there) == [("quest_objective_invalid", goal % 1)]
+assert ("duplicate_list_id", goal % 1 + ".id") in goal_findings(there, {**back, "id": 1})
+assert goal_findings(hunt(930008, 999)) == [("model_missing", goal % 0 + ".kinds[1]")]
+assert goal_findings(hunt()) == [("quest_objective_invalid", goal % 0 + ".model_id")]
+assert goal_findings(hunt(930008, 930008)) == [("quest_objective_invalid", goal % 0 + ".model_id")]
+print("ok goals")

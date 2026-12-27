@@ -676,7 +676,7 @@ impl QuestDefinition {
             let mut end = first + 1;
             // Contract trackers list independent hunts, including multi-species
             // targets and different fights. The report still waits for all hunts.
-            if matches!(self.id, 3_010_010 | 3_010_031 | 3_030_022 | 3_030_036 | 3_030_042 | 3_110_008 | 3_110_014 | 3_110_019
+            if matches!(self.id, 3_010_010 | 3_010_018 | 3_010_025 | 3_010_031 | 3_030_022 | 3_030_036 | 3_030_042 | 3_110_008 | 3_110_014 | 3_110_019
                 | 3_150_006 | 3_150_011
                 | 3_150_023 | 3_160_018 | 3_160_025)
                 && matches!(goals[first].kind, ObjectiveKind::Kill { .. } | ObjectiveKind::KillActorKind { .. })
@@ -2121,9 +2121,11 @@ impl QuestEngine {
         let completed = |id: &u32| {
             self.progress(*id).is_some_and(|p| p.status == QuestStatus::Completed)
         };
-        !completed(&quest_id)
-            && self.definitions.get(&quest_id)
-                .is_some_and(|quest| quest.prerequisite_quest_ids.iter().all(completed))
+        // Whoever took it before something was put in front of it still has it.
+        self.progress(quest_id).is_some_and(|p| p.status == QuestStatus::Active)
+            || !completed(&quest_id)
+                && self.definitions.get(&quest_id)
+                    .is_some_and(|quest| quest.prerequisite_quest_ids.iter().all(completed))
     }
 
     /// The recipes the active quests ask the player to craft.
@@ -4819,6 +4821,11 @@ impl QuestEngine {
                     ObjectiveKind::AnyOf { alternatives } => alternatives.contains(&wanted),
                     kind => *kind == wanted,
                 })
+    }
+
+    /// Whether an open step of any quest collects one of `items`.
+    pub fn wants_any_item(&self, items: &[i32]) -> bool {
+        self.state.quests.keys().any(|&id| items.iter().any(|&item| self.wants_quest_drop(id, item)))
     }
 
     /// (R) T786: the hand-over the active step of this NPC's quest waits on, as

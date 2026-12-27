@@ -18760,16 +18760,41 @@
               "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part A. Town hosts and the welcome tour, row 31; source cell: [client][video][wiki]"
             }
           ]
+        },
+        {
+          "quest_id": 3958810,
+          "title": "Unmasking the Villain",
+          "title_string_id": 441746,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441745, 441746: this offer."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3000370
+        3000370,
+        3958810
       ],
       "quests_given_text": [
         "A Very Merry Welcome (he hands out the list of people to visit, 477430737); Party Flyers (1552129612); The Party Pooper, Busting the Fourth Wall, Cakey Clue (wiki list); the kidnapping chain (Mayor McFairy!, Unmasking the Villain: \"Mayor McFairy ... has given me all of the tools I need to enter the cavern north of Merry Vale\", 1876015264); points players to Yvelle (1210912217); is named as the hand-in after cheering visitors up (\"Now that you've spread cheer to everyone, speak to the Mayor of Merry Vale!\", 4155924993, by wording). See the quest table."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3958809,
+          "title": "Mayor McFairy!",
+          "title_string_id": 441742,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441744, 441897: the Mayor takes the artifacts."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
@@ -27981,14 +28006,103 @@
               "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part E. The kidnapping story and the caves under the town, row 100; source cell: [client][video][wiki]"
             }
           ]
+        },
+        {
+          "quest_id": 3958806,
+          "title": "The Mystery Caravan",
+          "title_string_id": 441730,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441729, 441730: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958807,
+          "title": "Confront the Cultists",
+          "title_string_id": 441734,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441733, 441734: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958808,
+          "title": "Secrets of the Den",
+          "title_string_id": 441738,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441737, 441738: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958809,
+          "title": "Mayor McFairy!",
+          "title_string_id": 441742,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441741, 441742: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958813,
+          "title": "No More Necro(nomicus)",
+          "title_string_id": 4420198,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 4420197, 4420198: this offer."
+            }
+          ]
         }
       ],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3958806,
+        3958807,
+        3958808,
+        3958809,
+        3958813
+      ],
       "quests_given_text": [
         "The Mystery Cavern (wiki giver; no such client title); Merry Vale Mysteries (wiki appearance; client title 188921892); the series 4 quests Confront the Cultists, Secrets of the Den and Mayor McFairy! (his lines: help investigate the cave in the north part of town, 2242379250; explore the depths of the Den of Secrets, 1819244747; \"find out what Mayor McFairy knows about the kidnappings\", 2843375695). The Mystery Caravan ends with \"Seek out Jojo's friend, Shaggy Mysterychaser, in Merry Vale\" (2054282005)."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3958812,
+          "title": "Merry Vale Mysteries",
+          "title_string_id": 4420174,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 4420176, 4420181: Shaggy's answer ends the errand."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958810,
+          "title": "Unmasking the Villain",
+          "title_string_id": 441746,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441748, 441905: Shaggy hears of the victory."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
@@ -32427,11 +32541,28 @@
               "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
             }
           ]
+        },
+        {
+          "quest_id": 3958750,
+          "title": "At the End of the Rainbow",
+          "title_string_id": 74294,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74293-74298: this quest."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Free Realms Wiki, Wugunbump: quest list."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
         3000371,
-        3958198
+        3958198,
+        3958750
       ],
       "quests_given_text": [
         "Suspicious Serenity (wiki giver; \"Wugunbump thinks that something strange is going on around Merry Vale ... talk to the family members of the missing children\", 1729137906, 1472403084); Where is Lugunwump? (wiki giver; search the three bridges, 3112934980, 3841763330); At the End of the Rainbow (wiki giver); The Party Pooper (wiki: he appears; \"Try cheering Wugunbump up with the famous Merry Vale cotton candy!\", 1500338333)."

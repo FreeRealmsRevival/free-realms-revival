@@ -89,7 +89,9 @@ const FROZEN_SHA256: &[(&str, &str)] = &[
         // P-quest-games: the rich veins' rows 92-100, each its ore board paying the client's
         // bonus gem (malachite, garnet, amethyst, ruby, fire agate).
         // MG (C5): the four clickable powerups and a 5% powerup share on every board (R).
-        "1926e7eb8030d6d955a9b6231c0d47a16a8513e3defaedc46015c84d83fe48b2",
+        // Grave Discovery: one board more, 341, the silver vein with Sunstones of the Drake
+        // Boneyard. Nothing else in the file changed.
+        "83f55e0b7ceaacca6a677fd4e8913eec000d6c7744edb4afc87c51d04aa61868",
     ),
     (
         "harvesting.json",

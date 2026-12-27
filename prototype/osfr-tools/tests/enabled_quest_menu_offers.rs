@@ -1222,6 +1222,10 @@ fn play_route(
             client.pelt_snowmen(quest, i);
             continue;
         }
+        if battles::world_hunts::drops_samples(id) && objective["kind"] == "collect_item" {
+            client.hunt_samples(quest, i);
+            continue;
+        }
         if battles::fight_step(objective) || (fights.is_some() && objective["kind"] == "collect_item") {
             if let Some(route) = &mut fights {
                 client.fight_waves(quest, i, *route.next().unwrap());
@@ -1379,9 +1383,15 @@ fn play_route(
             if matches!(id, sunstone::MITCH | sunstone::HARLEY) {
                 sunstone::visit(client, id, i, position, giver);
             } else {
-                client.at = character_at_for(CHARACTER, objective["zone_id"].as_u64().unwrap() as u32, position);
+                let zone = objective["zone_id"].as_u64().unwrap() as u32;
+                let world = client.at.clone();
+                client.at = character_at_for(CHARACTER, zone, position);
                 client.now += 10;
                 client.game.on_location(&client.at, client.now).unwrap();
+                if id == 3070005 {
+                    // Scouted on a trip to the shallows; the catch makes a trip of its own.
+                    client.at = world;
+                }
             }
             if objective["kind"] == "emote_at" {
                 assert_eq!(counts(&client.game, id)[i], 0, "quest {id} auto-advanced on arrival");

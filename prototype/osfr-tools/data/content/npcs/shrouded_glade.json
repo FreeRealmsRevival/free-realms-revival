@@ -5953,12 +5953,25 @@
               "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
             }
           ]
+        },
+        {
+          "quest_id": 3958751,
+          "title": "Potion Problems",
+          "title_string_id": 385490,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 385489, 385490: this offer."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
         3000062,
         3955824,
-        3958570
+        3958570,
+        3958751
       ],
       "quests_given_text": [
         "The potion and flower chain (see #Quest index): Potions for the Arch Druid (\"Ceard wants you to get a potion from Perci in Shrouded Glade.\" 1497227789; \"Acquire a potion from Perci in Shrouded Glade for Ceard Bauchlog.\" 1704034030; \"Deliver the potion to Ceard Bauchlog\" 866291283); receives Edvard's rare flower (\"Deliver the rare flower to Elder Ceard Bauchlog in Shrouded Glade.\" 1367967653); Power stones from Mugwort's Hollow (\"Retrieve power stones from Mugwort's Hollow for Ceard Bauchlog.\" 1454045340; \"The power stones can be found within Mugwort's Hollow to the west of Shrouded Glade.\" 4097395734; dungeon Mugwort's Hollow); Lumber scouting (2239618292; scouts the area west of the Blackspore warpstone and near Farmer Brambleback's farm in Briarwood); Clear the Misty Mountain path (\"Some nasty critters are blocking the path through Misty Mountain that the druids of Shrouded Glade use to perform their rites.\" 3536529370; dungeon Misty Mountain). A recommendation line: \"Ceard Bauchlog recognizes your potential, and recommends that you offer your services to Queen Valerian.\" (4208462784)."
@@ -9846,8 +9859,36 @@
       "location_evidence": [
         "Not stated. Not in video."
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958752,
+          "title": "Retrieve Lavender's Locker",
+          "title_string_id": 385562,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 385554, 385562: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958753,
+          "title": "A Healthy Dose",
+          "title_string_id": 385574,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 385573, 385574: this offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958752,
+        3958753
+      ],
       "quests_given_text": [
         "Lavender's Locker: \"Thieves took Lavender's chest of treasured things up into the Misty Mountain. Retrieve it for Daphne and she will give you her potion.\" (228598730); \"Take Lavender's Locker back to Daphne in Shrouded Glade.\" (3152486195); then \"Take the potion Daphne gave you to Ceard Bauchlog\" (3028170867). Dungeon Misty Mountain."
       ],

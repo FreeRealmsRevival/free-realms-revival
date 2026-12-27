@@ -3762,7 +3762,8 @@
               "evidence": "Talk to Cole in Seaside (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_beach_ball_wear_2cfc10)."
             }
           ],
-          "npc_id": 9500000567
+          "npc_id": 9500000567,
+          "dialogue_string_id": 101753
         },
         {
           "kind": "talk_to_npc",
@@ -3796,14 +3797,14 @@
           "evidence": "Beach Ball Wear (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_beach_ball_wear_2cfc10)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 101753 (Cole's answer about the dress code) and 101750 (Bacala's closing line)."
         }
       ],
       "description_string_id": 101747,
       "intro_text_string_id": 101747,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 101750
     },
     {
       "id": 3950045,
@@ -38821,7 +38822,9 @@
       "description_string_id": 418606,
       "end_text_string_id": 418607,
       "giver_npc_id": 9500000619,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3958785
+      ],
       "objectives": [
         {
           "kind": "collect_node",
@@ -38853,7 +38856,19 @@
           ]
         }
       ],
-      "rewards": [],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention of this line; no payout is recorded."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -38865,10 +38880,10 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Local key 3958574 stays disabled: Finding the Phoenix (418516) is not wired, Rokuro has no confirmed hand-in spawn, and no reward is documented. The scroll pickup is inferred, not a boss-kill condition."
+          "evidence": "(R) Comes after Finding the Phoenix (418518) and before The Scroll of Six Moons (418715). The scroll pickup is inferred, not a boss-kill condition."
         }
       ],
-      "enabled": false,
+      "enabled": true,
       "job": 2
     },
     {
@@ -50185,6 +50200,3889 @@
       ],
       "enabled": true,
       "members_only": true
+    },
+    {
+      "id": 3958727,
+      "title_string_id": 5100913,
+      "intro_text_string_id": 5100912,
+      "description_string_id": 5100914,
+      "end_text_string_id": 5100915,
+      "giver_npc_id": 9500000565,
+      "min_level": 3,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 5100954,
+          "npc_id": 9500000598,
+          "dialogue_string_id": 5101019,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100954, spoken 5101019."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101021,
+          "npc_id": 9500000576,
+          "dialogue_string_id": 5101031,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101021, spoken 5101031."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 5101023,
+          "npc_id": 9500000548,
+          "dialogue_string_id": 5101033,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101023, spoken 5101033."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 5101025,
+          "npc_id": 9500000600,
+          "dialogue_string_id": 5101035,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101025, spoken 5101035."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 5101027,
+          "npc_id": 9500000623,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101027."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100912, 5100913, 5100914, 5100915: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: The Seaside Gloam Invasion: first quest; Captain Sunspark sends the player to Mayor Gilly."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Offered from job level 3: the first battle of the line opens at 3 and the last at 5, and the line's own battles and two of its quests pay the experience between."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958728,
+      "title_string_id": 5100917,
+      "intro_text_string_id": 5100916,
+      "description_string_id": 5100918,
+      "end_text_string_id": 5100919,
+      "giver_npc_id": 9500000623,
+      "prerequisite_quest_ids": [
+        3958727
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 5100958,
+          "kinds": [
+            930008,
+            930038
+          ],
+          "count": 8,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100958, 5101049, 5101050."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The Cray that already roam the shore count."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101052,
+          "npc_id": 9500000623,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101052."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 56,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 8 x 7 coins, paid once: the defeats open private battles, which pay 50 job XP and no coins. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100916, 5100917, 5100918, 5100919: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: The Seaside Gloam Invasion: second quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958729,
+      "title_string_id": 5100921,
+      "intro_text_string_id": 5100920,
+      "description_string_id": 5100922,
+      "end_text_string_id": 5100923,
+      "giver_npc_id": 9500000623,
+      "prerequisite_quest_ids": [
+        3958728
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 5101054,
+          "npc_id": 9000000070,
+          "dialogue_string_id": 5101062,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101054, spoken 5101062."
+            }
+          ]
+        },
+        {
+          "kind": "gather_resource",
+          "id": 2,
+          "text_string_id": 5101056,
+          "resource_id": 2884,
+          "quantity": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101056."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "gather_resource",
+          "id": 3,
+          "text_string_id": 5101108,
+          "resource_id": 2880,
+          "quantity": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101108."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 5101110,
+          "npc_id": 9000000070,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101110."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 5101058,
+          "npc_id": 9500000568,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101058."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100920, 5100921, 5100922, 5100923: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: The Seaside Gloam Invasion: third quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958730,
+      "title_string_id": 5100925,
+      "intro_text_string_id": 5100924,
+      "description_string_id": 5100926,
+      "end_text_string_id": 5100927,
+      "giver_npc_id": 9500000568,
+      "prerequisite_quest_ids": [
+        3958729
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5100968,
+          "node_type": "quest-seaside-cray-pearl",
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100968, 5101418."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101410,
+          "npc_id": 9500000568,
+          "dialogue_string_id": 5101416,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101410, spoken 5101416."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 3,
+          "text_string_id": 5101412,
+          "node_type": "quest-seaside-tainted-pearl",
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101412, 5101407."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 5101414,
+          "npc_id": 9500000568,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101414."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100924, 5100925, 5100926, 5100927: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: The Seaside Gloam Invasion: fourth quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958731,
+      "title_string_id": 5100929,
+      "intro_text_string_id": 5100928,
+      "description_string_id": 5100930,
+      "end_text_string_id": 5100931,
+      "giver_npc_id": 9500000568,
+      "prerequisite_quest_ids": [
+        3958730
+      ],
+      "objectives": [
+        {
+          "kind": "complete_dungeon",
+          "id": 1,
+          "text_string_id": 5100972,
+          "encounter_id": 14137,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100972."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101568,
+          "npc_id": 9500000568,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101568."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {
+            "0": 60
+          },
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The battle pays its own prizes."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 60 job XP to the job being played (key 0): with it every combat job that starts the line at exactly level 3 passes its later gates."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100928, 5100929, 5100930, 5100931: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: The Seaside Gloam Invasion: fifth quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958732,
+      "title_string_id": 5100933,
+      "intro_text_string_id": 5100932,
+      "description_string_id": 5100934,
+      "end_text_string_id": 5100935,
+      "giver_npc_id": 9500000568,
+      "prerequisite_quest_ids": [
+        3958731
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 5100976,
+          "npc_id": 9500000634,
+          "dialogue_string_id": 5101566,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100976, spoken 5101566."
+            }
+          ]
+        },
+        {
+          "kind": "complete_dungeon",
+          "id": 2,
+          "text_string_id": 5101533,
+          "encounter_id": 14138,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101533."
+            },
+            {
+              "kind": "video",
+              "evidence": "1ps4QFcmi0Q."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 5101543,
+          "npc_id": 9500000634,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101543."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The battle pays its own prizes."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100932, 5100933, 5100934, 5100935: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: The Seaside Gloam Invasion: sixth quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958733,
+      "title_string_id": 5100937,
+      "intro_text_string_id": 5100936,
+      "description_string_id": 5100938,
+      "end_text_string_id": 5100939,
+      "giver_npc_id": 9500000592,
+      "prerequisite_quest_ids": [
+        3958732
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 5100980,
+          "kinds": [
+            1414011,
+            930021,
+            4218,
+            4228
+          ],
+          "count": 10,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100980; 5101577 asks for ten."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Kind 1414011 is the own group of this quest; the ghosts that roam the dojo for everybody (930021, level 9) count too."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101537,
+          "npc_id": 9500000592,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101537."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 40,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 10 x 4 coins, paid once: the defeats open private battles, which pay 50 job XP and no coins. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100936, 5100937, 5100938, 5100939: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: The Seaside Gloam Invasion: seventh quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958734,
+      "title_string_id": 5100941,
+      "intro_text_string_id": 5100940,
+      "description_string_id": 5100942,
+      "end_text_string_id": 5100943,
+      "giver_npc_id": 9500000592,
+      "prerequisite_quest_ids": [
+        3958733
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 5100984,
+          "npc_id": 9500000634,
+          "dialogue_string_id": 5101580,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100984, spoken 5101580."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 5101539,
+          "node_type": "quest-seaside-false-ghost",
+          "quantity": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101539, 5101580."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Koodini's stone was an ability; here the ghost itself is touched."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "text_string_id": 5101541,
+          "model_id": 1414010,
+          "count": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101541, 5101588."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 5101543,
+          "npc_id": 9500000634,
+          "dialogue_string_id": 5101582,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101543, spoken 5101582."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 5101545,
+          "npc_id": 9500000592,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101545."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 20,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 5 x 4 coins, paid once: the defeats open private battles, which pay 50 job XP and no coins. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100940, 5100941, 5100942, 5100943: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: The Seaside Gloam Invasion: eighth quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958735,
+      "title_string_id": 5100945,
+      "intro_text_string_id": 5100944,
+      "description_string_id": 5100946,
+      "end_text_string_id": 5100947,
+      "giver_npc_id": 9500000592,
+      "prerequisite_quest_ids": [
+        3958734
+      ],
+      "objectives": [
+        {
+          "kind": "complete_dungeon",
+          "id": 1,
+          "text_string_id": 5100988,
+          "encounter_id": 14139,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100988."
+            },
+            {
+              "kind": "video",
+              "evidence": "QJEHVYJWq1Y."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101547,
+          "npc_id": 9500000592,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101547."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {
+            "0": 60
+          },
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The battle pays its own prizes."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 60 job XP to the job being played (key 0): with it every combat job that starts the line at exactly level 3 passes its later gates."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100944, 5100945, 5100946, 5100947: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: The Seaside Gloam Invasion: ninth quest; the way in is on the south side of the dojo."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958736,
+      "title_string_id": 5100949,
+      "intro_text_string_id": 5100948,
+      "description_string_id": 5100950,
+      "end_text_string_id": 5100951,
+      "giver_npc_id": 9500000592,
+      "prerequisite_quest_ids": [
+        3958735
+      ],
+      "objectives": [
+        {
+          "kind": "complete_dungeon",
+          "id": 1,
+          "text_string_id": 5100992,
+          "encounter_id": 14140,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100992."
+            },
+            {
+              "kind": "video",
+              "evidence": "ulQgc4FLiYI, wgbVWGO6UMA."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101549,
+          "npc_id": 9500000592,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101549."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The battle pays its own prizes."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100948, 5100949, 5100950, 5100951: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: The Seaside Gloam Invasion: tenth quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958737,
+      "title_string_id": 5101719,
+      "intro_text_string_id": 5101718,
+      "description_string_id": 5101720,
+      "end_text_string_id": 5101721,
+      "giver_npc_id": 9500000592,
+      "prerequisite_quest_ids": [
+        3958736
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 5101724,
+          "npc_id": 9500000565,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101724."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 50,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 50 coins stand in for the ancient pair of pants (Global.Text 5101409, 5101420-5101423), which has no item row."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5101718, 5101719, 5101720, 5101721: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: The Seaside Gloam Invasion: eleventh and last quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958738,
+      "title_string_id": 442623,
+      "intro_text_string_id": 442647,
+      "description_string_id": 442635,
+      "end_text_string_id": 442659,
+      "giver_npc_id": 9500000565,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "visit_position",
+          "id": 1,
+          "text_string_id": 5101429,
+          "zone_id": 0,
+          "position": [
+            8,
+            24.55,
+            -397
+          ],
+          "radius": 30,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101429."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The town gate of the client world; the radius is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101431,
+          "npc_id": 9500000967,
+          "dialogue_string_id": 5101590,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101431, spoken 5101590."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 5101433,
+          "npc_id": 9500000993,
+          "dialogue_string_id": 5101592,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101433, spoken 5101592."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 5101435,
+          "npc_id": 9000000191,
+          "dialogue_string_id": 5101594,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101435, spoken 5101594."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 5101358,
+          "npc_id": 9500000971,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101358."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442647, 442623, 442635, 442659: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: first quest; Captain Sunspark sends the player to the festival."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Offered from job level 10: the two dungeons on its way let a level 5 player in, but a simulated player alone loses there; from 10 every combat job wins both."
+        }
+      ],
+      "enabled": true,
+      "min_level": 10
+    },
+    {
+      "id": 3958739,
+      "title_string_id": 442624,
+      "intro_text_string_id": 442648,
+      "description_string_id": 442636,
+      "end_text_string_id": 442660,
+      "giver_npc_id": 9500000971,
+      "prerequisite_quest_ids": [
+        3958738
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 5101493,
+          "npc_id": 9500000983,
+          "dialogue_string_id": 5101598,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101493, spoken 5101598."
+            }
+          ]
+        },
+        {
+          "kind": "complete_dungeon",
+          "id": 2,
+          "text_string_id": 5101439,
+          "encounter_id": 14029,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101439."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 5101366,
+          "npc_id": 9500000983,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101366."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 88,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Free Realms Wiki, Quest:A Sweetwater Climb: 88 coins and Brawler's Power Shard of Durability II, which has no row in our item table."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442648, 442624, 442636, 442660: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: second quest; the dungeon Sweetwater Climb."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958740,
+      "title_string_id": 442625,
+      "intro_text_string_id": 442649,
+      "description_string_id": 442637,
+      "end_text_string_id": 442661,
+      "giver_npc_id": 9500000983,
+      "prerequisite_quest_ids": [
+        3958739
+      ],
+      "objectives": [
+        {
+          "kind": "complete_dungeon",
+          "id": 1,
+          "text_string_id": 5101437,
+          "encounter_id": 14141,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101437."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101362,
+          "npc_id": 9500000971,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101362."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The battle pays its own prizes."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442649, 442625, 442637, 442661: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: third quest; the contest in the party tent."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958741,
+      "title_string_id": 442626,
+      "intro_text_string_id": 442650,
+      "description_string_id": 442638,
+      "end_text_string_id": 442662,
+      "giver_npc_id": 9500000971,
+      "prerequisite_quest_ids": [
+        3958740
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 5101495,
+          "npc_id": 9500006022,
+          "dialogue_string_id": 5101876,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101495, spoken 5101876."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 5101443,
+          "kinds": [
+            930058
+          ],
+          "count": 6,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101443."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The Floren that already roam south of the town count."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 5101374,
+          "npc_id": 9500006024,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101374."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 42,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 6 x 7 coins, paid once: the defeats open private battles, which pay 50 job XP and no coins. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442650, 442626, 442638, 442662: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: fourth quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958742,
+      "title_string_id": 442627,
+      "intro_text_string_id": 442651,
+      "description_string_id": 442639,
+      "end_text_string_id": 442663,
+      "giver_npc_id": 9500006022,
+      "prerequisite_quest_ids": [
+        3958741
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 5101497,
+          "npc_id": 9500006023,
+          "dialogue_string_id": 5101953,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101497, spoken 5101953."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101378,
+          "npc_id": 9500000971,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101378."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. Her two lines 5101880 and 5101882 are drafts, so she says the line she stops the quarrel at the contest with."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442651, 442627, 442639, 442663: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: fifth quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958743,
+      "title_string_id": 442628,
+      "intro_text_string_id": 442652,
+      "description_string_id": 442640,
+      "end_text_string_id": 442664,
+      "giver_npc_id": 9500000971,
+      "prerequisite_quest_ids": [
+        3958742
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5101445,
+          "node_type": "quest-wugachug-bixie-worker-1",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101445."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The worker waits at the next bend of the road to the forest; touching her sends her on. The original let the player walk behind her."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 5101447,
+          "node_type": "quest-wugachug-bixie-worker-2",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101447."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The worker waits at the next bend of the road to the forest; touching her sends her on. The original let the player walk behind her."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 3,
+          "text_string_id": 5101449,
+          "node_type": "quest-wugachug-bixie-worker-3",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101449."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The worker waits at the next bend of the road to the forest; touching her sends her on. The original let the player walk behind her."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 4,
+          "text_string_id": 5101451,
+          "node_type": "quest-wugachug-bixie-worker-4",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101451."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The worker waits at the next bend of the road to the forest; touching her sends her on. The original let the player walk behind her."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 5,
+          "text_string_id": 5101453,
+          "node_type": "quest-wugachug-bixie-worker-5",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101453."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The worker waits at the next bend of the road to the forest; touching her sends her on. The original let the player walk behind her."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 6,
+          "text_string_id": 5101382,
+          "npc_id": 9500006024,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101382."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442652, 442628, 442640, 442664: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: sixth quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958744,
+      "title_string_id": 442629,
+      "intro_text_string_id": 442653,
+      "description_string_id": 442641,
+      "end_text_string_id": 442665,
+      "giver_npc_id": 9500006024,
+      "prerequisite_quest_ids": [
+        3958743
+      ],
+      "objectives": [
+        {
+          "kind": "complete_dungeon",
+          "id": 1,
+          "text_string_id": 5101456,
+          "encounter_id": 14037,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101456."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101386,
+          "npc_id": 9500000971,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101386."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The battle pays its own prizes."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442653, 442629, 442641, 442665: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: seventh quest; the dungeon Floren Forest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958745,
+      "title_string_id": 442630,
+      "intro_text_string_id": 442654,
+      "description_string_id": 442642,
+      "end_text_string_id": 442666,
+      "giver_npc_id": 9500000971,
+      "prerequisite_quest_ids": [
+        3958744
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5101441,
+          "node_type": "quest-wugachug-sour-sasparilla",
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101441."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101370,
+          "npc_id": 9500006025,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101370."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442654, 442630, 442642, 442666: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: eighth quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958746,
+      "title_string_id": 442631,
+      "intro_text_string_id": 442655,
+      "description_string_id": 442643,
+      "end_text_string_id": 442667,
+      "giver_npc_id": 9500006025,
+      "prerequisite_quest_ids": [
+        3958745
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 5101499,
+          "kinds": [
+            1414201
+          ],
+          "count": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101499."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One private battle of three."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 5101501,
+          "kinds": [
+            1414202
+          ],
+          "count": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101501."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One private battle of three."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "text_string_id": 5101463,
+          "kinds": [
+            1414203
+          ],
+          "count": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101463."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The journal shows no number; the count is chosen."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One private battle of three."
+            }
+          ]
+        },
+        {
+          "kind": "visit_position",
+          "id": 4,
+          "text_string_id": 5101465,
+          "zone_id": 0,
+          "position": [
+            -78.5,
+            69.55,
+            -326
+          ],
+          "radius": 14,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101465."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) General Wugashima's own spot on the plateau; the radius is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 5101394,
+          "npc_id": 9500006026,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101394."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 63,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 9 x 7 coins, paid once: the defeats open private battles, which pay 50 job XP and no coins. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442655, 442631, 442643, 442667: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: ninth quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958747,
+      "title_string_id": 442632,
+      "intro_text_string_id": 442656,
+      "description_string_id": 442644,
+      "end_text_string_id": 442668,
+      "giver_npc_id": 9500006026,
+      "prerequisite_quest_ids": [
+        3958746
+      ],
+      "objectives": [
+        {
+          "kind": "complete_dungeon",
+          "id": 1,
+          "text_string_id": 5101503,
+          "encounter_id": 14142,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101503."
+            },
+            {
+              "kind": "video",
+              "evidence": "dU5nJrlvMSs."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101390,
+          "npc_id": 9500006026,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101390."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The battle pays its own prizes."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442656, 442632, 442644, 442668: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: tenth quest; the general, the obelisk and the spell."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958748,
+      "title_string_id": 442633,
+      "intro_text_string_id": 5101928,
+      "description_string_id": 5101397,
+      "end_text_string_id": 442669,
+      "giver_npc_id": 9500006026,
+      "prerequisite_quest_ids": [
+        3958747
+      ],
+      "objectives": [
+        {
+          "kind": "visit_position",
+          "id": 1,
+          "text_string_id": 5101467,
+          "zone_id": 0,
+          "position": [
+            -625,
+            2.6,
+            246
+          ],
+          "radius": 18,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101467."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Before the Queen's own body in the client world, in the clearing south of Highroad Junction; the radius is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "complete_dungeon",
+          "id": 2,
+          "text_string_id": 5101469,
+          "encounter_id": 14143,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101469."
+            },
+            {
+              "kind": "video",
+              "evidence": "tS0B1efkBss, c4vkMFbm1qo."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 5101398,
+          "npc_id": 9500000971,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101398."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The battle pays its own prizes."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5101928, 442633, 5101397, 442669: offer, title, summary and ending. The first offer 442657 promises a transport this server does not have; the summary names the place instead."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: eleventh quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958749,
+      "title_string_id": 442634,
+      "intro_text_string_id": 442658,
+      "description_string_id": 442646,
+      "end_text_string_id": 442670,
+      "giver_npc_id": 9500000971,
+      "prerequisite_quest_ids": [
+        3958748
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 5101471,
+          "npc_id": 9500000967,
+          "dialogue_string_id": 5102182,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101471, spoken 5102182."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101473,
+          "npc_id": 9500000993,
+          "dialogue_string_id": 5102184,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101473, spoken 5102184."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 5101475,
+          "npc_id": 9000000191,
+          "dialogue_string_id": 5102186,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101475, spoken 5102186."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 5101477,
+          "npc_id": 9500000971,
+          "dialogue_string_id": 5102188,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101477, spoken 5102188."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 5101402,
+          "npc_id": 9500000565,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101402."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 50,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 50 coins, as at the end of the Seaside line; the original gifts are not named in the client."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442658, 442634, 442646, 442670: offer, title, summary and ending."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Heroes Journal: A Brewing Darkness: twelfth and last quest."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958750,
+      "title_string_id": 74294,
+      "intro_text_string_id": 74293,
+      "description_string_id": 74295,
+      "end_text_string_id": 74296,
+      "giver_npc_id": 9500000432,
+      "prerequisite_quest_ids": [
+        3958198
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 115675,
+          "model_id": 1414401,
+          "count": 3,
+          "in_fight": 14144,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115675."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 115677,
+          "model_id": 1414402,
+          "count": 1,
+          "in_fight": 14144,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115677."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "text_string_id": 115679,
+          "model_id": 1414403,
+          "count": 1,
+          "in_fight": 14144,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115679."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 4,
+          "text_string_id": 115682,
+          "model_id": 1414404,
+          "count": 1,
+          "in_fight": 14144,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115682."
+            }
+          ]
+        },
+        {
+          "kind": "complete_dungeon",
+          "id": 5,
+          "text_string_id": 115685,
+          "encounter_id": 14144,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115685."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 6,
+          "text_string_id": 115687,
+          "npc_id": 9500000432,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115687."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 30,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 30 coins, as the two quests before it; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 74293-74298: offer, title, summary, ending and goal."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki, Wugunbump and Mayor McFairy: he gives the quest after Where is Lugunwump?, and the Mayor is an enemy in the Den of Secrets during it."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Three shamblers; the client gives no number."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958751,
+      "title_string_id": 385490,
+      "intro_text_string_id": 385489,
+      "description_string_id": 385491,
+      "end_text_string_id": 385571,
+      "giver_npc_id": 9500000658,
+      "prerequisite_quest_ids": [
+        3954876
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 385501,
+          "npc_id": 9500000708,
+          "dialogue_string_id": 385492,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 385492
+            },
+            {
+              "text_id": 385497
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 385501, spoken 385492, 385497."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 385507,
+          "npc_id": 9500000666,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 385507."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 385489, 385490, 385491, 385571: offer, title, summary and ending."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) After Feel Better Flowers, where he speaks of the weak Arch Druid. The closing words are Daphne's own line about the locker, for the quest ends with her; the client's block gives her no other."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958752,
+      "title_string_id": 385562,
+      "intro_text_string_id": 385554,
+      "description_string_id": 385556,
+      "end_text_string_id": 385557,
+      "giver_npc_id": 9500000666,
+      "prerequisite_quest_ids": [
+        3958751
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 385562,
+          "node_type": "quest-lavenders-locker",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 384252, 385556, 385561-385563."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The locker is hidden in the hermit's cave."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 385567,
+          "npc_id": 9500000666,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 385567."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 38,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 38 coins, as Hidden in Mugwort's Hollow for the same druids; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 385554, 385562, 385556, 385557: offer, title, summary and ending."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The locale has no text 385555, where the title would stand; the goal's short text serves as the title."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958753,
+      "title_string_id": 385574,
+      "intro_text_string_id": 385573,
+      "description_string_id": 385575,
+      "end_text_string_id": 385576,
+      "giver_npc_id": 9500000666,
+      "prerequisite_quest_ids": [
+        3958752
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 385583,
+          "npc_id": 9500000658,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 385583."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 385573, 385574, 385575, 385576: offer, title, summary and ending."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 385582-385584: the goal."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958791,
+      "title_string_id": 441670,
+      "intro_text_string_id": 441669,
+      "description_string_id": 441671,
+      "end_text_string_id": 441672,
+      "giver_npc_id": 9500000532,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 441759,
+          "kinds": [
+            1415901,
+            940102,
+            930053
+          ],
+          "count": 6,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441759, 4420131: Bixie Soldiers can be found west of here. Defeat several of them."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Six. The soldiers that roam elsewhere for everybody count too."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441765,
+          "npc_id": 9500000532,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441765."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 42,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 6 x 7 coins, paid once: the defeats open private battles, which pay no coins. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441669 to 441672: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958792,
+      "title_string_id": 441674,
+      "intro_text_string_id": 441673,
+      "description_string_id": 441675,
+      "end_text_string_id": 441676,
+      "giver_npc_id": 9500000532,
+      "prerequisite_quest_ids": [
+        3958791
+      ],
+      "objectives": [
+        {
+          "kind": "visit_position",
+          "id": 1,
+          "text_string_id": 441769,
+          "zone_id": 0,
+          "position": [
+            -1560.0,
+            -32.6,
+            48.0
+          ],
+          "radius": 16.0,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441769; 4420133: along the road west of here that leads to Merry Vale."
+            },
+            {
+              "kind": "video",
+              "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck on the grass close to a dirt road and a big old tree; reaching it completes the goal."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The exact spot is chosen by that road."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101117,
+          "npc_id": 9500006027,
+          "dialogue_string_id": 5101114,
+          "lines": [
+            {
+              "text_id": 5101114,
+              "response_text_id": 5101116
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101117, spoken 5101114."
+            },
+            {
+              "kind": "video",
+              "evidence": "X0AqlbLtKGw 0:09-0:23."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 3,
+          "text_string_id": 441771,
+          "node_type": "quest-caravan-cargo",
+          "quantity": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441771; 441676: three cases."
+            },
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y (2013-05-10) 5:15-5:40: a counter up to three, wooden crates named Caravan Cargo."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 441773,
+          "npc_id": 9500000532,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441773."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 30,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 30 coins, between an errand and the first hunt; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441673 to 441676: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958793,
+      "title_string_id": 441678,
+      "intro_text_string_id": 441677,
+      "description_string_id": 441679,
+      "end_text_string_id": 441680,
+      "giver_npc_id": 9500000532,
+      "prerequisite_quest_ids": [
+        3958792
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 441777,
+          "node_type": "quest-spray-bixie-soldier",
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441777, 4420135."
+            },
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y (2013-05-10) 6:40-8:05: both counters read x/5."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Touching a bixie sprays it and it flies away. The original's sprayer and its supply are not on record, so it never runs out."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 441779,
+          "node_type": "quest-spray-bixie-battlemage",
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441779, 4420135."
+            },
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y (2013-05-10) 6:40-8:05: both counters read x/5."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 441781,
+          "npc_id": 9500000532,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441781."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 35,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 35 coins, a little more than the caravan; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441677 to 441680: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958794,
+      "title_string_id": 441682,
+      "intro_text_string_id": 441681,
+      "description_string_id": 441683,
+      "end_text_string_id": 441684,
+      "giver_npc_id": 9500000532,
+      "prerequisite_quest_ids": [
+        3958793
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 441785,
+          "kinds": [
+            1415902
+          ],
+          "count": 6,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441785, 4420137: several powerful Bixie Pikemen in the far western field."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Six, as many as the soldiers."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 441787,
+          "kinds": [
+            1415903
+          ],
+          "count": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441787, 441784; name 440714."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 441789,
+          "npc_id": 9500000532,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441789."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 98,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y (2013-05-10) 8:15: the quest window after Spray and Play shows 98 coins."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441681 to 441684: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958795,
+      "title_string_id": 441686,
+      "intro_text_string_id": 441685,
+      "description_string_id": 441687,
+      "end_text_string_id": 441688,
+      "giver_npc_id": 9500000532,
+      "prerequisite_quest_ids": [
+        3958794
+      ],
+      "objectives": [
+        {
+          "kind": "enter_fight",
+          "id": 1,
+          "text_string_id": 441793,
+          "fight_id": 12370,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441793, 441792: enter the Bixie Hive in Queensfields and complete the battle."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 441795,
+          "kinds": [
+            1300319
+          ],
+          "count": 1,
+          "in_fight": 12370,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441795; 441688 names Drone Fauzz."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 441797,
+          "npc_id": 9500000532,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441797."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention; the battle pays its own prizes. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441685 to 441688: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958811,
+      "title_string_id": 4420124,
+      "intro_text_string_id": 4420123,
+      "description_string_id": 4420125,
+      "end_text_string_id": 4420126,
+      "giver_npc_id": 9500000532,
+      "prerequisite_quest_ids": [
+        3958795
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 4420129,
+          "npc_id": 9000000334,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 4420129; 4420141: in a camp west of the Lavender Coast Pass warpstone."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 4420123 to 4420126: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958796,
+      "title_string_id": 441690,
+      "intro_text_string_id": 441689,
+      "description_string_id": 441691,
+      "end_text_string_id": 441692,
+      "giver_npc_id": 9000000334,
+      "prerequisite_quest_ids": [
+        3958811
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 441801,
+          "npc_id": 9500006029,
+          "dialogue_string_id": 4420145,
+          "lines": [
+            {
+              "text_id": 4420145,
+              "response_text_id": 4420146
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441801, 4420143, spoken 4420145, answer 4420146."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441803,
+          "npc_id": 9500006030,
+          "dialogue_string_id": 4420147,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441803, spoken 4420147."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 441805,
+          "npc_id": 9000000334,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441805."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 15,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 15 coins, a little more than an errand. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441689 to 441692: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958797,
+      "title_string_id": 441694,
+      "intro_text_string_id": 441693,
+      "description_string_id": 441695,
+      "end_text_string_id": 441696,
+      "giver_npc_id": 9000000334,
+      "prerequisite_quest_ids": [
+        3958796
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 441809,
+          "kinds": [
+            3460
+          ],
+          "count": 8,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441809, 441808: near the Greenwood Archer camp."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Eight."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441811,
+          "npc_id": 9000000334,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441811."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 56,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 8 x 7 coins, as the Cray hunt of Seaside. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441693 to 441696: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958798,
+      "title_string_id": 441698,
+      "intro_text_string_id": 441697,
+      "description_string_id": 441699,
+      "end_text_string_id": 441700,
+      "giver_npc_id": 9000000334,
+      "prerequisite_quest_ids": [
+        3958797
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 441815,
+          "node_type": "quest-scouting-notes",
+          "quantity": 4,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441815, 441814; name 441912."
+            },
+            {
+              "kind": "video",
+              "evidence": "r3jxLZdlBWI (May 2013) 0:20-2:00: at least four papers on the forest floor, none at a tent, with thugawugs standing around."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Four."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441817,
+          "npc_id": 9000000334,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441817."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 30,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 30 coins, as the caravan. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441697 to 441700: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958799,
+      "title_string_id": 441702,
+      "intro_text_string_id": 441701,
+      "description_string_id": 441703,
+      "end_text_string_id": 441704,
+      "giver_npc_id": 9000000334,
+      "prerequisite_quest_ids": [
+        3958798
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 441821,
+          "model_id": 1300219,
+          "count": 1,
+          "in_fight": 12360,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441821, 441820: enter the Bandit Hideout."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441823,
+          "npc_id": 9000000334,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441823."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention; the battle pays its own prizes. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441701 to 441704: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958800,
+      "title_string_id": 441706,
+      "intro_text_string_id": 441705,
+      "description_string_id": 441707,
+      "end_text_string_id": 441708,
+      "giver_npc_id": 9000000334,
+      "prerequisite_quest_ids": [
+        3958799
+      ],
+      "objectives": [
+        {
+          "kind": "complete_dungeon",
+          "id": 1,
+          "text_string_id": 441827,
+          "encounter_id": 14149,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441827, 441826, 4420155: in the bandit camp west of here."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441829,
+          "npc_id": 9000000334,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441829."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention; the battle pays its own prizes. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441705 to 441708: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958801,
+      "title_string_id": 441710,
+      "intro_text_string_id": 441709,
+      "description_string_id": 441711,
+      "end_text_string_id": 441712,
+      "giver_npc_id": 9000000334,
+      "prerequisite_quest_ids": [
+        3958800
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 441833,
+          "npc_id": 9500000294,
+          "dialogue_string_id": 4420159,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441833, spoken 4420159."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441835,
+          "npc_id": 9500000318,
+          "dialogue_string_id": 4420161,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441835, spoken 4420161."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 441837,
+          "npc_id": 9500000295,
+          "dialogue_string_id": 4420163,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441837, spoken 4420163."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 441839,
+          "npc_id": 9500000312,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441839."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 15,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 15 coins, as the walk to the scouts. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441709 to 441712: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958802,
+      "title_string_id": 441714,
+      "intro_text_string_id": 441713,
+      "description_string_id": 441715,
+      "end_text_string_id": 441716,
+      "giver_npc_id": 9500000312,
+      "prerequisite_quest_ids": [
+        3958801
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 441843,
+          "kinds": [
+            3499
+          ],
+          "count": 6,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441843, 441842: several of them."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Six."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441845,
+          "npc_id": 9500000312,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441845."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 42,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 6 x 7 coins, as the bixies of Queensfields. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441713 to 441716: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958803,
+      "title_string_id": 441718,
+      "intro_text_string_id": 441717,
+      "description_string_id": 441719,
+      "end_text_string_id": 441720,
+      "giver_npc_id": 9500000312,
+      "prerequisite_quest_ids": [
+        3958802
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 441849,
+          "node_type": "quest-obstacle-course-object",
+          "quantity": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441849, 441848: from the ninja camp; name 441917."
+            },
+            {
+              "kind": "video",
+              "evidence": "NtjR5zpRDoQ (May 2013) 2:05-2:50: three small orange-red things under beams of light, a few seconds apart below the cliffs; Jojo simply takes them."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Three."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441851,
+          "npc_id": 9500000312,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441851."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 30,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 30 coins, as the caravan. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441717 to 441720: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958804,
+      "title_string_id": 441722,
+      "intro_text_string_id": 441721,
+      "description_string_id": 441723,
+      "end_text_string_id": 441724,
+      "giver_npc_id": 9500000312,
+      "prerequisite_quest_ids": [
+        3958803
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 441855,
+          "model_id": 930047,
+          "count": 1,
+          "in_fight": 14001,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441855, 441854: enter Danger Peaks."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441857,
+          "npc_id": 9500000312,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441857."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention; the battle pays its own prizes. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441721 to 441724: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958805,
+      "title_string_id": 441726,
+      "intro_text_string_id": 441725,
+      "description_string_id": 441727,
+      "end_text_string_id": 441728,
+      "giver_npc_id": 9500000312,
+      "prerequisite_quest_ids": [
+        3958804
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 441861,
+          "kinds": [
+            4118
+          ],
+          "count": 6,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441861, 441860: his guards in the southern ninja camp."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Six."
+            }
+          ]
+        },
+        {
+          "kind": "complete_dungeon",
+          "id": 2,
+          "text_string_id": 441863,
+          "encounter_id": 14150,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441863, 4420171: a camp just south of Merry Vale."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 441865,
+          "npc_id": 9500000312,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441865."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 42,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 6 x 7 coins for the guards; the battle pays its own prizes. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441725 to 441728: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958812,
+      "title_string_id": 4420174,
+      "intro_text_string_id": 4420173,
+      "description_string_id": 4420175,
+      "end_text_string_id": 4420176,
+      "giver_npc_id": 9500000312,
+      "prerequisite_quest_ids": [
+        3958805
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 4420181,
+          "npc_id": 9500000424,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 4420181, 4420173."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 4420173 to 4420176: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958806,
+      "title_string_id": 441730,
+      "intro_text_string_id": 441729,
+      "description_string_id": 441731,
+      "end_text_string_id": 441732,
+      "giver_npc_id": 9500000424,
+      "prerequisite_quest_ids": [
+        3958812
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 441869,
+          "node_type": "quest-merry-vale-clues",
+          "quantity": 4,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441869, 441868, 4420183: in Merry Vale; name 77357."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Four notes. No footage shows the clues."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441871,
+          "npc_id": 9500000424,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441871."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 30,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 30 coins, as the caravan. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441729 to 441732: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958807,
+      "title_string_id": 441734,
+      "intro_text_string_id": 441733,
+      "description_string_id": 441735,
+      "end_text_string_id": 441736,
+      "giver_npc_id": 9500000424,
+      "prerequisite_quest_ids": [
+        3958806
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 441875,
+          "kinds": [
+            930010,
+            930056
+          ],
+          "count": 8,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441875, 441874, 4420185: in the caves in northwest Merry Vale."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Eight."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441877,
+          "npc_id": 9500000424,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441877."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 56,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 8 x 7 coins, as the bandits at Greenwood. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441733 to 441736: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958808,
+      "title_string_id": 441738,
+      "intro_text_string_id": 441737,
+      "description_string_id": 441739,
+      "end_text_string_id": 441740,
+      "giver_npc_id": 9500000424,
+      "prerequisite_quest_ids": [
+        3958807
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 441883,
+          "model_id": 1415102,
+          "count": 1,
+          "in_fight": 14151,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441881, 441883."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 441885,
+          "model_id": 1415103,
+          "count": 1,
+          "in_fight": 14151,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441885."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "text_string_id": 441887,
+          "model_id": 1415104,
+          "count": 1,
+          "in_fight": 14151,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441887."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 441889,
+          "npc_id": 9500000424,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441889."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention; the battle pays its own prizes. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441737 to 441740: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958809,
+      "title_string_id": 441742,
+      "intro_text_string_id": 441741,
+      "description_string_id": 441743,
+      "end_text_string_id": 441744,
+      "giver_npc_id": 9500000424,
+      "prerequisite_quest_ids": [
+        3958808
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 441893,
+          "npc_id": 9500000405,
+          "dialogue_string_id": 4420191,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441893, spoken 4420191."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 441895,
+          "node_type": "quest-cavern-seals",
+          "quantity": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441895, 4420193: the seals in the cultists' cave; name 441920."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Three. No footage shows them."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 441897,
+          "npc_id": 9500000405,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441897."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 30,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 30 coins, as the caravan. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441741 to 441744: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958810,
+      "title_string_id": 441746,
+      "intro_text_string_id": 441745,
+      "description_string_id": 441747,
+      "end_text_string_id": 441748,
+      "giver_npc_id": 9500000405,
+      "prerequisite_quest_ids": [
+        3958809
+      ],
+      "objectives": [
+        {
+          "kind": "visit_position",
+          "id": 1,
+          "text_string_id": 441901,
+          "zone_id": 0,
+          "position": [
+            -794.0,
+            -48.8,
+            -701.5
+          ],
+          "radius": 8.0,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441901, 4420195, 442598: the secret passage behind the mushrooms near the Den of Secrets. The client's own barrier, Necromancer's Lair Blocker, stands there."
+            },
+            {
+              "kind": "video",
+              "evidence": "mPiP5wZGwN8 0:05-0:50 shows the mushrooms and the passage."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Where the passage counts as found."
+            }
+          ]
+        },
+        {
+          "kind": "complete_dungeon",
+          "id": 2,
+          "text_string_id": 441903,
+          "encounter_id": 14152,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441903, 441900."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 441905,
+          "npc_id": 9500000424,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441905."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention; the battle pays its own prizes. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441745 to 441748: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958813,
+      "title_string_id": 4420198,
+      "intro_text_string_id": 4420197,
+      "description_string_id": 4420199,
+      "end_text_string_id": 4420200,
+      "giver_npc_id": 9500000424,
+      "prerequisite_quest_ids": [
+        3958810
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 4420203,
+          "npc_id": 9500000565,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 4420203, 4420199: in Sanctuary."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 98,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 98 coins, the largest known reward of these quests, as the queen's token of gratitude (4420200). No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 4420197 to 4420200: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958814,
+      "title_string_id": 5100108,
+      "intro_text_string_id": 5100107,
+      "description_string_id": 5100109,
+      "end_text_string_id": 5100110,
+      "giver_npc_id": 9500000565,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 5100113,
+          "npc_id": 9500000532,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100113, 5100109."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100107 to 5100110: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
     },
     {
       "id": 3959900,

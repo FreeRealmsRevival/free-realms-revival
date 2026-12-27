@@ -966,7 +966,9 @@ fn shipped_minigame_producers_are_pinned() {
     }
     assert!(catalogue.targets.reports(21, MinigameFact::Elapsed));
     assert!(!catalogue.targets.reports(21, MinigameFact::Score));
-    assert!(!catalogue.targets.reports(599, MinigameFact::Score));
+    // A catch from a perfect cast scores 1 (Showing Off Your Skills); fishing has no other fact.
+    assert!(catalogue.targets.reports(599, MinigameFact::Score));
+    assert!(!catalogue.targets.reports(599, MinigameFact::Elapsed));
     // L932: a soccer win reports the team's goals (score) and the whole-second match time; the
     // match has no placement or knock-out fact.
     for soccer in [

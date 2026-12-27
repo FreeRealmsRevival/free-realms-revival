@@ -174,7 +174,8 @@ fn every_proven_entrance_has_an_actor_and_every_door_a_scene_row() {
             Some("sg_bixie_hive")
         )
     );
-    assert!(!table.entrances.iter().any(|row| row.name.contains("Queen")));
+    // The Bugawug Queen of Wugachug is a quest's own way in, far from the hive.
+    assert!(!table.entrances.iter().any(|row| row.name.contains("Queen") && row.id != "wugachug_raven"));
     assert_eq!(table.launch, Launch::Offer, "the proven waiting card ships");
 }
 
@@ -1668,8 +1669,12 @@ fn every_entrance_routes_go_at_its_level_and_returns_to_its_own_marker() {
                 profiles.active = job;
                 profiles.unlocked.insert(job);
             }
+            // The goals before the entry step are done, each to its own number.
             let counts = record.objectives.iter()
-                .map(|goal| u32::from(goal["id"].as_u64().unwrap() < u64::from(objective)))
+                .map(|goal| match goal["id"].as_u64().unwrap() < u64::from(objective) {
+                    true => goal["count"].as_u64().or(goal["quantity"].as_u64()).unwrap_or(1) as u32,
+                    false => 0,
+                })
                 .collect();
             // Some starters are people who stand only between two quests of a story: count what comes
             // before this quest as done, and nothing that an entrance further up counted.

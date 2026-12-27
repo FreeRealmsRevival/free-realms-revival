@@ -1270,6 +1270,9 @@ class Checker:
         keys = LIST_ID_KEYS
         if rel == "kart_lobby.json":
             keys = tuple(k for k in LIST_ID_KEYS if k != "key")
+        elif path.endswith(".objectives"):
+            # A quest may send the player back to the person it began with.
+            keys = tuple(k for k in LIST_ID_KEYS if k != "npc_id")
         for idk in keys:
             seen = {}
             for i, x in enumerate(items):
@@ -1377,10 +1380,10 @@ class Checker:
                 for profile, amount in job_xp.items():
                     profile_id = (int(profile) if isinstance(profile, str) and profile.isdigit()
                                   else None)
-                    if (profile_id is None or profile_id <= 0
-                            or profile_id not in self.job_profiles):
+                    # Key 0 pays the job being played (`rewards::ACTIVE_JOB`).
+                    if profile_id is None or profile_id and profile_id not in self.job_profiles:
                         error(field, profile,
-                              "quest job_xp key must be a positive profile_id from jobs.json")
+                              "quest job_xp key must be 0 or a profile_id from jobs.json")
                     if not (type(amount) is int and 0 <= amount <= 0x7fffffff):
                         error(field, amount, "quest job_xp amount must be a non-negative i32")
                     elif profile_id is not None:
@@ -1423,6 +1426,10 @@ class Checker:
                 error(field + ".id", goal_id, "objective id must be unique and positive u32")
             if type(goal_id) is int:
                 seen.add(goal_id)
+            before = goals[index - 1] if index else None
+            if (goal["kind"] == "talk_to_npc" and isinstance(before, dict)
+                    and all(goal.get(k) == before.get(k) for k in ("kind", "npc_id", "text_string_id"))):
+                error(field, goal, "the same talk goal twice in a row")
             if goal["kind"] == "any_of":
                 self.check_any_of(field, goal.get("alternatives"), error)
             else:
@@ -1442,6 +1449,18 @@ class Checker:
                 elif key == "profile_id":
                     valid_target = (type(target) is int and 1 <= target <= 0x7fffffff
                                     and target in self.job_profiles)
+                if goal["kind"] == "defeat" and target is None:
+                    # content::DefeatTarget: several kinds, or a place where any kind counts.
+                    listed = goal.get("kinds", [])
+                    valid_target = (isinstance(listed, list) and len(listed) <= 16
+                                    and all(identity(k) for k in listed)
+                                    and len(set(listed)) == len(listed)
+                                    and bool(listed or any(goal.get(k) is not None for k in
+                                                           ("in_fight", "in_area", "in_zone"))))
+                    if valid_target:
+                        # Each kind has to exist, like a single `model_id`.
+                        self.defeat_refs += [("error", rel, f"{path}.{field}.kinds[{n}]", "kinds", k)
+                                             for n, k in enumerate(listed)]
                 if not valid_target:
                     error(field + "." + key, target, "invalid quest objective target")
             if count and not positive(goal.get(count)):

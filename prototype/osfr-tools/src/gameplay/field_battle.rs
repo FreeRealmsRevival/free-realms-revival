@@ -153,6 +153,11 @@ impl Gameplay {
         {
             return true;
         }
+        self.quest_step_closed(battle)
+    }
+
+    /// The quest step that opens `battle` is not the player's current one.
+    pub(super) fn quest_step_closed(&self, battle: u32) -> bool {
         let Some(engine) = self.encounter.as_ref() else { return false };
         engine.entrances().is_some_and(|table| table.entrances.iter().any(|row| {
             row.quest_gate.as_ref().is_some_and(|gate| {
@@ -204,6 +209,7 @@ impl Gameplay {
         if let Err(error) = encounter.prepare_fights() {
             return Ok(BattleStart::Refused(error));
         }
+        encounter.ease_by_quest(battle, self.npc_quests.as_ref());
         match encounter.begin(battle, character.clone(), profile) {
             Ok(result) => {
                 self.apply_encounter(result, out)?;
@@ -336,6 +342,7 @@ impl Gameplay {
         let Some(encounter) = self.encounter.as_mut() else {
             return Ok(false);
         };
+        encounter.ease_by_quest(battle, self.npc_quests.as_ref());
         let result = match encounter.begin(battle, character.clone(), profile) {
             Ok(result) => result,
             // A refused `begin` is a chat refusal with the

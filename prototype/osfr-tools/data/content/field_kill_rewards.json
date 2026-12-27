@@ -393,6 +393,83 @@
           "evidence": "(R) Corrupted Viper stands in the field only during quest 3958688. Defeats count for the quest without repeatable coins or job XP; the quest pays."
         }
       ]
+    },
+    {
+      "definition_id": 1414010,
+      "coins": 0,
+      "job_xp": 0,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Gloamling stands in the field only during quest 3958734. Defeats count for the quest without repeatable coins or job XP; the quest pays."
+        }
+      ]
+    },
+    {
+      "definition_id": 1414011,
+      "coins": 0,
+      "job_xp": 0,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Ghost Ninja stands in the field only during quest 3958733. Defeats count for the quest without repeatable coins or job XP; the quest pays."
+        }
+      ]
+    },
+    {
+      "definition_id": 1415901,
+      "coins": 0,
+      "job_xp": 0,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Bixie Soldier stands in the field only during quest 3958791. Defeats count for the quest without repeatable coins or job XP; the quest pays."
+        }
+      ]
+    },
+    {
+      "definition_id": 1415902,
+      "coins": 0,
+      "job_xp": 0,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Bixie Pikeman stands in the field only during quest 3958794. Defeats count for the quest without repeatable coins or job XP; the quest pays."
+        }
+      ]
+    },
+    {
+      "definition_id": 1415903,
+      "coins": 0,
+      "job_xp": 0,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Buzzuz stands in the field only during quest 3958794. Defeats count for the quest without repeatable coins or job XP; the quest pays."
+        }
+      ]
+    },
+    {
+      "definition_id": 1415904,
+      "coins": 0,
+      "job_xp": 0,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Feathered Drake Defender stands in the field only during quest 3020042. Defeats count for the quest without repeatable coins or job XP; the quest pays."
+        }
+      ]
+    },
+    {
+      "definition_id": 1415905,
+      "coins": 0,
+      "job_xp": 0,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Feathered Drake Ambusher stands in the field only during quest 3020042. Defeats count for the quest without repeatable coins or job XP; the quest pays."
+        }
+      ]
     }
   ],
   "quest_drops": [
@@ -614,6 +691,118 @@
         }
       ],
       "in_fight": 14029
+    },
+    {
+      "definition_id": 930017,
+      "item_id": 96000010,
+      "chance": 50,
+      "quest_id": 3020035,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439767: necklaces come from the Manguana in Sunstone Valley."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Sandscale Hunter; half of the kills drop one, the usual chance of a quest drop."
+        }
+      ]
+    },
+    {
+      "definition_id": 930018,
+      "item_id": 96000010,
+      "chance": 50,
+      "quest_id": 3020035,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439767: necklaces come from the Manguana in Sunstone Valley."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Sandscale Scavenger; half of the kills drop one, the usual chance of a quest drop."
+        }
+      ]
+    },
+    {
+      "definition_id": 930067,
+      "item_id": 96000010,
+      "chance": 50,
+      "quest_id": 3020035,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439767: necklaces come from the Manguana in Sunstone Valley."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Sandscale Magus and Water Seeker; half of the kills drop one, the usual chance of a quest drop."
+        }
+      ]
+    },
+    {
+      "definition_id": 3965,
+      "item_id": 96000011,
+      "chance": 100,
+      "quest_id": 3020035,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439769: armor samples come from the Skullz Brawlers."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Only one Brawler stands in the valley, so every Brawler carries a sample."
+        }
+      ]
+    },
+    {
+      "definition_id": 3936,
+      "item_id": 96000012,
+      "chance": 50,
+      "quest_id": 3020037,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439785: shinies come from the Robgoblins in the Scrap Yard."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The Kaboomers of the Scrap Yard; half of the kills drop one, the usual chance of a quest drop."
+        }
+      ]
+    },
+    {
+      "definition_id": 1415905,
+      "item_id": 96000013,
+      "chance": 50,
+      "quest_id": 3020042,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440008: Drake Dust comes from the drakes in the Drake Boneyard."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Feathered Drake Ambusher; half of the kills drop one, the usual chance of a quest drop."
+        }
+      ]
+    },
+    {
+      "definition_id": 1415904,
+      "item_id": 96000013,
+      "chance": 50,
+      "quest_id": 3020042,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440008: Drake Dust comes from the drakes in the Drake Boneyard."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Feathered Drake Defender; half of the kills drop one, the usual chance of a quest drop."
+        }
+      ]
     }
   ]
 }

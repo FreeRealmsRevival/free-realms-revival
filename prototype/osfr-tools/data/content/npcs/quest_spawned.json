@@ -25754,14 +25754,29 @@
         "Quest NPC bound to its spawn"
       ],
       "roles": [
-        "ambient"
+        "quest_giver"
       ],
       "enemy_kind": null,
       "location_evidence": [
         "Spawn 100000090004 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3070045,
+          "title": "Fisherman: Sunken Treasure",
+          "title_string_id": 412195,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 412196: Hilbert claims Helena knows all the details."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3070045
+      ],
       "quests_given_text": [],
       "quests_accepted": [],
       "quests_accepted_reason": "Spawn 100000090004 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record.",
@@ -31773,14 +31788,29 @@
         "Quest NPC bound to its spawn"
       ],
       "roles": [
-        "ambient"
+        "quest_giver"
       ],
       "enemy_kind": null,
       "location_evidence": [
         "Spawn 100000090003 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3070049,
+          "title": "Fisherman: Showing Off Your Skills",
+          "title_string_id": 410229,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 410228 and 410230."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3070049
+      ],
       "quests_given_text": [],
       "quests_accepted": [],
       "quests_accepted_reason": "Spawn 100000090003 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record.",
@@ -40350,6 +40380,3005 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006022,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Queen's Guard",
+      "name_reason": null,
+      "name_string_id": 21275,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 21275
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Wugachug",
+      "zone_id": 17,
+      "zone_reason": null,
+      "region_pages": [
+        "Wugachug"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Guard before the festival stage"
+      ],
+      "roles": [
+        "quest_giver"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 21275, 5101338, 5101876."
+      ],
+      "quests_given": [
+        {
+          "quest_id": 3958742,
+          "title": "Delusions of Grandeur",
+          "title_string_id": 442627,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442651, 442627: this NPC's offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958742
+      ],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        70.5,
+        24.75,
+        -420.5
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.932039,
+        0.0,
+        0.362358
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 21275, 5101338, 5101876."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+        }
+      ],
+      "heading": -1.2,
+      "model_id": 4474,
+      "model_file_name": "bixie_m_elite_guard_gloamed.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "appears_after": 3958740,
+        "leaves_after": 3958748
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 21275, 5101338, 5101876."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006023,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Bugawug Queen",
+      "name_reason": null,
+      "name_string_id": 442884,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 442884
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Wugachug",
+      "zone_id": 17,
+      "zone_reason": null,
+      "region_pages": [
+        "Wugachug"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "The queen of Wugachug, by the festival stage"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 442884, 5101338."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        69,
+        24.75,
+        -415
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.932039,
+        0.0,
+        0.362358
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442884, 5101338."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+        }
+      ],
+      "heading": -1.2,
+      "model_id": 4472,
+      "model_file_name": "bixie_f_bugawugqueen.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "appears_after": 3958740,
+        "leaves_after": 3958748
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442884, 5101338."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The stage stands at [77, 25, -413]. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006024,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Floren Forest",
+      "name_reason": null,
+      "name_string_id": 5705,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 5705
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Wugachug",
+      "zone_id": 17,
+      "zone_reason": null,
+      "region_pages": [
+        "Wugachug"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "The gate of the Floren Forest, to be looked at"
+      ],
+      "roles": [
+        "quest_giver"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+      ],
+      "quests_given": [
+        {
+          "quest_id": 3958744,
+          "title": "If a Darkness Festers...",
+          "title_string_id": 442629,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442653, 442629: this NPC's offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958744
+      ],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -229.5,
+        3.56,
+        -802.5
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.539632,
+        0.0,
+        0.841901
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) A signpost stands for the gate, which is a battle door and cannot speak. Spot and facing are chosen; drawn only while the story concerns the viewer.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) A signpost stands for the gate, which is a battle door and cannot speak. Spot and facing are chosen; drawn only while the story concerns the viewer."
+        }
+      ],
+      "heading": -0.57,
+      "model_id": 336,
+      "model_file_name": "sg_sign01.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "appears_after": 3958740,
+        "leaves_after": 3958744
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A signpost stands for the gate, which is a battle door and cannot speak. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A signpost stands for the gate, which is a battle door and cannot speak. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A signpost stands for the gate, which is a battle door and cannot speak. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A signpost stands for the gate, which is a battle door and cannot speak. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A signpost stands for the gate, which is a battle door and cannot speak. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A signpost stands for the gate, which is a battle door and cannot speak. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A signpost stands for the gate, which is a battle door and cannot speak. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A signpost stands for the gate, which is a battle door and cannot speak. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5705, 442662, 442664, 5101374, 5101382."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A signpost stands for the gate, which is a battle door and cannot speak. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006025,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Chugzy",
+      "name_reason": null,
+      "name_string_id": 442682,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 442682
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Wugachug",
+      "zone_id": 17,
+      "zone_reason": null,
+      "region_pages": [
+        "Wugachug"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Chugzy below the mountain"
+      ],
+      "roles": [
+        "quest_giver"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 442682, 5101370."
+      ],
+      "quests_given": [
+        {
+          "quest_id": 3958746,
+          "title": "Countering the Cavalry",
+          "title_string_id": 442631,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442655, 442631: this NPC's offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958746
+      ],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -86,
+        37.95,
+        -424
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.675463,
+        0.0,
+        -0.737394
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Near the ninjawugs of the client world. Spot and facing are chosen; drawn only while the story concerns the viewer.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442682, 5101370."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Near the ninjawugs of the client world. Spot and facing are chosen; drawn only while the story concerns the viewer."
+        }
+      ],
+      "heading": 2.4,
+      "model_id": 4440,
+      "model_file_name": "elf_m_chugzy.agr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "appears_after": 3958744,
+        "leaves_after": 3958746
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Near the ninjawugs of the client world. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Near the ninjawugs of the client world. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Near the ninjawugs of the client world. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Near the ninjawugs of the client world. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Near the ninjawugs of the client world. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Near the ninjawugs of the client world. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Near the ninjawugs of the client world. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Near the ninjawugs of the client world. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 5101370."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Near the ninjawugs of the client world. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006026,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Chugzy",
+      "name_reason": null,
+      "name_string_id": 442682,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 442682
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Wugachug",
+      "zone_id": 17,
+      "zone_reason": null,
+      "region_pages": [
+        "Wugachug"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Chugzy on the plateau"
+      ],
+      "roles": [
+        "quest_giver"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 442682, 442655, 442667."
+      ],
+      "quests_given": [
+        {
+          "quest_id": 3958747,
+          "title": "Elf Ex Machina",
+          "title_string_id": 442632,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442656, 442632: this NPC's offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958748,
+          "title": "Raven, Lunatic",
+          "title_string_id": 442633,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101928, 442633: this NPC's offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958747,
+        3958748
+      ],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -88,
+        70.55,
+        -334
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.841471,
+        0.0,
+        0.540302
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Beside the general on the plateau. Spot and facing are chosen; drawn only while the story concerns the viewer.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442682, 442655, 442667."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Beside the general on the plateau. Spot and facing are chosen; drawn only while the story concerns the viewer."
+        }
+      ],
+      "heading": 1.0,
+      "model_id": 4440,
+      "model_file_name": "elf_m_chugzy.agr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "appears_after": 3958745,
+        "leaves_after": 3958748
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the general on the plateau. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the general on the plateau. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the general on the plateau. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the general on the plateau. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the general on the plateau. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the general on the plateau. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the general on the plateau. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the general on the plateau. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442682, 442655, 442667."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the general on the plateau. Spot and facing are chosen; drawn only while the story concerns the viewer."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006027,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Mysterious Stranger",
+      "name_reason": null,
+      "name_string_id": 18891,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 18891
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "zone_reason": null,
+      "region_pages": [
+        "Sanctuary"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "The stranger by the burning caravan"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -1570,
+        -30.7,
+        54
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.564642,
+        0.0,
+        0.825336
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) A few steps from the wreck, on the rise beside it. Spot and facing are chosen; drawn only while this goal is open.",
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) A few steps from the wreck, on the rise beside it. Spot and facing are chosen; drawn only while this goal is open."
+        }
+      ],
+      "heading": -0.6,
+      "model_id": 4224,
+      "model_file_name": "sprite_necronomicus_m.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "quest": 3958792,
+        "objectives": [
+          2
+        ]
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "name": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "services": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "position": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A few steps from the wreck, on the rise beside it. Spot and facing are chosen; drawn only while this goal is open."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A few steps from the wreck, on the rise beside it. Spot and facing are chosen; drawn only while this goal is open."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A few steps from the wreck, on the rise beside it. Spot and facing are chosen; drawn only while this goal is open."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006028,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Broken-down Caravan",
+      "name_reason": null,
+      "name_string_id": 441908,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 441908
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "zone_reason": null,
+      "region_pages": [
+        "Sanctuary"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "The missing caravan"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -1560,
+        -32.6,
+        48
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.644218,
+        0.0,
+        0.764842
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) On the grass by the road to Merry Vale, near a giant tree. Body, flame, spot and facing are chosen; drawn only during this quest.",
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) On the grass by the road to Merry Vale, near a giant tree. Body, flame, spot and facing are chosen; drawn only during this quest."
+        }
+      ],
+      "heading": 0.7,
+      "model_id": 1050,
+      "model_file_name": "bw_cart_ransacked_01.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "quest": 3958792,
+        "objectives": [
+          1,
+          2,
+          3
+        ]
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "name": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "services": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "position": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On the grass by the road to Merry Vale, near a giant tree. Body, flame, spot and facing are chosen; drawn only during this quest."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On the grass by the road to Merry Vale, near a giant tree. Body, flame, spot and facing are chosen; drawn only during this quest."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On the grass by the road to Merry Vale, near a giant tree. Body, flame, spot and facing are chosen; drawn only during this quest."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "composite_effect_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The tall flame of the video; the effect id is chosen."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ]
+      },
+      "composite_effect_id": 5033
+    },
+    {
+      "npc_id": 9500006029,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Advance Scout Herbert",
+      "name_reason": null,
+      "name_string_id": 441910,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 441910
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Greenwood Forest",
+      "zone_id": 6,
+      "zone_reason": null,
+      "region_pages": [
+        "Greenwood Forest"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Scout of the Greenwood Archers"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -1888,
+        -28.4,
+        -456
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.564642,
+        0.0,
+        0.825336
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) On grass beside a big boulder, away from the camp. Spot, body and facing are chosen; drawn only while his friends look for him.",
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) On grass beside a big boulder, away from the camp. Spot, body and facing are chosen; drawn only while his friends look for him."
+        }
+      ],
+      "heading": 0.6,
+      "model_id": 214,
+      "model_file_name": "chugawug_m_greenwood_archer_01.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "quest": 3958796,
+        "objectives": [
+          1,
+          2
+        ]
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "name": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "services": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "position": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On grass beside a big boulder, away from the camp. Spot, body and facing are chosen; drawn only while his friends look for him."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On grass beside a big boulder, away from the camp. Spot, body and facing are chosen; drawn only while his friends look for him."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On grass beside a big boulder, away from the camp. Spot, body and facing are chosen; drawn only while his friends look for him."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 6:50: a chugawug on open grass beside a big blue boulder. Global.Text 441910, 441801."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006030,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Advance Scout Hilda",
+      "name_reason": null,
+      "name_string_id": 441911,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 441911
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Greenwood Forest",
+      "zone_id": 6,
+      "zone_reason": null,
+      "region_pages": [
+        "Greenwood Forest"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Scout of the Greenwood Archers"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -1790,
+        -34.9,
+        -640
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.675463,
+        0.0,
+        -0.737394
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) On grass among the trees, near the bandits' roads. Spot, body and facing are chosen; drawn only while her friends look for her.",
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) On grass among the trees, near the bandits' roads. Spot, body and facing are chosen; drawn only while her friends look for her."
+        }
+      ],
+      "heading": 2.4,
+      "model_id": 215,
+      "model_file_name": "chugawug_f_greenwood_archer_01.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "quest": 3958796,
+        "objectives": [
+          1,
+          2
+        ]
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "name": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "services": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "position": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On grass among the trees, near the bandits' roads. Spot, body and facing are chosen; drawn only while her friends look for her."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On grass among the trees, near the bandits' roads. Spot, body and facing are chosen; drawn only while her friends look for her."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On grass among the trees, near the bandits' roads. Spot, body and facing are chosen; drawn only while her friends look for her."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI (May 2013) 7:25: Advance Scout Hilda in a dark green tunic on grass near a leafy tree. Global.Text 441911, 441803."
           }
         ]
       }

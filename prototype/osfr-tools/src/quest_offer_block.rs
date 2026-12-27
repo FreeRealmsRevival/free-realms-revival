@@ -154,7 +154,8 @@ impl QuestEngine {
         // An offer alone is not a referral. Completed milestones still qualify.
         let missing_referral = |id: &&u32| {
             let training = matches!((definition.id, **id),
-                (3_010_010, 3_010_009) | (3_010_031, 3_010_030)
+                (3_010_010, 3_010_009) | (3_010_018, 3_010_017)
+                | (3_010_025, 3_010_024) | (3_010_031, 3_010_030)
                 | (3_030_022, 3_030_021) | (3_030_036, 3_030_035) | (3_030_042, 3_030_041)
                 | (3_110_014, 3_110_013) | (3_110_019, 3_110_018));
             !(done(id) || training && status(id) == Some(&QuestStatus::Active))
@@ -177,7 +178,7 @@ impl QuestEngine {
         // These Hollows and Vale errands ask for *a* level-15 combat job.
         // A high crafting rank alone cannot qualify; switching away from a
         // sufficiently trained fighter must not strand an outstanding offer.
-        let have = if matches!(definition.id, 3958570 | 3958590 | 3958593) {
+        let have = if any_combat_job_counts(definition.id) {
             ["archer", "brawler", "medic", "ninja", "warrior", "wizard"].into_iter()
                 .filter_map(|job| self.eligibility.job_levels.get(job).copied()).max().unwrap_or(0)
         } else {
@@ -207,9 +208,29 @@ impl QuestEngine {
         None
     }
 
+    /// The lowest level at which one of `quests` opens, where the level is all it still waits for:
+    /// `offer_block` names a closed event, a missing quest or a turned-off row first, and the job
+    /// and the membership after the level. True beside it: any combat job of that level will do,
+    /// not only the job being played.
+    pub fn level_wanted(&self, quests: &[u32], giver: u64) -> Option<(u8, bool)> {
+        quests.iter().filter_map(|quest| match self.offer_block(*quest, giver)? {
+            OfferBlock::Level { need, .. } => {
+                let wants = &self.definitions.get(quest)?.requirements;
+                let open = wants.job.is_none() && (!wants.members_only || self.eligibility.member);
+                open.then_some((need, any_combat_job_counts(*quest)))
+            }
+            _ => None,
+        }).min()
+    }
+
     /// The job (profile id) a job quest belongs to, which accepting it switches the player into.
     pub fn required_profile(&self, quest_id: u32) -> Option<i32> {
         let (job, _) = self.definitions.get(&quest_id)?.requirements.job.as_ref()?;
         self.job_profile_ids.get(job).copied()
     }
+}
+
+/// Quests whose level any trained combat job meets, whichever job is being played.
+fn any_combat_job_counts(quest_id: u32) -> bool {
+    matches!(quest_id, 3958570 | 3958590 | 3958593)
 }

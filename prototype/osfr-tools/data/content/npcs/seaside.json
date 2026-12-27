@@ -8748,13 +8748,66 @@
       "location_evidence": [
         "Sanctuary; \"Report back to Captain Sunspark, so the queen may learn of what has happened in Seaside\" (181704207)"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958727,
+          "title": "Tides of Change",
+          "title_string_id": 5100913,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100912, 5100913: this NPC's offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958738,
+          "title": "A Brewing Darkness",
+          "title_string_id": 442623,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442647, 442623: this NPC's offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958814,
+          "title": "The Way of the Wilds",
+          "title_string_id": 5100108,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100107, 5100108: this offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958727,
+        3958738,
+        3958814
+      ],
       "quests_given_text": [
         "Troubled Waters (title 2309051198) opens the chapter [inferred from the Heroes Journal wiki text and the client title]; Seaside Report (title 1179595277) closes it. The NPCs - Sanctuary page lists a wiki-only \"Troubling Waters\"; the client title is \"Troubled Waters\""
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3958813,
+          "title": "No More Necro(nomicus)",
+          "title_string_id": 4420198,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 4420200, 4420203: the queen's thanks."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
@@ -10036,8 +10089,49 @@
       "location_evidence": [
         "\"Underneath the boardwalk\" (wiki; client 2938376763: \"a Cray unaffected by this sickness who lives under the boardwalk\")"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958730,
+          "title": "Cleansing the Pearls",
+          "title_string_id": 5100925,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100924, 5100925: this NPC's offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958731,
+          "title": "Stemming the Tide",
+          "title_string_id": 5100929,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100928, 5100929: this NPC's offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958732,
+          "title": "History of the Dojo",
+          "title_string_id": 5100933,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100932, 5100933: this NPC's offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958730,
+        3958731,
+        3958732
+      ],
       "quests_given_text": [
         "Meet Crabcake (title 1008545897); Cleansing Pearls (wiki title; client title is \"Cleansing the Pearls\", 1395822378); Stemming the Tide (title 2477341132); History of the Dojo (title 2224934098 ug / 2519333430 uc, wiki lists it as his). Client: needs a gift to trust the player (\"Give Crabcake the Treat\", 3784280860), then \"Crabcake believes the Gloam must have corrupted the King of Low Tide ... Defeat him to free the Cray!\" (3399516797) and \"Speak to the Great Koodini\" (2952273857)"
       ],
@@ -23838,8 +23932,75 @@
       "location_evidence": [
         "His hut \"on the shores of Seaside\" beside the old dojo (820708987, 686974377); video shows him in the History of the Dojo instance"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958733,
+          "title": "Ghosts of the Past",
+          "title_string_id": 5100937,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100936, 5100937: this NPC's offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958734,
+          "title": "Not the Ghosts You're Looking For",
+          "title_string_id": 5100941,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100940, 5100941: this NPC's offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958735,
+          "title": "Unwanted Guests",
+          "title_string_id": 5100945,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100944, 5100945: this NPC's offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958736,
+          "title": "Defeat the Kraken",
+          "title_string_id": 5100949,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100948, 5100949: this NPC's offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958737,
+          "title": "Seaside Report",
+          "title_string_id": 5101719,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101718, 5101719: this NPC's offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958733,
+        3958734,
+        3958735,
+        3958736,
+        3958737
+      ],
       "quests_given_text": [
         "Ghosts of the Past (title 2759117580); Not the Ghosts You're Looking For (title 3282489757); Unwanted Guests (title 1977161524); Defeat the Kraken (title 2022662996). Ninja story hooks: \"Talk to Kai in Seaside. Rokuro was headed to see him\" (574533272) and \"Head to Seaside to get Master Kai's blessing to wield Arumune\" (1515102830); a seasonal card challenge for a Duelist Machine Cap, 16 December to 13 January (712680355). See Ninja"
       ],
@@ -37204,8 +37365,8 @@
         }
       ],
       "name_string_id_reason": null,
-      "zone": "Seaside",
-      "zone_id": 11,
+      "zone": "Lakeshore",
+      "zone_id": 8,
       "zone_reason": null,
       "region_pages": [
         "Lakeshore"
@@ -37233,10 +37394,179 @@
               "evidence": "Global.Text 418516–18, 418528–35, 418551, 418557: Finding the Phoenix ends with Rokuro asking for the scrolls after the Fleetfoot attack."
             }
           ]
+        },
+        {
+          "quest_id": 3958759,
+          "title": "Information Gathering",
+          "title_string_id": 416961,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 416960, 416961: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958760,
+          "title": "The Search for Kazuo",
+          "title_string_id": 416975,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 416974, 416975: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958761,
+          "title": "A Caged Dragon",
+          "title_string_id": 416987,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 416986, 416987: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958762,
+          "title": "Dark Legacy",
+          "title_string_id": 417007,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417006, 417007: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958763,
+          "title": "Tourist Turmoil",
+          "title_string_id": 417019,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417018, 417019: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958764,
+          "title": "A Royal Pain",
+          "title_string_id": 417031,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417030, 417031: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958765,
+          "title": "Dangerous Tides",
+          "title_string_id": 417223,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417222, 417223: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958766,
+          "title": "Rowdy Rebels",
+          "title_string_id": 417237,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417236, 417237: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958767,
+          "title": "A Royal Rescue",
+          "title_string_id": 417249,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417248, 417249: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958768,
+          "title": "Wolves at the Door",
+          "title_string_id": 417261,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417260, 417261: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958769,
+          "title": "Hooligan Hazards",
+          "title_string_id": 417274,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417273, 417274: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958770,
+          "title": "Two Birds with One Stone",
+          "title_string_id": 417287,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417286, 417287: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958786,
+          "title": "The Scroll of Six Moons",
+          "title_string_id": 418716,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418715, 418716: this offer."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3958574
+        3958574,
+        3958759,
+        3958760,
+        3958761,
+        3958762,
+        3958763,
+        3958764,
+        3958765,
+        3958766,
+        3958767,
+        3958768,
+        3958769,
+        3958770,
+        3958786
       ],
       "quests_given_text": [
         "The Scroll of the Jade Tiger (418604–10); Rokuro requests the scroll in the Finding the Phoenix close, 418518."
@@ -37247,40 +37577,17 @@
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
-      "position": [
-        -114.34605,
-        20.982553,
-        800.9705
-      ],
+      "position": [-800.0, -4.7, 696.0],
       "position_w": null,
-      "rotation": [
-        0.0,
-        -0.6183276262296087,
-        0.0,
-        0.7859204454913088
-      ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "rotation": [0.0, 0.149438, 0.0, 0.988771],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
       "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 70,
-          "poi_name": "Mugwort's Hollow",
-          "match_score": 16
-        },
-        {
-          "poi_id": 9,
-          "poi_name": "Lakeshore",
-          "match_score": 9
-        },
-        {
-          "poi_id": 13,
-          "poi_name": "Seaside",
-          "match_score": 7
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 70 by longest normalized whole-name score 16; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) 418549 names Lakeshore, where Kazuo and Akari stand; the spot beside them is chosen.",
+      "model_id": 392,
+      "model_file_name": "human_m_ninja_flyingdragon_02.agr",
       "source": [
         {
           "kind": "client",
@@ -37541,8 +37848,14 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
-        ]
-      }
+        ],
+        "model_id": [{"kind": "reconstructed", "evidence": "(R) Models.txt 392, male Flying Dragon ninja; the client names Rokuro's clan, not an exact costume."}],
+        "model_file_name": [{"kind": "reconstructed", "evidence": "(R) Models.txt 392."}],
+        "heading": [{"kind": "reconstructed", "evidence": "(R) Face into the camp, beside Kazuo."}],
+        "quest_gate": [{"kind": "client", "evidence": "Global.Text 418515, 418517 and 418549: he leaves for Seaside, goes missing, and is back in Lakeshore afterwards."}, {"kind": "reconstructed", "evidence": "(R) Away from his farewell to his rescue."}]
+      },
+      "heading": 0.3,
+      "quest_gate": {"away_after": 3958771, "away_goal": 2, "back_after": 3958785, "back_goal": 4}
     },
     {
       "npc_id": 9500000620,
@@ -39037,10 +39350,36 @@
               "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
             }
           ]
+        },
+        {
+          "quest_id": 3958728,
+          "title": "Know your Enemy",
+          "title_string_id": 5100917,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100916, 5100917: this NPC's offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958729,
+          "title": "Meet Crabcake",
+          "title_string_id": 5100921,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100920, 5100921: this NPC's offer."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3957935
+        3957935,
+        3958728,
+        3958729
       ],
       "quests_given_text": [
         "Know Your Enemy (title 1126268857; client: \"Seaspray suspects Orchid Eventide is secretly pushing them into a frenzy. Learn more about the Cray by defeating them in combat\", 3294890624, and the Cray-under-the-boardwalk hint 987130004); Craving Something Tasty (title 811105456, wiki \"Chef: Craving Something Tasty\"); appears in The Oldest Building, Hasty Food Delivery (Diggy's new dish, 3153561848) and Tides of Change"

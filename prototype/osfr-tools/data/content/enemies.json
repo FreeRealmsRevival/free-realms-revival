@@ -3058,6 +3058,72 @@
       "tags": []
     },
     {
+      "id": "ninja_apprentice",
+      "kind": "Ninja Apprentice",
+      "actor_kind_id": 3499,
+      "definition_id": 3499,
+      "model_id": 395,
+      "name_string_id": 440721,
+      "texture_alias": "",
+      "level": null,
+      "max_health": 180,
+      "damage": 15,
+      "move_speed": 3.0,
+      "aggro_radius": 40.0,
+      "leash_radius": 40.0,
+      "attack_range": 2.5,
+      "attack_cooldown_ms": 1000,
+      "respawn_ms": 30000,
+      "boss": false,
+      "reward": {
+        "coins": 0,
+        "xp": 0,
+        "items": [],
+        "source": "(R) No original per-enemy loot table or reward was verified; grant no per-kill reward."
+      },
+      "source": "[reference] npc_spawns_extra.json, Legacy Npcs.json Id 3499 to 3507: Name 'Ninja Apprentice', NameId 440721, ModelId 395 (human_m_ninja_shadowtalon_03.agr). [client] Global.Text 440721 'Ninja Apprentice': the name exists in the 2014 client. [reconstructed] (R) rank 'normal', behaviour, speeds (design 5.3 small-enemy row) and tags are local; definition id: reference Npcs.json Id 3499, as the Bandit Patrolman does. (R) max_health 180 and damage 15 are the level-one baseline of the shipped rows of this rank; fights and the catalogue take the rank's numbers instead.",
+      "rank": "normal",
+      "speeds": {
+        "walk": 4.5,
+        "run": 9.0,
+        "home": 10.0
+      },
+      "tags": []
+    },
+    {
+      "id": "ninja_deceiver",
+      "kind": "Ninja Deceiver",
+      "actor_kind_id": 4118,
+      "definition_id": 4118,
+      "model_id": 394,
+      "name_string_id": 440723,
+      "texture_alias": "",
+      "level": null,
+      "max_health": 180,
+      "damage": 15,
+      "move_speed": 3.0,
+      "aggro_radius": 40.0,
+      "leash_radius": 40.0,
+      "attack_range": 2.5,
+      "attack_cooldown_ms": 1000,
+      "respawn_ms": 30000,
+      "boss": false,
+      "reward": {
+        "coins": 0,
+        "xp": 0,
+        "items": [],
+        "source": "(R) No original per-enemy loot table or reward was verified; grant no per-kill reward."
+      },
+      "source": "[reference] npc_spawns_extra.json, Legacy Npcs.json Id 4118 to 4125: Name 'Ninja Deceiver', NameId 440723, ModelId 394 (human_m_ninja_shadowtalon_02.agr). [client] Global.Text 440723 'Ninja Deceiver': the name exists in the 2014 client. [reconstructed] (R) rank 'normal', behaviour, speeds (design 5.3 small-enemy row) and tags are local; definition id: reference Npcs.json Id 4118, as the Bandit Patrolman does. (R) max_health 180 and damage 15 are the level-one baseline of the shipped rows of this rank; fights and the catalogue take the rank's numbers instead.",
+      "rank": "normal",
+      "speeds": {
+        "walk": 4.5,
+        "run": 9.0,
+        "home": 10.0
+      },
+      "tags": []
+    },
+    {
       "id": "bristlewood_arachnid",
       "kind": "Bristlewood Arachnid",
       "actor_kind_id": 2723,

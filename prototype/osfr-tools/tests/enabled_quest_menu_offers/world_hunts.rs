@@ -8,6 +8,12 @@ const ROUGHRIDER: u32 = 1_307_640;
 const AMBUSHER: u32 = 1_307_643;
 const LOYAL: u32 = 1_307_647;
 const AMARAN: u32 = 1_307_648;
+const SANDSCALE: u32 = 930_067;
+const BRAWLER: u32 = 3965;
+const SKULLZ_GEAR: u32 = 3_020_035;
+const SCRAP: u32 = 3_020_037;
+const GRAVE: u32 = 3_020_042;
+const DRAKE: u32 = 1_415_905;
 
 pub(super) const ROUTES: &[(u32, &[u32])] = &[
     (3957433, &[KABOOMER]),
@@ -53,12 +59,33 @@ fn sunstone_world_hunts_count_only_ordered_kills_and_pay_once_across_relogin() {
     });
 }
 
+pub(crate) fn drops_samples(id: u32) -> bool {
+    matches!(id, SKULLZ_GEAR | SCRAP | GRAVE)
+}
+
+#[test]
+fn red_gets_her_ore_and_the_samples_of_the_valley_tribes() {
+    let fixture = gathering::fixture();
+    for name in ["mining_nodes.json", "opening-abilities.json", "job_abilities.json", "weapon_kits.json",
+        "status_effects.json", "combat_wire.json", "field_kill_rewards.json"] {
+        fixture.copy_content(name);
+    }
+    for id in [SKULLZ_GEAR, SCRAP, GRAVE] {
+        assert!(shipped().engine.is_enabled(id), "missing sample quest {id}");
+    }
+    check_records(fixture, "valley samples", |q| drops_samples(q.id));
+}
+
 // A camp takes over existing Legacy bodies; the other targets are individual
 // quest-gated rows. Wait for the shipped respawn, never manufacture a new pack.
 fn sites(kind: u32) -> (Vec<u64>, u64) {
-    if matches!(kind, KABOOMER | story_lines::HUNTER) {
+    if matches!(kind, KABOOMER | SANDSCALE | story_lines::HUNTER) {
         let camps = read_json(&content_dir().join("field_camps.json"));
-        let name = if kind == KABOOMER { "robgoblin_kaboomer" } else { "w58_sandscale_hunter_l3_enemy" };
+        let name = match kind {
+            KABOOMER => "robgoblin_kaboomer",
+            SANDSCALE => "sandscale_water_seeker",
+            _ => "w58_sandscale_hunter_l3_enemy",
+        };
         let camp = camps["camps"].as_array().unwrap().iter().find(|c| c["definition"] == name).unwrap();
         let members = camp["members"].as_array().unwrap().iter().map(|m| m.as_u64().unwrap()).collect();
         return (members, camp["respawn_seconds"].as_u64().unwrap() * 1000);
@@ -76,6 +103,45 @@ fn sites(kind: u32) -> (Vec<u64>, u64) {
 }
 
 impl Client {
+    /// Kill the tribe that carries the sample until the goal is full. A kill gives one or none.
+    pub(crate) fn hunt_samples(&mut self, quest: &RawQuest, i: usize) {
+        let id = quest.id;
+        let goal = &quest.objectives[i];
+        let (kind, certain) = match goal["item_id"].as_u64().unwrap() {
+            96_000_010 => (SANDSCALE, false),
+            96_000_011 => (BRAWLER, true),
+            96_000_012 => (KABOOMER, false),
+            96_000_013 => (DRAKE, false),
+            other => panic!("quest {id}: nobody carries {other}"),
+        };
+        let needed = goal["quantity"].as_u64().unwrap() as u32;
+        // Mining made the player a Miner; the hunt is for a fighter.
+        self.send(npc_quest_chain::select_job(43)).unwrap();
+        self.at.zone_id = 0;
+        let (guids, respawn) = sites(kind);
+        let mut have = counts(&self.game, id)[i];
+        assert_eq!(have, 0);
+        for _ in 0..40 {
+            self.now += respawn;
+            self.game.tick(&self.at, self.now).unwrap();
+            let actors = self.game.known_actors(&self.at);
+            for &guid in &guids {
+                let target = actors.iter().find(|a| a.guid == guid)
+                    .unwrap_or_else(|| panic!("quest {id}: no live {kind} at {guid}"));
+                assert!(kill_field_enemy(&mut self.game, target.position, guid, &mut self.now),
+                    "quest {id}: {guid} did not fall");
+                let now = counts(&self.game, id)[i];
+                assert!(now == have + 1 || now == have && !certain, "quest {id}: {have} to {now}");
+                have = now;
+                if have == needed {
+                    assert_eq!(pending_turnin(&self.game), None, "quest {id} still requires the Talk");
+                    return;
+                }
+            }
+        }
+        panic!("quest {id}: {have} of {needed} samples");
+    }
+
     pub(super) fn hunt_world(&mut self, quest: &RawQuest, i: usize, kind: u32) {
         let id = quest.id;
         let goal = &quest.objectives[i];

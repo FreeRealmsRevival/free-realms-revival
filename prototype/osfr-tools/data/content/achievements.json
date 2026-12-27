@@ -5661,7 +5661,7 @@
       "name": "When Pigs Fly I",
       "description": "Defeat 5 Ninjawugs",
       "threshold": 5,
-      "counter_key": "waiting:enemy_missing:ninjawug",
+      "counter_key": "kill:0:ninjawug",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -5685,7 +5685,7 @@
       "name": "When Pigs Fly II",
       "description": "Defeat 50 Ninjawugs",
       "threshold": 50,
-      "counter_key": "waiting:enemy_missing:ninjawug",
+      "counter_key": "kill:0:ninjawug",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -5709,7 +5709,7 @@
       "name": "When Pigs Fly III",
       "description": "Defeat 500 Ninjawugs",
       "threshold": 500,
-      "counter_key": "waiting:enemy_missing:ninjawug",
+      "counter_key": "kill:0:ninjawug",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Silver Trophy - 10 Points",
@@ -8263,7 +8263,7 @@
       "name": "A Brewing Darkness",
       "description": "Complete If a Darkness Festers...",
       "threshold": 1,
-      "counter_key": "waiting:quest_title:if_a_darkness_festers",
+      "counter_key": "quest_done:3958744",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": null,
@@ -8287,7 +8287,7 @@
       "name": "The Bugawug Queen",
       "description": "Complete Raven, Lunatic",
       "threshold": 1,
-      "counter_key": "waiting:quest_title:raven_lunatic",
+      "counter_key": "quest_done:3958748",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": null,
@@ -8311,7 +8311,7 @@
       "name": "Last Call for Justice",
       "description": "Complete A Light Brewing",
       "threshold": 1,
-      "counter_key": "waiting:quest_title:a_light_brewing",
+      "counter_key": "quest_done:3958749",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": null,
