@@ -17,7 +17,7 @@ TASK_MS = 120000  # (R) how long a task at the shielded boss may take
 SOURCE = [{"kind": "reconstructed", "evidence": "(R) Under the Isle of Tears: new content by this project, not part of the original game."}]
 WHY = "(R) Under the Isle of Tears: numbers and timing chosen by us; the animation and the effect are the client's."
 
-FED = "They fed him too long! We have to start over. Beat the wraiths next time!"
+FED = "The wraiths fed him too long! We have to start over. Beat them next time!"
 HELD = "It has him again! We have to start over. Stand in the rings next time!"
 t = Texts(7520000, late={FED: 7520048, HELD: 7520049})
 say = t.say
