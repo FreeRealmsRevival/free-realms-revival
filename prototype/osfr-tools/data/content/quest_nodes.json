@@ -10527,9 +10527,19 @@
         "cursor_id": "(R) the look of a gold vein (mining_nodes.json rich-gold-vein), for the ore is fool's gold (442869); no source shows this one",
         "placement_y_offset": "(R) the look of a gold vein (mining_nodes.json rich-gold-vein), for the ore is fool's gold (442869); no source shows this one",
         "drop_table": "(R) the look of a gold vein (mining_nodes.json rich-gold-vein), for the ore is fool's gold (442869); no source shows this one",
-        "name_id": "Global.Text 442876 'Rare Metal Vein'."
+        "name_id": "Global.Text 442876 'Rare Metal Vein'.",
+        "notifications": "(R) the pick every vein of mining_nodes.json carries (image 161), with this vein's own name id; the icon also keeps the name shown."
       },
-      "name_id": 442876
+      "name_id": 442876,
+      "notifications": [
+        {
+          "kind": 6,
+          "image_id": 161,
+          "state": 161,
+          "name_id": 442876,
+          "subtext_id": -1
+        }
+      ]
     },
     {
       "key": "quest-legendary-seaside-coin",
