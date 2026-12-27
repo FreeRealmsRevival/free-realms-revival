@@ -2727,6 +2727,7 @@ impl eframe::App for Launcher {
                     match result {
                         Ok(child) => {
                             self.child = Some(child);
+                            self.runner.since = Some(Instant::now());
                             self.note_played();
                             self.count_start();
                             self.message = match self.packs.hint() {
@@ -2761,6 +2762,7 @@ impl eframe::App for Launcher {
                     self.problem.last_exit = child.exit_code();
                     self.stop_announcer();
                     self.child = None;
+                    self.wine_ran(self.problem.last_exit);
                     self.staff = admin::Panel::default();
                     self.stop_local(ctx);
                     self.message = match ending {
@@ -2770,6 +2772,7 @@ impl eframe::App for Launcher {
                         }
                     }
                     .into();
+                    self.offer_newer_wine(); // never before PLAY
                 }
                 // Keep the client and its responder: it may still be running.
                 Err(_) => self.message = "The launcher cannot tell whether the game still runs.".into(),

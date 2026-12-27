@@ -319,6 +319,11 @@ What differs by system is in `src/platform.rs` and those files.
   third-party project that needs no Rosetta 2, comes first; Wine 11.0 with Rosetta 2 is the other choice. Who has a
   folder already keeps its Wine. The answer is kept in `which-wine` once it has worked, and Settings asks again. On
   earlier versions only Wine 11.0 is offered. Scripts and other ARM Wines are refused, for they could damage the folder.
+- **A newer build:** when a launcher pins another build than the one it downloaded before (`wine/frr-build` names that
+  one), it asks once, after a game, whether to update; Settings has the button at any time. The older Wine and a copy of its Windows
+  folder stay beside the new one until the game has run with it, for five minutes with a normal end or for half an hour (R). If the
+  new one cannot run the 32-bit check, the launcher goes back by itself; until then Settings has **Go back to ...** too.
+  When you change a pin, leave `FIRST` in `src/wine/update.rs` as it is.
 - **Linux on ARM:** there is no Wine to download. Install one that runs Intel programs (Hangover, or Wine through
   FEX or box64) and choose it in Settings.
 
