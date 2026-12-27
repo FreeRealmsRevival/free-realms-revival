@@ -59,10 +59,11 @@ final class WorldController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         overrideUserInterfaceStyle = .dark
-        view.backgroundColor = UIColor(red: 0.05, green: 0.09, blue: 0.16, alpha: 1)
-        heading.font = .preferredFont(forTextStyle: .title1)
+        Look.ground(view)
+        heading.font = Look.font(.title1, 26)
+        heading.textColor = Look.gold
         detail.font = .preferredFont(forTextStyle: .body)
-        detail.textColor = .secondaryLabel
+        detail.textColor = Look.words
         for label in [heading, detail] {
             label.numberOfLines = 0
             label.textAlignment = .center
@@ -80,18 +81,19 @@ final class WorldController: UIViewController {
         whole.addArrangedSubview(column)
         whole.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(whole)
+        _ = Look.panel(behind: whole, in: view)
         let safe = view.safeAreaLayoutGuide
         let middle = whole.centerYAnchor.constraint(equalTo: safe.centerYAnchor)
         middle.priority = .defaultHigh
         NSLayoutConstraint.activate([
             whole.centerXAnchor.constraint(equalTo: safe.centerXAnchor),
             middle,
-            whole.heightAnchor.constraint(lessThanOrEqualTo: safe.heightAnchor, constant: -16),
+            whole.heightAnchor.constraint(lessThanOrEqualTo: safe.heightAnchor, constant: -36),
             // Out of the way of the keyboard.
-            whole.bottomAnchor.constraint(lessThanOrEqualTo: view.keyboardLayoutGuide.topAnchor, constant: -8),
+            whole.bottomAnchor.constraint(lessThanOrEqualTo: view.keyboardLayoutGuide.topAnchor, constant: -20),
             column.widthAnchor.constraint(lessThanOrEqualToConstant: 560),
             column.widthAnchor.constraint(greaterThanOrEqualToConstant: 280),
-            whole.widthAnchor.constraint(lessThanOrEqualTo: safe.widthAnchor, constant: -32),
+            whole.widthAnchor.constraint(lessThanOrEqualTo: safe.widthAnchor, constant: -52),
         ])
         let center = NotificationCenter.default
         center.addObserver(self, selector: #selector(hidden), name: UIApplication.didEnterBackgroundNotification, object: nil)
@@ -138,16 +140,11 @@ final class WorldController: UIViewController {
     private func show(_ title: String, _ text: String, _ actions: [UIButton]) { show(title, text, [], actions) }
 
     private func button(_ title: String, main: Bool = false, _ act: @escaping (WorldController) -> Void) -> UIButton {
-        var look = main ? UIButton.Configuration.filled() : .gray()
-        // For a title of two lines.
-        look.titleTextAttributesTransformer = .init { attributes in
-            let middle = NSMutableParagraphStyle()
-            middle.alignment = .center
-            return attributes.merging(.init([.paragraphStyle: middle]))
-        }
-        return UIButton(configuration: look, primaryAction: UIAction(title: title) { [weak self] _ in
+        let button = UIButton(configuration: .plain(), primaryAction: UIAction(title: title) { [weak self] _ in
             if let self { act(self) }
         })
+        Look.style(button, main: main)
+        return button
     }
 
     private func busy() -> UIView {
@@ -257,7 +254,11 @@ final class WorldController: UIViewController {
 
     private func enter() {
         let field = UITextField()
-        field.borderStyle = .roundedRect
+        // As the lines to write in inside the game.
+        field.backgroundColor = UIColor(red: 0.01, green: 0.02, blue: 0.05, alpha: 1)
+        (field.layer.cornerRadius, field.layer.borderWidth, field.layer.borderColor) = (8, 1.5, UIColor.white.cgColor)
+        (field.leftView, field.leftViewMode) = (UIView(frame: CGRect(x: 0, y: 0, width: 12, height: 1)), .always)
+        field.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
         field.placeholder = "FRW1/…"
         field.accessibilityLabel = "Code"
         field.autocapitalizationType = .allCharacters
@@ -425,7 +426,7 @@ final class WorldController: UIViewController {
 
     private func side(_ title: String, _ text: String) -> UIView {
         let (top, below) = (UILabel(), UILabel())
-        top.font = .preferredFont(forTextStyle: .headline)
+        (top.font, top.textColor) = (Look.font(.headline, 17), Look.gold)
         below.font = .preferredFont(forTextStyle: .callout)
         (top.text, below.text) = (title, text)
         for label in [top, below] {
@@ -508,7 +509,7 @@ final class WorldController: UIViewController {
         if worlds.isEmpty { return show("Earlier worlds", "There are none yet. A world that another one replaces is kept here.", [back]) }
         let rows = UIStackView(arrangedSubviews: worlds.map(row))
         rows.axis = .vertical
-        rows.spacing = 16
+        rows.spacing = 8
         rows.translatesAutoresizingMaskIntoConstraints = false
         let scroll = UIScrollView()
         scroll.addSubview(rows)
@@ -549,6 +550,10 @@ final class WorldController: UIViewController {
         let row = UIStackView(arrangedSubviews: [label, restore, delete])
         row.alignment = .center
         row.spacing = 12
+        row.isLayoutMarginsRelativeArrangement = true
+        row.directionalLayoutMargins = .init(top: 8, leading: 12, bottom: 8, trailing: 8)
+        row.backgroundColor = Look.row
+        (row.layer.cornerRadius, row.layer.borderWidth, row.layer.borderColor) = (10, 1, Look.rim.cgColor)
         return row
     }
 

@@ -113,15 +113,16 @@ final class DownloadController: UIViewController {
     private var low: [NSLayoutConstraint] = []
     private var middle: [NSLayoutConstraint] = []
     /// The first button in the colours of the game, but not while it would only stop what goes on.
-    private var gold: Bool? {
+    private var goes: Bool? {
         didSet {
-            guard let gold, gold != oldValue else { return }
-            main.configuration?.baseBackgroundColor = gold ? UIColor(red: 1, green: 0.78, blue: 0.24, alpha: 1) : .systemGray5
-            main.configuration?.baseForegroundColor = gold ? back : .label
+            guard let goes, goes != oldValue else { return }
+            Look.style(main, main: goes)
         }
     }
     private let main = UIButton(configuration: .filled())
     private let second = UIButton(configuration: .gray())
+    /// Behind a question.
+    private var panel: UIView?
 
     /// With `repair` it checks all files at once and brings the damaged ones again. `own` is a folder of the
     /// player's that lacks something.
@@ -153,11 +154,12 @@ final class DownloadController: UIViewController {
         pictures.frame = view.bounds
         pictures.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(pictures)
-        heading.font = .preferredFont(forTextStyle: .title1)
+        heading.font = Look.font(.title1, 26)
+        heading.textColor = Look.gold
         detail.font = .preferredFont(forTextStyle: .body)
-        detail.textColor = .secondaryLabel
+        detail.textColor = Look.words
         amount.font = UIFontMetrics(forTextStyle: .callout).scaledFont(for: .monospacedDigitSystemFont(ofSize: 16, weight: .regular))
-        reached.font = .preferredFont(forTextStyle: .headline)
+        reached.font = Look.font(.headline, 17)
         hint.font = .preferredFont(forTextStyle: .footnote)
         hint.textColor = UIColor(white: 1, alpha: 0.85)
         for label in [heading, detail, reached, amount, hint] {
@@ -182,12 +184,14 @@ final class DownloadController: UIViewController {
         column.axis = .vertical
         column.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(column)
+        panel = Look.panel(behind: column, in: view)
+        Look.style(second, main: false)
         let safe = view.safeAreaLayoutGuide
         middle = [
             column.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             column.centerYAnchor.constraint(equalTo: view.centerYAnchor),
             column.wide(540),
-            column.widthAnchor.constraint(lessThanOrEqualTo: safe.widthAnchor, constant: -32),
+            column.widthAnchor.constraint(lessThanOrEqualTo: safe.widthAnchor, constant: -52),
         ]
         low = [
             column.leadingAnchor.constraint(equalTo: safe.leadingAnchor, constant: 20),
@@ -343,7 +347,7 @@ final class DownloadController: UIViewController {
     /// The pictures play while something goes on. A question or an error has the screen for itself.
     private func arrange() {
         let play = running || finished
-        gold = finished || !running
+        goes = finished || !running
         let large = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
         let small = large || view.bounds.width < 600
         pictures.crowded = large && view.bounds.height < 500
@@ -359,6 +363,7 @@ final class DownloadController: UIViewController {
         column.spacing = play ? 8 : 16
         foot.spacing = across == .horizontal ? 20 : play ? 8 : 16
         for label in [heading, detail, amount] { label.textAlignment = play ? .natural : .center }
+        panel?.isHidden = play
         pictures.play(play)
     }
 
@@ -474,7 +479,7 @@ final class DownloadController: UIViewController {
         let waits = status.phase == FRFetchWaiting
         let plays = running && !waits
         pictures.waits = waits
-        detail.textColor = waits ? .label : .secondaryLabel
+        detail.textColor = waits ? .label : Look.words
         (heading.isHidden, detail.isHidden) = (plays, plays)
         pictures.words.isHidden = !plays
         pictures.dots.isHidden = !plays

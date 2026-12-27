@@ -52,6 +52,7 @@ final class GameController: UIViewController, UIDocumentPickerDelegate, UITextFi
         check.addAction(UIAction { [weak self] _ in self?.checkFiles() }, for: .touchUpInside)
         world.setTitle("Your world", for: .normal)
         world.addAction(UIAction { [weak self] _ in self?.showWorld(first: false) }, for: .touchUpInside)
+        for (button, main) in [(choose, true), (check, false), (world, false)] { Look.style(button, main: main) }
         (choose.isHidden, check.isHidden, world.isHidden) = (true, true, true)
         let ways = UIStackView(arrangedSubviews: [world, check, choose])
         ways.spacing = 12
@@ -125,7 +126,7 @@ final class GameController: UIViewController, UIDocumentPickerDelegate, UITextFi
         label.text = "This device cannot draw the game."
         label.numberOfLines = 0
         if let problem = fr_problem() { label.text! += "\n\n" + String(cString: problem) }
-        label.textColor = .white
+        (label.textColor, label.font) = (.white, Look.font(.headline, 17))
         label.textAlignment = .center
         view.addSubview(label)
     }

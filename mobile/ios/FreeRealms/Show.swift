@@ -86,7 +86,7 @@ final class Show: UIView {
         dim.alpha = 0.78
         addSubview(dim)
 
-        name.font = Self.big()
+        name.font = Look.font(.largeTitle, 38)
         name.textColor = Self.gold
         line.font = .preferredFont(forTextStyle: .title3)
         line.textColor = .white
@@ -296,12 +296,6 @@ final class Show: UIView {
         (cell.emissionLongitude, cell.emissionRange) = (-.pi / 2, 0.6)
         (cell.scale, cell.scaleRange, cell.alphaSpeed) = (0.4, 0.3, -0.2)
         return cell
-    }
-
-    private static func big() -> UIFont {
-        let plain = UIFont.systemFont(ofSize: 38, weight: .heavy)
-        let round = plain.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: 38) } ?? plain
-        return UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: round)
     }
 
     // MARK: Where it is
