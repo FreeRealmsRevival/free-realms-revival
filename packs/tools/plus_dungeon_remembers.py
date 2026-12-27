@@ -105,6 +105,8 @@ kinds = {
                  number("number", 0, 7000), zero("zero", 0, 16000),
                  # Part two: both come faster, and small constructs help (the fight's script).
                  number("number_back", 2, 5000), zero("zero_back", 2, 19000),
+                 # Nobody can wait beside him while he picks a lock: he still throws one now and then.
+                 number("number_pick_1", 1, 12000), number("number_pick_2", 3, 12000),
                  # Part three: he hardly stops.
                  number("number_last", 4, 6000), zero("zero_last", 4, 11000),
              ] + [
@@ -252,7 +254,7 @@ objectives = [
      "checkpoint": {"at": [-62, 18.61, -197], "heading": [-1, 0, 0]}},
     {"id": "reach_bay", "kind": "reach", "text_id": t("Go up to Darkthorne in the pass"), "target": {"point": "bay"}, "primary": True},
     {"id": "seed", "kind": "defend", "text_id": t("Defend Darkthorne while she renews the seal"), "target": {"actor": "sprout"},
-     "ms": 130000, "pressure": {"within": 4, "damage": 1, "every_ms": 1000}, "primary": True,
+     "ms": 130000, "pressure": {"within": 4, "damage": 1, "every_ms": 1600}, "primary": True,
      "checkpoint": {"at": [-112, 16.91, -222], "heading": [-1, 0, 0]}},
     {"id": "council", "kind": "defeat", "text_id": t("Defeat Latchwick, the Gloam Locksmith"), "target": {"actor": "boss"}, "primary": True,
      "delay_ms": 2500, "checkpoint": {"at": [-162, 20.24, -205], "heading": [-0.8, 0, 0.6]}},
@@ -305,16 +307,20 @@ script = [
     {"id": "phase_2", "when": {"objective_done": {"id": "seed"}}, "once": True, "do": [
         {"phase": {"n": 2}}, rest("rest_bay"),
         tell("It's holding. Pick up the hearts, then go to the great hall. Someone's there!", "actor:sprout", wait=1500),
-        tell("You can't hurt him while he picks a lock. Stand on the marks together!", "actor:sprout", wait=8000)]},
+        tell("When he picks a lock, marks appear. Stand on them together to stop him!", "actor:sprout", wait=8000)]},
     {"id": "council_in", "when": {"player_within": {"point": "heart", "m": 22}}, "if": [{"phase": 2}], "once": True, "do": [
         {"wake": {"tag": "actor:boss"}, "wait_ms": 1500}]},
     # While the boss picks a lock, the script stands at 11 or 12; between and after, at 8 and 9.
     *({"id": f"counting_{n}", "when": {"signal": {"name": f"counting_{n}"}}, "do": [
-        {"phase": {"n": 10 + n}}, {"spawn_wave": {"id": "copies"}, "wait_ms": 1500},
+        # The marks are there only while they count.
+        {"phase": {"n": 10 + n}}, {"wake": {"tag": f"marks_{n}"}}, {"spawn_wave": {"id": "copies"}, "wait_ms": 1500},
         tell("The marks! Stand on them, all together!", "actor:sprout", wait=1000)]} for n in (1, 2)),
     *({"id": f"clocks_held_{n}", "when": {"signal": {"name": "held:clocks"}}, "if": [{"phase": 10 + n}], "do": [
-        {"phase": {"n": 7 + n}}, {"signal": {"name": "lost_count"}, "on": "actor:boss"}, rest("rest_marks"),
+        {"phase": {"n": 7 + n}}, {"leave": {}, "on": f"marks_{n}"}, {"signal": {"name": "lost_count"}, "on": "actor:boss"}, rest("rest_marks"),
         tell("It's shut again! Get him now!", "actor:sprout", wait=500)]} for n in (1, 2)),
+    # Said again until the marks are held: he can't be hurt before that.
+    *({"id": f"counting_still_{n}", "when": {"every": {"ms": 25000}}, "if": [{"phase": 10 + n}], "do": [
+        tell("The marks! Stand on them, all together!", "actor:sprout")]} for n in (1, 2)),
     {"id": "backwards", "when": {"every": {"ms": 16000, "first_ms": 8000}}, "if": [{"phase": 8}], "max": 5, "do": [
         {"spawn_wave": {"id": "backwards"}}]},
     {"id": "won", "when": {"objective_done": {"id": "council"}}, "once": True, "do": [
@@ -374,7 +380,9 @@ fight = {
                      "guarded_text_id": t("It won't open until you beat Latchwick.")},
         **{f"minute_{i + 1}": {"definition": "minute", "at": at, "dormant": True} for i, at in enumerate(minutes)},
         **{f"lever_{i + 1}": {"definition": "lever", "at": at} for i, at in enumerate(levers)},
-        **{f"clock_{i + 1}": {"definition": "clock", "at": at} for i, at in enumerate(clocks)},
+        # One set of marks for each of the two locks that count.
+        **{f"clock_{n}{i + 1}": {"definition": "clock", "at": at, "dormant": True, "tags": [f"marks_{n}"]}
+           for n in (1, 2) for i, at in enumerate(clocks)},
     },
     "points": points,
     "holds": {"posts": {"points": "levers", "radius": 4, "needs": needs, "ms": 5000},

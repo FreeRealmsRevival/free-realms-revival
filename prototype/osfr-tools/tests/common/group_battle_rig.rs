@@ -36,7 +36,7 @@ pub const BRAWLER: i32 = 43;
 pub const ARCHER: i32 = 35;
 pub const BATTLE: u32 = 96;
 /// A battle with a level floor (`required_combat_level`).
-const FLOOR_BATTLE: u32 = 12340;
+pub const FLOOR_BATTLE: u32 = 12340;
 /// The players a rig can seat, in seat order.
 pub const PLAYERS: [u64; 6] = [101, 202, 303, 404, 505, 606];
 pub const A: u64 = PLAYERS[0];
@@ -94,7 +94,10 @@ impl Rig {
     /// One party of all `count` players at the marker, whose battle runs as `fight`: a fight file
     /// laid over the content for this rig alone.
     pub fn party_with_fight(count: usize, fight: &serde_json::Value) -> Self {
-        let mut rig = Self::build_with(count, false, BATTLE, BRAWLER, 12, Some(fight));
+        let battle = field_battle_fixture::u32_field(fight, "id");
+        let battles = field_battle_fixture::battles();
+        let floor = field_battle_fixture::u32_field(field_battle_fixture::battle(&battles, battle), "required_combat_level");
+        let mut rig = Self::build_with(count, false, battle, BRAWLER, floor.max(12), Some(fight));
         for guid in PLAYERS[1..count].iter().copied() {
             rig.form_party_of(A, guid);
         }

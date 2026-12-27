@@ -63,7 +63,12 @@ pub struct TeamClear {
     /// The worst of the run for the server: enemies standing at once, packets for one player in one step.
     pub most_enemies: usize,
     pub busiest: usize,
+    /// The longest time in which nothing moved on: no goal, no boss's health, no new try. Seconds.
+    pub still: f32,
 }
+
+/// (R) A run in which nothing moves on for so long is stuck, and the simulation gives up.
+const STUCK_MS: u64 = 300_000;
 
 impl TeamRig {
     /// `jobs` (job, level) enter battle `id` together. The first of them starts it.
@@ -194,6 +199,7 @@ impl TeamRig {
         let pause = 1 + skill.react_ms / 100;
         let mut task_since = None;
         let mut rooms = Vec::new();
+        let mut moved = (Vec::new(), begun);
         while self.now < begun + limit_ms {
             let phases: Vec<_> = self.seats.iter().filter(|s| s.here).map(|s| s.engine.run_phase()).collect();
             if phases.iter().all(|phase| *phase == Some(EncounterPhase::Won)) {
@@ -211,20 +217,30 @@ impl TeamRig {
                 }
             }
             out.restarts = run.team_restarts();
+            let mut mark: Vec<u32> = run.goals.iter().flat_map(|goal| [goal.state as u32, goal.done]).collect();
+            mark.push(out.restarts);
+            mark.extend(self.arena.enemies().iter().filter(|e| run.slot_of(e.guid).is_some_and(|i| def.roster[i].boss)).map(|e| e.health));
+            if mark != moved.0 {
+                moved = (mark, self.now);
+            }
+            out.still = out.still.max((self.now - moved.1) as f32 / 1_000.0);
+            if self.now - moved.1 > STUCK_MS {
+                break;
+            }
             let enemies = self.seats.iter().find(|s| s.here).map_or_else(Vec::new, |s| {
                 let mut engine = s.engine.clone();
                 engine.enter_arena(&self.arena, s.guid);
                 engine.standing_enemies()
             });
             out.most_enemies = out.most_enemies.max(enemies.len());
-            // Places to hold: those of an open goal, or those round a shielded enemy.
+            // Places to hold: those of an open goal, or those round a shielded enemy once they count.
             let hold = def.holds.iter().find(|(name, hold)| {
                 let shielded = def.points.get(&hold.points).is_some_and(|points| {
                     enemies.iter().any(|e| e.2 && points.iter().any(|at| distance(*at, e.1) < 40.0))
                 });
                 def.objectives.iter().zip(&run.goals).any(|(goal, state)| {
                     goal.kind == GoalKind::Hold && goal.target.point.as_ref() == Some(name) && state.state == GoalState::Active
-                }) || shielded && !def.objectives.iter().any(|goal| goal.kind == GoalKind::Hold && goal.target.point.as_ref() == Some(name))
+                }) || shielded && run.wants_hold(name) && !def.objectives.iter().any(|goal| goal.kind == GoalKind::Hold && goal.target.point.as_ref() == Some(name))
             });
             task_since = hold.is_some().then(|| task_since.unwrap_or(self.now));
             let ready = task_since.is_some_and(|since| self.now >= since + skill.slow_ms);

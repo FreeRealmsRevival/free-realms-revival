@@ -442,6 +442,80 @@
       ]
      },
      {
+      "id": "grave_fed",
+      "when": {
+       "every": {
+        "ms": 12000,
+        "first_ms": 10000
+       }
+      },
+      "if": [
+       {
+        "phase": 1
+       },
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "target": {
+         "rule": "nearest"
+        }
+       },
+       {
+        "telegraph": {
+         "say": {
+          "text_ids": [
+           7520010,
+           7520011
+          ],
+          "how": "bubble"
+         },
+         "ms": 600,
+         "attack": "uit_grave"
+        }
+       }
+      ]
+     },
+     {
+      "id": "grave_grip",
+      "when": {
+       "every": {
+        "ms": 12000,
+        "first_ms": 10000
+       }
+      },
+      "if": [
+       {
+        "phase": 3
+       },
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "target": {
+         "rule": "nearest"
+        }
+       },
+       {
+        "telegraph": {
+         "say": {
+          "text_ids": [
+           7520010,
+           7520011
+          ],
+          "how": "bubble"
+         },
+         "ms": 600,
+         "attack": "uit_grave"
+        }
+       }
+      ]
+     },
+     {
       "id": "grave_last",
       "when": {
        "every": {
@@ -982,7 +1056,8 @@
     222,
     20.02,
     123
-   ]
+   ],
+   "dormant": true
   },
   "ring_2": {
    "definition": "ring",
@@ -990,7 +1065,8 @@
     224,
     20.98,
     134
-   ]
+   ],
+   "dormant": true
   },
   "ring_3": {
    "definition": "ring",
@@ -998,7 +1074,8 @@
     235,
     20.7,
     122
-   ]
+   ],
+   "dormant": true
   },
   "ring_4": {
    "definition": "ring",
@@ -1006,7 +1083,8 @@
     232,
     20.73,
     132
-   ]
+   ],
+   "dormant": true
   }
  },
  "points": {
@@ -2352,6 +2430,90 @@
      },
      "on": "actor:iliya",
      "wait_ms": 1000
+    },
+    {
+     "signal": {
+      "name": "fed"
+     },
+     "wait_ms": 120000
+    }
+   ]
+  },
+  {
+   "id": "fed",
+   "when": {
+    "signal": {
+     "name": "fed"
+    }
+   },
+   "if": [
+    {
+     "phase": 7
+    }
+   ],
+   "do": [
+    {
+     "phase": {
+      "n": 9
+     }
+    },
+    {
+     "say": {
+      "text_id": 7520048,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 0
+    },
+    {
+     "fail": {},
+     "wait_ms": 4000
+    }
+   ]
+  },
+  {
+   "id": "feeding_still",
+   "when": {
+    "every": {
+     "ms": 25000
+    }
+   },
+   "if": [
+    {
+     "phase": 7
+    }
+   ],
+   "do": [
+    {
+     "say": {
+      "text_id": 7520038,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 0
+    }
+   ]
+  },
+  {
+   "id": "gripping_still",
+   "when": {
+    "every": {
+     "ms": 25000
+    }
+   },
+   "if": [
+    {
+     "phase": 11
+    }
+   ],
+   "do": [
+    {
+     "say": {
+      "text_id": 7520039,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 0
     }
    ]
   },
@@ -2389,7 +2551,7 @@
     },
     {
      "say": {
-      "text_id": 7520039,
+      "text_id": 7520040,
       "how": "green"
      },
      "on": "actor:iliya",
@@ -2412,6 +2574,11 @@
      }
     },
     {
+     "wake": {
+      "tag": "kind:ring"
+     }
+    },
+    {
      "spawn_wave": {
       "id": "grip"
      },
@@ -2419,11 +2586,49 @@
     },
     {
      "say": {
-      "text_id": 7520040,
+      "text_id": 7520039,
       "how": "green"
      },
      "on": "actor:iliya",
      "wait_ms": 1000
+    },
+    {
+     "signal": {
+      "name": "held_fast"
+     },
+     "wait_ms": 120000
+    }
+   ]
+  },
+  {
+   "id": "held_fast",
+   "when": {
+    "signal": {
+     "name": "held_fast"
+    }
+   },
+   "if": [
+    {
+     "phase": 11
+    }
+   ],
+   "do": [
+    {
+     "phase": {
+      "n": 9
+     }
+    },
+    {
+     "say": {
+      "text_id": 7520049,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 0
+    },
+    {
+     "fail": {},
+     "wait_ms": 4000
     }
    ]
   },
@@ -2444,6 +2649,10 @@
      "phase": {
       "n": 12
      }
+    },
+    {
+     "leave": {},
+     "on": "kind:ring"
     },
     {
      "signal": {

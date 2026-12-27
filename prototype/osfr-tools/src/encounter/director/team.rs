@@ -408,7 +408,7 @@ impl Run {
 
     /// Whether anything still waits for the places of hold `name`: its open goal, or a rule of the
     /// script that would answer now.
-    fn wants_hold(&self, name: &str) -> bool {
+    pub(in crate::encounter) fn wants_hold(&self, name: &str) -> bool {
         let goal = self.def.objectives.iter().zip(&self.goals).any(|(goal, state)| {
             goal.kind == GoalKind::Hold && goal.target.point.as_deref() == Some(name) && state.state == GoalState::Active
         });

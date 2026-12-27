@@ -13,10 +13,13 @@ PACK = "plus-dungeon-tears"
 FIGHT, DOOR = 3540021, 3540022
 KEEPER = 9790300030
 BOSS_HEALTH = 85000
+TASK_MS = 120000  # (R) how long a task at the shielded boss may take
 SOURCE = [{"kind": "reconstructed", "evidence": "(R) Under the Isle of Tears: new content by this project, not part of the original game."}]
 WHY = "(R) Under the Isle of Tears: numbers and timing chosen by us; the animation and the effect are the client's."
 
-t = Texts(7520000)
+FED = "They fed him too long! We have to start over. Beat the wraiths next time!"
+HELD = "It has him again! We have to start over. Stand in the rings next time!"
+t = Texts(7520000, late={FED: 7520048, HELD: 7520049})
 say = t.say
 
 
@@ -102,6 +105,8 @@ kinds = {
                   grave("grave", 0, 7000), howl("howl", 0, 16000),
                   # Part two, after the wraiths fed him: faster.
                   grave("grave_back", 2, 5500), howl("howl_back", 2, 18000),
+                  # Nobody can wait beside him while he can't be hurt: he fights now and then.
+                  grave("grave_fed", 1, 12000), grave("grave_grip", 3, 12000),
                   # Part three, its hold is cracked: it hardly stops.
                   grave("grave_last", 4, 6000), howl("howl_last", 4, 11500),
                   {"id": "feed", "when": {"health_below": {"pct": 66}}, "once": True, "if": [{"health_above": 0}], "do": [
@@ -233,7 +238,7 @@ objectives = [
 hand = {"tag_alive": {"tag": "actor:keeper", "min": 1}}
 script = [
     {"id": "enter", "when": {"fight_started": {"after_ms": 1500}}, "once": True, "do": [
-        tell("He dug up a grave down there, and now the thing inside has a hold on him."),
+        tell("He went down there with a thing from a grave, and now it has a hold on him."),
         tell("Don't hurt him more than you have to. Please. He's still Lukov.", wait=5500)]},
     {"id": "landed", "when": {"objective_done": {"id": "landing"}}, "once": True, "do": [
         rest("rest_landing"),
@@ -265,21 +270,36 @@ script = [
         tell("Eight! It's gone back to sleep. Lukov is in the round chamber.", wait=1500)]},
     {"id": "way_clear", "when": {"objective_done": {"id": "way"}}, "once": True, "do": [
         rest("rest_cross"),
-        tell("When the thing grips him, stand in the rings with the crystal, all together.", wait=7000),
+        tell("He's in there. When wraiths come to feed him, don't let them!", wait=7000),
         {"phase": {"n": 4}}]},
     {"id": "lukov_in", "when": {"player_within": {"point": "heart", "m": 20}}, "if": [{"phase": 4}], "once": True, "do": [
         {"wake": {"tag": "actor:boss"}, "wait_ms": 1500}]},
     {"id": "feeding", "when": {"signal": {"name": "feeding"}}, "once": True, "do": [
         {"phase": {"n": 7}}, {"spawn_wave": {"id": "drain"}, "wait_ms": 1500},
-        tell("They're feeding him! Stop every wraith that goes to him!", wait=1000)]},
+        tell("He can't be hurt while they feed him. Beat every wraith that goes to him!", wait=1000),
+        {"signal": {"name": "fed"}, "wait_ms": TASK_MS}]},
+    # Whoever doesn't do the task isn't left standing beside a boss nobody can hurt: the room starts over.
+    {"id": "fed", "when": {"signal": {"name": "fed"}}, "if": [{"phase": 7}], "do": [
+        {"phase": {"n": 9}}, tell(FED),
+        {"fail": {}, "wait_ms": 4000}]},
+    # Said again until it is done: he can't be hurt before that.
+    {"id": "feeding_still", "when": {"every": {"ms": 25000}}, "if": [{"phase": 7}], "do": [
+        tell("He can't be hurt while they feed him. Beat every wraith that goes to him!")]},
+    {"id": "gripping_still", "when": {"every": {"ms": 25000}}, "if": [{"phase": 11}], "do": [
+        tell("The rings! Stand in them with the crystal, all together!")]},
     {"id": "starved", "when": {"tag_dead": {"tag": "wave:drain", "left": 0}}, "if": [{"phase": 7}], "once": True, "do": [
         {"phase": {"n": 8}}, {"signal": {"name": "starved"}, "on": "actor:boss"}, rest("rest_rings"),
         tell("That's all of them. Now, while he's dizzy!", wait=500)]},
     {"id": "gripping", "when": {"signal": {"name": "gripping"}}, "once": True, "do": [
-        {"phase": {"n": 11}}, {"spawn_wave": {"id": "grip"}, "wait_ms": 1500},
-        tell("The rings! Stand in them with the crystal, all together!", wait=1000)]},
+        # The rings appear only now: before, nobody has to stand in them.
+        {"phase": {"n": 11}}, {"wake": {"tag": "kind:ring"}}, {"spawn_wave": {"id": "grip"}, "wait_ms": 1500},
+        tell("The rings! Stand in them with the crystal, all together!", wait=1000),
+        {"signal": {"name": "held_fast"}, "wait_ms": TASK_MS}]},
+    {"id": "held_fast", "when": {"signal": {"name": "held_fast"}}, "if": [{"phase": 11}], "do": [
+        {"phase": {"n": 9}}, tell(HELD),
+        {"fail": {}, "wait_ms": 4000}]},
     {"id": "cracked", "when": {"signal": {"name": "held:rings"}}, "if": [{"phase": 11}], "do": [
-        {"phase": {"n": 12}}, {"signal": {"name": "cracked"}, "on": "actor:boss"}, rest("rest_rings"),
+        {"phase": {"n": 12}}, {"leave": {}, "on": "kind:ring"}, {"signal": {"name": "cracked"}, "on": "actor:boss"}, rest("rest_rings"),
         tell("It cracked! He heard me. Once more!", wait=500)]},
     {"id": "last", "when": {"every": {"ms": 16000, "first_ms": 8000}}, "if": [{"phase": 12}, {"players": {"min": 2, "max": 10}}], "max": 4,
      "do": [{"spawn_wave": {"id": "last"}}]},
@@ -338,7 +358,7 @@ fight = {
         **{f"stone_{i + 1}": {"definition": "stone", "at": at} for i, at in enumerate(stones)},
         **{f"lamp_{i + 1}": {"definition": "lamp", "at": at} for i, at in enumerate(lamps)},
         **{f"piece_{i + 1}": {"definition": "piece", "at": at, "dormant": True} for i, at in enumerate(pieces)},
-        **{f"ring_{i + 1}": {"definition": "ring", "at": at} for i, at in enumerate(rings)},
+        **{f"ring_{i + 1}": {"definition": "ring", "at": at, "dormant": True} for i, at in enumerate(rings)},
     },
     "points": points,
     "holds": {"stones": {"points": "stones", "radius": 4, "needs": needs, "ms": 5000},

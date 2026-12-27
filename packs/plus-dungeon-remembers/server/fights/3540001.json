@@ -428,6 +428,80 @@
       ]
      },
      {
+      "id": "number_pick_1",
+      "when": {
+       "every": {
+        "ms": 12000,
+        "first_ms": 10000
+       }
+      },
+      "if": [
+       {
+        "phase": 1
+       },
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "target": {
+         "rule": "nearest"
+        }
+       },
+       {
+        "telegraph": {
+         "say": {
+          "text_ids": [
+           7500014,
+           7500015
+          ],
+          "how": "bubble"
+         },
+         "ms": 600,
+         "attack": "trr_number"
+        }
+       }
+      ]
+     },
+     {
+      "id": "number_pick_2",
+      "when": {
+       "every": {
+        "ms": 12000,
+        "first_ms": 10000
+       }
+      },
+      "if": [
+       {
+        "phase": 3
+       },
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "target": {
+         "rule": "nearest"
+        }
+       },
+       {
+        "telegraph": {
+         "say": {
+          "text_ids": [
+           7500014,
+           7500015
+          ],
+          "how": "bubble"
+         },
+         "ms": 600,
+         "attack": "trr_number"
+        }
+       }
+      ]
+     },
+     {
       "id": "number_last",
       "when": {
        "every": {
@@ -1173,36 +1247,100 @@
     -116
    ]
   },
-  "clock_1": {
+  "clock_11": {
    "definition": "clock",
    "at": [
     -162,
     20.24,
     -205
+   ],
+   "dormant": true,
+   "tags": [
+    "marks_1"
    ]
   },
-  "clock_2": {
+  "clock_12": {
    "definition": "clock",
    "at": [
     -138,
     22.57,
     -204
+   ],
+   "dormant": true,
+   "tags": [
+    "marks_1"
    ]
   },
-  "clock_3": {
+  "clock_13": {
    "definition": "clock",
    "at": [
     -163,
     24.3,
     -230
+   ],
+   "dormant": true,
+   "tags": [
+    "marks_1"
    ]
   },
-  "clock_4": {
+  "clock_14": {
    "definition": "clock",
    "at": [
     -143,
     19.45,
     -231
+   ],
+   "dormant": true,
+   "tags": [
+    "marks_1"
+   ]
+  },
+  "clock_21": {
+   "definition": "clock",
+   "at": [
+    -162,
+    20.24,
+    -205
+   ],
+   "dormant": true,
+   "tags": [
+    "marks_2"
+   ]
+  },
+  "clock_22": {
+   "definition": "clock",
+   "at": [
+    -138,
+    22.57,
+    -204
+   ],
+   "dormant": true,
+   "tags": [
+    "marks_2"
+   ]
+  },
+  "clock_23": {
+   "definition": "clock",
+   "at": [
+    -163,
+    24.3,
+    -230
+   ],
+   "dormant": true,
+   "tags": [
+    "marks_2"
+   ]
+  },
+  "clock_24": {
+   "definition": "clock",
+   "at": [
+    -143,
+    19.45,
+    -231
+   ],
+   "dormant": true,
+   "tags": [
+    "marks_2"
    ]
   }
  },
@@ -2160,7 +2298,7 @@
    "pressure": {
     "within": 4,
     "damage": 1,
-    "every_ms": 1000
+    "every_ms": 1600
    },
    "primary": true,
    "checkpoint": {
@@ -2686,6 +2824,11 @@
      }
     },
     {
+     "wake": {
+      "tag": "marks_1"
+     }
+    },
+    {
      "spawn_wave": {
       "id": "copies"
      },
@@ -2712,6 +2855,11 @@
     {
      "phase": {
       "n": 12
+     }
+    },
+    {
+     "wake": {
+      "tag": "marks_2"
      }
     },
     {
@@ -2747,6 +2895,10 @@
      "phase": {
       "n": 8
      }
+    },
+    {
+     "leave": {},
+     "on": "marks_1"
     },
     {
      "signal": {
@@ -2789,6 +2941,10 @@
      }
     },
     {
+     "leave": {},
+     "on": "marks_2"
+    },
+    {
      "signal": {
       "name": "lost_count"
      },
@@ -2807,6 +2963,52 @@
      },
      "on": "actor:sprout",
      "wait_ms": 500
+    }
+   ]
+  },
+  {
+   "id": "counting_still_1",
+   "when": {
+    "every": {
+     "ms": 25000
+    }
+   },
+   "if": [
+    {
+     "phase": 11
+    }
+   ],
+   "do": [
+    {
+     "say": {
+      "text_id": 7500052,
+      "how": "green"
+     },
+     "on": "actor:sprout",
+     "wait_ms": 0
+    }
+   ]
+  },
+  {
+   "id": "counting_still_2",
+   "when": {
+    "every": {
+     "ms": 25000
+    }
+   },
+   "if": [
+    {
+     "phase": 12
+    }
+   ],
+   "do": [
+    {
+     "say": {
+      "text_id": 7500052,
+      "how": "green"
+     },
+     "on": "actor:sprout",
+     "wait_ms": 0
     }
    ]
   },
