@@ -45050,7 +45050,16 @@
             "kind": "client",
             "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
           }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Comes after The Queen's Last Hope (3000050): during its battle with Geoffrey the hall stays as the original has it."
+          }
         ]
+      },
+      "quest_gate": {
+        "after_completed": 3000050
       }
     },
     {
@@ -45363,7 +45372,16 @@
             "kind": "client",
             "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
           }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Comes after The Queen's Last Hope (3000050): during its battle with Geoffrey the hall stays as the original has it."
+          }
         ]
+      },
+      "quest_gate": {
+        "after_completed": 3000050
       }
     },
     {
@@ -45676,7 +45694,16 @@
             "kind": "client",
             "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
           }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Comes after The Queen's Last Hope (3000050): during its battle with Geoffrey the hall stays as the original has it."
+          }
         ]
+      },
+      "quest_gate": {
+        "after_completed": 3000050
       }
     },
     {
@@ -45752,6 +45779,7 @@
       "model_file_name": "fairy_royalguard_m.adr",
       "greeting_reason": "The quest's own text carries the talk.",
       "quest_gate": {
+        "after_completed": 3000050,
         "until_completed": 3958824
       },
       "field_sources": {
@@ -45996,7 +46024,7 @@
         "quest_gate": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+            "evidence": "(R) Comes after The Queen's Last Hope (3000050): during its battle with Geoffrey the hall stays as the original has it."
           }
         ]
       }
@@ -46074,6 +46102,7 @@
       "model_file_name": "fairy_royalguard_f.adr",
       "greeting_reason": "The quest's own text carries the talk.",
       "quest_gate": {
+        "after_completed": 3000050,
         "until_completed": 3958824
       },
       "field_sources": {
@@ -46318,7 +46347,7 @@
         "quest_gate": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+            "evidence": "(R) Comes after The Queen's Last Hope (3000050): during its battle with Geoffrey the hall stays as the original has it."
           }
         ]
       }
@@ -46396,6 +46425,7 @@
       "model_file_name": "fairy_royalguard_m.adr",
       "greeting_reason": "The quest's own text carries the talk.",
       "quest_gate": {
+        "after_completed": 3000050,
         "until_completed": 3958824
       },
       "field_sources": {
@@ -46640,7 +46670,7 @@
         "quest_gate": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+            "evidence": "(R) Comes after The Queen's Last Hope (3000050): during its battle with Geoffrey the hall stays as the original has it."
           }
         ]
       }
