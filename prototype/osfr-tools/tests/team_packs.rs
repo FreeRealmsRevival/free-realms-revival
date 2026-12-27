@@ -6,12 +6,14 @@ use osfr_tools::{
     character_store::CharacterState,
     encounter::{
         EncounterEngine,
-        director::fight::GoalState,
+        director::fight::{GoalState, Side},
         sim_team::{Skill, TeamClear, TeamRig},
+        wire,
     },
     opening_abilities::{JobAbility, OpeningAbilities},
 };
 use std::{
+    collections::BTreeSet,
     path::{Path, PathBuf},
     sync::atomic::{AtomicU64, Ordering},
 };
@@ -281,4 +283,87 @@ fn who_is_left_alone_in_a_room_of_the_isle_can_go_on() {
 #[test]
 fn who_is_left_alone_in_the_soup_can_go_on() {
     one_of_five_stays("plus-dungeon-soup", 3_540_011, 4);
+}
+
+/// What member `who` is sent when their client asks for the whole scene again.
+fn redrawn(rig: &TeamRig, who: usize) -> Vec<Vec<u8>> {
+    let mut rig = rig.clone();
+    rig.seats[who].replies.clear();
+    let profile = rig.seats[who].profile;
+    rig.act(who, |engine, now| engine.on_zone_ready(profile, now)).unwrap();
+    std::mem::take(&mut rig.seats[who].replies)
+}
+
+/// A mark is a plain stone or lamp of the client's. The light over it is what tells players that there is
+/// something to do, so everybody gets it with the mark. A mark that is used up goes, and its light with it.
+#[test]
+fn every_mark_of_the_team_dungeons_has_its_light() {
+    for (pack, id, lowest) in [("plus-dungeon-remembers", 3_540_001, 18), ("plus-dungeon-tears", 3_540_021, 13), ("plus-dungeon-soup", 3_540_011, 4)] {
+        let world = world(pack);
+        let jobs = jobs(&world, 5, lowest);
+        let bars: Vec<_> = jobs.iter().map(|job| bar(&world.abilities, *job)).collect();
+        let mut rig = TeamRig::enter(&world.engine, id, &home(), &jobs).unwrap();
+        let def = rig.run().unwrap().definition().clone();
+        let marks: Vec<_> = def.roster.iter().enumerate()
+            .filter(|(_, slot)| slot.side != Side::Enemy)
+            .filter_map(|(i, slot)| {
+                let guid = def.guid(Some(i));
+                Some((i, slot, guid, wire::attach(guid, wire::OVERHEAD_TAG, def.resolved[&slot.kind].overhead_effect_id?, 0)))
+            })
+            .collect();
+        assert!(!marks.is_empty(), "{pack} has no lit marks");
+        let drawn = |replies: &[Vec<u8>], guid: u64| replies.iter().position(|p| p.starts_with(&[35, 0, 2, 0]) && p[4..12] == guid.to_le_bytes());
+        let (mut seen, mut used) = (BTreeSet::new(), BTreeSet::new());
+        loop {
+            // As the marks appear in the running game.
+            for (who, seat) in rig.seats.iter().enumerate() {
+                for (_, slot, guid, light) in &marks {
+                    if let Some(at) = drawn(&seat.replies, *guid) {
+                        assert!(seat.replies[at..].contains(light), "{pack}: player {who} sees {} without its light", slot.key);
+                    }
+                }
+            }
+            let Some(run) = rig.run() else { break };
+            let lives = serde_json::to_value(run.save()).unwrap()["lives"].clone();
+            let now: BTreeSet<usize> = marks.iter().map(|mark| mark.0).filter(|&i| lives[i] == 1).collect();
+            // For whoever comes back to the scene.
+            let scene = redrawn(&rig, 4);
+            for (i, slot, guid, light) in &marks {
+                if now.contains(i) && let Some(at) = drawn(&scene, *guid) {
+                    assert!(scene[at..].contains(light), "{pack}: {} comes back without its light", slot.key);
+                    seen.insert(*i);
+                }
+            }
+            // The first of each kind that is clicked goes and stays away.
+            for (i, slot, guid, light) in &marks {
+                if used.contains(&slot.kind) || def.interact(*i).is_none() || !seen.contains(i) || !now.contains(i) {
+                    continue;
+                }
+                let mut clicked = rig.clone();
+                clicked.seats[0].replies.clear();
+                clicked.click(0, *guid, slot.spot).unwrap();
+                let mut sent = clicked.seats[0].replies.clone();
+                for _ in 0..50 {
+                    clicked.step(100).unwrap();
+                    sent.extend(clicked.seats[0].replies.iter().cloned());
+                }
+                let gone = sent.iter().position(|p| p.starts_with(&[35, 0, 3, 0]) && p[6..14] == guid.to_le_bytes());
+                let gone = gone.unwrap_or_else(|| panic!("{pack}: {} is used up and still stands there", slot.key));
+                assert!(!sent[gone..].contains(light), "{pack}: the light of {} comes back", slot.key);
+                assert!(!redrawn(&clicked, 4).contains(light), "{pack}: {} is used up and lit for who comes back", slot.key);
+                used.insert(slot.kind.clone());
+            }
+            // Longer than the time a player needs for a task, which begins anew with each call.
+            if rig.play(&bars, &Skill::GOOD, 3_000).unwrap().won || rig.now > 3_600_000 {
+                break;
+            }
+        }
+        // By kind: a quick group picks up a single splinter between two looks.
+        let kinds: BTreeSet<_> = marks.iter().map(|(_, slot, ..)| &slot.kind).collect();
+        let stood: BTreeSet<_> = marks.iter().filter(|(i, ..)| seen.contains(i)).map(|(_, slot, ..)| &slot.kind).collect();
+        assert_eq!(stood, kinds, "{pack}: the kinds that stood there in {} s", rig.now / 1_000);
+        let clicks: BTreeSet<_> = marks.iter().filter(|(i, ..)| def.interact(*i).is_some()).map(|(_, slot, ..)| slot.kind.clone()).collect();
+        assert_eq!(clicks, used, "{pack}: the kinds that were clicked");
+        println!("{pack}: {} marks with a light, used up: {used:?}", marks.len());
+    }
 }

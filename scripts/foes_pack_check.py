@@ -119,7 +119,15 @@ class Checker(story.Checker):
 
     def battles(self):
         shipped = [story.read(path) for path in (CONTENT / "fights").glob("*.json")]
-        most = {kind: {key: max(fight.get("rewards", {}).get(key) or 0 for fight in shipped if fight["kind"] == kind)
+        least = story.read(CONTENT / "combat_rules.json")["pay"]
+
+        def pays(fight, key):
+            """What a win pays: a battle's difficulty sets the least job XP, whatever its own file says."""
+            own = fight.get("rewards", {}).get(key) or 0
+            tier = min(max(fight.get("difficulty", 1), 1), 5) - 1
+            return max(own, least[f"{fight['kind']}_xp"][tier]) if key == "job_xp" and own else own
+
+        most = {kind: {key: max(pays(fight, key) for fight in shipped if fight["kind"] == kind)
                        for key in ("coins", "job_xp", "wheel_coins")} for kind in ("battle", "dungeon")}
         pay = story.read(CONTENT / "combat_rules.json")["pay"]  # the least the server pays, whatever the file says
         for kind in most:
@@ -146,8 +154,8 @@ class Checker(story.Checker):
                 if door["at"] != fight["entry"]["starter"]["at"]:
                     self.fail(where, "the fight and its entrance name different places")
             for key, value in most[fight["kind"]].items():
-                if (fight["rewards"].get(key) or 0) > value:
-                    self.fail(where, f"pays {fight['rewards'][key]} {key}, more than any {fight['kind']} of the game ({value})")
+                if pays(fight, key) > value:
+                    self.fail(where, f"pays {pays(fight, key)} {key}, more than any {fight['kind']} of the game ({value})")
             for name, kind in fight["kinds"].items():
                 self.model(f"{where} {name}", kind["model_id"])
                 for rule in kind.get("behaviour", {}).get("rules", []):
