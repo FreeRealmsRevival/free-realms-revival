@@ -159,7 +159,7 @@
       "once": true,
       "do": [
         {"on": "actor:chugzy", "say": {"text_id": 5102099, "how": "white"}},
-        {"on": "actor:obelisk", "effect": {"id": 5480}},
+        {"on": "actor:obelisk", "effect": {"id": 5415}},
         {"on": "actor:chugzy", "say": {"text_id": 5102100, "how": "white"}, "wait_ms": 2500},
         {"on": "actor:friend", "say": {"text_id": 5101993, "how": "white"}, "wait_ms": 1500},
         {"signal": {"name": "again"}, "wait_ms": 500},
