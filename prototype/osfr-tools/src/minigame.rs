@@ -1619,6 +1619,12 @@ pub(crate) fn state_remove_packet(instance_id: i32, game_id: i32) -> Vec<u8> {
     family39_header(19, instance_id, game_id)
 }
 
+/// The least time an offer must stand (R). An offer whose removal follows at once leaves the
+/// client half in the game: its map stays black, and the first window it closes puts it in the
+/// game's screen, where J does nothing (native 2026-12-27). An offer that stood for some seconds
+/// is taken away cleanly.
+pub(crate) const OFFER_MARGIN_MS: u64 = 5_000;
+
 /// The server's own end of a game this player never started: its start card closes, the bars come
 /// back, then 39/19. For a game without its 39/17, `009bf190` drops the row and touches no window,
 /// so 39/19 alone left the card up and the bars away. `MinigameStartScreen:Hide` without a mode is

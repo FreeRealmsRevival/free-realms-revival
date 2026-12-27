@@ -761,22 +761,43 @@ fn a_derby_left_before_its_race_gives_the_bars_back() {
 #[test]
 fn a_seat_lost_in_the_load_sends_no_game() {
     let family39 = |replies: &[Vec<u8>]| replies.iter().any(|p| p.starts_with(&[39, 0]));
-    let Some((mut derby, _)) = zone_to_a_derby_alone("t889-derby-slow") else { return };
-    room_routing::tick(&mut derby.server, 8_500);
-    room_routing::tick(&mut derby.server, 8_500 + 120_000);
-    assert!(!family39(&load_scene(&mut derby, 0, 129_000)));
-    tick_client(&mut derby, 0, 129_100);
-    assert!(!family39(&derby.drain(0, 129_100)));
-    assert!(!derby_active(&derby));
+    // Past the start's time, and in its last moments.
+    let over = 8_500 + 120_000;
+    for (tag, arrived) in [("t889-derby-slow", over + 500), ("t889-derby-brink", over - 3_000)] {
+        let Some((mut derby, _)) = zone_to_a_derby_alone(tag) else { return };
+        room_routing::tick(&mut derby.server, 8_500);
+        room_routing::tick(&mut derby.server, arrived.min(over));
+        assert!(!family39(&load_scene(&mut derby, 0, arrived)), "{tag}");
+        room_routing::tick(&mut derby.server, over);
+        tick_client(&mut derby, 0, over + 600);
+        assert!(!family39(&derby.drain(0, over + 600)), "{tag}");
+        assert!(!derby_active(&derby), "{tag}");
+    }
 
-    // Past the boarding time, and in its last moments.
-    for (tag, waited) in [("t889-pirates-slow", 30_000), ("t889-pirates-brink", 19_000)] {
+    // Pirate's Plunder, with the other player in the arena or both slow: whoever keeps the seat has
+    // a whole start screen.
+    for (tag, other, waited, offered) in [
+        ("t889-pirates-slow", 100, 30_000, false),
+        ("t889-pirates-brink", 100, 19_000, true),
+        ("t889-pirates-both", 29_000, 30_000, true),
+    ] {
         let Some(mut table) = table(tag, MAD_JACK_AT, [BRAWLER; 2]) else { return };
         let formed = form_a_pirates_match(&mut table);
-        tick_client(&mut table, 1, formed + 50);
-        table.drain(1, formed + 50);
+        for index in 0..2 {
+            tick_client(&mut table, index, formed + 50);
+            table.drain(index, formed + 50);
+        }
+        load_scene(&mut table, 0, formed + other);
         let arrived = formed + waited;
         let mut heard = load_scene(&mut table, 1, arrived);
+        if offered {
+            assert!(heard.iter().any(|p| p.starts_with(&[39, 0, 16])), "{tag}");
+            for now in (arrived + 500..arrived + 14_500).step_by(500) {
+                tick_client(&mut table, 1, now);
+                assert!(!family39(&table.drain(1, now)), "{tag}: taken away early");
+            }
+            continue;
+        }
         let line = b"The match started without you.";
         assert!(heard.iter().any(|p| p.windows(line.len()).any(|w| w == line.as_slice())), "told why");
         for now in (arrived + 50..arrived + 5_000).step_by(50) {
