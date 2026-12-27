@@ -1,0 +1,34 @@
+{
+  "voices": [
+    {
+      "text": 7510031,
+      "file": "plus_dungeon_soup_voice_7510031.mp3",
+      "ms": 2253,
+      "speaker": "Oskar Crumb"
+    },
+    {
+      "text": 7510033,
+      "file": "plus_dungeon_soup_voice_7510033.mp3",
+      "ms": 3150,
+      "speaker": "Oskar Crumb"
+    },
+    {
+      "text": 7510036,
+      "file": "plus_dungeon_soup_voice_7510036.mp3",
+      "ms": 10113,
+      "speaker": "Oskar Crumb"
+    },
+    {
+      "text": 7510037,
+      "file": "plus_dungeon_soup_voice_7510037.mp3",
+      "ms": 2930,
+      "speaker": "Oskar Crumb"
+    },
+    {
+      "text": 7510038,
+      "file": "plus_dungeon_soup_voice_7510038.mp3",
+      "ms": 2378,
+      "speaker": "Oskar Crumb"
+    }
+  ]
+}
