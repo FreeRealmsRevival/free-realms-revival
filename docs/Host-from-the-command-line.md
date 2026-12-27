@@ -181,6 +181,8 @@ freerealms-server setup --yes --cheats on --starting-coins 500 --starting-statio
 | `starting_coins` | `--starting-coins N` | Coins of a new character, 0 to 1000000. Empty, or `game`: the usual game (none). |
 | `starting_station_cash` | `--starting-station-cash N` | The same for Station Cash. Empty, or `game`: the usual small welcome. |
 | `coin_rate`, `xp_rate` | `--coin-rate N`, `--xp-rate N` | Coins and XP earned by playing, in percent: 100 is the usual game, 200 is double, 1000 is the most. Trades, sales, refunds and codes stay as they are. |
+| `team_dungeons` | `--team-dungeons on` or `off` | `on` (the start): the dungeons a group enters together are open. `off`: nobody can start one. |
+| `team_size` | `--team-size N` | The most players in one team dungeon, 1 to 10 (10 at the start). A dungeon made for fewer keeps its own number. |
 
 A character gets its start once, when it first enters the world. That includes a character made before you set the
 numbers that never entered. A character that already played never gets it, also when its old save holds only pets or

@@ -358,6 +358,12 @@ impl EncounterEngine {
         self.run.run.as_ref().filter(|run| !run.legacy)
     }
 
+    /// Whether `battle` is a team dungeon, by its own id or the door that opens it.
+    pub fn is_team_fight(&self, battle: u32) -> bool {
+        let fight = self.fight_state.doors.fight(battle);
+        self.fight_state.fights.get(&fight).is_some_and(|def| def.rules.team.is_some())
+    }
+
     /// Only an actor in the current fight can supply a footprint for a player attack.
     pub(in crate::encounter) fn target_radius(&self, guid: u64) -> f32 {
         self.fight_run()
@@ -1898,7 +1904,7 @@ impl EncounterEngine {
         // a finished HUD row on join or restore must not award a clear.
         if primary_completed && run.exit_is_open() {
             out.facts.push(FightFact::Cleared { fight: run.fight });
-            if self.arena.acting.is_some() && self.arena.party >= run.def.group_max().max(2) {
+            if self.arena.acting.is_some() && self.arena.party >= run.def.full_group() {
                 out.facts.push(FightFact::GroupCleared { fight: run.fight });
             }
         }

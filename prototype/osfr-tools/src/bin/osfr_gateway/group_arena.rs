@@ -139,20 +139,24 @@ fn retain_present(arena: &mut SharedArena, membership: &World, instance: i32) {
 }
 
 /// The arena `row.run` would put this joiner in: the live one when it still admits, else a new
-/// one copied from the inviter's own run. `None`: the run takes no member, so the joiner plays
-/// their own (over, frozen or full); the join itself is T440's.
+/// one copied from the inviter's own run. `Ok(None)`: the run takes no member, so the joiner plays
+/// their own (over, frozen or full); the join itself is T440's. `Err`: a team dungeon that takes
+/// no member; the player is told why and stays where they are.
 pub(super) fn prepare(
     world: &SharedWorld,
     sessions: &mut SessionMap,
     membership: &World,
     inviter: u64,
     run: i32,
-) -> Option<SharedArena> {
-    match membership.arena(run) {
-        Some(arena) => arena.admits().then(|| arena.clone()),
-        None => encounter_invites::session_of(world, sessions, inviter)?
-            .gateway
-            .open_arena(),
+) -> Result<Option<SharedArena>, String> {
+    let arena = match membership.arena(run) {
+        Some(arena) => Some(arena.clone()),
+        None => encounter_invites::session_of(world, sessions, inviter)
+            .and_then(|session| session.gateway.open_arena()),
+    };
+    match arena.as_ref().and_then(SharedArena::refusal) {
+        Some(line) => Err(line),
+        None => Ok(arena.filter(SharedArena::admits)),
     }
 }
 

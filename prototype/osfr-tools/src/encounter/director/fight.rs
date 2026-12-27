@@ -256,13 +256,21 @@ pub struct Rules {
     /// run always takes all of it.
     pub alone_damage_percent: u32,
     pub wire: WireSwitches,
+    /// A team dungeon: a group's own instance. A member who finds it full is told so and gets no
+    /// second run, and the host may turn such dungeons off or make their groups smaller.
+    pub team: Option<Team>,
 }
+
+/// (R) What makes a dungeon a team dungeon.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(default, deny_unknown_fields)]
+pub struct Team {}
 
 impl Default for Rules {
     fn default() -> Self {
         Self {
             knockouts: None,
-            group_max: MAX_MEMBERS as u32,
+            group_max: USUAL_MEMBERS as u32,
             time_limit_s: 0,
             retry: true,
             solo: false,
@@ -273,6 +281,7 @@ impl Default for Rules {
             recover_s: 10,
             alone_damage_percent: 100,
             wire: WireSwitches::default(),
+            team: None,
         }
     }
 }
@@ -1303,6 +1312,12 @@ impl Fight {
         } else {
             (self.rules.group_max as usize).clamp(1, MAX_MEMBERS)
         }
+    }
+
+    /// Players that make a clear count as a group's: every place taken, or in a team dungeon,
+    /// which is made for any number, more than one.
+    pub fn full_group(&self) -> usize {
+        if self.rules.team.is_some() { 2 } else { self.group_max().max(2) }
     }
 
     /// The job level the fight is tuned for.

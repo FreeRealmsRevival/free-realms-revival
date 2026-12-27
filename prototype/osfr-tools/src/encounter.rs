@@ -51,7 +51,7 @@ mod skills;
 mod strikes;
 mod threat;
 pub mod wire;
-pub use self::arena::{MAX_MEMBERS, SharedArena};
+pub use self::arena::{MAX_MEMBERS, SharedArena, USUAL_MEMBERS};
 use self::arena_ai::ArenaSim;
 pub use self::behaviour::{Behaviour, Mode};
 use self::combat_rules::CombatRules;

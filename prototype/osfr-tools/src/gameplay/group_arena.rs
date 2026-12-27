@@ -7,7 +7,9 @@ use crate::encounter::{EncounterPhase, FieldParticipant, SharedArena};
 
 impl Gameplay {
     pub fn open_arena(&self, guid: u64) -> Option<SharedArena> {
-        self.encounter.as_ref()?.open_arena(guid)
+        let mut arena = self.encounter.as_ref()?.open_arena(guid)?;
+        arena.limit_team(self.game_rules.policy.team_size as usize);
+        Some(arena)
     }
 
     pub fn enter_arena(&mut self, arena: &SharedArena, guid: u64) -> bool {

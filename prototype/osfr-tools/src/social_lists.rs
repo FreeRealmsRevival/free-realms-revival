@@ -16,6 +16,7 @@ use std::{
         OnceLock,
         atomic::{AtomicU32, Ordering},
     },
+    time::{Duration, Instant},
 };
 
 const SOCIAL_SCHEMA_VERSION: u32 = 1;
@@ -322,12 +323,22 @@ struct PendingGroupInvite {
     created_ms: u64,
 }
 
+/// (R) Most members of one party. The client's group object is made for five (`0092aed0`), but it
+/// reads a longer list and its window lists every row; ten is the largest team a battle takes.
+pub const MAX_PARTY: usize = 10;
+/// (R) How long a party keeps the place of a member whose connection was lost.
+pub const GROUP_RETURN_MS: u64 = 5 * 60 * 1000;
+
 /// Presence is runtime-only. The caller sends login packets after self-data has initialized the UI.
 #[derive(Clone, Debug)]
 pub struct SocialService {
     profiles: BTreeMap<u64, SocialLists>,
     online: BTreeSet<u64>,
     max_group_members: usize,
+    /// Who lost the connection while in a party, and when: a login within `group_return_ms` puts
+    /// them back. The last one left when a party ends this way is listed too, so two can meet again.
+    dropped: BTreeMap<u64, (u32, Instant)>,
+    group_return_ms: u64,
     /// Host policy copied with the service; never persisted and not part of the saved profile.
     group_invite_ttl_ms: u64,
     next_group_id: u32,
@@ -368,6 +379,8 @@ impl SocialService {
             profiles: BTreeMap::new(),
             online: BTreeSet::new(),
             max_group_members,
+            dropped: BTreeMap::new(),
+            group_return_ms: GROUP_RETURN_MS,
             group_invite_ttl_ms: DEFAULT_GROUP_INVITE_TTL_MS,
             next_group_id: 1,
             next_invite_id: invite_epoch(),
@@ -470,6 +483,7 @@ impl SocialService {
         for requester in blocked {
             self.cancel_pair_invites(guid, requester);
         }
+        out.extend(self.return_to_group(guid)?);
         Ok(out)
     }
 
@@ -926,17 +940,27 @@ impl SocialService {
                 .map(|recipient| message(recipient, body.clone()))
                 .collect());
         }
-        self.groups
-            .get_mut(&invite.group_id)
-            .expect("group checked above")
-            .members
-            .push(target_guid);
-        self.member_group.insert(target_guid, invite.group_id);
-        let members = self.groups[&invite.group_id].members.clone();
-        let accept_packet = encode_group_accept_notice(&group_data, true)?;
+        self.add_group_member(invite.group_id, target_guid, &group_data)
+    }
+
+    /// Everyone, the newcomer included, gets the notice, the new row and the whole list: the
+    /// client adds nobody after the fifth by itself (`0093daf0` -> `0102df90`), but it takes a
+    /// 40/8 list of any length (`009140f0`).
+    fn add_group_member(
+        &mut self,
+        group_id: u32,
+        target_guid: u64,
+        group_data: &[u8],
+    ) -> Result<Vec<SocialMessage>, SocialError> {
+        let group = self.groups.get_mut(&group_id).ok_or(SocialError::NotInGroup)?;
+        group.members.push(target_guid);
+        let members = group.members.clone();
+        self.member_group.insert(target_guid, group_id);
+        self.dropped.remove(&target_guid);
+        let accept_packet = encode_group_accept_notice(group_data, true)?;
         let member_record = self.group_member_record(target_guid)?;
         let member_packet = encode_group_member_update(&member_record)?;
-        let update_packet = self.encode_group_snapshot(invite.group_id)?;
+        let update_packet = self.encode_group_snapshot(group_id)?;
         let mut out = Vec::new();
         for recipient in members {
             out.push(message(recipient, accept_packet.clone()));
@@ -944,6 +968,55 @@ impl SocialService {
             out.push(message(recipient, update_packet.clone()));
         }
         Ok(out)
+    }
+
+    /// (R) A player who lost the connection comes back into the party they were in, while it has
+    /// room. When it ended meanwhile, the first two who are back form it again.
+    fn return_to_group(&mut self, guid: u64) -> Result<Vec<SocialMessage>, SocialError> {
+        let window = Duration::from_millis(self.group_return_ms);
+        self.dropped.retain(|_, (_, at)| at.elapsed() < window);
+        let Some(&(group_id, _)) = self.dropped.get(&guid) else {
+            return Ok(Vec::new());
+        };
+        if self.member_group.contains_key(&guid) {
+            return Ok(Vec::new());
+        }
+        if !self.groups.contains_key(&group_id) {
+            let waiting = self.dropped.iter().find(|(other, (group, _))| {
+                **other != guid
+                    && *group == group_id
+                    && self.online.contains(other)
+                    && !self.member_group.contains_key(other)
+            });
+            let Some((&leader_guid, _)) = waiting else {
+                return Ok(Vec::new()); // Still listed: the next one back finds this player.
+            };
+            if self.ignores_either(guid, leader_guid) {
+                return Ok(Vec::new());
+            }
+            self.dropped.remove(&leader_guid);
+            self.member_group.insert(leader_guid, group_id);
+            self.groups.insert(group_id, Group { leader_guid, members: vec![leader_guid] });
+        }
+        let group = &self.groups[&group_id];
+        let leader_guid = group.leader_guid;
+        // Open invitations hold their places, as they do for the next invitation.
+        let open = self.group_invites.values().filter(|invite| invite.group_id == group_id).count();
+        if group.members.len() + open >= self.max_group_members
+            || self.ignores_either(guid, leader_guid)
+        {
+            self.dropped.remove(&guid);
+            return Ok(Vec::new());
+        }
+        let leader = self.profiles.get(&leader_guid).ok_or(SocialError::MissingProfile)?;
+        let me = self.profiles.get(&guid).ok_or(SocialError::MissingProfile)?;
+        let group_data = encode_group_invite(group_id, leader, &me.identity())?;
+        self.add_group_member(group_id, guid, &group_data)
+    }
+
+    /// How long a lost member's place in the party is remembered; 0 never brings anyone back.
+    pub fn set_group_return(&mut self, ms: u64) {
+        self.group_return_ms = ms;
     }
 
     /// (R) Drop expired invitations lazily before the next invite or response.
@@ -1000,8 +1073,17 @@ impl SocialService {
         // (R) Pending invites are volatile and cleared when either participant disconnects.
         self.group_invites
             .retain(|target, invite| *target != guid && invite.inviter_guid != guid);
-        if self.member_group.contains_key(&guid) {
+        if let Some(group_id) = self.group_of(guid) {
+            let members = self.groups[&group_id].members.clone();
             out.extend(self.remove_group_member(guid, None)?);
+            let now = Instant::now();
+            self.dropped.insert(guid, (group_id, now));
+            if !self.groups.contains_key(&group_id) {
+                // The party ended with one left: that one waits for the others.
+                for other in members.into_iter().filter(|other| *other != guid) {
+                    self.dropped.insert(other, (group_id, now));
+                }
+            }
         }
         self.changing_job.remove(&guid);
         self.member_jobs.remove(&guid);
@@ -1209,6 +1291,7 @@ impl SocialService {
             },
         );
         self.member_group.insert(leader_guid, id);
+        self.dropped.remove(&leader_guid);
         Ok(id)
     }
 

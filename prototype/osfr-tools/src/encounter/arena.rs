@@ -3,9 +3,10 @@
 use super::arena_ai::*;
 use super::*;
 
-/// Most members one shared run admits (R, a sanity bound; the party's own size limit is the
-/// real cap, since only party members are invited). A joiner past it is refused.
-pub const MAX_MEMBERS: usize = 4;
+/// Most members a fight file may ask for (R): the whole of the largest party.
+pub const MAX_MEMBERS: usize = crate::social_lists::MAX_PARTY;
+/// (R) Members of a battle whose file names no `group_max`, and of the battles without a file.
+pub const USUAL_MEMBERS: usize = 4;
 
 /// (R) One group's shared battle run, owned by the World outside any session. The run's enemies,
 /// clocks, stuns and target buffs live here once; a member's engine borrows them for one action
@@ -27,6 +28,9 @@ pub struct SharedArena {
     won: bool,
     lost: bool,
     encounter_id: u32,
+    /// Places in this run, the host's own limit included.
+    room: usize,
+    team: bool,
     /// Characters whose actions run against this arena; the World keeps it current.
     pub members: BTreeSet<u64>,
     /// A tick of this arena faulted: its enemies stay frozen until the members leave.
@@ -46,13 +50,26 @@ impl SharedArena {
     pub fn set_lost(&mut self, lost: bool) {
         self.lost = lost;
     }
-    /// A run that is over, frozen or full takes nobody new. A fight file may set a smaller
-    /// group than `MAX_MEMBERS`.
+    /// A run that is over, frozen or full takes nobody new.
     pub fn admits(&self) -> bool {
-        let room = (self.run.run.as_ref())
-            .filter(|run| !run.legacy)
-            .map_or(MAX_MEMBERS, |run| run.def.group_max());
-        !self.won && !self.lost && !self.faulted && self.members.len() < room
+        !self.won && !self.lost && !self.faulted && self.members.len() < self.room
+    }
+    /// The host's own limit for team dungeons; other battles keep their file's.
+    pub fn limit_team(&mut self, size: usize) {
+        if self.team {
+            self.room = self.room.min(size.max(1));
+        }
+    }
+    /// Why a team dungeon takes nobody new. `None` for any other battle: there a member who finds
+    /// no place plays a run of their own.
+    pub fn refusal(&self) -> Option<String> {
+        (self.team && !self.admits()).then(|| {
+            if self.won || self.lost || self.faulted {
+                "This battle is already over. Join your group in the next one.".into()
+            } else {
+                format!("This battle is full: {} of {} players.", self.members.len(), self.room)
+            }
+        })
     }
     /// Milliseconds since the last arena tick, or `None` while one is not yet due (100 ms, the
     /// solo tick's step).
@@ -109,6 +126,8 @@ impl EncounterEngine {
             won: false,
             lost: false,
             encounter_id,
+            room: self.fight_run().map_or(USUAL_MEMBERS, |run| run.def.group_max()),
+            team: self.fight_run().is_some_and(|run| run.def.rules.team.is_some()),
             members: BTreeSet::from([member]),
             faulted: false,
         })
@@ -963,7 +982,7 @@ mod tests {
         let (dir, _a, _b, arena) = run_of_two();
         assert!(arena.admits());
         let mut full = arena.clone();
-        full.members.extend(10..10 + MAX_MEMBERS as u64);
+        full.members.extend(10..10 + USUAL_MEMBERS as u64);
         assert!(!full.admits(), "full");
         for over in [
             |a: &mut SharedArena| a.won = true,
@@ -974,6 +993,24 @@ mod tests {
             over(&mut closed);
             assert!(!closed.admits());
         }
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    /// Only a team dungeon turns a member away, and it says why.
+    #[test]
+    fn a_full_team_dungeon_says_so() {
+        let (dir, _a, _b, mut arena) = run_of_two();
+        arena.limit_team(2);
+        assert!(arena.admits(), "the host's limit is for team dungeons");
+        (arena.team, arena.room) = (true, 10);
+        arena.members.insert(2);
+        assert_eq!(arena.refusal(), None);
+        arena.limit_team(2);
+        assert_eq!(arena.refusal().as_deref(), Some("This battle is full: 2 of 2 players."));
+        arena.won = true;
+        assert!(arena.refusal().unwrap().contains("already over"));
+        arena.team = false;
+        assert_eq!(arena.refusal(), None, "other battles give the member a run of their own");
         let _ = fs::remove_dir_all(dir);
     }
 

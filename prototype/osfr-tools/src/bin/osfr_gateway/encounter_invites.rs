@@ -163,11 +163,19 @@ fn answer(
         });
     let in_run = membership.player_location(guid).map(|at| at.instance_id) == Some(row.run);
     // T441: the arena this joiner enters, when it admits; a full, won, lost or faulted arena
-    // takes nobody, so the joiner plays their own run (the brief's solo fallback).
+    // takes nobody, so the joiner plays their own run (the brief's solo fallback). A team dungeon
+    // has no such second run: the player is told, and the invitation is used up.
     let (Some(_), true, false) = (group, run_live, in_run) else {
         return Ok(());
     };
-    let arena = group_arena::prepare(world, sessions, membership, row.inviter, row.run);
+    let arena = match group_arena::prepare(world, sessions, membership, row.inviter, row.run) {
+        Ok(arena) => arena,
+        Err(line) => {
+            membership.invites_mut().answer(guid, now_ms);
+            let _ = me.queue_shared_message(&wrap_application(&osfr_tools::chat::system(&line)));
+            return Ok(());
+        }
+    };
     let mut staged = me.gateway.clone();
     let Ok(outcome) = staged.stage_encounter_join(row.encounter, row.run, now_ms) else {
         return Ok(());

@@ -665,7 +665,7 @@ impl SharedWorld {
             rides: BTreeMap::new(),
             pets: BTreeMap::new(),
             fishing_hours: BTreeMap::new(),
-            social: SocialService::new(17).unwrap(),
+            social: SocialService::new(osfr_tools::social_lists::MAX_PARTY).unwrap(),
             identities: BTreeMap::new(),
             social_paths: BTreeMap::new(),
             friend_store: None,
