@@ -190,7 +190,8 @@ fn a_half_done_quest_waits_while_its_pack_is_away() {
     std::fs::write(&save, serde_json::to_vec(&game.state()).unwrap()).unwrap();
 }
 
-/// One Brawler plays every quest in order and logs in again after each.
+/// One Brawler plays every quest and logs in again after each: first the tales that stand beside
+/// Chapter 1 while it is as far as asked, then the tales that follow its last quest.
 #[test]
 #[ignore = "started by the test above, on a world with a pack"]
 fn play_the_pack_of_this_world() {
@@ -211,27 +212,35 @@ fn play_the_pack_of_this_world() {
     }
     // What the original has to tell first: a tale begins where one of its quests ends.
     let opening = |id: &u32| book.records[id].prerequisite_quest_ids.iter().any(|before| !OURS.contains(before));
-    for id in ids.iter().filter(|id| opening(id)) {
-        state = book.eligible(&state, &[*id]).0;
-    }
-    angling::train(&mut state, &fixture);
-    seed_active_profile(&mut state, 43, &[]);
-    quest_loadout::equip_weapon(&mut state, 43);
+    // A tale that follows Chapter 1 waits for its last quest; the others are played beside it.
+    let (later, beside): (Vec<u32>, Vec<u32>) = ids.iter().partition(|id| book.chain(**id).contains(&last));
     let curves = osfr_tools::profiles::load_curves(fixture.path()).unwrap();
-    state.profiles.as_mut().unwrap().experience.insert(43, curves[&43].xp_for(level));
+    let ready = |mut state: GameplayState, tales: &[u32]| {
+        for id in tales.iter().filter(|id| opening(id)) {
+            state = book.eligible(&state, &[*id]).0;
+        }
+        angling::train(&mut state, &fixture);
+        seed_active_profile(&mut state, 43, &[]);
+        quest_loadout::equip_weapon(&mut state, 43);
+        state.profiles.as_mut().unwrap().experience.insert(43, curves[&43].xp_for(level));
+        fixture.game(Some(state))
+    };
     let (at, _) = book.giver(CHARACTER, book.records[&ids[0]].giver_npc_id).unwrap();
-    let mut client = Client::new(fixture.game(Some(state)), at);
+    let mut client = Client::new(ready(state, &beside), at);
     let nodes = std::cell::OnceCell::new();
-    for &id in &ids {
+    let play = |client: &mut Client, id: u32| {
         let quest = &book.records[&id];
         assert!(book.engine.is_enabled(id), "missing {id}");
         let (at, giver) = book.giver(CHARACTER, quest.giver_npc_id).unwrap();
         client.at = at;
         client.game.update_npc_visibility(&client.at).unwrap();
         assert!(client.game.npc_model(giver).is_some(), "the giver of {id} is away");
-        play_route(&mut client, quest, giver, &nodes, 1);
+        play_route(client, quest, giver, &nodes, 1);
         client.game = fixture.reload_serialized(&client.game);
         assert_eq!(quest_status(&client.game, id), QuestStatus::Completed);
+    };
+    for &id in &beside {
+        play(&mut client, id);
     }
     match chapter.as_str() {
         BEFORE => {
@@ -243,6 +252,10 @@ fn play_the_pack_of_this_world() {
         }
         DURING => assert_eq!(quest_status(&client.game, middle), QuestStatus::Active),
         _ => assert_eq!(quest_status(&client.game, last), QuestStatus::Completed),
+    }
+    client.game = ready(client.game.state(), &later);
+    for &id in &later {
+        play(&mut client, id);
     }
     println!("{pack}: {} quests at level {level}, {chapter} Chapter 1", ids.len());
 }
