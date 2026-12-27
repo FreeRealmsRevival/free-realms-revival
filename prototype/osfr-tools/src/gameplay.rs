@@ -4343,7 +4343,11 @@ impl Gameplay {
             self.settle_new_job_level(level, out)?;
             self.npc_quest_profiles_changed(out)?;
         }
-        out.changed |= self.settle_opening_twins(result.completed_title_ids);
+        if self.settle_opening_twins(result.completed_title_ids) {
+            out.changed = true;
+            // A twin has its own row on the journal's sticker page.
+            out.replies.extend(self.finished_quests_packet());
+        }
         Ok(())
     }
 
