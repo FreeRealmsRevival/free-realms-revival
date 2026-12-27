@@ -76,6 +76,8 @@ final class DownloadController: UIViewController {
     private var patch: Bool
     /// When the player last asked for another try, which shows for a moment.
     private var tried: CFTimeInterval?
+    /// When the second button last paused. Then it soon says something else, which a quick second press does not mean.
+    private var paused: CFTimeInterval?
     private let repair: Bool
     /// What the player's own folder lacks. Then only that is downloaded, into it.
     private let lacks: String?
@@ -270,12 +272,15 @@ final class DownloadController: UIViewController {
     }
 
     private func pressSecond() {
+        if let paused, CACurrentMediaTime() - paused < 1 { return }
         // While it waits, the first button is for another try, and a player who needs the files can only pause here.
-        let pauses = download.status.phase == FRFetchWaiting && !patch && lacks == nil
+        // The button may still say so when it waits no longer.
+        let pauses = second.configuration?.title == "Pause"
         // The files so far stay for another time.
         fr_fetch_pause(download.fetch)
         UserDefaults.standard.set(false, forKey: Self.runningKey)
         if pauses {
+            paused = CACurrentMediaTime()
             show()
         } else if let lacks {
             download.playWithout(lacks)

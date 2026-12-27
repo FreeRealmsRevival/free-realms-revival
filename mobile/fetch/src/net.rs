@@ -237,23 +237,35 @@ pub fn get<E: From<Fault>>(ask: &Ask, mut take: impl FnMut(u64, &[u8]) -> Result
     }
 }
 
-/// Fetch one chunk of the client into memory, checked and unpacked. `seen` hears how much of it is here.
+/// Fetch one chunk of the client into memory, checked and unpacked. `begun` is what an earlier try brought of it, and
+/// after a broken connection what this one did. `seen` hears how much of it is here.
 pub fn chunk(
     sources: &Sources,
     chunk: &Chunk,
+    begun: &mut Vec<u8>,
     mobile_data: bool,
     hurried: &AtomicU32,
     stop: [&AtomicBool; 2],
     mut seen: impl FnMut(u64),
 ) -> Result<Vec<u8>, Fault> {
     let url = format!("{}/{}", sources.client, chunk.key);
-    let ask = Ask { url: &url, from: 0, size: Some(chunk.wire), limit: chunk.wire, mobile_data, hurried, stop };
-    let mut body = Vec::with_capacity(chunk.wire as usize);
-    get(&ask, |_, new| {
-        body.extend_from_slice(new);
-        seen(body.len() as u64);
-        Ok::<(), Fault>(())
-    })?;
+    let from = begun.len() as u64;
+    let ask = Ask { url: &url, from, size: Some(chunk.wire), limit: chunk.wire, mobile_data, hurried, stop };
+    begun.reserve_exact((chunk.wire - from) as usize);
+    // Broken off after its last byte, nothing is left to ask for.
+    let got = if from == chunk.wire {
+        Ok(())
+    } else {
+        get(&ask, |place, new| {
+            begun.truncate(place as usize);
+            begun.extend_from_slice(new);
+            seen(begun.len() as u64);
+            Ok(())
+        })
+    };
+    // Nothing goes on from damaged bytes.
+    let mut body = if matches!(got, Ok(()) | Err(Fault::Damaged)) { std::mem::take(begun) } else { Vec::new() };
+    got?;
     if sha256(&body) != chunk.key {
         return Err(Fault::Damaged);
     }

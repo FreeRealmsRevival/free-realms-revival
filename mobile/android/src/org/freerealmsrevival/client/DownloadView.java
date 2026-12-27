@@ -42,6 +42,8 @@ final class DownloadView extends Panel {
     private String note;
     /** When the player last asked for another try, which shows for a moment; or 0. */
     private long tried;
+    /** When the second button last paused. Then it soon says something else, which a quick second press does not mean. */
+    private long paused;
     private boolean mobileData, on, copying, returning;
     /** What comes after the older files are back, while the player is in another app. */
     private Runnable returned;
@@ -139,12 +141,15 @@ final class DownloadView extends Panel {
     }
 
     private void pressSecond() {
+        if (paused != 0 && SystemClock.elapsedRealtime() - paused < 1000) return;
         // While it waits, the first button is for another try, and a player who needs the files can only pause here.
-        boolean pauses = fetch.status().phase() == Fetch.WAITING && why != Words.Why.PATCH && why != Words.Why.LACKS;
+        // The button may still say so when it waits no longer.
+        boolean pauses = "Pause".contentEquals(second.getText());
         // The files so far stay for another time.
         fetch.forget();
         fetch.pause();
         if (pauses) {
+            paused = SystemClock.elapsedRealtime();
             look();
         } else if (why == Words.Why.PATCH) {
             goBack();
