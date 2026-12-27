@@ -530,7 +530,7 @@ def write_entry(folder, slug, entry):
 
 NOT_PROVEN = (
     "did not prove that it is this server. Is it running, is TCP port 20043 open to the internet, and is "
-    '"List my realm" ticked in the launcher?'
+    '"List my realm" ticked in the launcher? With freerealms-server, it must be set up with --public.'
 )
 NOT_REACHABLE = "has an IPv6 address, which GitHub cannot reach. A maintainer has to check it by hand."
 

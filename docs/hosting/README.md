@@ -99,7 +99,8 @@ When it says **Your server runs**, invite yourself and your friends, each with t
 freerealms-server invite pip
 ```
 
-Send each friend what it prints. They paste it in the launcher under **Join**. Do more than three friends share one internet
+Send each friend what it prints. In the launcher they press **Change**, then **Join a friend's realm**, and paste it.
+Do more than three friends share one internet
 connection? If only invited names can join, which is the usual setting here, all of them get in. Ten failed tries
 with new names, such as mistyped ones, make that connection wait: then one more try every 20 minutes.
 
