@@ -165,14 +165,14 @@ pub(super) fn route(
     let me = session.character_guid;
     let messages = match request {
         Request::Add(display) => match resolve(world, &display) {
-            Some(target) if copies::is_elsewhere(world, &target) => return Some(copies::elsewhere(world, session.id, &target)),
+            Some(target) if copies::is_elsewhere(world, &target) => return Some(copies::elsewhere(world, session, &target)),
             Some(target) => world.social.request_friend(me, &target.name, &Found(&target)),
             // (R) No friend message exists for an unknown name; the client's family-22 text
             // "%s is not online." is the nearest of its own.
             None => return Some(vec![not_online(session.id, &display)]),
         },
         Request::Remove(name) => match resolve(world, &name.display()) {
-            Some(target) if copies::is_elsewhere(world, &target) => return Some(copies::elsewhere(world, session.id, &target)),
+            Some(target) if copies::is_elsewhere(world, &target) => return Some(copies::elsewhere(world, session, &target)),
             Some(target) => world.social.remove_friend(me, &target.name, &Found(&target)),
             None => return Some(Vec::new()),
         },
@@ -185,7 +185,7 @@ pub(super) fn route(
             if let Some(target) = &loaded
                 && copies::is_elsewhere(world, target)
             {
-                return Some(copies::elsewhere(world, session.id, target));
+                return Some(copies::elsewhere(world, session, target));
             }
             if !known && loaded.is_none() {
                 if let Some(mine) = world.social.profile_mut(me) {

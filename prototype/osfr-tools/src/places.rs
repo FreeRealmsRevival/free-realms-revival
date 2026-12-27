@@ -211,7 +211,9 @@ impl Copies {
         let mut sent = self.sent.lock().unwrap_or_else(PoisonError::into_inner);
         sent.retain(|_, (_, at)| now.duration_since(*at) < LOADING);
         let on_the_way = sent.iter().map(|(account, (copy, _))| (*account, *copy)).collect();
-        let at = pick(&reports, &on_the_way, &Guest { account, character, staff, friends: &friends })?;
+        let guest = Guest { account, character, staff, friends: &friends };
+        // Who is only on the way changes where somebody goes, but refuses nobody: `Coming` does that, with its limits.
+        let at = pick(&reports, &on_the_way, &guest).or_else(|| pick(&reports, &BTreeMap::new(), &guest))?;
         sent.insert(account, (at, now));
         let mut address: std::net::SocketAddr = first.parse().ok()?;
         if let Some(port) = at.checked_sub(1).and_then(|other| self.ports.get(other)) {

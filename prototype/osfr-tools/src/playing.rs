@@ -129,7 +129,9 @@ impl Drop for Entered {
 /// `save_lease::take_with_copies`.
 pub fn share(state: &Path, number: u32) -> io::Result<()> {
     let locks = Locks::open(state, number)?;
-    LOCKS.set(locks).map_err(|_| io::Error::other("this server is a copy already"))
+    LOCKS.set(locks).map_err(|_| io::Error::other("this server is a copy already"))?;
+    sent_out(); // Asked of the one before.
+    Ok(())
 }
 
 /// Whether other game servers may be using this world.
@@ -164,6 +166,20 @@ pub fn ticket_key(key: Vec<u8>, copy: u32) -> Vec<u8> {
         return key;
     }
     Sha256::new().chain_update(b"copy").chain_update(copy.to_le_bytes()).chain_update(key).finalize().to_vec()
+}
+
+/// Asks another copy to end the sessions of an account: a file that it takes away when it has done so.
+pub fn send_out(copy: u32, account: u64) -> io::Result<()> {
+    LOCKS.get().map_or(Ok(()), |locks| File::create(locks.folder.join(format!("out-{copy}-{account}"))).map(drop))
+}
+
+/// The accounts that others have asked this copy to send out since the last call.
+pub fn sent_out() -> Vec<u64> {
+    let Some(locks) = LOCKS.get() else { return Vec::new() };
+    let mine = format!("out-{}-", locks.number);
+    let files = fs::read_dir(&locks.folder).into_iter().flatten().flatten();
+    let asked = files.filter_map(|file| Some((file.file_name().to_str()?.strip_prefix(&mine)?.parse().ok()?, file.path())));
+    asked.filter(|(_, path)| fs::remove_file(path).is_ok()).map(|(account, _)| account).collect()
 }
 
 /// Characters who left, but can only come back to this copy ([`keep`]).

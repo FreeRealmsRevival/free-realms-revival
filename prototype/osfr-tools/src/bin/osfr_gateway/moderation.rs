@@ -73,6 +73,8 @@ pub(super) fn finish(
 ) -> Result<(), &'static str> {
     let ended = matches!(applied.action, Action::Kick | Action::Ban)
         && end_bound_sessions(sessions, applied.target_account_id);
+    // A ban reaches the other copies of this world through the account file.
+    let ended = ended || applied.action == Action::Kick && copies::send_out(world, applied.target_account_id);
     if applied.action == Action::Kick && !ended {
         return Err("Cannot do that: that player is not online.");
     }
@@ -97,8 +99,10 @@ pub(super) fn tick(server: &mut Server, now_ms: u64) {
     server.next_ban_check_ms = now_ms.saturating_add(1_000);
     let Ok(store) = AccountStore::load_shared(path) else { return };
     let now = rules::unix_now();
+    let asked = osfr_tools::playing::sent_out();
     for session in server.sessions.values_mut() {
-        session.kicked |= session.selected_character && store.sanctions(session.account_guid).banned(now);
+        let out = |account| asked.contains(&account) || store.sanctions(account).banned(now);
+        session.kicked |= session.selected_character && out(session.account_guid);
     }
 }
 

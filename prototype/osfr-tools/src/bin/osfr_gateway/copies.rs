@@ -173,10 +173,25 @@ pub(super) fn is_elsewhere(world: &SharedWorld, target: &SocialIdentity) -> bool
     world.social.profile(target.character_guid).is_none()
 }
 
-pub(super) fn elsewhere(world: &SharedWorld, recipient: SessionId, target: &SocialIdentity) -> Vec<Delivery> {
-    let others = world.friend_store.as_ref().map(|store| Report::others(store.accounts(), playing::number(), osfr_tools::moderation::unix_now()));
-    let there = others.unwrap_or_default().into_iter().find(|(_, report)| report.characters.contains(&target.character_guid));
-    let place = there.map_or_else(|| "another world".into(), |(copy, _)| format!("world {copy}"));
-    let line = format!("{} is in {place} of this server right now. Try again later, or when you are in the same one.", target.name.display());
-    vec![Delivery { recipient, bytes: wrap_application(&osfr_tools::chat::system(&line)) }]
+/// Only a friend is told that somebody plays, and where.
+pub(super) fn elsewhere(world: &SharedWorld, session: &Session, target: &SocialIdentity) -> Vec<Delivery> {
+    let name = target.name.display();
+    let friend = world.social.profile(session.character_guid).is_some_and(|mine| mine.friends.contains_key(&target.character_guid));
+    let there = others(world).into_iter().find(|(_, report)| report.characters.contains(&target.character_guid)).filter(|_| friend);
+    let line = match there {
+        Some((copy, _)) => format!("{name} is in world {copy} of this server right now. Try again later, or when you are in the same one."),
+        None => format!("That did not reach {name}. Try again later."),
+    };
+    vec![Delivery { recipient: session.id, bytes: wrap_application(&osfr_tools::chat::system(&line)) }]
+}
+
+/// Staff send somebody out who plays in another copy. False when the account is in none.
+pub(super) fn send_out(world: &SharedWorld, account: u64) -> bool {
+    let there = others(world).into_iter().find(|(_, report)| report.here.contains(&account));
+    there.is_some_and(|(copy, _)| playing::send_out(copy, account).is_ok())
+}
+
+fn others(world: &SharedWorld) -> Vec<(u32, Report)> {
+    let store = world.friend_store.as_ref().filter(|_| playing::shared());
+    store.map(|store| Report::others(store.accounts(), playing::number(), osfr_tools::moderation::unix_now())).unwrap_or_default()
 }

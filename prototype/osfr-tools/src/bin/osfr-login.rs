@@ -1549,6 +1549,7 @@ mod tests {
         Broker {
             listener: TcpListener::bind("127.0.0.1:0").unwrap(),
             peers: Vec::new(),
+            copies: 1,
             auth: LoginAuth::new([1; 32]),
             server_id: [1; 32],
             limits: LoginFailures::default(),
@@ -1786,7 +1787,7 @@ mod tests {
     fn a_full_server_says_so_and_takes_back_who_has_a_place() {
         let (mut door, now) = (Door::new("full-server", None), Instant::now());
         let (mut report, minute) = (Report { at: unix_now(), places: 2, ..Report::default() }, Duration::from_secs(60));
-        report.write(&door.1).unwrap();
+        report.write(&door.1, 1).unwrap();
         assert!(door.join("ann", 1, now).0 && door.join("ben", 2, now).0);
         // Both are only on their way, and still nobody takes their places. No account is made for whoever waits.
         let (entered, nonce) = door.join("cat", 3, now);
@@ -1796,13 +1797,13 @@ mod tests {
         assert_eq!(AccountStore::load(&door.1).unwrap().account_ids().count(), 2);
         // Ann plays, Ben never came: after a while his place is free.
         report.here = [1].into();
-        report.write(&door.1).unwrap();
+        report.write(&door.1, 1).unwrap();
         assert!(door.join("cat", 3, now + minute * 6).0);
         (report.busy, report.places) = (true, 9);
-        report.write(&door.1).unwrap();
+        report.write(&door.1, 1).unwrap();
         let (entered, nonce) = door.join("dan", 4, now + minute * 6);
         assert!(!entered && door.why(&nonce, 4, now + minute * 6).0 == 5);
-        Report::remove(&door.1);
+        Report::remove(&door.1, 1);
         assert!(door.join("dan", 4, now + minute * 6).0, "without word from a game server everybody may try");
     }
 
