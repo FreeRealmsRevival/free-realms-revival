@@ -245,12 +245,18 @@ impl Quests {
         ui.cover(rect);
         let (head, mut body) = classic::side_panel(ui, rect, &Icon::file("icon_ui_gamedock_quests.dds"));
         // Folded it says only where to go, and a tap opens it again.
-        let title = if self.folded { way.as_ref().unwrap_or(&name) } else { &name };
-        ui.line(head, Face::Bold, 13.0, WHITE, title, 0.0);
+        let go = |ui: &mut Ui, mut row: Rect, color, (words, side): &(String, f32)| {
+            classic::pointer(ui, row.left(23.0).center() - Vec2::new(2.0, 0.0), *side);
+            ui.line(row, Face::Bold, 13.0, color, words, 0.0);
+        };
+        match &way {
+            Some(way) if self.folded => go(ui, head, WHITE, way),
+            _ => classic::title(ui, head, &name),
+        }
         if !self.folded {
             ui.paragraph(body.top(words + 2.0), WHITE, &line);
             if let Some(way) = &way {
-                ui.line(body, Face::Bold, 13.0, GOLD, way, 0.0);
+                go(ui, body, GOLD, way);
             }
         }
         let tapped = ui.tapped(rect);
@@ -337,23 +343,25 @@ impl Quests {
 
 /// How far a place is, and on which side of the picture the way there begins: that is where the marks on the
 /// ground and the map lead, and it can be another side than the place itself.
-fn way(game: &Game, place: glam::Vec3) -> String {
+/// How far it is and to which side, and that side as an angle on the screen: 0 is right, up is ahead.
+fn way(game: &Game, place: glam::Vec3) -> (String, f32) {
     let far = place.distance(game.player.feet);
     let metres = format!("{far:.0} m");
     let by = game.desk.ahead.unwrap_or(place) - game.player.feet;
     let side = (by.z.atan2(by.x) - game.desk.follow.yaw).sin();
     let ahead = (by.z.atan2(by.x) - game.desk.follow.yaw).cos();
-    if far < 4.0 {
+    let words = if far < 4.0 {
         "Here".into()
     } else if ahead > 0.85 {
         format!("{metres} ahead")
     } else if ahead < -0.7 {
         format!("{metres} behind you")
     } else if side > 0.0 {
-        format!("{metres} to the right >")
+        format!("{metres} to the right")
     } else {
-        format!("< {metres} to the left")
-    }
+        format!("{metres} to the left")
+    };
+    (words, (-ahead).atan2(side))
 }
 
 impl Feature for Quests {

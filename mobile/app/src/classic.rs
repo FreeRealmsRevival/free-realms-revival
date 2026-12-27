@@ -199,6 +199,23 @@ pub fn arrow(ui: &mut Ui, rect: Rect, right: bool, down: bool) {
     stretched(ui, Rect::around(rect.center(), Vec2::splat(22.0)), file, right);
 }
 
+/// An arrow the way that somebody has to go, turned by this angle from the right.
+pub fn pointer(ui: &mut Ui, at: Vec2, angle: f32) {
+    let before = ui.hud.turn.replace((at, angle));
+    // Longer than wide: the game's own is as long as it is wide, and turned it seems to point three ways.
+    stretched(ui, Rect::around(at, vec2(25.0, 14.0)), "img2173813219206942672.dds", true);
+    ui.hud.turn = before;
+}
+
+/// The words in the title of a side panel. Long ones stand on two lines beside the bump, where it is higher.
+pub fn title(ui: &mut Ui, rect: Rect, words: &str) {
+    if ui.hud.width(Face::Bold, 11.5, words) <= rect.size().x {
+        return ui.line(rect, Face::Bold, 13.0, WHITE, words, 0.0);
+    }
+    let beside = Rect { min: vec2(rect.min.x + 66.0 * SIDE, rect.max.y - 25.0), ..rect };
+    ui.two_lines(beside, Face::Bold, 11.0, WHITE, words);
+}
+
 /// Points for a texel of the panel at the side.
 const SIDE: f32 = 0.84;
 /// The height of its head with the bump, and of the lip under it.
