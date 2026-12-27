@@ -355,6 +355,25 @@ fn sampson_is_the_winged_card_opponent_and_issues_one_ordered_challenge() {
     assert!(engine.open_exit().is_none());
 }
 
+/// "Defeat the troll summoner!" stood on the card as 0 / 7, with the helpers that summoner calls.
+/// Above 1 the client writes the number.
+#[test]
+fn a_goal_that_names_one_enemy_shows_no_number() {
+    let mut engine = shipped_engine();
+    engine.set_player_guid(77);
+    engine.set_player_job(WARRIOR, 20);
+    let file: Value = serde_json::from_slice(&fs::read(content_dir().join("field_battles.json")).unwrap()).unwrap();
+    for (id, total) in [(96, 1), (12303, 1), (12340, 1), (12302, 3)] {
+        let row = file["battles"].as_array().unwrap().iter().find(|row| row["id"] == id).unwrap();
+        let at = [0, 1, 2].map(|i| row["spawner"]["position"][i].as_f64().unwrap() as f32);
+        let guid = row["spawner"]["guid"].as_u64().unwrap();
+        let card = engine.handle(&click(guid), 77, at, WARRIOR, 1000).unwrap();
+        let shown = card.replies.iter().find(|p| p.starts_with(&[41, 0, 114, 0])).unwrap();
+        let goals = encounter_card::read_card(shown).goals;
+        assert_eq!(goals.iter().map(|g| g.counters[2]).collect::<Vec<_>>(), [total], "battle {id}");
+    }
+}
+
 #[test]
 fn bandit_hideout_trainer_releases_three_and_last_big_bandit_counts_after_the_boss() {
     let mut engine = shipped_engine();

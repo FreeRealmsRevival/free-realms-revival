@@ -129,15 +129,14 @@ impl Search {
     }
 }
 
-const WARNING_SCOPE: &str = "Warnings go to any online character on this account, even if the \
-    selected character is offline. If nobody is online, the warning is only recorded.";
+const WARNING_SCOPE: &str = "Warnings go to whichever character on this account is online, even if it isn't the one you picked. If nobody's online, the warning is only recorded.";
 
 fn warning_delivery(row: &Value) -> Option<&'static str> {
     row["after"]["delivered"].as_bool().map(|delivered| {
         if delivered {
             "Warning delivered to an online character on this account."
         } else {
-            "Warning recorded only. No active session on this account received it."
+            "Warning recorded. Nobody on this account is online, so it wasn't delivered."
         }
     })
 }
@@ -154,15 +153,15 @@ impl Write {
         let response = session.post(&self.path, &self.body)?;
         match self.path.as_str() {
             "/spawns" => response["message"].as_str().map(str::to_owned)
-                .ok_or_else(|| "The realm did not confirm the scenery change.".into()),
+                .ok_or_else(|| "The realm didn't confirm the scenery change.".into()),
             "/announce" => response["delivered"].as_u64()
-                .map(|n| format!("Announcement sent to {n} online players."))
-                .ok_or_else(|| "The realm did not confirm delivery.".into()),
+                .map(|n| format!("Announcement sent. Players online: {n}."))
+                .ok_or_else(|| "The realm didn't confirm that it was delivered.".into()),
             _ if self.body["op"] == "warn" => warning_delivery(&response["row"])
                 .map(|delivery| format!("{}: {delivery}", self.title))
-                .ok_or_else(|| "The realm did not confirm the warning.".into()),
+                .ok_or_else(|| "The realm didn't confirm the warning.".into()),
             _ if response["undo"].is_string() || response["op"].is_string() => Ok(format!("{}: done.", self.title)),
-            _ => Err("The realm did not confirm this change.".into()),
+            _ => Err("The realm didn't confirm this change.".into()),
         }
     }
 }
@@ -208,7 +207,7 @@ pub(super) struct Panel {
 }
 
 fn decode<T: serde::de::DeserializeOwned>(value: Value) -> Result<T, String> {
-    serde_json::from_value(value).map_err(|_| "Unexpected data from the realm. Check for a server update.".into())
+    serde_json::from_value(value).map_err(|_| "The realm sent something unexpected. Check for a server update.".into())
 }
 
 // Different event costumes can share a name. Keep the opaque key for the command,
@@ -332,7 +331,7 @@ impl Panel {
             Page::Spawn => {
                 self.spawns.clear();
                 self.request(|s| {
-                    let list = s.get("/spawns").map_err(|e| format!("Spawn unavailable. Check that your server supports scenery. {e}"))?;
+                    let list = s.get("/spawns").map_err(|e| format!("Can't place scenery. Check that your server supports it. {e}"))?;
                     spawn_menu(list)
                 });
             }
@@ -352,7 +351,7 @@ impl Panel {
         let Some((session, answer)) = take_reply(&mut self.pending) else {
             if self.pending.is_none() {
                 self.cheats.busy = false;
-                self.error = "Lost contact with staff tools. Check History before trying again.".into();
+                self.error = "Lost the connection to the staff tools. Check History before you try again.".into();
             }
             return;
         };
@@ -366,7 +365,7 @@ impl Panel {
                 Ok(Reply::Cheat(told)) => self.cheats.tell(told),
                 Err(message) if message.starts_with("Admin 401") => {
                     // The sign-in ran out. The page signs in again; the click is not repeated.
-                    self.cheats.fail("You were signed out for a moment. Please click that again.");
+                    self.cheats.fail("You were signed out for a moment. Click it again.");
                     self.session = None;
                 }
                 Err(message) => self.cheats.fail(&message),
@@ -460,7 +459,7 @@ impl Panel {
             if self.pending.is_some() && !cheating {
                 ui.horizontal(|ui| {
                     ui.spinner();
-                    ui.label("Waiting for your local realm...");
+                    ui.label("Waiting for your realm...");
                 });
                 ui.ctx().request_repaint_after(Duration::from_millis(40));
                 return;
@@ -531,26 +530,26 @@ impl Panel {
         ui.add_space(12.0);
         if let Some(addr) = addr.filter(|a| a.ip().is_loopback()) {
             heading(ui, "Your local realm is running", 23.0);
-            ui.label("Connect with your local profile to manage players, grant items and review staff activity.");
-            ui.colored_label(SOFT, "Access requires an admin or moderator account on this realm.");
+            ui.label("Connect to manage players, give out items and see what staff have done.");
+            ui.colored_label(SOFT, "You need an admin or moderator account on this realm.");
             ui.add_space(7.0);
             if primary(ui, "Connect", true) { self.connect(addr); }
             if !self.error.is_empty() { ui.colored_label(CORAL, &self.error); }
         } else {
             heading(ui, "Start your local realm", 23.0);
             ui.strong("Press Play and enter the world first.");
-            ui.label("Cheats and staff tools work in your own world on this computer, and it is not running right now.");
+            ui.label("Cheats and staff tools work in your own world on this computer. It isn't running right now.");
             ui.add_space(8.0);
-            for (n, step) in [("1", "Download the game, then choose Your own world on Play."),
+            for (n, step) in [("1", "Download the game, then pick Your own world on the Play tab."),
                 ("2", "Click PLAY NOW! and leave the game running."),
-                ("3", "Come back here. It connects by itself.")]
+                ("3", "Come back here. It connects automatically.")]
             {
                 ui.horizontal(|ui| {
                     heading(ui, n, 19.0);
                     ui.label(step);
                 });
             }
-            ui.colored_label(SOFT, "Already hosting? Check for a server update and restart your local realm.");
+            ui.colored_label(SOFT, "Already hosting? Check for a server update, then restart your realm.");
             ui.add_space(14.0);
             ui.separator();
             heading(ui, "What can I do here?", 20.0);
@@ -559,7 +558,7 @@ impl Panel {
             ui.label("Grant items   ·   Select a character, search by name or item ID, then choose how many to give.");
             ui.label("Spawn   ·   Place a temporary guest from the event cast at your feet in the open world.");
             ui.label("Announce   ·   Send a message to everyone online.");
-            ui.colored_label(SOFT, "Your realm role determines which actions are available.");
+            ui.colored_label(SOFT, "What you can do depends on your role on this realm.");
         }
     }
 
@@ -574,7 +573,7 @@ impl Panel {
         let Some(list) = &self.players else { return };
         if list.rows.is_empty() {
             ui.colored_label(SOFT, if self.roster.applied.is_empty() {
-                "No characters yet. Create a character in the game, then click Refresh."
+                "No characters yet. Create one in the game, then click Refresh."
             } else {
                 "No matches. Try a shorter name or clear the search."
             });
@@ -641,9 +640,9 @@ impl Panel {
         ui.separator();
         if !p.can_moderate(me) {
             ui.label(if me["account"] == p.account {
-                "You cannot moderate your own account."
+                "You can't moderate your own account."
             } else {
-                "You can only moderate accounts below your staff rank."
+                "You can only moderate accounts with a lower staff rank than yours."
             });
             return;
         }
@@ -662,7 +661,7 @@ impl Panel {
             }
         });
         if self.action.is_empty() {
-            ui.colored_label(SOFT, "Choose an action to review it before applying.");
+            ui.colored_label(SOFT, "Choose an action. You can review it before it's applied.");
             return;
         }
         let timed = matches!(self.action, "mute" | "ban");
@@ -721,7 +720,7 @@ impl Panel {
             return;
         }
         if self.items.is_empty() && self.error.is_empty() {
-            ui.label("No items on this page. Try a different name or item ID.");
+            ui.label("No items here. Try a different name or item ID.");
         }
         scroll(ui, "staff-items", |ui| {
             for item in &self.items {
@@ -744,9 +743,9 @@ impl Panel {
 
     fn spawn_ui(&mut self, ui: &mut Ui) {
         heading(ui, "Temporary scenery", 20.0);
-        ui.label("Enter the world with your admin character. One object at a time, near you, for two minutes.");
+        ui.label("Enter the world with your admin character first. You can place one object at a time. It appears near you and stays for two minutes.");
         if self.spawns.is_empty() {
-            if self.error.is_empty() { ui.label("This realm has no scenery available."); }
+            if self.error.is_empty() { ui.label("This realm has no scenery to place."); }
             return;
         }
         scroll(ui, "staff-spawns", |ui| {
@@ -766,7 +765,7 @@ impl Panel {
                             path: "/spawns".into(),
                             body: json!({"key":object.key}),
                             title: format!("Spawn {} near my character", object.name),
-                            detail: "Clear any previous spawn first. This one disappears after two minutes.".into(),
+                            detail: "Clear anything you've already placed first. This one disappears after two minutes.".into(),
                         });
                     }
                     ui.add(egui::Label::new(&object.name).truncate());
@@ -778,7 +777,7 @@ impl Panel {
     fn announce_ui(&mut self, ui: &mut Ui) {
         scroll(ui, "staff-announce", |ui| {
             heading(ui, "Realm announcement", 21.0);
-            ui.label("Send a message to everyone online in your local realm.");
+            ui.label("Send a message to everyone online in your realm.");
             ui.add(egui::TextEdit::singleline(&mut self.announcement)
                 .hint_text("Message to players").char_limit(200).desired_width(f32::INFINITY));
             let line = self.announcement.trim();
@@ -803,7 +802,7 @@ impl Panel {
             return;
         }
         let (Some(log), Some(session)) = (&self.history, &self.session) else { return };
-        if log.rows.is_empty() { ui.label("No staff activity matches this filter."); }
+        if log.rows.is_empty() { ui.label("No staff activity matches this search."); }
         let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs();
         scroll(ui, "staff-history", |ui| {
             for (i, row) in log.rows.iter().enumerate() {
@@ -838,7 +837,7 @@ impl Panel {
                                 path: "/undo".into(),
                                 body: json!({"undo":key}),
                                 title: format!("Undo {what}"),
-                                detail: format!("{summary}\nThe realm will check that this change can still be reversed."),
+                                detail: format!("{summary}\nThe realm will check that this change can still be undone."),
                             });
                         }
                     }
@@ -871,7 +870,7 @@ impl Panel {
             } else if primary(ui, "Confirm", self.session.is_some()) && let Some(change) = self.confirm.take() {
                 self.notice.clear();
                 self.request(move |s| change.send(s).map(Reply::Changed)
-                    .map_err(|e| format!("{e} Check History before repeating this action.")));
+                    .map_err(|e| format!("{e} Check History before you try this again.")));
             }
         });
     }
@@ -950,7 +949,7 @@ mod tests {
         let sent = warning_delivery(&row).unwrap();
         assert!(sent.contains("delivered") && sent.contains("account"));
         row["after"]["delivered"] = json!(false);
-        assert!(warning_delivery(&row).unwrap().contains("recorded only"));
+        assert!(warning_delivery(&row).unwrap().contains("wasn't delivered"));
         row["after"] = json!({});
         assert_eq!(warning_delivery(&row), None);
     }

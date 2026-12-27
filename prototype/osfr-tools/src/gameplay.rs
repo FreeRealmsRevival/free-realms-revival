@@ -43,6 +43,7 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
+mod voices;
 mod achievement_events;
 mod admin_move;
 mod areas;
@@ -72,10 +73,13 @@ mod dance_off;
 mod derby_rows;
 mod derby_room;
 mod derby_session;
+mod duel;
+pub use duel::NoDuel;
 mod encounter_rewards;
 mod field_battle;
 mod fishing_scene;
 mod group_arena;
+mod farming;
 mod housing;
 mod item_requests;
 mod item_use;
@@ -235,7 +239,7 @@ pub struct GameplayState {
 /// Farm (MiniGameData 111) under the recovered Chef job (45).
 const HARVESTING_GAME_ID: i32 = 111;
 const NO_NAMES_SOLD: &str =
-    "New names are not sold here. A pet and a house can be renamed for free.";
+    "You can't buy a new name here. You can rename pets and houses for free.";
 /// (R) Minimum gap between answered activity-portal refreshes (167/1/4).
 const PORTAL_REFRESH_MS: u64 = 250;
 
@@ -255,6 +259,7 @@ pub struct Gameplay {
     creation_clothes: Vec<(i32, i32)>,
     /// The packs whose files this player's client has (`crate::mods::named`).
     packs: BTreeSet<String>,
+    voices: voices::Voices,
     opening: Option<OpeningEngine>,
     encounter: Option<EncounterEngine>,
     world: Option<OpeningWorld>,
@@ -300,6 +305,8 @@ pub struct Gameplay {
     /// Boxed, as the Tower Defense run is: `Gameplay` is cloned on the stack per packet.
     soccer: Option<Box<crate::soccer_entry::Session>>,
     soccer_room: Option<Box<soccer_session::SoccerRoom>>,
+    /// The job a race or match switched the player out of, for a start window closed before Go.
+    job_before_game: Option<i32>,
     /// T022 (R): single-player chess rows and this session's table. The table
     /// is session-only, but its daily reward ledger is restored from
     /// `GameplayState::chess`, so a reconnect cannot reset the cap.
@@ -431,6 +438,8 @@ pub struct Gameplay {
     achievement_bindings: Arc<crate::progression_extras::AchievementBindings>,
     /// The last overworld region the player stood in (`gameplay/progression.rs`); never saved.
     achievement_session: Box<progression::AchievementSession>,
+    /// Won runs with the server's own facts, for the leaderboards; never saved.
+    minigame_results: Vec<(u32, crate::quest_engine::MinigameResult)>,
     /// The paid name-change window was opened, and nothing else was ordered since; never saved.
     name_window: bool,
     /// T450 exploration coins and their catalogue; `None` unless both files exist.
@@ -1273,6 +1282,7 @@ impl Gameplay {
             gift_settlement: None,
             achievement_bindings,
             achievement_session: Box::default(),
+            minigame_results: Vec::new(),
             name_window: false,
             collections,
             housing,
@@ -1291,6 +1301,7 @@ impl Gameplay {
             gender: 0,
             creation_clothes: Vec::new(),
             packs: BTreeSet::new(),
+            voices: content_cache::cloned(directory, "voices", || voices::load(directory))?,
             opening,
             encounter,
             world,
@@ -1323,6 +1334,7 @@ impl Gameplay {
             soccer_content,
             soccer: None,
             soccer_room: None,
+            job_before_game: None,
             chess,
             checkers: crate::checkers::CheckersTable::fresh()?.with_rewards(cloned(
                 directory,
@@ -1943,8 +1955,9 @@ impl Gameplay {
                 .cloned()
                 .collect();
             let world = self.world.as_ref().ok_or_else(|| unloaded("world"))?;
-            out.replies
-                .extend(world.initialization(&visible, character.zone_id));
+            let actors = world.initialization(&visible, character.zone_id);
+            let markers = self.marker_packets(&npc_quests::added_npcs(&actors), &BTreeSet::new());
+            out.replies.extend(actors.into_iter().chain(markers));
         }
         self.sync_world_stage(&mut out)?;
         self.sync_field_quests(&mut out)?;
@@ -2054,6 +2067,7 @@ impl Gameplay {
         self.tick_snowman(now_ms, &mut out)?;
         self.tick_gathering_nodes(now_ms, &mut out)?;
         self.tick_live_placements(now_ms, &mut out); // world visibility only, never saved
+        self.tick_farm(character.guid, &mut out)?;
         self.tick_live_coin_edits(now_ms, &mut out); // T525 coin overlay; never saved
         self.tick_consumable_effects(character.guid, now_ms, &mut out);
         self.tick_area(character, now_ms, &mut out);
@@ -2174,6 +2188,7 @@ impl Gameplay {
             encounter.enter_zone(character.zone_id);
             let profiles = self.profiles.as_ref().ok_or_else(|| unloaded("profiles"))?;
             encounter.set_player_guid(character.guid);
+            encounter.stands(character.position, character.rotation, now_ms);
             let result = encounter.tick(character.position, profiles.active(), now_ms)?;
             self.apply_encounter(result, &mut out)?;
             self.tick_quest_escort(character, now_ms, &mut out)?;
@@ -2246,10 +2261,15 @@ impl Gameplay {
         }
     }
 
-    /// Send the "Take Me There" pin (47/14) when the target of the character's own
-    /// selected quest changed: after selecting, progress, a zone change or login (R trigger
+    /// Send the "Take Me There" pin (47/14) when the target of the quest the client
+    /// follows changed: after selecting, progress, a zone change or login (R trigger
     /// rules in `quest_journal::Tracker`). No place known means nothing is sent.
     fn sync_tracked_target(&mut self, character: &CharacterState, out: &mut Outcome) {
+        // A running world challenge points at its own goals and clears the pin when it ends.
+        if self.world_challenge.playing() {
+            self.tracked_pin.forget();
+            return;
+        }
         let Some(engine) = &self.npc_quests else {
             return;
         };
@@ -2275,9 +2295,12 @@ impl Gameplay {
             battle: &battle,
             battle_enemy: &battle_enemy,
         };
-        let selected = engine.state().selected_quest_id;
+        let selected = self.followed_quest().and_then(|id| u32::try_from(id).ok());
         let open = selected.map_or_else(Vec::new, |id| engine.current_objectives(id));
         let mut wanted = crate::quest_journal::tracked_pin(selected, &open, character.zone_id, &places);
+        if let (Some(id), Some(opening)) = (selected, &self.opening) {
+            wanted = wanted.or_else(|| opening.pin(id, character.zone_id, &battle));
+        }
         self.pin_harley(&mut wanted);
         if let Some(pin) = &mut wanted && pin.quest_id == 3_958_628
             && self.mitch_needs_disguise() && let Some(position) = npc(mitch::MITCH)
@@ -2328,7 +2351,7 @@ impl Gameplay {
             && (inner.starts_with(&[26, 0, 8, 0]) || inner.starts_with(&[26, 0, 10, 0]))
         {
             return Ok(Outcome {
-                replies: vec![chat::system("Finish the chess game before interacting.")],
+                replies: vec![chat::system("Finish your chess game first.")],
                 ..Outcome::default()
             });
         }
@@ -2641,12 +2664,13 @@ impl Gameplay {
         }
         let Some(spec) = self.type8(gather).and_then(|e| e.spec_for(game)) else {
             out.replies
-                .push(chat::system("Gathering is not available in this campaign."));
+                .push(chat::system("You can't gather here."));
             return Ok(Some(out));
         };
         if !payout_fits(&self.inventory, spec) {
+            let items = spec.outputs.iter().map(|output| output.definition_id);
             out.replies.push(chat::system(
-                "Your bag is full. Make room before gathering.",
+                self.inventory.gather_refusal(items, "Your bag is full. Make room before you gather."),
             ));
             return Ok(Some(out));
         }
@@ -2671,6 +2695,11 @@ impl Gameplay {
         now_ms: u64,
     ) -> io::Result<Option<Outcome>> {
         let profiles = self.reward_profiles();
+        let treasure = self.fishing.treasure_items(character.guid);
+        if !treasure.is_empty() {
+            let sought = self.npc_quests.as_ref().is_some_and(|quests| quests.wants_any_item(&treasure));
+            self.fishing.seek_treasure(character.guid, sought);
+        }
         let change =
             match self
                 .fishing
@@ -2727,7 +2756,20 @@ impl Gameplay {
             }
         }
         for event in minigame_events {
+            // (R) A catch from a perfect cast also reports a score of 1, for the goals that ask
+            // for one. No achievement counts a fishing game, so nothing else reads it.
+            let crate::quest_engine::QuestEvent::FinishMinigame { minigame_id } = event else { continue };
             self.npc_quest_event(event, &mut out)?;
+            if change.caught.is_some_and(|caught| caught.perfect) {
+                let result = crate::quest_engine::MinigameResult {
+                    score: Some(1),
+                    ..crate::quest_engine::MinigameResult::finished_at(None)
+                };
+                self.npc_quest_event(
+                    crate::quest_engine::QuestEvent::MinigameResult { minigame_id, result },
+                    &mut out,
+                )?;
+            }
         }
         self.leave_fishing_hole(&mut out)?;
         Ok(Some(out))
@@ -2762,7 +2804,8 @@ impl Gameplay {
             || kart.accepts_close(inner)?;
         if exit {
             out.replies.extend(quit);
-            let previous_job = kart.previous_job();
+            let closed = command.is_none() && kart.waits_for_go();
+            let previous_job = self.job_before_game.take().filter(|_| closed).or(kart.previous_job());
             let return_location = kart.exit().ok_or_else(|| invalid("no kart race"))?;
             self.leave_activity_job(previous_job, character.guid, &mut out)?;
             // Captured return frame44446 clears racing bit10 (0x401 ->1).
@@ -2803,7 +2846,7 @@ impl Gameplay {
         }
         if inner.starts_with(&[26, 0, 13, 0]) || inner.starts_with(&[42, 0]) || command.is_some() {
             out.replies.push(chat::system(
-                "Exit the race before changing jobs or starting another activity.",
+                "Leave the race before you change jobs or start something else.",
             ));
         }
         Ok(out)
@@ -2932,7 +2975,7 @@ impl Gameplay {
             ["marks"] => {
                 let marks = self.load_marks();
                 let text = if marks.is_empty() {
-                    "No marks yet; realm mark <name> saves where you stand.".to_owned()
+                    "No marks yet. Type realm mark <name> to save the spot you're standing on.".to_owned()
                 } else {
                     let list: Vec<String> = marks
                         .iter()
@@ -2994,7 +3037,7 @@ impl Gameplay {
                     }
                     field_battle::BattleStart::Closed(line) => say(out, line),
                     field_battle::BattleStart::Refused(error) => {
-                        say(out, format!("Cannot start battle {battle}: {error}"));
+                        say(out, format!("Can't start battle {battle}: {error}"));
                     }
                 }
             }
@@ -3207,6 +3250,7 @@ impl Gameplay {
             if self.soccer_room.as_ref().is_some_and(|room| room.entering || room.lost || room.lent.is_none()) {
                 return Ok(Some(Outcome::default()));
             }
+            let waited = soccer.run_state() == Some(crate::minigame::RunState::Offered);
             let result = soccer.handle_lifecycle(character.guid, inner, now_ms)?;
             let mut out = Outcome {
                 replies: result.replies,
@@ -3217,6 +3261,9 @@ impl Gameplay {
                 Some(crate::minigame::RunState::Cancelled)
                     | Some(crate::minigame::RunState::Closed)
             ) {
+                if let Some(job) = self.job_before_game.take().filter(|_| waited) {
+                    self.restore_job(job, character.guid, &mut out)?;
+                }
                 self.exit_soccer(character, &mut out)?;
             }
             return Ok(Some(out));
@@ -3227,7 +3274,7 @@ impl Gameplay {
         {
             return Ok(Some(Outcome {
                 replies: vec![chat::system(
-                    "Finish the soccer match before changing jobs or using equipment.",
+                    "Finish the soccer match before you change jobs or equipment.",
                 )],
                 ..Outcome::default()
             }));
@@ -3404,7 +3451,7 @@ impl Gameplay {
                     "Mark {name} is in zone {}; you are in zone {zone}. Nothing changed.",
                     m.zone
                 )),
-                None => Err(format!("No mark named {name}; realm marks lists them.")),
+                None => Err(format!("No mark named {name}. Type realm marks to see them all.")),
             });
         }
         let numbers: Vec<f32> = argument
@@ -3504,9 +3551,9 @@ impl Gameplay {
         let mut message = if self.game_rules.policy.cheats {
             crate::server_rules::OWN_CHEATS_HELP
         } else if self.role_commands {
-            "Cannot do that: your account role does not allow this command."
+            "Can't do that: your account role doesn't allow this command."
         } else {
-            "Cannot do that: developer command requires --dev-tools and an authorized account role."
+            "Can't do that: developer command requires --dev-tools and an authorized account role."
         };
         let text = chat::request(inner, guid)?.unwrap_or_default();
         if own_cheats::is_shop_button(&text) {
@@ -3809,13 +3856,16 @@ impl Gameplay {
     }
 
     fn append_journal_updates(
-        &self,
+        &mut self,
         before: &[crate::opening::OpeningJournalEntry],
         out: &mut Outcome,
     ) -> io::Result<()> {
         let journal = self.journal.as_ref().ok_or_else(|| unloaded("journal"))?;
-        out.replies
-            .extend(journal.updates(before, &self.opening()?.journal_entries())?);
+        let after = self.opening()?.journal_entries();
+        out.replies.extend(journal.updates(before, &after)?);
+        // A new stage's 49/3 makes the client follow it.
+        let taken = after.iter().zip(before).find(|(now, then)| now.accepted && !then.accepted);
+        self.tracked_pin.opening = taken.map(|(now, _)| now.quest_id).or(self.tracked_pin.opening);
         Ok(())
     }
 
@@ -4036,6 +4086,7 @@ impl Gameplay {
                                 if *actor_guid == guid
                         )
                     {
+                        out.replies.extend(OpeningWorld::page(&actor));
                         self.npc_quest_event(
                             crate::quest_engine::QuestEvent::InteractNpc { npc_id: guid },
                             &mut out,
@@ -4615,7 +4666,7 @@ impl Gameplay {
         self.teach_quest_recipes(&mut out)?;
         out.replies.push(self.recipe_replace_all_packet()?);
         out.replies.push(chat::system(
-            "Rust restoration is live. Talk to the nearby guide, or type realm help in chat.",
+            "Welcome to Free Realms Revival! Talk to the guide nearby, or type realm help in chat.",
         ));
         Ok(out)
     }

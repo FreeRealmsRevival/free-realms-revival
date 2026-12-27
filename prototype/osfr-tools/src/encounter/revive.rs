@@ -106,24 +106,24 @@ impl EncounterEngine {
             (out, 0)
         };
         if self.state.player_health != 0 {
-            return refuse("You are not knocked out.".into(), Vec::new());
+            return refuse("You're not knocked out.".into(), Vec::new());
         }
         if self.state.active.is_some() {
             // The client offers the paid button only in the overworld.
             return refuse(
-                "Paying to revive is not available. Choose the free revive.".into(),
+                "You can't pay to revive here. Choose the free revive.".into(),
                 Vec::new(),
             );
         }
         let cost = self.paid_revive_cost;
         if wallet < cost {
             return refuse(
-                format!("You need {cost} coins to revive here."),
+                format!("You need {cost} coins to revive on the spot."),
                 self.respawn_window(),
             );
         }
         let mut out = self.revive(now_ms);
-        out.feedback = Some("You revive where you fell.".into());
+        out.feedback = Some("You're back on your feet!".into());
         (out, cost)
     }
 
@@ -133,6 +133,9 @@ impl EncounterEngine {
     /// its prize wheel. The win was paid when it happened, so nothing is paid or lost here.
     /// The first tick that sees the card up starts the clock; a later one ends the wait.
     pub(super) fn unclosed_results_exit(&mut self, now_ms: u64) -> Option<io::Result<EncounterOutcome>> {
+        if self.duel_is_off() {
+            return Some(self.exit_to_world(true));
+        }
         let wait = match self.state.active.as_ref()?.phase {
             EncounterPhase::Lost => self.rules.revive.lost_exit_ms,
             EncounterPhase::Won => self.rules.revive.won_exit_ms,
@@ -187,7 +190,7 @@ impl EncounterEngine {
     pub(super) fn revive_at_safe_location(&mut self, now_ms: u64) -> EncounterOutcome {
         EncounterOutcome {
             zoning: Some(self.content.world.clone()),
-            feedback: Some("You revive at the safe location.".into()),
+            feedback: Some("You're back on your feet in a safe place.".into()),
             ..self.revive(now_ms)
         }
     }

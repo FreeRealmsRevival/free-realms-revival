@@ -107,7 +107,7 @@ fn every_rich_vein_starts_a_row_the_board_offers() {
     started.dedup();
     assert_eq!(
         started,
-        RICH_ROWS.map(|(row, ..)| row).into_iter().chain([335, 336]).collect::<Vec<_>>(),
+        RICH_ROWS.map(|(row, ..)| row).into_iter().chain([335, 336, 341, 343]).collect::<Vec<_>>(),
         "a vein stands for every rich and Valley row"
     );
 }

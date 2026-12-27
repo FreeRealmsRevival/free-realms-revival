@@ -34,8 +34,22 @@ const HEADS: [[u8; 4]; 6] = [
     [15, 0, 1, 0],
 ];
 const OVER: &str = "The party is over. Thanks for coming!";
-const HOST_LEFT: &str = "The host has left, so the party is over.";
-const LEFT: &str = "You have left the party.";
+const HOST_LEFT: &str = "The host left, so the party is over.";
+const LEFT: &str = "You left the party.";
+
+/// Whether `child` may be a word that sends the player to a party or back: a row of the planner's
+/// dialog, an accepted invitation or a typed word.
+pub(super) fn may_move(me: &Session, child: &[u8], membership: &World) -> bool {
+    let party = |inner: &[u8]| match inner.get(..4) {
+        Some([26, 0, 6, 0]) => membership.parties().prompted(me.id),
+        Some([127, 0, 19, 0]) => wire::accepted(inner).is_some(),
+        Some([15, 0, 1, 0]) => {
+            chat::request(inner, me.character_guid).ok().flatten().is_some_and(|text| wire::word(&text).is_some())
+        }
+        _ => false,
+    };
+    child.get(7..).is_some_and(party)
+}
 
 /// One child of a client message, before gameplay. `true`: it was a party message and is answered.
 pub(super) fn route(
@@ -186,14 +200,14 @@ fn display(name: &NameData) -> String {
 
 fn refusal_text(refusal: Refusal) -> String {
     match refusal {
-        Refusal::Hosting => "You are already hosting a party.",
-        Refusal::InParty => "You are already at a party.",
-        Refusal::NotHosting => "You are not hosting a party.",
+        Refusal::Hosting => "You're already hosting a party.",
+        Refusal::InParty => "You're already at a party.",
+        Refusal::NotHosting => "You're not hosting a party.",
         Refusal::Unknown => "That party is over.",
-        Refusal::NotInvited => "That party is private; ask its host for an invitation.",
+        Refusal::NotInvited => "That party is private. Ask the host for an invitation.",
         Refusal::Full => "Sorry, the party is full right now. Come back later!",
-        Refusal::Yourself => "You are the host.",
-        Refusal::Invites => "Your party has sent all the invitations it can.",
+        Refusal::Yourself => "You're the host.",
+        Refusal::Invites => "You've sent all the invitations you can for this party.",
     }
     .to_owned()
 }
@@ -205,7 +219,7 @@ fn may_travel(session: &Session, membership: &World) -> Result<Back, String> {
         .player_location(session.character_guid)
         .map(|row| row.instance_id);
     if state.zone_id != OPEN_WORLD_ZONE || here.is_none() || here != membership.public_instance(0) {
-        return Err("You can only go to a party from the open world.".into());
+        return Err("You need to be in the open world to go to a party.".into());
     }
     let free = session
         .gateway
@@ -342,7 +356,7 @@ fn answer(me: &mut Option<&mut Session>, mut at: Here, inner: &[u8]) -> bool {
                 .joinable(&venue.key, guid, |host| related(world, host, guid));
             match open {
                 Some(party) => enter(me, at.reborrow(), party),
-                None => Err("No party here is open to you. Ask its host for an invitation.".into()),
+                None => Err("There's no party here that you can join. Ask the host for an invitation.".into()),
             }
         }
         Choice::Invite => Ok(invite_all(me, at.reborrow())),
@@ -396,7 +410,7 @@ fn book(
     let rotation = osfr_tools::party_planner::facing(heading);
     if let Err(error) = transfer(session, at.reborrow(), instance, [x, y, z], rotation) {
         at.membership.parties_mut().end(guid);
-        return Err(format!("The party could not start: {error}."));
+        return Err(format!("Couldn't start the party: {error}."));
     }
     furnish(session, at.reborrow(), guid);
     event(
@@ -407,8 +421,7 @@ fn book(
         Privacy::FriendsAndGroup => "Your friends and group can come, and anyone you invite",
     };
     Ok(format!(
-        "Welcome to {}! {who}: type realm party invite <name>, or realm party invite for your \
-         friends and group.",
+        "Welcome to {}! {who}: type realm party invite <name>, or realm party invite to invite your friends and group.",
         venue.name
     ))
 }
@@ -493,7 +506,7 @@ fn enter(me: &mut Option<&mut Session>, mut at: Here, party: u64) -> Result<Stri
     let rotation = osfr_tools::party_planner::facing(heading);
     if let Err(error) = transfer(session, at.reborrow(), instance, [x, y, z], rotation) {
         at.membership.parties_mut().leave(party, who);
-        return Err(format!("You could not get to the party: {error}."));
+        return Err(format!("Couldn't take you to the party: {error}."));
     }
     event(json!({"event": "party_entered", "party": party, "guest": who}));
     Ok(format!("Welcome to {name}!"))
@@ -532,7 +545,7 @@ fn invite_one(at: &mut Here, host: u64, guest: u64) -> Result<(), Refusal> {
     let venue = (at.membership.parties().get(party)).map(|p| p.venue.name.clone());
     let (host_name, guest_name) = (name_of(at.world, host), name_of(at.world, guest));
     let line = format!(
-        "{} invites you to {}! Accept to go there now, or ask its party planner while it lasts.",
+        "{} invited you to {}! Accept to go there now, or talk to its party planner before it ends.",
         display(&host_name),
         venue.unwrap_or_default()
     );
@@ -566,7 +579,7 @@ fn invite_all(me: &mut Option<&mut Session>, mut at: Here) -> String {
         .filter(|guest| invite_one(&mut at, host, *guest).is_ok())
         .count();
     match count {
-        0 => "None of your friends or group members can be invited right now.".into(),
+        0 => "You can't invite any of your friends or group members right now.".into(),
         1 => "Invited 1 friend to your party.".into(),
         n => format!("Invited {n} friends and group members to your party."),
     }
@@ -590,7 +603,7 @@ fn invite_named(me: &mut Option<&mut Session>, mut at: Here, name: &str) -> Stri
         .values()
         .find(matches)
         .map(|id| id.character_guid);
-    let missing = format!("No player named {name} can be invited right now.");
+    let missing = format!("You can't invite {name} right now.");
     let Some(guest) = guest else {
         return missing;
     };
@@ -712,17 +725,17 @@ fn leave(me: &mut Option<&mut Session>, mut at: Here) -> String {
         return String::new();
     };
     let Some(party) = at.membership.parties().containing(who) else {
-        return "You are not at a party.".into();
+        return "You're not at a party.".into();
     };
     if party.host == who {
-        return "You are the host: realm party end ends the party.".into();
+        return "You're the host. Type realm party end to end the party.".into();
     }
     let Some(back) = party
         .guests()
         .find(|(guest, _)| *guest == who)
         .map(|(_, back)| *back)
     else {
-        return "You are not at a party.".into();
+        return "You're not at a party.".into();
     };
     let (guid, instance) = (party.guid, party.instance);
     send_back(me, &mut at, instance, who, back, LEFT);

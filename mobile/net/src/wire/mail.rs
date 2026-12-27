@@ -42,7 +42,8 @@ pub fn plain(line: &str) -> String {
         return "Read it under Rewards, Mail, or at a postbox.".into();
     }
     /// What the server says of the original's windows and of typed commands.
-    const HERE: [(&str, &str); 7] = [
+    const HERE: [(&str, &str); 8] = [
+        ("You're the host. Type realm party end to end the party.", "You're the host."),
         (" using the native Jobs menu.", ""),
         (" in the native Jobs menu.", ""),
         ("in the Claim window (Marketplace)", "under Rewards, Gifts"),

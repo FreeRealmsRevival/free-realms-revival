@@ -59,6 +59,11 @@ fn list(directory: &Path, found: &mut Listing) -> Option<()> {
     Some(())
 }
 
+/// Whether a file with this time may still change without its time moving.
+pub(crate) fn just_written(time: SystemTime) -> bool {
+    SystemTime::now().duration_since(time).unwrap_or_else(|ahead| ahead.duration()) < SETTLE
+}
+
 /// `None` while the files cannot be trusted to stay as listed: then nothing is shared.
 fn settled(directory: &Path) -> Option<Arc<Listing>> {
     let mut found = Listing::new();
@@ -69,12 +74,7 @@ fn settled(directory: &Path) -> Option<Arc<Listing>> {
     if bundled != directory && bundled.is_dir() {
         list(&bundled, &mut found)?;
     }
-    let now = SystemTime::now();
-    let fresh = |time: &SystemTime| {
-        let age = now.duration_since(*time).unwrap_or_else(|ahead| ahead.duration());
-        age < SETTLE
-    };
-    if found.iter().any(|(_, _, time)| fresh(time)) {
+    if found.iter().any(|(_, _, time)| just_written(*time)) {
         return None;
     }
     Some(Arc::new(found))

@@ -332,6 +332,13 @@ impl EncounterEngine {
         }
     }
 
+    /// Before a start: whether `battle` goes easier on this player alone (`alone_damage_gate`).
+    pub(crate) fn ease_by_quest(&mut self, battle: u32, journal: Option<&crate::quest_engine::QuestEngine>) {
+        let fight = self.fight_state.fights.get(&battle);
+        let gate = fight.and_then(|fight| fight.rules.alone_damage_gate.as_ref());
+        self.fight_state.full_damage = gate.is_some_and(|gate| !gate.open(journal));
+    }
+
     /// T440: this player's live field-battle run as (battle id, run instance, title string id),
     /// the one a grouped member may be invited into. Caves and finished runs are never joinable.
     pub fn joinable_run(&self) -> Option<(u32, i32, i32)> {

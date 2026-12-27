@@ -190,9 +190,9 @@ impl Mailbox {
 
     /// Only mark the in-memory copy. The host settles it with the character save.
     pub(crate) fn mark_claimed(&mut self, id: u32) -> Result<&mut Message, MailError> {
-        let message = self.get_mut(id).ok_or_else(|| refused("that message is gone"))?;
+        let message = self.get_mut(id).ok_or_else(|| refused("that message isn't there anymore"))?;
         if !message.unclaimed() {
-            return Err(refused("that message has nothing to claim"));
+            return Err(refused("there's nothing to claim in that message"));
         }
         message.claimed = true;
         message.read = true;
@@ -374,7 +374,7 @@ pub fn mark_read(path: &Path, id: u32) -> Result<(), MailError> {
     update(path, |mailbox| {
         let message = mailbox
             .get_mut(id)
-            .ok_or_else(|| refused("that message is gone"))?;
+            .ok_or_else(|| refused("that message isn't there anymore"))?;
         message.read = true;
         Ok(())
     })
@@ -387,9 +387,9 @@ pub fn delete(path: &Path, id: u32) -> Result<(), MailError> {
             .messages
             .iter()
             .position(|message| message.id == id)
-            .ok_or_else(|| refused("that message is gone"))?;
+            .ok_or_else(|| refused("that message isn't there anymore"))?;
         if mailbox.messages[index].unclaimed() {
-            return Err(refused("claim that message's attachments before you delete it"));
+            return Err(refused("claim what's attached to that message before you delete it"));
         }
         mailbox.messages.remove(index);
         Ok(())
@@ -398,7 +398,7 @@ pub fn delete(path: &Path, id: u32) -> Result<(), MailError> {
 
 /// (R) The line after the notice: the stock client has no mail window, so it says how to read.
 pub const READ_HINT: &str =
-    "Type realm mail to read your mail, or click a town postbox. realm mail claim 1 takes its gifts.";
+    "Type realm mail to read your mail, or click a mailbox in town. Type realm mail claim 1 to take the gifts.";
 
 /// The "You have N new messages" notice: the client's own row when the gateway has its locale,
 /// else the same words. rc-0136 F4: it is the 77/2 broadcast (`chat::broadcast`, on screen and

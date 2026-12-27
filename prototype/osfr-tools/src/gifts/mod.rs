@@ -715,7 +715,7 @@ pub fn redeem_classic(
     rules: &Rules,
 ) -> Result<u32, GiftError> {
     if !rules.live(gift) {
-        return Err(refused("That code is not active right now."));
+        return Err(refused("That code isn't active right now."));
     }
     let now = unix_now();
     let id = update(&box_path(store, account), |gifts| {
@@ -735,7 +735,7 @@ pub fn redeem_classic(
                     .is_some_and(|hours| now >= last.saturating_add(u64::from(hours) * 3600))
         });
         if waiting || !again || !rules.player_left(gift, gifts, character) {
-            return Err(refused("You already redeemed that code."));
+            return Err(refused("You've already redeemed that code."));
         }
         push(gifts, Parcel::of(gift, "Free Realms", Via::Code, character), now)
     })?;
@@ -781,7 +781,7 @@ fn apply_take(
     for id in ids {
         let index = (gifts.pending.iter())
             .position(|pending| pending.id == *id && rules.shows(pending, character))
-            .ok_or_else(|| refused("that gift is no longer waiting"))?;
+            .ok_or_else(|| refused("that gift isn't available anymore"))?;
         taken.push(gifts.pending.remove(index));
     }
     let mut limited = false;
@@ -796,7 +796,7 @@ fn apply_take(
         }
         let run = gift.run(rules.events);
         if !rules.player_left(gift, gifts, character) {
-            return Err(refused("you have claimed that gift as many times as allowed"));
+            return Err(refused("you've already claimed that gift as many times as you can"));
         }
         if let Some(cap) = gift.stock_per_event {
             if in_run(&stock.taken, gift.counter(), &run) >= cap {

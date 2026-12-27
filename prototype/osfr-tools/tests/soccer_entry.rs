@@ -310,7 +310,7 @@ fn forged_entries_and_client_goals_change_nothing() {
     let unknown = game.handle_in_world(&play(999), &character, 1_000).unwrap();
     assert!(unknown.scene_zoning.is_none());
     assert!(!unknown.changed);
-    assert!(text(&unknown).contains("not available"));
+    assert!(text(&unknown).contains("isn't available"));
     assert_eq!(game.state(), before);
 
     let stray = game
@@ -923,6 +923,61 @@ fn a_refused_claim_during_a_match_changes_nothing() {
     // The refusal consumed neither the match nor its single payout.
     settle_win(&mut gateway, loaded_at + 300);
     assert_eq!(coins(&gateway), coins_before + 10);
+}
+
+/// Gives the fixture the published starter outfit of the Soccer Star. The older package has none, and a
+/// job that cannot dress Chest and Legs is unlocked but not switched to (`enter_activity_job`).
+fn dress_the_soccer_star(fixture: &Fixture) {
+    let release = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release");
+    let read = |folder: &Path, name: &str| -> serde_json::Value {
+        serde_json::from_slice(&fs::read(folder.join(name)).unwrap()).unwrap()
+    };
+    let write = |name: &str, content: &serde_json::Value| {
+        fs::write(fixture.0.join(name), serde_json::to_vec(content).unwrap()).unwrap();
+    };
+    let kit = read(&release, "profiles.json")["starter_items"]["52"].clone();
+    let pieces = kit.as_array().unwrap().clone();
+    assert!(!pieces.is_empty());
+    let mut profiles = read(&fixture.0, "profiles.json");
+    profiles["starter_items"]["52"] = kit;
+    write("profiles.json", &profiles);
+
+    let mut inventory = read(&fixture.0, "inventory.json");
+    let definitions = inventory["definitions"].as_array_mut().unwrap();
+    for row in read(&release, "inventory.json")["definitions"].as_array().unwrap() {
+        if pieces.contains(&row["id"]) && !definitions.iter().any(|held| held["id"] == row["id"]) {
+            definitions.push(row.clone());
+        }
+    }
+    write("inventory.json", &inventory);
+}
+
+/// Starting the match is what switches the job (client 101319): the start window closed before Go
+/// gives the old job back, and a match left after Go keeps Soccer Star.
+#[test]
+fn the_start_window_closed_before_go_gives_the_old_job_back() {
+    let fixture = Fixture::new();
+    dress_the_soccer_star(&fixture);
+    let mut gateway = enter_world(&fixture, 0, "soccer-closed-before-go");
+    let active = |gateway: &Gateway| gateway.snapshot().gameplay.unwrap().profiles.unwrap().active;
+    assert_eq!(active(&gateway), 1);
+
+    let (instance, loaded_at) = enter_match(&mut gateway, 1_000);
+    assert_eq!(active(&gateway), 52, "the loaded match is played as Soccer Star");
+    let closed = gateway_send(&mut gateway, &lifecycle(6, instance), loaded_at + 100);
+    assert_eq!(active(&gateway), 1);
+    assert!(
+        gateway_inner(&closed).iter().any(|reply| reply.starts_with(&[38, 0, 21])),
+        "the client is told of the job and what is worn in it"
+    );
+
+    gateway_send(&mut gateway, &13u16.to_le_bytes(), loaded_at + 200);
+    gateway_send(&mut gateway, &10u16.to_le_bytes(), loaded_at + 300);
+    let (instance, loaded_at) = enter_match(&mut gateway, loaded_at + 400);
+    gateway_send(&mut gateway, &lifecycle(5, instance), loaded_at + 100);
+    gateway_send(&mut gateway, &lifecycle(6, instance), loaded_at + 200);
+    gateway_send(&mut gateway, &[26, 0, 42, 0], loaded_at + 250);
+    assert_eq!(active(&gateway), 52, "after Go the job stays");
 }
 
 /// T021 review (F226): each match used a fresh service whose lifecycle counter

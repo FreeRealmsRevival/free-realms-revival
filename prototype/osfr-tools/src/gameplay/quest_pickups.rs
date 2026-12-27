@@ -147,7 +147,7 @@ impl QuestEscort {
         now_ms: u64,
     ) -> Result<(), &'static str> {
         if now_ms < self.gathering_until {
-            return Err("Wait for Acade to finish collecting.");
+            return Err("Wait for Acade to finish collecting the egg.");
         }
         if distance(self.position, egg) > EGG_REACH {
             return Err("Guide Acade closer to the egg and wait for him to catch up.");
@@ -166,6 +166,8 @@ impl QuestEscort {
 const WAND_CHEST: &str = "quest-morgulg-wand-q3160015";
 const TRAVELERS: &str = "quest-shadow-travelers-q3110011";
 const CAPTIVE_SVEN: &str = "quest-sven-q3160033";
+const CAPTIVE_KAZUO: &str = "quest-kazuo-q3958761";
+const CAPTIVE_ROKURO: &str = "quest-rokuro-q3958785";
 pub(super) const FIRST_AID: i32 = 4901;
 pub(super) const FIREBALL: i32 = 62009;
 pub(super) const YAREN_ICE: &str = "quest-yaren-ice-q3160012";
@@ -186,6 +188,8 @@ fn mission_site(node_type: &str) -> Option<(u32, Option<i32>)> {
         WAND_CHEST => Some((14037, Some(12))),
         "quest-shadow-clue-q3110011" | TRAVELERS => Some((14044, Some(2))),
         CAPTIVE_SVEN => Some((14003, Some(12))),
+        CAPTIVE_KAZUO => Some((14079, Some(2))),
+        CAPTIVE_ROKURO => Some((14146, Some(2))),
         "quest-ruthenium-q3010032" => Some((14003, Some(35))),
         _ => None,
     }
@@ -202,7 +206,9 @@ fn instance_node(node_type: &str) -> bool {
         | MAC_ARTIFACT | TOMMY_RESEARCH | "quest-temple-boril-greybeard"
         | "quest-dirt-pile-q3958561" | "quest-ice-lotus-q3090031" | "quest-clovers-gear-q3090012"
         | "quest-kluggenkrush-stash" | "quest-tanglewood-axes"
-        | "quest-druid-stone-q3958570" | "quest-rare-flower-q3958571" | "quest-fastvi-weapons-q3150020")
+        | "quest-druid-stone-q3958570" | "quest-rare-flower-q3958571" | "quest-lavenders-locker" | "quest-draketongue"
+        | "quest-jade-tiger-scroll-q3958574" | "quest-six-moons-scroll"
+        | "quest-fastvi-weapons-q3150020")
         || mission_site(node_type).is_some()
         || grexan::is_grexan(node_type)
         || trail_medic::personal(node_type)
@@ -524,7 +530,7 @@ impl Gameplay {
             && (self.encounter.as_ref().and_then(|e| e.fight_run()).is_none_or(|r| r.definition().id != fight)
                 || job.is_some_and(|id| self.profiles.as_ref().is_none_or(|p| p.active() != id)))
         {
-            out.replies.push(chat::system("This pickup requires the right mission and job."));
+            out.replies.push(chat::system("You need the right quest and job to pick this up."));
             return Ok(Some(out));
         }
         if node_type == WAND_CHEST && !self.encounter.as_ref().and_then(|e| e.fight_run()).is_some_and(|run| {
@@ -568,6 +574,8 @@ impl Gameplay {
         let effect = match node_type {
             "quest-pour-ink-q3070021" => Some(15497),
             "quest-ice-hole-q3070038" => Some(5244),
+            // (R) The spray's red cloud: PFX_fire-smoke_red_explosion.
+            "quest-spray-bixie-soldier" | "quest-spray-bixie-battlemage" => Some(15627),
             _ => None,
         };
         if let Some(effect) = effect
@@ -581,7 +589,7 @@ impl Gameplay {
         if instance_node(node_type) && (self.in_rehearsal()
             || !staged.encounter.as_mut().is_some_and(|e| e.take_material_node(target)))
         {
-            out.replies.push(chat::system("This site is unavailable in the current battle."));
+            out.replies.push(chat::system("You can't use this during the current battle."));
             return Ok(Some(out));
         }
         if let NodeAction::Cast(spell) = action {
@@ -623,6 +631,12 @@ impl Gameplay {
         }
         if node_type == CAPTIVE_SVEN {
             out.replies.push(chat::string_say(target, 116354));
+        }
+        if node_type == CAPTIVE_KAZUO {
+            out.replies.push(chat::string_say(target, 417406));
+        }
+        if node_type == CAPTIVE_ROKURO {
+            out.replies.push(chat::string_say(target, 417409));
         }
         let hide = staged
             .gathering_nodes

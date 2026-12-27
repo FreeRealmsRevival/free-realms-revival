@@ -487,8 +487,25 @@ impl SinglePlayerRecord {
 ///   (`10372d70` -> `1037e5a0`). Not sent for the root group, whose Join opens the Welcome screen.
 pub fn lobby_entry(account: i32, lobby: &crate::card_game::Lobby, name: &str) -> [Vec<u8>; 2] {
     let place = [0, lobby.group_id, lobby.lobby_type];
-    let [groups, join, _] = group_entry(account, place, lobby.role, name);
-    [groups, join]
+    let [groups, _, _] = group_entry(account, place, lobby.role, name);
+    [groups, root_join(account, lobby, name)]
+}
+
+/// The account's flags (a property of the 92, `10006100`), and the one that shows the menu's Events
+/// button (`104b9e70`).
+const FLAGS: i32 = 0xFC5;
+const EVENTS_FLAG: &str = "ShowEventIcon";
+
+/// 92 for the root group. Without events it carries no flag.
+pub fn root_join(account: i32, lobby: &crate::card_game::Lobby, name: &str) -> Vec<u8> {
+    let flags: &[&str] = if lobby.events.is_some() { &[EVENTS_FLAG] } else { &[] };
+    join_with_flags(account, lobby.group_id, lobby.role, name, flags)
+}
+
+/// The answer to a Join of the events lobby, a group in the root like the casual one.
+pub fn events_lobby(account: i32, root: &crate::card_game::Lobby, name: &str) -> [Vec<u8>; 3] {
+    use crate::card_events::wire::{GROUP, GROUP_TYPE};
+    group_entry(account, [root.group_id, GROUP, GROUP_TYPE], root.role, name)
 }
 
 /// The group "Play a Game" joins (`WALobbyChooser`; (R) the first group under the root).
@@ -522,14 +539,28 @@ fn group_entry(account: i32, place: [i32; 3], role: i32, name: &str) -> [Vec<u8>
 
 /// 92: `account` is now in the group, under `role` and `name` (see [`lobby_entry`]).
 pub fn member_join(account: i32, group_id: i32, role: i32, name: &str) -> Vec<u8> {
+    join_with_flags(account, group_id, role, name, &[])
+}
+
+fn join_with_flags(account: i32, group_id: i32, role: i32, name: &str, flags: &[&str]) -> Vec<u8> {
     let mut join = sync_command(JOIN, 4, [account, group_id, role]);
     put_string(&mut join, "");
     put_int(&mut join, 0);
     put_string(&mut join, name);
-    // The property set is present (0): `PropertySet` 23 v1, no entries; then the trailing int.
-    for value in [0, 23, 1, 0, 0] {
+    // The property set is present (0): `PropertySet` 23 v1, its entries; then the trailing int.
+    for value in [0, 23, 1, i32::from(!flags.is_empty())] {
         put_int(&mut join, value);
     }
+    if !flags.is_empty() {
+        // `ValueData` 22 v4 of type 7, a list of texts, which the client owns.
+        for value in [FLAGS, 22, 4, 7, 1, flags.len() as i32] {
+            put_int(&mut join, value);
+        }
+        for flag in flags {
+            put_string(&mut join, flag);
+        }
+    }
+    put_int(&mut join, 0);
     join
 }
 

@@ -86,6 +86,10 @@ fn native_prompt_radius_with_utf8_name_matches_full_community_packet_and_preserv
     assert_eq!(OpeningWorld::menu(&actor), vector("menu_npc"));
     actor.kind = "prop".into();
     assert_eq!(OpeningWorld::menu(&actor), vector("menu_prop"));
+    assert_eq!(OpeningWorld::page(&actor), None);
+    actor.definition_id = 920010;
+    let page = [&[107, 0, 5, 14, 0, 0, 0][..], b"StoryBook.Show", &[0, 0, 0, 0, 255, 255, 255, 255, 0]].concat();
+    assert_eq!(OpeningWorld::page(&actor), Some(page), "Hero's Journal opens the client's book");
     let mut enemy = actor.clone();
     enemy.kind = "enemy".into();
     enemy.guid += 1;

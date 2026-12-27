@@ -609,7 +609,7 @@ fn a_saved_pet_is_summoned_seen_by_two_players_and_dismissed() {
     // B owns no pet: a visible refusal, and neither A nor B sees a B-owned actor.
     raw(&mut b, &summon_request(pet_id));
     b.wait_for(T, |m| {
-        system_text(m).is_some_and(|t| t.contains("do not own"))
+        system_text(m).is_some_and(|t| t.contains("don't own"))
     })
     .unwrap_or_else(|e| panic!("B: no refusal ({e}); got {}", tail(&b)));
     assert!(

@@ -28,8 +28,6 @@ mod field_battle_fixture;
 
 /// Cooking, Forging and Smelting, rows of the client's `ActivityCategories.txt`.
 const CRAFTS: [u32; 3] = [12, 14, 21];
-/// Racing Tutorial: the lesson's popups and its track are not recovered (`kart_rows.json`).
-const RACING_TUTORIAL: u32 = 1048;
 /// Treasure War: its movie has not run in a client yet (`treasure_war.json` `open`).
 const TREASURE_WAR: u32 = 1078;
 const GARAGE: u32 = 1079;
@@ -162,9 +160,8 @@ fn each_weapon_runs_the_forging_row_the_client_names_after_it() {
     }
 }
 
-/// Only these two rows are shut for a player who has everything. The lesson is not listed, nor
-/// offered as another race's tutorial. Treasure War is the only row of its tile, so it is listed
-/// greyed. Play refuses both.
+/// Only one row is shut for a player who has everything. Treasure War is the only row of its tile,
+/// so it is listed greyed. Play refuses it.
 #[test]
 fn a_player_with_every_job_and_recipe_finds_only_treasure_war_shut() {
     let all = recipes().records.iter().filter_map(|recipe| recipe.recipe_id).collect();
@@ -177,16 +174,8 @@ fn a_player_with_every_job_and_recipe_finds_only_treasure_war_shut() {
         .map(|(id, _)| *id)
         .collect();
     assert_eq!(shut, [TREASURE_WAR]);
-    let missing: Vec<u32> = live.into_iter().filter(|id| !listed.contains_key(id)).collect();
-    assert_eq!(missing, [RACING_TUTORIAL]);
-    let out = game.handle_in_world(&REFRESH, &character(), 1_000).unwrap();
-    let rows = out.replies.iter().filter(|reply| reply.starts_with(&[167, 0, 1, 1]));
-    for row in rows.flat_map(|list| field_battle_fixture::decode_list(list)) {
-        assert_ne!(row.tutorial, RACING_TUTORIAL, "row {} offers a missing lesson", row.id);
-    }
-    for row in [RACING_TUTORIAL, TREASURE_WAR] {
-        assert!(!play(&mut game, row).changed, "row {row} starts nothing");
-    }
+    assert!(live.iter().all(|id| listed.contains_key(id)));
+    assert!(!play(&mut game, TREASURE_WAR).changed, "it starts nothing");
 }
 
 /// The client draws every tile of its `ActivityCategories.txt`. On a page without a row, PLAY! is
@@ -401,7 +390,7 @@ fn a_play_that_starts_nothing_gives_the_hud_back() {
     for stock in [&[][..], &materials] {
         let mut player = veteran(all.clone(), stock);
         let rows = joinable(&mut player);
-        for &row in rows.keys().chain(&[0, RACING_TUTORIAL, TREASURE_WAR, u32::MAX]) {
+        for &row in rows.keys().chain(&[0, TREASURE_WAR, u32::MAX]) {
             let mut game = player.clone();
             let out = play(&mut game, row);
             let starts = out.zoning.is_some()

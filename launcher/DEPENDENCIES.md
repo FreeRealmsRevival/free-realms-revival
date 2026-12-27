@@ -11,7 +11,7 @@ Windows GUI builds (W86b, 2026-10-16).
 | image | 0.25.9 | MIT OR Apache-2.0 | Decode PNG artwork and JPEG scenery frames; save renderer screenshots |
 | log | 0.4.34 | MIT OR Apache-2.0 | Opt-in eframe/glutin/winit diagnostics; already present transitively, no additional package resolved |
 | serde | 1.0.229 | MIT OR Apache-2.0 | Reuse the existing controller layout schema |
-| serde_json | 1.0.151 | MIT OR Apache-2.0 | Read existing `scripts/launcher/gamepad.json` |
+| serde_json | 1.0.157 | MIT OR Apache-2.0 | Read existing `scripts/launcher/gamepad.json` |
 
 `vendor/glutin` is glutin 0.32.3 (Apache-2.0) as published on crates.io, used through `[patch.crates-io]`, with
 one addition in `src/api/wgl/context.rs`: when the OpenGL 3.3 core context that eframe asks for is refused, and the

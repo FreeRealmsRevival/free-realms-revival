@@ -1,5 +1,6 @@
 //! `Assets_NNN.pack`: a chain of big-endian directory blocks (`next block`, `count`, then
 //! `name length, name, offset, length, crc` per file). Names compare without case.
+#[cfg_attr(target_family = "wasm", allow(unused_imports))]
 use crate::{Error, Reader, Result, reader::latin1};
 use std::{
     collections::{HashMap, HashSet},
@@ -45,16 +46,35 @@ impl Entries {
     }
 }
 
+#[cfg(not(target_family = "wasm"))]
+type Stored = File;
+/// A web page has no files: `mobile/web` brings its own along.
+#[cfg(target_family = "wasm")]
+type Stored = std::io::Cursor<Vec<u8>>;
+
 /// Every pack in one folder. Reading is safe from any thread.
 pub struct Packs {
     root: PathBuf,
-    files: Vec<Mutex<File>>,
+    files: Vec<Mutex<Stored>>,
     entries: Entries,
 }
 
 impl Packs {
+    /// These files, by name.
+    #[cfg(target_family = "wasm")]
+    pub fn of(files: impl IntoIterator<Item = (String, Vec<u8>)>) -> Self {
+        let mut packs = Self { root: PathBuf::new(), files: Vec::new(), entries: Entries::default() };
+        for (name, bytes) in files {
+            let entry = Entry { pack: packs.files.len(), offset: 0, length: bytes.len() as u32 };
+            packs.entries.found.insert(name.to_lowercase(), entry);
+            packs.files.push(Mutex::new(Stored::new(bytes)));
+        }
+        packs
+    }
+
     /// Index `Assets*.pack` and the card game's `assetpack*.pack` under `root`, without the launcher's
     /// `.stock` copies. When a name is in two packs the first one wins.
+    #[cfg(not(target_family = "wasm"))]
     pub fn open(root: &Path) -> Result<Self> {
         let io = |e: std::io::Error| Error::Io(format!("{}: {e}", root.display()));
         let mut paths: Vec<PathBuf> = std::fs::read_dir(root)
@@ -142,6 +162,7 @@ impl Packs {
     }
 }
 
+#[cfg(not(target_family = "wasm"))]
 fn directory(file: &mut File, mut entry: impl FnMut(String, u32, u32)) -> Result<()> {
     let io = |e: std::io::Error| Error::Io(e.to_string());
     let size = file.metadata().map_err(io)?.len();

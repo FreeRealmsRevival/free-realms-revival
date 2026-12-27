@@ -7,7 +7,7 @@ use super::super::t020_group_routing::{
 use super::*;
 use osfr_tools::{
     group_play::GroupPlay,
-    player_radial::{GROUP_ENTRY_ID, PublicLook},
+    player_radial::{DUEL_ENTRY_ID, GROUP_ENTRY_ID, PublicLook},
     world::InstanceKind,
 };
 
@@ -57,8 +57,8 @@ fn pb2_invite_to_group_from_the_player_wheel_forms_a_party() {
     assert_eq!(&wheel[..4], &[26, 0, 9, 0]);
     assert_eq!(
         i32_at(wheel, 13),
-        1,
-        "Invite to Group is the only entry that works here"
+        2,
+        "Invite to Group and Duel are the entries that work here"
     );
     // The row: id, icon 136 (`icon_UI_context_group_add01_64.dds`), label 3372.
     assert_eq!(
@@ -82,8 +82,10 @@ fn pb2_invite_to_group_from_the_player_wheel_forms_a_party() {
         "one party"
     );
 
-    // B is grouped now: the wheel offers nothing, and a replayed choice is refused silently.
-    assert!(route_server(&mut server, keys[0], &select(a, b)).is_empty());
+    // B is grouped now: the wheel offers only the duel, and a replayed choice is refused silently.
+    let menu = route_server(&mut server, keys[0], &select(a, b));
+    let wheel = inner(&menu[0]);
+    assert_eq!([i32_at(wheel, 13), i32_at(wheel, 17)], [1, DUEL_ENTRY_ID]);
     assert!(route_server(&mut server, keys[0], &choice(b, GROUP_ENTRY_ID)).is_empty());
     drop(server);
     let _ = fs::remove_dir_all(scratch);

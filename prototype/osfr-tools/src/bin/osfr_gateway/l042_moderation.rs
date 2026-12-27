@@ -9,7 +9,7 @@ use osfr_tools::account_store::{AccountRole, AccountStoreLock};
 use osfr_tools::moderation::{Command, MAX_MINUTES, Sanctions, UNTIL_LIFTED, run, unix_now};
 
 pub(crate) const HANDOFF: &[u8] = b"l042-synthetic-handoff-key";
-pub(crate) const MUTED: &str = "cannot chat right now";
+pub(crate) const MUTED: &str = "can't chat right now";
 const DENIED: &str = "authorized account role";
 
 /// One account and one character each: account id = index + 1, character guid = index + 101.
@@ -192,6 +192,14 @@ impl Rig {
     /// A new connection binds `index`'s character with a valid ticket and enters the world.
     /// A refused binding ends the session through the production close path.
     pub(crate) fn join(&mut self, index: usize) -> Result<SessionKey, String> {
+        let key = self.start_loading(index)?;
+        self.send(key, &wrap_application(&[10, 0]))?;
+        self.drain(key);
+        Ok(key)
+    }
+
+    /// The same up to the loading screen.
+    fn start_loading(&mut self, index: usize) -> Result<SessionKey, String> {
         self.next += 1;
         let id = 7_000 + self.next;
         let peer: SocketAddr = format!("127.0.0.1:{}", 30_000 + id).parse().unwrap();
@@ -225,8 +233,7 @@ impl Rig {
         );
         let result = self
             .send(key, &bind(guid(index), &ticket))
-            .and_then(|()| self.send(key, &wrap_application(&[13, 0])))
-            .and_then(|()| self.send(key, &wrap_application(&[10, 0])));
+            .and_then(|()| self.send(key, &wrap_application(&[13, 0])));
         if let Err(error) = result {
             let session = self.server.sessions.remove(&key).unwrap();
             self.server.end_session(key, session, &error);
@@ -273,6 +280,18 @@ impl Rig {
         let session = self.server.sessions.get_mut(&key).unwrap();
         let receiver = self.receivers.entry(key).or_insert_with(test_support::receiver);
         test_support::read_all(session, receiver, self.server.start)
+    }
+
+    /// What the last session to end was told as it went (`farewell`).
+    pub(crate) fn farewell(&mut self, key: SessionKey) -> String {
+        let (_, mut session) = self.server.parting.pop().expect("nobody was told anything");
+        let receiver = self.receivers.entry(key).or_insert_with(test_support::receiver);
+        let told = test_support::read_all(&mut session, receiver, self.server.start);
+        let packet = told.iter().rev().find_map(|message| {
+            let at = message.windows(2).position(|bytes| bytes == [81, 0])?;
+            Some(String::from_utf8(message[at + 6..].to_vec()).unwrap())
+        });
+        packet.expect("no farewell packet")
     }
 
     pub(crate) fn live(&self, key: SessionKey) -> bool {
@@ -348,8 +367,8 @@ fn moderator_cannot_target_admin_moderator_or_self() {
     let [ada, mo, mia] = [ADA, MO, MIA].map(|index| rig.join(index).unwrap());
     let before = fs::read(files.store()).unwrap();
     for (target, refusal) in [
-        ("Ada Admin", "equal to or above yours"),
-        ("Mia Moderator", "equal to or above yours"),
+        ("Ada Admin", "the same as yours or higher"),
+        ("Mia Moderator", "the same as yours or higher"),
         ("Mo Moderator", "your own account"),
     ] {
         for action in ["mute", "ban", "kick"] {
@@ -410,8 +429,8 @@ fn moderation_refusals_change_nothing() {
         (mo, "realm ban Pip Player 4294967296", "minutes must be"),
         (mo, "realm kick Pip Player 5", "Usage:"),
         (mo, "realm mute", "Usage:"),
-        (mo, "realm unmute Pip Player", "not muted"),
-        (mo, "realm unban Pip Player", "not banned"),
+        (mo, "realm unmute Pip Player", "isn't muted"),
+        (mo, "realm unban Pip Player", "isn't banned"),
     ] {
         assert!(said(&rig.command(actor, text), refusal), "{text}");
         assert_eq!(fs::read(files.store()).unwrap(), before, "{text}");
@@ -503,11 +522,11 @@ fn mute_blocks_chat_and_survives_relog() {
     assert!(files.sanctions(PIP).muted_until.is_some());
     rig.say(pip, &chat_on(0, "l042 after expiry"));
     assert!(said(&rig.drain(mo), "l042 after expiry"));
-    // An expired mute is "not muted" and the command changes nothing.
+    // An expired mute is "isn't muted" and the command changes nothing.
     let before = fs::read(&store).unwrap();
     assert!(said(
         &rig.command(mo, "realm unmute Pip Player"),
-        "not muted"
+        "isn't muted"
     ));
     assert_eq!(fs::read(&store).unwrap(), before);
     // (R) An unreadable account store refuses chat, as it drops the role to player.
@@ -515,6 +534,33 @@ fn mute_blocks_chat_and_survives_relog() {
     assert!(said(&rig.say(mo, &chat_on(0, "l042 unreadable")), MUTED));
     fs::write(&store, &before).unwrap();
     assert!(!said(&rig.say(mo, &chat_on(0, "l042 readable")), MUTED));
+}
+
+/// The client cannot show its box before it is in the world, so the kick waits for that, but not for ever.
+#[test]
+fn a_kick_waits_until_the_client_has_loaded() {
+    if !super::super::tests::test_support::bin_test_target("l042") {
+        return;
+    }
+    let files = Files::new("loading");
+    let mut rig = Rig::new(&files);
+    let mo = rig.join(MO).unwrap();
+    for loads in [true, false] {
+        let pip = rig.start_loading(PIP).unwrap();
+        assert!(said(&rig.command(mo, "realm kick Pip Player"), "Player kicked."));
+        rig.step();
+        assert!(rig.server.sessions.contains_key(&pip), "still loading");
+        rig.say(pip, &chat_on(0, "l042 while kicked"));
+        assert!(!said(&rig.drain(mo), "l042 while kicked"));
+        if loads {
+            rig.send(pip, &wrap_application(&[10, 0])).unwrap();
+        } else {
+            rig.server.sessions.get_mut(&pip).unwrap().waited_for_loading();
+        }
+        rig.step();
+        assert!(!rig.server.sessions.contains_key(&pip));
+        assert_eq!(rig.farewell(pip), "The host removed you.");
+    }
 }
 
 #[test]
@@ -537,6 +583,7 @@ fn ban_kicks_only_the_target() {
     assert!(!rig.server.sessions.contains_key(&pip));
     assert!([ada, mo, bea].iter().all(|key| rig.live(*key)));
     assert!(!rig.server.world.active_sessions.contains_key(&guid(PIP)));
+    assert_eq!(rig.farewell(pip), "The host banned you for 30 minutes.");
     // The close path saved the kicked character.
     assert!(character_state_path(&files.dir().join("state.json"), guid(PIP)).is_file());
 
@@ -573,6 +620,7 @@ fn ban_kicks_only_the_target() {
     ));
     rig.step();
     assert!(!rig.server.sessions.contains_key(&pip));
+    assert_eq!(rig.farewell(pip), "The host removed you.");
     assert!([ada, mo, bea].iter().all(|key| rig.live(*key)));
     let pip = rig.join(PIP).unwrap();
     assert!(rig.live(pip));
@@ -585,9 +633,98 @@ fn ban_kicks_only_the_target() {
     rig.step();
     assert!(said(
         &rig.command(mo, "realm kick Bea Builder"),
-        "not online"
+        "isn't online"
     ));
     assert_eq!(files.audit().len(), rows + 1);
+}
+
+/// "Your progress is saved" is said only to a player whose character is on disk.
+#[test]
+fn a_closing_host_says_whether_the_save_worked() {
+    if !super::super::tests::test_support::bin_test_target("l042") {
+        return;
+    }
+    let files = Files::new("closing");
+    let mut rig = Rig::new(&files);
+    let [mo, pip] = [MO, PIP].map(|index| rig.join(index).unwrap());
+    let end = |rig: &mut Rig, key| {
+        let session = rig.server.sessions.remove(&key).unwrap();
+        rig.server.end_closed(key, session);
+        rig.farewell(key)
+    };
+    assert_eq!(end(&mut rig, mo), "The host closed this world. Your progress is saved.");
+    assert!(character_state_path(&files.dir().join("state.json"), guid(MO)).is_file());
+    // A folder in the place of the file: this save fails.
+    let path = character_state_path(&files.dir().join("state.json"), guid(PIP));
+    let _ = fs::remove_file(&path);
+    fs::create_dir_all(path.join("in the way")).unwrap();
+    assert_eq!(end(&mut rig, pip), "The host closed this world. Your last few actions couldn't be saved.");
+    // The farewells end by themselves, so a stop is not held up.
+    rig.server.shutdown().unwrap_err();
+    assert!(rig.server.parting.is_empty());
+}
+
+/// A client that was behind first has to say what it got; the farewell waits behind that.
+#[test]
+fn a_parting_client_can_still_acknowledge() {
+    if !super::super::tests::test_support::bin_test_target("l042") {
+        return;
+    }
+    let files = Files::new("behind");
+    let mut rig = Rig::new(&files);
+    let [mo, pip] = [MO, PIP].map(|index| rig.join(index).unwrap());
+    // More than the sender lets out before it hears of the first ones.
+    for _ in 0..60 {
+        let session = rig.server.sessions.get_mut(&pip).unwrap();
+        session.queue_shared_message(&wrap_application(&[0; 400])).unwrap();
+    }
+    rig.server.sessions.get_mut(&pip).unwrap().kicked = true;
+    test_support::step(&mut rig.server).unwrap();
+    assert!(!rig.server.parting_answers(mo.peer, &[0, 21, 1]), "still playing");
+    assert!(rig.server.parting_answers(pip.peer, &[0, 21, 1]), "damaged, and ignored");
+    let deadline = Instant::now() + Duration::from_secs(20);
+    let mut told = Vec::new();
+    while !rig.server.parting[0].1.sender.is_idle() {
+        assert!(Instant::now() < deadline, "the farewell never came");
+        std::thread::sleep(Duration::from_millis(5));
+        let now = rig.now();
+        let session = &mut rig.server.parting[0].1;
+        let receiver = rig.receivers.get_mut(&pip).unwrap();
+        for wire in session.sender.poll(now).unwrap() {
+            let packet = session.codec.decode(&wire).unwrap();
+            if matches!(packet.opcode, RELIABLE_DATA | RELIABLE_FRAGMENT) {
+                told.extend(receiver.receive(&packet).unwrap().messages);
+            }
+        }
+        let last = receiver.next_sequence().wrapping_sub(1).to_be_bytes();
+        let ack = session.codec.encode(CUMULATIVE_ACK, &last).unwrap();
+        assert!(rig.server.parting_answers(pip.peer, &ack));
+    }
+    assert!(told.last().unwrap().ends_with(b"The host removed you."));
+    rig.server.flush_parting();
+    assert!(rig.server.parting.is_empty(), "heard, so not said again");
+}
+
+/// The saves of a full server take longer than one goodbye is resent, and only then it reads answers.
+#[test]
+fn a_goodbye_outlasts_the_other_players_saves() {
+    if !super::super::tests::test_support::bin_test_target("l042") {
+        return;
+    }
+    let files = Files::new("slow-saves");
+    let mut rig = Rig::new(&files);
+    let keys = [MO, PIP].map(|index| rig.join(index).unwrap());
+    for key in keys {
+        let session = rig.server.sessions.remove(&key).unwrap();
+        rig.server.end_closed(key, session);
+        std::thread::sleep(Duration::from_millis(1_100));
+    }
+    rig.server.flush_parting();
+    assert_eq!(rig.server.parting.len(), 2, "both wait for the end of the saves");
+    let began = Instant::now();
+    rig.server.finish_parting();
+    assert!(began.elapsed() >= Duration::from_millis(900), "a full second for everybody");
+    assert!(began.elapsed() < Duration::from_secs(10), "and no more, though nobody answers");
 }
 
 /// A player whose spare slot holds a look-alike of their own name ("Quill Zed" "Vox" and

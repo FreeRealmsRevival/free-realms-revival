@@ -98,7 +98,7 @@ const BIXIE_FIELD_GUIDS: [u64; 3] = [131000102007, 131000102008, 131000102009];
 /// The designated five-battle roster from `field_battle_roster`; the new row
 /// is deliberately not part of it.
 const TASK_ROSTER: [u32; 5] = [96, 12301, 12302, 12310, 12311];
-const REFUSAL_PRIZE: &str = "one of its rewards cannot be granted";
+const REFUSAL_PRIZE: &str = "a problem with one of its rewards";
 /// 41/114 header fields (the rest is read the client's way, `encounter_card::read_card`).
 const DETAILS_ID: usize = 4;
 const DETAILS_INSTANCE: usize = 8;
@@ -633,7 +633,7 @@ fn refusals_leave_everything_unchanged() {
     let unknown = send(&mut gateway, &portal_play(0x00ff_ffff), 430);
     assert!(!unknown.began_zoning && !unknown.state_changed);
     assert!(
-        chat_text(&unknown).contains("That activity is not available."),
+        chat_text(&unknown).contains("That activity isn't available."),
         "{}",
         chat_text(&unknown)
     );
@@ -1112,7 +1112,7 @@ fn the_portal_row_applies_the_same_gates() {
     let refused = send(&mut gateway, &portal_play(BIXIE_HIVE_ROW), 300);
     assert!(!refused.began_zoning && !refused.state_changed);
     assert!(
-        chat_text(&refused).contains("Switch to a combat job before starting a battle."),
+        chat_text(&refused).contains("Switch to a combat job before you start a battle."),
         "{}",
         chat_text(&refused)
     );

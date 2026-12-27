@@ -38,6 +38,34 @@ fn with_coins(session: &mut Session, coins: u32) -> InventoryState {
     state
 }
 
+/// The snapshot with one lot on which a watered crop grows.
+fn with_farm(mut snapshot: osfr_tools::game_store::Snapshot) -> osfr_tools::game_store::Snapshot {
+    use osfr_tools::farm::{Bed, Farm};
+    let bed = Bed { crop: 2, points: 40, watered: true, fallow: false };
+    let lot = osfr_tools::housing::LotSnapshot {
+        owner_guid: snapshot.character.guid,
+        property_id: 34,
+        lot_guid: 0xA,
+        zone_id: 34,
+        name_id: 1,
+        max_fixtures: 1,
+        max_landmarks: 0,
+        count: 0,
+        build_areas: Vec::new(),
+        fixtures: Vec::new(),
+        surfaces: Default::default(),
+        farm: Some(Farm { farm_points: 30, seen: 1_000, beds: [(7, bed)].into() }),
+        permissions: Vec::new(),
+        locked: false,
+        options: Default::default(),
+    };
+    snapshot.gameplay.as_mut().unwrap().housing = Some(osfr_tools::housing_service::HousingServiceState {
+        schema_version: osfr_tools::housing_service::SERVICE_SCHEMA_VERSION,
+        lots: vec![lot],
+    });
+    snapshot
+}
+
 /// A gives B 10 coins.
 fn settlement(a: &InventoryState, b: &InventoryState) -> TradeSettlement {
     let side = |guid, before: &InventoryState, delta: i64| {
@@ -175,7 +203,7 @@ fn finish_a_trade_killed_after(saves_written: usize) {
         .iter()
         .map(|party| TradeJournalEntry {
             path: party.state_path.clone(),
-            snapshot: party.gateway.snapshot(),
+            snapshot: with_farm(party.gateway.snapshot()),
         })
         .collect();
     let written = serde_json::to_value(&journal).unwrap();
@@ -201,6 +229,14 @@ fn finish_a_trade_killed_after(saves_written: usize) {
     let saved: serde_json::Value =
         serde_json::from_slice(&fs::read(&a.state_path).unwrap()).unwrap();
     assert_eq!(saved["pets"], roster, "the journal carried the roster");
+    for (party, entry) in [&a, &b].iter().zip(&journal) {
+        let read = osfr_tools::game_store::read_snapshot(&party.state_path).unwrap();
+        let farm = |snapshot: &osfr_tools::game_store::Snapshot| {
+            snapshot.gameplay.as_ref().unwrap().housing.as_ref().unwrap().lots[0].farm.clone()
+        };
+        assert!(farm(&read).is_some_and(|farm| farm.beds[&7].crop == 2));
+        assert_eq!(farm(&read), farm(&entry.snapshot), "the journal carried the farm");
+    }
     assert!(
         leftovers(dir.path()).is_empty(),
         "{:?}",

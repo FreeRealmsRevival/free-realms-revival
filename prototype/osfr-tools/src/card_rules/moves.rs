@@ -1,6 +1,6 @@
 //! Cards on their way: drawn, turned up as points or flips, moved, and gone to the discards.
 use super::{
-    run::{DRAWING, Done, Run, SCORING, Stop, event, key, lasts, player, slot},
+    run::{DRAWING, Done, Run, SCORING, Stop, WATCHER, event, key, lasts, player, slot},
     world::{
         CANNOT_BE_DESTROYED, Env, PLAYER_CANNOT_SCORE, READY, SAVED, SAVED_FROM_CHASE, SCORES_ITSELF,
         pile, prop, setting,
@@ -41,7 +41,9 @@ impl Run {
         let cards: Vec<i32> = (0..count).map_while(|_| self.take(seat, hand)).collect();
         for card in &cards {
             self.introduce(seat, *card);
-            self.name_to(1 - seat, *card);
+            for other in [1 - seat, WATCHER] {
+                self.name_to(other, *card);
+            }
         }
         self.keep_stand_ins();
         self.say_all(wire::drawn(player(seat), self.game, count as i32, &cards, place));
@@ -53,8 +55,9 @@ impl Run {
         let card = self.take(seat, to)?;
         self.world.set.insert((card, mark), 1);
         self.open.insert(card);
-        self.introduce(0, card);
-        self.introduce(1, card);
+        for window in [0, 1, WATCHER] {
+            self.introduce(window, card);
+        }
         Some(card)
     }
 
@@ -125,6 +128,7 @@ impl Run {
         if self.spared(card) {
             return Ok(());
         }
+        self.note_destroyed(card);
         self.happens(event::DESTROYED, card, card, None)?;
         self.discard(card)
     }

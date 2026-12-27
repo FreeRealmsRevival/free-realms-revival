@@ -280,7 +280,7 @@ impl MysteryChests {
             };
             match open_gift(inventory, instance, prize, player_guid) {
                 Ok(Some(staged)) => {
-                    lines.push(format!("You open the {name}."));
+                    lines.push(format!("You opened the {name}."));
                     replies.extend(staged.1);
                     *inventory = staged.0;
                 }
@@ -288,7 +288,7 @@ impl MysteryChests {
                     lines.push(format!("Make room in your bag to open your {name}."));
                     break;
                 }
-                Err(error) => lines.push(format!("Your {name} could not be opened: {error}.")),
+                Err(error) => lines.push(format!("Couldn't open your {name}: {error}.")),
             }
         }
         (replies, lines)
@@ -374,7 +374,7 @@ impl MysteryChests {
             let reply = match request {
                 Request::Check(_) => mystery_chest::check_reply(id, false),
                 Request::Use(_) => {
-                    chat::system("Opening requires an owned Mystery Chest and Mystery Key.")
+                    chat::system("You need a Mystery Chest and a Mystery Key to open it.")
                 }
             };
             return Ok(InventoryOutcome {
@@ -394,14 +394,14 @@ impl MysteryChests {
         };
         if matches!(request, Request::Use(_)) && confirmed != Some(pair) {
             return Ok(InventoryOutcome {
-                replies: vec![chat::system("Confirm the Mystery Chest before opening it.")],
+                replies: vec![chat::system("Confirm that you want to open the Mystery Chest first.")],
                 ..InventoryOutcome::default()
             });
         }
         let prizes = &self.rewards[&chest.definition_id];
         if !prizes.iter().any(|prize| prize.fits(member, gender)) {
             return Ok(InventoryOutcome {
-                replies: vec![chat::system("Nothing in this Mystery Chest can be yours.")],
+                replies: vec![chat::system("There's nothing in this Mystery Chest that you can have.")],
                 ..InventoryOutcome::default()
             });
         }

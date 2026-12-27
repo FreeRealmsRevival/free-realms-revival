@@ -12,7 +12,7 @@ impl Gameplay {
             }
             Err(error) => out
                 .replies
-                .push(chat::system(&format!("Cannot do that yet: {error}"))),
+                .push(chat::system(&format!("Can't do that yet: {error}"))),
         }
         Ok(())
     }
@@ -50,7 +50,7 @@ impl Gameplay {
                     }
                 }
                 Err(error) => out.replies.push(chat::system(&format!(
-                    "Cannot collect this reward yet: {error}. Quest reward remains pending."
+                    "Can't collect this reward yet: {error}. It's still waiting for you."
                 ))),
             }
         }

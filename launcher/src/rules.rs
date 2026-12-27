@@ -86,7 +86,7 @@ impl Rules {
         if !gifts.is_empty() {
             parts.push(format!("Start with {}", gifts.join(" and ")));
         } else if self.starting_coins == Some(0) {
-            parts.push("Fresh start".to_owned());
+            parts.push("Everyone starts fresh".to_owned());
         }
         for (rate, what) in [(self.coin_rate, "coins"), (self.xp_rate, "XP")] {
             if rate != 100 {
@@ -110,7 +110,7 @@ mod tests {
         let rules = Rules::read(&said()).unwrap();
         assert_eq!(rules.json(), said());
         assert_eq!(rules.label(), "Cheats have been used \u{b7} Start with 500 coins \u{b7} 2.5x XP");
-        assert_eq!(Rules::usual(false).label(), "No cheats \u{b7} Fresh start");
+        assert_eq!(Rules::usual(false).label(), "No cheats \u{b7} Everyone starts fresh");
         assert_eq!(Rules::read(&Rules::usual(true).json()), Some(Rules::usual(true)));
         let mut newer = said();
         newer["something_new"] = json!("x");

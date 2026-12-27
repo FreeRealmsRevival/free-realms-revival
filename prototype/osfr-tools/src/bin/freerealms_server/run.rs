@@ -564,6 +564,9 @@ fn login_arguments(world: &World, config: &Config, mods: &[PathBuf], look_packs:
             "--listing-key-file".into(),
             path(world.key("listing.key")),
         ]);
+        if config.listed {
+            arguments.push("--listed".into());
+        }
     }
     network(config, &mut arguments);
     arguments
@@ -600,7 +603,7 @@ fn readable(line: &str, event: &Value) -> Option<String> {
             "the memory is nearly used up with {} players: new ones are turned away until there is room. Set max_players lower, or use a computer with more memory", event["players"]
         )),
         "server_has_little_memory" => Some(format!(
-            "this computer has hardly any memory left with only {} players. Use one with at least 2 GB, or the system may end the server", event["players"]
+            "this computer has almost no memory left with only {} players. Use one with at least 2 GB, or the system may stop the server", event["players"]
         )),
         "server_has_memory_again" => Some("there is memory for new players again".into()),
         "server_busy_over" => Some(format!("the load is ordinary again ({} players): new ones can join", event["players"])),
@@ -610,7 +613,11 @@ fn readable(line: &str, event: &Value) -> Option<String> {
         )),
         "login_turned_away" => Some(format!("a player was turned away at the login: all {} places are taken (max_players in server.conf)", event["places"])),
         "admission_refused" => Some(format!("turned away {} connection attempts{reason}", event["count"])),
-        "card_unavailable" => Some("the card game is off, because another program, or Windows itself, keeps its port".into()),
+        "card_unavailable" => Some(format!(
+            "card games are off because Windows or another program is using TCP port {}. They start by themselves once it's free",
+            event["port"].as_u64().unwrap_or(17782)
+        )),
+        "card_listening" => Some("card games are on".into()),
         "player_reports_numbers_unchecked" => Some(format!(
             "the account numbers in the player reports could not be checked{reason}: after an old backup, look at the characters before you ban by number"
         )),
@@ -728,6 +735,10 @@ mod tests {
         let accounts = |text: &str| login_arguments(&world, &Config::parse(text).unwrap(), &[], None).join(" ");
         assert!(!accounts("").contains("--new-accounts-per-address"));
         assert!(accounts("new_accounts_per_address = 12").contains("--new-accounts-per-address 12"));
+        assert!(accounts("access = public\naddress = 8.8.4.4\nlisted = yes").contains("--listed"));
+        for quiet in ["access = public\naddress = 8.8.4.4", "listed = yes"] {
+            assert!(!accounts(quiet).contains("--listed"), "{quiet}");
+        }
         let usual = gateway_arguments(&world, &Config::default(), &[], 1);
         assert!(!usual.iter().any(|a| osfr_tools::server_rules::FLAGS.contains(&a.as_str())));
         let config = Config::parse("cheats = on\nstarting_coins = 500\nxp_rate = 200").unwrap();
@@ -744,6 +755,8 @@ mod tests {
         let removed = line(json!({"event": "field_player_removed", "guid": 7, "character": null, "instance": 0, "reason": "internal_error"}));
         assert_eq!(removed.unwrap(), "character 7 was sent out, because something of theirs broke the shared area 0 (internal_error)");
         assert_eq!(line(json!({"event": "account_enrolled", "account_id": 3, "peer": "203.0.113.9"})).unwrap(), "a new account was made (number 3)");
+        let cards = line(json!({"event": "card_unavailable", "port": 17782, "reason": "in use"})).unwrap();
+        assert!(cards.contains("card games are off") && cards.contains("TCP port 17782"), "{cards}");
         let held = line(json!({"event": "new_account_held", "listed": false}));
         assert_eq!(held.unwrap(), "a new player has to wait: too many new accounts from their internet connection (new_accounts_per_address in server.conf)");
         let hostile = line(json!({"event": "arena_faulted", "reason": "\u{1b}[31mBob\n"})).unwrap();

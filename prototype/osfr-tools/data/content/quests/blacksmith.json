@@ -6,8 +6,33 @@
       "title_string_id": 46167,
       "giver_npc_id": 9000000207,
       "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 46174,
+          "npc_id": 9000000206,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 46174, 46166: Smitty in Snowhill."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's reward; it pays the usual few coins of the live client-only quests."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -26,23 +51,18 @@
           "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
+          "kind": "client",
+          "evidence": "Global.Text 46166, 46167 and 46174: Steelbloom's offer, title and summary."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) No closing line: stock client line 416261 'Thanks for helping us!'."
         }
       ],
-      "enabled": false
+      "enabled": true,
+      "intro_text_string_id": 46166,
+      "description_string_id": 46174,
+      "end_text_string_id": 416261
     },
     {
       "id": 3020002,
@@ -3772,9 +3792,87 @@
       "id": 3020035,
       "title_string_id": 439714,
       "giver_npc_id": 9000000179,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "prerequisite_quest_ids": [
+        3020034
+      ],
+      "objectives": [
+        {
+          "kind": "gather_resource",
+          "id": 1,
+          "text_string_id": 439764,
+          "resource_id": 2740,
+          "quantity": 10,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 439764/439765: Collect Tin Ore from Sunstone Valley."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The client gives no amount. Ten ores as in Grunt Work, five samples of each kind."
+            }
+          ]
+        },
+        {
+          "kind": "collect_item",
+          "id": 2,
+          "text_string_id": 439766,
+          "item_id": 96000010,
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 439766/439767: Collect Manguana Tribal Necklaces from the Manguana in Sunstone Valley."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The client gives no amount. Ten ores as in Grunt Work, five samples of each kind."
+            }
+          ]
+        },
+        {
+          "kind": "collect_item",
+          "id": 3,
+          "text_string_id": 439768,
+          "item_id": 96000011,
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 439768/439769: Empowered Skullz Armor Samples from the Skullz Brawlers in the Manguana region of Sunstone Valley."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The client gives no amount. Ten ores as in Grunt Work, five samples of each kind."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 439770,
+          "npc_id": 9000000179,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 439770: Return to Red Stonehammer."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this client-only quest's reward; Blacksmith: Can We Build It? pays the usual few coins."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -3794,10 +3892,6 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
@@ -3806,17 +3900,18 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) After Breaking a Sweat, the order of the client's string table. Can We Build It? stays open without it, so nobody who already has that quest loses it."
         }
       ],
       "description_string_id": 439715,
       "intro_text_string_id": 439713,
       "end_text_string_id": 439716,
-      "enabled": false
+      "enabled": true,
+      "job": 16
     },
     {
       "id": 3020036,
@@ -3924,9 +4019,87 @@
       "id": 3020037,
       "title_string_id": 439722,
       "giver_npc_id": 9000000179,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "prerequisite_quest_ids": [
+        3020036
+      ],
+      "objectives": [
+        {
+          "kind": "gather_resource",
+          "id": 1,
+          "text_string_id": 439782,
+          "resource_id": 2741,
+          "quantity": 10,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 439782/439783: Collect Iron Ore from Sunstone Valley."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The client gives no amount. Ten ores as in Grunt Work, five samples of each kind."
+            }
+          ]
+        },
+        {
+          "kind": "collect_item",
+          "id": 2,
+          "text_string_id": 439784,
+          "item_id": 96000012,
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 439784/439785: Collect Robgoblin Shiny's from Robgoblins in the Scrap Yard of Sunstone Valley."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The client gives no amount. Ten ores as in Grunt Work, five samples of each kind."
+            }
+          ]
+        },
+        {
+          "kind": "gather_resource",
+          "id": 3,
+          "text_string_id": 439786,
+          "resource_id": 910227,
+          "quantity": 10,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 439786/439787: Collect Sunstones from Mining Veins in Sunstone Valley."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The client gives no amount. Ten ores as in Grunt Work, five samples of each kind."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 439788,
+          "npc_id": 9000000193,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 439788: Speak with the Robgoblin Scrapsmith. The end text 439724 is Crackle's, and Crackle gives the next quest, From Scraps to Iron."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this client-only quest's reward; Blacksmith: From Scraps to Iron pays the usual few coins."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -3950,10 +4123,6 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
@@ -3962,17 +4131,18 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) After Can We Build It?, whose end text names the Robgoblin scraps."
         }
       ],
       "description_string_id": 439723,
       "intro_text_string_id": 439721,
       "end_text_string_id": 439724,
-      "enabled": false
+      "enabled": true,
+      "job": 16
     },
     {
       "id": 3020038,
@@ -4092,9 +4262,87 @@
       "id": 3020039,
       "title_string_id": 439738,
       "giver_npc_id": 9000000179,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "prerequisite_quest_ids": [
+        3020040
+      ],
+      "objectives": [
+        {
+          "kind": "gather_resource",
+          "id": 1,
+          "text_string_id": 440037,
+          "resource_id": 2743,
+          "quantity": 10,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 440037."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The client gives no amount. Ten ores as in Grunt Work, five of each kind of drop as in Crackin' Skullz."
+            }
+          ]
+        },
+        {
+          "kind": "gather_resource",
+          "id": 2,
+          "text_string_id": 440042,
+          "resource_id": 910227,
+          "quantity": 10,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 440042."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The client gives no amount. Ten ores as in Grunt Work, five of each kind of drop as in Crackin' Skullz."
+            }
+          ]
+        },
+        {
+          "kind": "collect_item",
+          "id": 3,
+          "text_string_id": 440044,
+          "item_id": 96000014,
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 440044, 439739: search the Skullz camp for supplies."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The client gives no amount. Ten ores as in Grunt Work, five of each kind of drop as in Crackin' Skullz."
+            }
+          ]
+        },
+        {
+          "kind": "complete_dungeon",
+          "id": 4,
+          "text_string_id": 440046,
+          "encounter_id": 14154,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 440046, 440036: defeat Jarvus."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's reward; it pays the usual few coins of the live client-only quests."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -4110,29 +4358,22 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439737 to 439740: offer, title, summary and ending."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) After the quest 3020040, whose texts stand directly before these."
         }
       ],
       "description_string_id": 439739,
       "intro_text_string_id": 439737,
       "end_text_string_id": 439740,
-      "enabled": false
+      "enabled": true,
+      "job": 16
     },
     {
       "id": 3020040,
@@ -4369,10 +4610,105 @@
     {
       "id": 3020042,
       "title_string_id": 439730,
-      "giver_npc_id": 9000000516,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "giver_npc_id": 9000000179,
+      "prerequisite_quest_ids": [
+        3020038
+      ],
+      "objectives": [
+        {
+          "kind": "gather_resource",
+          "id": 1,
+          "text_string_id": 440003,
+          "resource_id": 2742,
+          "quantity": 10,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 440003, 440004: Silver Ore from the Drake Boneyard."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The client gives no amount. Ten ores as in Grunt Work, five of each kind of drop as in Crackin' Skullz."
+            }
+          ]
+        },
+        {
+          "kind": "gather_resource",
+          "id": 2,
+          "text_string_id": 440005,
+          "resource_id": 910227,
+          "quantity": 10,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 440005, 440006: Sunstones from the Sunstone Silver Veins in the Drake Boneyard."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The client gives no amount. Ten ores as in Grunt Work, five of each kind of drop as in Crackin' Skullz."
+            }
+          ]
+        },
+        {
+          "kind": "collect_item",
+          "id": 3,
+          "text_string_id": 440007,
+          "item_id": 96000013,
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 440007, 440008: Drake Dust from the drakes in the Drake Boneyard."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The client gives no amount. Ten ores as in Grunt Work, five of each kind of drop as in Crackin' Skullz."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 4,
+          "text_string_id": 440009,
+          "node_type": "quest-skullz-tags",
+          "quantity": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 440009, 440011: Skullz Tag; 439732: Jarvus's camp was covered in them."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Three; the client gives no amount."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 440012,
+          "npc_id": 9000000179,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 440012."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this client-only quest's reward; Blacksmith: Good Ol' Sunstones pays the usual few coins."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -4388,33 +4724,26 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) giver name is unresolved or ambiguous; see npcs_unresolved.json for the explicit reference and reason"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440012 returns to Red Stonehammer, and 439731 names her as the one who asks."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) After From Scraps to Iron, whose title stands before this one in the client's string table."
         }
       ],
       "description_string_id": 439731,
       "intro_text_string_id": 439729,
       "end_text_string_id": 439732,
-      "enabled": false
+      "enabled": true,
+      "job": 16
     },
     {
       "id": 3958710,

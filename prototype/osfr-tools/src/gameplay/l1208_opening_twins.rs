@@ -58,6 +58,28 @@ fn status(game: &Gameplay, quest_id: u32) -> Option<QuestStatus> {
     engine.progress(quest_id).map(|p| p.status.clone())
 }
 
+/// A save that holds `quest_id` with nothing done yet.
+fn taken(quest_id: u32, goals: usize, selected_quest_id: Option<u32>) -> QuestState {
+    let active = QuestProgress { status: QuestStatus::Active, counts: vec![0; goals] };
+    let quests = BTreeMap::from([(quest_id, active)]);
+    QuestState {
+        version: 1,
+        character_id: 1,
+        quests,
+        pending_offer: None,
+        pending_turnin: None,
+        pending_turnin_actor: None,
+        selected_quest_id,
+        auto_switch_selected: false,
+        repeats: Default::default(),
+        rescues: Vec::new(),
+        provisioned: Default::default(),
+        treats: None,
+        aside: Default::default(),
+        aside_selected: None,
+    }
+}
+
 /// The first shipped stage that has an enabled regional twin, and that twin.
 fn first_twinned_stage(game: &Gameplay) -> (OpeningStage, u32) {
     let engine = game.npc_quests.as_ref().unwrap();
@@ -136,25 +158,109 @@ fn a_twin_the_player_already_took_stays_in_the_journal() {
     // The record's goal count, from the copy a finished stage settles.
     let settled = game_with(opening_through(stage.id + 1), None);
     let goals = settled.npc_quests.as_ref().unwrap().progress(twin).unwrap().counts.len();
-    let mut quests = BTreeMap::new();
-    let active = QuestProgress { status: QuestStatus::Active, counts: vec![0; goals] };
-    quests.insert(twin, active.clone());
-    let saved = QuestState {
-        version: 1,
-        character_id: 1,
-        quests,
-        pending_offer: None,
-        pending_turnin: None,
-        pending_turnin_actor: None,
-        selected_quest_id: None,
-        auto_switch_selected: false,
-        repeats: Default::default(),
-        rescues: Vec::new(),
-        provisioned: Default::default(),
-        treats: None,
-        aside: Default::default(),
-        aside_selected: None,
-    };
+    let saved = taken(twin, goals, None);
+    let active = saved.quests[&twin].clone();
     let game = game_with(opening_through(stage.id + 1), Some(saved));
     assert_eq!(game.npc_quests.as_ref().unwrap().progress(twin), Some(&active));
+}
+
+#[test]
+fn the_journal_gives_a_chosen_opening_quest_back() {
+    let probe = game_with(OpeningEngine::load(&release(), None).unwrap(), None);
+    let (stage, twin) = first_twinned_stage(&probe);
+    let settled = game_with(opening_through(stage.id + 1), None);
+    let goals = settled.npc_quests.as_ref().unwrap().progress(twin).unwrap().counts.len();
+    // The next stage is open beside a tracked regional quest.
+    let opening = opening_through(stage.id + 1);
+    let next = opening.stages().iter().map(|s| s.id).filter(|id| *id > stage.id).min().unwrap();
+    let mut state = opening.state().clone();
+    state.stages.get_mut(&next).unwrap().accepted = true;
+    let opening = OpeningEngine::load(&release(), Some(state)).unwrap();
+    let mut game = game_with(opening, Some(taken(twin, goals, Some(twin))));
+
+    let character = CharacterState { guid: 1, zone_id: 0, position: [0.0; 3], rotation: [1.0, 0.0, 0.0] };
+    let closed = [&[194, 0, 4, 9, 0, 0, 0][..], b"StoryBook", &[4, 0, 0, 0], b"Hide", &[0; 4]].concat();
+    let fill = |id: u32| crate::base_ui::execute_script("QuestHelper.PopulateHelper", &[id as i32]).unwrap();
+    let button = crate::base_ui::execute_script("MiniMap.SetObjectiveTarget", &[]).unwrap();
+    // The player chooses `id`, then a page of the journal selects a quest not held. The panel's
+    // Take Me There button comes back only for a quest with a pin.
+    let mut read_after = |id: u32| -> Vec<Vec<u8>> {
+        for quest in [id, 2513] {
+            let select = [&[47, 0, 12][..], &quest.to_le_bytes()].concat();
+            game.handle_in_world(&select, &character, 1_000).unwrap();
+        }
+        let out = game.handle_in_world(&closed, &character, 1_000).unwrap();
+        out.replies.into_iter().filter(|p| p.starts_with(&[47, 0, 7])).collect()
+    };
+    assert_eq!(read_after(next), [fill(next), button.clone()]);
+    assert_eq!(read_after(twin), [fill(twin), button]);
+}
+
+/// The first stage taken, its job goal done: the book is next. `held` is a regional quest.
+fn reading_the_book(held: Option<u32>) -> Gameplay {
+    let mut state = OpeningEngine::load(&release(), None).unwrap().state().clone();
+    let first = state.stages.get_mut(&910001).unwrap();
+    first.accepted = true;
+    first.counts[0] = 1;
+    let opening = OpeningEngine::load(&release(), Some(state)).unwrap();
+    game_with(opening, held.map(|id| taken(id, 1, Some(id))))
+}
+
+#[test]
+fn take_me_there_follows_the_quest_the_panel_shows() {
+    // 3000011: talk to someone who has a place in the world.
+    const HELD: u32 = 3000011;
+    let mut game = reading_the_book(Some(HELD));
+    let character = CharacterState { guid: 1, zone_id: 0, position: [0.0; 3], rotation: [1.0, 0.0, 0.0] };
+    let closed = [&[194, 0, 4, 9, 0, 0, 0][..], b"StoryBook", &[4, 0, 0, 0], b"Hide", &[0; 4]].concat();
+    let button = crate::base_ui::execute_script("MiniMap.SetObjectiveTarget", &[]).unwrap();
+    // The quest and guid of the pin the client has after choosing `id`, and whether closing the
+    // book over a page of a quest not held gives the button back.
+    let choose = |game: &mut Gameplay, id: u32| {
+        let mut pin = None;
+        for quest in [id, 2513] {
+            let select = [&[47, 0, 12][..], &quest.to_le_bytes()].concat();
+            let out = game.handle_in_world(&select, &character, 1_000).unwrap();
+            pin = out.replies.into_iter().rfind(|p| p.starts_with(&[47, 0, 14])).or(pin);
+        }
+        let pin = pin.expect("another quest moves the pin");
+        let pin = (pin[3] == 1).then(|| {
+            let quest = u32::from_le_bytes(pin[4..8].try_into().unwrap());
+            (quest, u64::from_le_bytes(pin[16..24].try_into().unwrap()))
+        });
+        let out = game.handle_in_world(&closed, &character, 1_000).unwrap();
+        (pin, out.replies.contains(&button))
+    };
+    let book = 5715144128442925058;
+    assert_eq!(choose(&mut game, 910001), (Some((910001, book)), true));
+    let (pin, shown) = choose(&mut game, HELD);
+    assert_eq!((pin.map(|(quest, _)| quest), shown), (Some(HELD), true));
+    // A job goal has no place: the pin goes, and the button stays away.
+    let mut state = game.opening.as_ref().unwrap().state().clone();
+    state.stages.get_mut(&910001).unwrap().counts[0] = 0;
+    game.opening = Some(OpeningEngine::load(&release(), Some(state)).unwrap());
+    assert_eq!(choose(&mut game, 910001), (None, false));
+}
+
+#[test]
+fn the_openings_guide_carries_the_mark_of_its_stage() {
+    let darkthorne = 5715144128442925057;
+    let rows = |game: &Gameplay| {
+        let fresh = BTreeSet::from([darkthorne]);
+        let packets = game.marker_packets(&fresh, &BTreeSet::new());
+        packets.iter().map(|p| i32::from_le_bytes(p[25..29].try_into().unwrap())).collect::<Vec<_>>()
+    };
+    let new = game_with(OpeningEngine::load(&release(), None).unwrap(), None);
+    let images = new.quest_markers.content.clone().unwrap();
+    assert_eq!(rows(&new), [images.available_image_id]);
+    let mut reading = reading_the_book(None);
+    assert!(rows(&reading).is_empty(), "nothing to say to the guide now");
+    let before = reading.quest_marker_revision();
+    let mut state = reading.opening.as_ref().unwrap().state().clone();
+    state.stages.get_mut(&910001).unwrap().counts[1] = 1;
+    reading.opening = Some(OpeningEngine::load(&release(), Some(state)).unwrap());
+    assert_ne!(reading.quest_marker_revision(), before);
+    let packets = reading.quest_marker_packets(&BTreeSet::new());
+    assert_eq!(packets.len(), 1);
+    assert_eq!(packets[0][25..29], images.turnin_image_id.to_le_bytes());
 }

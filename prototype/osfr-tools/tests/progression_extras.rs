@@ -778,7 +778,6 @@ fn shipped_achievement_rules_join_every_title_by_name() {
     let bindings =
         AchievementBindings::load(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content"))
             .unwrap();
-    // Every row except the five retired Pet Trainer ranks has a rule (and so does each title).
     assert!(bindings.rules().len() >= 313);
     assert!(bindings.title_bindings().len() >= 17);
     assert_eq!(bindings.job_slug(1), Some("adventurer"));
@@ -794,8 +793,7 @@ fn shipped_achievement_rules_join_every_title_by_name() {
             assert_eq!(title.unwrap().title, [17, 2, 14538, 1339]);
         }
     }
-    assert!(!ranks.contains_key("pet_trainer"));
-    assert_eq!(ranks.len(), 16);
+    assert_eq!(ranks.len(), 17);
     for (job, mut levels) in ranks {
         levels.sort_unstable();
         assert_eq!(levels, [4, 8, 12, 16, 20], "{job}");
@@ -805,26 +803,18 @@ fn shipped_achievement_rules_join_every_title_by_name() {
 /// Why each `waiting:<event>` row has no trigger yet: the game, hook or data it needs does not
 /// exist. The first segment after `waiting:` is the key; a new waiting row must be listed here.
 const WAITING: &[(&str, &str)] = &[
+    ("quest_disabled", "the quest is not open yet; Sticker Fever I needs ten and has eight without the farm's three"),
     ("quest_title", "the wiki questline's last quest has no record in the quest files"),
     ("enemy_missing", "no enemy of that name exists in the enemy or fight files"),
-    ("questline", "the questline has no quest records yet"),
-    ("pvp_duel_won", "there is no player-versus-player duel"),
-    ("pvp_duel_won_with_gleam", "no PvP duel and no Gleam Strength buff"),
-    ("pvp_duel_won_with_gloam", "no PvP duel and no Gloam Power buff"),
-    ("pvp_duel_won_with_buff", "no PvP duel and no Gleam/Gloam buff"),
-    ("tcg_cards_played", "the card DLL plays the game; the server sees only win/loss and time"),
-    ("tcg_cards_played_type", "the card DLL plays the game; the server sees only win/loss and time"),
-    ("tcg_battle_margin", "the card DLL plays the game; the server sees only win/loss and time"),
-    ("tcg_game_turns", "the card DLL plays the game; the server sees only win/loss and time"),
-    ("tcg_cards_destroyed", "the card DLL plays the game; the server sees only win/loss and time"),
-    ("tcg_point_margin", "the card DLL plays the game; the server sees only win/loss and time"),
+    ("questline", "the client holds only the achievement's own text (Global.Text 441609 to 441612)"),
+    ("pvp_duel_won_with_gleam", "the Gleam Strength buff is not in the game"),
+    ("pvp_duel_won_with_gloam", "the Gloam Power buff is not in the game"),
+    ("pvp_duel_won_with_buff", "neither the Gleam Strength nor the Gloam Power buff is in the game"),
     ("spooktacular_three_of_three", "the One/Two/Three of Three fight is not built"),
     ("spooktacular_great_scare", "The Great Scare quest is not built"),
-    ("eight_bit_meep_summoned", "the 8-Bit Meep pet is not built"),
     ("love_arrows_hit_stone_heart", "the Stone Heart arrow game is not built"),
     // A68: live 2014 rows with no counter yet.
     ("quest_book", "quest records carry no quest-book membership, so a whole book cannot be counted"),
-    ("sticker_quests", "no quest record is marked a Sticker Quest"),
     ("lost_treasure_chest_opened", "no Lost Treasure Chest exists in the world"),
 ];
 
@@ -920,14 +910,6 @@ fn every_achievement_has_a_trigger_or_a_stated_reason() {
         let (kind, arg) = key.split_once(':').unwrap_or((key, ""));
         let threshold = row["threshold"].as_u64();
         match kind {
-            "retired" => {
-                // Pet Trainer was removed 2009-12-14 (A-V check); only its five rank rows.
-                if !name.starts_with("Pet Trainer: Level") || arg.is_empty() || threshold.is_some()
-                {
-                    problems.push(format!("{name}: retired without the Pet Trainer reason"));
-                }
-                continue;
-            }
             "waiting" => {
                 let mut parts = arg.split(':');
                 let event = parts.next().unwrap();
@@ -959,6 +941,12 @@ fn every_achievement_has_a_trigger_or_a_stated_reason() {
             "quest_done" => {
                 if quests_by_id.get(&arg.parse::<u64>().unwrap_or(0)) != Some(&true) {
                     problems.push(format!("{name}: quest {arg} is not an enabled record"));
+                }
+            }
+            "quests_done_of" => {
+                let live = arg.split('|').filter(|id| id.parse().is_ok_and(|id: u64| quests_by_id.get(&id) == Some(&true)));
+                if (live.count() as u64) < row["threshold"].as_u64().unwrap() {
+                    problems.push(format!("{name}: too few enabled quests in {arg}"));
                 }
             }
             "quest_repeat_completions" => {
@@ -1010,18 +998,24 @@ fn every_achievement_has_a_trigger_or_a_stated_reason() {
                 for n in arg.split('|') {
                     let n: u32 = n.parse().unwrap_or(0);
                     let child = rows.iter().find(|r| number(r) == n);
-                    if child.is_none_or(|c| {
-                        c["counter_key"].as_str().unwrap_or("").starts_with("retired")
-                    }) {
-                        problems.push(format!("{name}: sum row names {n}, missing or retired"));
+                    if child.is_none() {
+                        problems.push(format!("{name}: sum row names {n}, which is missing"));
                     }
                 }
             }
+            "pet_out" => {
+                let item: i64 = arg.parse().unwrap_or(0);
+                let pets = read("pets.json");
+                if !pets["items"].as_array().unwrap().iter().any(|pet| pet["item_id"] == item) {
+                    problems.push(format!("{name}: no pet item {arg}"));
+                }
+            }
             "quest_completed_count" | "pet_trick" | "consumable_use" | "tcg_win"
-            | "tcg_win_under" | "join_dance_team" | "job_rank_max" | "opening_complete"
+            | "tcg_win_under" | "tcg_cards_played" | "tcg_cards_played_type" | "tcg_cards_destroyed"
+            | "tcg_battle_margin" | "tcg_game_turns" | "tcg_point_margin" | "join_dance_team" | "job_rank_max" | "opening_complete"
             | "pets_owned" | "mounts_owned" | "recipes_all" | "style_card_equipped"
             | "coins_rewarded" | "marketplace_visited" | "costume_shop_visited" | "cow_tipped"
-            | "rocket_launched" | "house_visited" | "house_customized" | "house_items_max" => {}
+            | "rocket_launched" | "pvp_duel_won" | "house_visited" | "house_customized" | "house_items_max" => {}
             other => problems.push(format!("{name}: unknown counter kind {other}")),
         }
         if threshold.is_none_or(|t| t == 0) {
@@ -1170,11 +1164,10 @@ fn the_window_promises_no_achievement_that_cannot_be_earned() {
         }
     }
     assert!(hidden > 0);
-    // Six "Master of ..." sums of card game rows go with their parts; the two whose parts can be
-    // earned stay.
+    // The "Master of ..." sums are listed, because every one of their parts can be earned.
     let listed = |name: &str| sent.iter().any(|key| key.ends_with(name));
-    for gone in ["spheres", "card-types", "battles", "turns", "destruction", "points"] {
-        assert!(!listed(&format!("master-of-{gone}")), "{gone}");
+    for sum in ["spheres", "card-types", "battles", "turns", "destruction", "points"] {
+        assert!(listed(&format!("master-of-{sum}")), "{sum}");
     }
     assert!(listed("master-of-victories") && listed("master-of-minutes"));
     assert!(listed("sunny-smithy"));

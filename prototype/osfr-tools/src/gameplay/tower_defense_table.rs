@@ -58,7 +58,7 @@ impl Gameplay {
         };
         let game = i32::try_from(id).map_err(|_| invalid("tower defense game id"))?;
         let Some(td) = self.tower_defense.as_deref_mut() else {
-            return Ok(refused("Tower Defense is not available."));
+            return Ok(refused("Tower Defense isn't available."));
         };
         Ok(match td.begin(game)? {
             Some(run) => Outcome {

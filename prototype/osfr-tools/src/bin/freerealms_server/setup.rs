@@ -258,6 +258,10 @@ fn rules(rules: &mut ServerRules, args: &Arguments, input: &mut Input) -> Result
             "Station Cash a new character starts with, or game",
             "Coins earned, in percent (100 is normal, 200 is double)",
             "XP earned, in percent",
+            "Team dungeons, which a group enters together: on or off",
+            "Most players in one team dungeon, 1 to 10",
+            "Duels between players who both agree: on, off, or even (a low level has the same chance as a high one)",
+            "High Scores pages with the best runs of your players: on or off",
         ];
         for ((key, ask), now) in server_rules::KEYS.iter().zip(asks).zip(rules.values()).filter(|_| change) {
             let now = if now.is_empty() { "game".into() } else { now };
@@ -320,10 +324,30 @@ fn private_addresses() -> Vec<Ipv4Addr> {
     found
 }
 
-/// The launcher's folder on Windows, `%LOCALAPPDATA%\FreeRealmsExpanded`.
+/// `client` or `server` in the launcher's folder: the same places as `platform::install_home` in the launcher.
 fn launcher_folder(name: &str) -> Option<PathBuf> {
-    let home = PathBuf::from(std::env::var_os("LOCALAPPDATA")?);
-    Some(home.join("FreeRealmsExpanded").join(name)).filter(|dir| home.is_absolute() && dir.is_dir())
+    let set = |name: &str| std::env::var_os(name).map(PathBuf::from).filter(|path| path.is_absolute());
+    let folder = if cfg!(windows) {
+        set("LOCALAPPDATA")?.join("FreeRealmsExpanded")
+    } else if cfg!(target_os = "macos") {
+        set("HOME")?.join("Library/Application Support/Free Realms Revival")
+    } else {
+        set("XDG_DATA_HOME").or_else(|| Some(set("HOME")?.join(".local/share")))?.join("free-realms-revival")
+    };
+    Some(folder.join(name)).filter(|dir| dir.is_dir())
+}
+
+/// The folder with the launcher's profiles and keys: `platform::config_home` in the launcher.
+fn launcher_profiles() -> Option<PathBuf> {
+    let set = |name: &str| std::env::var_os(name).map(PathBuf::from).filter(|path| path.is_absolute());
+    let home = if cfg!(windows) {
+        set("APPDATA")?
+    } else if cfg!(target_os = "macos") {
+        set("HOME")?.join("Library/Application Support")
+    } else {
+        set("XDG_CONFIG_HOME").or_else(|| Some(set("HOME")?.join(".config")))?
+    };
+    Some(home.join("FreeRealmsExpanded").join("profiles"))
 }
 
 pub fn is_game(dir: &Path) -> bool {
@@ -409,8 +433,8 @@ fn import(world: &World, source: &str) -> Result<(), String> {
     println!("Copying the world's players ...");
     copy_world(&from, world)?;
     // The launcher keeps its realm's identity with its profile; other folders keep it in keys/.
-    let profile = std::env::var_os("APPDATA")
-        .map(|home| PathBuf::from(home).join("FreeRealmsExpanded").join("profiles").join("local-realm").join("realm"))
+    let profile = launcher_profiles()
+        .map(|profiles| profiles.join("local-realm").join("realm"))
         .filter(|_| launcher_folder("server").is_some_and(|dir| dir == from));
     let mut keys = Vec::new();
     for name in ["server.id", "listing.key"] {
@@ -477,8 +501,11 @@ mod tests {
 
     #[test]
     fn rules_are_asked_only_when_wanted_and_flags_set_single_ones() {
-        let asked = answers("\n\nyes\nmaybe\non\n500\n2000000\n0\n\n300\n", &[]).unwrap().rules;
-        let wanted = ServerRules { cheats: true, starting_coins: Some(500), starting_station_cash: Some(0), coin_rate: 100, xp_rate: 300 };
+        let asked = answers("\n\nyes\nmaybe\non\n500\n2000000\n0\n\n300\noff\n6\noff\noff\n", &[]).unwrap().rules;
+        let wanted = ServerRules {
+            cheats: true, starting_coins: Some(500), starting_station_cash: Some(0), coin_rate: 100, xp_rate: 300,
+            team_dungeons: false, team_size: 6, duels: server_rules::DuelRule::Off, leaderboards: false,
+        };
         assert_eq!(asked, wanted);
         let one = answers("\n\n", &["--starting-coins", "250"]).unwrap().rules;
         assert_eq!(one, ServerRules { starting_coins: Some(250), ..Default::default() });

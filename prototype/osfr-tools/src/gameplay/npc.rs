@@ -147,7 +147,7 @@ impl Gameplay {
         // still refuses, as it does in the continent.
         self.busy_outside_housing().then(|| Outcome {
             replies: vec![chat::system(
-                "Finish the active activity before interacting.",
+                "Finish what you are doing first.",
             )],
             ..Outcome::default()
         })
@@ -274,8 +274,12 @@ impl Gameplay {
             && let Some(actor) = crate::le::u64(inner, 4)
             && let Some(encounter) = self.encounter.as_ref()
             && encounter.is_field_actor(actor)
-            // A quest giver can also start a lesson at one particular journal step.
-            && encounter.entrance(actor).is_none_or(|(battle, _)| !self.quest_battle_locked(battle))
+            // A quest giver can also start a lesson at one particular journal step. A foe with nothing
+            // to say is told off below while its own step is not open; the wrong job is refused at Go.
+            && encounter.entrance(actor).is_none_or(|(battle, _)| !self.quest_battle_locked(battle)
+                || self.quest_step_closed(battle) && self.npc_interaction.as_ref().is_some_and(|menu| {
+                    !self.content_npc_key(actor).is_some_and(|key| menu.knows(key))
+                }))
         {
             // An old or guessed 26/8 must not open another quest's card.
             if inner.starts_with(&[26, 0, 8, 0])
@@ -633,7 +637,46 @@ impl Gameplay {
         Ok(None)
     }
 
+    /// The quest the client should follow: the chosen one while it is open, else any open one.
+    pub(super) fn followed_quest(&self) -> Option<i32> {
+        use crate::quest_engine::QuestStatus;
+        let chosen = self.tracked_pin.opening;
+        let state = self.npc_quests.as_ref().map(|engine| engine.state());
+        (self.open_opening_quests().find(|id| Some(*id) == chosen))
+            .or_else(|| state?.selected_quest_id)
+            .or_else(|| self.open_opening_quests().next())
+            .or_else(|| {
+                let mut quests = state?.quests.iter();
+                quests.find(|(_, quest)| quest.status == QuestStatus::Active).map(|(&id, _)| id)
+            })
+            .and_then(|id| i32::try_from(id).ok())
+    }
+
+    /// The opening stages the player holds; the client lists them, the quest engine does not.
+    fn open_opening_quests(&self) -> impl Iterator<Item = u32> + use<> {
+        let entries = self.opening.as_ref().map(|opening| opening.journal_entries());
+        (entries.into_iter().flatten())
+            .filter(|entry| entry.accepted && !entry.rewarded)
+            .map(|entry| entry.quest_id)
+    }
+
     fn npc_journal_49_15(&mut self, inner: &[u8]) -> io::Result<Option<Outcome>> {
+        // The book can select its chapter quest again without a new 47/12, because the client
+        // sends only a changed id. So the last word comes when the book is closed: filling the
+        // panel anew also sets the client's own selection. Never while it is open: a changed
+        // selection could make the page select its quest again. Filling the panel hides its Take
+        // Me There button; the minimap shows it again from the target the client still has. The
+        // client's scripts always run the two in this order (`HUD.lua` `showMain`).
+        if crate::quest_journal::closes_book(inner) {
+            let mut out = Outcome::default();
+            if std::mem::take(&mut self.tracked_pin.stray) && let Some(id) = self.followed_quest() {
+                out.replies.push(crate::base_ui::execute_script("QuestHelper.PopulateHelper", &[id])?);
+                if self.tracked_pin.points_at(id) {
+                    out.replies.push(crate::base_ui::execute_script("MiniMap.SetObjectiveTarget", &[])?);
+                }
+            }
+            return Ok(Some(out));
+        }
         if let Some(request) = crate::quest_journal::decode(inner)
             .map_err(|_| invalid("invalid quest journal request"))?
         {
@@ -647,6 +690,12 @@ impl Gameplay {
                     replies: vec![chat::system(crate::quest_journal::BREADCRUMB_REFUSED)],
                     ..Outcome::default()
                 }));
+            };
+            let opening = match request {
+                crate::quest_journal::JournalRequest::Select { quest_id } => {
+                    self.open_opening_quests().find(|id| *id == quest_id)
+                }
+                _ => None,
             };
             let Some(engine) = self.npc_quests.as_mut() else {
                 return Ok(Some(Outcome::default()));
@@ -662,10 +711,8 @@ impl Gameplay {
             // selection hands the tracked quest back. Only the field is set: the panel reads it
             // when the journal closes, and the page being read stays as it is
             // (`QuestHelper.lua` `setHelperCurrentQuest`, `HUD.lua` `showMain`).
-            let tracked = (matches!(request, crate::quest_journal::JournalRequest::Select { .. })
-                && result.denial.is_some())
-                .then(|| engine.state().selected_quest_id)
-                .flatten();
+            let select = matches!(request, crate::quest_journal::JournalRequest::Select { .. });
+            let stray = select && result.denial.is_some() && opening.is_none();
             npc_event(serde_json::json!({
                 "event": "quest_journal",
                 "request": format!("{request:?}"),
@@ -679,7 +726,13 @@ impl Gameplay {
             }));
             let mut out = Outcome::default();
             self.append_npc_quest_outcome(result, &mut out)?;
-            if let Some(id) = tracked.and_then(|id| i32::try_from(id).ok()) {
+            if select {
+                self.tracked_pin.stray = stray;
+                if !stray {
+                    self.tracked_pin.opening = opening;
+                }
+            }
+            if stray && let Some(id) = self.followed_quest() {
                 out.replies.push(crate::base_ui::execute_script(
                     "QuestHelper.setHelperCurrentQuest",
                     &[id],
@@ -724,7 +777,7 @@ impl Gameplay {
                         &self.recipe_catalog, &mut out,
                     ).inspect_err(|error| {
                         out.replies.push(chat::system(&format!(
-                            "Quest supplies not delivered: {error}. Talk to the giver to try again."
+                            "Couldn't give you the quest supplies: {error}. Talk to the quest giver to try again."
                         )));
                     })
                 })
@@ -755,7 +808,7 @@ impl Gameplay {
                     self.truffle_batch_ms = Some(now);
                     out.replies.extend(packets);
                 }
-                TruffleBatch::Full => out.replies.push(chat::system("Make room for the truffles and talk to Fenwink again.")),
+                TruffleBatch::Full => out.replies.push(chat::system("Make room in your bag for the truffles, then talk to Fenwink again.")),
                 _ => {}
             }
             // T361: an accept can complete a job-level goal the character already
@@ -1400,7 +1453,7 @@ impl Gameplay {
                 }
                 Err(crate::npc_interaction::NpcInteractionError::NeedsQuestEngine) => {
                     out.replies
-                        .push(chat::system("Quest data is unavailable in this area."));
+                        .push(chat::system("Quests aren't available in this area."));
                     npc_event(select_event_with_reason(
                         runtime_guid,
                         Some(key),
@@ -1535,7 +1588,7 @@ impl Gameplay {
                             && outcome.result_code != crate::coin_shop::RESULT_SUCCESS
                         {
                             out.replies.push(chat::system(
-                                "That was not sold. You may be wearing it, or it cannot be sold.",
+                                "Couldn't sell that. You may be wearing it, or it can't be sold.",
                             ));
                         }
                         // F3: a kart bought in a mechanic's window is a loadout at once (66/43's
@@ -1755,9 +1808,10 @@ impl Gameplay {
                 && kart.state().loadouts.active[0] != 0
                 && kart.owned_choice(&self.inventory, 1).is_none()
         }) {
-            out.replies.push(chat::system("Check your kart and its parts in the garage before racing."));
+            out.replies.push(chat::system("Check your kart and its parts in the garage before you race."));
             return Ok(out);
         }
+        self.remember_job_before(48);
         let profiles = self
             .profiles
             .as_mut()
@@ -1918,6 +1972,7 @@ impl Gameplay {
         if let Some(line) = delivery {
             context.body_string_id = Some(line);
         }
+        let mut spoke = delivery.is_some();
         if let Some(engine) = &mut self.npc_quests {
             let quest =
                 engine.on_event(crate::quest_engine::QuestEvent::TalkToNpc { npc_id: key })?;
@@ -1925,6 +1980,8 @@ impl Gameplay {
             // blank in native run 215840), never another quest's offer (A51).
             if let Some(line) = engine.step_dialogue_for(&quest, context.body_string_id) {
                 context.body_string_id = Some(line);
+                // The stock thanks is no line worth holding an offer back for.
+                spoke |= line != crate::quest_engine::STOCK_THANKS;
             }
             self.append_npc_quest_outcome_synced(quest, out)?;
         }
@@ -2032,9 +2089,9 @@ impl Gameplay {
                     context.body_string_id = Some(389671);
                     "gumbo_choice"
                 }
-                // Keep a delivery reply visible, with other offers (e.g. Bears on
-                // the Loose!) as choices rather than an unrelated full-screen card.
-                Some(quest_id) if lone && delivery.is_none() => {
+                // Keep a finished step's line and a delivery reply visible, with other offers
+                // (e.g. Bears on the Loose!) as choices rather than an unrelated full-screen card.
+                Some(quest_id) if lone && !spoke => {
                     if let Some(engine) = self.npc_quests.as_mut() {
                         let result = engine.offer(quest_id, key);
                         self.append_npc_quest_outcome(result, out)?;
@@ -2133,6 +2190,15 @@ impl Gameplay {
                 out.replies.push(crate::chat::broadcast(text));
             }
             event["quests"] = self.npc_offer_blocks(key);
+            // (R) A giver whose quest only waits for a level says so; the client has no such line.
+            if let (Some(engine), Some(people)) = (&self.npc_quests, &self.npc_interaction)
+                && let Some((need, combat)) = engine.level_wanted(&people.quest_candidates(key, engine), key)
+            {
+                let with = if combat { "with a combat job" } else { "playing a job" };
+                out.replies.push(chat::system(&format!(
+                    "There's a quest for you here. Come back {with} at level {need} or higher."
+                )));
+            }
         }
         npc_event(event);
         Ok(())

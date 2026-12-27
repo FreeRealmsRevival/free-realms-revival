@@ -28,6 +28,15 @@ impl Default for Packs {
 }
 
 impl Packs {
+    pub(crate) fn busy(&self) -> bool {
+        self.job.is_some()
+    }
+
+    /// Whether `found` is one of ours, which can be got again.
+    pub(crate) fn has(&self, found: &Found) -> bool {
+        self.list.iter().any(|pack| pack.installed(std::slice::from_ref(found)).is_some())
+    }
+
     /// PLAY on a server with these new things in its world.
     pub(crate) fn server_has(&mut self, things: &mods::basics::Things, root: Option<&Path>) {
         let missing = root.filter(|_| !things.is_empty()).map(|root| mods::missing(&self.list, things, &mods::list(&root.join("mods"))));
@@ -39,9 +48,9 @@ impl Packs {
         let what = match self.missing.as_slice() {
             [] => return None,
             [id] => self.list.iter().find(|pack| pack.id == *id)?.name.clone(),
-            more => format!("{} packs of this project", more.len()),
+            more => format!("{} of our packs", more.len()),
         };
-        Some(format!("This server uses {what}, which you do not use yet. The Mods page has it, for the next time."))
+        Some(format!("This server uses {what}, which you don't have turned on. Check the Mods page before you play next time."))
     }
 }
 
@@ -75,7 +84,15 @@ impl Launcher {
         match done {
             Ok(()) => {
                 let name = self.packs.list.iter().find(|pack| pack.id == id).map_or(id.as_str(), |pack| pack.name.as_str());
-                self.message = format!("{name} is ready. It counts from the next time you press Play.");
+                // New shapes without a world part: nobody in the game wears them yet.
+                let root = self.launcher_dir.as_deref().map(|root| root.join("mods")).unwrap_or_default();
+                let parts = |own: &Found| own.things > 0 && !own.world && own.manifest.as_ref().is_some_and(|about| about.id == id);
+                let then = if mods::list(&root).iter().any(parts) {
+                    "You won't see it in the game on its own. It has shapes and sounds for people who make mods."
+                } else {
+                    "You'll see it the next time you play."
+                };
+                self.message = format!("{name} is ready. {then}");
             }
             Err(trouble) => self.packs.trouble = Some((id, trouble)),
         }
@@ -89,7 +106,7 @@ impl Launcher {
         let small = |text: String, color| RichText::new(text).size(14.0).color(color);
         ui.add_space(6.0);
         ui.label(RichText::new("Made by this project").font(theme::display(19.0)).color(Color32::WHITE));
-        ui.label(small("Our own work, not part of the original game. Nothing is downloaded until you ask for it.".into(), soft));
+        ui.label(small("We made these ourselves. They aren't part of the original game, and nothing downloads until you press Get.".into(), soft));
         ui.add_space(6.0);
         let mut wanted = None;
         for pack in &self.packs.list {
@@ -98,21 +115,21 @@ impl Launcher {
             ui.label(RichText::new(&pack.name).size(18.0).strong().color(Color32::WHITE));
             ui.indent(("pack", &pack.id), |ui| {
                 if self.packs.missing.contains(&pack.id) {
-                    let why = "The server you played on last uses this pack. Without it you see the game's own things in place of the new ones, and new places stay closed.";
+                    let why = "The last server you played on uses this pack. Without it, you'll see the game's own things instead of the new ones, and new places stay closed.";
                     ui.label(small(why.into(), Color32::from_rgb(255, 236, 160)));
                 }
                 if old.is_some() && !updates {
-                    ui.label(small("You have it. Its switch is in the list above.".into(), soft));
+                    ui.label(small("You have this one. Turn it on or off in the list above.".into(), soft));
                     return;
                 }
                 let version = match old.and_then(|old| old.manifest.as_ref()) {
-                    Some(manifest) => format!("Version {} is new, you have {}", pack.version, manifest.version),
+                    Some(manifest) => format!("Version {} is out. You have {}", pack.version, manifest.version),
                     None => format!("Version {}", pack.version),
                 };
-                let changes = if pack.world { "changes your own world too" } else { "changes only how things look" };
+                let changes = if pack.world { "also changes your own world" } else { "only changes how things look" };
                 ui.label(small(format!("{version} - {} - {changes}", size(pack.size)), soft));
                 if pack.world {
-                    ui.label(small("Friends who join your world without it see the game's own things in place of the new ones.".into(), soft));
+                    ui.label(small("Friends who join your world without it will see the game's own things instead of the new ones.".into(), soft));
                 }
                 ui.label(small(pack.description.clone(), Color32::WHITE));
                 if let Some(job) = self.packs.job.as_ref().filter(|job| job.id == pack.id) {
@@ -137,7 +154,7 @@ impl Launcher {
                     ui.label(small(trouble.to_string(), Color32::from_rgb(255, 236, 160)));
                 }
                 let label = match trouble {
-                    Some(Trouble::Stopped) => "Go on",
+                    Some(Trouble::Stopped) => "Resume",
                     Some(_) => "Try again",
                     None if updates => "Update",
                     None => "Get",

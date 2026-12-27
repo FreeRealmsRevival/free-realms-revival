@@ -29,6 +29,7 @@
 //! ponytail: one property table, one fixture table and one ledger pass. No trait objects, no packet
 //! writer, no per-frame tick. Add shape-layout or collision only when the native client demands it.
 
+use crate::farm::Farm;
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -320,6 +321,10 @@ pub struct LotSnapshot {
     pub fixtures: Vec<SavedFixture>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub surfaces: BTreeMap<Surface, SurfaceFinish>,
+    /// What grows in the lot's topsoil; `None` until the first seed. The save holds it as a note
+    /// (`farm::stow`), because a release up to 0.7.4 refuses a character with a field it lacks.
+    #[serde(skip)]
+    pub farm: Option<Farm>,
     #[serde(default)]
     pub permissions: Vec<LotPermission>,
     #[serde(default)]
@@ -650,6 +655,7 @@ struct Lot {
     build_areas: Vec<[f32; 6]>,
     fixtures: BTreeMap<u64, SavedFixture>,
     surfaces: BTreeMap<Surface, SurfaceFinish>,
+    farm: Option<Farm>,
     permissions: BTreeMap<u64, i32>,
 }
 
@@ -667,6 +673,7 @@ impl Lot {
             build_areas: self.build_areas.clone(),
             fixtures: self.fixtures.values().cloned().collect(),
             surfaces: self.surfaces.clone(),
+            farm: self.farm.clone(),
             permissions: self
                 .permissions
                 .iter()
@@ -785,6 +792,7 @@ impl Housing {
                 build_areas,
                 fixtures: BTreeMap::new(),
                 surfaces: BTreeMap::new(),
+                farm: None,
                 permissions: BTreeMap::new(),
             },
         );
@@ -858,6 +866,7 @@ impl Housing {
         lot.locked = snapshot.locked;
         lot.options = snapshot.options;
         lot.surfaces = snapshot.surfaces;
+        lot.farm = snapshot.farm;
         Ok(())
     }
 
@@ -998,6 +1007,26 @@ impl Housing {
             return Err(HousingError::NotPropertyOwner);
         }
         Ok((lot.property_id, &mut lot.surfaces))
+    }
+
+    pub(crate) fn farm(&self, house: u64) -> Option<&Farm> {
+        self.lots.get(&house)?.farm.as_ref()
+    }
+
+    /// Only the owner farms.
+    pub(crate) fn owner_farm(&mut self, actor: u64, house: u64) -> Result<&mut Farm, HousingError> {
+        let lot = self.lots.get_mut(&house).ok_or(HousingError::LotNotFound)?;
+        if actor == 0 || lot.owner_guid != actor {
+            return Err(HousingError::NotPropertyOwner);
+        }
+        Ok(lot.farm.get_or_insert_default())
+    }
+
+    /// Clear used-up topsoil away: the piece is gone, and its bed with it.
+    pub(crate) fn clear_soil(&mut self, actor: u64, house: u64, fixture: u64) -> Result<(), HousingError> {
+        self.owner_farm(actor, house)?.beds.remove(&fixture);
+        let lot = self.lots.get_mut(&house).ok_or(HousingError::LotNotFound)?;
+        lot.fixtures.remove(&fixture).map(|_| ()).ok_or(HousingError::UnknownFixture)
     }
 
     /// Reconstructed edit gate: owner or explicit level-3 editor. Client permission semantics beyond
@@ -1159,6 +1188,9 @@ impl Housing {
             .get_mut(&house_guid)
             .ok_or(HousingError::LotNotFound)?;
         lot.fixtures.remove(&fixture_guid);
+        if let Some(farm) = &mut lot.farm {
+            farm.beds.remove(&fixture_guid);
+        }
         *inventory = staged_inventory;
         Ok(PickupOutcome {
             removed,
@@ -1473,6 +1505,7 @@ impl Housing {
                 build_areas: snapshot.build_areas,
                 fixtures,
                 surfaces: snapshot.surfaces,
+                farm: snapshot.farm,
                 permissions: snapshot
                     .permissions
                     .into_iter()
@@ -1503,6 +1536,7 @@ impl Clone for Lot {
             build_areas: self.build_areas.clone(),
             fixtures: self.fixtures.clone(),
             surfaces: self.surfaces.clone(),
+            farm: self.farm.clone(),
             permissions: self.permissions.clone(),
         }
     }

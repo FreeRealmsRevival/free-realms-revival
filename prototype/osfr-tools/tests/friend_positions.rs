@@ -479,11 +479,27 @@ fn job_change_flag_survives_snapshots_and_dies_with_membership() {
         ])
         .unwrap()
     );
-    // Disconnect clears it too, and a dissolved group leaves no flag behind.
+    // Disconnect clears it too: who logs in again is back in the party, without the flag.
     social.group_changing_job(C, true).unwrap();
     social.disconnect(C).unwrap();
-    social.login(C).unwrap();
+    let back = social.login(C).unwrap();
+    let snapshot = back
+        .iter()
+        .find(|m| m.recipient_guid == C && m.bytes.starts_with(&[40, 0, 8, 0]))
+        .unwrap();
+    assert_eq!(
+        snapshot.bytes,
+        encode_group_update(&[
+            member_record(A, false),
+            member_record(B, false),
+            member_record(C, false)
+        ])
+        .unwrap()
+    );
+    // A dissolved group leaves no flag behind.
+    social.group_changing_job(C, true).unwrap();
     social.leave_group(B).unwrap();
+    social.leave_group(C).unwrap();
     assert_eq!(social.group_of(A), None);
     let third = social.invite_to_group(A, &name(C), &directory, 0).unwrap();
     let again = social

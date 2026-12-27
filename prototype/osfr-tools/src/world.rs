@@ -307,10 +307,15 @@ pub enum QuestGate {
     After { after_completed: u32, until_completed: Option<u32> },
     /// Drawn only between the completions of two quests.
     Between { appears_after: u32, leaves_after: u32 },
-    /// The other half of `Between`: elsewhere from one completion to the next.
+    /// The other half of `Between`: elsewhere from one completion to the next. A goal lets the
+    /// person leave, or be back, as soon as the quest has come to that goal.
     Away {
         away_after: u32,
+        #[serde(default)]
+        away_goal: Option<u32>,
         back_after: u32,
+        #[serde(default)]
+        back_goal: Option<u32>,
         #[serde(default)]
         still_for: Vec<u32>,
     },
@@ -346,18 +351,20 @@ impl QuestGate {
         let wanted = |quests: &[u32]| {
             journal.is_some_and(|q| quests.iter().any(|quest| q.is_ahead(*quest)))
         };
+        // Goals are met in order, so `first` is reached once no earlier one is open.
+        let reached = |quest: &u32, first: Option<u32>| {
+            completed(quest) || first.is_some_and(|first| {
+                let open = journal.map(|q| q.current_objectives(*quest)).unwrap_or_default();
+                !open.is_empty() && open.iter().all(|o| o.id >= first)
+            })
+        };
         match self {
             Self::All(gates) => gates.iter().all(|gate| gate.open(journal)),
-            Self::Away { away_after, back_after, still_for } => {
-                !completed(away_after) || completed(back_after) || wanted(still_for)
+            Self::Away { away_after, away_goal, back_after, back_goal, still_for } => {
+                !reached(away_after, *away_goal) || reached(back_after, *back_goal) || wanted(still_for)
             }
             Self::Until { until_completed, until_goal, still_for } => {
-                // Goals are met in order, so the goal is behind the player once only later ones are open.
-                let passed = until_goal.is_some_and(|goal| {
-                    let open = journal.map(|q| q.current_objectives(*until_completed)).unwrap_or_default();
-                    !open.is_empty() && open.iter().all(|o| o.id > goal)
-                });
-                !completed(until_completed) && !passed || wanted(still_for)
+                !reached(until_completed, until_goal.map(|goal| goal + 1)) || wanted(still_for)
             }
             Self::After { after_completed, until_completed } => {
                 completed(after_completed) && !until_completed.as_ref().is_some_and(completed)
@@ -2712,6 +2719,7 @@ impl World {
                 .filter(|instance| {
                     instance.kind != InstanceKind::Public
                         && instance.members.is_empty()
+                        && !self.arenas.get(&instance.id).is_some_and(|arena| arena.is_kept())
                         && instance.empty_since_ms.is_some_and(|since| {
                             now_ms.saturating_sub(since) >= self.empty_instance_grace_ms
                         })
@@ -2735,13 +2743,10 @@ impl World {
             }
         }
         // T440: an invite lives while both players are placed and the inviter is still in its run.
-        self.invites.retain(|invitee, row| {
-            now_ms < row.deadline_ms
-                && self.players.contains_key(&invitee)
-                && self
-                    .players
-                    .get(&row.inviter)
-                    .is_some_and(|at| at.instance_id == row.run)
+        // Who lost the connection there is asked back in by the run itself.
+        self.invites.sweep(now_ms, |invitee| self.players.contains_key(&invitee), |invitee, row| {
+            self.players.get(&row.inviter).is_some_and(|at| at.instance_id == row.run)
+                || self.arenas.get(&row.run).is_some_and(|arena| arena.back.contains(&invitee))
         });
         removed.sort_unstable();
         removed

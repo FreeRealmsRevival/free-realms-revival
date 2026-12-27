@@ -67,7 +67,7 @@ pub(super) fn route(session: &Session, inner: &[u8], world: &SharedWorld) -> Opt
                 gameplay.visit_catalog()?.lot(gameplay.visiting_house()?).ok()
             });
             let Some(lot) = visited else {
-                let line = "Your report was not kept: visit the house you want to report first.";
+                let line = "Your report wasn't saved. Visit the house you want to report, then try again.";
                 return osfr_tools::chat::system(line);
             };
             // A house can be visited while its owner is away.

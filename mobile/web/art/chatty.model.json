@@ -1,0 +1,6 @@
+{
+  "name": "chatty",
+  "gltf": "chatty.gltf",
+  "materials": { "paint": { "definition": "SimpleSkin", "diffuse": "chatty.dds" }, "hair": { "definition": "SimpleSkin", "diffuse": "chatty.dds" } },
+  "clips": { "loc_stand": "stand", "emo_talk_basic": "talk", "loc_fidget_01": "hello", "loc_fidget_02": "scratch", "emo_bow": "cheer" }
+}

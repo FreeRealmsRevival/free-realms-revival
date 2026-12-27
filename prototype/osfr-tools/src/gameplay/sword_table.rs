@@ -47,7 +47,7 @@ impl Gameplay {
         let (inventory, gender) = (&self.inventory, self.gender);
         let fits = |item: i32| inventory.has_definition(item) && inventory.reward_fits_gender(item, gender);
         let Some(sword) = self.sword.as_mut() else {
-            return Ok(refused("Hack 'n' Slash is not available."));
+            return Ok(refused("Hack 'n' Slash isn't available."));
         };
         Ok(match sword.begin_for(&fits)? {
             Some(run) => Outcome {

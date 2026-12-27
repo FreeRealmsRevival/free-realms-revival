@@ -369,12 +369,12 @@ fn real_regional_npc_reaches_the_npc_router_before_the_movie_gate() {
     let texts = chat_texts(&out.replies);
     assert!(
         !texts.contains(
-            &"Close the forging game before changing jobs, equipment or interacting.".to_owned()
+            &"Close the forging game first.".to_owned()
         ),
         "the movie gate must not pre-empt the real NPC router"
     );
     assert!(
-        texts.contains(&"Finish the active activity before interacting.".to_owned()),
+        texts.contains(&"Finish what you are doing first.".to_owned()),
         "the real NPC router must refuse the busy interaction: {texts:?}"
     );
     assert!(
@@ -519,7 +519,7 @@ fn two_active_engines_keep_the_gate_intercept_order() {
         .unwrap();
     assert_eq!(
         chat_texts(&out.replies),
-        vec!["Close the forging game before changing jobs, equipment or interacting.".to_owned()]
+        vec!["Close the forging game first.".to_owned()]
     );
 
     let mut game = w104_game();
@@ -530,7 +530,7 @@ fn two_active_engines_keep_the_gate_intercept_order() {
         .unwrap();
     assert_eq!(
         chat_texts(&out.replies),
-        vec!["Close the cooking game before changing jobs, equipment or interacting.".to_owned()]
+        vec!["Close the cooking game first.".to_owned()]
     );
 }
 
@@ -578,7 +578,7 @@ fn one_movie_gate_keeps_the_five_blocks_refusals_and_cancel() {
             assert_eq!(
                 chat_texts(&out.replies),
                 vec![format!(
-                    "Close the {noun} game before changing jobs, equipment or interacting."
+                    "Close the {noun} game first."
                 )],
                 "{noun}: {packet:?}"
             );
@@ -595,7 +595,7 @@ fn one_movie_gate_keeps_the_five_blocks_refusals_and_cancel() {
         assert_eq!(
             chat_texts(&out.replies),
             vec![format!(
-                "Close the {noun} game before other opening actions."
+                "Close the {noun} game first."
             )]
         );
         assert_eq!(game.state(), before, "{noun}: realm text changed the state");

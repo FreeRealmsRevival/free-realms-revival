@@ -4,7 +4,7 @@ use super::*;
 const NO_CLASS_CONTENT: &str = "derby entry requires class content";
 /// (R) The results line when a goal row's finished match misses its goal: paid, not credited.
 pub const DERBY_GOAL_MISSED: &str =
-    "You didn't meet this derby's goal. The match still paid; try it again for the quest.";
+    "You didn't reach this derby's goal. You still got the match reward. Try again to finish the quest.";
 
 /// Predecessor saves recorded the job a connection-local match replaced. Current saves keep the
 /// profile itself on that job (`saved_profile_state`), so only an older save carries this marker.
@@ -126,6 +126,7 @@ impl Gameplay {
         now_ms: u64,
         row: Option<i32>,
     ) -> io::Result<Outcome> {
+        self.remember_job_before(crate::derby_gateway::DEMO_DERBY_DRIVER_PROFILE);
         let mut out = self.derby_job(character)?;
         // Both callers stage this call, so a refusal here discards the job switch above.
         let derby = self
@@ -245,7 +246,7 @@ impl Gameplay {
         // soccer route's rule); the derby owns the rest of 42/*.
         if crate::item_bar::use_wire::decode_immediate_activation(inner).is_some() {
             out.replies
-                .push(chat::system("Finish the derby before using equipment."));
+                .push(chat::system("Finish the derby before you use equipment."));
         }
         Ok(out)
     }
@@ -337,11 +338,12 @@ impl Gameplay {
         let Some(derby) = self.derby.as_mut() else {
             return Ok(out);
         };
+        let waited = derby.phase() == Some(crate::derby::DerbyPhase::Lobby);
         let removals = derby.cancel(inner)?;
         if removals.is_empty() {
             return Ok(out);
         }
-        let previous_job = derby.exit();
+        let previous_job = self.job_before_game.take().filter(|_| waited).or(derby.exit());
         out.replies = removals;
         self.leave_activity_job(previous_job, character.guid, &mut out)?;
         out.replies

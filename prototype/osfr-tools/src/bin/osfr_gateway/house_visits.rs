@@ -14,6 +14,9 @@ use osfr_tools::housing::{LotSnapshot, PERMISSION_CAN_VISIT};
 use osfr_tools::housing_service::{HouseBroadcast, Request, decode_request};
 use std::cell::LazyCell;
 
+/// (R) House invitations one player can still answer; with more, one of them goes unanswered.
+const OPEN_INVITES: usize = 16;
+
 /// None means neither visits nor publication may disclose this owner's lots. A profile
 /// already in the social service is authoritative; a cold lookup must not register it or
 /// arrange for the guest's transaction to save it.
@@ -129,9 +132,9 @@ pub(super) fn invite(
     });
     let blocked = world.social.ignores_either(owner, guest);
     let refusal = match (lot, party_routing::session_of(world, sessions, guest)) {
-        (None, _) => "Go into your own house first, then invite a player.",
+        (None, _) => "Go to your own house first, then invite a player.",
         (Some(lot), _) if lot.locked && !world.social.house_friends(owner, guest) => {
-            "Your house is locked. Unlock it in the house options, then invite the player."
+            "Your house is locked. Unlock it in the house options, then send the invitation."
         }
         (Some(lot), Some(session)) if guest != owner && !blocked => {
             let mut security = world.security.lock().unwrap_or_else(|e| e.into_inner());
@@ -146,16 +149,50 @@ pub(super) fn invite(
                 lot.lot_guid, owner, guest, &names[0], &names[1],
             );
             party_routing::tell(session, &prompt);
+            if session.house_invites.len() >= OPEN_INVITES {
+                session.house_invites.pop_first();
+            }
+            session.house_invites.insert(lot.lot_guid, owner);
             // The client has no window that takes a visit permission back; the lock does it.
-            let line = "Invitation sent. The player may come back while your house is unlocked. \
-                Lock it in the house options to keep out everyone but your friends.";
+            let line = "Invitation sent. The player can come back anytime while your house is unlocked. To let in only your friends, lock it in the house options.";
             party_routing::tell(me, &osfr_tools::chat::system(line));
             return false;
         }
-        _ => "That player cannot be invited right now.",
+        _ => "You can't invite that player right now.",
     };
     party_routing::tell(me, &osfr_tools::chat::system(refusal));
     true
+}
+
+/// 127/16: the guest said no to the prompt of [`invite`]. The owner hears it once, and only for a prompt
+/// this session was sent.
+pub(super) fn decline(
+    me: &mut Session,
+    child: &[u8],
+    world: &SharedWorld,
+    sessions: &mut SessionMap,
+) {
+    if me.house_invites.is_empty() || !child.windows(4).any(|w| w == [127, 0, 16, 0]) {
+        return;
+    }
+    for inner in me.gateway.application_requests(child).unwrap_or_default() {
+        let Ok(Request::DeclineInvite { house_guid }) = decode_request(&inner) else {
+            continue;
+        };
+        let Some(owner) = me.house_invites.remove(&house_guid) else {
+            continue;
+        };
+        let guest = me.character_guid;
+        if world.social.ignores_either(owner, guest) {
+            continue;
+        }
+        let name = party_routing::name_of(world, guest);
+        let line = format!("{} {}", name.first, name.last);
+        let line = format!("{} declined the invitation to your house.", line.trim());
+        if let Some(session) = party_routing::session_of(world, sessions, owner) {
+            party_routing::tell(session, &osfr_tools::chat::system(&line));
+        }
+    }
 }
 
 /// Copy the lots the housing requests in `message` name, and the visitor may enter, into its
@@ -333,6 +370,7 @@ mod tests {
             build_areas: Vec::new(),
             fixtures: Vec::new(),
             surfaces: Default::default(),
+            farm: None,
             permissions: (permission.into_iter())
                 .map(|level| LotPermission { guid: GUEST, level })
                 .collect(),

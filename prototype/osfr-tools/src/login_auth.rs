@@ -527,5 +527,8 @@ mod tests {
         }
         assert!(limits.allow(player, now) && !limits.allow(stranger, now));
         assert_eq!(limits.accounts.len(), MAX_FAILURES);
+        // Ten minutes after the last wrong try they are forgotten.
+        assert!(limits.allow(stranger, now + Duration::from_secs(600)));
+        assert!(limits.accounts.is_empty());
     }
 }

@@ -1,0 +1,30 @@
+{
+ "entrances": [
+  {
+   "id": "plus_dungeon_soup",
+   "kind": "starter",
+   "title": "Soup for Everyone",
+   "guid": 9790300020,
+   "encounter_id": 3540012,
+   "name": "Berta Ladle",
+   "name_id": 7510005,
+   "model_id": 4574,
+   "scale": 1.0,
+   "at": [
+    -409,
+    16.3,
+    -236
+   ],
+   "heading": 1.6,
+   "roam": 0,
+   "fight": 3540011,
+   "scene": "sg_tavern_cellar",
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Soup for Everyone: new content by this project, not part of the original game."
+    }
+   ]
+  }
+ ]
+}

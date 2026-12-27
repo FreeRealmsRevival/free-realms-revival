@@ -45,14 +45,14 @@ const UPGRADE_CATEGORY: u32 = 62;
 /// Why a move or a purchase changed nothing: the chat line the player is shown (R).
 pub type Refusal = &'static str;
 
-pub const NOT_OWNED: Refusal = "That item is not in your bag.";
-pub const NOTHING: Refusal = "Choose how many to move.";
-pub const RENTAL: Refusal = "Rented items cannot go in the bank.";
-pub const TOO_MANY: Refusal = "You do not have that many to put in the bank.";
-pub const FULL: Refusal = "Your bank is full. Buy a bank upgrade in the Coin Shop for more room.";
-pub const TOO_FEW: Refusal = "Your bank holds fewer than that.";
-pub const BAG_FULL: Refusal = "Your bag is full. Make room before taking items out of the bank.";
-pub const OUT_OF_ORDER: Refusal = "Bank upgrades are bought in order: buy the one before it first.";
+pub const NOT_OWNED: Refusal = "That item isn't in your bag.";
+pub const NOTHING: Refusal = "Choose how many you want to move.";
+pub const RENTAL: Refusal = "You can't put rented items in the bank.";
+pub const TOO_MANY: Refusal = "You don't have that many to deposit.";
+pub const FULL: Refusal = "Your bank is full. Buy a bank upgrade in the Coin Shop to get more slots.";
+pub const TOO_FEW: Refusal = "You don't have that many in your bank.";
+pub const BAG_FULL: Refusal = "Your bag is full. Make room before you take items out of the bank.";
+pub const OUT_OF_ORDER: Refusal = "You have to buy bank upgrades in order. Buy the one before this first.";
 pub const OWNED: Refusal = "You already own this bank upgrade.";
 
 #[derive(Deserialize)]

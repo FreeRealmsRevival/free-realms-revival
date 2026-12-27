@@ -81,7 +81,7 @@ pub fn remove(client: &Path) -> Result<()> {
         || !name.ends_with(".pack")
         || !name[7..10].bytes().all(|b| b.is_ascii_digit())
     {
-        return Err("The old GM tools marker does not name a client pack.".into());
+        return Err("Can't tell which client pack the old GM tools are in. Nothing was changed.".into());
     }
     let pack = safe_target(&root, name)?;
     let has_pack = pack.try_exists().map_err(io_error)?;
@@ -91,7 +91,7 @@ pub fn remove(client: &Path) -> Result<()> {
             .and_then(|mut f| f.read_exact(&mut header))
             .map_err(io_error)?;
         if !overlay_index(&header) {
-            return Err("The marked pack is not the old GM overlay. No files changed.".into());
+            return Err("That pack isn't the old GM overlay. Nothing was changed.".into());
         }
     }
     let manifest = safe_target(&root, "Assets_manifest.txt")?;

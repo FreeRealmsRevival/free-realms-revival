@@ -881,7 +881,7 @@ fn every_battle_prize_and_coin_reward_resolves() {
     assert!(!refused.began_zoning, "a refused Play zones nowhere");
     assert!(!refused.state_changed, "a refused Play changes nothing");
     assert!(
-        chat_text(&refused).contains("one of its rewards cannot be granted"),
+        chat_text(&refused).contains("a problem with one of its rewards"),
         "{}",
         chat_text(&refused)
     );

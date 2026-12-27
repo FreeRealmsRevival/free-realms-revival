@@ -291,22 +291,27 @@ fn take_optional_locale_id(record: &mut Value, field: &str) -> io::Result<Option
     Ok(Some(id))
 }
 
+/// The game's quest panel draws no line for a goal with a longer id (`opening_journal.rs`), so
+/// a quest numbers its goals 1, 2, 3.
+const MAX_OBJECTIVE_ID: u64 = 999_999;
+
 /// The numbers a quest's record sends as an i32 (`quest_record`). A larger one is refused here,
 /// by name, so that the content's author sees it; at login the quest could only be left out.
 fn check_record_numbers(quest: &Value) -> io::Result<()> {
-    let check = |field: &str, value: &Value| match value.as_u64() {
-        Some(number) if number > i32::MAX as u64 => Err(io::Error::new(
+    const WIRE: u64 = i32::MAX as u64;
+    let check = |field: &str, value: &Value, max: u64| match value.as_u64() {
+        Some(number) if number > max => Err(io::Error::new(
             io::ErrorKind::InvalidData,
-            format!("quest {}: {field} {number} is above {}", quest["id"], i32::MAX),
+            format!("quest {}: {field} {number} is above {max}", quest["id"]),
         )),
         _ => Ok(()),
     };
     for field in ["id", "title_string_id", "description_string_id"] {
-        check(field, &quest[field])?;
+        check(field, &quest[field], WIRE)?;
     }
     for goal in quest["objectives"].as_array().into_iter().flatten() {
-        check("objective id", &goal["id"])?;
-        check("objective text_string_id", &goal["text_string_id"])?;
+        check("objective id", &goal["id"], MAX_OBJECTIVE_ID)?;
+        check("objective text_string_id", &goal["text_string_id"], WIRE)?;
     }
     Ok(())
 }
@@ -412,8 +417,17 @@ pub enum ObjectiveKind {
     PetTrick {
         trick_id: u32,
     },
+    /// Care for the summoned pet, with the happiness it must have afterwards.
+    PetCare {
+        work: Option<crate::pets::CareWork>,
+        mood: Option<u32>,
+    },
     UseItem {
         item_id: i32,
+    },
+    FarmWork {
+        work: crate::farm::Work,
+        seed_item: Option<i32>,
     },
     InteractNpc {
         npc_id: u64,
@@ -587,6 +601,7 @@ fn any_of_family(kind: &ObjectiveKind) -> Option<crate::content::AnyOfFamily> {
         ObjectiveKind::KillActorKind { .. } => Some(crate::content::AnyOfFamily::Defeat),
         ObjectiveKind::CompleteDungeon { .. } => Some(crate::content::AnyOfFamily::CompleteDungeon),
         ObjectiveKind::FinishMinigame { .. } => Some(crate::content::AnyOfFamily::FinishMinigame),
+        ObjectiveKind::PetTrick { .. } => Some(crate::content::AnyOfFamily::PerformPetTrick),
         _ => None,
     }
 }
@@ -609,6 +624,7 @@ impl From<&crate::content::AnyOfTarget> for ObjectiveKind {
             crate::content::AnyOfTarget::CompleteDungeon { encounter_id } => Self::CompleteDungeon {
                 encounter_id: *encounter_id,
             },
+            crate::content::AnyOfTarget::PerformPetTrick { trick_id } => Self::PetTrick { trick_id: *trick_id },
             crate::content::AnyOfTarget::FinishMinigame { minigame_id } => Self::FinishMinigame {
                 minigame_id: *minigame_id,
             },
@@ -676,7 +692,7 @@ impl QuestDefinition {
             let mut end = first + 1;
             // Contract trackers list independent hunts, including multi-species
             // targets and different fights. The report still waits for all hunts.
-            if matches!(self.id, 3_010_010 | 3_010_031 | 3_030_022 | 3_030_036 | 3_030_042 | 3_110_008 | 3_110_014 | 3_110_019
+            if matches!(self.id, 3_010_010 | 3_010_018 | 3_010_025 | 3_010_031 | 3_030_022 | 3_030_036 | 3_030_042 | 3_110_008 | 3_110_014 | 3_110_019
                 | 3_150_006 | 3_150_011
                 | 3_150_023 | 3_160_018 | 3_160_025)
                 && matches!(goals[first].kind, ObjectiveKind::Kill { .. } | ObjectiveKind::KillActorKind { .. })
@@ -906,13 +922,13 @@ impl QuestDenial {
     /// they were before T382.
     pub fn message(&self) -> Option<&'static str> {
         match self {
-            Self::Limit => Some("Your quest log is full. Finish or abandon a quest to take a new one."),
-            Self::NeedSpace => Some("Your bag is full. Make room and turn the quest in again."),
+            Self::Limit => Some("Your quest journal is full. Finish or abandon a quest before you take a new one."),
+            Self::NeedSpace => Some("Your bag is full. Make room, then turn in the quest again."),
             Self::RewardData => {
-                Some("This quest's reward cannot be paid. You can abandon it from your journal.")
+                Some("There's a problem with this quest's reward. You can abandon the quest in your journal.")
             }
             Self::RewardLimit => {
-                Some("You cannot receive this reward right now. Turn the quest in again later.")
+                Some("You can't get this reward right now. Turn in the quest again later.")
             }
             _ => None,
         }
@@ -1164,10 +1180,17 @@ pub enum QuestEvent {
     PetTrick {
         trick_id: u32,
     },
+    /// The owner did this for the summoned pet, which now has this happiness (0 to 100).
+    PetCare {
+        work: crate::pets::CareWork,
+        mood: u32,
+    },
     UseItem {
         item_id: i32,
         quantity: u32,
     },
+    /// One piece of work done on the player's own farm.
+    FarmWork(crate::farm::Deed),
     InteractNpc {
         npc_id: u64,
     },
@@ -2121,9 +2144,11 @@ impl QuestEngine {
         let completed = |id: &u32| {
             self.progress(*id).is_some_and(|p| p.status == QuestStatus::Completed)
         };
-        !completed(&quest_id)
-            && self.definitions.get(&quest_id)
-                .is_some_and(|quest| quest.prerequisite_quest_ids.iter().all(completed))
+        // Whoever took it before something was put in front of it still has it.
+        self.progress(quest_id).is_some_and(|p| p.status == QuestStatus::Active)
+            || !completed(&quest_id)
+                && self.definitions.get(&quest_id)
+                    .is_some_and(|quest| quest.prerequisite_quest_ids.iter().all(completed))
     }
 
     /// The recipes the active quests ask the player to craft.
@@ -3209,7 +3234,7 @@ impl QuestEngine {
                 }
             } else {
                 outcome.messages.push(
-                    "Opening story complete. Explore your discoveries and return safely.".into(),
+                    "You finished the opening story! Explore what you've discovered.".into(),
                 );
             }
         }
@@ -3488,6 +3513,14 @@ fn definition_from_content(
                     ));
                 }
             }
+            ContentGoal::PetCare { mood, count, source, .. } => {
+                if mood.is_some_and(|mood| !(1..=100).contains(&mood))
+                    || !(1..=MAX_COUNT).contains(count)
+                    || source.is_empty()
+                {
+                    return Err(invalid("pet_care objective requires mood 1..=100, count 1..=MAX_COUNT and provenance"));
+                }
+            }
             ContentGoal::PerformPetTrick {
                 trick_id,
                 count,
@@ -3515,6 +3548,11 @@ fn definition_from_content(
                     return Err(invalid(
                         "use_ability objective requires a positive ability, count 1..=MAX_COUNT, a positive target or none, and provenance",
                     ));
+                }
+            }
+            ContentGoal::FarmWork { count, source, .. } => {
+                if !(1..=MAX_COUNT).contains(count) || source.is_empty() {
+                    return Err(invalid("farm_work objective requires count 1..=MAX_COUNT and provenance"));
                 }
             }
             ContentGoal::UseItem {
@@ -3719,6 +3757,12 @@ fn definition_from_content(
                 description: format!("Objective {}", id),
                 kind: minigame_kind(*minigame_id, *require, *artifact_count, *min_movie_score, *perfect_smash),
             },
+            ContentGoal::PetCare { id, work, mood, count, .. } => QuestObjective {
+                id: *id,
+                required: *count,
+                description: format!("Objective {id}"),
+                kind: ObjectiveKind::PetCare { work: *work, mood: *mood },
+            },
             ContentGoal::PerformPetTrick {
                 id,
                 trick_id,
@@ -3741,6 +3785,12 @@ fn definition_from_content(
                 kind: ObjectiveKind::EquipItem {
                     definition_id: *definition_id,
                 },
+            },
+            ContentGoal::FarmWork { id, work, seed_item, count, .. } => QuestObjective {
+                id: *id,
+                required: *count,
+                description: format!("Objective {id}"),
+                kind: ObjectiveKind::FarmWork { work: *work, seed_item: *seed_item },
             },
             ContentGoal::TrickOrTreat { id, .. } => QuestObjective {
                 id: *id,
@@ -4309,7 +4359,7 @@ fn valid_objective_kind(kind: &ObjectiveKind) -> bool {
         ObjectiveKind::FinishMinigame { minigame_id } => *minigame_id != 0,
         ObjectiveKind::Artifact(_) => true,
         ObjectiveKind::PerfectFruitSmash => true,
-        ObjectiveKind::TrickOrTreat => true,
+        ObjectiveKind::TrickOrTreat | ObjectiveKind::FarmWork { .. } => true,
         ObjectiveKind::MovieScore { minigame_id, minimum } => crate::content::reports_movie_score(*minigame_id)
             && (1..=crate::content::MAX_MINIGAME_SCORE).contains(minimum),
         ObjectiveKind::MinigameResult {
@@ -4317,6 +4367,7 @@ fn valid_objective_kind(kind: &ObjectiveKind) -> bool {
             require,
         } => *minigame_id != 0 && require.valid(),
         ObjectiveKind::PetTrick { trick_id } => *trick_id != 0,
+        ObjectiveKind::PetCare { .. } => true,
         ObjectiveKind::GatherResource { resource_id } => *resource_id != 0,
         ObjectiveKind::CollectNode { node_type } => crate::content::valid_node_type(node_type),
         ObjectiveKind::CraftRecipe { recipe_id } => *recipe_id != 0,
@@ -4421,6 +4472,8 @@ fn validate_event(event: &QuestEvent) -> io::Result<()> {
                 })
         }
         QuestEvent::PetTrick { trick_id } => *trick_id != 0,
+        QuestEvent::FarmWork(_) => true,
+        QuestEvent::PetCare { .. } => true,
         QuestEvent::GatherResource { resource_id, quantity, .. } => {
             *resource_id != 0 && (1..=MAX_COUNT).contains(quantity)
         }
@@ -4566,6 +4619,16 @@ fn event_matches(kind: &ObjectiveKind, event: &QuestEvent) -> u32 {
                 result,
             },
         ) if a == b && result.meets(require) => 1,
+        (ObjectiveKind::FarmWork { work, seed_item }, QuestEvent::FarmWork(deed))
+            if *work == deed.work && seed_item.is_none_or(|seed| seed == deed.seed_item) =>
+        {
+            1
+        }
+        (ObjectiveKind::PetCare { work, mood }, QuestEvent::PetCare { work: done, mood: now })
+            if work.is_none_or(|work| work == *done) && mood.is_none_or(|mood| *now >= mood) =>
+        {
+            1
+        }
         (ObjectiveKind::PetTrick { trick_id: a }, QuestEvent::PetTrick { trick_id: b })
             if a == b =>
         {
@@ -4819,6 +4882,11 @@ impl QuestEngine {
                     ObjectiveKind::AnyOf { alternatives } => alternatives.contains(&wanted),
                     kind => *kind == wanted,
                 })
+    }
+
+    /// Whether an open step of any quest collects one of `items`.
+    pub fn wants_any_item(&self, items: &[i32]) -> bool {
+        self.state.quests.keys().any(|&id| items.iter().any(|&item| self.wants_quest_drop(id, item)))
     }
 
     /// (R) T786: the hand-over the active step of this NPC's quest waits on, as

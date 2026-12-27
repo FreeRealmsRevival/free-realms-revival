@@ -764,7 +764,7 @@ fn in_the_openings_words(line: &str, stages: &[OpeningStage]) -> String {
             return goal_line(goal, count.parse().unwrap());
         }
     }
-    if line.starts_with("Opening story complete.") {
+    if line.starts_with("You finished the opening story") {
         return "You finished the opening story.".into();
     }
     line.replace(" Talk to its guide.", "")
@@ -1143,9 +1143,9 @@ fn a_disabled_quest_with_a_number_above_i32_still_loads() {
 }
 
 #[test]
-fn a_goal_id_above_i32_is_a_load_error_that_names_it() {
-    let error = load_error("large-goal", |quest| quest["objectives"][0]["id"] = json!(TOO_LARGE));
-    assert_eq!(error.to_string(), "quest 3000059: objective id 2147483648 is above 2147483647");
+fn a_goal_id_the_quest_panel_cannot_draw_is_a_load_error_that_names_it() {
+    let error = load_error("large-goal", |quest| quest["objectives"][0]["id"] = json!(1_000_000));
+    assert_eq!(error.to_string(), "quest 3000059: objective id 1000000 is above 999999");
 }
 
 #[test]

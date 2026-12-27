@@ -2,6 +2,8 @@
 //! The local quest IDs, bindings, interaction substitutes and reward economy are
 //! explicitly reconstructed. Original text/assets are loaded outside the repo.
 
+use crate::quest_journal::Pin;
+use crate::quest_markers::QuestMarker;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -213,6 +215,9 @@ pub struct OpeningJournalEntry {
     pub rewarded: bool,
     pub objectives: Vec<OpeningJournalObjective>,
 }
+
+/// Hero's Journal, the book of the first stage in `opening.json` (sg_book_01.adr).
+pub(crate) const HEROS_JOURNAL: i32 = 920010;
 
 #[derive(Clone, Debug)]
 pub struct OpeningEngine {
@@ -535,6 +540,69 @@ impl OpeningEngine {
         }
     }
 
+    /// The mark over a guide the active stage needs now: '!' to start it, '?' to talk or turn in.
+    pub fn marker(&self, guid: u64) -> Option<QuestMarker> {
+        let guide = |actor: &OpeningActor| actor.guid == guid && actor.kind == "guide";
+        if !self.wants_actor(guid) || !self.actors().iter().any(guide) {
+            return None;
+        }
+        let accepted = self.state.stages[&self.active_stage()?.id].accepted;
+        Some(if accepted { QuestMarker::TurnIn } else { QuestMarker::Available })
+    }
+
+    /// Grows with every step of the story, so a view that drew markers knows they are old.
+    pub fn steps(&self) -> u64 {
+        let steps = |p: &OpeningProgress| {
+            u64::from(p.accepted) + u64::from(p.completed) + p.counts.iter().map(|&n| u64::from(n)).sum::<u64>()
+        };
+        self.state.stages.values().map(steps).sum()
+    }
+
+    /// The "Take Me There" pin of a held stage: its open goal, if that has a place. Changing a
+    /// job or dressing has none, as in [`crate::quest_journal::locate`]. `battle` gives the
+    /// marker of a dungeon.
+    pub fn pin(
+        &self,
+        quest_id: u32,
+        zone_id: u32,
+        battle: &dyn Fn(u32) -> Option<(u64, [f32; 3])>,
+    ) -> Option<Pin> {
+        let stage = self.active_stage().filter(|stage| stage.id == quest_id)?;
+        let progress = self.state.stages.get(&stage.id).filter(|p| p.accepted)?;
+        let actor = |wanted: &dyn Fn(&OpeningActor) -> bool| {
+            let actor = self.actors().iter().find(|actor| wanted(actor))?;
+            Some((actor.guid, actor.zone_id, actor.position))
+        };
+        (1u32..)
+            .zip(stage.objectives.iter().zip(&progress.counts))
+            .filter(|(_, (goal, count))| **count < goal.required)
+            .take(if stage.ordered { 1 } else { usize::MAX })
+            .find_map(|(objective_id, (goal, _))| {
+                let (guid, zone_id, position) = match goal.trigger {
+                    OpeningTrigger::Talk { actor_guid } | OpeningTrigger::Interact { actor_guid } => {
+                        actor(&|a| a.guid == actor_guid)
+                    }
+                    OpeningTrigger::Gather { resource_id } => actor(&|a| {
+                        matches!(a.action, Some(OpeningTrigger::Gather { resource_id: id }) if id == resource_id)
+                    }),
+                    OpeningTrigger::Craft { recipe_id } => actor(&|a| {
+                        matches!(a.action, Some(OpeningTrigger::Craft { recipe_id: id }) if id == recipe_id)
+                    }),
+                    OpeningTrigger::Defeat { definition_id } => {
+                        actor(&|a| a.kind == "enemy" && a.definition_id == definition_id)
+                    }
+                    OpeningTrigger::Visit { zone_id, position, .. } => Some((0, zone_id, position)),
+                    OpeningTrigger::DungeonCompleted { encounter_id } => battle(encounter_id)
+                        .map(|(guid, position)| (guid, crate::world::OPEN_WORLD_ZONE, position)),
+                    OpeningTrigger::ClassSelected { .. }
+                    | OpeningTrigger::CosmeticEquipped { .. }
+                    | OpeningTrigger::AbilityUsed { .. } => None,
+                }?;
+                Some(Pin { quest_id, objective_id, guid, zone_id, position })
+            })
+            .filter(|pin| pin.zone_id == zone_id)
+    }
+
     pub fn active_stage(&self) -> Option<&OpeningStage> {
         self.content
             .stages
@@ -649,7 +717,7 @@ impl OpeningEngine {
             } else {
                 outcome
                     .messages
-                    .push("Objectives complete. Return to the guide to turn in this step.".into());
+                    .push("All done! Go back to the guide to turn in this step.".into());
                 stage.turnin_guid
             };
             if let Some(actor) = self.content.actors.iter().find(|a| a.guid == guid) {
@@ -692,7 +760,7 @@ impl OpeningEngine {
                     .on_interaction(actor)
                     .unwrap_or_else(|_| OpeningOutcome {
                         messages: vec![
-                            "Go closer to the one who has the quest.".into(),
+                            "Move closer to the person you need to talk to.".into(),
                         ],
                         ..OpeningOutcome::default()
                     });
@@ -700,7 +768,7 @@ impl OpeningEngine {
         }
         let mut outcome = self.status();
         if command == "help" {
-            outcome.messages.push("Talk to nearby guides to accept and turn in steps. Use real resource objects, equipment, classes and combat; chat cannot complete objectives.".into());
+            outcome.messages.push("Talk to nearby guides to accept and turn in steps. You'll need to gather, equip, switch jobs and fight in the world. You can't finish objectives in chat.".into());
             // A84: the same line as the world's `realm help` (`gameplay.rs`), here before the opening ends.
             outcome.messages.push("Host and testers: realm sc <amount> / realm coins <amount> / realm give <item id> [count] / realm level <1-20> / realm god / realm goto <x> <y> <z>.".into());
         }
@@ -778,7 +846,7 @@ impl OpeningEngine {
         {
             let job = crate::profiles::job_name(required).unwrap_or("the required job");
             return Ok(OpeningOutcome {
-                messages: vec![format!("Switch to {job} before using {}.", actor.name)],
+                messages: vec![format!("Switch to {job} before you use {}.", actor.name)],
                 ..OpeningOutcome::default()
             });
         }
@@ -803,7 +871,49 @@ impl OpeningEngine {
             })?
         };
         outcome.accepted = true;
+        if !outcome.changed {
+            outcome.messages.extend(self.prop_hint(actor_guid));
+        }
         Ok(outcome)
+    }
+
+    /// (R) What a prop with an "Interact" goal answers while that goal is not open: what comes
+    /// first. The book opens its page whenever it is clicked, so once read it needs no line.
+    fn prop_hint(&self, guid: u64) -> Option<String> {
+        let uses = |goal: &OpeningObjective| {
+            matches!(goal.trigger, OpeningTrigger::Interact { actor_guid } if actor_guid == guid)
+        };
+        let named = |guid| self.actors().iter().find(|actor| actor.guid == guid);
+        let prop = named(guid)?;
+        let own = self.stages().iter().find(|stage| stage.objectives.iter().any(uses))?;
+        let counts = &self.state.stages.get(&own.id)?.counts;
+        let used = (own.objectives.iter().zip(counts)).all(|(goal, n)| !uses(goal) || *n >= goal.required);
+        let first = if used {
+            if prop.definition_id == HEROS_JOURNAL {
+                return None;
+            }
+            "there's nothing left to do here.".to_owned()
+        } else {
+            let stage = self.active_stage()?;
+            let progress = self.state.stages.get(&stage.id)?;
+            if !progress.accepted {
+                format!("talk to {} first.", named(stage.giver_guid)?.name)
+            } else if stage.id != own.id {
+                format!("finish \"{}\" first.", stage.title)
+            } else {
+                let mut goals = stage.objectives.iter().zip(&progress.counts);
+                match goals.find(|(goal, n)| **n < goal.required)?.0.trigger {
+                    OpeningTrigger::ClassSelected { profile_id } => {
+                        format!("switch to {} first.", crate::profiles::job_name(profile_id)?)
+                    }
+                    OpeningTrigger::Interact { actor_guid } if named(actor_guid)?.name != prop.name => {
+                        format!("use the {} first.", named(actor_guid)?.name)
+                    }
+                    _ => "try another one first.".to_owned(),
+                }
+            }
+        };
+        Some(format!("{}: {first}", prop.name))
     }
 
     pub fn on_event(&mut self, event: OpeningEvent) -> io::Result<OpeningOutcome> {

@@ -296,7 +296,7 @@ fn forged_and_locked_requests_do_not_relocate_and_look_alike() {
         notices.windows(2).all(|pair| pair[0] == pair[1]),
         "locked and unknown ids give the same feedback"
     );
-    assert_eq!(notices[0], ["You have not attuned to that warpstone yet."]);
+    assert_eq!(notices[0], ["You haven't attuned to that warpstone yet."]);
     assert!(!registry.is_attuned(LAKESHORE), "a refusal attunes nothing");
 }
 
@@ -322,15 +322,15 @@ fn travel_is_refused_while_knocked_out_in_an_encounter_or_busy() {
     for (blocker, text) in [
         (
             Blocker::KnockedOut,
-            "You cannot use a warpstone while knocked out.",
+            "You can't use a warpstone while you're knocked out.",
         ),
         (
             Blocker::Encounter,
-            "Finish what you are doing before using a warpstone.",
+            "Finish what you are doing before you use a warpstone.",
         ),
         (
             Blocker::Busy,
-            "Finish what you are doing before using a warpstone.",
+            "Finish what you are doing before you use a warpstone.",
         ),
     ] {
         let mut registry = at_sanctuary();

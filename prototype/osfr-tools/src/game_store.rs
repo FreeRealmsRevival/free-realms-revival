@@ -22,11 +22,32 @@ pub const PET_SCHEMA_VERSION: u32 = 6;
 pub const SCHEMA_VERSION: u32 = 7;
 pub const GAMEPLAY_SCHEMA_VERSION: u32 = SCHEMA_VERSION;
 
+/// The written form of the gameplay state, in saves and in the trade journal alike: what a release
+/// up to 0.7.4 doesn't know travels as notes that it passes through.
+mod noted {
+    use super::GameplayState;
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    pub fn serialize<S: Serializer>(game: &Option<GameplayState>, to: S) -> Result<S::Ok, S::Error> {
+        let mut game = game.clone();
+        game.iter_mut().for_each(crate::farm::stow);
+        game.iter_mut().for_each(crate::encounter::director::team::stow);
+        game.serialize(to)
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(from: D) -> Result<Option<GameplayState>, D::Error> {
+        let mut game = Option::<GameplayState>::deserialize(from)?;
+        game.iter_mut().for_each(crate::farm::unstow);
+        game.iter_mut().for_each(crate::encounter::director::team::unstow);
+        Ok(game)
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Snapshot {
     pub character: CharacterState,
-    #[serde(default)]
+    #[serde(default, with = "noted")]
     pub gameplay: Option<GameplayState>,
     /// The saved pet roster (`pets::PetRoster`), written in the same atomic replace as the
     /// character and gameplay, so an adoption's spent item and its new pet land together or not
@@ -75,7 +96,7 @@ struct Document {
     #[serde(default, skip_serializing)]
     version: Option<u32>,
     character: CharacterState,
-    #[serde(default)]
+    #[serde(default, with = "noted")]
     gameplay: Option<GameplayState>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     housing: Option<Value>,

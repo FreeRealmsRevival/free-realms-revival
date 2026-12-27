@@ -142,7 +142,7 @@ impl Ask {
             Self::Choices => {
                 let reply = session.get("/command").map_err(|e| {
                     if e.starts_with("Admin 404") {
-                        "This realm's server is too old for cheats. Update the server and start hosting again.".into()
+                        "This realm's server is too old for cheats. Update the server, then start hosting again.".into()
                     } else {
                         e
                     }
@@ -184,19 +184,19 @@ fn tidy(text: &str) -> Result<String, String> {
         return Err("Type something first.".into());
     }
     if text.len() > MAX_TEXT {
-        return Err("That is too long. Keep it under 200 characters.".into());
+        return Err("That's too long. Keep it under 200 characters.".into());
     }
     Ok(text.to_owned())
 }
 
 fn answer(reply: &Value) -> Result<Vec<String>, String> {
     let lines = reply["lines"].as_array().filter(|_| reply["ok"] == true)
-        .ok_or("The realm did not confirm this cheat. Look in the game before trying again.")?;
+        .ok_or("The realm didn't confirm this cheat. Check the game before you try again.")?;
     let shown: Vec<String> = lines.iter().take(20).filter_map(Value::as_str)
         .map(|line| line.chars().filter(|c| !c.is_control()).take(1000).collect::<String>())
         .filter(|line| !line.trim().is_empty())
         .collect();
-    Ok(if shown.is_empty() { vec!["Done. Look in the game.".into()] } else { shown })
+    Ok(if shown.is_empty() { vec!["Done. Check the game.".into()] } else { shown })
 }
 
 /// The names in `Marks: home (zone 0, -12, 34); shop (zone 0, 1, 2).`
@@ -455,7 +455,7 @@ impl Cheats {
                 ui.set_min_width(ui.available_width());
                 let away = self.in_world == Some(false);
                 if away {
-                    ui.colored_label(GOLD, "Your character is not in the world yet. Enter the world in the game first.");
+                    ui.colored_label(GOLD, "Your character isn't in the world yet. Enter the world in the game first.");
                 }
                 egui::ScrollArea::vertical().id_salt("cheat-result").max_height(66.0).show(ui, |ui| {
                     ui.set_min_width(ui.available_width());
@@ -466,7 +466,7 @@ impl Cheats {
                         ui.colored_label(SOFT, if working {
                             "One moment..."
                         } else {
-                            "Cheats work on your own character, right away. The game's answer shows here."
+                            "Cheats work on your own character right away. You'll see the result here."
                         });
                     }
                 });
@@ -491,7 +491,7 @@ impl Cheats {
                 });
             }
             card(ui, |ui| {
-                heading(ui, "Level of your current job", 18.0);
+                heading(ui, "Your current job's level", 18.0);
                 ui.horizontal_wrapped(|ui| {
                     ui.add(egui::Slider::new(&mut self.level, 1..=20));
                     if primary(ui, "Set level", ready) { run = Some(format!("level {}", self.level)); }
@@ -502,9 +502,9 @@ impl Cheats {
                 ui.horizontal_wrapped(|ui| {
                     for (label, command, hint) in [
                         ("Heal me", "heal", "Fills your health and energy during a fight."),
-                        ("God mode on / off", "god", "Enemies cannot hurt you. Click again to turn it off."),
-                        ("Win this fight", "win", "Ends the fight you are in as a win."),
-                        ("Leave this activity", "exit", "Takes you out of a game, race or battle."),
+                        ("God mode on / off", "god", "Enemies can't hurt you. Click again to turn it off."),
+                        ("Win this fight", "win", "Wins the fight you're in."),
+                        ("Leave this activity", "exit", "Leaves the game, race or battle you're in."),
                     ] {
                         if ui.add_enabled(ready, egui::Button::new(label).min_size(egui::vec2(120.0, 32.0)))
                             .on_hover_text(hint).clicked()
@@ -539,7 +539,7 @@ impl Cheats {
         });
         if search { self.find.offset = 0; }
         let more = self.find.has_more(self.found.as_ref());
-        if self.find.bar(ui, "Part of a name, or an item number", more) { search = true; }
+        if self.find.bar(ui, "Part of a name or an item number", more) { search = true; }
         if search { self.search(); }
         let Some(found) = &mut self.found else { return };
         if found.rows.is_empty() {
@@ -592,7 +592,7 @@ impl Cheats {
             let places = self.choices.iter().flat_map(|c| &c.places)
                 .filter(|p| p.name.to_lowercase().contains(&wanted)).collect::<Vec<_>>();
             if places.is_empty() && self.choices.is_some() {
-                left.colored_label(SOFT, "No place has that name.");
+                left.colored_label(SOFT, "No places match that name.");
             }
             scroll(left, "cheat-places", |ui| {
                 for place in places {
@@ -605,11 +605,11 @@ impl Cheats {
             });
             scroll(&mut columns[1], "cheat-spots", |ui| {
                 card(ui, |ui| {
-                    heading(ui, "Go to a person", 18.0);
-                    if line_and_button(ui, &mut self.person, "Their name", "Go", ready) {
+                    heading(ui, "Go to someone", 18.0);
+                    if line_and_button(ui, &mut self.person, "Name", "Go", ready) {
                         run = Some(format!("goto {}", self.person.trim()));
                     }
-                    ui.colored_label(SOFT, "A player who is online, or someone near you.");
+                    ui.colored_label(SOFT, "Works for players who are online and for characters near you.");
                 });
                 card(ui, |ui| {
                     heading(ui, "Saved spots", 18.0);
@@ -619,7 +619,7 @@ impl Cheats {
                     }
                     let marks = self.marks.as_deref().unwrap_or_default();
                     if marks.is_empty() {
-                        ui.colored_label(SOFT, "Saves where you stand, so you can come back.");
+                        ui.colored_label(SOFT, "Saves the spot you're standing on, so you can come back.");
                     }
                     for name in marks {
                         ui.horizontal(|ui| {
@@ -646,7 +646,7 @@ impl Cheats {
             let choices = self.choices.as_ref();
             scroll(&mut columns[0], "cheat-events", |ui| {
                 heading(ui, "Seasonal events", 18.0);
-                ui.colored_label(SOFT, "For everyone on this realm. By date follows the real calendar.");
+                ui.colored_label(SOFT, "Affects everyone on this realm. \"By date\" follows the real calendar.");
                 for event in choices.iter().flat_map(|c| &c.events) {
                     card(ui, |ui| {
                         ui.add(egui::Label::new(&event.name).truncate());
@@ -667,7 +667,7 @@ impl Cheats {
                     });
                 }
                 ui.add_space(6.0);
-                heading(ui, "More to do", 18.0);
+                heading(ui, "More things to do", 18.0);
                 ui.horizontal_wrapped(|ui| {
                     if go(ui, "Pirate ships", ready) { run = Some("pirates 1".into()); }
                     if go(ui, "Kart garage", ready) { run = Some("garage".into()); }
@@ -680,7 +680,7 @@ impl Cheats {
     fn typed_ui(&mut self, ui: &mut Ui, ready: bool) {
         scroll(ui, "cheat-typed", |ui| {
             heading(ui, "Type your own", 18.0);
-            ui.label("Any realm command. You can leave out the word realm.");
+            ui.label("Type any realm command. You can leave out the word \"realm\".");
             let mut text = std::mem::take(&mut self.typed);
             if line_and_button(ui, &mut text, "For example: coins 1000", "Run", ready) && self.run(&text) {
                 text.clear();
@@ -690,8 +690,8 @@ impl Cheats {
             for (command, about) in [
                 ("bring <name>", "Bring a player to you"),
                 ("broadcast <words>", "Show a message to everyone"),
-                ("invisible", "Hide from other players. Type visible to come back"),
-                ("event season", "List the seasonal events and whether they are on"),
+                ("invisible", "Hide from other players. Type \"visible\" to come back"),
+                ("event season", "List the seasonal events and whether they're on"),
             ] {
                 ui.horizontal_wrapped(|ui| {
                     ui.colored_label(GOLD, command);
@@ -799,13 +799,13 @@ mod tests {
     #[test]
     fn answers_names_and_lists_read_plainly() {
         assert_eq!(answer(&json!({"ok": true, "lines": ["Gave 5 coins."]})).unwrap(), ["Gave 5 coins."]);
-        assert_eq!(answer(&json!({"ok": true, "lines": []})).unwrap(), ["Done. Look in the game."]);
+        assert_eq!(answer(&json!({"ok": true, "lines": []})).unwrap(), ["Done. Check the game."]);
         assert!(answer(&json!({"lines": ["Gave 5 coins."]})).is_err());
         assert_eq!(clean_name("{n}Hightops{pl=\"Hightops\"}", 4), "Hightops");
         assert_eq!(clean_name("{n}", 4), "Item 4");
         let marks = ["Marks: home (zone 0, -12, 34); my shop (zone 2, 1, 2).".to_owned()];
         assert_eq!(spots(&marks), ["home", "my shop"]);
-        assert!(spots(&["No marks yet; realm mark <name> saves where you stand.".into()]).is_empty());
+        assert!(spots(&["No marks yet. Type realm mark <name> to save the spot you're standing on.".into()]).is_empty());
         let all = choices(json!({
             "places": [{"name": "Table", "at": [1, 2, 3]}, {"name": "Sanctuary", "at": [0, 0, 0]}, {"name": "Table", "at": [4, 5, 6]}],
             "battles": [{"id": 96, "name": "Troll Summoner"}, {"id": 7, "name": "New Boss"}],

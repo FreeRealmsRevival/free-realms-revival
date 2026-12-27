@@ -29,7 +29,8 @@ const ASIDE_BEFORE: &str = "aside-";
 /// All that may be in the file. A name or a field that the server gains later has to be looked at
 /// and added here: until then nothing new is sealed, which the
 /// player is told.
-const FILES: [&str; 15] = [
+const FILES: [&str; 16] = [
+    "card_events.json",
     "cheats-used.json",
     "character.json",
     "character.social.json",
@@ -299,13 +300,13 @@ mod tests {
         // The staff's own folder (`--world`), content and packs.
         "collection_coin_edits.json", "event_overrides.json", "events.json", "marks.json", "text.json", "dungeons.json",
         "item-catalogue.json", "items.json", "look-packs.json", "loot_tables.json", "minigames.json", "mod.json",
-        "mods-stand-ins.json", "npc_placements.json", "npcs.json", "original-quest-coverage.json", "piece_022.json",
+        "mods-names.json", "mods-stand-ins.json", "mods-voices.json", "npc_placements.json", "npcs.json", "original-quest-coverage.json", "piece_022.json",
         "pois.json", "realm_events.json", "startup.json",
         "{id}.json", "{kind}.json", "{name}.json", "{}.json",
         // What a mod brings to the players, and a note in the content made from mods.
-        "clothing.json", "de_de.json", "en_us.json", "es_es.json", "fr_fr.json", "images.json", "models.json", "mods-room.json",
+        "clothing.json", "de_de.json", "en_us.json", "es_es.json", "fr_fr.json", "images.json", "models.json", "voices.json", "mods-room.json",
         // Stay behind, or stop a world from being read (`snapshot::kind`).
-        "packs.json", "places.json", "world-format.json", "claim-undo.json", "{target}-{stamp}.json",
+        "packs.json", "places.json", "world-format.json", "claim-undo.json", "{target}-{stamp}.json", "{game}.json",
         // Made by tests.
         "a-character.json", "b-character.json", "blocked.json", "character-{guid}.json", "character-{id}.json",
         "legacy-identity-v1.json", "movie_harvesting.json", "pets-save-with-pets.json", "quest_giver_258.json",

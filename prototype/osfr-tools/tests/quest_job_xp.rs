@@ -1224,6 +1224,19 @@ fn configured_job_xp_and_job_gates_match_the_task_table() {
             KART_DRIVER,
             30,
         ),
+        // The Advanced Racing Tutorial after it. No source we have records its reward,
+        // so it repeats 3080002's.
+        (
+            "kart_driver.json",
+            3_080_051,
+            MUSTANG,
+            &[3_080_002],
+            5,
+            &[],
+            Some(KART_DRIVER),
+            KART_DRIVER,
+            30,
+        ),
         // T726: the Seaside Board of Tourism Sponsorship (Petal Oceanmist, 9500000613, its
         // talk target and hand-in; QF: offered by Amber Violet, the wiki's giver);
         // the wiki's 13 coins, and 30 Kart Driver XP repeating 3080002's rung.
@@ -1553,6 +1566,7 @@ fn configured_job_xp_and_job_gates_match_the_task_table() {
             3_100_004 => "(R) T411:",
             3_080_007 | 3_080_009 => "(R) T732:",
             3_080_019 => "(R) T726:",
+            3_080_051 => "(R) Advanced lesson:",
             3_080_008 => "(R) 2026-11-08:",
             3_110_003 => "(R) L1221:",
             _ => "",
@@ -1743,7 +1757,7 @@ fn configured_job_xp_and_job_gates_match_the_task_table() {
             }
             let dungeon_job = match (file, id) {
                 ("brawler.json", 3_030_041 | 3_030_043 | 3_958_573) => Some(43),
-                ("ninja.json", 3_958_601..=3_958_608 | 3_958_610..=3_958_618) => Some(2),
+                ("ninja.json", 3_958_601..=3_958_608 | 3_958_610..=3_958_618 | 3_958_754..=3_958_790) => Some(2),
                 // Ty's three "Ninja: ..." quests go on from Ninja: Achieve Level 20 (3110024).
                 ("ninja.json", 3_958_711..=3_958_713) => Some(2),
                 _ => None,
@@ -1779,7 +1793,8 @@ fn configured_job_xp_and_job_gates_match_the_task_table() {
             let wired = record["source"].as_array().into_iter().flatten().any(|tag| {
                 tag["evidence"].as_str().is_some_and(|text| text.contains("bulk-wired by"))
             });
-            if file == "chef.json" && matches!(id, 3_050_021 | 3_050_022) {
+            // Simone teaches her steak to a Chef only: its table and recipe belong to job 45.
+            if file == "chef.json" && matches!(id, 3_050_006 | 3_050_021 | 3_050_022) {
                 assert_eq!(record["job"], 45, "Chef handoff {id}");
                 continue;
             }

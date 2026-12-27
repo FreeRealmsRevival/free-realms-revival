@@ -32,6 +32,7 @@ impl Client {
             3954981 => 203,
             3955024 => 204,
             3958130 => 205,
+            id if packs::OURS.contains(&id) => q.objectives[index]["minigame_id"].as_i64().unwrap() as i32,
             _ => panic!("unknown music quest {}", q.id),
         };
         let stand = if index == 0 {

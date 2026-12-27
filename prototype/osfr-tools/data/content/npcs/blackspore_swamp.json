@@ -5317,6 +5317,42 @@
         {
           "quest_id": 3958618, "title": "Foul Foes", "title_string_id": 418941, "relation": "gives",
           "source": [{"kind": "client", "evidence": "Global.Text 418940–3 and 418954: the Blackspore assignment ends with Chloe's farewell and Kazuo's thanks."}]
+        },
+        {
+          "quest_id": 3958788,
+          "title": "Vengeful Apparition",
+          "title_string_id": 418756,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418755, 418756: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958789,
+          "title": "A Grave Situation",
+          "title_string_id": 418769,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418768, 418769: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958790,
+          "title": "Raging Wraiths",
+          "title_string_id": 418785,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418784, 418785: this offer."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
@@ -5327,7 +5363,10 @@
         3110010,
         3110011,
         3957565,
-        3958618
+        3958618,
+        3958788,
+        3958789,
+        3958790
       ],
       "quests_given_text": [
         "Ninja: Silence is Golden... and Deadly (target): E4 continues the stealth training with Chloe in Blackspore (1346410582); Ninja: Strike from the Shadows; Ninja: Handle with Care (timed hidden-bag test, 2 of 3 difficulty icons); Ninja: Achieve Level 5; Ninja: Nothing to Sneeze At; Ninja: That's the Spirit; Ninja: Troubled Waters; plus Mudshell turn-in (The Hunt for Mudshell) and probably the Bergram hunt turn-in (Ninja, Mudshell, Bergram Stumpfinger's Ghost)"
@@ -22873,29 +22912,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -2129.31,
-        -33.048,
-        1049.07
+        -1868.771,
+        -30.76984,
+        1017.258
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.3485278377731611,
+        -0.69481058815279,
         0.0,
-        0.9372984296888399
+        0.7191927742898798
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 16,
-          "poi_name": "Blackspore",
-          "match_score": 0
-        }
-      ],
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "high",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 16. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 6.8 m north-east from [-2133.308186, -32.948, 1043.573329] to [-2129.31, -33.048, 1049.07], world editor /api/probe: stand.y -33.048 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "Legacy built-content spawn coordinates copied from ../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:244; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1477 (ModelId=25, ModelFileName=humanelder_m_peacoat.adr, NameId=45287). (R) Of the two rows with his name this is the one at his ferry, as the guide says (\"a hut and pier in the north-east\", \"old ferryman with a dog\"): the dog, line 375, stands 9 m away, and the client's pier with boat, oar, lamp and barrels begins 30 m east. The other, line 3523, belongs to the camp on the Isle of Tears.",
       "source": [
         {
           "kind": "client",
@@ -23173,12 +23206,12 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 16 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:244; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1477 (ModelId=25, ModelFileName=humanelder_m_peacoat.adr, NameId=45287)."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Chosen between two rows of the same name; see position_reason."
           }
         ],
         "position_reason": [
@@ -23195,18 +23228,18 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 16 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:244; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1477 (ModelId=25, ModelFileName=humanelder_m_peacoat.adr, NameId=45287)."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Existing Y-axis yaw-quaternion conversion from raw heading; raw heading is retained separately."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:244; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1477 (ModelId=25, ModelFileName=humanelder_m_peacoat.adr, NameId=45287)."
           }
         ],
         "placement_source": [
@@ -23223,8 +23256,8 @@
         ],
         "placement_candidates": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:244; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1477 (ModelId=25, ModelFileName=humanelder_m_peacoat.adr, NameId=45287)."
           }
         ],
         "capture_match": [
@@ -23244,8 +23277,15 @@
             "kind": "legacy-data",
             "evidence": "lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1477 (same name)"
           }
+        ],
+        "heading": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:244; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1477 (ModelId=25, ModelFileName=humanelder_m_peacoat.adr, NameId=45287)."
+          }
         ]
       },
+      "heading": -1.536313,
       "model_id": 25,
       "model_file_name": "humanelder_m_peacoat.adr"
     },

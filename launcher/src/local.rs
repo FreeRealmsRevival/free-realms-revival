@@ -154,7 +154,7 @@ pub fn ensure_creator_overlay(client: &Path) -> io::Result<()> {
             continue;
         }
         // The first host whose copy matches the pin (the owner's bucket, then the community host).
-        let mut found = Err(io::Error::other(format!("Could not download {path}")));
+        let mut found = Err(io::Error::other(format!("Couldn't download {path}")));
         for host in crate::patch::CLIENT_FILES_URLS {
             let url = crate::patch::Url::parse(&format!("{host}{path}")).map_err(io::Error::other)?;
             found = match crate::patch::fetch_bytes(&url, OVERLAY_FILE_LIMIT, &cancel) {
@@ -162,7 +162,7 @@ pub fn ensure_creator_overlay(client: &Path) -> io::Result<()> {
                     Ok(bytes)
                 }
                 Ok(_) => Err(io::Error::other(format!("{path} does not match its pin"))),
-                Err(e) => Err(io::Error::other(format!("Could not download {path}: {e}"))),
+                Err(e) => Err(io::Error::other(format!("Couldn't download {path}: {e}"))),
             };
             if found.is_ok() {
                 break;
@@ -362,7 +362,7 @@ pub fn ensure_login_key(path: &Path, client: &Path) -> io::Result<()> {
     let key = find_login_key(&exe, LOGIN_KEY_SHA256).ok_or_else(|| {
         io::Error::new(
             io::ErrorKind::NotFound,
-            "FreeRealms.exe does not hold the Free Realms login key; choose the original client folder",
+            "This FreeRealms.exe isn't the original one: it has no Free Realms login key. Choose the original game folder",
         )
     })?;
     fs::create_dir_all(
@@ -487,6 +487,8 @@ const REPORTS_SINCE: (u32, u32, u32) = (0, 5, 2);
 pub const NEW_THINGS_SINCE: (u32, u32, u32) = (0, 6, 0);
 /// And format 3. 0.6.1 only repairs 0.6.0. A server that does not know the format starts without those mods.
 pub const FORMAT_3_SINCE: (u32, u32, u32) = (0, 7, 0);
+/// And format 4, the battles for a team and the spoken lines.
+pub const FORMAT_4_SINCE: (u32, u32, u32) = (0, 8, 0);
 
 /// The login command line in key-pair mode: the launcher's own profile key is the credential.
 pub fn login_args(settings: &LocalSettings, client: &Path, plan: &RunPlan) -> Vec<String> {
@@ -541,6 +543,9 @@ pub fn login_args(settings: &LocalSettings, client: &Path, plan: &RunPlan) -> Ve
     }
     if let Some(key) = &settings.listing_key {
         args.extend(["--listing-key-file".into(), path(key)]);
+        if root.is_some_and(|root| server_release_at_least(root, (0, 8, 0))) {
+            args.push("--listed".into());
+        }
     }
     if settings.test_realm && settings.host.is_some() {
         args.extend(["--new-account-role".into(), "tester".into()]);
@@ -770,14 +775,14 @@ fn kept_world(startup: &[u8]) -> Option<PathBuf> {
 }
 
 /// PLAY, while a game has the world: that of another launcher window, as a rule.
-pub const PLAYED_ELSEWHERE: &str = "Free Realms is already running from another launcher window. Close that game first.";
+pub const PLAYED_ELSEWHERE: &str = "Free Realms is already running from another launcher window. Close it first.";
 
 /// The player's own world, while something else has its ports. Whoever answers there is not a stranger's server that
 /// pretends to be it: it is on this computer.
-pub const PORTS_TAKEN: &str = "Another Free Realms server is already running on this computer. Close the other launcher or server first, then press PLAY again.";
+pub const PORTS_TAKEN: &str = "Another Free Realms server is already running on this computer. Close that launcher or server, then press PLAY again.";
 
 /// Windows sets ranges of ports aside, other ones after most starts of the computer (`udp_wait::in_words` in the server).
-const PORT_KEPT: &str = "Windows keeps a port that your world needs for itself or for another program. Restart the computer, then press PLAY again.";
+const PORT_KEPT: &str = "Windows or another program is using a port that your world needs. Restart the computer, then press PLAY again.";
 
 /// Before our login server starts: only it may answer on `broker`, or [`LocalRealm::start`] takes another for it.
 fn nobody_answers(broker: SocketAddr) -> io::Result<()> {
@@ -787,26 +792,34 @@ fn nobody_answers(broker: SocketAddr) -> io::Result<()> {
     }
 }
 
+/// Whether the card games of a gateway that just started have no port (its `card_listener`).
+fn cards_are_shut(log: &[u8]) -> bool {
+    let log = String::from_utf8_lossy(log);
+    let event = |line: &str| serde_json::from_str::<serde_json::Value>(line).ok()?["event"].as_str().map(str::to_owned);
+    let mut events = log.lines().rev().filter(|line| line.contains("card_")).filter_map(event);
+    events.find(|event| ["card_listening", "card_unavailable"].contains(&event.as_str())).is_some_and(|event| event == "card_unavailable")
+}
+
 /// The gateway's own reasons that a player can do something about, in the player's words.
 fn why_refused(log: &str) -> Option<&'static str> {
     // The card game and the portraits may have lost their port before, and the server went on without them.
     let end = last_words(log.as_bytes());
     if log.contains("a world is still being moved in here") {
-        Some("A move of your world was cut off. Press PLAY again: the launcher finishes the move first, then starts the game.")
+        Some("Moving your world was interrupted. Press PLAY again. The launcher will finish the move, then start the game.")
     } else if ["(os error 48)", "(os error 98)", "(os error 10048)"].iter().any(|taken| end.contains(taken)) {
         // "Address already in use" on macOS, Linux and Windows; its words are in the system's language.
         Some(PORTS_TAKEN)
     } else if end.contains("(os error 10013)") {
         Some(PORT_KEPT)
     } else if log.contains("account store lock") && log.contains("is held") {
-        Some("The last start of your world was cut off. Wait a minute, then press PLAY again.")
+        Some("Your world was interrupted the last time it started. Wait a minute, then press PLAY again.")
     } else {
         (log.contains("save lease") && log.contains("would block")).then_some(PLAYED_ELSEWHERE)
     }
 }
 
 /// How the server's own words begin when it cannot keep an older version's world (`osfr_tools::older_world`).
-const NO_ROOM: &str = "There is no room for a copy of your world.";
+const NO_ROOM: &str = "There isn't enough room for a copy of your world.";
 
 /// The error that a server ends with, on its last line behind its own name.
 fn last_words(log: &[u8]) -> String {
@@ -838,7 +851,7 @@ impl Default for StartWatch {
 impl StartWatch {
     pub fn cancelled(&self) -> io::Result<()> {
         match self.cancel.load(Ordering::SeqCst) {
-            true => Err(io::Error::new(io::ErrorKind::Interrupted, "The start was cancelled.")),
+            true => Err(io::Error::new(io::ErrorKind::Interrupted, "Start canceled.")),
             false => Ok(()),
         }
     }
@@ -892,7 +905,7 @@ impl Drop for Servers {
 /// A failed start in the player's words. World mods are named only when a server ended by itself.
 pub fn start_trouble(error: &io::Error, world_mods: bool) -> String {
     let hint = if world_mods && error.kind() == io::ErrorKind::Other {
-        " Mods that change your world are on; if one of them is the cause, turn it off on the Mods page."
+        " You have mods on that change your world. If one of them is causing this, turn it off on the Mods page."
     } else {
         ""
     };
@@ -908,6 +921,8 @@ pub struct LocalRealm {
     pub broker: SocketAddr,
     /// Only the loopback listener announced by this gateway child.
     pub admin_addr: Option<SocketAddr>,
+    /// Another program has the port of the card games. The gateway tries again until it is free.
+    pub cards_shut: bool,
     pub log_dir: PathBuf,
     /// The server identity friends compare with what their launcher shows.
     pub identity: [u8; 32],
@@ -981,7 +996,7 @@ impl LocalRealm {
         if let Some(missing) = settings.missing().first() {
             return Err(io::Error::new(
                 io::ErrorKind::NotFound,
-                format!("The local realm is missing {}", missing.display()),
+                format!("Your own world is missing {}", missing.display()),
             ));
         }
         ensure_login_key(&settings.login_key, client)?;
@@ -1019,6 +1034,7 @@ impl LocalRealm {
             login: reach(plan.login),
             broker: reach(plan.broker),
             admin_addr: None,
+            cards_shut: false,
             log_dir,
             identity,
             kept_world: None,
@@ -1054,6 +1070,7 @@ impl LocalRealm {
             realm.wait(|| udp_taken(plan.gateway), "gateway", watch)?;
         }
         realm.kept_world = fs::read(realm.log_dir.join("gateway.log")).ok().and_then(|log| kept_world(&log));
+        realm.cards_shut = cards_are_shut(&fs::read(realm.log_dir.join("gateway.log")).unwrap_or_default());
         // Not earlier: for a second window with the same world the gateway has the better answer.
         nobody_answers(realm.broker)?;
         let login = login_args(settings, client, &plan);
@@ -1119,11 +1136,11 @@ impl LocalRealm {
                 if let Ok(Some(status)) = child.try_wait() {
                     let log = self.log_dir.join(format!("{name}.log"));
                     let said = fs::read(&log).unwrap_or_default();
-                    let what = format!("The local {name} stopped ({status}){}; see {}", last_words(&said), log.display());
-                    if let Some(at) = what.find(NO_ROOM) {
-                        let why = what[at..].split("; see ").next().unwrap_or_default();
-                        return Err(io::Error::new(io::ErrorKind::StorageFull, why));
+                    let last = last_words(&said);
+                    if let Some(at) = last.find(NO_ROOM) {
+                        return Err(io::Error::new(io::ErrorKind::StorageFull, &last[at..]));
                     }
+                    let what = format!("Your world's {name} stopped ({status}){last}. Details: {}", log.display());
                     return Err(match why_refused(&String::from_utf8_lossy(&said)) {
                         Some(why) => {
                             log::warn!("{what}");
@@ -1138,7 +1155,7 @@ impl LocalRealm {
         Err(io::Error::new(
             io::ErrorKind::TimedOut,
             format!(
-                "The local {name} was still not ready after {} minutes. Is this computer very busy? Close other programs and press PLAY again. See {}",
+                "Your world's {name} still isn't ready after {} minutes. This computer may be very busy. Close other programs, then press PLAY again. Details: {}",
                 watch.limit.as_secs() / 60,
                 self.log_dir.join(format!("{name}.log")).display()
             ),
@@ -1326,6 +1343,11 @@ mod tests {
         assert_eq!(why_refused("osfr-gateway: Windows keeps port 20042 (... (os error 10013))\n"), Some(PORT_KEPT));
         let other = "{\"event\":\"card_unavailable\",\"reason\":\"... (os error 10013)\"}\nosfr-gateway: the content is damaged\n";
         assert_eq!(why_refused(other), None);
+        // Only the card games are without a port: that is told, and a mod's mistake stays the mod's.
+        let cards = "{\"event\":\"card_unavailable\",\"port\":17782,\"reason\":\"Address already in use (os error 48)\"}\n";
+        assert_eq!(why_refused(&format!("{cards}osfr-gateway: the quest number 4100001 is there twice\n")), None);
+        assert!(cards_are_shut(cards.as_bytes()));
+        assert!(!cards_are_shut(format!("{cards}{{\"event\":\"card_listening\",\"port\":17782}}\n").as_bytes()));
         let mut tries = 0;
         let failed = without_faulty::<()>(&["one".into()], |_| {
             tries += 1;
@@ -1347,7 +1369,7 @@ mod tests {
             let any = SocketAddr::from(([127, 0, 0, 1], 9));
             let mut realm = LocalRealm {
                 children: Vec::new(), gateway: any, login: any, broker: any, admin_addr: None,
-                log_dir: dir.clone(), identity: [0; 32], kept_world: None,
+                log_dir: dir.clone(), identity: [0; 32], kept_world: None, cards_shut: false,
             };
             let _ = fs::remove_file(dir.join("gateway.log"));
             realm.spawn(&exe, &[], "gateway", true).unwrap();
@@ -1668,7 +1690,7 @@ mod tests {
             let any = SocketAddr::from(([127, 0, 0, 1], 9));
             let mut realm = LocalRealm {
                 children: Vec::new(), gateway: any, login: any, broker: any, admin_addr: None,
-                log_dir: dir.clone(), identity: [0; 32], kept_world: None,
+                log_dir: dir.clone(), identity: [0; 32], kept_world: None, cards_shut: false,
             };
             let _ = fs::remove_file(dir.join("gateway.log"));
             realm.spawn(&exe, &[], "gateway", false).unwrap();
@@ -1721,6 +1743,7 @@ mod tests {
         let realm = LocalRealm {
             children: vec![child],
             admin_addr: None,
+            cards_shut: false,
             gateway: "127.0.0.1:1".parse().unwrap(),
             login: "127.0.0.1:1".parse().unwrap(),
             broker: "127.0.0.1:1".parse().unwrap(),

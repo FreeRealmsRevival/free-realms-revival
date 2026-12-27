@@ -8715,6 +8715,984 @@
         "drop_table": "(R) Quest 3958718: the look of the present in The Gifting Tree."
       },
       "name_id": 2238
+    },
+    {
+      "key": "quest-lost-meep",
+      "name": "Lost Meep",
+      "model_id": 4552,
+      "texture_alias": "penguin_baby8bit-P",
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
+        "name": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
+        "model_id": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
+        "scale": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups (quest-coins) for the wiki's 'sparkling baby meep'",
+        "interact_range": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
+        "cursor_id": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
+        "placement_y_offset": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
+        "drop_table": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
+        "name_id": "Global.Text 5102435 'Lost Meep'."
+      },
+      "name_id": 5102435
+    },
+    {
+      "key": "quest-adventurers-coin",
+      "name": "Lucky Coin",
+      "model_id": 529,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "name": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "model_id": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "scale": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "composite_effect_id": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "interact_range": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "cursor_id": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "placement_y_offset": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "drop_table": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "name_id": "Global.Text 1081 'Lucky Coin'; 5100787 calls it 'my lucky Adventurer's Coin'."
+      },
+      "name_id": 1081
+    },
+    {
+      "key": "quest-seaside-cray-pearl",
+      "name": "Cray Pearl",
+      "name_id": 5101418,
+      "model_id": 4435,
+      "scale": 1,
+      "composite_effect_id": 0,
+      "interact_range": 5,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "notifications": [
+        {
+          "image_id": 6,
+          "name_id": 5101418,
+          "hide_overhead": true
+        }
+      ],
+      "placement_y_offset": 0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958730: beside the Cray of the shore; spots are chosen.",
+        "name": "Global.Text 5101418.",
+        "name_id": "Global.Text 5101418.",
+        "model_id": "Models.txt 4435.",
+        "scale": "(R) Quest 3958730: beside the Cray of the shore; spots are chosen.",
+        "composite_effect_id": "(R) Quest 3958730: beside the Cray of the shore; spots are chosen.",
+        "interact_range": "(R) Quest 3958730: beside the Cray of the shore; spots are chosen.",
+        "cursor_id": "(R) Quest 3958730: beside the Cray of the shore; spots are chosen.",
+        "hide_nameplate": "(R) Quest 3958730: beside the Cray of the shore; spots are chosen.",
+        "notifications": "(R) Quest 3958730: beside the Cray of the shore; spots are chosen.",
+        "placement_y_offset": "(R) Quest 3958730: beside the Cray of the shore; spots are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-seaside-tainted-pearl",
+      "name": "Cray Pearl",
+      "name_id": 5101418,
+      "model_id": 4435,
+      "scale": 1,
+      "composite_effect_id": 0,
+      "interact_range": 5,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "notifications": [
+        {
+          "image_id": 6,
+          "name_id": 5101418,
+          "hide_overhead": true
+        }
+      ],
+      "placement_y_offset": 0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958730: black pearls on the sand below the boardwalk; spots are chosen.",
+        "name": "Global.Text 5101418.",
+        "name_id": "Global.Text 5101418.",
+        "model_id": "Models.txt 4435.",
+        "scale": "(R) Quest 3958730: black pearls on the sand below the boardwalk; spots are chosen.",
+        "composite_effect_id": "(R) Quest 3958730: black pearls on the sand below the boardwalk; spots are chosen.",
+        "interact_range": "(R) Quest 3958730: black pearls on the sand below the boardwalk; spots are chosen.",
+        "cursor_id": "(R) Quest 3958730: black pearls on the sand below the boardwalk; spots are chosen.",
+        "hide_nameplate": "(R) Quest 3958730: black pearls on the sand below the boardwalk; spots are chosen.",
+        "notifications": "(R) Quest 3958730: black pearls on the sand below the boardwalk; spots are chosen.",
+        "placement_y_offset": "(R) Quest 3958730: black pearls on the sand below the boardwalk; spots are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-seaside-false-ghost",
+      "name": "Ghost Ninja",
+      "name_id": 5101517,
+      "model_id": 945,
+      "scale": 1,
+      "composite_effect_id": 0,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "notifications": [
+        {
+          "image_id": 6,
+          "name_id": 5101517,
+          "hide_overhead": true
+        }
+      ],
+      "placement_y_offset": 0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958734: ghosts below the dojo; spots are chosen.",
+        "name": "Global.Text 5101517.",
+        "name_id": "Global.Text 5101517.",
+        "model_id": "Models.txt 945.",
+        "scale": "(R) Quest 3958734: ghosts below the dojo; spots are chosen.",
+        "composite_effect_id": "(R) Quest 3958734: ghosts below the dojo; spots are chosen.",
+        "interact_range": "(R) Quest 3958734: ghosts below the dojo; spots are chosen.",
+        "cursor_id": "(R) Quest 3958734: ghosts below the dojo; spots are chosen.",
+        "hide_nameplate": "(R) Quest 3958734: ghosts below the dojo; spots are chosen.",
+        "notifications": "(R) Quest 3958734: ghosts below the dojo; spots are chosen.",
+        "placement_y_offset": "(R) Quest 3958734: ghosts below the dojo; spots are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-wugachug-bixie-worker-1",
+      "name": "Bixie Worker",
+      "name_id": 442885,
+      "model_id": 210,
+      "scale": 1,
+      "composite_effect_id": 0,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "notifications": [
+        {
+          "image_id": 6,
+          "name_id": 442885,
+          "hide_overhead": true
+        }
+      ],
+      "placement_y_offset": 0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "name": "Global.Text 442885.",
+        "name_id": "Global.Text 442885.",
+        "model_id": "Models.txt 210.",
+        "scale": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "composite_effect_id": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "interact_range": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "cursor_id": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "hide_nameplate": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "notifications": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "placement_y_offset": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-wugachug-bixie-worker-2",
+      "name": "Bixie Worker",
+      "name_id": 442885,
+      "model_id": 210,
+      "scale": 1,
+      "composite_effect_id": 0,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "notifications": [
+        {
+          "image_id": 6,
+          "name_id": 442885,
+          "hide_overhead": true
+        }
+      ],
+      "placement_y_offset": 0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "name": "Global.Text 442885.",
+        "name_id": "Global.Text 442885.",
+        "model_id": "Models.txt 210.",
+        "scale": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "composite_effect_id": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "interact_range": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "cursor_id": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "hide_nameplate": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "notifications": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "placement_y_offset": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-wugachug-bixie-worker-3",
+      "name": "Bixie Worker",
+      "name_id": 442885,
+      "model_id": 210,
+      "scale": 1,
+      "composite_effect_id": 0,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "notifications": [
+        {
+          "image_id": 6,
+          "name_id": 442885,
+          "hide_overhead": true
+        }
+      ],
+      "placement_y_offset": 0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "name": "Global.Text 442885.",
+        "name_id": "Global.Text 442885.",
+        "model_id": "Models.txt 210.",
+        "scale": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "composite_effect_id": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "interact_range": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "cursor_id": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "hide_nameplate": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "notifications": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "placement_y_offset": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-wugachug-bixie-worker-4",
+      "name": "Bixie Worker",
+      "name_id": 442885,
+      "model_id": 210,
+      "scale": 1,
+      "composite_effect_id": 0,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "notifications": [
+        {
+          "image_id": 6,
+          "name_id": 442885,
+          "hide_overhead": true
+        }
+      ],
+      "placement_y_offset": 0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "name": "Global.Text 442885.",
+        "name_id": "Global.Text 442885.",
+        "model_id": "Models.txt 210.",
+        "scale": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "composite_effect_id": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "interact_range": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "cursor_id": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "hide_nameplate": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "notifications": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "placement_y_offset": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-wugachug-bixie-worker-5",
+      "name": "Bixie Worker",
+      "name_id": 442885,
+      "model_id": 210,
+      "scale": 1,
+      "composite_effect_id": 0,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "notifications": [
+        {
+          "image_id": 6,
+          "name_id": 442885,
+          "hide_overhead": true
+        }
+      ],
+      "placement_y_offset": 0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "name": "Global.Text 442885.",
+        "name_id": "Global.Text 442885.",
+        "model_id": "Models.txt 210.",
+        "scale": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "composite_effect_id": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "interact_range": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "cursor_id": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "hide_nameplate": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "notifications": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "placement_y_offset": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-wugachug-sour-sasparilla",
+      "name": "Sour Sasparilla",
+      "name_id": 442886,
+      "model_id": 532,
+      "scale": 1,
+      "composite_effect_id": 0,
+      "interact_range": 5,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "notifications": [
+        {
+          "image_id": 6,
+          "name_id": 442886,
+          "hide_overhead": true
+        }
+      ],
+      "placement_y_offset": 0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
+        "name": "Global.Text 442886.",
+        "name_id": "Global.Text 442886.",
+        "model_id": "Models.txt 532.",
+        "scale": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
+        "composite_effect_id": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
+        "interact_range": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
+        "cursor_id": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
+        "hide_nameplate": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
+        "notifications": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
+        "placement_y_offset": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-lavenders-locker",
+      "name": "Lavender's Locker",
+      "name_id": 384252,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 5,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "name": "Global.Text 384252.",
+        "name_id": "Global.Text 384252.",
+        "model_id": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "scale": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "composite_effect_id": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "interact_range": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "cursor_id": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "hide_nameplate": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "placement_y_offset": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-shadow-talon-instructions",
+      "name": "Shadow Talon Plans",
+      "name_id": 417440,
+      "model_id": 584,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 5,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "show_pickup_effect": true,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "name": "Global.Text 417440.",
+        "name_id": "Global.Text 417440.",
+        "model_id": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "scale": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "composite_effect_id": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "interact_range": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "cursor_id": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "hide_nameplate": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "placement_y_offset": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop.",
+        "show_pickup_effect": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon."
+      }
+    },
+    {
+      "key": "quest-kazuo-q3958761",
+      "name": "Kazuo the Dragon",
+      "name_id": 415195,
+      "model_id": 390,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 5,
+      "cursor_id": 5,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "show_pickup_effect": false,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "name": "Global.Text 415195.",
+        "name_id": "Global.Text 415195.",
+        "model_id": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "scale": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "composite_effect_id": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "interact_range": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "cursor_id": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "hide_nameplate": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "placement_y_offset": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop.",
+        "show_pickup_effect": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him."
+      }
+    },
+    {
+      "key": "quest-draketongue",
+      "name": "Draketongue",
+      "name_id": 417296,
+      "model_id": 931,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 5,
+      "cursor_id": 17,
+      "hide_nameplate": true,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "show_pickup_effect": true,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "name": "Global.Text 417296.",
+        "name_id": "Global.Text 417296.",
+        "model_id": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "scale": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "composite_effect_id": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "interact_range": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "cursor_id": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "hide_nameplate": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "placement_y_offset": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop.",
+        "show_pickup_effect": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac."
+      }
+    },
+    {
+      "key": "quest-rokuro-q3958785",
+      "name": "Rokuro",
+      "name_id": 417408,
+      "model_id": 392,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 5,
+      "cursor_id": 5,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "show_pickup_effect": false,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "name": "Global.Text 417408.",
+        "name_id": "Global.Text 417408.",
+        "model_id": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "scale": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "composite_effect_id": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "interact_range": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "cursor_id": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "hide_nameplate": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "placement_y_offset": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop.",
+        "show_pickup_effect": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him."
+      }
+    },
+    {
+      "key": "quest-six-moons-scroll",
+      "name": "The Scroll of Six Moons",
+      "name_id": 418716,
+      "model_id": 584,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 5,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "show_pickup_effect": true,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958786: the scroll in Misty Mountain.",
+        "name": "Global.Text 418716.",
+        "name_id": "Global.Text 418716.",
+        "model_id": "(R) Quest 3958786: the scroll in Misty Mountain.",
+        "scale": "(R) Quest 3958786: the scroll in Misty Mountain.",
+        "composite_effect_id": "(R) Quest 3958786: the scroll in Misty Mountain.",
+        "interact_range": "(R) Quest 3958786: the scroll in Misty Mountain.",
+        "cursor_id": "(R) Quest 3958786: the scroll in Misty Mountain.",
+        "hide_nameplate": "(R) Quest 3958786: the scroll in Misty Mountain.",
+        "placement_y_offset": "(R) Quest 3958786: the scroll in Misty Mountain.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop.",
+        "show_pickup_effect": "(R) Quest 3958786: the scroll in Misty Mountain."
+      }
+    },
+    {
+      "key": "quest-caravan-cargo",
+      "name": "Caravan Cargo",
+      "name_id": 441909,
+      "model_id": 84,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958792: the crates of the lost caravan, drawn for the player who looks for them.",
+        "model_id": "(R) Quest 3958792: the crates of the lost caravan, drawn for the player who looks for them.",
+        "scale": "(R) Quest 3958792: the crates of the lost caravan, drawn for the player who looks for them.",
+        "composite_effect_id": "(R) Quest 3958792: the crates of the lost caravan, drawn for the player who looks for them.",
+        "interact_range": "(R) Quest 3958792: the crates of the lost caravan, drawn for the player who looks for them.",
+        "cursor_id": "(R) Quest 3958792: the crates of the lost caravan, drawn for the player who looks for them.",
+        "hide_nameplate": "(R) Quest 3958792: the crates of the lost caravan, drawn for the player who looks for them.",
+        "placement_y_offset": "(R) Quest 3958792: the crates of the lost caravan, drawn for the player who looks for them.",
+        "name": "Global.Text 441909.",
+        "name_id": "Global.Text 441909.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-spray-bixie-soldier",
+      "name": "Bixie Soldier",
+      "name_id": 440711,
+      "model_id": 220,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "model_id": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "scale": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "composite_effect_id": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "interact_range": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "cursor_id": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "hide_nameplate": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "placement_y_offset": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "name": "Global.Text 440711.",
+        "name_id": "Global.Text 440711.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-spray-bixie-battlemage",
+      "name": "Bixie Battlemage",
+      "name_id": 440712,
+      "model_id": 211,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "model_id": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "scale": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "composite_effect_id": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "interact_range": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "cursor_id": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "hide_nameplate": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "placement_y_offset": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "name": "Global.Text 440712.",
+        "name_id": "Global.Text 440712.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-scouting-notes",
+      "name": "Scouting Note",
+      "name_id": 441912,
+      "model_id": 584,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "model_id": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "scale": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "composite_effect_id": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "interact_range": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "cursor_id": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "hide_nameplate": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "placement_y_offset": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "name": "Global.Text 441912.",
+        "name_id": "Global.Text 441912.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-obstacle-course-object",
+      "name": "Obstacle Course Object",
+      "name_id": 441917,
+      "model_id": 3091,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "model_id": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "scale": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "composite_effect_id": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "interact_range": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "cursor_id": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "hide_nameplate": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "placement_y_offset": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "name": "Global.Text 441917.",
+        "name_id": "Global.Text 441917.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-merry-vale-clues",
+      "name": "Suspicious Note",
+      "name_id": 77357,
+      "model_id": 585,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "model_id": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "scale": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "composite_effect_id": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "interact_range": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "cursor_id": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "hide_nameplate": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "placement_y_offset": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "name": "Global.Text 77357.",
+        "name_id": "Global.Text 77357.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-cavern-seals",
+      "name": "Mysterious Artifact",
+      "name_id": 441920,
+      "model_id": 1579,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "model_id": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "scale": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "composite_effect_id": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "interact_range": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "cursor_id": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "hide_nameplate": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "placement_y_offset": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "name": "Global.Text 441920.",
+        "name_id": "Global.Text 441920.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-skullz-tags",
+      "name": "Skullz Tag",
+      "name_id": 440011,
+      "model_id": 4060,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "model_id": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "scale": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "composite_effect_id": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "interact_range": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "cursor_id": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "hide_nameplate": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "placement_y_offset": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "name": "Global.Text 440011.",
+        "name_id": "Global.Text 440011.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-stack-of-fliers",
+      "name": "Stack of Fliers",
+      "name_id": 407085,
+      "model_id": 585,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "model_id": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "scale": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "composite_effect_id": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "interact_range": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "cursor_id": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "hide_nameplate": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "placement_y_offset": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "name": "Global.Text 407085.",
+        "name_id": "Global.Text 407085.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-prankster-lika",
+      "name": "Lika",
+      "name_id": 407381,
+      "model_id": 190,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "model_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "scale": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "composite_effect_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "interact_range": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "cursor_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "hide_nameplate": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "placement_y_offset": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "name": "Global.Text 407381.",
+        "name_id": "Global.Text 407381.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-prankster-kronk",
+      "name": "Kronk",
+      "name_id": 407383,
+      "model_id": 189,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "model_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "scale": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "composite_effect_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "interact_range": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "cursor_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "hide_nameplate": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "placement_y_offset": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "name": "Global.Text 407383.",
+        "name_id": "Global.Text 407383.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-prankster-grick",
+      "name": "Grick",
+      "name_id": 407343,
+      "model_id": 4,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "model_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "scale": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "composite_effect_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "interact_range": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "cursor_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "hide_nameplate": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "placement_y_offset": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "name": "Global.Text 407343.",
+        "name_id": "Global.Text 407343.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-lucky-gold-pot-1",
+      "name": "Lucky's Golden Pot O' Coins",
+      "name_id": 5100518,
+      "model_id": 4212,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "texture_alias": "gold",
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "model_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "scale": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "composite_effect_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "interact_range": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "cursor_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "hide_nameplate": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "placement_y_offset": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "texture_alias": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "name": "Global.Text 5100518.",
+        "name_id": "Global.Text 5100518.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-lucky-gold-pot-2",
+      "name": "Lucky's Golden Pot O' Coins",
+      "name_id": 5100518,
+      "model_id": 4212,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "texture_alias": "gold",
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "model_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "scale": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "composite_effect_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "interact_range": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "cursor_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "hide_nameplate": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "placement_y_offset": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "texture_alias": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "name": "Global.Text 5100518.",
+        "name_id": "Global.Text 5100518.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-lucky-gold-pot-3",
+      "name": "Lucky's Golden Pot O' Coins",
+      "name_id": 5100518,
+      "model_id": 4212,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "texture_alias": "gold",
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "model_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "scale": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "composite_effect_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "interact_range": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "cursor_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "hide_nameplate": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "placement_y_offset": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "texture_alias": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "name": "Global.Text 5100518.",
+        "name_id": "Global.Text 5100518.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-lucky-gold-pot-4",
+      "name": "Lucky's Golden Pot O' Coins",
+      "name_id": 5100518,
+      "model_id": 4212,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "texture_alias": "gold",
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "model_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "scale": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "composite_effect_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "interact_range": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "cursor_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "hide_nameplate": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "placement_y_offset": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "texture_alias": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "name": "Global.Text 5100518.",
+        "name_id": "Global.Text 5100518.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
     }
   ],
   "pools": [
@@ -13717,6 +14695,501 @@
         "node_type": "(R) Quest 3958718: one present, as in The Gifting Tree.",
         "max_active_nodes": "(R) Quest 3958718: one present, as in The Gifting Tree.",
         "respawn_seconds": "(R) Quest 3958718: one present, as in The Gifting Tree."
+      }
+    },
+    {
+      "key": "quest-lost-meep",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-meep",
+      "max_active_nodes": 8,
+      "respawn_seconds": 300,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
+        "zone_definition_id": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
+        "node_type": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): a sparkling baby Meep; six to find. (R) The numeric values are ours.",
+        "max_active_nodes": "YouTube l7xPVbgMp7k (2013), description and preview pictures: seven spots on a circle around Snowhill and an eighth at the stage. Each player finds their own, so six never need waiting",
+        "respawn_seconds": "Found Meeps came back later (the same video); (R) five minutes, so that one spot isn't used for all six"
+      }
+    },
+    {
+      "key": "quest-adventurers-coin",
+      "zone_definition_id": 1,
+      "node_type": "quest-adventurers-coin",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "zone_definition_id": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "node_type": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "max_active_nodes": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "respawn_seconds": "(R) the look of the other lost coins (quest-coins); no source shows this one"
+      }
+    },
+    {
+      "key": "quest-seaside-cray-pearl",
+      "node_type": "quest-seaside-cray-pearl",
+      "zone_definition_id": 1,
+      "max_active_nodes": 6,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958730: beside the Cray of the shore; spots are chosen.",
+        "node_type": "(R) Quest 3958730: beside the Cray of the shore; spots are chosen.",
+        "zone_definition_id": "FabledRealms, Seaside.",
+        "max_active_nodes": "(R) Quest 3958730: beside the Cray of the shore; spots are chosen.",
+        "respawn_seconds": "(R) Quest 3958730: beside the Cray of the shore; spots are chosen."
+      }
+    },
+    {
+      "key": "quest-seaside-tainted-pearl",
+      "node_type": "quest-seaside-tainted-pearl",
+      "zone_definition_id": 1,
+      "max_active_nodes": 6,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958730: black pearls on the sand below the boardwalk; spots are chosen.",
+        "node_type": "(R) Quest 3958730: black pearls on the sand below the boardwalk; spots are chosen.",
+        "zone_definition_id": "FabledRealms, Seaside.",
+        "max_active_nodes": "(R) Quest 3958730: black pearls on the sand below the boardwalk; spots are chosen.",
+        "respawn_seconds": "(R) Quest 3958730: black pearls on the sand below the boardwalk; spots are chosen."
+      }
+    },
+    {
+      "key": "quest-seaside-false-ghost",
+      "node_type": "quest-seaside-false-ghost",
+      "zone_definition_id": 1,
+      "max_active_nodes": 3,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958734: ghosts below the dojo; spots are chosen.",
+        "node_type": "(R) Quest 3958734: ghosts below the dojo; spots are chosen.",
+        "zone_definition_id": "FabledRealms, Seaside.",
+        "max_active_nodes": "(R) Quest 3958734: ghosts below the dojo; spots are chosen.",
+        "respawn_seconds": "(R) Quest 3958734: ghosts below the dojo; spots are chosen."
+      }
+    },
+    {
+      "key": "quest-wugachug-bixie-worker-1",
+      "node_type": "quest-wugachug-bixie-worker-1",
+      "zone_definition_id": 1,
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "node_type": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "zone_definition_id": "FabledRealms, the Wilds.",
+        "max_active_nodes": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "respawn_seconds": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen."
+      }
+    },
+    {
+      "key": "quest-wugachug-bixie-worker-2",
+      "node_type": "quest-wugachug-bixie-worker-2",
+      "zone_definition_id": 1,
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "node_type": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "zone_definition_id": "FabledRealms, the Wilds.",
+        "max_active_nodes": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "respawn_seconds": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen."
+      }
+    },
+    {
+      "key": "quest-wugachug-bixie-worker-3",
+      "node_type": "quest-wugachug-bixie-worker-3",
+      "zone_definition_id": 1,
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "node_type": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "zone_definition_id": "FabledRealms, the Wilds.",
+        "max_active_nodes": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "respawn_seconds": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen."
+      }
+    },
+    {
+      "key": "quest-wugachug-bixie-worker-4",
+      "node_type": "quest-wugachug-bixie-worker-4",
+      "zone_definition_id": 1,
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "node_type": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "zone_definition_id": "FabledRealms, the Wilds.",
+        "max_active_nodes": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "respawn_seconds": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen."
+      }
+    },
+    {
+      "key": "quest-wugachug-bixie-worker-5",
+      "node_type": "quest-wugachug-bixie-worker-5",
+      "zone_definition_id": 1,
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "node_type": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "zone_definition_id": "FabledRealms, the Wilds.",
+        "max_active_nodes": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen.",
+        "respawn_seconds": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen."
+      }
+    },
+    {
+      "key": "quest-wugachug-sour-sasparilla",
+      "node_type": "quest-wugachug-sour-sasparilla",
+      "zone_definition_id": 1,
+      "max_active_nodes": 6,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
+        "node_type": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
+        "zone_definition_id": "FabledRealms, the Wilds.",
+        "max_active_nodes": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
+        "respawn_seconds": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen."
+      }
+    },
+    {
+      "key": "quest-lavenders-locker",
+      "zone_definition_id": 1228,
+      "node_type": "quest-lavenders-locker",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "zone_definition_id": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "node_type": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "max_active_nodes": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-shadow-talon-instructions",
+      "zone_definition_id": 0,
+      "node_type": "quest-shadow-talon-instructions",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "zone_definition_id": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "node_type": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "max_active_nodes": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-kazuo-q3958761",
+      "zone_definition_id": 1234,
+      "node_type": "quest-kazuo-q3958761",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "zone_definition_id": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "node_type": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "max_active_nodes": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-draketongue",
+      "zone_definition_id": 1226,
+      "node_type": "quest-draketongue",
+      "max_active_nodes": 3,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "zone_definition_id": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "node_type": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "max_active_nodes": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-rokuro-q3958785",
+      "zone_definition_id": 9600,
+      "node_type": "quest-rokuro-q3958785",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "zone_definition_id": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "node_type": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "max_active_nodes": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-six-moons-scroll",
+      "zone_definition_id": 1228,
+      "node_type": "quest-six-moons-scroll",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958786: the scroll in Misty Mountain.",
+        "zone_definition_id": "(R) Quest 3958786: the scroll in Misty Mountain.",
+        "node_type": "(R) Quest 3958786: the scroll in Misty Mountain.",
+        "max_active_nodes": "(R) Quest 3958786: the scroll in Misty Mountain.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-caravan-cargo",
+      "node_type": "quest-caravan-cargo",
+      "zone_definition_id": 1,
+      "max_active_nodes": 3,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958792: the crates of the lost caravan, drawn for the player who looks for them.",
+        "zone_definition_id": "(R) Quest 3958792: the crates of the lost caravan, drawn for the player who looks for them.",
+        "node_type": "(R) Quest 3958792: the crates of the lost caravan, drawn for the player who looks for them.",
+        "max_active_nodes": "(R) Quest 3958792: the crates of the lost caravan, drawn for the player who looks for them.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-spray-bixie-soldier",
+      "node_type": "quest-spray-bixie-soldier",
+      "zone_definition_id": 1,
+      "max_active_nodes": 7,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "zone_definition_id": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "node_type": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "max_active_nodes": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-spray-bixie-battlemage",
+      "node_type": "quest-spray-bixie-battlemage",
+      "zone_definition_id": 1,
+      "max_active_nodes": 5,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "zone_definition_id": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "node_type": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "max_active_nodes": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-scouting-notes",
+      "node_type": "quest-scouting-notes",
+      "zone_definition_id": 1,
+      "max_active_nodes": 4,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "zone_definition_id": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "node_type": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "max_active_nodes": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-obstacle-course-object",
+      "node_type": "quest-obstacle-course-object",
+      "zone_definition_id": 1,
+      "max_active_nodes": 3,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "zone_definition_id": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "node_type": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "max_active_nodes": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-merry-vale-clues",
+      "node_type": "quest-merry-vale-clues",
+      "zone_definition_id": 1,
+      "max_active_nodes": 4,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "zone_definition_id": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "node_type": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "max_active_nodes": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-cavern-seals",
+      "node_type": "quest-cavern-seals",
+      "zone_definition_id": 1,
+      "max_active_nodes": 3,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "zone_definition_id": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "node_type": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "max_active_nodes": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-skullz-tags",
+      "node_type": "quest-skullz-tags",
+      "zone_definition_id": 1,
+      "max_active_nodes": 3,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "zone_definition_id": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "node_type": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "max_active_nodes": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-stack-of-fliers",
+      "node_type": "quest-stack-of-fliers",
+      "zone_definition_id": 1,
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "zone_definition_id": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "node_type": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "max_active_nodes": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-prankster-lika",
+      "node_type": "quest-prankster-lika",
+      "zone_definition_id": 1,
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "zone_definition_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "node_type": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "max_active_nodes": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-prankster-kronk",
+      "node_type": "quest-prankster-kronk",
+      "zone_definition_id": 1,
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "zone_definition_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "node_type": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "max_active_nodes": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-prankster-grick",
+      "node_type": "quest-prankster-grick",
+      "zone_definition_id": 1,
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "zone_definition_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "node_type": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "max_active_nodes": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-lucky-gold-pot-1",
+      "node_type": "quest-lucky-gold-pot-1",
+      "zone_definition_id": 1,
+      "max_active_nodes": 4,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "zone_definition_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "node_type": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "max_active_nodes": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-lucky-gold-pot-2",
+      "node_type": "quest-lucky-gold-pot-2",
+      "zone_definition_id": 1,
+      "max_active_nodes": 4,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "zone_definition_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "node_type": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "max_active_nodes": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-lucky-gold-pot-3",
+      "node_type": "quest-lucky-gold-pot-3",
+      "zone_definition_id": 1,
+      "max_active_nodes": 4,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "zone_definition_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "node_type": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "max_active_nodes": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-lucky-gold-pot-4",
+      "node_type": "quest-lucky-gold-pot-4",
+      "zone_definition_id": 1,
+      "max_active_nodes": 4,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "zone_definition_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "node_type": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "max_active_nodes": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
       }
     }
   ],
@@ -33269,6 +34742,1634 @@
         "heading": "(R) Unrotated.",
         "live_event": "Quest 3958718 runs in snow_days."
       }
+    },
+    {
+      "id": 101403,
+      "live_event": "eight_bit_month",
+      "pool_key": "quest-lost-meep",
+      "zone_definition_id": 1,
+      "position": [
+        128,
+        28.35,
+        285
+      ],
+      "heading": 0.4,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "YouTube l7xPVbgMp7k (2013), description and preview pictures: the open snow slope above the village, at a pair of big snow-capped rocks behind the target platforms (terrain objects sh_boulder_03 and sh_boulder_04). (R) The exact place is ours: on ground of the terrain files that is walkable from Momma Meepster, clear of the placed objects.",
+        "heading": "(R) not recorded",
+        "live_event": "picked up only for quest 3959900"
+      }
+    },
+    {
+      "id": 101404,
+      "live_event": "eight_bit_month",
+      "pool_key": "quest-lost-meep",
+      "zone_definition_id": 1,
+      "position": [
+        193,
+        24.98,
+        321
+      ],
+      "heading": 0.9,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "YouTube l7xPVbgMp7k (2013), description and preview pictures: the snow slope at the foot of the cliff, beside a round tree-stump hut (sh_house_01). (R) The exact place is ours: on ground of the terrain files that is walkable from Momma Meepster, clear of the placed objects.",
+        "heading": "(R) not recorded",
+        "live_event": "picked up only for quest 3959900"
+      }
+    },
+    {
+      "id": 101405,
+      "live_event": "eight_bit_month",
+      "pool_key": "quest-lost-meep",
+      "zone_definition_id": 1,
+      "position": [
+        251,
+        22.09,
+        260
+      ],
+      "heading": 1.6,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "YouTube l7xPVbgMp7k (2013), description and preview pictures: the stone island with plank bridges at the round bar with deck chairs (sh_juicebar_lounge_chair_01, sh_bridge_03). (R) The exact place is ours: on the floor of the bar's island by the collision files, with free room around it.",
+        "heading": "(R) not recorded",
+        "live_event": "picked up only for quest 3959900"
+      }
+    },
+    {
+      "id": 101406,
+      "live_event": "eight_bit_month",
+      "pool_key": "quest-lost-meep",
+      "zone_definition_id": 1,
+      "position": [
+        290,
+        25.4,
+        357
+      ],
+      "heading": 2.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "YouTube l7xPVbgMp7k (2013), description and preview pictures: in the village between the round houses, by the round game tables and a lamp post (sh_table_wartable01, sh_streetlight_01). (R) The exact place is ours: on ground of the terrain files that is walkable from Momma Meepster, clear of the placed objects.",
+        "heading": "(R) not recorded",
+        "live_event": "picked up only for quest 3959900"
+      }
+    },
+    {
+      "id": 101407,
+      "live_event": "eight_bit_month",
+      "pool_key": "quest-lost-meep",
+      "zone_definition_id": 1,
+      "position": [
+        300,
+        27.0,
+        406
+      ],
+      "heading": -2.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "YouTube l7xPVbgMp7k (2013), description and preview pictures: at the steps of the blue wooden house around a big tree, beside the paved path (sh_townhall_01). (R) The exact place is ours: on ground of the terrain files that is walkable from Momma Meepster, clear of the placed objects.",
+        "heading": "(R) not recorded",
+        "live_event": "picked up only for quest 3959900"
+      }
+    },
+    {
+      "id": 101408,
+      "live_event": "eight_bit_month",
+      "pool_key": "quest-lost-meep",
+      "zone_definition_id": 1,
+      "position": [
+        336,
+        27.2,
+        485
+      ],
+      "heading": -2.4,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "YouTube l7xPVbgMp7k (2013), description and preview pictures: beside the stage with the blue curtain, by the crates and barrels at its corner (sh_stage_01, sh_crate_barrel_combo_02). (R) The exact place is ours: on ground of the terrain files that is walkable from Momma Meepster, clear of the placed objects.",
+        "heading": "(R) not recorded",
+        "live_event": "picked up only for quest 3959900"
+      }
+    },
+    {
+      "id": 101409,
+      "live_event": "eight_bit_month",
+      "pool_key": "quest-lost-meep",
+      "zone_definition_id": 1,
+      "position": [
+        249,
+        25.33,
+        481
+      ],
+      "heading": 1.2,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "YouTube l7xPVbgMp7k (2013), description and preview pictures: behind a round house, along the wall of the tall wooden house with the dog (sh_house_sus_01; Backyard Dog). (R) The exact place is ours: on ground of the terrain files that is walkable from Momma Meepster, clear of the placed objects.",
+        "heading": "(R) not recorded",
+        "live_event": "picked up only for quest 3959900"
+      }
+    },
+    {
+      "id": 101410,
+      "live_event": "eight_bit_month",
+      "pool_key": "quest-lost-meep",
+      "zone_definition_id": 1,
+      "position": [
+        301,
+        27.02,
+        487
+      ],
+      "heading": 1.6,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "YouTube l7xPVbgMp7k (2013), description and preview pictures: the other side of the stage, past its steps, by a lamp post (sh_streetlight_01). (R) The exact place is ours: on ground of the terrain files that is walkable from Momma Meepster, clear of the placed objects.",
+        "heading": "(R) not recorded",
+        "live_event": "picked up only for quest 3959900"
+      }
+    },
+    {
+      "id": 101411,
+      "pool_key": "quest-adventurers-coin",
+      "zone_definition_id": 1,
+      "position": [
+        -969.0,
+        -52.0,
+        333.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) deep in the Memorial Caverns (5100757), on the floor beside road_graph.json node 1199; the exact spot is ours",
+        "heading": "(R) not recorded"
+      }
+    },
+    {
+      "id": 101317,
+      "pool_key": "quest-seaside-cray-pearl",
+      "zone_definition_id": 1,
+      "position": [
+        -60,
+        -48.85,
+        -1290
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958730: beside the Cray of the shore; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101318,
+      "pool_key": "quest-seaside-cray-pearl",
+      "zone_definition_id": 1,
+      "position": [
+        -86,
+        -48.75,
+        -1320
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958730: beside the Cray of the shore; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101319,
+      "pool_key": "quest-seaside-cray-pearl",
+      "zone_definition_id": 1,
+      "position": [
+        -126,
+        -48.65,
+        -1344
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958730: beside the Cray of the shore; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101320,
+      "pool_key": "quest-seaside-cray-pearl",
+      "zone_definition_id": 1,
+      "position": [
+        -202,
+        -48.75,
+        -1308
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958730: beside the Cray of the shore; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101321,
+      "pool_key": "quest-seaside-cray-pearl",
+      "zone_definition_id": 1,
+      "position": [
+        -250,
+        -48.75,
+        -1278
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958730: beside the Cray of the shore; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101322,
+      "pool_key": "quest-seaside-cray-pearl",
+      "zone_definition_id": 1,
+      "position": [
+        -359,
+        -48.85,
+        -1358
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958730: beside the Cray of the shore; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101323,
+      "pool_key": "quest-seaside-tainted-pearl",
+      "zone_definition_id": 1,
+      "position": [
+        -440,
+        -44.75,
+        -1290
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958730: black pearls on the sand below the boardwalk; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101324,
+      "pool_key": "quest-seaside-tainted-pearl",
+      "zone_definition_id": 1,
+      "position": [
+        -424,
+        -42.65,
+        -1282
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958730: black pearls on the sand below the boardwalk; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101325,
+      "pool_key": "quest-seaside-tainted-pearl",
+      "zone_definition_id": 1,
+      "position": [
+        -404,
+        -42.35,
+        -1284
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958730: black pearls on the sand below the boardwalk; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101326,
+      "pool_key": "quest-seaside-tainted-pearl",
+      "zone_definition_id": 1,
+      "position": [
+        -386,
+        -45.15,
+        -1288
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958730: black pearls on the sand below the boardwalk; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101327,
+      "pool_key": "quest-seaside-tainted-pearl",
+      "zone_definition_id": 1,
+      "position": [
+        -364,
+        -45.25,
+        -1282
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958730: black pearls on the sand below the boardwalk; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101328,
+      "pool_key": "quest-seaside-tainted-pearl",
+      "zone_definition_id": 1,
+      "position": [
+        -452,
+        -47.75,
+        -1300
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958730: black pearls on the sand below the boardwalk; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101329,
+      "pool_key": "quest-seaside-false-ghost",
+      "zone_definition_id": 1,
+      "position": [
+        -932,
+        -34.1,
+        -1080
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958734: the slope south of the ghosts of the shore, 35 m from any of them, so that a touched ghost is not taken for one that fights; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101330,
+      "pool_key": "quest-seaside-false-ghost",
+      "zone_definition_id": 1,
+      "position": [
+        -917,
+        -31.5,
+        -1074
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958734: the slope south of the ghosts of the shore, 35 m from any of them, so that a touched ghost is not taken for one that fights; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101331,
+      "pool_key": "quest-seaside-false-ghost",
+      "zone_definition_id": 1,
+      "position": [
+        -902,
+        -31.7,
+        -1082
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958734: the slope south of the ghosts of the shore, 35 m from any of them, so that a touched ghost is not taken for one that fights; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101332,
+      "pool_key": "quest-wugachug-bixie-worker-1",
+      "zone_definition_id": 1,
+      "position": [
+        -255,
+        3.65,
+        -432
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101333,
+      "pool_key": "quest-wugachug-bixie-worker-2",
+      "zone_definition_id": 1,
+      "position": [
+        -282,
+        -1.41,
+        -489
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101334,
+      "pool_key": "quest-wugachug-bixie-worker-3",
+      "zone_definition_id": 1,
+      "position": [
+        -296,
+        0.35,
+        -572
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101335,
+      "pool_key": "quest-wugachug-bixie-worker-4",
+      "zone_definition_id": 1,
+      "position": [
+        -318,
+        2.05,
+        -682
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101336,
+      "pool_key": "quest-wugachug-bixie-worker-5",
+      "zone_definition_id": 1,
+      "position": [
+        -262,
+        5.05,
+        -768
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958743: the Bixie Worker on her way from the town to the Floren Forest; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101337,
+      "pool_key": "quest-wugachug-sour-sasparilla",
+      "zone_definition_id": 1,
+      "position": [
+        -200,
+        18.85,
+        -470
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101338,
+      "pool_key": "quest-wugachug-sour-sasparilla",
+      "zone_definition_id": 1,
+      "position": [
+        -222,
+        10.85,
+        -452
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101339,
+      "pool_key": "quest-wugachug-sour-sasparilla",
+      "zone_definition_id": 1,
+      "position": [
+        -245,
+        13.65,
+        -482
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101340,
+      "pool_key": "quest-wugachug-sour-sasparilla",
+      "zone_definition_id": 1,
+      "position": [
+        -262,
+        2.45,
+        -462
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101341,
+      "pool_key": "quest-wugachug-sour-sasparilla",
+      "zone_definition_id": 1,
+      "position": [
+        -290,
+        1.55,
+        -452
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101342,
+      "pool_key": "quest-wugachug-sour-sasparilla",
+      "zone_definition_id": 1,
+      "position": [
+        -300,
+        1.35,
+        -478
+      ],
+      "heading": 0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101343,
+      "pool_key": "quest-lavenders-locker",
+      "zone_definition_id": 1228,
+      "position": [
+        376,
+        37.19,
+        500
+      ],
+      "heading": 2.4,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) In the hermit's cave, zone_1228.obs floor 37.19.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen."
+      }
+    },
+    {
+      "id": 101344,
+      "pool_key": "quest-shadow-talon-instructions",
+      "zone_definition_id": 0,
+      "position": [
+        -2014,
+        -37.0,
+        -542
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Beside the Thug of the battle 14080, on free ground.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958759: the note on the thugawugs and the Shadow Talon."
+      }
+    },
+    {
+      "id": 101345,
+      "pool_key": "quest-kazuo-q3958761",
+      "zone_definition_id": 1234,
+      "position": [
+        370,
+        8.38,
+        229
+      ],
+      "heading": 1.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Behind Darvon's place, zone_1234.obs floor 8.38.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him."
+      }
+    },
+    {
+      "id": 101346,
+      "pool_key": "quest-draketongue",
+      "zone_definition_id": 1226,
+      "position": [
+        156,
+        45.2,
+        56
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) On open ground beside the path between two groups of hooligans, height from zone_1226.hgt.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac."
+      }
+    },
+    {
+      "id": 101347,
+      "pool_key": "quest-draketongue",
+      "zone_definition_id": 1226,
+      "position": [
+        90,
+        60.2,
+        62
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) On open ground beside the path between two groups of hooligans, height from zone_1226.hgt.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac."
+      }
+    },
+    {
+      "id": 101348,
+      "pool_key": "quest-draketongue",
+      "zone_definition_id": 1226,
+      "position": [
+        50,
+        65.7,
+        92
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) On open ground beside the path between two groups of hooligans, height from zone_1226.hgt.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac."
+      }
+    },
+    {
+      "id": 101349,
+      "pool_key": "quest-rokuro-q3958785",
+      "zone_definition_id": 9600,
+      "position": [
+        125.19,
+        -0.515,
+        176.53
+      ],
+      "heading": -0.24,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Before their tent, where Niobe stands in the battle 14083.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958785: the captive of the Fleetfoot, drawn for the ninja who looks for him."
+      }
+    },
+    {
+      "id": 101350,
+      "pool_key": "quest-six-moons-scroll",
+      "zone_definition_id": 1228,
+      "position": [
+        226,
+        51.5,
+        548
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) At the old shrine on the summit, height from zone_1228.obs.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958786: the scroll in Misty Mountain."
+      }
+    },
+    {
+      "id": 101351,
+      "pool_key": "quest-caravan-cargo",
+      "zone_definition_id": 1,
+      "position": [
+        -1556,
+        -32.8,
+        52
+      ],
+      "heading": 0.4,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Right beside the wreck, as in 0Xb2hC8365Y 5:15.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958792: the crates of the lost caravan, drawn for the player who looks for them."
+      }
+    },
+    {
+      "id": 101352,
+      "pool_key": "quest-caravan-cargo",
+      "zone_definition_id": 1,
+      "position": [
+        -1590,
+        -33.6,
+        60
+      ],
+      "heading": 1.2,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Among the big trees, as in 0Xb2hC8365Y 5:25-5:40; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958792: the crates of the lost caravan, drawn for the player who looks for them."
+      }
+    },
+    {
+      "id": 101353,
+      "pool_key": "quest-caravan-cargo",
+      "zone_definition_id": 1,
+      "position": [
+        -1578,
+        -33.3,
+        66
+      ],
+      "heading": 2.1,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Among the big trees, as in 0Xb2hC8365Y 5:25-5:40; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958792: the crates of the lost caravan, drawn for the player who looks for them."
+      }
+    },
+    {
+      "id": 101354,
+      "pool_key": "quest-spray-bixie-soldier",
+      "zone_definition_id": 1,
+      "position": [
+        -1498.52,
+        -33.09,
+        253.08
+      ],
+      "heading": 1.46,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33094.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray."
+      }
+    },
+    {
+      "id": 101355,
+      "pool_key": "quest-spray-bixie-soldier",
+      "zone_definition_id": 1,
+      "position": [
+        -1495.47,
+        -33.21,
+        245.24
+      ],
+      "heading": 0.9,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33097.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray."
+      }
+    },
+    {
+      "id": 101356,
+      "pool_key": "quest-spray-bixie-soldier",
+      "zone_definition_id": 1,
+      "position": [
+        -1474.15,
+        -33.41,
+        249.71
+      ],
+      "heading": -0.1,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33098.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray."
+      }
+    },
+    {
+      "id": 101357,
+      "pool_key": "quest-spray-bixie-soldier",
+      "zone_definition_id": 1,
+      "position": [
+        -1485.99,
+        -33.2,
+        259.68
+      ],
+      "heading": 0.23,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33130.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray."
+      }
+    },
+    {
+      "id": 101358,
+      "pool_key": "quest-spray-bixie-soldier",
+      "zone_definition_id": 1,
+      "position": [
+        -1478.73,
+        -33.24,
+        270.06
+      ],
+      "heading": -0.05,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33131.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray."
+      }
+    },
+    {
+      "id": 101359,
+      "pool_key": "quest-spray-bixie-soldier",
+      "zone_definition_id": 1,
+      "position": [
+        -1464.02,
+        -33.78,
+        263.58
+      ],
+      "heading": -0.82,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33156.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray."
+      }
+    },
+    {
+      "id": 101360,
+      "pool_key": "quest-spray-bixie-soldier",
+      "zone_definition_id": 1,
+      "position": [
+        -1450.27,
+        -34.4,
+        253.92
+      ],
+      "heading": -1.61,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33105.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray."
+      }
+    },
+    {
+      "id": 101361,
+      "pool_key": "quest-spray-bixie-battlemage",
+      "zone_definition_id": 1,
+      "position": [
+        -1508.4,
+        -32.69,
+        251.77
+      ],
+      "heading": 1.69,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33091.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray."
+      }
+    },
+    {
+      "id": 101362,
+      "pool_key": "quest-spray-bixie-battlemage",
+      "zone_definition_id": 1,
+      "position": [
+        -1515.94,
+        -31.99,
+        247.68
+      ],
+      "heading": 1.22,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33092.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray."
+      }
+    },
+    {
+      "id": 101363,
+      "pool_key": "quest-spray-bixie-battlemage",
+      "zone_definition_id": 1,
+      "position": [
+        -1516.39,
+        -32.06,
+        260.14
+      ],
+      "heading": 2.07,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33125.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray."
+      }
+    },
+    {
+      "id": 101364,
+      "pool_key": "quest-spray-bixie-battlemage",
+      "zone_definition_id": 1,
+      "position": [
+        -1436.79,
+        -34.85,
+        245.68
+      ],
+      "heading": -1.3,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33104.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray."
+      }
+    },
+    {
+      "id": 101365,
+      "pool_key": "quest-spray-bixie-battlemage",
+      "zone_definition_id": 1,
+      "position": [
+        -1435.99,
+        -34.67,
+        262.61
+      ],
+      "heading": -1.65,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33162.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958793: a bixie of the Eastern Bixie Fields, drawn for the player with the spray."
+      }
+    },
+    {
+      "id": 101366,
+      "pool_key": "quest-scouting-notes",
+      "zone_definition_id": 1,
+      "position": [
+        -1868,
+        -29.5,
+        -651
+      ],
+      "heading": 0.3,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) By a tree stump in the bandits' patrol region.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it."
+      }
+    },
+    {
+      "id": 101367,
+      "pool_key": "quest-scouting-notes",
+      "zone_definition_id": 1,
+      "position": [
+        -1853,
+        -30.3,
+        -686
+      ],
+      "heading": 1.1,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) By a hollow log, as in r3jxLZdlBWI 1:35; which log is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it."
+      }
+    },
+    {
+      "id": 101368,
+      "pool_key": "quest-scouting-notes",
+      "zone_definition_id": 1,
+      "position": [
+        -1800,
+        -34.7,
+        -690
+      ],
+      "heading": 2.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) On open grass, as in r3jxLZdlBWI 2:00; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it."
+      }
+    },
+    {
+      "id": 101369,
+      "pool_key": "quest-scouting-notes",
+      "zone_definition_id": 1,
+      "position": [
+        -1768,
+        -31.5,
+        -738
+      ],
+      "heading": 2.8,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) By the roots of a very big tree, as in r3jxLZdlBWI 0:55; which tree is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it."
+      }
+    },
+    {
+      "id": 101370,
+      "pool_key": "quest-obstacle-course-object",
+      "zone_definition_id": 1,
+      "position": [
+        -1467,
+        -24.65,
+        -842
+      ],
+      "heading": 0.3,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) In the ninja camp, on the grass; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them."
+      }
+    },
+    {
+      "id": 101371,
+      "pool_key": "quest-obstacle-course-object",
+      "zone_definition_id": 1,
+      "position": [
+        -1452,
+        -25.15,
+        -857
+      ],
+      "heading": 1.4,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) In the ninja camp, on the grass; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them."
+      }
+    },
+    {
+      "id": 101372,
+      "pool_key": "quest-obstacle-course-object",
+      "zone_definition_id": 1,
+      "position": [
+        -1482,
+        -18.2,
+        -858
+      ],
+      "heading": 2.5,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) In the ninja camp, on the grass; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them."
+      }
+    },
+    {
+      "id": 101373,
+      "pool_key": "quest-merry-vale-clues",
+      "zone_definition_id": 1,
+      "position": [
+        -1046,
+        -40.7,
+        -455
+      ],
+      "heading": 0.3,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) In the town, away from its shops; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it."
+      }
+    },
+    {
+      "id": 101374,
+      "pool_key": "quest-merry-vale-clues",
+      "zone_definition_id": 1,
+      "position": [
+        -1000,
+        -40.5,
+        -440
+      ],
+      "heading": 1.2,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) In the town, away from its shops; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it."
+      }
+    },
+    {
+      "id": 101375,
+      "pool_key": "quest-merry-vale-clues",
+      "zone_definition_id": 1,
+      "position": [
+        -975,
+        -39.9,
+        -395
+      ],
+      "heading": 2.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) In the town, away from its shops; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it."
+      }
+    },
+    {
+      "id": 101376,
+      "pool_key": "quest-merry-vale-clues",
+      "zone_definition_id": 1,
+      "position": [
+        -1060,
+        -40.6,
+        -400
+      ],
+      "heading": 2.9,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) In the town, away from its shops; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958806: a clue to the disappearances in Merry Vale, drawn for the player who looks for it."
+      }
+    },
+    {
+      "id": 101377,
+      "pool_key": "quest-cavern-seals",
+      "zone_definition_id": 1,
+      "position": [
+        -777,
+        -44.82,
+        -724
+      ],
+      "heading": 0.3,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) In the caverns that lead to the Den of Secrets; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them."
+      }
+    },
+    {
+      "id": 101378,
+      "pool_key": "quest-cavern-seals",
+      "zone_definition_id": 1,
+      "position": [
+        -774,
+        -47.75,
+        -690
+      ],
+      "heading": 1.5,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) In the caverns that lead to the Den of Secrets; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them."
+      }
+    },
+    {
+      "id": 101379,
+      "pool_key": "quest-cavern-seals",
+      "zone_definition_id": 1,
+      "position": [
+        -795,
+        -51.69,
+        -684
+      ],
+      "heading": 2.5,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) In the caverns that lead to the Den of Secrets; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them."
+      }
+    },
+    {
+      "id": 101380,
+      "pool_key": "quest-skullz-tags",
+      "zone_definition_id": 1,
+      "position": [
+        772,
+        0.6,
+        2272
+      ],
+      "heading": 0.4,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) By the Skullz Fuel Stations of the Boneyard; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging."
+      }
+    },
+    {
+      "id": 101381,
+      "pool_key": "quest-skullz-tags",
+      "zone_definition_id": 1,
+      "position": [
+        764,
+        2.7,
+        2292
+      ],
+      "heading": 1.6,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) By the Skullz Fuel Stations of the Boneyard; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging."
+      }
+    },
+    {
+      "id": 101382,
+      "pool_key": "quest-skullz-tags",
+      "zone_definition_id": 1,
+      "position": [
+        723,
+        7.5,
+        2342
+      ],
+      "heading": 2.6,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) By the Skullz Fuel Stations of the Boneyard; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging."
+      }
+    },
+    {
+      "id": 101383,
+      "pool_key": "quest-stack-of-fliers",
+      "zone_definition_id": 1,
+      "position": [
+        -124,
+        11.8,
+        447.8
+      ],
+      "heading": 0.4,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Beside the bench at Coach Eddie's; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3140014: the fliers beside the coach's bench."
+      }
+    },
+    {
+      "id": 101384,
+      "pool_key": "quest-prankster-lika",
+      "zone_definition_id": 1,
+      "position": [
+        -1348,
+        -36.6,
+        -596
+      ],
+      "heading": 2.6,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Among the Cheetahs' training cones; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only."
+      }
+    },
+    {
+      "id": 101385,
+      "pool_key": "quest-prankster-kronk",
+      "zone_definition_id": 1,
+      "position": [
+        -1356,
+        -36.7,
+        -593
+      ],
+      "heading": 1.6,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Among the Cheetahs' training cones; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only."
+      }
+    },
+    {
+      "id": 101386,
+      "pool_key": "quest-prankster-grick",
+      "zone_definition_id": 1,
+      "position": [
+        -1347,
+        -36.35,
+        -586
+      ],
+      "heading": 3.6,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Among the Cheetahs' training cones; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only."
+      }
+    },
+    {
+      "id": 101387,
+      "pool_key": "quest-lucky-gold-pot-1",
+      "zone_definition_id": 1,
+      "position": [
+        -1202.7,
+        -36.89,
+        -451.8
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Merry Vale, behind a tree; the page says behind the tree in the field where players trade. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101388,
+      "pool_key": "quest-lucky-gold-pot-1",
+      "zone_definition_id": 1,
+      "position": [
+        -1202,
+        -14.27,
+        150
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Sanctuary, by the clothes shop on the Pixiewood Hills side; the page says right of the costume shop. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101389,
+      "pool_key": "quest-lucky-gold-pot-1",
+      "zone_definition_id": 1,
+      "position": [
+        15.5,
+        39.08,
+        1006
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Shrouded Glade, behind the tree in front of the pet center, next to Twiggi. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101390,
+      "pool_key": "quest-lucky-gold-pot-1",
+      "zone_definition_id": 1,
+      "position": [
+        -732.6,
+        4.08,
+        -1205.4
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Seaside, west end of Bacala's house. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101391,
+      "pool_key": "quest-lucky-gold-pot-2",
+      "zone_definition_id": 1,
+      "position": [
+        -2128.3,
+        -32.29,
+        1022
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Blackspore Swamp, west of the warpstone against the mountain wall. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101392,
+      "pool_key": "quest-lucky-gold-pot-2",
+      "zone_definition_id": 1,
+      "position": [
+        318,
+        27.2,
+        508
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Snowhill, the small hill east of the stage. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101393,
+      "pool_key": "quest-lucky-gold-pot-2",
+      "zone_definition_id": 1,
+      "position": [
+        -68.3,
+        40.48,
+        -455.3
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Wugachug, a nook in the hill near the warpstone. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101394,
+      "pool_key": "quest-lucky-gold-pot-2",
+      "zone_definition_id": 1,
+      "position": [
+        58,
+        -30.3,
+        2816
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Briarheart, between the tunnel and the fort. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101395,
+      "pool_key": "quest-lucky-gold-pot-3",
+      "zone_definition_id": 1,
+      "position": [
+        109,
+        34.0,
+        -370
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Wugachug, behind Shifty the Shuffler. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101396,
+      "pool_key": "quest-lucky-gold-pot-3",
+      "zone_definition_id": 1,
+      "position": [
+        -233.7,
+        -25.11,
+        -1153.8
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Seaside, north end of the fishermen's shanties behind Heddy Heathcliff's house. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101397,
+      "pool_key": "quest-lucky-gold-pot-3",
+      "zone_definition_id": 1,
+      "position": [
+        -1080,
+        4.3,
+        300
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Sanctuary, around the side of the Royal Palace. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101398,
+      "pool_key": "quest-lucky-gold-pot-3",
+      "zone_definition_id": 1,
+      "position": [
+        -400,
+        -53.0,
+        2098
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Bristlewood, in the vines around the Briar Patch gate. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101399,
+      "pool_key": "quest-lucky-gold-pot-4",
+      "zone_definition_id": 1,
+      "position": [
+        -2106.6,
+        -31.9,
+        1139
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Blackspore Swamp, by the ghost pet cemetery. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101400,
+      "pool_key": "quest-lucky-gold-pot-4",
+      "zone_definition_id": 1,
+      "position": [
+        -181.3,
+        -5.21,
+        252
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Snowhill, left of the soccer field behind a root of the tree. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101401,
+      "pool_key": "quest-lucky-gold-pot-4",
+      "zone_definition_id": 1,
+      "position": [
+        -1036,
+        -30.3,
+        -577
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Merry Vale, far behind the cooking table, under a root of a large tree. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101402,
+      "pool_key": "quest-lucky-gold-pot-4",
+      "zone_definition_id": 1,
+      "position": [
+        103,
+        69.05,
+        1226
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Shrouded Glade, at the left side of the Druid Academy. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
     }
   ]
 }

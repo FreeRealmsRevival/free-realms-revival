@@ -52,12 +52,11 @@ const RESPONSE_TAG: i32 = 0x4D00_0000;
 const VALUE_MASK: i32 = 0xF_FFFF;
 
 const DENIED: &str =
-    "Cannot do that: developer command requires --dev-tools and an authorized account role.";
-const USAGE: &str = "Mail: realm mail [n] reads your mail, newest first; realm mail claim <n> \
-    takes its attachments; realm mail delete <n> removes it.";
+    "Can't do that: developer command requires --dev-tools and an authorized account role.";
+const USAGE: &str = "Mail: type realm mail [n] to read your mail, newest first, realm mail claim <n> to take what's attached, or realm mail delete <n> to delete it.";
 const SEND_USAGE: &str = "Usage: realm mail <First Last[, First Last...] | everyone | online | \
     role <role> | zone <id>> | <subject> | <body> [| <coins>c <item>x<count> ...]";
-const NO_STORE: &str = "Mail is not available on this realm (it needs the account store).";
+const NO_STORE: &str = "Mail isn't available on this realm (it needs the account store).";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Action {
@@ -308,7 +307,7 @@ fn run(
         Command::Delete(n) => {
             let path = mailbox_path(store, state.guid);
             let Ok(mailbox) = load(&path) else {
-                return Reply::line("Your mailbox cannot be read.");
+                return Reply::line("Couldn't open your mailbox.");
             };
             let Some(message) = mailbox.nth_newest(n) else {
                 return Reply::line(&format!("You have {} messages.", mailbox.messages.len()));
@@ -337,10 +336,10 @@ fn stage(slot: &mut Slot, store: Option<&Path>, game: &Gameplay, send: StagedSen
         ..send.letter.clone()
     };
     if let Err(error) = probe.validate(&LIMITS) {
-        return Reply::line(&format!("Cannot send mail: {error}."));
+        return Reply::line(&format!("Can't send mail: {error}."));
     }
     if !game.mail_items_known(&send.letter.attachments.items) {
-        return Reply::line("Cannot send mail: an attached item id is not in the item tables.");
+        return Reply::line("Can't send mail: one of the attached item IDs doesn't exist.");
     }
     if matches!(&send.to, Target::Names(names) if names.is_empty()) {
         return Reply::line(SEND_USAGE);
@@ -413,14 +412,14 @@ fn row(action: Action, value: u32, label: u32) -> [u32; 5] {
 fn show(path: &Path, n: usize, busy: bool) -> Reply {
     let mailbox = match load(path) {
         Ok(mailbox) => mailbox,
-        Err(_) => return Reply::line("Your mailbox cannot be read."),
+        Err(_) => return Reply::line("Couldn't open your mailbox."),
     };
     let total = mailbox.messages.len();
     let Some(message) = mailbox.nth_newest(n).cloned() else {
         let mut reply = Reply::line(&if total == 0 {
             "You have no mail.".to_owned()
         } else {
-            format!("You have {total} messages; that was the last.")
+            format!("You have {total} messages. That was the last one.")
         });
         reply.packets.push(dialog::encode_dialogue_close_26_4());
         return reply;
@@ -466,16 +465,16 @@ fn claim(store: &Path, guid: u64, target: Claim, game: &mut Gameplay, now_ms: u6
         return Reply::line("Finish what you are doing before you claim mail.");
     }
     if game.gift_settlement.is_some() || crate::gifts::claim::ensure_clear(store).is_err() {
-        return Reply::line("Claims are busy; try again in a moment.");
+        return Reply::line("Couldn't claim that just now. Try again in a moment.");
     }
     let Ok(mut mailbox) = load(&mailbox_path(store, guid)) else {
-        return Reply::line("Your mailbox cannot be read.");
+        return Reply::line("Couldn't open your mailbox.");
     };
     let total = mailbox.messages.len();
     let (id, n) = match target {
         Claim::Id(id) => match mailbox.position(id) {
             Some(n) => (id, n),
-            None => return Reply::line("That message is gone."),
+            None => return Reply::line("That message isn't there anymore."),
         },
         Claim::Position(n) => match mailbox.nth_newest(n) {
             Some(message) => (message.id, n),
@@ -483,13 +482,13 @@ fn claim(store: &Path, guid: u64, target: Claim, game: &mut Gameplay, now_ms: u6
         },
     };
     let Ok(message) = mailbox.mark_claimed(id) else {
-        return Reply::line("That message has nothing to claim.");
+        return Reply::line("There's nothing to claim in that message.");
     };
     let mut trial = game.clone();
     let attachments = &message.attachments;
     let granted = match trial.mail_grant(attachments.coins, &attachments.items, now_ms) {
         Ok(granted) => granted,
-        Err(error) => return Reply::line(&format!("Cannot claim this mail: {error}.")),
+        Err(error) => return Reply::line(&format!("Can't claim this mail: {error}.")),
     };
     let mut packets = granted.replies;
     packets.push(crate::chat::system(&format!(
@@ -514,7 +513,7 @@ fn delete(path: &Path, id: u32, busy: bool) -> Reply {
         .and_then(|mailbox| mailbox.position(id))
         .unwrap_or(1);
     if let Err(error) = super::delete(path, id) {
-        return Reply::line(&format!("Cannot delete: {error}."));
+        return Reply::line(&format!("Can't delete that: {error}."));
     }
     let mut reply = show(path, n, busy);
     reply.packets.insert(0, crate::chat::system("Message deleted."));

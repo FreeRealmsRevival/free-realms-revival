@@ -750,7 +750,7 @@ fn refused_go_keeps_the_screen(gateway: &mut Gateway, spawner_guid: u64, row: &V
     let refused = send(gateway, &go(&start), now_ms + 100);
     assert!(!refused.began_zoning && !refused.state_changed);
     assert!(
-        chat_text(&refused).contains("one of its rewards cannot be granted"),
+        chat_text(&refused).contains("a problem with one of its rewards"),
         "{}",
         chat_text(&refused)
     );
@@ -778,7 +778,7 @@ fn refused_go_keeps_the_screen(gateway: &mut Gateway, spawner_guid: u64, row: &V
     let repeated = send(gateway, &go(&start), now_ms + 200);
     assert!(!repeated.began_zoning && !repeated.state_changed);
     assert!(
-        chat_text(&repeated).contains("one of its rewards cannot be granted"),
+        chat_text(&repeated).contains("a problem with one of its rewards"),
         "{}",
         chat_text(&repeated)
     );
@@ -1114,7 +1114,7 @@ fn unavailable_field_battle_prize_is_refused_through_gameplay() {
     play.extend(0_u32.to_le_bytes());
     let portal = send(&mut gateway, &play, 600);
     assert!(
-        chat_text(&portal).contains("one of its rewards cannot be granted"),
+        chat_text(&portal).contains("a problem with one of its rewards"),
         "{}",
         chat_text(&portal)
     );
@@ -1127,7 +1127,7 @@ fn unavailable_field_battle_prize_is_refused_through_gameplay() {
         700,
     );
     assert!(
-        chat_text(&dev).contains("one of its rewards cannot be granted"),
+        chat_text(&dev).contains("a problem with one of its rewards"),
         "{}",
         chat_text(&dev)
     );
@@ -1136,7 +1136,7 @@ fn unavailable_field_battle_prize_is_refused_through_gameplay() {
     let before_sim = gateway.snapshot();
     let sim = send(&mut gateway, &chat::local_request("realm sim 12310"), 800);
     assert!(
-        chat_text(&sim).contains("one of its rewards cannot be granted"),
+        chat_text(&sim).contains("a problem with one of its rewards"),
         "{}",
         chat_text(&sim)
     );
@@ -1254,7 +1254,7 @@ fn an_ungrantable_prize_quantity_is_refused_through_gameplay() {
         400,
     );
     assert!(
-        chat_text(&dev).contains("one of its rewards cannot be granted"),
+        chat_text(&dev).contains("a problem with one of its rewards"),
         "{}",
         chat_text(&dev)
     );

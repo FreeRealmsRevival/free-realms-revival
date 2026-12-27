@@ -51,6 +51,7 @@ impl Host {
         command.arg("--allow-root");
         // Never look at this computer's own launcher, game or worlds.
         command.env_remove("LOCALAPPDATA").env_remove("APPDATA").env_remove("FREEREALMS_SERVER_DATA").env_remove("FREEREALMS_ACCEPT_TERMS");
+        command.env("HOME", self.data.join("nobody")).env_remove("XDG_DATA_HOME").env_remove("XDG_CONFIG_HOME");
         command
     }
 
@@ -239,6 +240,24 @@ fn kill(pid: u64) {
     assert!(command.output().unwrap().status.success());
 }
 
+/// The Mac and Linux launchers keep the game in other places than the one for Windows.
+#[cfg(unix)]
+#[test]
+fn it_finds_the_launchers_game_by_itself() {
+    let host = Host::new("finds-game");
+    let home = host.data.join("nobody");
+    let export = || host.refused(&["export-game"]);
+    assert!(export().contains("The launcher's game was not found"));
+    let folder = if cfg!(target_os = "macos") { "Library/Application Support/Free Realms Revival" } else { ".local/share/free-realms-revival" };
+    let game = home.join(folder).join("client");
+    fs::create_dir_all(game.join("locale")).unwrap();
+    fs::write(game.join("FreeRealms.exe"), "no real game").unwrap();
+    fs::write(game.join("locale/en_us_data.dat"), "").unwrap();
+    // Found: now it complains about what is in it.
+    let text = export();
+    assert!(!text.contains("was not found"), "{text}");
+}
+
 #[test]
 fn a_host_sets_up_runs_uses_and_stops_a_server() {
     let host = Host::new("whole");
@@ -281,7 +300,7 @@ fn a_host_sets_up_runs_uses_and_stops_a_server() {
     assert!(host.ok(&["say", "Hello", "all"]).contains("Sent to 1 players."));
     // Only an admin's character can cheat.
     assert!(host.refused(&["cheat", "coins 1000"]).contains("no admin is playing"));
-    assert!(host.refused(&["cheat", "coins 1000", "--as", "Robin Tester"]).contains("does not belong to an admin"));
+    assert!(host.refused(&["cheat", "coins 1000", "--as", "Robin Tester"]).contains("doesn't belong to an admin"));
     host.ok(&["admin", "add", "hosty"]);
     assert!(host.ok(&["admin", "list"]).contains("Robin Tester"));
     let cheat = host.ok(&["cheat", "coins 1000"]);
@@ -344,7 +363,7 @@ fn a_host_sets_up_runs_uses_and_stops_a_server() {
     // Reports outlive a restart of the server, and no backup holds them.
     let told = host.ok(&["reports"]);
     assert!(told.contains(&format!("Mean Test (number 8, account {account})")) && told.contains("Reported by Pip Test (number 7") && told.contains("Reason: bullying"), "{told}");
-    assert!(told.contains(&format!("That character is deleted. Account {account} has now: Robin Tester")), "{told}");
+    assert!(told.contains(&format!("That character was deleted. Account {account} now has: Robin Tester")), "{told}");
     assert!(told.contains("[tell]\n    > go [31maway") && told.contains("They follow me"), "{told}");
     assert!(!backup.join("reports").exists());
     let mark = host.data.join("state/cheats-used.json");
@@ -455,8 +474,11 @@ fn a_full_server_turns_a_new_player_away_at_the_login_and_takes_a_lost_one_back(
     let guest = guest.output().unwrap();
     assert!(String::from_utf8_lossy(&guest.stderr).contains("broker refused"), "{guest:?}");
     host.until("the run to say so", || host.said().contains("turned away at the login: all 1 places are taken"));
-    let status = host.ok(&["status"]);
-    assert!(status.contains("Playing now   1 of 1") && status.contains("Load "), "{status}");
+    // The place is taken at the login, a moment before the game server counts the player.
+    host.until("the status to count the player", || {
+        let status = host.ok(&["status"]);
+        status.contains("Playing now   1 of 1") && status.contains("Load ")
+    });
     let store = AccountStore::load(&host.data.join("state/identity.accounts.json")).unwrap();
     assert!(store.account_id_by_login_hash(&login_handle_hash("guest").unwrap()).is_none(), "no account for whoever waits");
     // The line breaks, and the same player comes back to the place that is still theirs.

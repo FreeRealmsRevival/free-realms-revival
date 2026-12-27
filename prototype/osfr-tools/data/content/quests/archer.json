@@ -1961,10 +1961,64 @@
       "prerequisite_quest_ids": [
         3010017
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "model_id": 1639,
+          "count": 8,
+          "text_string_id": 141586,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 141586; 388262: Thugawug Sneaks wander the wilderness."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Eight, as in Knocking Some Sense In."
+            }
+          ],
+          "with": {
+            "job": 35
+          }
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "model_id": 950001,
+          "count": 20,
+          "text_string_id": 388263,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388263; 388262: Shadow Talon Apprentices in Danger Peaks."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Twenty of the ordinary Shadow Talon Ninjas there; no other ninja of Danger Peaks fits the name."
+            }
+          ],
+          "in_fight": 14001,
+          "with": {
+            "job": 35
+          }
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 388253,
+          "npc_id": 9500000245,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388253: Return to Eddie Eagle Eyes."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 22,
           "items": [],
           "job_xp": {
             "35": 75
@@ -1973,6 +2027,10 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 75 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/archer.json, record 3010018)"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 22 coins, between the 20 of All Around Win and the 60 of That'll Teach 'Em, by the stars."
             }
           ]
         }
@@ -1996,19 +2054,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) source explicitly says after row 15; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
           "kind": "client",
@@ -2021,11 +2071,19 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) the wiki gives no period; once a day, as every page that names one says: repeat_hours 24."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Offered while the level quest before it is still running, like Eddie's other two contracts: its second goal sends the player to Eddie."
         }
       ],
-      "enabled": false,
+      "enabled": true,
       "repeatable": true,
-      "repeat_hours": 24
+      "repeat_hours": 24,
+      "job": 35,
+      "min_level": 5,
+      "description_string_id": 388262,
+      "end_text_string_id": 388260
     },
     {
       "id": 3010019,
@@ -2764,10 +2822,85 @@
       "prerequisite_quest_ids": [
         3010024
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "model_id": 2872,
+          "count": 9,
+          "text_string_id": 388342,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388342/388343: Vicious Vinewolves of Thistlerow."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Nine, three packs."
+            }
+          ],
+          "with": {
+            "job": 35
+          }
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "model_id": 950101,
+          "count": 12,
+          "text_string_id": 388338,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388338/388339: Maze Vipers in The Snarling Hedges."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Twelve, half of the vipers there."
+            }
+          ],
+          "in_fight": 14042,
+          "with": {
+            "job": 35
+          }
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "model_id": 2644,
+          "count": 4,
+          "text_string_id": 388340,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388340/388341: Hedge Guardians in The Snarling Hedges."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The four that stand there."
+            }
+          ],
+          "in_fight": 14042,
+          "with": {
+            "job": 35
+          }
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 388253,
+          "npc_id": 9500000245,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388253: Return to Eddie Eagle Eyes."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 45,
           "items": [],
           "job_xp": {
             "35": 188
@@ -2776,6 +2909,10 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 188 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/archer.json, record 3010025)"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 45 coins, between the 20 of All Around Win and the 60 of That'll Teach 'Em, by the stars."
             }
           ]
         }
@@ -2799,19 +2936,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) source explicitly says after row 22; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
           "kind": "client",
@@ -2824,11 +2953,19 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) the wiki gives no period; once a day, as every page that names one says: repeat_hours 24."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Offered while the level quest before it is still running, like Eddie's other two contracts: its second goal sends the player to Eddie."
         }
       ],
-      "enabled": false,
+      "enabled": true,
       "repeatable": true,
-      "repeat_hours": 24
+      "repeat_hours": 24,
+      "job": 35,
+      "min_level": 10,
+      "description_string_id": 388335,
+      "end_text_string_id": 388333
     },
     {
       "id": 3010026,

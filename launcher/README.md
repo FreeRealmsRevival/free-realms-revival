@@ -154,13 +154,17 @@ these ports from your router to this PC, or open them at your server host: **UDP
 20043 and 17782** (17782 is the card game). The realm listens on every network address, players join at `<your public IP>:20042` with the server
 identity from **Copy join details**, and your own game keeps using this PC directly, so it works even when the
 router cannot loop back to its own public address. The same account limits, whitelist and key-pair logins apply.
+A friend can also type a host name that leads to that IP, such as `friend.example.org:20042`, if your address changes
+often and you have such a name. The launcher looks it up at each start (`src/address.rs`), takes no answer that means this
+computer, sends the login and the game to the same IP, and still refuses any server without the identity that was joined.
+Join details and the public list keep the IP address.
 The game's own network traffic is not encrypted (the original client's protocol); logins never send a password.
 
 ### No client yet?
 
 **Play → Download Client** installs the game and its completed asset packs into
 `%LOCALAPPDATA%\FreeRealmsExpanded\client`. Allow about 3.1 GB of downloads and 6.5 GB on disk,
-the server included, or about 8 GB on a Mac or on Linux, where Wine needs room too.
+the server included, or about 8.5 GB on a Mac or on Linux, where Wine needs room too.
 The launcher checks the Cloudflare R2 index against a built-in SHA-256 digest, verifies each
 downloaded chunk and checks every file before replacing it. Resume and repair reuse verified
 chunks from partial and installed packs. If the index is unreachable on an empty install, the
@@ -247,13 +251,23 @@ Publish `osfr-launcher.exe`, `launcher-manifest.json`, and `launcher-manifest.js
 in a draft GitHub launcher release with the exact printed tag. Add player-facing release notes,
 then publish it as the latest stable release. Never edit the manifest after signing.
 
+## Backups of the own world
+
+Before a server update takes the place of the installed one, and before the launcher updates itself, `world_backup.rs`
+copies the world and its keys to `server/auto-backup-<date>/`: all of `server/state`, `server/keys`, and this
+computer's login, `server.id` and `listing.key` from the profile of the own world. The last five stay. If the copy fails (no room, or
+the world is being played), nothing is updated and the message says why. **Restore a backup** on the Host page lists them
+with the copies that a newer server made at its first start (`server/world-from-...`) and the worlds that others replaced; it
+always asks first and keeps the present world. The launcher never deletes a copy the player made. `savesync` does the
+work, see [its README](../savesync/README.md).
+
 ## The world on the phone
 
-**Hidden in release builds until the phone app can be downloaded:** set `PHONE_APP_IS_OUT` in `src/moving.rs` to `true` then. Development
+**The phone button is hidden in release builds until the phone app can be downloaded:** set `PHONE_APP_IS_OUT` in `src/moving.rs` to `true` then. Development
 builds and tests have it.
 
-On the Host page, with **Just me** chosen, **Continue on your phone** shows a code for the phone app, and **Earlier
-worlds** goes back to a world that was replaced. `src/moving.rs` has the windows, `src/own_world.rs` the order of a
+On the Host page, with **Just me** chosen, **Continue on your phone** shows a code for the phone app, and **Restore a
+backup** goes back to a world that was replaced. `src/moving.rs` has the windows, `src/own_world.rs` the order of a
 start, and `../savesync` everything else; `../savesync/README.md` says what travels. Rules to keep:
 
 - `World::open` comes before anything that may make an account, or an empty world takes the place of one that is on its
@@ -305,6 +319,11 @@ What differs by system is in `src/platform.rs` and those files.
   third-party project that needs no Rosetta 2, comes first; Wine 11.0 with Rosetta 2 is the other choice. Who has a
   folder already keeps its Wine. The answer is kept in `which-wine` once it has worked, and Settings asks again. On
   earlier versions only Wine 11.0 is offered. Scripts and other ARM Wines are refused, for they could damage the folder.
+- **A newer build:** when a launcher pins another build than the one it downloaded before (`wine/frr-build` names that
+  one), it asks once, after a game, whether to update; Settings has the button at any time. The older Wine and a copy of its Windows
+  folder stay beside the new one until the game has run with it, for five minutes with a normal end or for half an hour (R). If the
+  new one cannot run the 32-bit check, the launcher goes back by itself; until then Settings has **Go back to ...** too.
+  When you change a pin, leave `FIRST` in `src/wine/update.rs` as it is.
 - **Linux on ARM:** there is no Wine to download. Install one that runs Intel programs (Hangover, or Wine through
   FEX or box64) and choose it in Settings.
 
@@ -386,8 +405,9 @@ folder to PATH: host build scripts then select an incompatible compiler.
 Start the executable from PowerShell or cmd; Git Bash's loader is unsuitable
 for this UCRT build. The launcher keeps its OpenGL renderer.
 
-Controller: left stick/D-pad moves focus, A selects, B returns, LB advances,
-Start toggles Settings. Tab/Shift+Tab, Space/Enter, Escape and mouse also work.
+Controller: left stick/D-pad moves focus, A selects, B returns, Start toggles Settings.
+LB and RB scroll a page up and down in windows with long text; elsewhere LB moves to the next
+button. Tab/Shift+Tab, Space/Enter, Escape and mouse also work.
 The original `scripts/launcher/gamepad.json` is compiled in, not duplicated.
 
 Capture the running launcher without any game launch (output folder must exist;
@@ -635,9 +655,11 @@ them, close the game and choose **Remove legacy GM overlay** in advanced setting
 ## Fixes to the game's own files
 
 Before each launch, for every realm, the launcher fixes the player's own `UI/ScriptsBase.bin`,
-`LoadingScreen.xml` and one line of `locale/en_us_data.dat` (`src/client_fixes.rs`): **Add Station Cash** gives free Station Cash
+`LoadingScreen.xml` and some lines of `locale/en_us_data.dat` (`src/client_fixes.rs`): **Add Station Cash** gives free Station Cash
 instead of opening the credit card pages, the shop's sort menu gets its options, and early chat
 messages keep their text, and no loading screen sells membership or Station Cash cards.
+The game's own video button cannot record in the sandbox on Windows, so its error names the system's keys instead
+(Windows+Alt+R, or Shift+Command+5 on a Mac).
 The shop's prices are gold instead of a red that reads as "can't afford": a copy of the player's own
 `marketplace.gfx` with two colours changed goes into `custom/`, and undoing it deletes that copy. It changes only the exact files it knows, by SHA-256; anything else is
 left alone with a line in the log. The originals stay beside them as `ScriptsBase.bin.original`,

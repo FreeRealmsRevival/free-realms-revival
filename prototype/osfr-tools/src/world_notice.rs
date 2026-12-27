@@ -30,7 +30,7 @@ impl fmt::Display for NoticeError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Syntax => write!(f, "Usage: realm broadcast <message>."),
-            Self::Empty => write!(f, "Broadcast needs a message: realm broadcast <message>."),
+            Self::Empty => write!(f, "Type a message to broadcast: realm broadcast <message>."),
             Self::TooManyChars => write!(
                 f,
                 "Broadcast is too long: {MAX_BROADCAST_CHARS} characters maximum."
@@ -40,7 +40,7 @@ impl fmt::Display for NoticeError {
                 "Broadcast is too long: {MAX_BROADCAST_BYTES} bytes maximum."
             ),
             Self::ControlCharacter => {
-                write!(f, "Broadcast cannot contain control characters.")
+                write!(f, "A broadcast can't contain control characters.")
             }
         }
     }

@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "id": 14148,
+  "kind": "battle",
+  "title_id": 417463,
+  "description_id": 417464,
+  "icon_id": 665,
+  "difficulty": 2,
+  "entry": {"starter": {"definition": "champion", "at": [256, 51.8, 176], "roam": 0}, "quest_ids": [3958778], "min_combat_level": 3},
+  "place": {"zone": 1206, "arena": "sh_yeti_cave", "arrive": [246, 80.03, 231], "heading": [-0.8, 0, -0.6], "exit_door": [249, 80.1, 234]},
+  "rules": {
+    "knockouts": 5,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}
+  },
+  "kinds": {
+    "champion": {
+      "definition_id": 1414801,
+      "name": "Champion Pengubowler",
+      "name_id": 41652,
+      "model_id": 146,
+      "rank": "boss",
+      "boss": true,
+      "max_health": 5000,
+      "nameplate": "normal",
+      "scale": 1.4,
+      "target_radius": 1.1,
+      "behaviour": {"notice": 24, "reach": 3, "move_speed": 5, "stance": {"move": "chase", "attack": "melee"}}
+    },
+    "yeti": {
+      "definition_id": 1414802,
+      "name": "Yeti",
+      "name_id": 2245,
+      "model_id": 51,
+      "rank": "normal",
+      "behaviour": {"notice": 14, "move_speed": 5},
+      "nameplate": "hidden",
+      "tags": ["yetis"]
+    },
+    "thrower": {
+      "definition_id": 1414803,
+      "name": "Cave Yeti",
+      "name_id": 6475,
+      "model_id": 51,
+      "rank": "normal",
+      "nameplate": "hidden",
+      "behaviour": {"notice": 14, "move_speed": 5, "stance": {"move": "keep_away", "min": 7, "max": 13, "attack": "yeti_snowball"}},
+      "texture_alias": "03",
+      "tags": ["yetis"]
+    },
+    "pin": {"definition_id": 1414804, "name": "Penguin", "name_id": 2237, "model_id": 47, "rank": "object", "side": "ally", "nameplate": "normal"}
+  },
+  "actors": {
+    "boss": {"definition": "champion", "at": [224, 80, 214], "heading": 0.9},
+    "pin_1": {"definition": "pin", "at": [218, 80.0, 207], "heading": 0.6},
+    "pin_2": {"definition": "pin", "at": [216, 80.0, 209], "heading": 0.6},
+    "pin_3": {"definition": "pin", "at": [214, 80.0, 211], "heading": 0.6},
+    "pin_4": {"definition": "pin", "at": [217, 80.0, 205], "heading": 0.6},
+    "pin_5": {"definition": "pin", "at": [215, 80.0, 207], "heading": 0.6},
+    "pin_6": {"definition": "pin", "at": [213, 80.0, 209], "heading": 0.6}
+  },
+  "points": {"lane": [[233, 80, 222], [229, 80, 219], [231, 80, 216]]},
+  "waves": [
+    {
+      "id": "first",
+      "when": {"fight_started": {"after_ms": 1500}},
+      "spawn": [{"definition": "yeti", "count": 2, "at": "lane"}, {"definition": "thrower", "count": 1, "at": "lane"}]
+    },
+    {
+      "id": "second",
+      "when": {"wave_left": {"wave": "first"}},
+      "spawn": [{"definition": "yeti", "count": 2, "at": "lane"}, {"definition": "thrower", "count": 2, "at": "lane"}]
+    }
+  ],
+  "objectives": [{"id": "boss", "kind": "defeat", "text_id": 417468, "target": {"actor": "boss"}, "primary": true}],
+  "rewards": {"coins": 25, "job_xp": 50, "wheel": [], "drops": []},
+  "source": [
+    {"kind": "client", "evidence": "Global.Text 417462-417472, 41652 Champion Pengubowler, 2237 Penguin."},
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Hot Springs Haven as it is played has no such yeti, and it keeps its battle. This is a small one of its own on the lower floor of the same cave, six penguins set up as pins. The body is the Yeti Bouncer's; places, numbers, health, level 3 and rewards are chosen."
+    }
+  ]
+}

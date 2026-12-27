@@ -506,6 +506,11 @@ impl AccountStore {
         self.data.characters.get(&guid)
     }
 
+    /// The highest number a character of this world has or had: none is given twice.
+    pub fn last_character_guid(&self) -> u64 {
+        self.data.next_character_guid.saturating_sub(1)
+    }
+
     /// Every character record, for indexes built once per store change (friends lookups).
     pub fn characters(&self) -> impl Iterator<Item = &CharacterRecord> {
         self.data.characters.values()

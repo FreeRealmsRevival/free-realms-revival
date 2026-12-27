@@ -445,7 +445,21 @@ pub(crate) fn quest_stock(item_id: i32) -> bool {
     stock_quest(item_id).is_some()
 }
 
+/// What a merchant sells only to a player who has finished this quest, at the normal price.
+fn stock_after_quest(item_id: i32) -> Option<u32> {
+    // The Meep of Momma Meepster, after Misplaced Meeps (Fandom wiki).
+    (item_id == 910_311).then_some(3_959_900)
+}
+
+/// Whether only an open merchant window sells the item.
+fn window_only(item_id: i32) -> bool {
+    quest_stock(item_id) || stock_after_quest(item_id).is_some()
+}
+
 pub(crate) fn quest_stock_available(item_id: i32, quests: Option<&crate::quest_engine::QuestEngine>) -> bool {
+    if let Some(quest) = stock_after_quest(item_id) {
+        return quests.is_some_and(|engine| engine.has_completed(quest));
+    }
     stock_quest(item_id).is_none_or(|quest| {
         quests.is_some_and(|engine| {
             (engine.eligibility().member || !engine.members_only(quest))
@@ -920,6 +934,7 @@ impl CoinShop {
                 (item.coin_shop || driven && self.catalogue.seasonal.contains_key(&item.item_id))
                     && self.never_sells(item).is_none()
                     && self.in_season(item.item_id)
+                    && !window_only(item.item_id)
                     && !listed(item.item_id)
             })
             .map(|item| {
@@ -942,7 +957,7 @@ impl CoinShop {
 
     /// Whether a standalone 165/4 names a row visible in the gamedock store.
     pub fn window_lists(&self, item_id: i32) -> bool {
-        if quest_stock(item_id) || !self.in_season(item_id) {
+        if window_only(item_id) || !self.in_season(item_id) {
             return false;
         }
         self.listed_at_login(item_id) || self.window_extra_rows().any(|record| record.0 == item_id)
@@ -1279,7 +1294,7 @@ impl CoinShop {
         // unchanged state are the existing invalid-item failure; nothing is debited or granted.
         if self.never_sells(item) == Some(RESULT_INVALID_ITEM)
             || self.sale_block(item_id).is_some()
-            || (quest_stock(item_id) && !self.open_stock.contains(&item_id))
+            || (window_only(item_id) && !self.open_stock.contains(&item_id))
         {
             return Ok(self.failure(
                 1,
@@ -1383,8 +1398,10 @@ impl CoinShop {
         let mut next_state = self.inventory.state().clone();
         next_state.coins = coins;
         let mut staged = self.inventory.reload(&self.inventory_content, next_state)?;
-        let record = self.merchant_grant_record(item_id)?;
-        let granted = match staged.grant_with_record(0, item_id, quantity, tint, record, None) {
+        let (piece, pieces) = crate::farm::bought(item_id);
+        let record = self.merchant_grant_record(piece)?;
+        let pieces = pieces.saturating_mul(quantity);
+        let granted = match staged.grant_with_record(0, piece, pieces, tint, record, None) {
             Ok(granted) => granted,
             Err(_) => {
                 return Ok(self.failure(

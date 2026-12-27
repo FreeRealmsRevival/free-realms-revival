@@ -11,10 +11,12 @@ mod download;
 mod hosted_reports;
 mod modding;
 mod moving;
+mod operator_terms;
 mod own_world;
 mod packs;
 mod problem;
 mod redesign;
+mod remove_mod;
 mod runner;
 mod shared_id;
 mod strangers;
@@ -25,6 +27,7 @@ mod theme;
 
 use controller::{Controller, Navigation};
 use eframe::egui::{self, Color32, RichText, Vec2};
+use osfr_launcher::address::Address;
 use osfr_launcher::{
     Ending, Game, LaunchPlan, LaunchSettings, LocalLoginStub, LoginProvider, Protection, SessionToken,
     UNPROTECTED,
@@ -52,6 +55,15 @@ use std::{
 };
 
 const AUTH_BROKER_PORT: u16 = 20043;
+
+/// For the title bar and the taskbar. On a Mac an empty one: the app's own icon stays in the Dock, where eframe would put
+/// this one, or without any its own "e".
+fn window_icon() -> egui::IconData {
+    if cfg!(target_os = "macos") {
+        return egui::IconData::default();
+    }
+    eframe::icon_data::from_png_bytes(include_bytes!("../../packaging/icon/icon-256.png")).unwrap_or_default()
+}
 
 fn load_banner(ctx: &egui::Context) -> Result<egui::TextureHandle, String> {
     // (R) Fit bundled art to the current limit, including before the first frame.
@@ -158,33 +170,34 @@ fn server_message(
     Some(match done {
         Some(Ok(outcome)) if !outcome.installed => return None,
         Some(Ok(outcome)) if had_server => format!(
-            "Your own world was updated to {}. Press PLAY NOW! when you are ready.",
+            "Your world was updated to {}. Press PLAY NOW! when you're ready.",
             outcome.tag
         ),
         Some(Ok(outcome)) => format!(
-            "Your own world is here ({}). Press PLAY NOW! to start it.",
+            "Your world is ready ({}). Press PLAY NOW! to start.",
             outcome.tag
         ),
         Some(Err(error)) if error == osfr_launcher::DISK_FULL => error.clone(),
+        Some(Err(error)) if error.starts_with(release::NOT_UPDATED) => format!("{error} You can still play the version you have. The launcher will try the update again the next time it starts."),
         Some(Err(error)) if had_server => format!(
-            "Could not check for an update of your own world ({}). You can play what is installed.",
+            "Couldn't check for a world update ({}). You can still play the version you have.",
             reason(error)
         ),
-        Some(Err(error)) => format!("Could not download your own world ({}). PLAY NOW! tries again.", reason(error)),
+        Some(Err(error)) => format!("Couldn't download your world ({}). Press PLAY NOW! to try again.", reason(error)),
         None => {
             // Short: it has one line beside the buttons, and a small window shows only its middle or the percents.
             match progress.phase {
                 "Update available" if had_server => "A world update is available.".into(),
-                "Update available" => "Downloading your own world...".into(),
-                "Installing" => "Installing your own world...".into(),
+                "Update available" => "Downloading your world...".into(),
+                "Installing" => "Installing your world...".into(),
                 "Verifying" | "Downloading" if progress.files_total > 0 => {
                     let name = if had_server { "World update" } else { "Your world" };
                     let percent = (progress.bytes_done.saturating_mul(100) / progress.bytes_total.max(1)).min(100);
                     let rest = pace.rest(progress.bytes_total.saturating_sub(progress.bytes_done));
                     format!("{name}: {percent}%{}", rest.map_or_else(String::new, |rest| format!(", {rest}")))
                 }
-                "Verifying" => "Checking your own world...".into(),
-                _ => "Looking for a world update...".into(),
+                "Verifying" => "Checking your world...".into(),
+                _ => "Checking for a world update...".into(),
             }
         }
     })
@@ -227,13 +240,11 @@ pub(crate) fn short_fingerprint(identity: &[u8; 32]) -> String {
         .join("-")
 }
 
-pub(crate) const BAD_ADDRESS: &str = "Use an address like 203.0.113.7:20042.";
+pub(crate) const BAD_ADDRESS: &str = "Use an address like 203.0.113.7:20042 or friend.example.org:20042.";
 
-/// A realm or account address a login can go to: a literal IP with its port. The login never looks
-/// up a host name, so such a realm could be listed but never played.
-pub(crate) fn realm_address(address: &str) -> Option<std::net::SocketAddr> {
-    let address: std::net::SocketAddr = address.trim().parse().ok()?;
-    (address.port() != 0 && auth::broker_ip_allowed(address.ip())).then_some(address)
+/// A realm or account address a login can go to: an IP address or a host name, with its port.
+pub(crate) fn realm_address(address: &str) -> Option<Address> {
+    Address::parse(address)
 }
 
 /// The broker listens on the realm host's address, by default one port above the login; a host with ports of its own is
@@ -241,10 +252,8 @@ pub(crate) fn realm_address(address: &str) -> Option<std::net::SocketAddr> {
 /// a host on loopback or a LAN/VPN address shares it (Security Model decision 2).
 /// Nothing for an address that cannot be read, never this computer instead.
 pub(crate) fn default_broker(address: &str) -> String {
-    address
-        .trim()
-        .parse::<std::net::SocketAddr>()
-        .map(|realm| std::net::SocketAddr::new(realm.ip(), realm.port().checked_add(1).unwrap_or(AUTH_BROKER_PORT)).to_string())
+    realm_address(address)
+        .map(|realm| Address { port: realm.port.checked_add(1).unwrap_or(AUTH_BROKER_PORT), ..realm }.to_string())
         .unwrap_or_default()
 }
 
@@ -289,7 +298,7 @@ fn launcher_folder(adopt: bool) -> Option<PathBuf> {
 /// The line under PLAY while the game starts.
 fn starting(text: &str) -> String {
     if platform::USES_WINE && !osfr_launcher::wine::prepared() {
-        return "Preparing the game for this computer. Only the first time takes a minute or two...".into();
+        return "Setting up the game for this computer. This takes a minute or two the first time...".into();
     }
     text.into()
 }
@@ -389,6 +398,7 @@ fn start_local(
     let mut login = Box::new(RealmLogin {
         profile_id: LOCAL_PROFILE.into(),
         broker: Some(realm.broker),
+        realm: None,
     });
     let plan = LaunchPlan::build(
         client,
@@ -416,7 +426,7 @@ pub(crate) fn create_join_profile_with(
 ) -> Result<JoinedRealm, String> {
     realm_address(address).ok_or(BAD_ADDRESS)?;
     let identity = parse_server_identity(identity_hex)
-        .ok_or_else(|| "Paste the host's 64-digit hexadecimal server identity.".to_owned())?;
+        .ok_or_else(|| "Paste the server identity from your host. It's 64 characters long: the digits 0-9 and the letters a-f.".to_owned())?;
     let fingerprint = short_fingerprint(&identity);
     let display_name = format!("{account_handle} ({fingerprint})");
     let profile = auth::Profile::new(profile_id, &display_name, broker, identity, account_handle)
@@ -480,6 +490,8 @@ struct RealmLogin {
     profile_id: String,
     /// L070: this PC's own realm, logged in at the address the launcher started it on.
     broker: Option<std::net::SocketAddr>,
+    /// The address of a friend's realm, and where it was found.
+    realm: Option<(Address, std::net::IpAddr)>,
 }
 
 impl RealmLogin {
@@ -501,7 +513,10 @@ impl LoginProvider for RealmLogin {
     fn session(&mut self, endpoint: &str) -> osfr_launcher::Result<SessionToken> {
         match self.broker {
             Some(broker) => auth::login_local(&self.profile_id, broker).map_err(auth_error_message),
-            None => self.session_with(endpoint, auth::load_profile, auth::login),
+            None => {
+                let realm = self.realm.as_ref().map(|(address, ip)| (address, *ip));
+                self.session_with(endpoint, auth::load_profile, |profile| auth::login_beside(profile, realm))
+            },
         }
     }
 }
@@ -509,10 +524,10 @@ impl LoginProvider for RealmLogin {
 pub(crate) fn auth_error_message(error: AuthError) -> String {
     match error {
         AuthError::Refused => {
-            "The server refused the login. Another player may have that name, or the host only lets in people on a list. Join again with another name, or ask the host to add yours.".into()
+            "The server didn't accept your login. Someone else may have that name, the host may only let in people on a list, or the server may need a shared ID (sign in under Advanced settings). Try another name, or ask the host.".into()
         }
         AuthError::WrongServerIdentity => {
-            "Stopped: this server shows a different identity than the one you joined. Someone else may be pretending to be it. Ask the person who runs it, outside the game, before you join it again.".into()
+            "Stopped: this server's identity isn't the one you joined. Someone else may be pretending to be it. Check with the person who runs it, outside the game, before you join again.".into()
         }
         _ => error.to_string(),
     }
@@ -602,7 +617,7 @@ fn take_reply<T>(slot: &mut Option<mpsc::Receiver<T>>) -> Option<T> {
 }
 
 fn not_saved(log: &Path) -> String {
-    format!("The game has closed, but the last moments in your world may not be saved. This file says more: {}", log.display())
+    format!("The game has closed, but the last moments in your world may not be saved. Details: {}", log.display())
 }
 
 /// The game is over and the world on this computer still saves.
@@ -653,6 +668,7 @@ pub(crate) struct Launcher {
     /// Server browser: the Servers tab, its list and search.
     servers_page: bool,
     browser: Vec<osfr_launcher::directory::Listing>,
+    numbers: osfr_launcher::numbers::Asker,
     browser_rx: Option<mpsc::Receiver<osfr_launcher::directory::Listings>>,
     /// Which of the two server lists failed, for the Servers tab.
     browser_problems: Vec<String>,
@@ -666,6 +682,8 @@ pub(crate) struct Launcher {
     shared_id: shared_id::SharedId,
     /// Who may play with others (`age_gate.rs`): the answer, and the question on screen.
     age: age_gate::Age,
+    /// Whether the host accepted the terms for running a server (`operator_terms.rs`). `None`: not looked yet.
+    operator_terms: Option<Result<bool, String>>,
     counting: counting::Counting,
     /// The host has read that listing shows their home address.
     list_warned: bool,
@@ -799,7 +817,7 @@ impl Launcher {
         theme::install(&cc.egui_ctx);
         let art = theme::UiArt::load(&cc.egui_ctx)?;
         let (controller, controller_status) = match Controller::new() {
-            Ok(controller) => (Some(controller), "Connect a controller to navigate.".into()),
+            Ok(controller) => (Some(controller), "Connect a controller to use it here.".into()),
             Err(error) => (None, error),
         };
         Ok(Self {
@@ -843,8 +861,10 @@ impl Launcher {
             problem: problem::Problem::new(cc),
             shared_id: shared_id::SharedId::default(),
             age: age_gate::Age::default(),
+            operator_terms: None,
             counting: counting::Counting::default(),
             browser: Vec::new(),
+            numbers: Default::default(),
             browser_rx: None,
             browser_problems: Vec::new(),
             browser_search: String::new(),
@@ -1050,11 +1070,11 @@ impl Launcher {
             return;
         }
         if self.client_job.is_some() {
-            self.message = "Return to Play to see or pause your download.".into();
+            self.message = "To see or pause your download, go to the Play tab.".into();
             return;
         }
         if !self.patch_allows_play() {
-            self.message = "Finish verifying the selected realm's patch before playing.".into();
+            self.message = "This realm's files haven't been checked yet. In Advanced settings, press Verify and repair, then play.".into();
             return;
         }
         if self.needs_client() {
@@ -1066,7 +1086,7 @@ impl Launcher {
             self.message = if self.client.trim().is_empty() {
                 "Press DOWNLOAD CLIENT on the Play tab first.".into()
             } else {
-                "The client folder has no FreeRealms.exe (moved or not downloaded). Choose it again, or download the client.".into()
+                "Can't find FreeRealms.exe in the game folder. Choose the folder again, or download the game.".into()
             };
             return;
         }
@@ -1086,7 +1106,7 @@ impl Launcher {
             self.join_broker_edited = false;
             self.join_open = true;
             self.message =
-                "Finish joining this realm: paste your host's join details and pick your name."
+                "To finish joining this realm, paste your host's join details and pick your name."
                     .into();
             self.join_note.clone_from(&self.message);
             return;
@@ -1118,7 +1138,7 @@ impl Launcher {
             });
             let Some(agreed) = agreed else {
                 self.waits_unprotected = unprotected.then_some(address);
-                self.message = "Asking the server which mods it uses...".into();
+                self.message = "Checking which mods this server uses...".into();
                 return;
             };
             offer = agreed;
@@ -1147,7 +1167,7 @@ impl Launcher {
         let (sender, receiver) = mpsc::channel();
         self.pending = Some(receiver);
         self.starting = address.clone();
-        self.message = starting("Preparing the game...");
+        self.message = starting("Getting the game ready...");
         // One bounded preparation job; keep the window responsive during locale I/O.
         std::thread::spawn(move || {
             let prepared = osfr_launcher::room_to_play(&client)
@@ -1157,21 +1177,26 @@ impl Launcher {
                 let _ = sender.send(Err(error));
                 return;
             }
+            // The game gets the IP address, the very one that the login goes to.
+            let realm = realm_address(&address).ok_or(AuthError::InvalidProfile).and_then(|realm| Ok((realm.resolve()?, realm)));
+            let (place, realm) = match realm {
+                Ok(found) => found,
+                Err(error) => {
+                    let _ = sender.send(Err(auth_error_message(error)));
+                    return;
+                }
+            };
             let mut login: Box<dyn LoginProvider + Send> = Box::new(RealmLogin {
                 profile_id,
                 broker: None,
+                realm: Some((realm, place.ip())),
             });
             // L071: a hosted realm (login on 20042) takes portraits on its gateway port, 20041.
-            let gateway = address
-                .parse::<std::net::SocketAddr>()
-                .ok()
-                .filter(|login| login.port() == osfr_launcher::local::LOGIN_PORT)
-                .map(|login| {
-                    std::net::SocketAddr::new(login.ip(), osfr_launcher::local::GATEWAY_PORT)
-                });
+            let gateway = (place.port() == osfr_launcher::local::LOGIN_PORT)
+                .then(|| std::net::SocketAddr::new(place.ip(), osfr_launcher::local::GATEWAY_PORT));
             let result = LaunchPlan::build(
                 &client,
-                &address,
+                &place.to_string(),
                 locale.as_deref(),
                 settings,
                 login.as_mut(),
@@ -1202,20 +1227,20 @@ impl Launcher {
         {
             return;
         }
-        if self.host && !self.age.allows(age_gate::Next::HostAndPlay) {
+        if self.host && !(self.age.allows(age_gate::Next::HostAndPlay) && self.may_host()) {
             return;
         }
         if self.client_job.is_some() {
-            self.message = "Return to Play to see or pause your download.".into();
+            self.message = "To see or pause your download, go to the Play tab.".into();
             return;
         }
         let Some(root) = self.launcher_dir.clone() else {
-            self.message = "Could not find the launcher's folder.".into();
+            self.message = "Can't find the launcher's folder.".into();
             return;
         };
         if self.server_job.is_some() {
             self.message =
-                "Your own world is still being checked or downloaded. Try again in a moment.".into();
+                "Your world is still being checked or downloaded. Try again in a moment.".into();
             return;
         }
         let mut local = LocalSettings::packaged(&root);
@@ -1240,14 +1265,14 @@ impl Launcher {
                 }
                 _ => {
                     self.message =
-                        "Enter your public IP (search \"what is my IP\") to host on the internet."
+                        "To host on the internet, enter your public IP. Press Find it, or search the web for \"what is my IP\"."
                             .into();
                     return;
                 }
             }
         } else if self.host {
             let Some(address) = self.host_address else {
-                self.message = "No LAN or VPN address found to host on. Join a network (or start Tailscale) first.".into();
+                self.message = "This computer isn't on a network, so nobody could join. Connect to one or start Tailscale first.".into();
                 return;
             };
             local.host = Some(address);
@@ -1261,7 +1286,7 @@ impl Launcher {
             self.message = if self.client.trim().is_empty() {
                 "Press DOWNLOAD CLIENT on the Play tab first.".into()
             } else {
-                "The client folder has no FreeRealms.exe (moved or not downloaded). Choose it again, or download the client.".into()
+                "Can't find FreeRealms.exe in the game folder. Choose the folder again, or download the game.".into()
             };
             return;
         }
@@ -1289,7 +1314,7 @@ impl Launcher {
         let wait = self.lock_wait.clone();
         let unsaved = self.last_unsaved.clone();
         self.starting = self.servers.iter().find(|s| s.is_local()).map(|s| s.address.clone()).unwrap_or_default();
-        self.message = starting("Starting your own world...");
+        self.message = starting("Starting your world...");
         // Before the thread runs: a launcher that closes at once must wait for the last servers too.
         let last = watch.servers();
         std::thread::spawn(move || {
@@ -1333,7 +1358,7 @@ impl Launcher {
     fn cancel_start(&mut self) {
         self.start_watch.cancel.store(true, Ordering::Relaxed);
         let loads = self.lock_wait.load(Ordering::Relaxed) == 0;
-        self.message = if loads { "Stopping your world. It saves first, which takes a few seconds..." } else { "Stopping..." }.into();
+        self.message = if loads { "Saving and stopping your world. This takes a few seconds..." } else { "Stopping..." }.into();
     }
 
     /// Stop the local realm away from the window: its servers save first (`LocalRealm`'s `drop`).
@@ -1392,7 +1417,8 @@ impl Launcher {
         let (sender, result) = mpsc::channel();
         let (stopping, state, source) = (cancel.clone(), progress.clone(), self.release.clone());
         std::thread::spawn(move || {
-            let outcome = release::sync(&root.join("server"), &source, force, &stopping, |p| {
+            let keep = || osfr_launcher::world_backup::before_update(&root);
+            let outcome = release::sync_after(&root.join("server"), &source, force, &stopping, keep, |p| {
                 if let Ok(mut state) = state.lock() {
                     *state = p.clone();
                 }
@@ -1443,13 +1469,13 @@ impl Launcher {
             return;
         }
         let Some(offer) = self.launcher_update.as_mut() else { return };
-        let tag = offer.tag.clone();
+        let (tag, root) = (offer.tag.clone(), self.launcher_dir.clone());
         let (tx, rx) = mpsc::channel();
         let ctx = ctx.clone();
         offer.state = UpdateState::Installing(rx);
         std::thread::spawn(move || {
-            let result = std::env::current_exe()
-                .map_err(|e| format!("Could not locate the running launcher: {e}"))
+            let result = root.map_or(Ok(()), |root| osfr_launcher::world_backup::before_update(&root))
+                .and_then(|()| std::env::current_exe().map_err(|e| format!("Can't find the launcher's own program file: {e}")))
                 .and_then(|exe| release::update_launcher(
                     &ReleaseSource::launcher(),
                     &tag,
@@ -1476,7 +1502,7 @@ impl Launcher {
         let result = match result {
             Ok(result) => result,
             Err(mpsc::TryRecvError::Empty) => return,
-            Err(mpsc::TryRecvError::Disconnected) => Err("The update worker stopped.".into()),
+            Err(mpsc::TryRecvError::Disconnected) => Err("The update stopped. Try again.".into()),
         };
         offer.state = match result {
             Ok(()) => {
@@ -1505,7 +1531,7 @@ impl Launcher {
         };
         let done = match job.result.try_recv() {
             Ok(result) => Some(result),
-            Err(mpsc::TryRecvError::Disconnected) => Some(Err("The update worker stopped.".into())),
+            Err(mpsc::TryRecvError::Disconnected) => Some(Err("The update stopped. Try again.".into())),
             Err(mpsc::TryRecvError::Empty) => None,
         };
         let progress = job.progress.lock().map(|p| p.clone()).unwrap_or_default();
@@ -1515,7 +1541,7 @@ impl Launcher {
         let paused = done.is_some() && job.cancel.load(Ordering::Relaxed);
         let mut text = server_message(job.had_server, &progress, done.as_ref(), &job.pace).filter(|_| !paused);
         if self.client_job.is_some() && matches!(&done, Some(Ok(outcome)) if outcome.installed) {
-            text = Some("Your own world is here. The game itself is still on its way.".into());
+            text = Some("Your world is ready. The game is still downloading.".into());
         }
         // Progress only rewrites the line while it still shows this job's own text; the final
         // result always lands. An up-to-date check puts back what was there before.
@@ -1527,8 +1553,8 @@ impl Launcher {
             }
             None if paused && self.client_job.is_none() && !game_waits => {
                 self.message = match job.had_server {
-                    true => "The update is paused. PLAY NOW! starts your world as it is.",
-                    false => "Download paused, and what is here stays. PLAY NOW! goes on with it.",
+                    true => "Update paused. PLAY NOW! starts the version you have.",
+                    false => "Download paused. Your progress is saved. PLAY NOW! resumes it.",
                 }
                 .into();
             }
@@ -1564,8 +1590,8 @@ impl Launcher {
         let short = free.filter(|free| *free < needs);
         self.room_told = short.is_some() && !self.room_told;
         if let Some(free) = short.filter(|_| self.room_told) {
-            let who = if extra > 0 { "The game and what comes with it need" } else { "The game needs" };
-            self.message = format!("{who} about {:.1} GB free on this disk; you have {:.1} GB. Press again to download anyway.", (needs as f64 / 1e8).ceil() / 10.0, (free as f64 / 1e8).floor() / 10.0);
+            let who = if extra > 0 { "The game and its extra files need" } else { "The game needs" };
+            self.message = format!("{who} about {:.1} GB free, and this disk has {:.1} GB. Free up some space, or press again to download anyway.", (needs as f64 / 1e8).ceil() / 10.0, (free as f64 / 1e8).floor() / 10.0);
         }
         self.room_told
     }
@@ -1662,14 +1688,14 @@ impl Launcher {
             Ok(outcome) => outcome,
             Err(mpsc::TryRecvError::Empty) => return,
             Err(mpsc::TryRecvError::Disconnected) => {
-                Err("The download stopped. Resume to continue.".into())
+                Err("The download stopped. Press RESUME DOWNLOAD to continue.".into())
             }
         };
         release::GENTLE.store(false, Ordering::Relaxed);
         let folder = job.folder.to_string_lossy();
         let world = !self.own_world_missing();
         self.message = if job.cancel.load(Ordering::Relaxed) {
-            "Download paused. Your files are saved.".into()
+            "Download paused. Your progress is saved.".into()
         } else {
             match outcome {
                 Ok((_, Ok(_))) if client_folder_ok(&folder) => {
@@ -1678,15 +1704,15 @@ impl Launcher {
                     match &mut self.server_job {
                         Some(server) => {
                             // Its own words come after these.
-                            server.shown = "The game is here. Your own world is still on its way.".into();
+                            server.shown = "The game is ready. Your world is still downloading.".into();
                             server.shown.clone()
                         }
                         None if world => "Ready to play!".into(),
-                        None => "The game is here. Your own world is not yet: PLAY NOW! downloads it, then starts.".into(),
+                        None => "The game is ready. PLAY NOW! downloads your world, then starts it.".into(),
                     }
                 }
-                Ok((_, Ok(_))) => "FreeRealms.exe is missing. Resume to check the download.".into(),
-                Ok((_, Err(error))) | Err(error) => error.replace("Try again.", "Try again; it continues where it stopped."),
+                Ok((_, Ok(_))) => "FreeRealms.exe is missing. Press RESUME DOWNLOAD to check the files.".into(),
+                Ok((_, Err(error))) | Err(error) => error.replace("Try again.", "Try again; it picks up where it left off."),
             }
         };
         self.client_job = None;
@@ -1808,7 +1834,7 @@ impl Launcher {
                 self.add_server(&joined);
                 self.join_public_key = Some(joined.public_key);
                 self.message =
-                    "Key created. Send the public key shown here to your host for enrollment."
+                    "Key created. Send the public key shown here to your host so they can add you."
                         .into();
             }
             Err(error) => self.message = error,
@@ -1826,7 +1852,7 @@ impl Launcher {
             "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff".into();
         self.join_handle = "your_handle".into();
         self.join_public_key = Some("ab".repeat(32));
-        self.message = "Preview only. No key or profile was written.".into();
+        self.message = "Preview only. Nothing was saved.".into();
     }
 
     fn start_patch(&mut self) {
@@ -1846,7 +1872,7 @@ impl Launcher {
         self.patch_attempt = Some(selection.clone());
         let (client, _, source) = selection.clone();
         if client.is_empty() || source.manifest_url.is_empty() {
-            self.message = "Set the client folder, patch URL and trusted SHA-256 pin first.".into();
+            self.message = "First set the client folder, the address of the file list and the trusted SHA-256.".into();
             return;
         }
         let cancel = Arc::new(AtomicBool::new(false));
@@ -1861,7 +1887,7 @@ impl Launcher {
             cancel,
             result,
         });
-        self.message = "Checking the selected realm's pinned patch manifest...".into();
+        self.message = "Checking this realm's list of files...".into();
         std::thread::spawn(move || {
             let result = patch::repair(Path::new(&client), &source, &stopping, |progress| {
                 if let Ok(mut state) = state.lock() {
@@ -1888,20 +1914,20 @@ impl Launcher {
                         Ok(report) if !was_cancelled && selection == self.patch_selection() => {
                             self.patch_ready = Some(selection);
                             self.message = format!(
-                                "Client verified. Repaired {} files ({} bytes downloaded).",
+                                "Game files checked. Files repaired: {} ({} bytes downloaded).",
                                 report.files_downloaded, report.bytes_downloaded
                             );
                         }
                         Ok(_) => {
                             self.message =
-                                "Patching cancelled. Verify the selected client again.".into()
+                                "Update canceled. Press Verify and repair to finish.".into()
                         }
                         Err(error) => self.message = error,
                     }
                 }
                 Err(mpsc::TryRecvError::Disconnected) => {
                     self.patch_job = None;
-                    self.message = "Patch worker stopped. Verify and repair to retry.".into();
+                    self.message = "The update stopped. Press Verify and repair to try again.".into();
                 }
                 Err(mpsc::TryRecvError::Empty) => (),
             }
@@ -1958,10 +1984,10 @@ impl Launcher {
                 );
             });
         } else if self.patch_ready.as_ref() == Some(&self.patch_selection()) {
-            ui.small("Patch verified. Ready to play.");
+            ui.small("Files checked. Ready to play.");
 
         } else {
-            ui.small("Patch required. Use Verify and repair in Advanced settings.");
+            ui.small("This realm needs an update. In Advanced settings, press Verify and repair.");
         }
     }
 
@@ -2000,7 +2026,7 @@ impl Launcher {
             } else if pad.connected {
                 "Controller connected."
             } else {
-                "No controller connected. Keyboard and mouse are ready."
+                "No controller connected. You can use your keyboard and mouse."
             }
             .into();
         }
@@ -2096,7 +2122,7 @@ impl Launcher {
                 self.join_identity = identity.iter().map(|b| format!("{b:02x}")).collect();
                 self.join_public_key = None;
                 self.message = format!(
-                    "The realm answered with fingerprint {}. Check it matches the one your host sees.",
+                    "The realm's fingerprint is {}. Check that it matches the one your host sees.",
                     short_fingerprint(&identity)
                 );
             }
@@ -2108,13 +2134,13 @@ impl Launcher {
         ui.label(
             RichText::new("Join a realm").font(theme::display(if compact { 22.0 } else { 25.0 })),
         );
-        ui.small("Get the realm address from your host, then ask the realm for its identity or paste the one they send.");
+        ui.small("Get the realm address from your host. Then ask the realm for its identity, or paste the one your host sent.");
         let height = if compact { 34.0 } else { 40.0 };
         let address = theme::text_field(
             ui,
             &self.art,
             &mut self.join_address,
-            "Realm address, for example 192.0.2.42:20042",
+            "Realm address, for example 192.0.2.42:20042 or friend.example.org:20042",
             Vec2::new(ui.available_width(), height),
             261,
         );
@@ -2126,7 +2152,7 @@ impl Launcher {
             ui,
             &self.art,
             &mut self.join_broker,
-            "Login broker, for example 10.0.0.5:20043",
+            "Account address, for example 10.0.0.5:20043",
             Vec2::new(ui.available_width(), height),
             261,
         );
@@ -2157,13 +2183,13 @@ impl Launcher {
                 short_fingerprint(&identity)
             ));
         } else {
-            ui.small("Paste the host's 64-digit server identity to see its fingerprint.");
+            ui.small("Paste your host's server identity to see its fingerprint.");
         }
         let handle = theme::text_field(
             ui,
             &self.art,
             &mut self.join_handle,
-            "Your account handle (3-32 letters, digits, _ or -)",
+            "Your name (3-32 letters, digits, _ or -)",
             Vec2::new(ui.available_width(), height),
             32,
         );
@@ -2204,17 +2230,17 @@ impl Launcher {
                 self.record_focus(FocusTarget::CopyPublicKey, &copy);
                 if copy.clicked() {
                     copy_public_key(&public_key, |text| ui.ctx().copy_text(text));
-                    self.message = "Public key copied. Send it to your host for enrollment.".into();
+                    self.message = "Public key copied. Send it to your host so they can add you.".into();
                 }
             });
-            ui.small("An open realm makes your account on your first PLAY. If your host lists players, send them this key.");
+            ui.small("On an open realm, your account is made the first time you play. If your host only lets in people on a list, send them this key.");
             if self.join_preview {
-                ui.small("Example only: a real profile is saved on this computer and appears in PLAY.");
+                ui.small("This is only an example. A real profile is saved on this computer and shows up on the Play tab.");
             } else {
-                ui.small("Your profile is saved on this computer and appears in the PLAY login list.");
+                ui.small("Your profile is saved on this computer and shows up on the Play tab.");
             }
         }
-        ui.small("Login goes to your host's broker at their realm address: on a LAN, a VPN or the internet.");
+        ui.small("Your login goes to your host's computer over your home network, a VPN or the internet.");
         ui.add_space(4.0);
         ui.separator();
     }
@@ -2227,11 +2253,11 @@ impl Launcher {
                 return;
             }
             ui.small(if self.original_files {
-                "The original game files are on, so it stays original."
+                "You're using the original game files, so this stays at Original."
             } else if self.interface_size == InterfaceSize::AUTOMATIC {
-                "Buttons and text keep their size in large game windows."
+                "Buttons and text stay the same size in large game windows."
             } else {
-                "Used at the next PLAY, smaller if the window has no room."
+                "Applies the next time you play. It'll be smaller if the window doesn't have room."
             });
         });
         ui.horizontal_wrapped(|ui| {
@@ -2334,7 +2360,7 @@ impl Launcher {
         });
         let fitted = self.fitted(self.settings);
         if fitted != self.settings && !fitted.fill {
-            ui.small(format!("Too large for this screen: the game will open at {} x {}.", fitted.width, fitted.height));
+            ui.small(format!("That's too big for this screen. The game will open at {} x {}.", fitted.width, fitted.height));
         }
         ui.add_space(gap);
         if !compact {
@@ -2364,23 +2390,23 @@ impl Launcher {
         ui.add_space(gap);
         title(ui, "Game folder");
         if self.client_job.is_some() {
-            ui.label("Downloading your game. Return to Play to see progress or pause.");
+            ui.label("Downloading the game. To see progress or pause, go to the Play tab.");
         } else {
             let client = theme::text_field(
                 ui,
                 &self.art,
                 &mut self.client,
-                "Already installed? Paste the folder containing FreeRealms.exe",
+                "Already installed? Paste the path of the folder with FreeRealms.exe",
                 Vec2::new(ui.available_width(), 40.0),
                 32768,
             );
             self.record_focus(FocusTarget::ClientFolder, &client);
             if self.client.trim().is_empty() {
                 if !compact {
-                    ui.small("For a new install, choose Download Client on the Play tab.");
+                    ui.small("To download the game, press Download Client on the Play tab.");
                 }
             } else if self.needs_client() {
-                ui.small("Choose a complete game folder or return to Play to finish downloading.");
+                ui.small("This folder doesn't have the whole game. Choose another one, or finish the download on the Play tab.");
             } else {
                 ui.small("Game found. Your settings are saved automatically.");
             }
@@ -2462,9 +2488,9 @@ impl Launcher {
             let idle = self.screenshot.is_none() && self.child.is_none() && self.client_job.is_none()
                 && !self.patch_active() && self.pending.is_none() && self.pending_local.is_none();
             ui.add_enabled_ui(idle, |ui| {
-                if osfr_launcher::gm_tools::installed(folder) && ui.button("Remove legacy GM overlay").clicked() {
+                if osfr_launcher::gm_tools::installed(folder) && ui.button("Remove old GM overlay").clicked() {
                     self.message = match osfr_launcher::gm_tools::remove(folder) {
-                        Ok(()) => "Legacy GM overlay removed.".into(),
+                        Ok(()) => "Old GM overlay removed.".into(),
                         Err(error) => error,
                     };
                 }
@@ -2480,7 +2506,7 @@ impl Launcher {
         let original = ui
             .checkbox(&mut self.original_files, "Use the original game files")
             .on_hover_text(
-                "Undoes the launcher's fixes to the shop and chat the next time you press PLAY.",
+                "Turns off the launcher's fixes to the shop and chat the next time you play.",
             );
         self.record_focus(FocusTarget::OriginalFiles, &original);
         theme::focus_outline(ui, &original);
@@ -2488,14 +2514,14 @@ impl Launcher {
         ui.checkbox(
             &mut self.sandbox,
             if platform::USES_WINE {
-                "Ask before playing on someone else's server without a sandbox (recommended)"
+                "Ask me before I play on someone else's server without a sandbox (recommended)"
             } else {
                 "Run the game in a protective sandbox (recommended)"
             },
         )
         .on_hover_text(if platform::USES_WINE {
-            "The sandbox that keeps the game away from your files exists only in Windows. In Wine, a hostile server could use a flaw in this old game to reach your files."
-        } else { "Keeps the game away from your files and other programs, in case a server is hostile. Turn it off only if the game will not start, and then only play on servers whose host you know." });
+            "The sandbox that keeps the game away from your files only works on Windows. In Wine, a hostile server could use a flaw in this old game to get to your files."
+        } else { "Keeps the game away from your files and other programs, in case a server is hostile. Only turn it off if the game won't start, and then only play on servers run by people you know." });
         self.shared_id.settings(ui, &mut self.age);
         ui.add_space(8.0);
         ui.label(RichText::new("Language and realm updates").font(theme::display(22.0)));
@@ -2503,7 +2529,7 @@ impl Launcher {
             ui,
             &self.art,
             &mut self.locale,
-            "Locale overlay folder (optional)",
+            "Language files folder (optional)",
             Vec2::new(ui.available_width(), field_height),
             32768,
         );
@@ -2514,7 +2540,7 @@ impl Launcher {
                 ui,
                 &self.art,
                 &mut self.servers[self.selected].patch.manifest_url,
-                "Patch manifest URL (this computer only)",
+                "Address of the file list (this computer only)",
                 Vec2::new(width, field_height),
                 2048,
             );
@@ -2528,7 +2554,7 @@ impl Launcher {
                 ui,
                 &self.art,
                 &mut mirror,
-                "Mirror manifest URL (optional)",
+                "Second address of the file list (optional)",
                 Vec2::new(width, field_height),
                 2048,
             );
@@ -2539,7 +2565,7 @@ impl Launcher {
             ui,
             &self.art,
             &mut self.servers[self.selected].patch.manifest_sha256,
-            "Trusted manifest SHA-256 (64 hex digits, from realm operator)",
+            "Trusted SHA-256 of the file list (64 characters, from the host)",
             Vec2::new(ui.available_width(), field_height),
             64,
         );
@@ -2634,7 +2660,7 @@ impl eframe::App for Launcher {
         if let Some(ip) = take_reply(&mut self.ip_rx) {
             match ip {
                 Some(ip) => self.host_public = ip.to_string(),
-                None => self.message = "Could not look up your public IP; type it in.".into(),
+                None => self.message = "Couldn't look up your public IP. Enter it yourself.".into(),
             }
         }
         self.save_prefs();
@@ -2693,38 +2719,44 @@ impl eframe::App for Launcher {
                     match result {
                         Ok((child, responder, realm)) => {
                             self.child = Some((child, responder));
+                            self.message = match realm.kept_world {
+                                Some(_) => "Your world now runs on a newer version.".into(),
+                                None => "You're playing in your own world. It stops when you close the game.".into(),
+                            };
+                            if realm.cards_shut {
+                                self.message += &format!(" Card games are closed for now, because another program uses port {}. They open by themselves once it's free.", osfr_launcher::CARD_PORT);
+                            }
+                            self.message += self.modding.told();
+                            if let Some(copy) = &realm.kept_world {
+                                self.message += &format!(" A copy from before the update is saved in {}", copy.display());
+                            }
                             self.local = Some(realm);
                             self.count_start();
                             self.start_announcer();
-                            let kept = self.local.as_ref().and_then(|realm| realm.kept_world.as_ref());
-                            self.message = kept.map_or_else(
-                                || "Playing on this computer. Your own world stops when you close the game.".into(),
-                                |copy| format!("Your world now runs on a newer version. A copy from before the update is kept in {}", copy.display()),
-                            );
                             self.tell_size_trouble();
                         }
-                        Err(error) if self.runner.takes(&error, &self.starting) => self.message = "The game was not started.".into(),
+                        Err(error) if self.runner.takes(&error, &self.starting) => self.message = "The game didn't start.".into(),
                         Err(error) => self.message = osfr_launcher::explained(error),
                     }
                 }
                 Err(mpsc::TryRecvError::Disconnected) => {
                     self.pending_local = None;
                     self.message =
-                        "Your own world stopped while it started. Restart the launcher to try again."
+                        "Your world stopped while it was starting. Restart the launcher, then try again."
                             .into();
                 }
                 Err(mpsc::TryRecvError::Empty) if !self.start_is_stopping() && self.lock_wait.load(Ordering::Relaxed) > 0 => {
                     let seconds = self.lock_wait.load(Ordering::Relaxed);
-                    self.message = format!("The last game was cut off while it saved. Your world starts by itself in {seconds} s.");
+                    self.message = format!("The last game was interrupted while saving. Your world will start in {seconds} s.");
                     self.lock_told = true;
                 }
                 Err(mpsc::TryRecvError::Empty) if self.lock_told && !self.start_is_stopping() => {
                     self.lock_told = false;
-                    self.message = starting("Starting your own world...");
+                    self.message = starting("Starting your world...");
                 }
                 Err(mpsc::TryRecvError::Empty) if !self.slow_told && self.start_is_slow() => {
                     self.slow_told = true;
-                    self.message = "Your world is still loading. The first start can take a minute.".into();
+                    self.message = "Your world is still loading. This can take a minute the first time.".into();
                 }
                 Err(mpsc::TryRecvError::Empty) => (),
             }
@@ -2736,27 +2768,29 @@ impl eframe::App for Launcher {
                     match result {
                         Ok(child) => {
                             self.child = Some(child);
+                            self.runner.since = Some(Instant::now());
                             self.note_played();
                             self.count_start();
                             self.message = match self.packs.hint() {
                                 Some(hint) => format!("The game is starting. Keep the launcher open while you play. {hint}"),
                                 None => "The game is starting. Keep the launcher open while you play.".into(),
                             };
+                            self.message += self.modding.told();
                             self.tell_size_trouble();
                         }
                         Err(error) if error.starts_with(UNPROTECTED) => {
                             let realm = self.starting.clone();
-                            self.message = "The game was not started.".into();
+                            self.message = "The game didn't start.".into();
                             self.unprotected = Some((realm, error));
                         }
-                        Err(error) if self.runner.takes(&error, &self.starting) => self.message = "The game was not started.".into(),
+                        Err(error) if self.runner.takes(&error, &self.starting) => self.message = "The game didn't start.".into(),
                         Err(error) => self.message = error,
                     }
                 }
                 Err(mpsc::TryRecvError::Disconnected) => {
                     self.pending = None;
                     self.message =
-                        "The game could not be prepared. Restart the launcher to try again.".into();
+                        "Couldn't get the game ready. Restart the launcher, then try again.".into();
                 }
                 Err(mpsc::TryRecvError::Empty) => (),
             }
@@ -2775,21 +2809,24 @@ impl eframe::App for Launcher {
             match child.try_wait() {
                 Ok(Some(ending)) => {
                     self.problem.last_exit = child.exit_code();
+                    let parting = child.parting().map(|why| format!("The game has closed. {why}"));
                     self.stop_announcer();
                     self.child = None;
+                    self.wine_ran(self.problem.last_exit);
                     self.staff = admin::Panel::default();
                     self.stop_local(ctx);
                     self.message = match ending {
-                        Ending::Closed if self.stopping.is_some() => SAVING,
-                        Ending::Closed => "The game has closed.",
+                        Ending::Closed => parting.unwrap_or_else(|| {
+                            if self.stopping.is_some() { SAVING.into() } else { "The game has closed.".into() }
+                        }),
                         Ending::NeverStarted => {
-                            "Free Realms closed while starting. Please press Play again."
+                            "Free Realms closed while it was starting. Press PLAY NOW! again.".into()
                         }
-                    }
-                    .into();
+                    };
+                    self.offer_newer_wine(); // never before PLAY
                 }
                 // Keep the client and its responder: it may still be running.
-                Err(_) => self.message = "The launcher cannot tell whether the game still runs.".into(),
+                Err(_) => self.message = "The launcher can't tell if the game is still running.".into(),
                 Ok(None) => (),
             }
         }
@@ -3056,6 +3093,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             // A screenshot run must not take the keyboard from whoever is at the PC.
             .with_active(screenshot.is_none())
             .with_title("Free Realms Revival")
+            .with_icon(window_icon())
             .with_app_id("free-realms-revival"), // the name of the Linux menu entry
         renderer: eframe::Renderer::Glow,
         ..Default::default()
@@ -3178,7 +3216,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     };
                 }
                 launcher.message =
-                    "Updating game files. You can play once they are checked.".into();
+                    "Updating game files. You can play once they're checked.".into();
             }
             Ok(Box::new(launcher))
         }),
@@ -3245,7 +3283,7 @@ mod tests {
         }
         assert!(app.server_job.is_none());
         assert!(
-            app.message.contains("Could not download your own world"),
+            app.message.contains("Couldn't download your world"),
             "{}",
             app.message
         );
@@ -3302,9 +3340,9 @@ mod tests {
             app.poll_server();
         };
         finish(&mut app, Ok(outcome()), false);
-        assert!(app.message.contains("is here (v2)"), "{}", app.message);
+        assert!(app.message.contains("is ready (v2)"), "{}", app.message);
         finish(&mut app, Err("offline".into()), true);
-        assert!(app.message.contains("Could not download"), "{}", app.message);
+        assert!(app.message.contains("Couldn't download"), "{}", app.message);
         assert!(!app.play_after_server);
         // PLAY on somebody else's server: the own world does not open after that game.
         app.play_after_server = true;
@@ -3360,7 +3398,7 @@ mod tests {
         assert!(
             say(false, &progress, Some(Ok(outcome(true))))
                 .unwrap()
-                .contains("is here (v2)")
+                .contains("is ready (v2)")
         );
         let offline = say(
             true,
@@ -3368,7 +3406,7 @@ mod tests {
             Some(Err("Patch connection failed.".into())),
         )
         .unwrap();
-        assert!(offline.contains("You can play what is installed"), "{offline}");
+        assert!(offline.contains("You can still play"), "{offline}");
         let first = say(
             false,
             &progress,
@@ -3376,7 +3414,7 @@ mod tests {
         )
         .unwrap();
         assert!(
-            first.starts_with("Could not download your own world"),
+            first.starts_with("Couldn't download your world"),
             "{first}"
         );
     }
@@ -3518,39 +3556,39 @@ mod tests {
         let cases = [
             (
                 AuthError::ServerUnreachable,
-                "This server does not answer. It may be offline. Try again later, or ask the person who runs it.",
+                "This server isn't responding. It may be offline. Try again later, or ask the person who runs it.",
             ),
             (
                 AuthError::WrongServerIdentity,
-                "Stopped: this server shows a different identity than the one you joined. Someone else may be pretending to be it. Ask the person who runs it, outside the game, before you join it again.",
+                "Stopped: this server's identity isn't the one you joined. Someone else may be pretending to be it. Check with the person who runs it, outside the game, before you join again.",
             ),
             (
                 AuthError::Refused,
-                "The server refused the login. Another player may have that name, or the host only lets in people on a list. Join again with another name, or ask the host to add yours.",
+                "The server didn't accept your login. Someone else may have that name, the host may only let in people on a list, or the server may need a shared ID (sign in under Advanced settings). Try another name, or ask the host.",
             ),
             (
                 AuthError::TryLater,
-                "Server closed the login request. Try again later.",
+                "The server closed the connection before you were logged in. Try again later.",
             ),
             (
                 AuthError::Timeout,
-                "The server took too long to answer. Try again in a moment.",
+                "The server took too long to respond. Try again in a moment.",
             ),
             (
                 AuthError::InvalidReply,
-                "The server sent an answer that the launcher does not understand. One of the two may need an update.",
+                "The server sent something the launcher doesn't understand. The server or the launcher may need an update.",
             ),
             (
                 AuthError::InvalidProfile,
-                "The saved details of this server cannot be read. Join it again with the details from its host.",
+                "Can't read this server's saved details. Join it again with the join details from its host.",
             ),
             (
                 AuthError::KeyStorage,
-                "Cannot access the private profile files. Check their permissions.",
+                "Can't open your login files. Check that you have permission to read and change them.",
             ),
             (
                 AuthError::RandomUnavailable,
-                "This computer could not make a secure key. Restart it, then try again.",
+                "This computer couldn't create a secure key. Restart it, then try again.",
             ),
         ];
         for (error, message) in cases {
@@ -3559,6 +3597,7 @@ mod tests {
             let login = RealmLogin {
                 profile_id: "fixture".into(),
                 broker: None,
+                realm: None,
             };
             let result = login.session_with(
                 "127.0.0.1:20042",

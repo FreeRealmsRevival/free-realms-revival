@@ -46,7 +46,7 @@ function readServer(entry) {
   return {
     name, address, identity, owner,
     description: plainText(entry.description, 200),
-    region: REGIONS.get(entry.region) || "Region not given",
+    region: REGIONS.get(entry.region) || "Region unknown",
     website: website(entry.website),
     broker: endpoint(entry.broker),
     online: typeof entry.online === "boolean" ? entry.online : null,
@@ -84,7 +84,7 @@ function copyRow(list, label, shown, value, server) {
       done = "Failed";
     }
     button.textContent = done;
-    document.getElementById("copied").textContent = done === "Copied" ? `${label} copied.` : "Copying did not work. Select the text and copy it by hand.";
+    document.getElementById("copied").textContent = done === "Copied" ? `${label} copied.` : "Couldn't copy it. Select the text and copy it yourself.";
     setTimeout(() => { button.textContent = "Copy"; }, 2000);
   });
   const detail = element("dd");
@@ -132,7 +132,7 @@ async function showServers() {
     data = await reply.json();
     if (data?.version !== 1 || !Array.isArray(data.servers)) throw new Error("wrong shape");
   } catch {
-    status.textContent = "The server list could not be loaded. Please try again in a little while.";
+    status.textContent = "Couldn't load the server list. Try again in a few minutes.";
     return;
   }
   const seen = new Set();
@@ -144,17 +144,17 @@ async function showServers() {
   list.append(...servers.map(serverCard));
 
   if (servers.length === 0) {
-    status.textContent = "No servers are listed yet. Yours could be the first! You can also play on your own computer, or host for friends.";
+    status.textContent = "There are no servers on the list yet. Yours could be the first! You can also play on your own computer or host for friends.";
   } else {
     status.textContent = servers.length === 1 ? "1 server listed." : `${servers.length} servers listed.`;
     const made = new Date(typeof data.generated === "string" ? data.generated : NaN);
     if (!Number.isNaN(made.getTime())) {
-      status.textContent += ` List made ${made.toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}. Servers come and go, so this can be out of date.`;
+      status.textContent += ` List updated ${made.toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}. Servers come and go, so this may be out of date.`;
     }
   }
   const skipped = data.servers.length - servers.length;
   if (skipped > 0) {
-    status.textContent += ` ${skipped} ${skipped === 1 ? "entry was" : "entries were"} left out because something about ${skipped === 1 ? "it" : "them"} did not look right.`;
+    status.textContent += ` ${skipped} ${skipped === 1 ? "server was" : "servers were"} left out because something didn't look right.`;
   }
 }
 

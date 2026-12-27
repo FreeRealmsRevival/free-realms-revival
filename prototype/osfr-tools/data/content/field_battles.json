@@ -14,10 +14,13 @@
       "3135": 669,
       "3148": 669,
       "3156": 28605,
+      "3460": 660,
       "3491": 660,
+      "3499": 11409,
       "3592": 670,
       "3936": 4542,
       "3965": 39979,
+      "4118": 11409,
       "4154": 674,
       "4857": 660,
       "920001": 39241,
@@ -48,7 +51,11 @@
       "930067": 39977,
       "930069": 311,
       "930071": 28605,
-      "940102": 662
+      "940102": 662,
+      "950013": 660,
+      "1415901": 662,
+      "1415902": 662,
+      "1415903": 662
     },
     "patrols": {
       "4154": 4.0,
@@ -75,7 +82,8 @@
     "encounters": {
       "3156": {"name": "Wolf", "name_id": 374, "title_id": 4420074, "objective_id": 92660, "count": 5},
       "920001": {"name": "Gloam Creature", "name_id": 5101961, "title_id": 5101961, "objective_id": 76355, "count": 1},
-      "920002": {"name": "Mac", "name_id": 5100344, "title_id": 5100344, "objective_id": 76355, "count": 1}
+      "920002": {"name": "Mac", "name_id": 5100344, "title_id": 5100344, "objective_id": 76355, "count": 1},
+      "1415903": {"name": "Buzzuz", "name_id": 440714, "title_id": 440714, "objective_id": 441787, "count": 1}
     }
   },
   "combat_marker": {
@@ -1883,6 +1891,7 @@
       "title_id": 426971,
       "description_id": 426974,
       "objective_id": 426977,
+      "completion_only": true,
       "difficulty": 5,
       "required_combat_level": 13,
       "spawner": {
@@ -2040,6 +2049,10 @@
       ],
       "reward_coins": 0,
       "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The goal names one enemy, so it shows no number and is done with the battle, as 12340 does it. The battle still ends when everybody has fallen."
+        },
         {
           "kind": "client",
           "evidence": "Locale Global.Text ids 426971 'Stone Heart's Hideaway', 426974 'Stop Stone Heart by entering his hideout and defeating him in combat!', 426977 'Defeat Stone Heart', 426947 'Defeat the minions of Stone Heart!', 427068 'Stone Heart' and 427522 'Changeling Heartbreaker'; models 2055 stoneheart_m.adr and 2041 changeling_emo_f.adr."
@@ -2954,6 +2967,7 @@
       "title_id": 141039,
       "description_id": 382801,
       "objective_id": 141394,
+      "completion_only": true,
       "difficulty": 2,
       "required_combat_level": 0,
       "spawner": {
@@ -3076,6 +3090,10 @@
       ],
       "reward_coins": 25,
       "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The goal names one enemy, so it shows no number and is done with the battle, as 12340 does it. The battle still ends when everybody has fallen."
+        },
         {
           "kind": "client",
           "evidence": "Global.Text id 141039 resolves 'Pixie Hunters!' beside the battle-title cluster 141037-141040; description 382801 resolves 'Fairy Cultists have come out of the Den of Secrets to kidnap pixies!  Defeat them and their leader!' and goal 141394 resolves 'Find a way to defeat Macannis, the Cruelest Fairy!' (lab/reports/locale-id-to-text.json; en_us_data.dat lines 80338/91773/95700, 67468 and 44075). The duplicate title row 74497 belongs to a separate Snowhill/NPC text cluster."
@@ -3497,6 +3515,7 @@
       "title_id": 30422,
       "description_id": 6995,
       "objective_id": 6997,
+      "completion_only": true,
       "difficulty": 4,
       "required_combat_level": 9,
       "spawner": {
@@ -3599,6 +3618,10 @@
       ],
       "reward_coins": 60,
       "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The goal names one enemy, so it shows no number and is done with the battle, as 12340 does it. The battle still ends when everybody has fallen."
+        },
         {
           "kind": "client",
           "evidence": "Global.Text ids 30422 'Bandit Hideout!', 6995 'An unruly band of thugawugs are inside the Bandit Hideout! Defeat their leader, Muggenstomp, to end their greedy ways!', 6997 'Defeat Muggenstomp!', 7058 'Muggenstomp' and 139345 'Big Bandit' (lab/reports/locale-id-to-text.json). The guide's raw title hash 3310276457 is not a Global.Text id and is not used."

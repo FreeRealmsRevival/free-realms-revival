@@ -7,7 +7,47 @@ use crate::encounter::{EncounterPhase, FieldParticipant, SharedArena};
 
 impl Gameplay {
     pub fn open_arena(&self, guid: u64) -> Option<SharedArena> {
-        self.encounter.as_ref()?.open_arena(guid)
+        let mut arena = self.encounter.as_ref()?.open_arena(guid)?;
+        arena.limit_team(self.game_rules.policy.team_size as usize);
+        Some(arena)
+    }
+
+    /// The live run of a team dungeon this player is in (battle, run, title id).
+    pub fn team_run(&self) -> Option<(u32, i32, i32)> {
+        let engine = self.encounter.as_ref()?;
+        engine.joinable_run().filter(|(battle, _, _)| engine.is_team_fight(*battle))
+    }
+
+    pub fn group_inside(&self) -> Option<u32> {
+        self.encounter.as_ref()?.fight_state.group_inside
+    }
+
+    pub fn set_group_inside(&mut self, battle: Option<u32>) {
+        if let Some(engine) = &mut self.encounter {
+            engine.fight_state.group_inside = battle;
+            engine.fight_state.asks_in &= battle.is_some();
+        }
+    }
+
+    pub fn asks_in(&self) -> bool {
+        self.encounter.as_ref().is_some_and(|engine| engine.fight_state.asks_in)
+    }
+
+    pub const GROUP_INSIDE: &str = field_battle::GROUP_INSIDE;
+
+    /// The player wants to join the group in `battle`: the host asks them again. `false`: nobody is inside.
+    pub fn ask_in(&mut self, battle: u32) -> bool {
+        self.encounter.as_mut().is_some_and(|engine| {
+            engine.fight_state.asks_in |= engine.fight_state.group_inside == Some(battle);
+            engine.fight_state.asks_in
+        })
+    }
+
+    /// The host sent the invitation this player asked for.
+    pub fn asked_in(&mut self) {
+        if let Some(engine) = &mut self.encounter {
+            engine.fight_state.asks_in = false;
+        }
     }
 
     pub fn enter_arena(&mut self, arena: &SharedArena, guid: u64) -> bool {
@@ -41,6 +81,9 @@ impl Gameplay {
         let place = &run.definition().place;
         if character.zone_id != place.zone {
             return None;
+        }
+        if let Some((position, rotation)) = self.encounter.as_ref()?.team_landing(character.position) {
+            return Some(dev_teleport::Relocation { position, rotation });
         }
         if let Some(dst) = run.room_landing(character.position) {
             return Some(dev_teleport::Relocation { position: dst.at, rotation: dst.heading });

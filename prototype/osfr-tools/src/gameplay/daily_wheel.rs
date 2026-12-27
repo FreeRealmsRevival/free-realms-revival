@@ -10,8 +10,8 @@ use crate::{
 };
 
 /// (R) Shown when the bag lacks room for the wheel's largest prize; the spin is kept.
-const BAG_FULL: &str = "Your bag is too full for the wheel's prizes. Make room and spin again.";
-const CANNOT: &str = "The wheel could not pay its prize. Your spin has been kept.";
+const BAG_FULL: &str = "Your bag is too full for the wheel's prizes. Make room, then spin again.";
+const CANNOT: &str = "Couldn't give you the wheel's prize. You still have your spin.";
 
 impl Gameplay {
     /// World entry, the opening campaign's included: the Games window lists (167/1) and the

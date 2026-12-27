@@ -443,14 +443,14 @@ fn a_groom_on_the_farm_still_blocks_the_click_and_a_second_lot() {
         "no dialogue while grooming"
     );
     assert!(
-        says(&clicked.replies, "Finish the active activity before interacting."),
+        says(&clicked.replies, "Finish what you are doing first."),
         "the busy line as in the continent"
     );
     let hop = game
         .handle_in_world(&enter(condo.instance_guid), &on_farm, 7_000)
         .unwrap();
     assert!(hop.scene_zoning.is_none(), "no lot hop while grooming");
-    assert!(says(&hop.replies, "Finish the active activity before entering a house."));
+    assert!(says(&hop.replies, "Finish what you are doing before you enter a house."));
 }
 
 /// House zone ids (1-34) and the regional labels (1-17) share one number space. Inside lot 17

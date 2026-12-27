@@ -45,7 +45,7 @@ const DERBY_LOBBY: u32 = 2;
 const LEARN_LABEL: u32 = 412342;
 const RACE_LABEL: u32 = 3052;
 const MOVE_CLOSER: &str = "Move closer to attack.";
-const SWITCH_JOB: &str = "Switch to a combat job before attacking.";
+const SWITCH_JOB: &str = "Switch to a combat job before you attack.";
 
 /// A fresh character (guid `guid`) standing at `at` in the open world on job `profile`.
 fn player(

@@ -96,7 +96,7 @@ impl Gameplay {
             // answers, so the click is never silent.
             if click.say_string_id.is_none() {
                 out.replies.push(chat::system(&format!(
-                    "There is nothing to gather from the {name} right now."
+                    "There's nothing to gather from the {name} right now."
                 )));
             }
             return Ok(Some(out));
@@ -114,7 +114,7 @@ impl Gameplay {
         let grant = [(item, 1)];
         if !self.inventory.has_definition(item) || !self.inventory.accepts_reward_bundle(&grant) {
             out.replies.push(chat::system(
-                "Your bag is full. Make room before gathering.",
+                self.inventory.gather_refusal([item], "Your bag is full. Make room before you gather."),
             ));
             return Ok(Some(out));
         }
@@ -123,7 +123,7 @@ impl Gameplay {
             npc_event(serde_json::json!({
                 "event": "dressing_refused", "guid": target, "reason": error.to_string()
             }));
-            let refused = chat::system("You cannot gather that right now.");
+            let refused = chat::system("You can't gather that right now.");
             return Ok(Some(Outcome {
                 replies: vec![refused],
                 ..Outcome::default()

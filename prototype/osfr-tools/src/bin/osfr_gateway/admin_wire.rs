@@ -678,9 +678,9 @@ pub(super) fn place_scenery(shared: &Shared, caller: &Caller, request: &Request)
         let placement = if let Some(actor) = actor {
             let here = staff_session(&server.sessions, account)
                 .and_then(|id| server.world.players.get(server.sessions[&id].id))
-                .ok_or("Sign in to the game with this account first.")?;
+                .ok_or("Log in to the game with this account first.")?;
             if here.zone.zone_id != 0 || here.zone.instance_id != 0 {
-                return Err("Return to the open world first.");
+                return Err("Go back to the open world first.");
             }
             Some((actor, here.position))
         } else {
@@ -977,14 +977,14 @@ pub(super) fn command(shared: &Shared, caller: &Caller, request: &Request) -> An
     let CommandBody { text, character } = parse(request)?;
     let text = text.trim().to_owned();
     if text.is_empty() || text.len() > 200 || text.chars().any(char::is_control) {
-        return Err(error(400, "Type one command of up to 200 characters."));
+        return Err(error(400, "Type one command, up to 200 characters long."));
     }
     // Only a character whose account is an admin: this hands no player a staff command.
     if let Some(guid) = character {
         let store = load_store(shared)?;
         let owner = store.character(guid).map(|record| record.owner_account_id);
         if owner.and_then(|id| store.account_role(id)) != Some(AccountRole::Admin) {
-            return Err(error(403, "That character does not belong to an admin."));
+            return Err(error(403, "That character doesn't belong to an admin."));
         }
     }
     let (account, typed) = (caller.account, format!("realm {text}"));
@@ -996,7 +996,7 @@ pub(super) fn command(shared: &Shared, caller: &Caller, request: &Request) -> An
                 .map(|(key, _)| *key),
         }
         .ok_or("Enter the world with your character first.")?;
-        let mut session = server.sessions.remove(&key).ok_or("Your session is gone.")?;
+        let mut session = server.sessions.remove(&key).ok_or("Your session ended. Log in again.")?;
         let inner = osfr_tools::chat::local_request(&typed);
         let mut message = vec![5, 0, 1];
         message.extend((inner.len() as u32).to_le_bytes());

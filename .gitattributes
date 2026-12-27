@@ -9,3 +9,6 @@
 
 # A sealed world names the SHA-256 of these files.
 /mobile/app/tests/world-0.6/** -text
+
+# Built files: a second build gives the same bytes.
+/site/play/** -text

@@ -35,10 +35,10 @@ impl SharedId {
         let signed_in = *self.signed_in.get_or_insert_with(|| account_link::saved(issuer).is_some());
         ui.add_space(8.0);
         ui.label(RichText::new("Shared ID (optional)").font(theme::display(22.0)));
-        ui.small("Shows servers that ask for it that you are the same player as last time. Each server sees a different number, never your name or email address. You can play without it.");
+        ui.small("Lets servers that ask for it know you're the same player as last time. Each server sees a different number, never your name or email address. You can play without it.");
         ui.horizontal_wrapped(|ui| {
             if self.work.is_some() {
-                ui.label("Working... If a browser page opened, finish there.");
+                ui.label("Working... If a page opened in your browser, finish there.");
                 if ui.button("Stop").clicked() {
                     self.cancel.store(true, Ordering::Relaxed);
                 }
@@ -57,16 +57,16 @@ impl SharedId {
                 let ctx = ui.ctx().clone();
                 self.run(move || {
                     ctx.copy_text(account_link::my_data(issuer)?);
-                    Ok("Copied everything the shared ID service holds about you.".into())
+                    Ok("Copied everything the shared ID service has about you.".into())
                 });
             }
             if ui.button("Sign out").clicked() {
                 self.run(move || account_link::sign_out(issuer).map(|()| "Signed out.".into()));
             }
-            let label = if self.deleting { "Really delete my shared ID" } else { "Delete my shared ID" };
+            let label = if self.deleting { "Yes, delete my shared ID" } else { "Delete my shared ID" };
             if ui.button(label).clicked() {
                 if self.deleting {
-                    self.run(move || account_link::delete(issuer).map(|()| "Your shared ID is deleted.".into()));
+                    self.run(move || account_link::delete(issuer).map(|()| "Your shared ID was deleted.".into()));
                 }
                 self.deleting = !self.deleting;
             }
@@ -87,7 +87,7 @@ impl SharedId {
                 let cancel = self.cancel.clone();
                 self.run(move || {
                     sign_in.finish(issuer, session.as_ref(), &cancel)?;
-                    Ok(if add { "Added." } else { "Signed in." }.into())
+                    Ok(if add { "Sign-in added." } else { "Signed in." }.into())
                 });
             }
             Err(error) => self.note = error,

@@ -5,7 +5,7 @@
   "generator": "scripts/build_pet_rewards.py (python -I)",
   "decision": "Owner 2026-11-09: pets are earned, not bought; exotic pets left the coin vendor.",
   "original": "fanbyte wiki harvest 2026-11-02: Category:Adoption Centers (FR) and Category:Pets (FR) (every pet cost Station Cash; 20-minute trials), Special Pets (FR) (Daily Wheel, Trading Card Game, events, VIP, Shrouded Gloam boss chests), Pet Types (FR).",
-  "counters": "quest and quest:<id> (turn-in), dungeon and dungeon:<id> (clear), minigame and minigame:<id> (settled game), kart_race, derby_match, soccer_match, chess_game, kill, gather, craft, collection and collection:<id>, pet_trick, pet_feed, pet_groom (a session that ends by itself), pet_treasure, job_level and job:<profile> (highest rank; no shipped row uses it yet), active_day (a day with a quest turn-in, kart race, derby or soccer match, chess game or dungeon clear). minigame counts one per game with a result, never a fish catch or a harvest run.",
+  "counters": "quest and quest:<id> (turn-in), dungeon and dungeon:<id> (clear), minigame and minigame:<id> (settled game), kart_race, derby_match, soccer_match, chess_game, kill, gather, craft, collection and collection:<id>, pet_trick, pet_feed, pet_groom (a session that ends by itself), pet_treasure, job_level and job:<profile> (highest rank), active_day (a day with a quest turn-in, kart race, derby or soccer match, chess game or dungeon clear). minigame counts one per game with a result, never a fish catch or a harvest run.",
   "rule": "(R) every row. At most one row per client pet item that the Marketplace does not list; the row key is the item, never the goal."
  },
  "daily_caps": {
@@ -535,6 +535,16 @@
    "basis": "(R) farm and forest animals: earned by harvesting and mining."
   },
   {
+   "key": "pet#11614",
+   "counter": "gather",
+   "at": 50,
+   "item_id": 11614,
+   "name": "Turtle",
+   "goal": "Gather 50 resources",
+   "kind": "reconstructed",
+   "basis": "(R) farm and forest animals: earned by harvesting and mining."
+  },
+  {
    "key": "pet#3058",
    "counter": "gather",
    "at": 60,
@@ -551,6 +561,16 @@
    "item_id": 7884,
    "name": "Chick",
    "goal": "Gather 80 resources",
+   "kind": "reconstructed",
+   "basis": "(R) farm and forest animals: earned by harvesting and mining."
+  },
+  {
+   "key": "pet#38788",
+   "counter": "gather",
+   "at": 90,
+   "item_id": 38788,
+   "name": "Road Runner",
+   "goal": "Gather 90 resources",
    "kind": "reconstructed",
    "basis": "(R) farm and forest animals: earned by harvesting and mining."
   },
@@ -695,6 +715,26 @@
    "basis": "(R) farm and forest animals: earned by harvesting and mining."
   },
   {
+   "key": "pet#10481",
+   "counter": "job_level",
+   "at": 10,
+   "item_id": 10481,
+   "name": "Phoenix",
+   "goal": "Reach level 10 in any job",
+   "kind": "reconstructed",
+   "basis": "(R) the pet for level 10 in a job."
+  },
+  {
+   "key": "pet#76906",
+   "counter": "job_level",
+   "at": 20,
+   "item_id": 76906,
+   "name": "Lava Tiger",
+   "goal": "Reach level 20 in any job",
+   "kind": "reconstructed",
+   "basis": "(R) the pet for level 20 in a job."
+  },
+  {
    "key": "pet#17868",
    "counter": "kart_race",
    "at": 2,
@@ -731,6 +771,16 @@
    "item_id": 70379,
    "name": "Chibi (green)",
    "goal": "Finish 11 kart races",
+   "kind": "reconstructed",
+   "basis": "(R) unicorns and the Fire Pegasus: racing prizes."
+  },
+  {
+   "key": "pet#78070",
+   "counter": "kart_race",
+   "at": 12,
+   "item_id": 78070,
+   "name": "Fire Pegasus",
+   "goal": "Finish 12 kart races",
    "kind": "reconstructed",
    "basis": "(R) unicorns and the Fire Pegasus: racing prizes."
   },
@@ -1110,7 +1160,7 @@
    "at": 3,
    "item_id": 10407,
    "name": "Fairy Boy",
-   "goal": "Finish 3 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 3 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1120,9 +1170,19 @@
    "at": 7,
    "item_id": 10408,
    "name": "Fairy Girl",
-   "goal": "Finish 7 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 7 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
+  },
+  {
+   "key": "pet#30589",
+   "counter": "minigame",
+   "at": 9,
+   "item_id": 30589,
+   "name": "Candy Corn",
+   "goal": "Finish 9 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
+   "kind": "reconstructed",
+   "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR)). It joins while the Super Spooktacular runs (live_event in stores.json)."
   },
   {
    "key": "pet#10417",
@@ -1130,9 +1190,19 @@
    "at": 11,
    "item_id": 10417,
    "name": "ROFLE",
-   "goal": "Finish 11 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 11 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
+  },
+  {
+   "key": "pet#10469",
+   "counter": "minigame",
+   "at": 13,
+   "item_id": 10469,
+   "name": "Jack-O-Lantern",
+   "goal": "Finish 13 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
+   "kind": "reconstructed",
+   "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR)). It joins while the Super Spooktacular runs (live_event in stores.json)."
   },
   {
    "key": "pet#10489",
@@ -1140,7 +1210,7 @@
    "at": 15,
    "item_id": 10489,
    "name": "Marshmallow (bubblegum)",
-   "goal": "Finish 15 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 15 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1150,7 +1220,17 @@
    "at": 19,
    "item_id": 10995,
    "name": "Emo-Tor",
-   "goal": "Finish 19 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 19 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
+   "kind": "reconstructed",
+   "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
+  },
+  {
+   "key": "pet#11939",
+   "counter": "minigame",
+   "at": 21,
+   "item_id": 11939,
+   "name": "Clockwork Beetle",
+   "goal": "Finish 21 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1160,7 +1240,7 @@
    "at": 23,
    "item_id": 13676,
    "name": "Clockwork Monkey (bubblegum)",
-   "goal": "Finish 23 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 23 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1170,7 +1250,7 @@
    "at": 27,
    "item_id": 17521,
    "name": "Snowman",
-   "goal": "Finish 27 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 27 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1180,7 +1260,7 @@
    "at": 31,
    "item_id": 17842,
    "name": "Bat (dyetint darkmatter)",
-   "goal": "Finish 31 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 31 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1190,7 +1270,7 @@
    "at": 35,
    "item_id": 77460,
    "name": "Cakeling",
-   "goal": "Finish 35 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 35 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1200,7 +1280,7 @@
    "at": 39,
    "item_id": 77461,
    "name": "Cupcake",
-   "goal": "Finish 39 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 39 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1210,7 +1290,7 @@
    "at": 43,
    "item_id": 10490,
    "name": "Marshmallow (amethyst)",
-   "goal": "Finish 43 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 43 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1220,7 +1300,7 @@
    "at": 47,
    "item_id": 10491,
    "name": "Marshmallow (grape)",
-   "goal": "Finish 47 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 47 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1230,7 +1310,7 @@
    "at": 51,
    "item_id": 10492,
    "name": "Marshmallow (pumpkin)",
-   "goal": "Finish 51 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 51 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1240,7 +1320,7 @@
    "at": 55,
    "item_id": 10493,
    "name": "Marshmallow (chocolate)",
-   "goal": "Finish 55 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 55 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1250,7 +1330,7 @@
    "at": 59,
    "item_id": 10494,
    "name": "Marshmallow (raincloud)",
-   "goal": "Finish 59 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 59 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1260,7 +1340,7 @@
    "at": 63,
    "item_id": 10495,
    "name": "Marshmallow (honey)",
-   "goal": "Finish 63 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 63 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1270,7 +1350,7 @@
    "at": 67,
    "item_id": 10496,
    "name": "Marshmallow (tumbleweed)",
-   "goal": "Finish 67 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 67 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1280,7 +1360,7 @@
    "at": 71,
    "item_id": 10497,
    "name": "Marshmallow (snow)",
-   "goal": "Finish 71 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 71 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1290,7 +1370,7 @@
    "at": 75,
    "item_id": 10498,
    "name": "Marshmallow (charcoal)",
-   "goal": "Finish 75 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 75 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1300,7 +1380,7 @@
    "at": 79,
    "item_id": 13677,
    "name": "Clockwork Monkey (concrete)",
-   "goal": "Finish 79 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 79 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1310,7 +1390,7 @@
    "at": 83,
    "item_id": 13678,
    "name": "Clockwork Monkey (mahogany)",
-   "goal": "Finish 83 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 83 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1320,7 +1400,7 @@
    "at": 87,
    "item_id": 13679,
    "name": "Clockwork Monkey (raincloud)",
-   "goal": "Finish 87 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 87 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1330,7 +1410,7 @@
    "at": 91,
    "item_id": 13680,
    "name": "Clockwork Monkey (sweetpea)",
-   "goal": "Finish 91 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 91 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1340,7 +1420,7 @@
    "at": 95,
    "item_id": 13681,
    "name": "Clockwork Monkey (timberwolf)",
-   "goal": "Finish 95 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 95 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1350,7 +1430,7 @@
    "at": 99,
    "item_id": 77462,
    "name": "Cupcake",
-   "goal": "Finish 99 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 99 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1360,7 +1440,7 @@
    "at": 103,
    "item_id": 77463,
    "name": "Cupcake",
-   "goal": "Finish 103 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 103 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -1370,7 +1450,7 @@
    "at": 107,
    "item_id": 77464,
    "name": "Cupcake",
-   "goal": "Finish 107 minigames (kart races, derby matches, card duels, Pirate's Plunder and the arcade games; fishing, harvesting and mining do not count)",
+   "goal": "Finish 107 minigames (kart races, derby matches, card duels, Pirate's Plunder, world challenges and the arcade games; fishing, harvesting and mining do not count)",
    "kind": "reconstructed",
    "basis": "(R) toys, treats and clockwork pets: minigame prizes, after the Trading Card Game reward pets (fanbyte wiki harvest 2026-11-02, Special Pets (FR))."
   },
@@ -2421,24 +2501,8 @@
    "reason": "Creepy Construct is already the reward of collection 298 (collection_catalogue.json); the bag search turns that reward item into the pet."
   },
   {
-   "item_id": 10469,
-   "reason": "In no item table the server ships (review 2026-11-09): held back until a native run shows the client draws this pet's card and actor."
-  },
-  {
-   "item_id": 10481,
-   "reason": "In no item table the server ships (review 2026-11-09): held back until a native run shows the client draws this pet's card and actor."
-  },
-  {
-   "item_id": 11614,
-   "reason": "In no item table the server ships (review 2026-11-09): held back until a native run shows the client draws this pet's card and actor."
-  },
-  {
-   "item_id": 11939,
-   "reason": "In no item table the server ships (review 2026-11-09): held back until a native run shows the client draws this pet's card and actor."
-  },
-  {
    "item_id": 14184,
-   "reason": "In no item table the server ships (review 2026-11-09): held back until a native run shows the client draws this pet's card and actor."
+   "reason": "Thumper is a standing gift in the Claim window (gift_catalog.json)."
   },
   {
    "item_id": 17844,
@@ -2497,304 +2561,8 @@
    "reason": "The same pet in the same colour as item 15494 (a second client row)."
   },
   {
-   "item_id": 23904,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23905,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23907,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23908,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23909,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23910,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23911,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
    "item_id": 23912,
    "reason": "The same pet in the same colour as item 15956 (a second client row)."
-  },
-  {
-   "item_id": 23914,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23915,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23916,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23919,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23920,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23921,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23922,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23923,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23925,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23926,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23927,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23928,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23932,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23933,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23934,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23938,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23939,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23940,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23942,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23944,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23945,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23946,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23947,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23948,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23949,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23950,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23951,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23952,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23953,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23956,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23958,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23959,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23960,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23962,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23965,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23967,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23968,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23970,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23971,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23972,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23974,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23975,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23976,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23979,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23980,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23981,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23983,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23985,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23987,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23988,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23989,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23991,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23992,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23993,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23994,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23996,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23997,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23998,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 23999,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 24000,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 24003,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 24004,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 24005,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 24006,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 24007,
-   "reason": "An Adoption Center dog coat beyond the trick ladder's 10: no source until an Adoption Center flow exists."
-  },
-  {
-   "item_id": 30589,
-   "reason": "In no item table the server ships (review 2026-11-09): held back until a native run shows the client draws this pet's card and actor."
-  },
-  {
-   "item_id": 38788,
-   "reason": "In no item table the server ships (review 2026-11-09): held back until a native run shows the client draws this pet's card and actor."
   },
   {
    "item_id": 55839,
@@ -2845,10 +2613,6 @@
    "reason": "The same pet in the same colour as item 17866 (a second client row)."
   },
   {
-   "item_id": 76906,
-   "reason": "In no item table the server ships (review 2026-11-09): held back until a native run shows the client draws this pet's card and actor."
-  },
-  {
    "item_id": 77030,
    "reason": "The same pet in the same colour as item 17860 (a second client row)."
   },
@@ -2857,84 +2621,48 @@
    "reason": "The same pet in the same colour as item 17841 (a second client row)."
   },
   {
-   "item_id": 78070,
-   "reason": "In no item table the server ships (review 2026-11-09): held back until a native run shows the client draws this pet's card and actor."
-  },
-  {
    "item_id": 910228,
    "reason": "Rescue in the Ruins awards the Cactoid Pet Pal directly (Fanbyte fr_item_Cactoid_c07cabed). The bag search adopts it; a quest counter would award a second pet."
   },
   {
    "item_id": 911019,
-   "reason": "An event or retired pet (B3, scripts/event_items.py): its source is its event's shop or the gift catalog (B2, GC), not an earn ladder (R)."
+   "reason": "An event or retired pet (B3, scripts/event_items.py): a gift in the Claim window (gift_catalog.json)."
   },
   {
    "item_id": 911020,
-   "reason": "An event or retired pet (B3, scripts/event_items.py): its source is its event's shop or the gift catalog (B2, GC), not an earn ladder (R)."
-  },
-  {
-   "item_id": 911028,
-   "reason": "An event or retired pet (B3, scripts/event_items.py): its source is its event's shop or the gift catalog (B2, GC), not an earn ladder (R)."
-  },
-  {
-   "item_id": 911061,
-   "reason": "An event or retired pet (B3, scripts/event_items.py): its source is its event's shop or the gift catalog (B2, GC), not an earn ladder (R)."
-  },
-  {
-   "item_id": 911065,
-   "reason": "An event or retired pet (B3, scripts/event_items.py): its source is its event's shop or the gift catalog (B2, GC), not an earn ladder (R)."
-  },
-  {
-   "item_id": 911067,
-   "reason": "An event or retired pet (B3, scripts/event_items.py): its source is its event's shop or the gift catalog (B2, GC), not an earn ladder (R)."
-  },
-  {
-   "item_id": 911068,
-   "reason": "An event or retired pet (B3, scripts/event_items.py): its source is its event's shop or the gift catalog (B2, GC), not an earn ladder (R)."
-  },
-  {
-   "item_id": 911130,
-   "reason": "An event or retired pet (B3, scripts/event_items.py): its source is its event's shop or the gift catalog (B2, GC), not an earn ladder (R)."
-  },
-  {
-   "item_id": 911140,
-   "reason": "An event or retired pet (B3, scripts/event_items.py): its source is its event's shop or the gift catalog (B2, GC), not an earn ladder (R)."
-  },
-  {
-   "item_id": 911157,
-   "reason": "An event or retired pet (B3, scripts/event_items.py): its source is its event's shop or the gift catalog (B2, GC), not an earn ladder (R)."
+   "reason": "An event or retired pet (B3, scripts/event_items.py): a gift in the Claim window (gift_catalog.json)."
   },
   {
    "item_id": 911276,
-   "reason": "An event or retired pet (B3, scripts/event_items.py): its source is its event's shop or the gift catalog (B2, GC), not an earn ladder (R)."
-  },
-  {
-   "item_id": 911281,
-   "reason": "An event or retired pet (B3, scripts/event_items.py): its source is its event's shop or the gift catalog (B2, GC), not an earn ladder (R)."
-  },
-  {
-   "item_id": 911282,
-   "reason": "An event or retired pet (B3, scripts/event_items.py): its source is its event's shop or the gift catalog (B2, GC), not an earn ladder (R)."
+   "reason": "An event or retired pet (B3, scripts/event_items.py): a gift in the Claim window (gift_catalog.json)."
   },
   {
    "item_id": 911288,
-   "reason": "An event or retired pet (B3, scripts/event_items.py): its source is its event's shop or the gift catalog (B2, GC), not an earn ladder (R)."
+   "reason": "An event or retired pet (B3, scripts/event_items.py): a gift in the Claim window (gift_catalog.json)."
   },
   {
    "item_id": 911289,
-   "reason": "An event or retired pet (B3, scripts/event_items.py): its source is its event's shop or the gift catalog (B2, GC), not an earn ladder (R)."
+   "reason": "An event or retired pet (B3, scripts/event_items.py): a gift in the Claim window (gift_catalog.json)."
   },
   {
    "item_id": 911290,
-   "reason": "An event or retired pet (B3, scripts/event_items.py): its source is its event's shop or the gift catalog (B2, GC), not an earn ladder (R)."
+   "reason": "An event or retired pet (B3, scripts/event_items.py): a gift in the Claim window (gift_catalog.json)."
   },
   {
    "item_id": 911291,
-   "reason": "An event or retired pet (B3, scripts/event_items.py): its source is its event's shop or the gift catalog (B2, GC), not an earn ladder (R)."
+   "reason": "An event or retired pet (B3, scripts/event_items.py): a gift in the Claim window (gift_catalog.json)."
   },
   {
    "item_id": 911292,
-   "reason": "An event or retired pet (B3, scripts/event_items.py): its source is its event's shop or the gift catalog (B2, GC), not an earn ladder (R)."
+   "reason": "An event or retired pet (B3, scripts/event_items.py): a gift in the Claim window (gift_catalog.json)."
+  },
+  {
+   "item_id": 910310,
+   "reason": "Quest 3959900 (Misplaced Meeps) gives the Black Meep directly; a second goal would give a second pet."
+  },
+  {
+   "item_id": 910311,
+   "reason": "Momma Meepster sells the Meep for coins after quest 3959900."
   },
   {
    "item_ids": [
@@ -3041,23 +2769,95 @@
     17864,
     17867,
     23902,
+    23904,
+    23905,
     23906,
+    23907,
+    23908,
+    23909,
+    23910,
+    23911,
     23912,
     23913,
+    23914,
+    23915,
+    23916,
+    23919,
+    23920,
+    23921,
+    23922,
+    23923,
     23924,
+    23925,
+    23926,
+    23927,
+    23928,
     23929,
     23930,
     23931,
+    23932,
+    23933,
+    23934,
+    23938,
+    23939,
+    23940,
     23941,
+    23942,
     23943,
+    23944,
+    23945,
+    23946,
+    23947,
+    23948,
+    23949,
+    23950,
+    23951,
+    23952,
+    23953,
+    23956,
     23957,
+    23958,
+    23959,
+    23960,
     23961,
+    23962,
+    23965,
     23966,
+    23967,
+    23968,
+    23970,
+    23971,
+    23972,
+    23974,
+    23975,
+    23976,
     23978,
+    23979,
+    23980,
+    23981,
     23982,
+    23983,
+    23985,
+    23987,
+    23988,
+    23989,
     23990,
+    23991,
+    23992,
+    23993,
+    23994,
     23995,
+    23996,
+    23997,
+    23998,
+    23999,
+    24000,
     24001,
+    24003,
+    24004,
+    24005,
+    24006,
+    24007,
     24009,
     24021,
     24022,
@@ -3136,7 +2936,17 @@
     77034,
     77035,
     77036,
-    77037
+    77037,
+    911028,
+    911061,
+    911065,
+    911067,
+    911068,
+    911130,
+    911140,
+    911157,
+    911281,
+    911282
    ],
    "reason": "Listed in the Station Cash Marketplace Pets category (T486/T657). Station Cash is itself earned from activities (sc_rewards.json), so these are earned, not coin-bought; they get no second source here."
   },
@@ -3222,7 +3032,7 @@
    "original_source": [
     "sc_marketplace"
    ],
-   "reason": "The wiki lists this pet but no client pet item carries its name (pets.json items), so there is nothing to grant yet."
+   "reason": "(R) This is Tack (item 911067), the baby penguin in a holiday sweater, on the Marketplace during childs_play."
   }
  ]
 }

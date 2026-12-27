@@ -722,6 +722,52 @@ fn every_hole_pays_the_fish_shown_and_credits_the_right_game() {
     }
 }
 
+/// The chests of the Wintery Basin bite for the player whose quest looks for them and with the
+/// Treasure Magnet, in open water and in the schools, and for nobody else.
+#[test]
+fn treasure_bites_only_for_who_looks_for_it() {
+    let (npc, _, _, spawn, ..) = SCENES.into_iter().find(|scene| scene.2 == 564).unwrap();
+    let chests = |sought: bool, lure: Option<&str>| {
+        let mut round = Round::new(true);
+        round.spots = spots();
+        round.start_at(npc);
+        let treasure = round.service.treasure_items(PLAYER);
+        assert_eq!(BTreeSet::from_iter(treasure.iter().copied()), BTreeSet::from([68004, 68005, 68006, 68007]));
+        round.service.seek_treasure(PLAYER, sought);
+        round.service.set_lure(PLAYER, lure).unwrap();
+        (0..256u64).filter(|n| {
+            let catch = round.catch_from(spawn, T0 + 100 + n * 10_000);
+            treasure.contains(&catch.caught.unwrap().item_id)
+        }).count()
+    };
+    assert_eq!(chests(false, None), 0);
+    assert_eq!(chests(false, Some("frostflies")), 0, "another lure is no help");
+    assert!(chests(false, Some("treasure_magnet")) > 0);
+    assert!(chests(true, None) > 0);
+
+    // A school is back where it was first seen every 40 seconds.
+    let in_schools = |sought: bool| {
+        let mut round = Round::new(true);
+        round.spots = spots();
+        let registration = round.start_at(npc);
+        let treasure = round.service.treasure_items(PLAYER);
+        round.service.seek_treasure(PLAYER, sought);
+        let mut at = T0;
+        registration.replies.iter().filter(|r| r.starts_with(&[138, 0, 11, 0])).map(|reply| {
+            let [x, y, z] = fishing_packets::school(reply).position;
+            let from = [x - 10.0, y + 1.0, z];
+            round.service.set_anchor(PLAYER, Vec4 { x: from[0], y: from[1], z, w: 1.0 }).unwrap();
+            (0..96).filter(|_| {
+                at += 40_000;
+                round.service.tick(PLAYER, at).unwrap();
+                treasure.contains(&round.catch_from(from, at).caught.unwrap().item_id)
+            }).count()
+        }).collect::<Vec<_>>()
+    };
+    assert!(in_schools(false).iter().all(|&found| found == 0));
+    assert!(in_schools(true).iter().all(|&found| found > 0), "every school hides a chest");
+}
+
 /// Compare identical first rolls at different targets using only the positions
 /// the client has received. Each trial has its own server-owned cast and payout.
 fn school_catch(service: &FishingService, at: u64, [x, y, z]: [f32; 3], precise: bool) -> u32 {
@@ -1104,7 +1150,7 @@ fn a_session_cap_stops_payouts_and_survives_a_new_trip() {
         packet => panic!("expected an escape result, got {packet:?}"),
     }
     assert_eq!(blocked.notices.len(), 1);
-    assert!(blocked.notices[0].contains("reward limit"));
+    assert!(blocked.notices[0].contains("the limit for fishing rewards"));
     assert!(blocked.quest_events.is_empty());
     assert_eq!(round.fish_held(), 2);
     assert_eq!(round.fisherman_xp(), 20);

@@ -283,8 +283,8 @@ fn the_high_camps_use_verified_w102_centres_and_unique_guids() {
     // TEST DIET (L1193): no row total; every row is checked by what it is, not by how many.
     assert_eq!(
         groups.len(),
-        14,
-        "eight pre-T296 + two HIGH + three elite T332 + one T889 tent groups"
+        15,
+        "eight pre-T296 + two HIGH + three elite T332 + one T889 tent + one ninjawug groups"
     );
 
     let mut guids = BTreeSet::new();
@@ -447,8 +447,8 @@ fn the_existing_camps_and_rewards_are_unchanged() {
     // TEST DIET (L1193): no row total; every row is checked by what it is, not by how many.
     assert_eq!(
         groups.len(),
-        14,
-        "eight pre-T296 + two HIGH + three elite T332 + one T889 tent groups"
+        15,
+        "eight pre-T296 + two HIGH + three elite T332 + one T889 tent + one ninjawug groups"
     );
 
     assert_eq!(

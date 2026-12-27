@@ -82,10 +82,10 @@ pub enum EntryDenied {
 impl EntryDenied {
     pub fn message(self) -> &'static str {
         match self {
-            Self::Unknown => "That chess table is not available.",
-            Self::Busy => "Finish the current game before starting another.",
-            Self::Unsupported => "Two-player chess needs another player at the table.",
-            Self::Unavailable => "Chess is not open yet.",
+            Self::Unknown => "That chess table isn't available.",
+            Self::Busy => "Finish your current game before you start another.",
+            Self::Unsupported => "You need another player at the table for two-player chess.",
+            Self::Unavailable => "Chess isn't open yet.",
         }
     }
 }

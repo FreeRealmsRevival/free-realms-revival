@@ -515,7 +515,7 @@ pub(super) fn answer_frozen(
         outcome.replies.push(wrap_application(&osfr_tools::abilities::unsupported_cast_failure()));
     }
     if tell {
-        let line = "This area has stopped for a moment. You can leave it by the map.";
+        let line = "This area is paused for a moment. You can use the map to leave.";
         outcome.replies.push(wrap_application(&osfr_tools::chat::system(line)));
     }
     true

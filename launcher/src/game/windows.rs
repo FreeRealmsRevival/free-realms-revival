@@ -29,7 +29,7 @@ impl Running {
             .current_dir(root)
             .creation_flags(0x0800_0000) // CREATE_NO_WINDOW; no shell/batch execution.
             .spawn()
-            .map_err(|_| "Could not start the supplied client. Prepared files and backups were preserved.")?;
+            .map_err(|_| "Couldn't start the game. Your game files and backups are safe.")?;
         Ok(Self { process: child.into(), job: None })
     }
 

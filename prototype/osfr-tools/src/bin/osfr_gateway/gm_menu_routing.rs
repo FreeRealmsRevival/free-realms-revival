@@ -49,7 +49,7 @@ pub(super) fn run(
             GmAction::Summon => {
                 let here = session.gateway.state();
                 if here.zone_id != OPEN_WORLD_ZONE {
-                    "Cannot summon: you are not in the open world. Nothing changed.".to_owned()
+                    "Can't summon: you're not in the open world. Nothing changed.".to_owned()
                 } else {
                     let request = AdminMove {
                         target: MoveTarget::Guid(target),
@@ -64,7 +64,7 @@ pub(super) fn run(
                 }
             }
             GmAction::GoTo => go_to(session, target, sessions, world, membership, now_ms)
-                .unwrap_or_else(|refusal| format!("Cannot go there: {refusal}. Nothing changed.")),
+                .unwrap_or_else(|refusal| format!("Can't go there: {refusal}. Nothing changed.")),
             GmAction::Coins(n) | GmAction::StationCash(n) => {
                 let (coins, sc) = match action {
                     GmAction::Coins(_) => (n, 0),
@@ -73,12 +73,12 @@ pub(super) fn run(
                 match gift(target, coins, sc, sessions, world, membership, now_ms) {
                     Ok(()) => "Gift sent.".to_owned(),
                     // Gameplay's refusals are already sentences.
-                    Err(r) => format!("Cannot give that: {}.", r.trim_end_matches('.')),
+                    Err(r) => format!("Can't give that: {}.", r.trim_end_matches('.')),
                 }
             }
             GmAction::Role(role) => match set_role(options, session.account_guid, target, role) {
                 Ok(owner) => audit_role(world, session.account_guid, owner, role),
-                Err(r) => format!("Cannot do that: {r}."),
+                Err(r) => format!("Can't do that: {r}."),
             },
         };
         session
@@ -98,13 +98,13 @@ fn moderation_command(
     let path = options
         .account_store
         .as_ref()
-        .ok_or("Cannot do that: a verified account binding is required.")?;
+        .ok_or("Can't do that: this character isn't linked to a verified account.")?;
     let store =
-        AccountStore::load(path).map_err(|_| "Cannot do that: the account store is busy.")?;
+        AccountStore::load(path).map_err(|_| "Can't do that: the account store is busy. Try again in a moment.")?;
     let name = store
         .character(target)
         .map(|record| record.identity.display_name())
-        .ok_or("Cannot do that: no single character has that name.")?;
+        .ok_or("Can't do that: no single character has that name.")?;
     Command::parse(&match action {
         GmAction::Mute { minutes } => format!("mute {name} {minutes}"),
         GmAction::Ban {
@@ -187,7 +187,7 @@ fn audit_role(world: &SharedWorld, actor: u64, owner: u64, role: AccountRole) ->
         Some(Ok(())) | None => "Role saved.".into(),
         Some(Err(error)) => {
             eprintln!("security log: {error}");
-            "Role saved. The security log row was NOT written.".into()
+            "Role saved, but it was NOT recorded in the security log.".into()
         }
     }
 }

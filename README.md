@@ -26,17 +26,17 @@ Return to Sacred Grove, follow the Royal Courier's quest line, or take a break f
 
 The original Free Realms service closed in 2014. This project pairs the 2014 Windows client with a new server written in Rust. The launcher handles installation and starts the server for local play.
 
-**The game is still in development.** You can explore, take on quests, fight enemies, collect pets and try minigames. A few things from the original are not here yet, and most quests and battles were tested by programs and AI agents more than by people. The [roadmap](ROADMAP.md) says what works, what is missing and how sure we are.
+**The game is still in development.** You can explore, take on quests, fight enemies, collect pets and try minigames. Some parts of the original are still missing, and most quests and battles have been tested more by programs and AI agents than by people. The [roadmap](ROADMAP.md) lists what works, what's missing and how well each part has been tested.
 
 ## Getting started
 
 1. **Install the launcher.** Choose your platform on the [download page](https://thomasc33.github.io/free-realms-revival/download.html). On 64-bit Windows, use `FreeRealmsRevival-Setup-x64.exe`.
 2. **Get the game.** Open **Play** and select **Download Client**. If you already have a copy, open **Settings** and select the folder containing `FreeRealms.exe`.
-3. **Start playing.** On **Play**, the box above the button says **Your own world**. If it does not, select **Change** and choose it. Press **PLAY NOW!** The launcher downloads and checks the server on first use. Your first login creates your account.
+3. **Start playing.** On **Play**, the box above the button should say **Your own world**. If it doesn't, select **Change** and pick it. Then press **PLAY NOW!** The launcher downloads and checks the server on first use. Your first login creates your account.
 
 You can pause the client download and resume it later. On Windows, the default game folder is `%LOCALAPPDATA%\FreeRealmsExpanded\client`. The older folder name keeps existing installations and settings working.
 
-Windows is the primary platform. The [Linux](packaging/linux/README.md) and [macOS](packaging/macos/README.md) packages hold a launcher made for that system; only the game itself runs in Wine. Support for both is experimental. There is no phone version to download: a first one for iPhone and iPad is in a small private test, [by invitation](https://thomasc33.github.io/free-realms-revival/download.html#phone).
+Windows is the primary platform. The [Linux](packaging/linux/README.md) and [macOS](packaging/macos/README.md) packages contain a native launcher; only the game itself runs in Wine. Support for both is experimental. You can't download a phone version yet. An early one for iPhone and iPad is in a small private test, [by invitation](https://thomasc33.github.io/free-realms-revival/download.html#phone).
 
 ## Playing together
 
@@ -52,13 +52,13 @@ Before joining an unfamiliar realm or opening yours to the public, read the [pla
 
 ## What's new
 
-The launcher on `main` downloads prebuilt asset packs from Cloudflare R2. The current snapshot transfers about **3.1 GB** and takes about **5 GB** on disk. The server adds about 0.7 GB. With both, plan for 6.5 GB on your disk, or about 8 GB on a Mac or on Linux, where Wine needs room too. The launcher checks each chunk against a SHA-256 digest and can reuse intact parts of a damaged pack during repair.
+The launcher on `main` downloads prebuilt asset packs from Cloudflare R2. The current snapshot transfers about **3.1 GB** and takes about **5 GB** on disk. The server adds about 0.7 GB. For both, plan on 6.5 GB of disk space, or about 8.5 GB on a Mac or Linux, where Wine needs space too. The launcher checks each chunk against a SHA-256 digest and can reuse intact parts of a damaged pack during repair.
 
-See the [release notes](https://github.com/Thomasc33/free-realms-revival/releases) for what ships in each published build. The [snapshot guide](launcher/R2.md) explains how maintainers package and verify the client.
+See the [release notes](https://github.com/Thomasc33/free-realms-revival/releases) for what's in each published build. The [snapshot guide](launcher/R2.md) explains how maintainers package and verify the client.
 
 ## Help restore the game
 
-**Something does not work?** The [help page](https://thomasc33.github.io/free-realms-revival/help.html) has the most likely problems, and how to back up your world.
+**Something isn't working?** The [help page](https://thomasc33.github.io/free-realms-revival/help.html) covers the most common problems and how to back up your world.
 
 **Found a bug?** Use **Report a problem** in the launcher or [open an issue](https://github.com/Thomasc33/free-realms-revival/issues). Include the game location, quest or activity name, the steps you took, and what happened. For a stuck quest, the last objective that worked is especially helpful.
 
@@ -105,12 +105,12 @@ cd launcher
 
 For gameplay changes, keep tunable values in the content tables and mark reconstructed rules with **(R)**. Add a focused test and describe what you verified in the original client. Include any remaining gaps so the next contributor knows where to start.
 
-## Credits and licence
+## Credits and license
 
 Free Realms Revival is a modified fork of [Free Realms Expanded](https://github.com/FadedSociety/free-realms-expanded) v0.1.52 and its [launcher](https://github.com/FadedSociety/free-realms-launcher) v0.3.21. This fork brings the launcher and server together and maintains its own installers, release process and community server directory. See the [distribution guide](docs/Distribution.md) for details.
 
 Thanks to the Free Realms Expanded contributors, Sanctuary, BubbaJoeX's fork, FreeRealms-Legacy, FreeRealmsLocaleTools, fr-adr-toolkit, the Free Realms Wiki contributors and the players who preserved records of the game.
 
-Our contributions are licensed under the [GNU AGPL v3 or later](LICENSE). Third-party code, game data and community material retain their own terms. See [NOTICE](NOTICE) for attribution and licensing details. If you run a modified version over a network, offer players the corresponding source for your version, including your changes.
+Our contributions are licensed under the [GNU AGPL v3 or later](LICENSE). Third-party code, game data and community material keep their own terms. See [NOTICE](NOTICE) for attribution and licensing details. If you run a modified version over a network, offer players the corresponding source for your version, including your changes.
 
 Free Realms Revival is an unofficial, non-commercial fan project. It is independent of Daybreak Game Company and Sony. Free Realms and related trademarks belong to their respective owners.

@@ -405,7 +405,7 @@ impl Gameplay {
             out.replies.push(chat::system(&line));
         }
         self.sync_happy_buff(character, now_ms, &mut out);
-        self.pet_trick_quest_event(accepted_trick, &mut out)?;
+        self.pet_trick_quest_event(accepted_trick, now_ms, &mut out)?;
         Ok(Some(out))
     }
 
@@ -439,7 +439,7 @@ impl Gameplay {
         // left in the bag; say so. A coin buy and `realm give` are refused before they grant.
         if wanted > room_before - self.pets.room() {
             out.replies
-                .push(chat::system("Your pet list is full; use the item later."));
+                .push(chat::system("Your pet list is full. Use this item later."));
         }
         Ok(())
     }
@@ -574,7 +574,11 @@ impl Gameplay {
     /// so a join hook the world tick queued is emitted and saved here.
     pub fn pet_tick(&mut self, character: &CharacterState, now_ms: u64) -> Option<Outcome> {
         let mut out = Outcome::default();
+        let challenge = self.world_challenge.playing();
         self.tick_world_challenge(character, now_ms, &mut out); // L937
+        if challenge && !self.world_challenge.playing() {
+            self.sync_tracked_target(character, &mut out);
+        }
         self.credit_dance_off_join(&mut out);
         self.follow_pet(character, now_ms, &mut out);
         self.sync_happy_buff(character, now_ms, &mut out);
@@ -587,6 +591,9 @@ impl Gameplay {
             out.replies.extend(care.replies);
             // T488: a grooming session that times out plays its dry-off animation for the viewers.
             out.nearby.extend(care.nearby);
+            if let Err(error) = self.pet_care_quest_events(&mut out) {
+                npc_event(serde_json::json!({"event": "pet_care_quest_refused", "reason": error.to_string()}));
+            }
         } else if !self.pets.has_treasure() && !out.changed {
             return (!out.replies.is_empty()).then_some(out);
         }

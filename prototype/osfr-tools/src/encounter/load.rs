@@ -106,6 +106,7 @@ impl EncounterTemplate {
             player_health: scale.player_base_health(),
             rewarded: BTreeSet::new(),
             next_instance_id: 1,
+            team_clears: BTreeMap::new(),
         };
         let base = Arc::new(content);
         let mut engine = EncounterEngine {

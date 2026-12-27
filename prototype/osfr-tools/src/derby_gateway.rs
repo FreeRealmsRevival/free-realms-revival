@@ -271,8 +271,8 @@ impl DerbyEntryDenied {
         match self {
             Self::NotAGate => "The derby isn't available here.",
             Self::Unavailable => "The derby isn't open yet.",
-            Self::AlreadyPlaying => "You are already in a derby.",
-            Self::Busy => "Finish the active activity before entering the derby.",
+            Self::AlreadyPlaying => "You're already in a derby.",
+            Self::Busy => "Finish what you are doing before you enter the derby.",
         }
     }
 }

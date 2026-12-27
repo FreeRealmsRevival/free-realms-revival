@@ -22688,8 +22688,20 @@
       "quests_given_text": [
         "Fisherman: Feed the Penguins."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3070049,
+          "title": "Fisherman: Showing Off Your Skills",
+          "title_string_id": 410229,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 410242: Return to Lenore."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -27699,23 +27711,26 @@
         "8-Bit Month penguin. Limited-time."
       ],
       "roles": [
-        "quest_giver"
+        "quest_giver",
+        "vendor"
       ],
       "enemy_kind": null,
       "location_evidence": [
         "Near Big J's (wiki). Added 10 Sep 2013 (wiki)."
       ],
       "quests_given": [],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3959900
+      ],
       "quests_given_text": [
         "Misplaced Meeps (wiki quest page; find 6 baby Meeps)."
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
-      "vendor_stock": null,
-      "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
+      "vendor_stock": "The Meep pet, after her quest.",
+      "vendor_stock_reason": null,
       "services": [
-        "Meep Pet Pal adoption after the quest (price not recorded here)."
+        "Meep Pet Pal adoption after the quest, 25,000 coins."
       ],
       "services_reason": null,
       "position": [
@@ -30475,10 +30490,23 @@
               "evidence": "(R) Bind the guide/video giver to the existing Mustang Alli content key 9500000759; no numeric retail giver id is recovered."
             }
           ]
+        },
+        {
+          "quest_id": 3080051,
+          "title": "Advanced Racing Tutorial",
+          "title_string_id": 117324,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Mustang Alli's end text of the Racing Tutorial (117330) sends the player to this one; no source names its giver."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3080002
+        3080002,
+        3080051
       ],
       "quests_given_text": [
         "Racing Tutorial (see Kart Driver page)."
@@ -37006,7 +37034,8 @@
         "Oldest pixie in town; planted the Gifting Tree; waits at the Crystal Barrier."
       ],
       "roles": [
-        "ambient"
+        "ambient",
+        "quest_giver"
       ],
       "enemy_kind": null,
       "location_evidence": [
@@ -37230,6 +37259,10 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A giver, so that quests may name this person; the expansion The Unfinished Tales does."
           }
         ],
         "enemy_kind": [

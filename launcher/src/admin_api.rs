@@ -11,8 +11,8 @@ use std::{
 };
 use zeroize::Zeroizing;
 
-const INVALID: &str = "Invalid reply from the local realm's admin service.";
-const TIMEOUT: &str = "Admin request timed out. Check the realm and audit log before retrying.";
+const INVALID: &str = "Your realm's staff tools sent something unexpected. Restart your realm, then try again.";
+const TIMEOUT: &str = "Your realm took too long to respond. Check that it's running, and check History before you try again.";
 const MAX_REPLY: usize = 8 * 1024 * 1024;
 
 pub(super) struct Session {
@@ -25,7 +25,7 @@ pub(super) struct Session {
 impl Session {
     pub(super) fn login(addr: SocketAddr) -> Result<Self, String> {
         if addr.ip() != Ipv4Addr::LOCALHOST || addr.port() == 0 {
-            return Err("Administration requires this launcher's local realm.".into());
+            return Err("Staff tools only work with the realm this launcher is running.".into());
         }
         let account = json!({"account": LOCAL_HANDLE});
         let challenge = request(addr, None, "/login/challenge", Some(&account))?;
@@ -85,7 +85,7 @@ fn network(error: std::io::Error) -> String {
     use std::io::ErrorKind;
     match error.kind() {
         ErrorKind::TimedOut | ErrorKind::WouldBlock => TIMEOUT.into(),
-        _ => format!("Could not reach the local realm's admin service: {error}"),
+        _ => format!("Couldn't reach your realm's staff tools: {error}"),
     }
 }
 
@@ -101,7 +101,7 @@ fn request(
     let method = if body.is_some() { "POST" } else { "GET" };
     let body = body.map(Value::to_string).unwrap_or_default();
     if body.len() > 64 * 1024 {
-        return Err("This admin request is too large.".into());
+        return Err("That's too much to send at once.".into());
     }
     let mut wire = Zeroizing::new(Vec::with_capacity(path.len() + body.len() + 512));
     write!(
@@ -135,7 +135,7 @@ fn request(
         socket.set_write_timeout(Some(left()?)).map_err(network)?;
         let n = socket.write(outgoing).map_err(network)?;
         if n == 0 {
-            return Err("The local realm closed the admin connection.".into());
+            return Err("Your realm closed the connection. Try again.".into());
         }
         outgoing = &outgoing[n..];
     }
@@ -148,7 +148,7 @@ fn request(
             break;
         }
         if reply.len() + n > MAX_REPLY {
-            return Err("The realm's admin response was too large.".into());
+            return Err("Your realm sent back too much data.".into());
         }
         reply.extend_from_slice(&chunk[..n]);
     }
@@ -196,7 +196,7 @@ fn response(bytes: &[u8]) -> Result<Value, String> {
         let reason = data["error"]
             .as_str()
             .filter(|s| s.len() <= 512 && !s.chars().any(char::is_control))
-            .unwrap_or("Request refused by the local realm.");
+            .unwrap_or("Your realm refused the request.");
         return Err(format!("Admin {status}: {reason}"));
     }
     Ok(data)

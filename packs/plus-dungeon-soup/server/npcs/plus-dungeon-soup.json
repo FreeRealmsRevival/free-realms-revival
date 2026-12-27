@@ -1,0 +1,41 @@
+{
+ "schema_version": 1,
+ "records": [
+  {
+   "npc_id": 9790300021,
+   "name": "Oskar Crumb",
+   "name_string_id": 7510006,
+   "zone": "Wilds",
+   "zone_id": 13,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 4571,
+   "position": [
+    -405,
+    15.9,
+    -236
+   ],
+   "heading": 1.6,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-dungeon-soup",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on open ground by the server's own terrain files.",
+   "greeting_string_id": 7510038,
+   "quest_ids_given": [
+    4130002
+   ],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Soup for Everyone: new content by this project, not part of the original game."
+    }
+   ]
+  }
+ ]
+}

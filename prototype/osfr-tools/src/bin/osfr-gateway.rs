@@ -54,6 +54,8 @@ mod delivery;
 mod shared_field_tick;
 #[path = "osfr_gateway/save_failure.rs"]
 mod save_failure;
+#[path = "osfr_gateway/farewell.rs"]
+mod farewell;
 #[path = "osfr_gateway/silent_runner.rs"]
 mod silent_runner;
 use save_failure::{retry_placement, save, save_as};
@@ -62,6 +64,8 @@ mod slow_saves;
 use slow_saves::timed;
 #[path = "osfr_gateway/direct_packets.rs"]
 mod direct_packets;
+#[path = "osfr_gateway/duels.rs"]
+mod duels;
 #[path = "osfr_gateway/encounter_invites.rs"]
 mod encounter_invites;
 #[path = "osfr_gateway/friends_routing.rs"]
@@ -88,6 +92,8 @@ mod cake_routing;
 pub mod card_line;
 #[path = "osfr_gateway/card_listener.rs"]
 mod card_listener;
+#[path = "osfr_gateway/leaderboard_http.rs"]
+mod leaderboard_http;
 #[path = "osfr_gateway/card_matches.rs"]
 mod card_matches;
 #[path = "osfr_gateway/portrait_http.rs"]
@@ -112,6 +118,8 @@ mod player_menu_routing;
 mod startup_source;
 #[path = "osfr_gateway/t006_guilds.rs"]
 mod t006_guilds;
+#[path = "osfr_gateway/voice_lines.rs"]
+mod voice_lines;
 #[path = "osfr_gateway/travel_routing.rs"]
 mod travel_routing;
 #[path = "osfr_gateway/loop_pace.rs"]
@@ -483,6 +491,8 @@ struct Session {
     staff: bool,
     spam_gate: SpamGate,
     last_housing_search_ms: Option<u64>,
+    /// Houses this player was invited to and has not answered, with their owners.
+    house_invites: BTreeMap<u64, u64>,
     session_start: Instant,
     /// (R) Movement-only changes are saved at most every `POSITION_SAVE_MS`:
     /// time of this session's last save (None: none yet, so the next is written
@@ -510,11 +520,14 @@ struct Session {
     bundle_budget: BundleBudget,
     /// L042: a moderator's kick or ban; `Server::step` ends the session through `end_session`.
     kicked: bool,
+    /// Since when that waits for a client that is still loading (`farewell`).
+    kick_waits: Option<Instant>,
     /// Why this session must end, found outside its own turn (`Session::fail`); ended like `kicked`.
     fault: Option<io::Error>,
     /// L1177 (security): the CRC-32 this session's client announced in its 115 just before a
     /// portrait upload (`00b4fd60`). `portrait_http` takes an upload only when it matches.
     portrait_crc: Option<u32>,
+    voice: voice_lines::VoiceLine,
 }
 
 /// Every message and tick is tried on a copy, so what grows with the number of players is `Staged`:
@@ -587,6 +600,7 @@ struct SharedWorld {
     boomboxes: Staged<osfr_tools::boombox::Boomboxes>,
     /// T557: the placed cakes; session-only.
     cakes: Staged<cake_routing::Cakes>,
+    duels: Staged<duels::World>,
     /// L071: the uploaded portraits folder (`portrait_http.rs`); 156/2 answers with its images.
     portraits: Option<Arc<Path>>,
     gm: Staged<osfr_tools::gm_powers::GmPowers>, // G5: staff powers, never inside a commit.
@@ -690,7 +704,7 @@ impl SharedWorld {
             rides: Staged::default(),
             pets: Staged::default(),
             fishing_hours: Staged::default(),
-            social: SocialService::new(17).unwrap().into(),
+            social: SocialService::new(osfr_tools::social_lists::MAX_PARTY).unwrap().into(),
             identities: Staged::default(),
             social_paths: Staged::default(),
             friend_store: None,
@@ -711,6 +725,7 @@ impl SharedWorld {
             pirate_queue: Default::default(),
             boomboxes: Staged::default(),
             cakes: Staged::default(),
+            duels: Staged::default(),
             portraits: None,
             gm: Staged::default(),
         }
@@ -1209,6 +1224,7 @@ impl Session {
             staff: false,
             spam_gate: SpamGate::default(),
             last_housing_search_ms: None,
+            house_invites: BTreeMap::new(),
             session_start: Instant::now(),
             position_saved_ms: None,
             position_dirty: false,
@@ -1226,8 +1242,10 @@ impl Session {
             trace,
             bundle_budget: BundleBudget::outside(),
             kicked: false,
+            kick_waits: None,
             fault: None,
             portrait_crc: None,
+            voice: Default::default(),
         })
     }
 
@@ -1683,7 +1701,7 @@ impl Session {
         sessions: &mut SessionMap,
         transport: Option<(u16, Option<u16>, &'static str, bool)>,
     ) -> Result<(), Box<dyn std::error::Error>> {
-        if self.kicked || self.fault.is_some() {
+        if self.kicked && self.gateway.is_world_loaded() || self.fault.is_some() {
             return Ok(()); // L042: dropped unread until `step` ends the session.
         }
         // One reply budget for the whole client message: `commit_outcome` charges the replies it
@@ -1764,6 +1782,9 @@ impl Session {
             let mut security = world.security.lock().unwrap_or_else(|e| e.into_inner());
             children.retain(|_| {
                 requests.next().into_iter().flatten().all(|request| {
+                    if self.kicked {
+                        return false; // It may finish loading (`may_part`) and nothing else.
+                    }
                     let allowed = security.budgets.allow(self.account_guid, request, now);
                     if !allowed {
                         security.refuse_request(self.account_guid, self.id.0, request);
@@ -1772,7 +1793,9 @@ impl Session {
                 })
             });
             drop(security);
+            self.voice_heard(&children)?;
             children.retain(|child| !house_visits::invite(self, child, world, sessions));
+            children.iter().for_each(|child| house_visits::decline(self, child, world, sessions));
             // The client bundles its directory requests with telemetry sent in the same frame.
             let mut others = Vec::with_capacity(children.len());
             for child in children {
@@ -1823,9 +1846,23 @@ impl Session {
             return Ok(());
         }
         // The client bundles a party request with the telemetry or poses of the same frame.
+        // What was done before a word that may take the player elsewhere still happens here.
+        if let Some(at) = children.iter().position(|child| party_routing::may_move(self, child, membership)).filter(|at| *at > 0) {
+            let rest = children.split_off(at);
+            for part in [children, rest] {
+                self.dispatch_message_inner(
+                    &osfr_tools::soe::group(&part), options, now_ms, world, membership, sessions, transport, true,
+                )?;
+                if self.fault.is_some() || self.kicked {
+                    break;
+                }
+            }
+            return Ok(());
+        }
         let sent = children.len();
         children.retain(|child| {
-            !party_routing::route(self, child, now_ms, world, membership, sessions)
+            self.fault.is_some()
+                || !party_routing::route(self, child, now_ms, world, membership, sessions)
         });
         if children.is_empty() || self.fault.is_some() {
             return Ok(());
@@ -1845,6 +1882,7 @@ impl Session {
         let mut staged_gateway = self.gateway.clone();
         let mut held =
             group_arena::Held::enter(&mut staged_gateway, membership, self.character_guid);
+        let mut dueled = duels::Held::enter(&mut staged_gateway, sessions, world);
         let sat = room_routing::lend(&mut staged_gateway, world);
         house_visits::admit(&mut staged_gateway, sessions, world, message, options);
         travel_routing::lend(&mut staged_gateway, sessions, world, membership, message);
@@ -1881,6 +1919,7 @@ impl Session {
             }
         };
         held.leave(&mut staged_gateway, &outcome, combat);
+        dueled.leave(&mut staged_gateway, &outcome);
         let chess_table = room_routing::reclaim(&mut staged_gateway, sat);
         house_visits::settle(&mut staged_gateway);
         housing_directory::project(self, options, world, sessions, &mut outcome.replies)?;
@@ -1904,6 +1943,7 @@ impl Session {
         // only after the commit, like the notice above.
         let jump = staged_gateway.take_jump_relay();
         let invites = encounter_invites::Staged::new(&self.gateway, &outcome);
+        let duel = duels::Staged::new(&outcome);
         let committed = self.commit_outcome(
             staged_gateway,
             previous,
@@ -1914,7 +1954,8 @@ impl Session {
             now_ms,
         )?;
         if committed {
-            held.publish(self, sessions, world, membership);
+            held.publish(self, sessions, world, membership, now_ms);
+            dueled.publish(sessions, world);
             room_routing::publish(self, sessions, world, chess_table, now_ms);
             delivery::post_commit(self, sessions, world, broadcast, jump)?;
             if let Some(definition) = boombox {
@@ -1932,6 +1973,7 @@ impl Session {
             moderation::run_staged(self, sessions, world, options, staged)?;
             gm_menu_routing::run(self, options, sessions, world, membership, now_ms, message)?;
             encounter_invites::run(self, sessions, world, membership, now_ms, invites)?;
+            duels::run(self, sessions, world, membership, now_ms, duel);
         }
         Ok(())
     }
@@ -2514,9 +2556,11 @@ impl Session {
         let mut staged_gateway = self.gateway.clone();
         let mut held =
             group_arena::Held::enter(&mut staged_gateway, membership, self.character_guid);
+        let mut dueled = duels::Held::enter(&mut staged_gateway, sessions, world);
         let sat = room_routing::lend(&mut staged_gateway, world);
         let outcome = staged_gateway.tick_at(now_ms)?;
         held.leave(&mut staged_gateway, &outcome, true);
+        dueled.leave(&mut staged_gateway, &outcome);
         let table = room_routing::reclaim(&mut staged_gateway, sat);
         let committed = self.commit_outcome(
             staged_gateway,
@@ -2527,9 +2571,11 @@ impl Session {
             sessions,
             now_ms,
         )?;
-        committed.then(|| held.publish(self, sessions, world, membership));
+        committed.then(|| held.publish(self, sessions, world, membership, now_ms));
+        committed.then(|| dueled.publish(sessions, world));
         committed.then(|| room_routing::publish(self, sessions, world, table, now_ms));
         gm_powers_routing::tick(self, sessions, world, membership, now_ms)?;
+        self.voice_tick()?;
         self.flush_position(now_ms)
     }
 
@@ -3031,6 +3077,8 @@ pub struct Server {
     copy: copies::Round,
     pace: loop_pace::LoopPace,
     retired_handshakes: BTreeMap<SessionKey, Instant>,
+    /// Ended sessions whose player is still being told why, each with its end (`farewell`).
+    parting: Vec<(u64, Session)>,
     socket: UdpSocket,
     sessions: SessionMap,
     world: SharedWorld,
@@ -3046,6 +3094,7 @@ pub struct Server {
     tick_stats: tick_stats::TickStats,
     studio: Option<TcpListener>,
     card: Option<card_listener::CardListener>,
+    card_people: card_matches::PeopleLook,
     portraits: Option<portrait_http::PortraitHttp>,
     admin: Option<Box<admin_http::AdminHttp>>,
     // Studio asset browser: index files loaded on first search.
@@ -3120,6 +3169,7 @@ impl Server {
         world_event_routing::schedule(&mut world, &options);
         world.boomboxes = boombox_routing::load(&options)?.into();
         world.cakes = cake_routing::load(&options)?.into();
+        world.duels = duels::load(&options)?.into();
         if let Some(path) = &options.security_log {
             // Logging is best effort: an unusable file disables it, never the server.
             match SecurityLog::open(path) {
@@ -3147,6 +3197,7 @@ impl Server {
             copy: copies::Round::default(),
             pace: loop_pace::LoopPace::new(),
             retired_handshakes: BTreeMap::new(),
+            parting: Vec::new(),
             world,
             membership,
             start: Instant::now(),
@@ -3155,6 +3206,7 @@ impl Server {
             tick_stats: tick_stats::TickStats::new(Duration::ZERO),
             studio,
             card,
+            card_people: Default::default(),
             portraits: None,
             admin: None,
             studio_assets: BTreeMap::new(),
@@ -3213,9 +3265,10 @@ impl Server {
         let keys = self.sessions.keys().copied().collect::<Vec<_>>();
         for key in keys {
             if let Some(session) = self.sessions.remove(&key) {
-                self.end_session(key, session, "server_shutdown");
+                self.end_closed(key, session);
             }
         }
+        self.finish_parting();
         self.flush_security();
         if let (Some(_), Some(accounts)) = (&self.door, &self.options.account_store) {
             osfr_tools::places::Report::remove(accounts, osfr_tools::playing::number());
@@ -3329,12 +3382,12 @@ impl Server {
                                     Ok(false) => {
                                         self.sessions.insert(key, current);
                                     }
-                                    Ok(true) => self.end_session(key, current, "client_disconnect"),
+                                    Ok(true) => drop(self.end_session(key, current, "client_disconnect")),
                                     Err(error) => self.end_failed(key, current, &*error),
                                 }
                             }
                         }
-                    } else {
+                    } else if !self.parting_answers(peer, wire) {
                         self.pace.strays += 1;
                     }
                 }
@@ -3381,6 +3434,7 @@ impl Server {
             slow_saves::tell_slow_position();
             self.tick_shared_fields(now_ms);
             group_arena::tick(self, now_ms);
+            duels::tick(self, now_ms);
             room_routing::tick(self, now_ms);
             party_routing::tick(self, now_ms);
             let unix_ms = osfr_tools::client_areas::unix_now_ms();
@@ -3428,12 +3482,13 @@ impl Server {
             } else if self.is_idle(&current) {
                 self.tell_silence(&current);
                 self.end_session(key, current, "idle_timeout");
-            } else if current.kicked {
-                self.end_session(key, current, "moderation");
+            } else if current.kicked && current.may_part() {
+                self.end_removed(key, current);
             } else {
                 self.sessions.insert(key, current);
             }
         }
+        self.flush_parting();
         self.pace.pass_ended();
         self.tick_stats
             .record(step_started, tick_started, self.sessions.len());
@@ -3925,7 +3980,7 @@ impl Server {
                 let before = if rehearsal {
                     let session = &self.sessions[&key];
                     if self.world.social.group_of(session.character_guid).is_some() {
-                        return json_reply(409, json!({"error": "Leave the group before rehearsing."}));
+                        return json_reply(409, json!({"error": "Leave your group before you rehearse."}));
                     }
                     session.gateway.gameplay().map(|g| g.rehearsal_generation())
                 } else {
@@ -4094,7 +4149,7 @@ impl Server {
         Ok(())
     }
 
-    fn end_session(&mut self, key: SessionKey, mut session: Session, reason: &str) {
+    fn end_session(&mut self, key: SessionKey, mut session: Session, reason: &str) -> Session {
         if let Some(totals) = &mut self.tick_stats.sessions {
             totals.ended += 1;
             totals.sent += session.sent;
@@ -4146,6 +4201,8 @@ impl Server {
                 fault("save");
                 self.world.unsaved.insert(session.state_path.clone());
                 self.world.untold.insert(session.state_path.clone());
+                // Also when the save broke off inside: `end_closed` asks this before it calls anything saved.
+                session.fault.get_or_insert_with(|| save_failure::marked(io::Error::other("the save broke off")));
                 // A broken disk must not grow a retry queue without bound or
                 // strand other owners in the world. Report any overflow at shutdown.
                 if let Some(pose) = failed_pose
@@ -4215,6 +4272,7 @@ impl Server {
         {
             self.end_session(key, partner, "trade recovery pending");
         }
+        session
     }
 }
 

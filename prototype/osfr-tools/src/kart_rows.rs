@@ -52,6 +52,9 @@ pub struct KartRow {
     /// a window: leave this unset unless a row must really cut a race short.
     #[serde(default)]
     pub time_limit_s: Option<u32>,
+    /// A client script the race opens as it starts: the tutorials' lesson pages.
+    #[serde(default)]
+    pub lesson: Option<String>,
     /// The client's offer texts (`RowTexts`); all four or none. Unset keeps the package's (the
     /// Wildwood free race).
     #[serde(default)]
@@ -137,6 +140,7 @@ impl KartRows {
                 || !seen.insert(row.game_id)
                 || row.laps == Some(0)
                 || row.time_limit_s == Some(0)
+                || (row.lesson.as_deref()).is_some_and(|script| !crate::base_ui::valid_script(script))
                 || row.texts().is_err()
             {
                 return Err(invalid(format!("invalid kart row {}", row.game_id)));
@@ -170,6 +174,11 @@ impl KartRows {
             .find(|row| row.game_id == id)?
             .track
             .as_deref()
+    }
+
+    /// The lesson script of row `id`, when it has one.
+    pub fn lesson(&self, id: u32) -> Option<&str> {
+        self.rows.iter().find(|row| row.game_id == id)?.lesson.as_deref()
     }
 
     /// The client's offer texts of row `id`, when the table carries them.

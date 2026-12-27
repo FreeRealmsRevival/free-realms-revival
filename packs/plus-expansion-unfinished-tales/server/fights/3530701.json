@@ -1,0 +1,286 @@
+{
+ "schema_version": 1,
+ "id": 3530701,
+ "kind": "battle",
+ "title_id": 7490604,
+ "description_id": 7490605,
+ "icon_id": 39979,
+ "difficulty": 5,
+ "entry": {
+  "min_combat_level": 18,
+  "quest_ids": [
+   4120705
+  ],
+  "starter": {
+   "definition": "rootfang",
+   "at": [
+    35.5,
+    -30.79,
+    2825
+   ],
+   "roam": 0
+  }
+ },
+ "place": {
+  "zone": 1247,
+  "arena": "bw_random_encounter_03",
+  "arrive": [
+   140.78,
+   0.74,
+   140.22
+  ],
+  "exit_door": [
+   139.73,
+   1.09,
+   148.3
+  ]
+ },
+ "rules": {
+  "knockouts": 10,
+  "group_max": 4,
+  "time_limit_s": 0,
+  "retry": true,
+  "score": {
+   "per_enemy": 300,
+   "per_knockout_left": 25000,
+   "knockout_penalty": 5000,
+   "quick_value": 100000,
+   "quick_loss_per_s": 500
+  },
+  "alone_damage_percent": 36
+ },
+ "kinds": {
+  "rootfang": {
+   "definition_id": 3530720,
+   "name": "Rootfang",
+   "name_id": 7482804,
+   "model_id": 3958,
+   "rank": "boss",
+   "boss": true,
+   "max_health": 95000,
+   "scale": 1.6,
+   "behaviour": {
+    "notice": 60,
+    "chase_limit": 90,
+    "move_speed": 5.0,
+    "stance": {
+     "move": "chase",
+     "attack": "melee"
+    },
+    "rules": [
+     {
+      "id": "below",
+      "when": {
+       "every": {
+        "ms": 11000,
+        "first_ms": 8000
+       }
+      },
+      "if": [
+       {
+        "target_within": 16
+       }
+      ],
+      "do": [
+       {
+        "telegraph": {
+         "say": {
+          "text_id": 7490600,
+          "how": "red"
+         },
+         "ms": 2000,
+         "attack": "tales_rootfang"
+        }
+       }
+      ]
+     },
+     {
+      "id": "dig",
+      "when": {
+       "health_below": {
+        "pct": 66
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "relocate": {
+         "to": "away",
+         "min": 10,
+         "max": 16,
+         "effect": "smoke"
+        }
+       },
+       {
+        "signal": {
+         "name": "dig"
+        }
+       }
+      ]
+     },
+     {
+      "id": "dig_again",
+      "when": {
+       "health_below": {
+        "pct": 33
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "relocate": {
+         "to": "away",
+         "min": 10,
+         "max": 16,
+         "effect": "smoke"
+        }
+       },
+       {
+        "signal": {
+         "name": "dig_again"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "young": {
+   "definition_id": 3530721,
+   "name": "Little Rootfang",
+   "name_id": 7482805,
+   "model_id": 3958,
+   "rank": "minion",
+   "scale": 0.6,
+   "behaviour": {
+    "notice": 40,
+    "chase_limit": 90,
+    "move_speed": 5.0,
+    "stance": {
+     "move": "chase",
+     "attack": "melee"
+    }
+   }
+  }
+ },
+ "actors": {
+  "boss": {
+   "definition": "rootfang",
+   "at": [
+    118.46,
+    0.73,
+    153.0
+   ],
+   "heading": 1.571,
+   "boss": true
+  }
+ },
+ "points": {
+  "holes": [
+   [
+    129.78,
+    0.79,
+    154.93
+   ],
+   [
+    114.92,
+    0.07,
+    172.05
+   ],
+   [
+    108.84,
+    0.84,
+    145.34
+   ]
+  ]
+ },
+ "waves": [
+  {
+   "id": "dig",
+   "when": {
+    "signal": {
+     "name": "dig"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "young",
+     "count": 3,
+     "at": "holes"
+    }
+   ]
+  },
+  {
+   "id": "dig_again",
+   "when": {
+    "signal": {
+     "name": "dig_again"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "young",
+     "count": 3,
+     "at": "holes"
+    }
+   ]
+  }
+ ],
+ "objectives": [
+  {
+   "id": "boss",
+   "kind": "defeat",
+   "text_id": 7490601,
+   "target": {
+    "actor": "boss"
+   },
+   "primary": true
+  }
+ ],
+ "script": [
+  {
+   "id": "dig",
+   "when": {
+    "signal": {
+     "name": "dig"
+    }
+   },
+   "do": [
+    {
+     "say": {
+      "text_id": 7490602,
+      "how": "notice_yellow"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dig_again",
+   "when": {
+    "signal": {
+     "name": "dig_again"
+    }
+   },
+   "do": [
+    {
+     "say": {
+      "text_id": 7490603,
+      "how": "notice_yellow"
+     }
+    }
+   ]
+  }
+ ],
+ "rewards": {
+  "coins": 25,
+  "job_xp": 50,
+  "wheel": [],
+  "drops": []
+ },
+ "source": [
+  {
+   "kind": "reconstructed",
+   "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. Waves, boss, texts and rewards are ours; coins and experience stay within the shipped battles' own range."
+  }
+ ]
+}

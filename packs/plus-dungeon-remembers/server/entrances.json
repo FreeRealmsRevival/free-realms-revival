@@ -1,0 +1,33 @@
+{
+ "entrances": [
+  {
+   "id": "plus_dungeon_remembers",
+   "kind": "starter",
+   "title": "The Seal Under Briarheart",
+   "guid": 9790300010,
+   "encounter_id": 3540002,
+   "name": "The Seal Under Briarheart",
+   "name_id": 7500056,
+   "model_id": 251,
+   "scale": 1.0,
+   "at": [
+    -38,
+    -2.4,
+    2888
+   ],
+   "heading": 1.6,
+   "roam": 0,
+   "fight": 3540001,
+   "scene": "bw_briarheart_caverns",
+   "quest_gate": {
+    "after_completed": 3000050
+   },
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Seal Under Briarheart: new content by this project, not part of the original game."
+    }
+   ]
+  }
+ ]
+}

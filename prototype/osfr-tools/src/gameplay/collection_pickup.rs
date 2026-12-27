@@ -337,8 +337,8 @@ impl Gameplay {
             // was discarded, so the refusal carries none of the staged outcome.
             return Ok(Some(Outcome {
                 replies: vec![chat::system(match failure {
-                    GrantFailure::BagFull => "Your bag is full. Make room before collecting that.",
-                    _ => "You cannot collect that right now.",
+                    GrantFailure::BagFull => "Your bag is full. Make room before you collect that.",
+                    _ => "You can't collect that right now.",
                 })],
                 ..Outcome::default()
             }));
@@ -516,13 +516,13 @@ impl Gameplay {
         let ledger = self.progression_extras.collections();
         let Some((item, row_entry)) = nodes.collect_drop_skipping(target, |entry| ledger.is_collected(entry)) else {
             out.replies
-                .push(chat::system("There is nothing new for you here."));
+                .push(chat::system("There's nothing new for you here."));
             return Ok(out);
         };
         let refuse = |event: &str, out: &mut Outcome| {
             npc_event(serde_json::json!({"event": event, "item": item}));
             out.replies
-                .push(chat::system("You cannot gather that right now."));
+                .push(chat::system("You can't gather that right now."));
         };
         // An entry-only row (item 0) fills an entry that has no item definition.
         let item = match i32::try_from(item) {
@@ -565,7 +565,7 @@ impl Gameplay {
         // error, which would answer the generic line instead of this one.)
         if !self.inventory.accepts_reward_bundle(&grant) {
             out.replies.push(chat::system(
-                "Your bag is full. Make room before gathering.",
+                "Your bag is full. Make room before you gather.",
             ));
             return Ok(out);
         }
@@ -604,8 +604,8 @@ impl Gameplay {
                 "reason": error.to_string(),
             }));
             out.replies.push(chat::system(match failure {
-                Some(GrantFailure::BagFull) => "Your bag is full. Make room before gathering.",
-                _ => "You cannot gather that right now.",
+                Some(GrantFailure::BagFull) => "Your bag is full. Make room before you gather.",
+                _ => "You can't gather that right now.",
             }));
             return Ok(out);
         }

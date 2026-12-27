@@ -486,7 +486,7 @@ fn a_realm_elsewhere_cannot_change_the_client() {
     };
     for source in [mirrored, remote] {
         let error = patch::repair(&folder.0, &source, &AtomicBool::new(false), |_| {}).unwrap_err();
-        assert!(error.contains("change your game's files"), "{error}");
+        assert!(error.contains("change your game files"), "{error}");
     }
     assert!(peer.state.lock().unwrap().requests.is_empty());
     assert!(!folder.0.join("a.bin").exists());

@@ -1,0 +1,358 @@
+{
+  "schema_version": 1,
+  "id": 14152,
+  "kind": "dungeon",
+  "title_id": 441746,
+  "description_id": 441900,
+  "icon_id": 45046,
+  "difficulty": 3,
+  "entry": {
+    "starter": {
+      "definition": "necronomicus",
+      "at": [
+        -788.0,
+        -49.08,
+        -702.0
+      ],
+      "roam": 0
+    },
+    "quest_ids": [
+      3958810
+    ],
+    "min_combat_level": 9
+  },
+  "place": {
+    "zone": 1252,
+    "arena": "mv_necronomicus",
+    "arrive": [
+      220.0,
+      -48.77,
+      254.5
+    ],
+    "exit_door": [
+      212.0,
+      -48.77,
+      253.0
+    ],
+    "heading": [
+      -1.0,
+      0,
+      0
+    ]
+  },
+  "rules": {
+    "knockouts": 5,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    },
+    "alone_damage_percent": 60
+  },
+  "kinds": {
+    "necronomicus": {
+      "definition_id": 1415201,
+      "name": "Necronomicus",
+      "name_id": 440729,
+      "model_id": 4220,
+      "rank": "boss",
+      "boss": true,
+      "boss_bar_hit_to_results": true,
+      "nameplate": "normal",
+      "target_radius": 1.2,
+      "behaviour": {
+        "notice": 22,
+        "chase_limit": 45,
+        "move_speed": 4,
+        "stance": {
+          "move": "keep_away",
+          "min": 5,
+          "max": 16,
+          "attack": "necro_gloamfire"
+        },
+        "rules": [
+          {
+            "id": "greet",
+            "when": {
+              "engaged": {}
+            },
+            "once": true,
+            "do": [
+              {
+                "say": {
+                  "text_id": 5100649,
+                  "how": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "max_health": 25000
+    },
+    "necronomicus_risen": {
+      "definition_id": 1415202,
+      "name": "Necronomicus",
+      "name_id": 440729,
+      "model_id": 4220,
+      "rank": "boss",
+      "boss": true,
+      "boss_bar_hit_to_results": true,
+      "nameplate": "normal",
+      "scale": 1.35,
+      "target_radius": 1.5,
+      "wake_effect_id": 16860,
+      "behaviour": {
+        "notice": 45,
+        "chase_limit": 45,
+        "move_speed": 5,
+        "reach": 3.5,
+        "stance": {
+          "move": "chase",
+          "attack": "necro_smack"
+        },
+        "rules": [
+          {
+            "id": "power",
+            "when": {
+              "spawned": {
+                "after_ms": 500
+              }
+            },
+            "once": true,
+            "do": [
+              {
+                "say": {
+                  "text_id": 5100653,
+                  "how": "red"
+                }
+              }
+            ]
+          },
+          {
+            "id": "pound",
+            "when": {
+              "every": {
+                "ms": 14000,
+                "first_ms": 5000
+              }
+            },
+            "if": [
+              {
+                "target_within": 7
+              }
+            ],
+            "do": [
+              {
+                "attack": {
+                  "id": "necro_ground_pound"
+                }
+              },
+              {
+                "attack": {
+                  "id": "necro_cave_in",
+                  "wait_ms": 2600
+                }
+              }
+            ]
+          },
+          {
+            "id": "beam",
+            "when": {
+              "every": {
+                "ms": 14000,
+                "first_ms": 12000
+              }
+            },
+            "if": [
+              {
+                "target_within": 14
+              }
+            ],
+            "do": [
+              {
+                "attack": {
+                  "id": "necro_chest_fire"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "max_health": 42000
+    },
+    "necrowart_zombie": {
+      "definition_id": 1415203,
+      "name": "Necrowart Zombie",
+      "name_id": 118945,
+      "model_id": 71,
+      "rank": "minion",
+      "nameplate": "hidden",
+      "behaviour": {
+        "notice": 14,
+        "move_speed": 4.5,
+        "chase_limit": 45
+      }
+    }
+  },
+  "actors": {
+    "necromancer": {
+      "definition": "necronomicus",
+      "at": [
+        183.2,
+        -49.93,
+        263.7
+      ],
+      "heading": 1.57,
+      "boss": true
+    },
+    "risen": {
+      "definition": "necronomicus_risen",
+      "at": [
+        183.2,
+        -49.93,
+        263.7
+      ],
+      "heading": 1.57,
+      "boss": true,
+      "dormant": true
+    },
+    "guard_1": {
+      "definition": "necrowart_zombie",
+      "at": [
+        189.3,
+        -49.93,
+        265.3
+      ],
+      "heading": 1.57
+    },
+    "guard_3": {
+      "definition": "necrowart_zombie",
+      "at": [
+        188.2,
+        -49.93,
+        260.9
+      ],
+      "heading": 1.57
+    }
+  },
+  "points": {
+    "grave": [
+      [
+        189.3,
+        -49.93,
+        265.3
+      ],
+      [
+        188.2,
+        -49.93,
+        260.9
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "dead_1",
+      "when": {
+        "health_below": {
+          "tag": "actor:risen",
+          "pct": 70
+        }
+      },
+      "spawn": [
+        {
+          "definition": "necrowart_zombie",
+          "count": 2,
+          "at": "grave"
+        }
+      ]
+    },
+    {
+      "id": "dead_2",
+      "when": {
+        "health_below": {
+          "tag": "actor:risen",
+          "pct": 35
+        }
+      },
+      "spawn": [
+        {
+          "definition": "necrowart_zombie",
+          "count": 2,
+          "at": "grave"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "necromancer",
+      "kind": "defeat",
+      "text_id": 5100663,
+      "target": {
+        "actor": "necromancer"
+      },
+      "primary": true
+    },
+    {
+      "id": "main",
+      "kind": "defeat",
+      "text_id": 5100664,
+      "target": {
+        "actor": "risen"
+      },
+      "primary": true,
+      "delay_ms": 5500
+    }
+  ],
+  "script": [
+    {
+      "id": "rise",
+      "when": {
+        "died": {
+          "tag": "actor:necromancer"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 5100650,
+            "how": "red"
+          }
+        },
+        {
+          "wake": {
+            "tag": "actor:risen"
+          },
+          "wait_ms": 4000
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [],
+    "drops": []
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 441900, 441903, 440729, 5100649, 5100650, 5100653, 5100663, 5100664."
+    },
+    {
+      "kind": "video",
+      "evidence": "TYQH064GA9c (2013-05-11): the original was an outdoor boss for many players in a wide dark cave."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) The cave and the two forms of Necronomicus Unleashed (14136) without its portals, for one player. Level 9, health, damage share, zombies and rewards are chosen."
+    }
+  ]
+}

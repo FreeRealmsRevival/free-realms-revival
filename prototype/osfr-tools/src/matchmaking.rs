@@ -1255,7 +1255,7 @@ impl MatchmakingRefusal {
     /// (R) No recovered locale row; the client shows the same generic refusal.
     pub fn message(self) -> &'static str {
         match self {
-            Self::JoinUnavailable { .. } => "Matchmaking for that queue is not available.",
+            Self::JoinUnavailable { .. } => "You can't look for a match in that game right now.",
         }
     }
 }

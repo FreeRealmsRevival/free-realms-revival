@@ -213,7 +213,7 @@ fn a_full_roster_keeps_the_item_and_says_so() {
         "the paid item is kept"
     );
     assert!(
-        replies.contains(&chat::system("Your pet list is full; use the item later.")),
+        replies.contains(&chat::system("Your pet list is full. Use this item later.")),
         "the player is told"
     );
 }
@@ -233,7 +233,7 @@ fn an_adopted_unit_of_a_surviving_stack_sends_no_full_notice() {
         "the held unit is untouched"
     );
     assert!(
-        !replies.contains(&chat::system("Your pet list is full; use the item later.")),
+        !replies.contains(&chat::system("Your pet list is full. Use this item later.")),
         "an adoption that succeeded is not called a full roster"
     );
 }

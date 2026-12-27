@@ -76,8 +76,8 @@
     "existing_model_id_gaps": 0,
     "known_ability_evidence_strings": 28,
     "w58b_definitions_added": 24,
-    "client_model_table_pairs_checked": 187,
-    "catalog_pairs_present": 185,
+    "client_model_table_pairs_checked": 189,
+    "catalog_pairs_present": 187,
     "catalog_pairs_missing": 2,
     "world_rows_resolved": 36,
     "world_rows_partial": 3,
@@ -23367,6 +23367,62 @@
       },
       "runtime_scale": null,
       "texture_alias": "",
+      "capture": null
+    },
+    {
+      "definition_id": 3499,
+      "enemy_id": "ninja_apprentice",
+      "kind": "Ninja Apprentice",
+      "model_id": 395,
+      "adr": "human_m_ninja_shadowtalon_03.agr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 396,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 395,
+        "filename": "human_m_ninja_shadowtalon_03.agr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 56075,
+        "extracted_path": "Assets_009.pack",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "The reference server's NPC row gives this name id and model id together (the row's own source cites it); client locale 440721 reads 'Ninja Apprentice', Models.txt line 396 maps 395 to human_m_ninja_shadowtalon_03.agr, and the extracted client catalogue holds that file. No capture shows this actor (R).",
+      "capture": null
+    },
+    {
+      "definition_id": 4118,
+      "enemy_id": "ninja_deceiver",
+      "kind": "Ninja Deceiver",
+      "model_id": 394,
+      "adr": "human_m_ninja_shadowtalon_02.agr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 395,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 394,
+        "filename": "human_m_ninja_shadowtalon_02.agr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 43833,
+        "extracted_path": "Assets_007.pack",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "The reference server's NPC row gives this name id and model id together (the row's own source cites it); client locale 440723 reads 'Ninja Deceiver', Models.txt line 395 maps 394 to human_m_ninja_shadowtalon_02.agr, and the extracted client catalogue holds that file. No capture shows this actor (R).",
       "capture": null
     }
   ],

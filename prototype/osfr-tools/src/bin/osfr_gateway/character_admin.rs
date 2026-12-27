@@ -563,7 +563,7 @@ pub(super) fn run_chat(
             .and_then(|path| AccountStore::load(path).ok())
             .and_then(|store| store.character_by_display_name(&parsed.name));
         let reply = match target {
-            None => "Cannot do that: no single character has that name. Nothing changed.".into(),
+            None => "Can't do that: no single character has that name. Nothing changed.".into(),
             Some(guid) => {
                 let mut host = Host {
                     options,
@@ -590,7 +590,7 @@ pub(super) fn run_chat(
                             " (saved; the old save is kept as a backup)"
                         }
                     ),
-                    Err(error) => format!("Cannot do that: {error}. Nothing changed."),
+                    Err(error) => format!("Can't do that: {error}. Nothing changed."),
                 }
             }
         };

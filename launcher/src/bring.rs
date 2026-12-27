@@ -66,7 +66,7 @@ impl Drop for Making {
 
 impl Making {
     fn take(root: &Path) -> Result<Self> {
-        let disk = |error: std::io::Error| format!("Could not make the launcher's folder: {error}");
+        let disk = |error: std::io::Error| format!("Couldn't create the launcher's folder: {error}");
         fs::create_dir_all(root).map_err(disk)?;
         let lock = root.join("world.lock");
         platform::make_writable(&lock); // a copied folder may have it read-only
@@ -74,7 +74,7 @@ impl Making {
         let file = File::options().create(true).read(true).append(true).open(lock).map_err(disk)?;
         match file.try_lock() {
             Ok(()) => Ok(Self(Some(file))),
-            Err(fs::TryLockError::WouldBlock) => Err("Another launcher window is copying, starting or moving your world right now. Wait until it is done, then try again.".into()),
+            Err(fs::TryLockError::WouldBlock) => Err("Another launcher window is using your world right now. Wait for it to finish, then try again.".into()),
             Err(fs::TryLockError::Error(_)) => Ok(Self(None)), // a disk without locks must not stop the game
         }
     }
@@ -85,7 +85,7 @@ impl Making {
 pub fn starting(root: &Path, new: bool) -> Result<Making> {
     let making = Making::take(root)?;
     if new && has_world(root) {
-        return Err("The world was not started. Another launcher window has made one here in the meantime, new or with your copied characters. Press PLAY to play that one.".into());
+        return Err("Your world didn't start, because another launcher window just made one here. It's either new or has your copied characters. Press PLAY to play it.".into());
     }
     Ok(making)
 }
@@ -114,7 +114,7 @@ fn copy_then(found: &Found, root: &Path, config: &Path, still_good: impl Fn() ->
     let _making = Making::take(root)?;
     let state = root.join("server/state");
     let still_none = || match has_world(root) {
-        true => Err("Nothing was copied. Another launcher window has made a world here in the meantime, new or with your copied characters. PLAY starts that one. The other app still has its characters.".to_owned()),
+        true => Err("Nothing was copied. Another launcher window just made a world here. It's either new or has your copied characters. PLAY starts it. Your characters are still in the other app.".to_owned()),
         false => Ok(()),
     };
     still_none()?;
@@ -136,7 +136,7 @@ fn copy_then(found: &Found, root: &Path, config: &Path, still_good: impl Fn() ->
     };
     let clear = || parts.iter().for_each(|(_, to)| drop(fs::remove_dir_all(beside(to, ".copying"))));
     clear(); // from a copy that was cut off
-    let disk = |error: std::io::Error| format!("The copy did not work, and nothing was kept of it: {error}");
+    let disk = |error: std::io::Error| format!("Couldn't copy your characters. Nothing was changed: {error}");
     let mut placed: Vec<&Path> = Vec::new();
     // Where the key goes that was here. One from an earlier copy stays too.
     let aside = (1..)
@@ -194,7 +194,7 @@ fn copy_then(found: &Found, root: &Path, config: &Path, still_good: impl Fn() ->
 /// Copy a folder. The copies share the disk space with the originals where the disk can do that. A link
 /// in it would lead both to the same files, or nowhere, so it stops the copy.
 fn tree(from: &Path, to: &Path, private: bool) -> Result<()> {
-    let disk = |error: std::io::Error| format!("The copy did not work, and nothing was kept of it: {}: {error}", from.display());
+    let disk = |error: std::io::Error| format!("Couldn't copy your characters. Nothing was changed: {}: {error}", from.display());
     fs::create_dir_all(to).map_err(disk)?;
     for entry in fs::read_dir(from).map_err(disk)? {
         let entry = entry.map_err(disk)?;
@@ -210,7 +210,7 @@ fn tree(from: &Path, to: &Path, private: bool) -> Result<()> {
                 fs::set_permissions(&to, fs::Permissions::from_mode(0o600)).map_err(disk)?;
             }
         } else {
-            return Err(format!("Nothing was copied: there is a link in the other folder, and both would use the same files. The link: {}", path.display()));
+            return Err(format!("Nothing was copied. The other folder contains a link, so both apps would end up using the same files. The link: {}", path.display()));
         }
     }
     Ok(())
@@ -322,7 +322,7 @@ mod tests {
         })
         .unwrap();
         assert!(copy_then(&found, &root, &config, || Ok(())).unwrap_err().starts_with("Nothing was copied."));
-        assert!(starting(&root, true).is_err_and(|error| error.starts_with("The world was not started.")));
+        assert!(starting(&root, true).is_err_and(|error| error.starts_with("Your world didn't start")));
         assert!(starting(&root, false).is_ok());
         assert_eq!((read(root.join("server/state/1.json")), read(config.join("profiles/local-realm/key"))), ("copied".into(), "copied".into()));
         assert!(root.join("client/FreeRealms.exe").is_file() && !config.join("profiles/local-realm.before-copy").exists());

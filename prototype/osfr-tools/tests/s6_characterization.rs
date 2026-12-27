@@ -67,9 +67,9 @@ const FORGING: Station = Station {
     profile: 16,
     recipe: 2003,
     noun: "forging",
-    wrong_job: "Switch to Blacksmith before forging.",
-    pending: "Accept the forging objective and finish its earlier steps first.",
-    shortage: "Forging requires 10 Copper Bars, 5 Turquoise, 2 Wooden Planks and 4 Thorny Fasteners.",
+    wrong_job: "Switch to Blacksmith before you forge.",
+    pending: "Take the forging quest and finish its earlier steps first.",
+    shortage: "You need 10 Copper Bars, 5 Turquoise, 2 Wooden Planks and 4 Thorny Fasteners to forge this.",
     outside: "forging completion is outside a Blacksmith station",
     changed: "forging ingredients changed before completion",
 };
@@ -79,9 +79,9 @@ const COOKING: Station = Station {
     profile: 45,
     recipe: 2001,
     noun: "cooking",
-    wrong_job: "Switch to Chef before cooking.",
-    pending: "Accept the cooking objective and finish its earlier steps first.",
-    shortage: "StrongArm Stew requires 4 Bat Meat, 4 Gummyfruit, 4 Rainleaf and 4 Spice.",
+    wrong_job: "Switch to Chef before you cook.",
+    pending: "Take the cooking quest and finish its earlier steps first.",
+    shortage: "You need 4 Bat Meat, 4 Gummyfruit, 4 Rainleaf and 4 Spice to make StrongArm Stew.",
     outside: "cooking completion is outside a Chef station",
     changed: "cooking ingredients changed before completion",
 };
@@ -91,9 +91,9 @@ const SMELTING: Station = Station {
     profile: 14,
     recipe: 2002,
     noun: "smelting",
-    wrong_job: "Switch to Miner before smelting.",
-    pending: "Accept the smelting objective and finish its earlier steps first.",
-    shortage: "Smelting requires 5 Copper Ore and 3 Singing Coal. Mine the accepted nearby ore objective first.",
+    wrong_job: "Switch to Miner before you smelt.",
+    pending: "Take the smelting quest and finish its earlier steps first.",
+    shortage: "You need 5 Copper Ore and 3 Singing Coal to smelt this. Mine the ore for your quest first.",
     outside: "smelting completion is outside a Miner station",
     changed: "smelting ingredients changed before completion",
 };
@@ -341,7 +341,7 @@ fn assert_movie_gate(case: Station) {
     let mut fixture = station_fixture(case, true, case.profile, true);
     start_station(&mut fixture, case);
     let expected = format!(
-        "Close the {} game before changing jobs, equipment or interacting.",
+        "Close the {} game first.",
         case.noun
     );
     for packet in blocked_families(UNKNOWN_ACTOR) {
@@ -454,7 +454,7 @@ fn forging_chat_gate_refuses_other_realm_actions_and_exit_clears_the_movie() {
     let out = send(&mut fixture.game, &chat("realm x"), NOW);
     assert_eq!(
         chat_texts(&out.replies),
-        vec!["Close the forging game before other opening actions.".to_owned()]
+        vec!["Close the forging game first.".to_owned()]
     );
     assert_gateway_refusal(&out);
     assert_eq!(fixture.game.snapshot(), before);
@@ -667,7 +667,7 @@ fn opening_gather_bonus_drops_are_counted_only_with_valid_job_progress() {
         1,
         "rust-opening",
         true,
-        Some("Switch to Miner before using "),
+        Some("Switch to Miner before you use "),
     );
     // Stage not accepted: the correct job alone must not pay either.
     assert_no_bonus_drop(1003, 14, "rust-opening", false, None);

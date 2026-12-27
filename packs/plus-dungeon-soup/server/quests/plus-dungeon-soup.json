@@ -1,0 +1,71 @@
+{
+ "schema_version": 1,
+ "records": [
+  {
+   "id": 4130002,
+   "title_string_id": 7510028,
+   "giver_npc_id": 9790300021,
+   "prerequisite_quest_ids": [],
+   "objectives": [
+    {
+     "kind": "complete_dungeon",
+     "id": 1,
+     "text_string_id": 7510029,
+     "encounter_id": 3540011,
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) Soup for Everyone: new content by this project, not part of the original game."
+      }
+     ]
+    },
+    {
+     "kind": "talk_to_npc",
+     "id": 2,
+     "text_string_id": 7510030,
+     "npc_id": 9790300021,
+     "lines": [
+      {
+       "text_id": 7510031,
+       "response_text_id": 7510032
+      },
+      {
+       "text_id": 7510033,
+       "response_text_id": 7510034
+      }
+     ],
+     "complete_after_dialogue": true,
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) Soup for Everyone: new content by this project, not part of the original game."
+      }
+     ]
+    }
+   ],
+   "rewards": [
+    {
+     "coins": 40,
+     "items": [],
+     "job_xp": {},
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) Soup for Everyone: new content by this project, not part of the original game."
+      }
+     ]
+    }
+   ],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Soup for Everyone: new content by this project, not part of the original game."
+    }
+   ],
+   "description_string_id": 7510035,
+   "intro_text_string_id": 7510036,
+   "end_text_string_id": 7510037,
+   "enabled": true
+  }
+ ]
+}

@@ -978,6 +978,27 @@
       "job": "Blacksmith",
       "label_string_id": 412314,
       "source": "jobs.json trainer_npc_ids lists this NPC for the job; label locale 412314; (R) several NPCs may teach one job (T893)"
+    },
+    {
+      "npc": 9000000235,
+      "profile": 121,
+      "job": "Pet Trainer",
+      "label_string_id": 415141,
+      "source": "client: 415141 'Become a Pet Trainer' and 415142 'Learn how to be a pet trainer by finding any trainer.'; wiki: Pet Trainer (Zachery is one of the three junior trainers); reconstructed: the menu choice grants the job"
+    },
+    {
+      "npc": 9000000139,
+      "profile": 121,
+      "job": "Pet Trainer",
+      "label_string_id": 415141,
+      "source": "client: 415141 'Become a Pet Trainer' and 415142 'Learn how to be a pet trainer by finding any trainer.'; wiki: Pet Trainer (Majorie is one of the three junior trainers); reconstructed: the menu choice grants the job"
+    },
+    {
+      "npc": 9000000145,
+      "profile": 121,
+      "job": "Pet Trainer",
+      "label_string_id": 415141,
+      "source": "client: 415141 'Become a Pet Trainer' and 415142 'Learn how to be a pet trainer by finding any trainer.'; wiki: Pet Trainer (Mercy Merrywings is one of the three junior trainers); reconstructed: the menu choice grants the job"
     }
   ]
 }

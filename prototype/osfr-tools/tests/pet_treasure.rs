@@ -1576,7 +1576,7 @@ fn the_chest_cannot_be_opened_while_another_activity_owns_the_player() {
         assert!(!refused.changed, "a refused open changes nothing");
         assert!(said(
             &refused,
-            "Finish the active activity before opening the treasure."
+            "Finish what you are doing before you open the treasure."
         ));
         assert_eq!(removals(&refused.replies, guid), 0, "the chest stays");
         assert_eq!(game.state(), before);
@@ -1738,7 +1738,7 @@ fn a_full_bag_refuses_the_chest_and_keeps_it() {
         assert_eq!(
             refused.replies,
             vec![chat::system(
-                "Your bag is full. Make room before opening the treasure."
+                "Your bag is full. Make room before you open the treasure."
             )]
         );
         assert_eq!(game.state(), before);

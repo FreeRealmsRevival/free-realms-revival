@@ -3,9 +3,11 @@
     python packaging/release_files.py ARTIFACTS ASSETS NOTES
 
 Copies the files from the folder with the workflow's artifacts to ASSETS and writes the first notes.
-A missing file stops the release: players on each kind of computer update from the same one. Standard library only.
+A missing file stops the release: players on each kind of computer update from the same one. So does a button of the
+website for a file that no release holds. Standard library only.
 """
 import hashlib
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -37,6 +39,10 @@ REQUIRED = {
     "THIRD-PARTY-LICENSES.txt": "licenses",  # for the programs that are downloaded without a package
 }
 
+SIGNED_LATER = ("SHA256SUMS.txt", "SHA256SUMS.txt.sig")  # sign_release.py adds them
+SITE = Path(__file__).resolve().parent.parent / "site"
+NEWEST = "https://github.com/Thomasc33/free-realms-revival/releases/latest/download/"
+
 NOTES = """Free Realms Revival is an unofficial fan project. It is not made or endorsed by Daybreak Game Company.
 
 ## New
@@ -62,7 +68,31 @@ def collect(artifacts, assets):
         shutil.copyfile(paths[0], Path(assets, name))
 
 
+def check_website(site=SITE):
+    """The website's buttons lead straight to files of the newest release. Name every one that a release would break."""
+    held, wrong, seen = {*REQUIRED, *SIGNED_LATER}, [], 0
+    for page in sorted(Path(site).glob("*.html")):
+        for tag in re.findall(r"<a\b[^>]*>", page.read_text(encoding="utf-8")):
+            name, address = (re.search(rf'\b{key}="([^"]*)"', tag) for key in ("data-asset", "href"))
+            if not name and not (address and "/releases/latest/download/" in address[1]):
+                continue
+            seen += 1
+            if not name or name[1] not in held:
+                wrong.append(f"::error::{page.name} offers {name[1] if name else address[1]}, which no release holds")
+            elif not address or address[1] != NEWEST + name[1]:
+                wrong.append(f"::error::{page.name}: the button for {name[1]} leads to {address[1] if address else 'nothing'}")
+    # The home page's button gets its file from the script.
+    script = Path(site, "assets/download.js").read_text(encoding="utf-8")
+    names = re.findall(r'"([\w.-]+\.(?:exe|msi|AppImage|deb|dmg|zip|gz))"', script)
+    wrong += [f"::error::download.js offers {name}, which no release holds" for name in names if name not in held]
+    if not seen or not names:
+        wrong.append("::error::the website's download buttons were not found, so nobody checked them")
+    if wrong:
+        raise SystemExit("\n".join(wrong))
+
+
 def main(artifacts, assets, notes_file):
+    check_website()
     collect(artifacts, assets)
     for path in sorted(Path(assets).iterdir()):
         print(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}")

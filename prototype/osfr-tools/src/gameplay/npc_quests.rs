@@ -3,7 +3,7 @@
 mod holiday_treats;
 use super::npc::quest_offer_packet;
 use super::*;
-use crate::quest_markers::{encode_add_notifications, encode_remove_notifications, marker_for};
+use crate::quest_markers::{QuestMarker, encode_add_notifications, encode_remove_notifications, marker_for};
 
 impl Gameplay {
     /// Bind the split quest catalogue and its character-owned eligibility.
@@ -650,6 +650,7 @@ impl Gameplay {
         let Some(id) = game_over_game_id(packet) else {
             return Ok(());
         };
+        self.note_minigame_result(id, game_over_result(packet));
         self.npc_quest_event(
             crate::quest_engine::QuestEvent::MinigameResult {
                 minigame_id: id,
@@ -679,7 +680,7 @@ impl Gameplay {
             super::crafting::give_quest_supplies(
                 grant, &mut self.inventory, &mut self.learned_recipes, &self.recipe_catalog, out,
             ).inspect_err(|error| {
-                out.replies.push(chat::system(&format!("Quest supplies not delivered: {error}. Relog to try again.")));
+                out.replies.push(chat::system(&format!("Couldn't give you the quest supplies: {error}. Log out and back in to try again.")));
                 npc_event(serde_json::json!({"event":"quest_supplies_refused","quest_id":id,"reason":error.to_string()}));
             }).is_ok()
         });
@@ -742,17 +743,24 @@ pub(super) fn added_npcs(packets: &[Vec<u8>]) -> BTreeSet<u64> {
 /// T499 quest markers: '!' and '?' over NPCs, from this player's own quest state. Markers are
 /// per player and never saved; a reconnect recomputes them when the NPCs are added again.
 impl Gameplay {
-    /// The engine's quest revision, which the marker passes compare; 0 without a catalogue.
+    /// The engine's quest revision and the opening's steps, which the marker passes compare; 0
+    /// without either.
     pub fn quest_marker_revision(&self) -> u64 {
-        self.npc_quests
-            .as_ref()
-            .map_or(0, |engine| engine.revision())
+        self.npc_quests.as_ref().map_or(0, |engine| engine.revision())
+            + self.opening.as_ref().map_or(0, OpeningEngine::steps)
+    }
+
+    /// The opening's own guides: the world's NPC table does not list them.
+    fn opening_guides(&self) -> impl Iterator<Item = &crate::opening::OpeningActor> {
+        let actors = self.opening.as_ref().map_or(&[][..], OpeningEngine::actors);
+        actors.iter().filter(|a| a.kind == "guide" && !self.opening_twins.contains(&a.guid))
     }
 
     /// Shared-field path: refresh the markers of NPCs the client already `known`s after the quest
     /// revision moved (new NPCs get theirs from [`Self::shared_npc_view`]).
     pub fn quest_marker_packets(&self, known: &BTreeSet<u64>) -> Vec<Vec<u8>> {
-        self.marker_packets(&BTreeSet::new(), known)
+        let guides = self.opening_guides().map(|a| a.guid);
+        self.marker_packets(&BTreeSet::new(), &known.iter().copied().chain(guides).collect())
     }
 
     /// Per-player path: after a batch, add markers for the NPCs it spawned and, when the quest
@@ -763,7 +771,8 @@ impl Gameplay {
         let added = added_npcs(packets);
         let stale = match &self.npc_visibility {
             Some(visibility) if self.quest_markers.rendered != revision => {
-                visibility.visible().difference(&added).copied().collect()
+                let guides = self.opening_guides().map(|a| a.guid).filter(|guid| !added.contains(guid));
+                visibility.visible().difference(&added).copied().chain(guides).collect()
             }
             _ => BTreeSet::new(),
         };
@@ -800,7 +809,9 @@ impl Gameplay {
             if guids.is_empty() {
                 continue;
             }
-            for (guid, key, name_id) in npcs.marker_candidates(guids) {
+            let guides = self.opening_guides().filter(|a| guids.contains(&a.guid));
+            let guides = guides.map(|a| (a.guid, None, a.name_id as i32));
+            for (guid, key, name_id) in npcs.marker_candidates(guids).chain(guides) {
                 if respawned {
                     drawn.remove(&guid); // A new actor carries no icon.
                 }
@@ -809,7 +820,13 @@ impl Gameplay {
                 } else {
                     self.encounter.as_ref()
                         .and_then(|battles| battles.quest_combat_icon(guid, engine))
-                        .or_else(|| key.and_then(|key| marker_for(engine, key)).map(|marker| content.image_id(marker)))
+                        .or_else(|| {
+                            // A click goes to the opening unless a world quest waits here for a '?'.
+                            let world = key.and_then(|key| marker_for(engine, key));
+                            let opening = self.opening.as_ref().and_then(|opening| opening.marker(guid));
+                            let marker = world.filter(|m| *m == QuestMarker::TurnIn).or(opening).or(world);
+                            marker.map(|marker| content.image_id(marker))
+                        })
                 };
                 let shown = drawn.get(&guid).copied();
                 if wanted == shown {

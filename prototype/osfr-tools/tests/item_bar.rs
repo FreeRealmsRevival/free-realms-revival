@@ -1177,7 +1177,7 @@ fn a_transform_row_is_refused_while_a_transform_is_live() {
     // The 42/16 check answers the brief's chat line and also changes nothing.
     let refused = run(&mut bar, &mut inventory, &check(17), &TRANSFORMED, 3_000).unwrap();
     assert!(is_chat(&refused));
-    assert_eq!(chat_text(&refused), "You are already transformed.");
+    assert_eq!(chat_text(&refused), "You're already transformed.");
     assert_eq!((bar.clone(), count(&inventory, 17)), before);
     // Canary: the same request with no live transform succeeds.
     let ready = run(&mut bar, &mut inventory, &cast(1), &ALIVE, 3_000).unwrap();

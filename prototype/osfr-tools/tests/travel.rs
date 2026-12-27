@@ -356,7 +356,7 @@ fn a_stone_not_found_yet_refuses_and_nothing_forged_moves_anyone() {
             out.relocation.is_none() && out.scene_zoning.is_none(),
             "{why}"
         );
-        assert!(text(&out).contains("not attuned") || text(&out).contains("cannot teleport"));
+        assert!(text(&out).contains("haven't attuned") || text(&out).contains("can't teleport"));
     }
     assert!(
         game.handle_in_world(&[90, 0, 1], &at(START), 6_000)
@@ -423,7 +423,7 @@ fn pressing_x_on_any_warpstone_opens_the_atlas_and_a_found_row_then_teleports() 
     assert_eq!(out.relocation.unwrap().position, [-636.96, 9.31, -1041.615]);
     let mut other = Gameplay::load(&content(), None).unwrap();
     let refused = other.handle_in_world(&op90(13), &at(START), now + 3).unwrap();
-    assert!(refused.relocation.is_none() && text(&refused).contains("not attuned"));
+    assert!(refused.relocation.is_none() && text(&refused).contains("haven't attuned"));
 }
 
 #[test]

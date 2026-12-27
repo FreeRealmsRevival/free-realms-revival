@@ -87,7 +87,7 @@
           "if": [{"target_within": 8}, {"health_above": 0}],
           "do": [
             {"stance": {"move": "hold"}},
-            {"telegraph": {"say": {"text": "I WILL STAMP MY FEET!", "how": "speak"}, "ms": 700, "attack": "plus_foot_stamp"}},
+            {"telegraph": {"say": {"text": "I WILL STOMP MY FEET!", "how": "speak"}, "ms": 700, "attack": "plus_foot_stamp"}},
             {"stance": {"move": "chase", "attack": "plus_tickle", "wait_ms": 2700}}
           ]
         }

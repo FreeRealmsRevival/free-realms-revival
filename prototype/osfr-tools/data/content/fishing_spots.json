@@ -469,6 +469,10 @@
     ],
     "soggy_stick_of_dynamite": [68002, 68002, 68002, 68002],
     "stick_of_dynamite": [68003, 68003, 68003, 68003],
+    "small_treasure_chest": [68004, 68004, 68004, 68004],
+    "medium_treasure_chest": [68005, 68005, 68005, 68005],
+    "large_treasure_chest": [68006, 68006, 68006, 68006],
+    "extra_large_treasure_chest": [68007, 68007, 68007, 68007],
     "clump_of_fungus": [
       68000,
       68000,

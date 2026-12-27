@@ -81,7 +81,8 @@ fn profile_validation_and_cli_reject_paths_and_unusable_brokers() {
 
 /// L070 join by address: the realm's answer to a challenge carries its identity, which the
 /// player compares (as a fingerprint) with the host's before a profile pins it. Wildcard,
-/// multicast, name and malformed broker addresses are refused before any connection.
+/// multicast and malformed broker addresses, and names of this computer, are refused before any connection. A name is
+/// looked up, and says so when nobody has it (no test asks a real name server, see `address.rs`).
 #[test]
 fn fetch_identity_reads_the_challenge_identity_and_refuses_unusable_brokers() {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -98,11 +99,12 @@ fn fetch_identity_reads_the_challenge_identity_and_refuses_unusable_brokers() {
     });
     assert_eq!(fetch_identity(&address.to_string()), Ok([7; 32]));
     server.join().unwrap();
-    for broker in ["224.0.0.1:20043", "0.0.0.0:20043", "realm.example:20043", ""] {
+    for broker in ["224.0.0.1:20043", "0.0.0.0:20043", "localhost:20043", "127.1:20043", "realm.example", ""] {
         assert_eq!(
             fetch_identity(broker),
             Err(AuthError::InvalidProfile),
             "{broker}"
         );
     }
+    assert_eq!(fetch_identity("realm.example:20043"), Err(AuthError::NameNotFound));
 }

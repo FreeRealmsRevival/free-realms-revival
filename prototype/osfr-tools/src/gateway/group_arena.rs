@@ -168,6 +168,18 @@ impl Gateway {
         self.gameplay.as_deref()?.open_arena(self.state.guid)
     }
 
+    pub fn team_run(&self) -> Option<(u32, i32, i32)> {
+        self.gameplay.as_deref()?.team_run()
+    }
+
+    pub fn group_inside(&self) -> Option<u32> {
+        self.gameplay.as_deref()?.group_inside()
+    }
+
+    pub fn asks_in(&self) -> bool {
+        self.gameplay.as_deref().is_some_and(crate::gameplay::Gameplay::asks_in)
+    }
+
     /// Lend `arena` to this player's engine for the staged action. `false`: not in that run.
     pub fn enter_arena(&mut self, arena: &SharedArena) -> bool {
         let guid = self.state.guid;

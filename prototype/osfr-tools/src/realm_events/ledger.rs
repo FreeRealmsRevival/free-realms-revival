@@ -258,7 +258,7 @@ impl Ledger {
         for account in finished.helpers.keys() {
             if paid.contains_key(account) {
                 let title = &event.title;
-                lines.push((*account, format!("{title}: you had your reward for this hour already. Thank you all the same!")));
+                lines.push((*account, format!("{title}: you already got your reward for this hour. Thanks for helping anyway!")));
                 continue;
             }
             paid.insert(*account, finished.began);

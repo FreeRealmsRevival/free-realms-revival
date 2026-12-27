@@ -89,7 +89,7 @@ impl Gameplay {
         let feeding = (npc_id, item_id) == (9_500_002_037, GUMBO);
         let short = |item| self.material_count(item) < u64::from(quantity);
         if short(item_id) || companion_crops.iter().copied().any(short) {
-            out.replies.push(chat::system("You do not have the items this step needs."));
+            out.replies.push(chat::system("You don't have the items you need for this step."));
             return Ok(if miles { Some(78413) } else { order.then_some(390011) });
         }
         let Self {
@@ -103,7 +103,7 @@ impl Gameplay {
         let Some((changes, quest)) =
             deliver_staged(inventory, engine, npc_id, item_id, quantity, companion_crops)?
         else {
-            out.replies.push(chat::system("Make room for the Gummyfruit Gumbo first."));
+            out.replies.push(chat::system("Make room in your bag for the Gummyfruit Gumbo first."));
             return Ok(Some(390011));
         };
         out.replies.extend(changes.replies);

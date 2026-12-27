@@ -49,12 +49,10 @@ fn kind(error: &(dyn Error + 'static)) -> Option<io::ErrorKind> {
 }
 
 /// On the player's screen and in chat (77/2).
-pub(super) const NOTICE: &str = "The server could not save your character, so it ended your visit. \
-    What you did last may be lost. Log in again, and tell the owner of this server if it happens again.";
+pub(super) const NOTICE: &str = "The server couldn't save your character, so it logged you out. You may have lost your last few actions. Log in again, and tell the server's owner if it keeps happening.";
 
 /// The same with the reason, where the player can tell the owner what to do.
-const NOTICE_FULL: &str = "The disk of the computer that runs this world is full, so your character could not be saved \
-    and your visit ended. What you did last may be lost. If it is not yours, ask the host to free some space. Then log in again.";
+const NOTICE_FULL: &str = "The computer running this world has a full disk, so your character couldn't be saved and you were logged out. You may have lost your last few actions. Free up some space on it, or ask the host to, then log in again.";
 
 fn notice(kind: io::ErrorKind) -> &'static str {
     match kind {

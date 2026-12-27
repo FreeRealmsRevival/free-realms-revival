@@ -954,8 +954,8 @@ fn the_hunt_identity_and_admin_script_are_recorded() {
     }
     assert_eq!(
         host_givers,
-        vec![QUEST],
-        "the hunt is Jacque's only giver record"
+        vec![QUEST, 2571],
+        "Jacque gives the hunt and one sticker quest"
     );
 
     let hunt_path = quest_dir.join("scavenger_hunt.json");

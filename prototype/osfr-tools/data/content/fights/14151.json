@@ -1,0 +1,320 @@
+{
+  "schema_version": 1,
+  "id": 14151,
+  "kind": "battle",
+  "title_id": 441738,
+  "description_id": 441880,
+  "icon_id": 9554,
+  "difficulty": 2,
+  "entry": {
+    "starter": {
+      "definition": "mayor",
+      "at": [
+        -801.0,
+        -51.53,
+        -682.0
+      ],
+      "roam": 0
+    },
+    "quest_ids": [
+      3958808
+    ],
+    "min_combat_level": 8
+  },
+  "place": {
+    "zone": 1205,
+    "arena": "mv_den_of_secrets",
+    "arrive": [
+      303,
+      2.73,
+      141
+    ],
+    "heading": [
+      0,
+      0,
+      -1
+    ],
+    "exit_requires_use": true,
+    "exit_door": [
+      302.39,
+      2.77,
+      121.49
+    ]
+  },
+  "rules": {
+    "knockouts": 5,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "shambler": {
+      "definition_id": 1415101,
+      "name": "Transformed Shambler",
+      "name_id": 75422,
+      "model_id": 72,
+      "rank": "normal",
+      "nameplate": "normal",
+      "tags": [
+        "shamblers"
+      ],
+      "behaviour": {
+        "notice": 11,
+        "chase_limit": 60
+      }
+    },
+    "yuriah": {
+      "definition_id": 1415102,
+      "name": "Yuriah",
+      "name_id": 115655,
+      "model_id": 458,
+      "rank": "tough",
+      "max_health": 14000,
+      "nameplate": "prominent",
+      "wake_effect_id": 46,
+      "behaviour": {
+        "notice": 30,
+        "chase_limit": 60,
+        "move_speed": 4.5,
+        "stance": {
+          "move": "keep_away",
+          "min": 3,
+          "max": 7,
+          "attack": "cal_zap"
+        }
+      }
+    },
+    "mayor": {
+      "definition_id": 1415103,
+      "name": "Mayor McFairy",
+      "name_id": 41231,
+      "model_id": 454,
+      "rank": "tough",
+      "max_health": 20000,
+      "nameplate": "prominent",
+      "wake_effect_id": 46,
+      "behaviour": {
+        "notice": 30,
+        "chase_limit": 60,
+        "move_speed": 4.5,
+        "stance": {
+          "move": "chase",
+          "attack": "melee"
+        }
+      }
+    },
+    "liana": {
+      "definition_id": 1415104,
+      "name": "Illusionist Liana",
+      "name_id": 74894,
+      "model_id": 353,
+      "rank": "boss",
+      "max_health": 44000,
+      "boss": true,
+      "nameplate": "normal",
+      "wake_effect_id": 46,
+      "behaviour": {
+        "mode": "stationary",
+        "notice": 30,
+        "stance": {
+          "move": "hold",
+          "attack": "mine_fireball"
+        }
+      }
+    }
+  },
+  "actors": {
+    "shambler_1": {
+      "definition": "shambler",
+      "at": [
+        300,
+        2.95,
+        130
+      ],
+      "heading": 0.2
+    },
+    "shambler_2": {
+      "definition": "shambler",
+      "at": [
+        306,
+        2.4,
+        128
+      ],
+      "heading": -0.2
+    },
+    "shambler_3": {
+      "definition": "shambler",
+      "at": [
+        303,
+        2.45,
+        125
+      ],
+      "heading": 0
+    },
+    "yuriah": {
+      "definition": "yuriah",
+      "at": [
+        308,
+        2.33,
+        117
+      ],
+      "heading": -0.3,
+      "dormant": true
+    },
+    "mayor": {
+      "definition": "mayor",
+      "at": [
+        317,
+        2.34,
+        120
+      ],
+      "heading": -0.8,
+      "dormant": true
+    },
+    "boss": {
+      "definition": "liana",
+      "at": [
+        320,
+        2.39,
+        109
+      ],
+      "heading": -0.82,
+      "boss": true,
+      "dormant": true
+    }
+  },
+  "waves": [],
+  "objectives": [
+    {
+      "id": "shamblers",
+      "kind": "defeat",
+      "text_id": 115674,
+      "target": {
+        "definition": "shambler"
+      },
+      "count": 3,
+      "primary": true
+    },
+    {
+      "id": "yuriah",
+      "kind": "defeat",
+      "text_id": 441883,
+      "target": {
+        "actor": "yuriah"
+      },
+      "primary": true
+    },
+    {
+      "id": "mayor",
+      "kind": "defeat",
+      "text_id": 441885,
+      "target": {
+        "actor": "mayor"
+      },
+      "primary": true
+    },
+    {
+      "id": "liana",
+      "kind": "defeat",
+      "text_id": 441887,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    }
+  ],
+  "script": [
+    {
+      "id": "son",
+      "when": {
+        "objective_done": {
+          "id": "shamblers"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:yuriah"
+          }
+        },
+        {
+          "on": "actor:yuriah",
+          "say": {
+            "text_id": 115702,
+            "how": "bubble"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mayor",
+      "when": {
+        "objective_done": {
+          "id": "yuriah"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:mayor"
+          }
+        },
+        {
+          "on": "actor:mayor",
+          "say": {
+            "text_id": 115694,
+            "how": "bubble"
+          }
+        }
+      ]
+    },
+    {
+      "id": "liana",
+      "when": {
+        "objective_done": {
+          "id": "mayor"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:boss"
+          }
+        },
+        {
+          "on": "actor:boss",
+          "say": {
+            "text_id": 75555,
+            "how": "red"
+          }
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "coins": 24,
+    "job_xp": 50,
+    "wheel": [],
+    "drops": []
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 441880-441887, 115674, 115694, 115702: the three kidnappers of the Den."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) The battle of At the End of the Rainbow (14144), which has the same three, without its crystal. Level 8 and the order are chosen."
+    }
+  ]
+}

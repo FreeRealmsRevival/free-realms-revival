@@ -366,14 +366,14 @@ fn a_deposit_and_a_withdrawal_round_trip_without_changing_what_is_owned() {
 
     // The bag cannot spend what is banked: more than the 2 left is refused.
     let refused = send(&mut gateway, &move_item(1, 3));
-    assert!(chat_text(&refused).contains("do not have that many"));
+    assert!(chat_text(&refused).contains("don't have that many"));
     assert_eq!(stack(&gateway, 1).stored_count, 3);
 
     let replies = send(&mut gateway, &move_item(1, -3));
     assert_eq!(update_of(&replies, 1), (5, 0, 0));
     assert_eq!(usage(&replies), (0, 25));
     let refused = send(&mut gateway, &move_item(1, -1));
-    assert!(chat_text(&refused).contains("holds fewer"));
+    assert!(chat_text(&refused).contains("that many in your bank"));
     assert_eq!(
         (stack(&gateway, 1).count, stack(&gateway, 1).stored_count),
         (5, 0)
@@ -423,7 +423,7 @@ fn deposits_respect_catalogue_limits_without_stranding_old_bank_rows() {
     let before = inventory(&gateway);
     for id in [1, 2] {
         let refused = send(&mut gateway, &move_item(id, 1));
-        assert!(chat_text(&refused).contains("cannot go in the bank"));
+        assert!(chat_text(&refused).contains("can't put rented items in the bank"));
         assert_eq!(inventory(&gateway), before);
     }
     assert_eq!(update_of(&send(&mut gateway, &move_item(1, -1)), 1), (2, 0, 0));
@@ -577,7 +577,7 @@ fn storage_survives_a_relog_and_the_self_data_carries_it() {
     let original = stack(&gateway, 1);
     send(&mut gateway, &move_item(1, 4));
     let before = inventory(&gateway);
-    assert!(chat_text(&send(&mut gateway, &move_item(1, 1))).contains("do not have"));
+    assert!(chat_text(&send(&mut gateway, &move_item(1, 1))).contains("don't have"));
     assert_eq!(inventory(&gateway), before);
     send(&mut gateway, &buy(1, UPGRADE_1));
     let path = std::env::temp_dir().join(format!("osfr-bank-relog-{}.json", std::process::id()));
@@ -661,7 +661,7 @@ fn a_failed_save_loses_nothing() {
     // the five units owned whichever lands.
     let first = send(&mut gateway, &move_item(1, 3));
     let second = send(&mut gateway, &move_item(1, 3));
-    assert!(chat_text(&second).contains("do not have that many") && !first.is_empty());
+    assert!(chat_text(&second).contains("don't have that many") && !first.is_empty());
     let item = stack(&gateway, 1);
     assert_eq!((item.count, item.stored_count), (5, 3));
 }

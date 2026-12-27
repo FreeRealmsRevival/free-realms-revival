@@ -286,7 +286,7 @@ fn claim(
     let _guard = super::guard();
     let Ok(realm) = Realm::load(store, game) else {
         let rows = game.gift_claim_rows();
-        let text = "Gifts cannot be read right now; try again.";
+        let text = "Couldn't load your gifts. Try again.";
         return Some(Reply::of(vec![claim_answer(tracker, false, &rows), crate::chat::system(text)]));
     };
     let rules = realm.rules();
@@ -294,7 +294,7 @@ fn claim(
     let Ok(waiting) = load(&path) else {
         return Some(Reply::of(vec![
             claim_answer(tracker, false, &game.gift_claim_rows()),
-            crate::chat::system("Gifts cannot be read right now; try again."),
+            crate::chat::system("Couldn't load your gifts. Try again."),
         ]));
     };
     let refuse = |text: &str| {
@@ -309,17 +309,17 @@ fn claim(
     }
     if game.gift_settlement.is_some() || ensure_clear(store).is_err() {
         super::mark_resend(store, account);
-        return refuse("Gifts are busy; try again in a moment.");
+        return refuse("Couldn't claim that just now. Try again in a moment.");
     }
     let mut left = waiting.clone();
     let mut stock = realm.stock.clone();
     let (claimed, limited) = match super::apply_take(&mut left, &mut stock, &gifts, character, &rules, unix_now()) {
         Ok(result) => result,
-        Err(GiftError::Refused(text)) => return refuse(&format!("Cannot claim: {text}.")),
-        Err(GiftError::Io(_)) => return refuse("Your gifts cannot be saved right now; try again."),
+        Err(GiftError::Refused(text)) => return refuse(&format!("Can't claim that: {text}.")),
+        Err(GiftError::Io(_)) => return refuse("Couldn't save your gifts. Try again."),
     };
     let Ok(settlement) = Settlement::claim(store, account, character, &left, limited.then_some(&stock)) else {
-        return refuse("Your gifts cannot be saved right now; try again.");
+        return refuse("Couldn't save your gifts. Try again.");
     };
     drop(_guard);
     let mut trial = game.clone();
@@ -327,7 +327,7 @@ fn claim(
     for pending in &claimed {
         match trial.gift_grant(pending.coins, &pending.items, now_ms) {
             Ok(granted) => packets.extend(granted),
-            Err(error) => return refuse(&format!("Cannot claim {}: {error}.", pending.name)),
+            Err(error) => return refuse(&format!("Can't claim {}: {error}.", pending.name)),
         }
     }
     trial.gift_settlement = Some(settlement);
@@ -390,7 +390,7 @@ fn redeem(
     now_ms: u64,
 ) -> Reply {
     if game.gift_settlement.is_some() || ensure_clear(store).is_err() {
-        return Reply::line("Gifts are busy; try again in a moment.");
+        return Reply::line("Couldn't claim that just now. Try again in a moment.");
     }
     let name = redeem_codes::normalize(code);
     match admin_code(store, account, game, character, &name, now_ms) {
@@ -411,10 +411,10 @@ fn admin_code(
     use crate::account_store::{AccountStoreLock, STAFF_LOCK_WAIT};
     let path = super::codes_path(store);
     let Ok(_lock) = AccountStoreLock::acquire_within(&path, STAFF_LOCK_WAIT) else {
-        return Some(Reply::line("Codes are busy; try again in a moment."));
+        return Some(Reply::line("Couldn't redeem that just now. Try again in a moment."));
     };
     let Ok(mut codes) = Codes::load(&path) else {
-        return Some(Reply::line("Codes cannot be read right now; try again."));
+        return Some(Reply::line("Couldn't check that code. Try again."));
     };
     codes.codes.get(name)?;
     let member = game.gift_member();
@@ -428,22 +428,22 @@ fn admin_code(
         let mut trial = game.clone();
         let granted = match trial.gift_grant(coins, &[], now_ms) {
             Ok(granted) => granted,
-            Err(error) => return Some(Reply::line(&format!("Cannot redeem that code: {error}."))),
+            Err(error) => return Some(Reply::line(&format!("Can't redeem that code: {error}."))),
         };
         let Ok(settlement) = Settlement::coins(store, character, &codes) else {
-            return Some(Reply::line("Codes cannot be saved right now; try again."));
+            return Some(Reply::line("Couldn't redeem that code. Try again."));
         };
         trial.gift_settlement = Some(settlement);
         *game = trial;
         let mut packets = granted;
-        packets.push(crate::chat::system(&format!("Redeemed code {name}.")));
+        packets.push(crate::chat::system(&format!("You redeemed code {name}.")));
         return Some(Reply {
             packets,
             changed: true,
         });
     }
     if items.len() > super::MAX_GIFT_ITEMS || !game.mail_items_known(&items) {
-        return Some(Reply::line("That code's items cannot be delivered right now."));
+        return Some(Reply::line("Couldn't give you that code's items. Try again later."));
     }
     let note = &codes.codes.get(name)?.note;
     let parcel = super::Parcel {
@@ -457,17 +457,17 @@ fn admin_code(
         character: None,
     };
     if let Err(error) = receipt::deliver(store, account, &codes, parcel) {
-        return Some(Reply::line(&format!("Cannot redeem that code: {error}.")));
+        return Some(Reply::line(&format!("Can't redeem that code: {error}.")));
     }
     Some(redeemed(store, account, game, character, name))
 }
 
 fn classic(store: &Path, account: u64, game: &Gameplay, character: u64, name: &str) -> Reply {
     let Ok(realm) = Realm::load(store, game) else {
-        return Reply::line("That code is not valid.");
+        return Reply::line("That code isn't valid.");
     };
     let Some(gift) = realm.catalog.by_code(name) else {
-        return Reply::line("That code is not valid.");
+        return Reply::line("That code isn't valid.");
     };
     let rules = realm.rules();
     match super::redeem_classic(store, account, character, gift, &rules) {
@@ -484,7 +484,7 @@ fn redeemed(store: &Path, account: u64, game: &Gameplay, character: u64, name: &
         .remove(&(store.to_owned(), account));
     let mut reply = list(store, account, game, character);
     reply.packets.push(crate::chat::system(&format!(
-        "Redeemed code {name}: your gift is waiting in the Claim window (Marketplace)."
+        "You redeemed code {name}. Your gift is waiting in the Claim window (Marketplace)."
     )));
     reply
 }

@@ -71,9 +71,15 @@ impl Gameplay {
         Ok(())
     }
 
-    /// L936: leaving a race or match keeps the activity's job; only a race or match saved before
-    /// L936 still names a prior job to go back to. Either way the on-foot action bar is sent for
-    /// the job the player ends in, as the old exit's `restore_job` did.
+    /// Call before the switch into `job` that a game with a start window makes: the switch belongs to
+    /// starting the game (client 101319), so closing that window before Go gives the old job back.
+    pub(super) fn remember_job_before(&mut self, job: i32) {
+        self.job_before_game = self.profiles.as_ref().map(|profiles| profiles.active()).filter(|active| *active != job);
+    }
+
+    /// L936: leaving a race or match keeps the activity's job, unless it was never started; else only
+    /// a race or match saved before L936 names a prior job to go back to. Either way the on-foot
+    /// action bar is sent for the job the player ends in, as the old exit's `restore_job` did.
     pub(super) fn leave_activity_job(
         &mut self,
         previous: Option<i32>,
@@ -337,7 +343,7 @@ impl Gameplay {
         }
         if !profiles.state().unlocked.contains(&id) {
             out.replies.push(chat::system(
-                "Cannot switch classes: that class has not been unlocked",
+                "Can't switch jobs: you haven't unlocked that job.",
             ));
             return Ok(None);
         }
@@ -346,19 +352,19 @@ impl Gameplay {
         let changed = staged.profiles.as_ref().unwrap().shown() != id;
         if let Err(error) = staged.profiles.as_mut().unwrap().activate(id) {
             out.replies
-                .push(chat::system(&format!("Cannot switch classes: {error}")));
+                .push(chat::system(&format!("Can't switch jobs: {error}")));
             return Ok(None);
         }
         // A job press must never cost the player the session: the client shows no disconnect.
         if let Err(error) = staged.ensure_outfit(id, &mut selection) {
             out.replies
-                .push(chat::system(&format!("Cannot switch classes: {error}")));
+                .push(chat::system(&format!("Can't switch jobs: {error}")));
             return Ok(None);
         }
         // Client ProcessProfileSwap 0x00bfb620 rejects a group without these.
         if !staged.inventory.has_required_profile_slots(id) {
             out.replies.push(chat::system(
-                "Cannot switch classes: that job's outfit is missing a required Chest or Legs item.",
+                "Can't switch jobs: that job's outfit needs a chest item and a legs item.",
             ));
             return Ok(None);
         }
@@ -385,7 +391,7 @@ impl Gameplay {
         let changed = profiles.shown() != id;
         let Ok(activation) = profiles.wear_staff_job(id, &self.inventory) else {
             out.replies.push(chat::system(
-                "Cannot switch classes: that job's outfit is unavailable.",
+                "Can't switch jobs: that job's outfit isn't available.",
             ));
             return None;
         };
@@ -457,7 +463,7 @@ impl Gameplay {
             )
         } else {
             format!(
-                "You learned the {} job. Its starter outfit is unavailable, so it cannot be selected yet.",
+                "You learned the {} job. You can't switch to it yet because its starter outfit isn't available.",
                 trainer.job
             )
         };

@@ -25,7 +25,9 @@
 //! an event.
 use super::card_line::{CardLine, Stream};
 use super::*;
+use osfr_tools::card_events::wire::GROUP as EVENTS_GROUP;
 use osfr_tools::card_service::{self, CardWindow};
+use osfr_tools::leaderboards::Leaderboards;
 use serde_json::Value;
 use std::collections::VecDeque;
 use std::io::{ErrorKind, Read, Write};
@@ -86,8 +88,11 @@ const INBOX: usize = card_service::MAX_FRAME + 4;
 const LOGGED_PER_KIND: u32 = 16;
 
 pub(super) struct CardListener {
-    /// None in a phone's app, whose own lines are the only way in ([`CardListener::join`]).
+    /// None in a phone's app, whose own lines are the only way in ([`CardListener::join`]), and
+    /// while another program has the port (`taken`).
     listener: Option<TcpListener>,
+    /// The address that another program had, and when to try it again.
+    taken: Option<(SocketAddr, u64)>,
     host: String,
     port: u16,
     connections: Vec<Connection>,
@@ -110,6 +115,9 @@ pub(super) struct CardListener {
     lobby: Option<osfr_tools::card_game::Lobby>,
     /// The matches between two players (`Server::poll_card_matches`).
     pub(super) matches: super::card_matches::CardMatches,
+    /// The High Scores pages, asked for over this port too (`leaderboard_http.rs`).
+    pub(super) boards: Leaderboards,
+    pub(super) people: leaderboard_http::People,
 }
 
 /// T825: where a connection's collection sync stands; each client Update advances it.
@@ -212,6 +220,9 @@ enum AnsweredKind {
     SinglePlayer,
 }
 
+/// (R) How long until a port that another program has is tried again.
+const TRY_AGAIN_MS: u64 = 2_000;
+
 type Settings = (u16, Option<osfr_tools::card_game::Lobby>, Vec<(i32, u32, u32)>);
 
 /// The card service settings the content asks for: the launch block's port and lobby, read from
@@ -235,49 +246,74 @@ fn launch_settings(options: &Options) -> io::Result<Option<Settings>> {
 }
 
 /// The listener the card content asks for, on the gateway's own address (loopback, or the
-/// private address `--allow-lan` admits), with room for `players`. A port that cannot be bound is
-/// logged, not fatal. Without `with_port` an app runs this server on a thread and brings its own
-/// lines.
+/// private address `--allow-lan` admits), with room for `players`. A port that another program has
+/// is logged, not fatal, and tried again until it is free. Without `with_port` an app runs this
+/// server on a thread and brings its own lines.
 pub(super) fn open(options: &Options, players: usize, with_port: bool) -> io::Result<Option<CardListener>> {
     let Some((port, lobby, sales)) = launch_settings(options)? else {
         return Ok(None);
     };
     if !with_port {
+        // Nobody else is there to play an event with.
+        let lobby = lobby.map(|lobby| osfr_tools::card_game::Lobby { events: None, ..lobby });
         return Ok(Some(CardListener { lobby, sales, ..CardListener::new(None, String::new(), 0) }));
     }
     // Each copy of a world has its own: the client asks its game server for the number.
     let port = port.saturating_add(osfr_tools::playing::number() as u16 - 1);
-    Ok(match CardListener::bind(options.bind.ip(), port) {
-        Ok(mut card) => {
+    let ip = options.bind.ip();
+    let mut card = match CardListener::bind(ip, port) {
+        Ok(card) => {
             println!("{}", json!({"event":"card_listening","port":card.port}));
-            card.room = players * PER_PLAYER;
-            if let Some(lobby) = &lobby {
-                card.matches = super::card_matches::CardMatches::new(lobby);
-            }
-            card.lobby = lobby;
-            Some(card)
+            card
         }
         Err(error) => {
-            println!(
-                "{}",
-                json!({"event":"card_unavailable","reason":osfr_tools::udp_wait::in_words((options.bind.ip(), port).into(), error).to_string()})
-            );
-            None
+            let reason = osfr_tools::udp_wait::in_words(SocketAddr::new(ip, port), error).to_string();
+            println!("{}", json!({"event":"card_unavailable","port":port,"reason":reason}));
+            let taken = Some((SocketAddr::new(ip, port), TRY_AGAIN_MS));
+            CardListener { taken, ..CardListener::new(None, ip.to_string(), port) }
         }
-    })
+    };
+    card.room = players * PER_PLAYER;
+    if let Some(lobby) = &lobby {
+        card.matches = super::card_matches::CardMatches::new(lobby, &options.state);
+    }
+    card.lobby = lobby;
+    card.boards = Leaderboards::open(options.state.with_file_name("leaderboards"));
+    Ok(Some(card))
+}
+
+fn listen(address: SocketAddr) -> io::Result<TcpListener> {
+    let listener = TcpListener::bind(address)?;
+    listener.set_nonblocking(true)?;
+    Ok(listener)
 }
 
 impl CardListener {
     pub(super) fn bind(ip: IpAddr, port: u16) -> io::Result<Self> {
-        let listener = TcpListener::bind((ip, port))?;
-        listener.set_nonblocking(true)?;
+        let listener = listen(SocketAddr::new(ip, port))?;
         let local = listener.local_addr()?;
         Ok(Self::new(Some(listener), local.ip().to_string(), local.port()))
     }
 
-    fn new(listener: Option<TcpListener>, host: String, port: u16) -> Self {
+    /// Whether another program has the port, after another try when it is time for one.
+    fn is_shut(&mut self, now_ms: u64) -> bool {
+        let Some((address, at)) = self.taken.filter(|(_, at)| *at <= now_ms) else {
+            return self.taken.is_some();
+        };
+        match listen(address) {
+            Ok(listener) => {
+                (self.listener, self.taken) = (Some(listener), None);
+                self.events.push(json!({"event":"card_listening","port":address.port()}));
+            }
+            Err(_) => self.taken = Some((address, at.max(now_ms) + TRY_AGAIN_MS)),
+        }
+        self.taken.is_some()
+    }
+
+    pub(super) fn new(listener: Option<TcpListener>, host: String, port: u16) -> Self {
         Self {
             listener,
+            taken: None,
             host,
             port,
             connections: Vec::new(),
@@ -290,6 +326,8 @@ impl CardListener {
             sales: Vec::new(),
             lobby: None,
             matches: Default::default(),
+            boards: Leaderboards::default(),
+            people: Default::default(),
         }
     }
 
@@ -364,7 +402,7 @@ impl CardListener {
 
     /// Accept and answer what has arrived. `redeem(ticket, character_id)` names the character a
     /// login's launch ticket was minted for, once, else the refusal word.
-    fn poll(
+    pub(super) fn poll(
         &mut self,
         now_ms: u64,
         mut redeem: impl FnMut(&str, &str) -> Redeemed,
@@ -389,6 +427,32 @@ impl CardListener {
                 return true;
             };
             events.push(c.closed(reason));
+            false
+        });
+    }
+
+    /// Answer and close the connections that asked for a High Scores page, a few in each step.
+    pub(super) fn answer_questions(&mut self, mut answer: impl FnMut(IpAddr, &[u8], &Leaderboards) -> Vec<u8>) {
+        let (events, boards) = (&mut self.events, &self.boards);
+        let (mut open, mut answered) = (BTreeMap::new(), 0);
+        self.connections.retain_mut(|c| {
+            if !c.asks_for_scores() {
+                return true;
+            }
+            let of_address = open.entry(c.peer.ip()).or_insert(0);
+            *of_address += 1;
+            if *of_address > leaderboard_http::PER_ADDRESS && !c.peer.ip().is_loopback() {
+                events.push(c.closed("too_many_questions"));
+                return false;
+            }
+            let Some(request) = leaderboard_http::request(&c.inbox) else { return true };
+            if answered == leaderboard_http::PER_STEP {
+                return true;
+            }
+            answered += 1;
+            let page = answer(c.peer.ip(), request, boards);
+            let _ = c.stream.write_all(&page);
+            events.push(c.closed("leaderboard"));
             false
         });
     }
@@ -468,6 +532,10 @@ impl CardListener {
 }
 
 impl Connection {
+    fn asks_for_scores(&self) -> bool {
+        self.window.is_none() && self.inbox.starts_with(leaderboard_http::ASKS)
+    }
+
     fn is_app(&self) -> bool {
         matches!(self.stream.stream, Stream::App(_))
     }
@@ -537,6 +605,14 @@ impl Connection {
                 Err(error) if error.kind() == ErrorKind::WouldBlock => break,
                 Err(_) => return Some("read_failed"),
             }
+        }
+        if self.asks_for_scores() {
+            // A whole question only waits for its turn.
+            let whole = leaderboard_http::request(&self.inbox).is_some();
+            if !whole && now_ms.saturating_sub(self.opened_ms) > leaderboard_http::DEADLINE_MS {
+                return Some("deadline");
+            }
+            return (self.inbox.len() > leaderboard_http::MAX_REQUEST).then_some("bad_request");
         }
         loop {
             if self.is_full() {
@@ -724,8 +800,17 @@ impl Connection {
                 self.log_answer(body, None, "", 0, events);
                 if let Some(root) = lobby.filter(|root| self.away && group == root.group_id) {
                     self.away = false;
-                    let join = card_service::member_join(account, group, root.role, &self.name);
+                    let join = card_service::root_join(account, root, &self.name);
                     self.stream.write_all(&card_service::server_frame(&join))?;
+                    // The events lobby is left with it.
+                    self.match_commands.push_back(body.to_vec());
+                }
+                if let Some(root) = lobby.filter(|root| root.events.is_some() && group == EVENTS_GROUP) {
+                    self.away = true;
+                    for frame in card_service::events_lobby(account, root, &self.name) {
+                        self.stream.write_all(&card_service::server_frame(&frame))?;
+                    }
+                    self.match_commands.push_back(body.to_vec());
                 }
                 if let Some(root) = lobby.filter(|_| group == card_service::CASUAL_GROUP) {
                     self.away = true;
@@ -961,6 +1046,7 @@ impl Server {
 
     /// T770: serve the card service once per step.
     pub(super) fn poll_card(&mut self, now_ms: u64) {
+        self.poll_card_people(now_ms);
         let Some(mut card) = self.card.take() else {
             return;
         };
@@ -976,6 +1062,12 @@ impl Server {
     }
 
     fn serve_card(&mut self, card: &mut CardListener, now_ms: u64) {
+        let shut = card.is_shut(now_ms);
+        for session in self.sessions.values_mut() {
+            if let Some(game) = session.gateway.gameplay_mut() {
+                game.card_games_are(shut);
+            }
+        }
         card.poll(now_ms, |ticket, character| {
             self.redeem_card_ticket(ticket, character, now_ms)
         });
@@ -1009,6 +1101,7 @@ impl Server {
             }
         }
         self.poll_card_matches(card, now_ms);
+        self.serve_leaderboards(card, now_ms);
     }
 
     /// Match the particular login, not just a character (or an unbound template guid).
@@ -1020,18 +1113,27 @@ impl Server {
         })
     }
 
-    /// A pack bought inside an app's card game, with the player's coins, staged like a deck.
+    /// A pack bought inside an app's card game, with the player's coins.
     fn buy_card_pack(&mut self, window: CardWindow, item: i32) -> bool {
+        self.settle_card(window, |game| game.buy_listed_card_pack(item))
+    }
+
+    /// Something the card game changes for the player behind `window`, staged like a deck.
+    pub(super) fn settle_card(
+        &mut self,
+        window: CardWindow,
+        change: impl FnOnce(&mut osfr_tools::gameplay::Gameplay) -> io::Result<osfr_tools::gameplay::Outcome>,
+    ) -> bool {
         let Some(session) = self.card_session(window) else {
             return false;
         };
         let mut staged = session.gateway.clone();
-        let Some(Ok(out)) = staged.gameplay_mut().map(|game| game.buy_listed_card_pack(item)) else {
+        let Some(Ok(out)) = staged.gameplay_mut().map(change) else {
             return false;
         };
         if out.changed {
             if save(&session.state_path, &staged.snapshot()).is_err() {
-                println!("{}", json!({"event":"card_pack_save_failed","character":window.character}));
+                println!("{}", json!({"event":"card_save_failed","character":window.character}));
                 return false;
             }
             session.gateway = staged;
@@ -1065,10 +1167,10 @@ impl Server {
         // The client saves any deck without comment, so the player hears it here.
         let notice = match &change {
             DeckChange::Save(deck) if !game.can_keep_deck(deck) => Some(format!(
-                "Your deck was not saved. Check for conflicting deck names or the {MAX_BUILT_DECKS}-deck limit."
+                "Couldn't save your deck. You may already have a deck with that name, or you may have reached the limit of {MAX_BUILT_DECKS} decks."
             )),
             DeckChange::Save(deck) if !deck.playable() => Some(format!(
-                "Your deck is saved with {} of {MIN_DECK_CARDS} cards. It needs {MIN_DECK_CARDS} before you can duel with it.",
+                "Your deck was saved with {} of {MIN_DECK_CARDS} cards. You need {MIN_DECK_CARDS} to duel with it.",
                 deck.cards.len()
             )),
             _ => None,
@@ -1193,6 +1295,76 @@ pub(super) mod tests {
     use super::*;
     use std::net::TcpStream;
     use std::time::Duration;
+
+    /// A High Scores question gets its page and nothing of the card game; one that never ends is closed.
+    #[test]
+    fn a_question_for_the_high_scores_is_answered_and_closed() {
+        let mut card = CardListener::bind(Ipv4Addr::LOCALHOST.into(), 0).unwrap();
+        card.boards.record(91, 7, "Ann", Some(400), None).unwrap();
+        let at = (Ipv4Addr::LOCALHOST, card.port);
+        let mut asking = TcpStream::connect(at).unwrap();
+        asking.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        let mut endless = TcpStream::connect(at).unwrap();
+        endless.write_all(&[b"GET /", vec![b'a'; leaderboard_http::MAX_REQUEST].as_slice()].concat()).unwrap();
+        for part in ["GET /leaderboard?leaderboardId=91", "&page=1 HTTP/1.1\r\nHost: x\r\n\r\n"] {
+            asking.write_all(part.as_bytes()).unwrap();
+            for now in 1..50 {
+                card.poll(now, refuse);
+                card.answer_questions(|_, request, boards| {
+                    let question = osfr_tools::leaderboards::Question::parse(request).unwrap();
+                    boards.page(&question, &[7], |_, name| Some(name.to_owned())).into_bytes()
+                });
+                std::thread::sleep(Duration::from_millis(2));
+            }
+        }
+        let mut page = String::new();
+        asking.read_to_string(&mut page).unwrap();
+        assert!(page.contains("name=\"Ann\""), "{page}");
+        assert!(card.connections.is_empty());
+        let mut reasons = closed(&card);
+        reasons.sort();
+        assert_eq!(reasons, ["bad_request", "leaderboard"]);
+    }
+
+    /// Nobody can hold up the card service with questions: only a GET is one, an address has two
+    /// open at once, and an unfinished one ends soon.
+    #[test]
+    fn questions_for_the_high_scores_are_kept_few_and_short() {
+        let mut card = CardListener::new(None, String::new(), 0);
+        let mut lines = Vec::new();
+        for (ip, text) in [(5, "POST /leaderboard?"), (5, "GET /a"), (5, "GET /b"), (5, "GET /c"), (6, "GET /d")] {
+            let (mut app, server) = card_line::line();
+            app.write_all(text.as_bytes()).unwrap();
+            card.admit(Stream::App(server), (Ipv4Addr::new(203, 0, 113, ip), 1).into(), 1);
+            lines.push(app);
+        }
+        let mut step = |now| {
+            card.poll(now, refuse);
+            card.answer_questions(|_, _, _| panic!("no question is complete"));
+            closed(&card)
+        };
+        assert_eq!(step(2), ["bad_frame", "too_many_questions"]);
+        assert_eq!(step(leaderboard_http::DEADLINE_MS).len(), 2);
+        assert_eq!(step(leaderboard_http::DEADLINE_MS + 2)[2..], ["deadline"; 3]);
+    }
+
+    /// Many questions at once are answered a few in each step, and those that wait are not lost.
+    #[test]
+    fn a_step_answers_a_few_questions_and_the_others_wait() {
+        let mut card = CardListener::new(None, String::new(), 0);
+        let mut lines = Vec::new();
+        for ip in 1..=6 {
+            let (mut app, server) = card_line::line();
+            app.write_all(b"GET /leaderboard? HTTP/1.1\r\n\r\n").unwrap();
+            card.admit(Stream::App(server), (Ipv4Addr::new(203, 0, 113, ip), 1).into(), 1);
+            lines.push(app);
+        }
+        for (now, answered) in [(2, 4), (leaderboard_http::DEADLINE_MS + 2, 6)] {
+            card.poll(now, refuse);
+            card.answer_questions(|_, _, _| b"page".to_vec());
+            assert_eq!(closed(&card), vec!["leaderboard"; answered]);
+        }
+    }
 
     /// A phone's app plays over a line of its own: no port is open, and either end sees the other
     /// one leave.
@@ -1529,11 +1701,31 @@ pub(super) mod tests {
                 serde_json::to_vec(&cards).unwrap(),
             )
             .unwrap();
-            if let Some(card) = open(&options, MAX_SESSIONS, true).unwrap() {
+            if let Some(card) = open(&options, MAX_SESSIONS, true).unwrap().filter(|card| card.listener.is_some()) {
                 return card;
             }
         }
         panic!("no free port for the card service");
+    }
+
+    /// The port of another program is tried again, and card games open once it is free.
+    #[test]
+    fn a_taken_port_is_tried_again_until_it_is_free() {
+        if !test_support::bin_test_target("card") {
+            return;
+        }
+        let other = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = other.local_addr().unwrap();
+        let taken = Some((address, TRY_AGAIN_MS));
+        let mut card = CardListener { taken, ..CardListener::new(None, address.ip().to_string(), address.port()) };
+        assert!(card.is_shut(0) && card.is_shut(TRY_AGAIN_MS) && card.events.is_empty());
+        drop(other);
+        assert!(card.is_shut(2 * TRY_AGAIN_MS - 1), "not at every step");
+        assert!(!card.is_shut(2 * TRY_AGAIN_MS));
+        assert_eq!(card.events, [json!({"event":"card_listening","port":address.port()})]);
+        client(&card);
+        wait_for(&mut card, "card_connected");
+        assert!(!card.is_shut(u64::MAX));
     }
 
     /// T813: login -> lobby over the real socket: after the 81 come 94 and 92. F824 (T813
@@ -1660,6 +1852,7 @@ pub(super) mod tests {
             role: 1,
             collection: starter.clone(),
             matches: Default::default(),
+            events: None,
         });
         // Both saved the same list; only the first still owns its fortieth card.
         let deck = BuiltDeck {
@@ -1743,6 +1936,7 @@ pub(super) mod tests {
             role: 1,
             collection: cards.clone(),
             matches: Default::default(),
+            events: None,
         };
         card.lobby = Some(lobby);
         let guid = 5041u64;
@@ -1873,6 +2067,7 @@ pub(super) mod tests {
             role: 1,
             collection: cards,
             matches: Default::default(),
+            events: None,
         });
         let mut player = client(&card);
         log_in(&mut card, &mut player, "", "78", Ok(5041));
@@ -2053,6 +2248,7 @@ pub(super) mod tests {
                 role: 2,
                 collection: Vec::new(),
                 matches: Default::default(),
+                events: None,
             }),
             "the listener gets the content's lobby, not a default"
         );

@@ -748,7 +748,7 @@ fn a_live_activity_refuses_regional_interaction_and_keeps_the_menu() {
     assert!(!refused.changed);
     assert!(said(
         &refused,
-        "Finish the active activity before interacting."
+        "Finish what you are doing first."
     ));
     assert!(
         refused
@@ -768,7 +768,7 @@ fn a_live_activity_refuses_regional_interaction_and_keeps_the_menu() {
     assert!(!refused_select.changed);
     assert!(said(
         &refused_select,
-        "Finish the active activity before interacting."
+        "Finish what you are doing first."
     ));
     assert_eq!(saved(&game), before, "a busy 26/10 changed the save");
 

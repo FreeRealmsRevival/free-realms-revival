@@ -71,6 +71,12 @@ impl VendorFixture {
             fs::copy(data.join(file), content.join(file))
                 .unwrap_or_else(|error| panic!("fixture {file} copies: {error}"));
         }
+        // A release adds these item rows to the client's; the shops sell some of them.
+        fs::copy(
+            data.with_file_name("release").join("item-table-supplement.json"),
+            content.join("item-table-supplement.json"),
+        )
+        .expect("the item supplement copies");
 
         let vendors = read_json(&data.join("vendors.json"));
         let vendor = vendors["vendors"]

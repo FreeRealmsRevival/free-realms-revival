@@ -13,6 +13,7 @@
 //! a bad flag, an empty or trailing name) is dropped with no reply.
 use super::*;
 use osfr_tools::account_store::AccountStore;
+use osfr_tools::leaderboards::Owner;
 use osfr_tools::guilds::{GuildRequest, decode_request};
 use osfr_tools::players::PlayerSession;
 use osfr_tools::social_lists::MAX_MAP_COORD;
@@ -36,12 +37,46 @@ pub(super) struct OfflineStore {
 }
 
 #[derive(Debug)]
-struct OfflineIndex {
+pub(super) struct OfflineIndex {
     modified: SystemTime,
     /// Lower-cased display name -> guid; 0 marks a name several characters share, which
     /// `AccountStore::character_by_display_name` refuses too.
     by_name: BTreeMap<String, u64>,
-    identities: BTreeMap<u64, SocialIdentity>,
+    pub(super) identities: BTreeMap<u64, SocialIdentity>,
+    /// Banned accounts, until when (unix seconds).
+    banned: BTreeMap<u64, u64>,
+    /// Each character as it was created; nothing changes that later, so it tells two worlds apart.
+    made: BTreeMap<u64, String>,
+    /// The highest number that this world ever gave to a character.
+    last_guid: u64,
+}
+
+/// Written out part by part, so that a new field in the save never changes it.
+fn made(creation: &osfr_tools::identity::NativeCreation) -> String {
+    use sha2::{Digest, Sha256};
+    let names = [&creation.first_name, &creation.last_name, &creation.temporary_first_name, &creation.temporary_last_name];
+    let mut hash = Sha256::new();
+    names.iter().for_each(|name| hash.update([name.as_bytes(), &[0]].concat()));
+    creation.choices.iter().for_each(|choice| hash.update(choice.to_le_bytes()));
+    format!("{:x}", hash.finalize())[..16].to_owned()
+}
+
+impl OfflineIndex {
+    pub(super) fn owner(&self, guid: u64) -> Owner {
+        match self.made.get(&guid) {
+            Some(made) => Owner::Made(made.clone()),
+            None if (1..=self.last_guid).contains(&guid) => Owner::Deleted,
+            None => Owner::Never,
+        }
+    }
+
+    /// The present name a High Scores page may show: `stored` for a character newer than this
+    /// index, nothing for a banned account's.
+    pub(super) fn name_on_a_board(&self, guid: u64, stored: &str, now: u64) -> Option<String> {
+        let Some(identity) = self.identities.get(&guid) else { return Some(stored.to_owned()) };
+        let banned = self.banned.get(&identity.account_id).is_some_and(|until| now < *until);
+        (!banned).then(|| identity.name.display())
+    }
 }
 
 impl OfflineStore {
@@ -54,7 +89,7 @@ impl OfflineStore {
     }
 
     /// The index of the store file as it is now; rebuilt only when the file changed.
-    fn index(&mut self) -> Option<Arc<OfflineIndex>> {
+    pub(super) fn index(&mut self) -> Option<Arc<OfflineIndex>> {
         let modified = fs::metadata(&self.accounts).ok()?.modified().ok()?;
         if let Some(index) = &self.index
             && index.modified == modified
@@ -84,10 +119,14 @@ impl OfflineStore {
                 },
             );
         }
+        let until = |id| Some((id, store.sanctions(id).banned_until?));
         let index = Arc::new(OfflineIndex {
             modified,
             by_name,
             identities,
+            banned: store.account_ids().filter_map(until).collect(),
+            made: store.characters().map(|record| (record.guid, made(&record.identity.creation))).collect(),
+            last_guid: store.last_character_guid(),
         });
         self.index = Some(Arc::clone(&index));
         Some(index)
@@ -837,6 +876,52 @@ mod tests {
         assert_eq!(route(&mut rig, 0, &add_request("Delta Fixture"))[0].3[3], 5);
     }
 
+    /// A board shows present names, hides a banned player until the ban ends, and forgets a
+    /// deleted character for good.
+    #[test]
+    fn a_board_follows_new_names_bans_and_deletions() {
+        if !test_support::bin_test_target("friends_") {
+            return;
+        }
+        use osfr_tools::account_store::AccountRole;
+        use osfr_tools::leaderboards::{Leaderboards, Question};
+        use osfr_tools::moderation::{Action, Command, run};
+        let rig = rig();
+        let (accounts, people) = store_with(&rig.scratch, &["Alpha", "Beta", "Gamma"]);
+        let [alpha, beta, gamma] = people[..] else { panic!() };
+        let change = |work: &dyn Fn(&mut AccountStore)| {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+            let mut store = AccountStore::load(&accounts).unwrap();
+            work(&mut store);
+            store.save(&accounts).unwrap();
+        };
+        change(&|store| store.set_account_role_offline(alpha.1, AccountRole::Admin).unwrap());
+        let mut offline = OfflineStore::new(accounts.clone(), rig.scratch.state());
+        let mut boards = Leaderboards::default();
+        for (score, (guid, _)) in (1..).zip([alpha, beta, gamma]) {
+            boards.record(91, guid, "Old Name", Some(score), None).unwrap();
+        }
+        let question = Question::parse(b"GET /leaderboard?leaderboardId=91 HTTP/1.1").unwrap();
+        let mut names = |boards: &mut Leaderboards| {
+            let index = offline.index().unwrap();
+            boards.settle(1_000, |guid| index.owner(guid)).unwrap();
+            let page = boards.page(&question, &[], |guid, stored| index.name_on_a_board(guid, stored, 1_000));
+            assert!(!page.contains("Old Name"), "{page}");
+            ["Alpha", "Beta", "Gamma"].map(|name| page.contains(&format!("name=\"{name} Fixture\"")))
+        };
+        assert_eq!(names(&mut boards), [true; 3]);
+        for (action, shown) in [(Action::Ban, false), (Action::Unban, true)] {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+            run(&accounts, alpha.1, &Command::for_account(action, beta.1, None).unwrap(), 1_000).unwrap();
+            assert_eq!(names(&mut boards), [true, shown, true]);
+        }
+        change(&|store| {
+            osfr_tools::account::delete_character(store, gamma.1, gamma.0);
+        });
+        assert_eq!(names(&mut boards), [true, true, false]);
+        assert!(!format!("{boards:?}").contains(&format!("{}: Best", gamma.0)), "nothing of a deleted character stays");
+    }
+
     /// After a restart only the target is online: their pop-up (saved as `pending_from`) is
     /// answered against the requester's list loaded from the store, so both lists change and
     /// both are saved. An entry whose requester no longer exists is dropped, not reopened.
@@ -910,5 +995,64 @@ mod tests {
         persist_social_changes(&before, &after).unwrap();
         let gamma_saved = SocialLists::load(&path_of(gamma), gamma_account, gamma).unwrap();
         assert!(gamma_saved.pending_from.is_empty());
+    }
+
+    /// The tournaments know every character by name, but no name of a banned one, and not at all one
+    /// that was deleted.
+    #[test]
+    fn the_card_events_learn_of_bans_and_deletions() {
+        if !test_support::bin_test_target("friends_") {
+            return;
+        }
+        use osfr_tools::account_store::AccountRole;
+        use osfr_tools::moderation::{Action, Command, run};
+        let rig = rig();
+        let (accounts, people) = store_with(&rig.scratch, &["Alpha", "Beta", "Gamma"]);
+        let [alpha, beta, gamma] = people[..] else { panic!() };
+        let change = |work: &dyn Fn(&mut AccountStore)| {
+            let mut store = AccountStore::load(&accounts).unwrap();
+            work(&mut store);
+            store.save(&accounts).unwrap();
+        };
+        change(&|store| store.set_account_role_offline(alpha.1, AccountRole::Admin).unwrap());
+        run(&accounts, alpha.1, &Command::for_account(Action::Ban, beta.1, None).unwrap(), 1_000).unwrap();
+        change(&|store| {
+            osfr_tools::account::delete_character(store, gamma.1, gamma.0);
+        });
+        let mut offline = OfflineStore::new(accounts.clone(), rig.scratch.state());
+        let index = offline.index().unwrap();
+        let known = card_matches::people(&index, 1_000);
+        let account = |guid| osfr_tools::card_service::account_id(guid);
+        assert_eq!(known.get(&account(alpha.0)), Some(&Some("Alpha Fixture".to_owned())));
+        assert_eq!(known.get(&account(beta.0)), Some(&None));
+        assert!(!known.contains_key(&account(gamma.0)));
+
+        // Without a timetable the file is cleaned too, and nothing else in it changes.
+        let book = rig.scratch.path().join("card_events.json");
+        let mut clean = || card_matches::follow_accounts(None, &book, Some(&mut offline));
+        clean().unwrap();
+        assert!(!book.exists());
+        let [one, two, three] = [alpha, beta, gamma].map(|(guid, _)| account(guid));
+        let prize = json!([{"session": 7, "place": 1, "coins": 500, "pack": 0}]);
+        let written = |three_too: bool| {
+            let met = if three_too { json!([two, three]) } else { json!([two]) };
+            let score = |met: &serde_json::Value| {
+                json!({"name": "Old Name", "points": 1, "wins": 1, "games": 2, "streak": 0, "met": met, "beaten": met})
+            };
+            let mut scores = json!({one.to_string(): score(&met), two.to_string(): score(&json!([one]))});
+            let mut owed = json!({one.to_string(): prize, two.to_string(): prize});
+            if three_too {
+                scores[three.to_string()] = score(&json!([one]));
+                owed[three.to_string()] = prize.clone();
+            }
+            json!({"session": 7, "scores": scores, "closed": false, "season": 1, "ratings": {}, "owed": owed})
+        };
+        fs::write(&book, written(true).to_string()).unwrap();
+        clean().unwrap();
+        let saved: serde_json::Value = serde_json::from_slice(&fs::read(&book).unwrap()).unwrap();
+        assert_eq!(saved, written(false));
+        fs::write(&book, "{").unwrap();
+        assert!(clean().is_err());
+        assert_eq!(fs::read(&book).unwrap(), b"{", "a file that can't be read is left alone");
     }
 }

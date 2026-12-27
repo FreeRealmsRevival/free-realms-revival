@@ -128,6 +128,25 @@ impl OpeningWorld {
         bytes
     }
 
+    /// The page a prop opens in the client. Hero's Journal opens the journal itself, as in the
+    /// original tutorial: 107/5 `FirstTimeEventScriptPacket` (reader `00c88940`: u16, u8, string,
+    /// i32 count of parameters, i32 event id, u8 clear flag) names an `object.method` that
+    /// `00c893f0` calls. The tutorial's own callbacks also lock the hotkeys and the book's close
+    /// button, so this names the `StoryBook.Show` they all call. Event -1 without the clear flag
+    /// leaves the first-time events alone (`00c89270`). (R)
+    pub fn page(actor: &OpeningActor) -> Option<Vec<u8>> {
+        const SCRIPT: &[u8] = b"StoryBook.Show";
+        (actor.definition_id == crate::opening::HEROS_JOURNAL).then(|| {
+            let mut bytes = vec![107, 0, 5];
+            bytes.extend((SCRIPT.len() as u32).to_le_bytes());
+            bytes.extend(SCRIPT);
+            bytes.extend(0i32.to_le_bytes());
+            bytes.extend((-1i32).to_le_bytes());
+            bytes.push(0);
+            bytes
+        })
+    }
+
     pub fn menu(actor: &OpeningActor) -> Vec<u8> {
         let mut bytes = vec![26, 0, 9, 0];
         bytes.extend(actor.guid.to_le_bytes());

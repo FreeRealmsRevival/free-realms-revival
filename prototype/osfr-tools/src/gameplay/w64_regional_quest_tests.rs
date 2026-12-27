@@ -583,11 +583,31 @@ fn offer_test_game(dev_tools: bool) -> (Gameplay, CharacterState) {
 #[test]
 fn journal_requests_route_through_the_npc_quest_engine() {
     let (mut game, character) = offer_test_game(false);
+    let mut forged = vec![47, 0, 12];
+    forged.extend(999_999i32.to_le_bytes());
+    let closed = [&[194, 0, 4, 9, 0, 0, 0][..], b"StoryBook", &[4, 0, 0, 0], b"Hide", &[0; 4]].concat();
+    let fill = crate::base_ui::execute_script(
+        "QuestHelper.PopulateHelper",
+        &[INTRODUCE_YOURSELF_ID as i32],
+    )
+    .unwrap();
+    // Filling the panel hides Take Me There, so the minimap must show it again afterwards.
+    let button = crate::base_ui::execute_script("MiniMap.SetObjectiveTarget", &[]).unwrap();
+    // What closing the journal tells the quest panel after a page selected a quest not held.
+    let read_journal = |game: &mut Gameplay| -> Vec<Vec<u8>> {
+        game.handle_in_world(&forged, &character, 1_004).unwrap();
+        let out = game.handle_in_world(&closed, &character, 1_004).unwrap();
+        out.replies.into_iter().filter(|p| p.starts_with(&[47, 0, 7])).collect()
+    };
+    assert!(read_journal(&mut game).is_empty(), "no quest at all");
     let mut accept = vec![49, 0, 2, 0, 0, 0];
     accept.extend((INTRODUCE_YOURSELF_ID as i32).to_le_bytes());
     accept.push(1);
     game.handle_in_world(&accept, &character, 1_005).unwrap();
     let state = |game: &Gameplay| game.npc_quests.as_ref().unwrap().state().clone();
+
+    assert_eq!(state(&game).selected_quest_id, None);
+    assert_eq!(read_journal(&mut game), [fill.clone(), button.clone()], "nothing tracked: the first active quest");
 
     // 47/12 selects the owned active quest and the state is marked for saving.
     let mut select = vec![47, 0, 12];
@@ -599,8 +619,6 @@ fn journal_requests_route_through_the_npc_quest_engine() {
     // An id the player does not hold changes nothing and gets the tracked quest back (the
     // journal asks for the chapter quest it shows); a malformed one is an error.
     let before = state(&game);
-    let mut forged = vec![47, 0, 12];
-    forged.extend(999_999i32.to_le_bytes());
     let out = game.handle_in_world(&forged, &character, 1_007).unwrap();
     let back = crate::base_ui::execute_script(
         "QuestHelper.setHelperCurrentQuest",
@@ -608,6 +626,15 @@ fn journal_requests_route_through_the_npc_quest_engine() {
     );
     assert!(!out.changed);
     assert_eq!(out.replies, [back.unwrap()]);
+    assert_eq!(state(&game), before);
+
+    // Closing the journal fills the panel with the tracked quest, once, and only after that.
+    let out = game.handle_in_world(&closed, &character, 1_007).unwrap();
+    assert_eq!(out.replies, [fill, button]);
+    assert!(game.handle_in_world(&closed, &character, 1_007).unwrap().replies.is_empty());
+    game.handle_in_world(&forged, &character, 1_007).unwrap();
+    game.handle_in_world(&select, &character, 1_007).unwrap();
+    assert!(game.handle_in_world(&closed, &character, 1_007).unwrap().replies.is_empty());
     assert_eq!(state(&game), before);
     assert!(
         game.handle_in_world(&[47, 0, 12, 1, 0, 0], &character, 1_008)

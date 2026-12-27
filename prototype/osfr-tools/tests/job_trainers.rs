@@ -42,17 +42,22 @@ use job_playtest::{
 const CRATE: &str = env!("CARGO_MANIFEST_DIR");
 /// The four jobs today's features need: Miner, Chef, Fisherman, Kart Driver.
 const PRIORITY: [i32; 4] = [14, 45, 137, 48];
-/// Jobs whose extra `jobs.json` trainers get no row (T893): Pet Trainer has no profile row in
-/// `profiles.json` (a row naming it would not load), Brawler is unlocked from the start (a Learn
-/// menu would only ever refuse), and the client names only Sam Potts for Card Duelist.
-const NO_TRAINER_ROWS: [i32; 3] = [121, 43, 120];
+/// Jobs whose extra `jobs.json` trainers get no row (T893): Brawler is unlocked from the start (a
+/// Learn menu would only ever refuse), and the client names only Sam Potts for Card Duelist.
+const NO_TRAINER_ROWS: [i32; 2] = [43, 120];
 /// (NPC, job) pairs `jobs.json` lists that stay without a row: `card_duelist_trainer.rs` pins
 /// Garrison Gold's whole menu to Talk, so his Demo Derby Driver row waits for the Card Duelist call.
 /// Soccer Star: the build guide says Manager Landon is the only trainer that starts the job; Fred
 /// Futbol sells the gear and Coach Eddie runs the team, so `jobs.json` listing them gets no row.
 /// Archer: the wiki and the client both name only Lugabow as the one who starts the job (locale
 /// 4230418877). Bullseye and Bowman Bilter hold the later level checks of an Archer's quest line.
-const LEFT_OUT: [(u64, i32); 5] = [
+/// Pet Trainer: only the three junior trainers start the job; the other five teach its later tricks.
+const LEFT_OUT: [(u64, i32); 10] = [
+    (9_000_000_184, 121),
+    (9_000_000_231, 121),
+    (9_000_000_228, 121),
+    (9_000_000_153, 121),
+    (9_000_000_130, 121),
     (9_600_000_003, 35),
     (9_000_000_029, 35),
     (9_000_000_094, 49),
@@ -212,10 +217,13 @@ fn extra_rows() -> Vec<Value> {
     json["records"].as_array().unwrap().clone()
 }
 
-/// The existing "must be drawn in game" rule: the regional row is data-backed, or an
-/// `npc_spawns_extra` spawn with a real model binds the same content key (T201 Dewey).
+/// The "must be drawn in game" rule: the regional row is data-backed, or an `npc_spawns_extra`
+/// spawn with a real model binds the same content key (T201 Dewey), or the row stands at its
+/// area's anchor and has a body, a model and a name (`world.rs`, `drawn`).
 fn is_drawn(extras: &[Value], npc: &Value, trainer: &Trainer) -> bool {
+    let some = |field: &str| npc[field].as_u64().is_some_and(|id| id > 0);
     npc["placement"] == "legacy_data"
+        || (npc["placement"] == "poi_anchor" && some("model_id") && some("name_string_id"))
         || extras.iter().any(|row| {
             row["content_key"].as_u64() == Some(trainer.npc)
                 && row["model_id"].as_u64().is_some_and(|model| model > 0)
@@ -857,7 +865,7 @@ fn an_ordinary_player_learns_each_trainers_job_once_and_only_switches_to_a_compl
             );
         } else {
             assert!(
-                said(&selected_bodies, "outfit is missing"),
+                said(&selected_bodies, "outfit needs a chest item"),
                 "{}: selection refusal: {}",
                 trainer.job,
                 String::from_utf8_lossy(&selected_bodies.concat())
@@ -938,7 +946,7 @@ fn every_listed_trainer_of_every_job_has_a_learn_row_with_the_jobs_label_and_pre
             }
         }
     }
-    assert_eq!(jobs_with_rows, 13, "every job with trainer rows is covered");
+    assert_eq!(jobs_with_rows, 14, "every job with trainer rows is covered");
 }
 
 /// T893, one gateway run per job: the last row of each job whose trainer the world draws offers
@@ -952,14 +960,14 @@ fn every_added_trainer_teaches_its_job_through_the_ordinary_frame_path() {
     let profiles = Profiles::load(&content.0, None).unwrap();
     let mut last_drawn = std::collections::BTreeMap::new();
     for trainer in trainers(&content) {
-        if is_drawn(&extras, npc(&npcs, trainer.npc), &trainer) {
+        if is_drawn(&extras, npc(&npcs, trainer.npc), &trainer) && !trainer.source.contains(DORMANT) {
             last_drawn.insert(trainer.profile, trainer);
         }
     }
     assert_eq!(
         last_drawn.len(),
-        14,
-        "12 jobs with added trainers plus 2 with original rows only (Soccer Star)"
+        15,
+        "13 jobs with added trainers plus 2 with original rows only (Soccer Star)"
     );
     for trainer in last_drawn.values() {
         let position = trainer_position(&npcs, trainer);
@@ -1071,7 +1079,7 @@ fn selecting_an_unlocked_job_without_an_outfit_is_refused_atomically() {
     );
     let bodies = bodies(&refused);
     assert!(
-        said(&bodies, "outfit is missing"),
+        said(&bodies, "outfit needs a chest item"),
         "{}",
         String::from_utf8_lossy(&bodies.concat())
     );
@@ -1158,7 +1166,7 @@ fn gateway_refusals_leave_the_save_untouched() {
     assert!(
         said(
             &bodies(&refused),
-            "Finish the active activity before interacting."
+            "Finish what you are doing first."
         ),
         "{}",
         String::from_utf8_lossy(&refused.replies.concat())
@@ -1177,7 +1185,7 @@ fn gateway_refusals_leave_the_save_untouched() {
     let refused = choose(&mut gateway, smith.npc, 2, 2_700).unwrap();
     assert!(said(
         &bodies(&refused),
-        "Finish the active activity before interacting."
+        "Finish what you are doing first."
     ));
     assert!(!refused.state_changed && !refused.gameplay_changed);
     assert_eq!(gameplay_json(&gateway), before);

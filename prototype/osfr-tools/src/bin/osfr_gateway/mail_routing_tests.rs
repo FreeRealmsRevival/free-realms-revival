@@ -347,7 +347,7 @@ impl Rig {
         text: &str,
     ) -> (admin::JobView, BTreeMap<SessionKey, Vec<Vec<u8>>>) {
         let staged = self.command(staff, text);
-        assert!(!said(&staged, "Cannot") && !said(&staged, "Usage"), "{text}");
+        assert!(!said(&staged, "Can't") && !said(&staged, "Usage"), "{text}");
         let mut told = self.step();
         let view = wait(job_of(&told[&staff]));
         for (key, messages) in self.step() {
@@ -398,7 +398,7 @@ fn g2_mail_to_one_online_player_notifies_and_reads_back() {
     // The slash form, for a client that sends it, reads the same mailbox, now read.
     let again = rig.command(pip, "/mail");
     assert!(said(&again, "Mail 1 of 1: \"Welcome\""));
-    assert!(said(&rig.command(pip, "realm mail 2"), "that was the last"));
+    assert!(said(&rig.command(pip, "realm mail 2"), "That was the last one"));
     // Nothing more to tell on later ticks.
     assert!(!said(&rig.step()[&pip], "new messages"));
 }
@@ -493,11 +493,11 @@ fn g2_mail_attachment_is_claimed_once_and_a_full_bag_refuses() {
     assert_eq!(rig.gameplay(oz).inventory_state().items.len(), osfr_tools::inventory::MAX_ITEMS);
     let (oz_coins, oz_items) = (rig.coins(oz), rig.count(oz, STACKABLE));
     let refused = rig.command(oz, "realm mail claim 1");
-    assert!(said(&refused, "Cannot claim this mail: inventory is full."), "{refused:?}");
+    assert!(said(&refused, "Can't claim this mail: inventory is full."), "{refused:?}");
     assert_eq!((rig.coins(oz), rig.count(oz, STACKABLE)), (oz_coins, oz_items));
     assert!(!files.mail(OZ)[0].claimed, "the letter keeps its attachment");
     // And an unclaimed letter cannot be deleted away.
-    assert!(said(&rig.command(oz, "realm mail delete 1"), "claim that message's attachments"));
+    assert!(said(&rig.command(oz, "realm mail delete 1"), "claim what's attached to that message"));
     assert_eq!(files.mail(OZ).len(), 1);
     // Room again: the same letter claims.
     rig.swap_gameplay(oz, own);
@@ -593,7 +593,7 @@ fn g2_mail_mass_send_never_stalls_the_tick() {
     let ada = rig.join(ADA);
     rig.step();
     let staged = rig.command(ada, "realm mail everyone | Hello all | One letter each.");
-    assert!(!said(&staged, "Cannot"));
+    assert!(!said(&staged, "Can't"));
     let started = Instant::now();
     let told = rig.step();
     let job = job_of(&told[&ada]);

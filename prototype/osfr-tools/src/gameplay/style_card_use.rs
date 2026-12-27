@@ -110,11 +110,11 @@ impl Gameplay {
             }))
         };
         let Some(tables) = self.style_cards.tables.clone() else {
-            return refuse("Style cards are not available on this server.");
+            return refuse("Style cards aren't available on this server.");
         };
         // No identity applied and no saved look: nothing to restyle yet.
         let Some(look) = self.look() else {
-            return refuse("Your character's look is not ready yet.");
+            return refuse("Your character's look isn't ready yet. Try again in a moment.");
         };
         let items = &self.inventory.state().items;
         let owned = match request {
@@ -133,7 +133,7 @@ impl Gameplay {
             ..
         }) = owned
         else {
-            return refuse("You do not have that style card.");
+            return refuse("You don't have that style card.");
         };
         let card = match self
             .inventory
@@ -146,7 +146,7 @@ impl Gameplay {
         };
         // (R) The same gate as starting an activity, except inside the player's own lot.
         if self.blocks(|gates| gates.style_card) {
-            return refuse("Finish what you are doing before using a style card.");
+            return refuse("Finish what you are doing before you use a style card.");
         }
         let record = match card.record(&look, &*tables, item_id) {
             Ok(record) => record,

@@ -135,7 +135,7 @@ mod tests {
         let before = game.state();
         let blocked = game.handle_in_world(&answer(Action::Sort, 376), &character, 1_500).unwrap();
         assert!(!blocked.changed);
-        assert!(blocked.replies.contains(&chat::system("Equip your Postman outfit before starting this game.")));
+        assert!(blocked.replies.contains(&chat::system("Put on your Postman outfit before you start this game.")));
         assert!(!blocked.replies.iter().any(|p| p.starts_with(&[39, 0, 16])));
         assert!(!game.mail_sorting.as_ref().unwrap().active());
         assert_eq!(game.state().profiles, before.profiles);

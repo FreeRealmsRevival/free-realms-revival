@@ -125,13 +125,13 @@ impl Found {
     pub fn unreadable_line(&self, limits: &Limits) -> Option<String> {
         let line = match self.unreadable {
             0 => return None,
-            1 => "1 report cannot be read. It is still in the file.".into(),
-            many => format!("{many} reports cannot be read. They are still in the file."),
+            1 => "1 report can't be read. It's still in the file.".into(),
+            many => format!("{many} reports can't be read. They're still in the file."),
         };
         if self.unreadable_bytes + limits.longest() <= limits.most_bytes {
             return Some(line);
         }
-        Some(line + " The file is full of such lines, so new reports are lost. Repair or delete them in player-reports.jsonl.")
+        Some(line + " The file has too many unreadable lines, so new reports aren't being saved. Repair or delete those lines in player-reports.jsonl.")
     }
 }
 
@@ -177,17 +177,17 @@ impl Report {
     /// restored backup its number too, so only the account counts. `None`: the account file cannot be read.
     pub fn today(&self, now: Option<&[Owned]>) -> String {
         if self.about_account == 0 {
-            return "The server does not know the account.".into();
+            return "The server doesn't know which account it was.".into();
         }
         let Some(now) = now else {
-            return format!("Account {}. The accounts of this world cannot be read, so its characters are not known.", self.about_account);
+            return format!("Account {}. Can't read this world's accounts, so its characters aren't known.", self.about_account);
         };
         let theirs = || now.iter().filter(|one| one.account == self.about_account).map(|one| &one.character);
         let list: Vec<_> = theirs().map(|one| format!("{} (number {})", plain(&one.name), one.character)).collect();
-        let gone = if theirs().any(|one| one.character == self.about.character) { "" } else { "That character is deleted. " };
+        let gone = if theirs().any(|one| one.character == self.about.character) { "" } else { "That character was deleted. " };
         match list.len() {
-            0 => format!("{gone}Account {} has no character now.", self.about_account),
-            _ => format!("{gone}Account {} has now: {}.", self.about_account, list.join(", ")),
+            0 => format!("{gone}Account {} doesn't have a character now.", self.about_account),
+            _ => format!("{gone}Account {} now has: {}.", self.about_account, list.join(", ")),
         }
     }
 }

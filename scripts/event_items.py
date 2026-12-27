@@ -224,7 +224,7 @@ SPEC = [
     # ----------------------------------------------------------------------------------- Summer Camp
     *make(SC, [96], 72315, BOX, desc=0, icon=4155, note="bag container (R): the four Doggy Lobster pieces 11027-11030"),
     # ------------------------------------------------------------------------------------ Child's Play
-    *make(CP, [6], 6856, VANITY, desc=6857, icon=6990, model="babypenguin_m.adr", tex="holidaysweater", pet="babypenguin_m.adr"),
+    *make(CP, [6], 6856, VANITY, desc=6857, icon=6990, model="babypenguin_m.adr", tex="penguin_holidaysweater", pet="babypenguin_m.adr"),
     *make(CP, [7], 2658, VANITY, desc=2659, icon=5927, model="unicorn_f.adr", tex="", pet="unicorn_f.adr",
           note="client body unicorn_f_childsplay2011.adr has no pets.json model row; drawn as unicorn_f (R)"),
     *make(CP, [8], 9297, "L18092", icon=8135),

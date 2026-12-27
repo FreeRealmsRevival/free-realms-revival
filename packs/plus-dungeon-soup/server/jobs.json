@@ -1,0 +1,12 @@
+{
+ "records": [
+  {
+   "id": "adventurer",
+   "quest_ids": {
+    "$append": [
+     4130002
+    ]
+   }
+  }
+ ]
+}

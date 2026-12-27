@@ -49,7 +49,7 @@ const MID_F1: u64 = 131_000_102_013;
 
 /// The one fixed refusal line for a reward the wallet or active job cannot
 /// take. `(R)` text: no recovered client locale row names it.
-const REWARD_REFUSED: &str = "This reward, any prize item and any chance drop it carried were not granted: your coin balance or active job is at its limit.";
+const REWARD_REFUSED: &str = "You didn't get this reward or its items because you can't hold more coins or your current job can't earn more XP.";
 
 /// A field actor with no power-up table: only the kill reward path is used.
 fn actor(guid: u64, definition_id: i32, level: u32, position: [f32; 3], max_health: u32) -> Value {

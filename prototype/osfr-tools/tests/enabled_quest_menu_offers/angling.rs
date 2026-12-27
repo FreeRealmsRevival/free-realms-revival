@@ -44,7 +44,7 @@ static WATERS: LazyLock<Waters> = LazyLock::new(|| {
             .iter()
             .find(|a| a["key"] == spot["area"])
             .unwrap();
-        for key in ["fish", "junk"]
+        for key in ["fish", "junk", "treasure"]
             .into_iter()
             .flat_map(|k| area[k].as_array().into_iter().flatten())
         {
@@ -129,8 +129,27 @@ fn fishing_trips_pay_their_quests_only_for_the_requested_catches() {
 }
 
 impl Client {
-    fn cast_for_item(&mut self, timing: [u64; 4]) -> i32 {
-        let cast = self.send(cast_at(ROD, self.at.position, 8.0)).unwrap();
+    /// Stand ten metres from the first school and aim at the middle of it, where it was last seen.
+    fn aim_at_school(&mut self) -> [f32; 3] {
+        let mut seen = [0.0; 3];
+        // The first look finds the school; the second, from the new place, moves the angler too.
+        for _ in 0..2 {
+            self.now += 1_000;
+            let out = self.game.tick(&self.at, self.now).unwrap();
+            let packet = out.replies.iter().find(|p| p.starts_with(&[138, 0, 13, 0])).expect("a school moves");
+            let ServerPacket::UpdateSchool { position, .. } =
+                ServerPacket::decode_known(Sub::UpdateSchool, &packet[4..]).unwrap()
+            else {
+                unreachable!()
+            };
+            seen = [position.x, position.y, position.z];
+            self.at.position = [seen[0] - 10.0, seen[1] + 1.0, seen[2]];
+        }
+        seen
+    }
+
+    fn cast_for_item(&mut self, target: [f32; 3], timing: [u64; 4]) -> i32 {
+        let cast = self.send(cast_at(ROD, target, 0.0)).unwrap();
         assert!(cast.replies.iter().any(|p| p.starts_with(&[138, 0, 18, 0])));
         let [bite, hook, pull, landed] = timing;
         let start = self.now;
@@ -209,6 +228,7 @@ impl Client {
         for stack in &self.game.inventory_state().items {
             *held.entry(stack.definition_id).or_default() += stack.count;
         }
+        let perfect = step.get("require").is_some();
         let mut attempts = 0;
         let mut soggy = 0;
         let mut last_credit = 0;
@@ -221,7 +241,15 @@ impl Client {
                 "quest {}: hole {game} stuck at {progress}/{total} for {step}",
                 q.id
             );
-            let item = self.cast_for_item(timing);
+            // The first cast goes into open water and must not count as a perfect one.
+            let aimed = perfect && attempts > 1;
+            let target = if aimed {
+                self.aim_at_school()
+            } else {
+                let [x, y, z] = self.at.position;
+                [x + 8.0, y, z]
+            };
+            let item = self.cast_for_item(target, timing);
             soggy += u32::from(item == 68002);
             let expected = held.entry(item).or_default();
             *expected += 1;
@@ -230,7 +258,8 @@ impl Client {
                 *expected,
                 "banner item {item}"
             );
-            if step["kind"] == "finish_minigame"
+            if aimed
+                || step["kind"] == "finish_minigame" && !perfect
                 || alternatives(step).iter().any(|a| a["item_id"] == item)
             {
                 progress += 1;

@@ -98,7 +98,7 @@ fn verified_owner_roles_persist_and_online_demotion_is_immediate() {
         Some(AccountRole::Builder)
     );
     let refused = send(&mut gateway, "realm role 2 player");
-    assert!(refused.replies.iter().any(|p| String::from_utf8_lossy(p).contains("not saved")));
+    assert!(refused.replies.iter().any(|p| String::from_utf8_lossy(p).contains("Couldn't save")));
     assert_eq!(gateway.role(), AccountRole::Admin);
     assert_eq!(AccountStore::load(&path).unwrap().account_role(2), Some(AccountRole::Admin));
 
@@ -181,7 +181,7 @@ fn player_and_builder_refusals_cover_every_tool_route() {
                 .flat_map(|p| p.iter().copied())
                 .collect::<Vec<_>>();
             assert!(
-                String::from_utf8_lossy(&text).contains("Cannot do that"),
+                String::from_utf8_lossy(&text).contains("Can't do that"),
                 "{role:?}: {command}"
             );
             assert_eq!(game.state(), before, "{role:?}: {command}");
@@ -225,7 +225,7 @@ fn builder_tools_admin_cheats_and_feature_switch_are_independent() {
                 .flat_map(|p| p.iter().copied())
                 .collect::<Vec<_>>();
             assert_eq!(
-                !String::from_utf8_lossy(&text).contains("Cannot do that"),
+                !String::from_utf8_lossy(&text).contains("Can't do that"),
                 allowed,
                 "{role:?}: {command}"
             );

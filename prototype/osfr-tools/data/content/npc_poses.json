@@ -3397,6 +3397,42 @@
       "name": "Lost Kitten",
       "keep_height": "Quest pickup 729 sits in wheelbarrow 1254787642, not on the ground under its tray.",
       "source": "(R) Little Lost Kitten walkthrough, fourth search at Farmer Murglot’s patch."
+    },
+    {
+      "guid": 100000033139,
+      "name": "Wounded Bixie",
+      "animation_id": 1152,
+      "source": "Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33139: Animation 1152, com_death_static_01 of AnimationTypes.xml"
+    },
+    {
+      "guid": 100000033140,
+      "name": "Wounded Bixie",
+      "animation_id": 1152,
+      "source": "Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33140: Animation 1152, com_death_static_01 of AnimationTypes.xml"
+    },
+    {
+      "guid": 100000033141,
+      "name": "Wounded Bixie",
+      "animation_id": 1152,
+      "source": "Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33141: Animation 1152, com_death_static_01 of AnimationTypes.xml"
+    },
+    {
+      "guid": 100000033142,
+      "name": "Wounded Bixie",
+      "animation_id": 1152,
+      "source": "Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33142: Animation 1152, com_death_static_01 of AnimationTypes.xml"
+    },
+    {
+      "guid": 100000033144,
+      "name": "Wounded Bixie",
+      "animation_id": 1152,
+      "source": "Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33144: Animation 1152, com_death_static_01 of AnimationTypes.xml"
+    },
+    {
+      "guid": 100000033145,
+      "name": "Wounded Bixie",
+      "animation_id": 1152,
+      "source": "Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33145: Animation 1152, com_death_static_01 of AnimationTypes.xml"
     }
   ],
   "props": [

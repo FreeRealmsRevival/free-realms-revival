@@ -29,6 +29,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 mod admin_move;
 mod application_preload;
 mod companions;
+mod duel;
 mod encounter_join;
 mod group_arena;
 mod staff;
@@ -582,6 +583,8 @@ fn application_handler(body: &[u8]) -> &'static str {
         (Some(41), Some(109 | 122 | 124)) => "encounter",
         // T440: the answer to a group encounter invite; the host routes it after the commit.
         (Some(41), Some(103)) => "encounter_invite",
+        // The answer to a duel question; the host routes it after the commit too.
+        (Some(41), Some(105)) => "duel",
         (Some(42), Some(6 | 9)) => "item_bar",
         (Some(42), Some(15 | 16)) => "item_use",
         (Some(35), Some(33)) => "consumable_effects",
@@ -1829,7 +1832,7 @@ impl Gateway {
                                 .is_some()
                         {
                             outcome.replies.push(wrapped(&crate::chat::system(
-                                "Cannot do that: a GM holds you here.",
+                                "Can't do that: a GM is keeping you here.",
                             )));
                             continue;
                         }

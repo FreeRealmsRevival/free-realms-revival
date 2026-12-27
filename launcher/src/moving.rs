@@ -5,7 +5,7 @@
 use super::{own_world::Own, *};
 use osfr_launcher::{age, bring::Making, local};
 use savesync::{
-    Access, Backup, Error, Sheet, Times, World,
+    Access, Copied, Error, Sheet, Times, World,
     nearby::{Event, Incoming, Offer},
 };
 use std::cell::RefCell;
@@ -19,13 +19,13 @@ const HERE: &str = if cfg!(target_os = "macos") { "Mac" } else { "computer" };
 /// Of a list of characters, in a line.
 const SHOWN: usize = 6;
 
-/// Players see the two buttons of this page: `true` once the phone app can be downloaded. Until then only
-/// development builds and tests do. Earlier worlds goes with it, because only a phone's world makes one.
+/// Players see the button for the phone: `true` once the phone app can be downloaded. Until then only
+/// development builds and tests do.
 const PHONE_APP_IS_OUT: bool = false;
 const SHOWN_TO_PLAYERS: bool = PHONE_APP_IS_OUT || cfg!(any(debug_assertions, test));
 
 const TITLE: &str = "Continue on your phone";
-const EARLIER: &str = "Earlier worlds";
+const EARLIER: &str = "Restore a backup";
 const CLOSE: &str = "Close";
 const NEW_CODE: &str = "New code";
 const COPY: &str = "Copy code";
@@ -159,15 +159,18 @@ impl Launcher {
         self.approved = self.launcher_dir.as_deref().and_then(|root| LocalSettings::packaged(root).approved());
     }
 
+    /// A game or a server of this window runs, starts or still saves.
+    pub(crate) fn playing(&self) -> bool {
+        let game = self.child.is_some() || self.pending.is_some();
+        game || self.local.is_some() || self.pending_local.is_some() || self.stopping.is_some()
+    }
+
     /// Under the cards of the Host page, while the world is only the player's own.
     pub(crate) fn moving_buttons(&mut self, ui: &mut egui::Ui) {
-        if !SHOWN_TO_PLAYERS {
-            return;
-        }
-        let playing = self.child.is_some() || self.pending.is_some();
-        let playing = playing || self.local.is_some() || self.pending_local.is_some() || self.stopping.is_some();
+        let playing = self.playing();
         let ready = !playing && self.server_job.is_none() && !self.moving.busy() && !self.update_installing() && self.launcher_dir.is_some();
-        for (label, width, task) in [(TITLE, 260.0, Task::Phone), (EARLIER, 170.0, Task::Earlier)] {
+        let phone = SHOWN_TO_PLAYERS.then_some((TITLE, 260.0, Task::Phone));
+        for (label, width, task) in phone.into_iter().chain([(EARLIER, 220.0, Task::Earlier)]) {
             if theme::button(ui, &self.art, label, Vec2::new(width, 44.0), ready, theme::ButtonSkin::Standard).clicked() {
                 self.start_moving(ui.ctx(), task);
             }
@@ -175,9 +178,9 @@ impl Launcher {
         let text = if playing {
             "Close the game first. Your world is saved when it closes."
         } else if self.server_job.is_some() {
-            "The game server is being checked. Wait a moment."
+            "Checking the game server. This only takes a moment."
         } else {
-            "Take your own world to your phone, and bring it back."
+            "The launcher backs up your world before every update. Here you can go back to one of those backups."
         };
         ui.label(RichText::new(text).color(Color32::WHITE));
     }
@@ -187,7 +190,7 @@ impl Launcher {
         if !LocalSettings::packaged(&root).missing().is_empty() {
             // Its tools look at every world that comes in, and its content names jobs and levels.
             self.start_server_job(true);
-            self.moving.screen = Some(Screen::Wait("The launcher gets the game server first. This happens once and can take some minutes.".into()));
+            self.moving.screen = Some(Screen::Wait("Downloading the game server first. You only need to do this once, and it can take a few minutes.".into()));
             self.moving.after_server = Some(task);
             return;
         }
@@ -233,7 +236,7 @@ impl Launcher {
             }
             self.moving.job = None;
             if let Some(Screen::Wait(_) | Screen::Code { .. } | Screen::Question(..)) = self.moving.screen {
-                self.moving.screen = Some(Screen::Said(vec!["That stopped before it was done. Try again.".into()], false));
+                self.moving.screen = Some(Screen::Said(vec!["That stopped before it was finished. Try again.".into()], false));
             }
         } else if self.moving.busy() {
             ctx.request_repaint_after(Duration::from_millis(250));
@@ -295,7 +298,7 @@ impl Launcher {
                 ctx.request_repaint_after(Duration::from_millis(500));
                 let left = until.saturating_duration_since(Instant::now()).as_secs();
                 let pressed = self.dialog(ctx, "rd-move-code", Vec2::new(700.0, 620.0), TITLE, &[(COPY, 150.0, true), new_code, close], |ui| {
-                    white(ui, "Open Free Realms on your phone, tap Continue from my PC, and point it at this code.");
+                    white(ui, "Open Free Realms on your phone, tap Continue from my PC, then point your camera at this code.");
                     ui.vertical_centered(|ui| {
                         // Whole pixels for each square keep the edges sharp.
                         let (squares, scale) = (picture.size()[0] as f32, ui.ctx().pixels_per_point());
@@ -311,7 +314,7 @@ impl Launcher {
                 });
                 if pressed == Some(COPY) {
                     ctx.copy_text(code.to_string());
-                    note = "The code is copied. On your phone choose Enter the code. Send it to nobody else.";
+                    note = "Code copied. On your phone, tap Enter code. Don't share it with anyone.";
                 }
                 (Screen::Code { picture, code, until, note }, pressed.filter(|pressed| *pressed != COPY))
             }
@@ -350,9 +353,9 @@ impl Launcher {
                         white(ui, &said);
                     }
                     white(ui, if list.is_empty() {
-                        "There are none yet. When a world from your phone takes the place of yours, yours is kept here."
+                        "No backups yet. The launcher makes one before it updates your world."
                     } else {
-                        "You can go back to one of these. Your present world is then kept here too."
+                        "You can go back to any of these. The launcher asks you first and saves your current world here too."
                     });
                     for kept in &list {
                         ui.separator();
@@ -364,14 +367,14 @@ impl Launcher {
                                 theme::button(ui, &self.art, label, Vec2::new(width, 40.0), true, theme::ButtonSkin::Standard).clicked()
                             };
                             if sure.as_ref() == Some(&kept.name) {
-                                if button("Delete for good", 180.0) {
+                                if button("Delete forever", 180.0) {
                                     next = Some(Task::Delete(kept.name.clone()));
                                 }
                                 if button("Don't delete", 150.0) {
                                     sure = None;
                                 }
                             } else {
-                                if button("Go back to this", 180.0) {
+                                if button("Restore", 130.0) {
                                     next = Some(Task::Restore(kept.name.clone()));
                                 }
                                 if button("Delete", 110.0) {
@@ -410,6 +413,8 @@ impl Launcher {
             question.seen = 0.0; // other line breaks
         }
         let size = question.size.min(room);
+        // A yes counts from the frame after the last warning: before that nobody can have seen it.
+        let read = question.read;
         let (pressed, needed) = self.dialog_frame(ctx, "rd-move-question", size, &question.title, |ui| {
             let start = ui.available_height();
             let part = |ui: &mut egui::Ui, name: &str, height: f32, lines: &[String], color: Color32| {
@@ -434,12 +439,15 @@ impl Launcher {
                 ui.separator();
             }
             let worlds = part(ui, "worlds", ui.available_height() - 60.0, &question.lines, Color32::WHITE);
-            buttons.iter_mut().for_each(|(_, _, ready)| *ready |= question.read);
+            buttons.iter_mut().for_each(|(_, _, ready)| *ready |= read);
             let pressed = self.dialog_buttons(ui, buttons);
             (pressed, size.y + hidden(&warnings).max(0.0) + hidden(&worlds).max(0.0))
         });
         if needed > question.size.y + 0.5 {
             question.size.y = needed;
+            ctx.request_repaint();
+        }
+        if question.read != read {
             ctx.request_repaint();
         }
         pressed
@@ -448,11 +456,11 @@ impl Launcher {
 
 fn network() -> &'static str {
     if osfr_launcher::on_wine() {
-        "Your phone must be on the same Wi-Fi. If your computer asks about the network, allow the launcher."
+        "Your phone must be on the same Wi-Fi. If your computer asks about network access, allow it for the launcher."
     } else if cfg!(windows) {
         "Your phone must be on the same Wi-Fi. If Windows asks, allow the launcher on private networks."
     } else if cfg!(target_os = "macos") {
-        "Your phone must be on the same Wi-Fi. If your Mac asks about the network, allow the launcher."
+        "Your phone must be on the same Wi-Fi. If your Mac asks to find devices on your network, allow it."
     } else {
         "Your phone must be on the same Wi-Fi."
     }
@@ -464,10 +472,10 @@ fn work(root: &Path, task: Task, stop: &AtomicBool, tell: &dyn Fn(Note)) -> Resu
     let turn = osfr_launcher::bring::starting(root, false)?;
     let own = Own::of(root)?;
     if own.version.is_none() {
-        return Err("This game server does not say which release it is, so it cannot move a world. PLAY works as before.".into());
+        return Err("Can't move a world with this game server, because it doesn't say which version it is. You can still play.".into());
     }
     if own.version.is_some_and(|version| version < FIRST_SERVER) {
-        return Err("Your game server is too old for this. Open the launcher while you are online: it updates the server by itself. Then try again.".into());
+        return Err("Your game server is too old for this. Open the launcher while you're online so it can update the server, then try again.".into());
     }
     let world = own.open().map_err(|error| own.explain(&error))?;
     match task {
@@ -477,7 +485,7 @@ fn work(root: &Path, task: Task, stop: &AtomicBool, tell: &dyn Fn(Note)) -> Resu
         }
         Task::Earlier => list(&own, &world, String::new(), tell),
         Task::Delete(name) => {
-            let said = world.forget(&name).map_or_else(|error| error.to_string(), |()| "That world is deleted.".into());
+            let said = world.forget(&name).map_or_else(|error| error.to_string(), |()| "World deleted.".into());
             list(&own, &world, said, tell)
         }
         Task::Restore(name) => {
@@ -494,14 +502,14 @@ const LOST: [std::io::ErrorKind; 4] = {
     [UnexpectedEof, ConnectionReset, ConnectionAborted, BrokenPipe]
 };
 
-const REFUSED: &str = "A device tried to connect with a wrong or old code. This code still works: use the one shown here.";
+const REFUSED: &str = "A device tried to connect with a wrong or old code. Use the code shown here. It still works.";
 
 /// Never "nothing was changed" then.
-const UNFINISHED: &str = "The other world is here, but the last step did not work. Nothing is lost: the next PLAY finishes it.";
+const UNFINISHED: &str = "The other world is here, but the last step didn't finish. You haven't lost anything. PLAY will finish it.";
 
-const NOBODY_NEW: &str = "Others play in this world too. If you host it, nobody new can join until you add their names on the Host page.";
+const NOBODY_NEW: &str = "Other people play in this world too. If you host it, nobody new can join until you add their names on the Host tab.";
 
-const THEN_ADMIN: &str = "You are admin in it then.";
+const THEN_ADMIN: &str = "You'll be an admin in it.";
 
 /// Another world is here: the next start must know its account, and the window who may join.
 fn changed(own: &Own, world: &World, tell: &dyn Fn(Note)) {
@@ -515,7 +523,7 @@ fn changed(own: &Own, world: &World, tell: &dyn Fn(Note)) {
 fn serve(own: &Own, world: &World, stop: &AtomicBool, tell: &dyn Fn(Note)) -> Result<(), String> {
     let offer = Offer::open(&local::host_addresses(), LIFE).map_err(|error| {
         log::warn!("no address for the phone: {error}");
-        format!("This {HERE} is on no home network. Connect it to the Wi-Fi that your phone uses, then try again.")
+        format!("This {HERE} isn't on a home network. Connect it to the same Wi-Fi as your phone, then try again.")
     })?;
     tell(Note::Code(squares(offer.code())?, offer.code().to_owned().into()));
     receive(own, world, offer, stop, tell)
@@ -570,7 +578,7 @@ fn receive(own: &Own, world: &World, offer: Offer, stop: &AtomicBool, tell: &dyn
             let here = incoming.present.is_some();
             let admin = offers_admin(&incoming.access, own.others());
             let access = [start_anew(&incoming.without), access(&incoming.access, here, admin)].concat();
-            let (title, doing) = (format!("Use the world from {device}?"), format!("Your {HERE} takes the world from {device}..."));
+            let (title, doing) = (format!("Use the world from {device}?"), format!("Getting the world from {device} onto your {HERE}..."));
             tell(Note::Ask(Question { title, doing, lines, access, here, unreadable: incoming.unreadable.is_some(), admin, read: false, seen: 0.0, size: Vec2::ZERO }, answer));
             // The window drops its end when it closes, and that is a no.
             let said = player.recv().ok().filter(|_| !stop.load(Ordering::Relaxed)).unwrap_or(Answer::No);
@@ -612,7 +620,7 @@ fn receive(own: &Own, world: &World, offer: Offer, stop: &AtomicBool, tell: &dyn
         changed(own, world, tell);
         lines.push(format!("Your {HERE} now has the progress from {device}."));
         if kept {
-            lines.push("Your earlier world is kept under Earlier worlds.".into());
+            lines.push("Your old world is saved. To see it, choose \"Restore a backup\".".into());
         }
         if admin {
             lines.push(be_admin(own, world).into());
@@ -629,24 +637,24 @@ fn receive(own: &Own, world: &World, offer: Offer, stop: &AtomicBool, tell: &dyn
         lines.extend(own.room_for_earlier().err());
     } else if waited {
         own.choose_admin(false);
-        lines.push(format!("The world from {device} could not be put in place. It is kept under {EARLIER}: you can go to it there."));
+        lines.push(format!("Couldn't switch to the world from {device}. It's saved. To see it, choose \"{EARLIER}\"."));
         lines.push(format!("Nothing else was changed on this {HERE}."));
     } else {
         own.choose_admin(false);
         match done {
             // First: a phone that keeps its own world has fetched this one too, as a copy.
-            Ok(()) if wanted => lines.extend([format!("The world from {device} could not be used. Your phone says why."), unchanged]),
+            Ok(()) if wanted => lines.extend([format!("Couldn't use the world from {device}. Your phone shows why."), unchanged]),
             Ok(()) if sent => lines.push(there),
             Ok(()) => lines.extend([capital(format!("{device} is done.")), unchanged]),
             Err(Error::Declined) => lines.extend(why.into_iter().chain([unchanged])),
-            Err(Error::OfferClosed) => (lines, again) = (vec!["This code has run out.".into()], true),
-            Err(Error::Stopped) => lines.push(format!("Stopped. {unchanged}")),
+            Err(Error::OfferClosed) => (lines, again) = (vec!["This code expired.".into()], true),
+            Err(Error::Stopped) => lines.push(format!("Canceled. {unchanged}")),
             Err(error) => {
                 let gone = matches!(&error, Error::Io(why) if LOST.contains(&why.kind()));
-                let what = if gone { format!("The connection to {device} was lost.") } else { error.to_string() };
+                let what = if gone { format!("Lost the connection to {device}.") } else { error.to_string() };
                 (lines, again) = (vec![what, unchanged], true);
                 if sent {
-                    lines.push(format!("Look at {device}: it may have your world already."));
+                    lines.push(format!("Check {device}. It may already have your world."));
                 }
             }
         }
@@ -658,7 +666,7 @@ fn receive(own: &Own, world: &World, offer: Offer, stop: &AtomicBool, tell: &dyn
 /// One pixel for each square, black on white, with the four squares of margin that readers need.
 fn squares(code: &str) -> Result<Squares, String> {
     const MARGIN: usize = 4;
-    let code = qrcode::QrCode::new(code).map_err(|_| "The code could not be drawn.")?;
+    let code = qrcode::QrCode::new(code).map_err(|_| "Couldn't show the code. Try again.")?;
     let (width, side) = (code.width(), code.width() + 2 * MARGIN);
     let mut picture = egui::ColorImage::filled([side, side], Color32::WHITE);
     for (at, color) in code.to_colors().into_iter().enumerate() {
@@ -690,7 +698,7 @@ fn cut(name: &str) -> String {
 
 fn sheets(all: &[Sheet]) -> String {
     if all.is_empty() {
-        return "Saves without a player".into();
+        return "Saves with no player".into();
     }
     let mut text = all.iter().take(SHOWN).map(|one| format!("{}, level {} {}", cut(&one.name), one.level, one.job)).collect::<Vec<_>>().join("; ");
     if all.len() > SHOWN {
@@ -701,7 +709,7 @@ fn sheets(all: &[Sheet]) -> String {
 
 fn question(device: &str, incoming: &Incoming, now: u64) -> Vec<String> {
     if incoming.only_history {
-        return vec![capital(format!("{device} goes on with the world of this {HERE}. Your progress stays as it is."))];
+        return vec![capital(format!("{device} will continue with the world from this {HERE}. Your progress stays the same."))];
     }
     let here = match &incoming.unreadable {
         Some(why) => Some(unreadable(why)),
@@ -713,29 +721,31 @@ fn question(device: &str, incoming: &Incoming, now: u64) -> Vec<String> {
     if incoming.present.is_some() {
         lines.insert(2, format!("Last saved: {}.", saved(&incoming.present_times)));
     }
-    lines.insert(1, format!("Last saved, as {device} says: {}.", saved(&incoming.times)));
+    lines.insert(1, format!("Last saved, according to {device}: {}.", saved(&incoming.times)));
     lines
 }
 
 fn here_now(world: &str) -> String {
-    format!("Here now: {world}.")
+    format!("On this {HERE}: {world}.")
 }
 
 fn unreadable(why: &str) -> String {
-    format!("The world on this {HERE} cannot be read: {why}")
+    format!("Can't read the world on this {HERE}: {why}")
 }
 
+const PRESENT_KEPT: &str = "Your current world will be saved. To see it later, choose \"Restore a backup\".";
+
 fn compare(there: &str, here: Option<String>) -> Vec<String> {
-    let mut lines = vec![format!("There: {there}.")];
+    let mut lines = vec![format!("Other world: {there}.")];
     match here {
-        Some(here) => lines.extend([here, "Your present world is kept under Earlier worlds.".into()]),
-        None => lines.push(format!("There is no world on this {HERE} yet.")),
+        Some(here) => lines.extend([here, PRESENT_KEPT.into()]),
+        None => lines.push(format!("There's no world on this {HERE} yet.")),
     }
     lines
 }
 
-const UNREADABLE: &str = "a world that cannot be read";
-const ADMIN: &str = "This is your own world. As admin you can use the Admin page and cheats in it (suggested).";
+const UNREADABLE: &str = "a world that can't be read";
+const ADMIN: &str = "This is your own world. As an admin, you can use the Admin page and cheats in it (recommended).";
 
 /// Whether the player may choose to be admin in the world that comes in: they are here (or would be, in a
 /// new world), are not there, and nobody else plays in it. `others`: how many do in the world that is here.
@@ -747,7 +757,7 @@ fn offers_admin(all: &[Access], others: usize) -> bool {
 }
 
 fn start_anew(without: &[String]) -> Vec<String> {
-    without.iter().map(|who| format!("{} has no save in it and would start anew.", cut(who))).collect()
+    without.iter().map(|who| format!("{} doesn't have a save there and would start over.", cut(who))).collect()
 }
 
 /// What changes for whom, and what to do about it.
@@ -767,28 +777,28 @@ fn access(all: &[Access], here: bool, admin: bool) -> Vec<String> {
                     lines.push(format!("You would be {after}, not {before}."));
                 }
                 if one.sanctions {
-                    lines.push("A mute or ban of yours changes.".into());
+                    lines.push("Your mute or ban would change.".into());
                 }
                 continue;
             }
             (None, after) => lines.push(format!("New player who can join: {who} ({}).", after.unwrap_or("player"))),
-            (_, None) => lines.push(format!("No longer in this world: {who}.")),
+            (_, None) => lines.push(format!("Not in this world anymore: {who}.")),
             (Some(before), Some(after)) => {
                 if before != after {
                     lines.push(format!("{who}: {after}, was {before}."));
                 }
                 if one.keys {
-                    lines.push(format!("{who} can log in with another key."));
+                    lines.push(format!("{who} can log in with a different key."));
                 }
                 if one.sanctions {
-                    lines.push(format!("A mute or ban of {who} changes."));
+                    lines.push(format!("The mute or ban for {who} would change."));
                 }
             }
         }
     }
     if all.iter().any(|one| !one.you) {
         let no = if here { "keep yours" } else { "press Not now" };
-        lines.push(format!("If you do not know them, {no}."));
+        lines.push(format!("If you don't know them, {no}."));
     }
     if admin {
         lines.push(ADMIN.into());
@@ -798,10 +808,10 @@ fn access(all: &[Access], here: bool, admin: bool) -> Vec<String> {
 
 fn be_admin(own: &Own, world: &World) -> &'static str {
     match own.be_admin(world) {
-        Ok(()) => "You are admin in it.",
+        Ok(()) => "You're an admin in it.",
         Err(error) => {
             log::warn!("the role in the world that came in: {error}");
-            "You are not admin in it yet. The next PLAY tries that again."
+            "You're not an admin in it yet. The launcher will try again the next time you play."
         }
     }
 }
@@ -819,24 +829,23 @@ fn restore(own: &Own, world: &World, name: &str, stop: &AtomicBool, tell: &dyn F
     };
     let here = present.is_some();
     let admin = changes.as_ref().is_some_and(|all| offers_admin(all, own.others()));
-    let kept = world.backups().map_err(failed)?.into_iter().find(|one| one.name == name);
-    let mut access = changes.as_ref().map_or_else(|| vec!["Who can join that world cannot be read.".into()], |all| access(all, here, admin));
+    let kept = world.backups().map_err(failed)?.into_iter().chain(world.copies().map_err(failed)?.into_iter().map(|one| one.backup)).find(|one| one.name == name);
+    let mut access = changes.as_ref().map_or_else(|| vec!["Can't tell who's allowed to join that world.".into()], |all| access(all, here, admin));
     access.splice(..0, start_anew(&world.without_in(name).map_err(failed)?));
-    let mut wish = Answer::Yes;
-    if !access.is_empty() {
-        let there = kept.and_then(|one| one.header).map_or_else(|| UNREADABLE.into(), |header| sheets(&world.characters(&header)));
-        let (title, doing) = ("Go back to this world?".into(), format!("Your {HERE} goes back to that world..."));
-        let (answer, player) = mpsc::channel();
-        tell(Note::Ask(Question { title, doing, lines: compare(&there, present), access, here, unreadable: broken, admin, read: false, seen: 0.0, size: Vec2::ZERO }, answer));
-        // As for the phone's world: a closed window is a no.
-        wish = player.recv().ok().filter(|_| !stop.load(Ordering::Relaxed)).unwrap_or(Answer::No);
-    }
+    let there = kept.and_then(|one| one.header).map_or_else(|| UNREADABLE.into(), |header| sheets(&world.characters(&header)));
+    let (title, doing) = ("Restore this backup?".into(), format!("Switching your {HERE} back to that world..."));
+    let mut lines = compare(&there, present);
+    lines.insert(0, "Your world goes back to how it was then. Anything you've done since won't be in it.".into());
+    let (answer, player) = mpsc::channel();
+    tell(Note::Ask(Question { title, doing, lines, access, here, unreadable: broken, admin, read: false, seen: 0.0, size: Vec2::ZERO }, answer));
+    // As for the phone's world: a closed window is a no.
+    let wish = player.recv().ok().filter(|_| !stop.load(Ordering::Relaxed)).unwrap_or(Answer::No);
     if wish == Answer::No {
         return Ok(format!("Nothing was changed on this {HERE}."));
     }
     let _turn = own.turn()?;
     if world.access_to(name).map_err(failed)? != changes {
-        return Ok(format!("Your world has changed in the meantime. Nothing was changed on this {HERE}. Try again."));
+        return Ok(format!("Your world just changed. Nothing was replaced on this {HERE}. Try again."));
     }
     let closed_before = own.local.whitelist().is_file();
     let admin = admin && wish == Answer::Admin;
@@ -844,7 +853,7 @@ fn restore(own: &Own, world: &World, name: &str, stop: &AtomicBool, tell: &dyn F
     Ok(match go_back(own, world, name) {
         Ok(()) => {
             changed(own, world, tell);
-            let mut said = "You are back in that world. PLAY starts it. The one you had is kept here.".to_owned();
+            let mut said = "You're back in that world. PLAY starts it. The one you had is saved here.".to_owned();
             if admin {
                 said = format!("{said} {}", be_admin(own, world));
             }
@@ -875,18 +884,21 @@ fn now() -> u64 {
 
 fn list(own: &Own, world: &World, said: String, tell: &dyn Fn(Note)) -> Result<(), String> {
     let now = now();
-    let kept = world.backups().map_err(|error| own.explain(&error))?;
-    let kept = kept.into_iter().filter(|one| one.name != own_world::TRY).map(|one| Kept { lines: kept_lines(world, &one, now), name: one.name }).collect();
-    tell(Note::Earlier(kept, said));
+    // The name of an earlier world begins with the time when it was put there, by this computer's clock.
+    let earlier = world.backups().map_err(|error| own.explain(&error))?.into_iter().filter(|one| one.name != own_world::TRY);
+    let earlier = earlier.map(|backup| Copied { made: backup.name.split('-').next().and_then(|seconds| seconds.parse().ok()), server: None, backup });
+    let all = savesync::by_age(earlier.collect(), world.copies().map_err(|error| own.explain(&error))?);
+    tell(Note::Earlier(all.into_iter().map(|one| Kept { lines: kept_lines(world, &one, now), name: one.backup.name }).collect(), said));
     Ok(())
 }
 
-fn kept_lines(world: &World, one: &Backup, now: u64) -> [String; 2] {
-    // The folder's name begins with the time when it was put there, by this computer's clock.
-    let when = one.name.split('-').next().and_then(|seconds| seconds.parse().ok()).map_or_else(|| "Kept earlier".into(), |then| format!("Kept {}", ago(then, now)));
-    match &one.header {
-        Some(header) => [format!("{}.", sheets(&world.characters(header))), format!("{when}. From {}.", called(&header.device))],
-        None => ["A world that cannot be read.".into(), format!("{when}. {:.1} MB.", one.size as f64 / 1e6)],
+fn kept_lines(world: &World, one: &Copied, now: u64) -> [String; 2] {
+    let when = one.made.map_or_else(|| "Saved earlier".into(), |then| format!("Saved {}", ago(then, now)));
+    let version = one.server.as_deref().filter(|version| !version.is_empty());
+    let before = version.map(|version| format!("{when}, before the update from version {}.", version.trim_start_matches('v')));
+    match &one.backup.header {
+        Some(header) => [format!("{}.", sheets(&world.characters(header))), before.unwrap_or_else(|| format!("{when}. From {}.", called(&header.device)))],
+        None => ["This world can't be read.".into(), format!("{} {:.1} MB.", before.unwrap_or_else(|| when + "."), one.backup.size as f64 / 1e6)],
     }
 }
 
@@ -944,18 +956,18 @@ mod tests {
         let at = |time| Times { last_played: Some(time), saved_at: None };
         let mut both = Incoming { present: Some(Vec::new()), times: at(9_400), present_times: at(2_800), ..incoming(false) };
         let lines = question("Anna's phone", &both, 10_000);
-        assert_eq!(lines[1], "Last saved, as Anna's phone says: 10 minutes ago.");
-        assert_eq!(lines[2..4], ["Here now: Saves without a player.", "Last saved: 2 hours ago."]);
+        assert_eq!(lines[1], "Last saved, according to Anna's phone: 10 minutes ago.");
+        assert_eq!(lines[2..4], [format!("On this {HERE}: Saves with no player."), "Last saved: 2 hours ago.".into()]);
         (both.times, both.present_times, both.unreadable) = (Times::default(), Times::default(), Some("The save is damaged.".into()));
         let lines = question("Anna's phone", &both, 10_000);
-        assert_eq!(lines[1], "Last saved, as Anna's phone says: unknown.");
-        assert_eq!(lines[2..4], [format!("The world on this {HERE} cannot be read: The save is damaged."), "Last saved: unknown.".into()]);
+        assert_eq!(lines[1], "Last saved, according to Anna's phone: unknown.");
+        assert_eq!(lines[2..4], [format!("Can't read the world on this {HERE}: The save is damaged."), "Last saved: unknown.".into()]);
         assert_eq!(question("Anna's phone", &incoming(false), 10_000).len(), 3); // no world here, no time of one
     }
 
     #[test]
     fn a_phone_without_a_name_reads_well() {
-        assert_eq!(question(&called("iPhone"), &incoming(true), 0)[0].split(" with").next(), Some("Your iPhone goes on"));
+        assert_eq!(question(&called("iPhone"), &incoming(true), 0)[0].split(" with").next(), Some("Your iPhone will continue"));
         assert_eq!((called("Anna's phone"), capital(called("iPad"))), ("Anna's phone".into(), "Your iPad".into()));
     }
 
@@ -980,13 +992,13 @@ mod tests {
         assert_eq!(access(&all, true, false), [
             "You would be player, not admin.",
             "New player who can join: Kim Reed (admin).",
-            "No longer in this world: a player without a character.",
+            "Not in this world anymore: a player without a character.",
             "Bo Lark: admin, was player.",
-            "Bo Lark can log in with another key.",
-            "A mute or ban of Bo Lark changes.",
-            "If you do not know them, keep yours.",
+            "Bo Lark can log in with a different key.",
+            "The mute or ban for Bo Lark would change.",
+            "If you don't know them, keep yours.",
         ]);
-        assert_eq!(access(&all[1..2], false, false)[1], "If you do not know them, press Not now.");
+        assert_eq!(access(&all[1..2], false, false)[1], "If you don't know them, press Not now.");
     }
 
     /// Six characters on each side, a lost save and three strangers, in the smallest window up to 4K. If there
@@ -1027,7 +1039,7 @@ mod tests {
             } else {
                 assert_eq!(seen, access.len(), "{size:?}");
                 // Where there is room all of it shows, and the window keeps still.
-                let last = "Your present world is kept under Earlier worlds.";
+                let last = PRESENT_KEPT;
                 let places: Vec<_> = (0..4).map(|_| { let view = show(vec![]); (caption(&view, USE).unwrap(), caption(&view, last)) }).collect();
                 assert!(places.iter().all(|place| *place == places[0]), "{size:?}: {places:?}");
                 assert!(size[0] == 800.0 || places[0].1.is_some(), "{size:?}");
@@ -1252,8 +1264,8 @@ mod tests {
         fs::write(own.local.account_store(), "{").unwrap();
         for answer in [Answer::No, Answer::Yes] {
             let said = bring_as(&own, &phone, |question| {
-                assert!(question.here && question.unreadable && question.lines[2].contains("cannot be read: "), "{:?}", question.lines);
-                assert!(!question.lines.iter().any(|line| line.contains("without a player")));
+                assert!(question.here && question.unreadable && question.lines[2].contains("Can't read the world"), "{:?}", question.lines);
+                assert!(!question.lines.iter().any(|line| line.contains("with no player")));
                 answer
             });
             let came = fs::read_to_string(own.local.account_store()).unwrap().contains("Ari");
@@ -1301,7 +1313,7 @@ mod tests {
                 assert!(question.admin);
                 answer
             });
-            assert_eq!((asked(&here).contains("set-role"), said.iter().any(|line| line == "You are admin in it.")), (role, role), "{said:?}");
+            assert_eq!((asked(&here).contains("set-role"), said.iter().any(|line| line == "You're an admin in it.")), (role, role), "{said:?}");
             own.prepare().unwrap();
             assert_eq!(asked(&here).matches("set-role").count(), usize::from(role));
             [here, there].into_iter().for_each(|root| std::fs::remove_dir_all(root).unwrap());
@@ -1344,7 +1356,7 @@ mod tests {
             receive(&own, &world, offer, &stop, &tell).unwrap();
         });
         let (times, lines) = said.into_inner();
-        assert!(times == 1 && lines[0].starts_with("Stopped."), "{times} {lines:?}");
+        assert!(times == 1 && lines[0].starts_with("Canceled."), "{times} {lines:?}");
         std::fs::remove_dir_all(here).unwrap();
     }
 
@@ -1356,7 +1368,7 @@ mod tests {
         use own_world::tests::played;
         let ((here, own), (there, phone)) = (played("fetched", "Kim"), played("fetched-phone", "Ari"));
         let said = bring(&own, &phone, || std::fs::write(here.join("server/bin/osfr-account"), "#!/bin/sh\nexit 1\n").unwrap());
-        assert!(said[0].contains("could not be used") && said[1].starts_with("Nothing was changed"), "{said:?}");
+        assert!(said[0].contains("Couldn't use") && said[1].starts_with("Nothing was changed"), "{said:?}");
         [here, there].into_iter().for_each(|root| std::fs::remove_dir_all(root).unwrap());
     }
 
@@ -1374,7 +1386,7 @@ mod tests {
         let has = |name: &str| fs::read_to_string(own.local.account_store()).unwrap().contains(name);
         let said = bring(&own, &phone, || readable(false));
         readable(true);
-        assert!(has("Kim") && said[0].contains("could not be put in place") && said[0].contains(EARLIER), "{said:?}");
+        assert!(has("Kim") && said[0].contains("Couldn't switch") && said[0].contains(EARLIER), "{said:?}");
         own.prepare().unwrap();
         assert!(has("Kim"));
         let world = own.open().unwrap();
@@ -1401,7 +1413,7 @@ mod tests {
             own.open().unwrap().import(&theirs.snapshot().unwrap().unwrap(), savesync::Replace::Chosen).unwrap();
         });
         assert!(has("Ari") && !own.cut_off());
-        assert!(said[0].contains("now has the progress") && said[1].contains("is kept"), "{said:?}");
+        assert!(said[0].contains("now has the progress") && said[1].contains("is saved"), "{said:?}");
         [here, there].into_iter().for_each(|root| std::fs::remove_dir_all(root).unwrap());
     }
 
@@ -1516,7 +1528,7 @@ mod tests {
         let world = own.open().unwrap();
         let earlier = |first: &str| {
             let all = world.backups().unwrap();
-            let is = |one: &&Backup| one.header.as_ref().is_some_and(|header| sheets(&world.characters(header)).contains(first));
+            let is = |one: &&savesync::Backup| one.header.as_ref().is_some_and(|header| sheets(&world.characters(header)).contains(first));
             all.iter().find(is).unwrap().name.clone()
         };
         let back = |to: &str, answer: Option<Answer>, meanwhile: &dyn Fn()| {
@@ -1536,14 +1548,14 @@ mod tests {
             let (said, question) = back("Kim", answer, &|| ());
             let question = question.unwrap();
             assert!(question.access[0] == "New player who can join: Bo Vale (player)." && question.access[1].contains("keep yours"));
-            assert!(question.lines[0].contains("Kim") && question.lines[1].contains("Ari") && question.here && !question.admin);
+            assert!(question.lines[1].contains("Kim") && question.lines[2].contains("Ari") && question.here && !question.admin);
             assert!(said.starts_with("Nothing was changed") && has("Ari"), "{said}");
         }
         // The player agreed to something else than what would happen now.
         let (said, _) = back("Kim", Some(Answer::Yes), &|| change("roles", "7", "admin".into()));
-        assert!(said.contains("has changed") && has("Ari"), "{said}");
+        assert!(said.contains("just changed") && has("Ari"), "{said}");
         let (said, _) = back("Kim", Some(Answer::Yes), &|| ());
-        assert!(said.starts_with("You are back") && has("Kim"), "{said}");
+        assert!(said.starts_with("You're back") && has("Kim"), "{said}");
 
         // Ari is admin in the world that was here last. The one of the phone, without it, waits on the phone still.
         let (_, question) = back("Ari", Some(Answer::Yes), &|| ());
@@ -1555,12 +1567,25 @@ mod tests {
         change("roles", "7", "admin".into());
         let before = asked(&here).matches("set-role").count();
         let (said, question) = back("Lou", Some(Answer::Admin), &|| ());
-        assert!(question.unwrap().admin && said.contains("You are admin in it.") && has("Lou"), "{said}");
+        assert!(question.unwrap().admin && said.contains("You're an admin in it.") && has("Lou"), "{said}");
         assert_eq!(asked(&here).matches("set-role").count(), before + 1);
-        // Nobody can do more or less: no question. (The stand-in for `osfr-account` changes no role.)
+        // Nobody can do more or less, and still nothing goes back without a yes. (The stand-in for `osfr-account` changes no role.)
         world.import(&phone.open().unwrap().snapshot().unwrap().unwrap(), savesync::Replace::Chosen).unwrap();
         let (said, question) = back("Lou", None, &|| ());
-        assert!(question.is_none() && said.starts_with("You are back"), "{said}");
+        assert!(question.unwrap().access.is_empty() && said.starts_with("Nothing was changed"), "{said}");
+        let (said, _) = back("Lou", Some(Answer::Yes), &|| ());
+        assert!(said.starts_with("You're back"), "{said}");
+        // A backup from before an update is asked about and restored in the same way.
+        let copy = World::keep_copy(&here.join("server"), "0.7.4", &[], 5, |_| None).unwrap().unwrap();
+        change("characters", "1", serde_json::json!({"identity": {"first_name": "Zed", "last_name": "Vale"}}));
+        let name = copy.file_name().unwrap().to_str().unwrap();
+        let said = restore(&own, &world, name, &AtomicBool::new(false), &|note| {
+            if let Note::Ask(question, player) = note {
+                assert!(question.lines[1].contains("Lou") && question.lines[2].contains("Zed"), "{:?}", question.lines);
+                player.send(Answer::Yes).unwrap();
+            }
+        });
+        assert!(said.unwrap().starts_with("You're back") && has("Lou") && copy.is_dir());
         [here, there].into_iter().for_each(|root| fs::remove_dir_all(root).unwrap());
     }
 
@@ -1583,7 +1608,7 @@ mod tests {
         phone.open().unwrap().import(&world.snapshot().unwrap().unwrap(), savesync::Replace::IfNewer).unwrap();
         fs::write(save(&there, 1), "{ }").unwrap();
         fs::remove_file(save(&there, 2)).unwrap();
-        const LOST: &str = "Bo Vale has no save in it and would start anew.";
+        const LOST: &str = "Bo Vale doesn't have a save there and would start over.";
         for answer in [Answer::No, Answer::Yes] {
             let said = bring_as(&own, &phone, |question| {
                 assert_eq!(question.access, [LOST]);

@@ -19967,7 +19967,9 @@
         "Right outside Sanctuary near the warpstone (373916122)"
       ],
       "quests_given": [],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3190001
+      ],
       "quests_given_text": [
         "Harvesting tutorial step (1908284621)"
       ],
@@ -23373,7 +23375,8 @@
       "quest_ids_given": [
         3130006,
         3130007,
-        3130008
+        3130008,
+        2575
       ],
       "quests_given_text": [
         "Birthday Invitation (Birthday Bash daily; client title 1512697018, wiki); Sanctuary Mail Sorting minigame (262167511); tutorial walk of Sunrise and Sunset Boulevards (403291592)"
@@ -36704,7 +36707,19 @@
       "quests_given_text": [
         "Pet Trainer: Nearly Departed; Pet Trainer: Show Off! (Pet Trainer)"
       ],
-      "quests_accepted": [],
+      "quests_accepted": [
+        {
+          "quest_id": 3120024,
+          "title": "Pet Trainer: Seek the Master",
+          "title_string_id": 90102,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90103 'Find Kirill Moonrunner the Master Pet Trainer in Sanctuary.': the quest ends with this trainer."
+            }
+          ]
+        }
+      ],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
@@ -46532,7 +46547,8 @@
         "Gear merchant"
       ],
       "roles": [
-        "vendor"
+        "vendor",
+        "quest_giver"
       ],
       "enemy_kind": null,
       "location_evidence": [
@@ -46754,6 +46770,10 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A giver, so that quests may name this person; the expansion The Unfinished Tales does."
           }
         ],
         "enemy_kind": [
@@ -49717,7 +49737,19 @@
       "quests_given_text": [
         "Pet Trainer: Sit Up and Take Notice; Pet Trainer: Jump High!; Pet Trainer: Mosey On Up; Pet Trainer: Spread the Word; Pet Trainer: Rousing Rex; Pet Trainer: Problems at the Pet Park; Pet Trainer: Adoption Audition (Pet Trainer)"
       ],
-      "quests_accepted": [],
+      "quests_accepted": [
+        {
+          "quest_id": 3120006,
+          "title": "Pet Trainer: To Sanctuary!",
+          "title_string_id": 90027,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90028 'Find Roscoe the Pet Trainer in Sanctuary.': the quest ends with this trainer."
+            }
+          ]
+        }
+      ],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
@@ -52618,7 +52650,8 @@
         3040005,
         3040006,
         3040007,
-        3040002
+        3040002,
+        2574
       ],
       "quests_given_text": [
         "Card Duelist: Practice Makes Perfect (bare title 1645470343); Card Duelist: 52 Card Pick-Up; Card Duelist: So Over Archery; Card Duelist: Cardie 4 Life (Card Duelist); target of Card Duelist: Sam I Am"
@@ -54792,13 +54825,105 @@
       "location_evidence": [
         "\"South in Queensfields\" (419445523), \"just outside of Sanctuary\" (2925884091)"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958791,
+          "title": "Bixie Skirmish",
+          "title_string_id": 441670,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441669, 441670: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958792,
+          "title": "Bixie-B-Gone",
+          "title_string_id": 441674,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441673, 441674: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958793,
+          "title": "Spray and Play",
+          "title_string_id": 441678,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441677, 441678: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958794,
+          "title": "Et Tu, Buzzuz?",
+          "title_string_id": 441682,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441681, 441682: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958795,
+          "title": "Into the Hive",
+          "title_string_id": 441686,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441685, 441686: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958811,
+          "title": "Meet the Greenwood Archers",
+          "title_string_id": 4420124,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 4420123, 4420124: this offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958791,
+        3958792,
+        3958793,
+        3958794,
+        3958795,
+        3958811
+      ],
       "quests_given_text": [
         "Bixie-B-Gone (client 3272766846; spray caravan job); further Southern Wilds Heroes Journal quests with unknown titles: delve into the Bixie Hive (2925884091), find the missing caravan (3050504235), defeat Bixie Soldiers (3939074800), disrupt the Bixie Outpost (3940458382)"
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3958814,
+          "title": "The Way of the Wilds",
+          "title_string_id": 5100108,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100110, 5100113: Larkspur's welcome ends the errand."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -55546,8 +55671,9 @@
       ],
       "quests_given": [],
       "quest_ids_given": [
-        3050034,
-        3050007
+        3050007,
+        3050006,
+        3050034
       ],
       "quests_given_text": [
         "Chef: Cobblestone Village Cafe (unlocks the job; Spiralmint Steak), Chef: Delivery Derailed, and the Jonelle and Honey follow-ups (below). A cluster of client-only Simone titles on the Chef page: Chef: Assistant Needed, Chef: Anyone Can Cook!, Chef: Simone's Famous Spiralmint Steak, Chef: Preparation, Chef: Savory Goodness, Chef: Royally Large Order, Chef: A Sweet Treat. Simone's Shopping List (Farmer's Market customer order; video completion card \"You receive 675 coins\", pjvw6oAT-zQ/00078). An untitled ingredient pick-up: she sends the player to Bartle (800284964, 3432279268). Receives a recipe from Glerga to be returned (3564357491, Robgoblin Camp). Listed as a source in a fishing-teacher hook (3614772560, see Part F)."

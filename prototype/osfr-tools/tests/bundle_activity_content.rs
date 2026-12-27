@@ -89,7 +89,10 @@ const FROZEN_SHA256: &[(&str, &str)] = &[
         // P-quest-games: the rich veins' rows 92-100, each its ore board paying the client's
         // bonus gem (malachite, garnet, amethyst, ruby, fire agate).
         // MG (C5): the four clickable powerups and a 5% powerup share on every board (R).
-        "1926e7eb8030d6d955a9b6231c0d47a16a8513e3defaedc46015c84d83fe48b2",
+        // Grave Discovery: one board more, 341, the silver vein with Sunstones of the Drake
+        // Boneyard. Hammering It Out: board 343, the valley's gold vein with Sunstones. Nothing
+        // else in the file changed.
+        "07dbec42f3cfbea5ebda4fad5015da05439a668089fd66e830810be6b636986b",
     ),
     (
         "harvesting.json",
@@ -242,7 +245,7 @@ fn bundled_activity_content_loads_without_lab() {
             .map(|row| row.game_id())
             .collect::<Vec<_>>(),
         // L931: the Games window rows 40/41, tutorials 289/290 and quest rows 607-627 join 604.
-        [39, 604, 40, 41, 289, 290, 607, 615, 616, 624, 627, 603, 605, 606, 608, 609, 610, 611, 612, 613, 614, 617, 618, 619, 620, 621, 622, 623, 625, 626],
+        [39, 604, 40, 41, 289, 290, 607, 615, 616, 624, 627, 603, 605, 606, 608, 609, 610, 611, 612, 613, 614, 617, 618, 619, 620, 621, 622, 623, 625, 626, 1104],
         "the bundle hosts the default derby row, the T791 extra row and the L931 rows"
     );
     let package: Value =

@@ -175,7 +175,8 @@ impl Server {
         let lost = std::mem::take(&mut self.world.untold).len();
         failed += (self.world.pending_placements.len() + self.world.lost_placements).max(lost);
         if failed != 0 {
-            return Err(format!("{failed} characters could not be saved").into());
+            let who = if failed == 1 { "character" } else { "characters" };
+            return Err(format!("{failed} {who} could not be saved").into());
         }
         Ok(())
     }
