@@ -925,6 +925,33 @@ fn a_refused_claim_during_a_match_changes_nothing() {
     assert_eq!(coins(&gateway), coins_before + 10);
 }
 
+/// Starting the match is what switches the job (client 101319): the start window closed before Go
+/// gives the old job back, and a match left after Go keeps Soccer Star.
+#[test]
+fn the_start_window_closed_before_go_gives_the_old_job_back() {
+    let fixture = Fixture::new();
+    let mut gateway = enter_world(&fixture, 0, "soccer-closed-before-go");
+    let active = |gateway: &Gateway| gateway.snapshot().gameplay.unwrap().profiles.unwrap().active;
+    assert_eq!(active(&gateway), 1);
+
+    let (instance, loaded_at) = enter_match(&mut gateway, 1_000);
+    assert_eq!(active(&gateway), 52, "the loaded match is played as Soccer Star");
+    let closed = gateway_send(&mut gateway, &lifecycle(6, instance), loaded_at + 100);
+    assert_eq!(active(&gateway), 1);
+    assert!(
+        gateway_inner(&closed).iter().any(|reply| reply.starts_with(&[38, 0, 21])),
+        "the client is told of the job and what is worn in it"
+    );
+
+    gateway_send(&mut gateway, &13u16.to_le_bytes(), loaded_at + 200);
+    gateway_send(&mut gateway, &10u16.to_le_bytes(), loaded_at + 300);
+    let (instance, loaded_at) = enter_match(&mut gateway, loaded_at + 400);
+    gateway_send(&mut gateway, &lifecycle(5, instance), loaded_at + 100);
+    gateway_send(&mut gateway, &lifecycle(6, instance), loaded_at + 200);
+    gateway_send(&mut gateway, &[26, 0, 42, 0], loaded_at + 250);
+    assert_eq!(active(&gateway), 52, "after Go the job stays");
+}
+
 /// T021 review (F226): each match used a fresh service whose lifecycle counter
 /// started at 1, so a replayed quit from match A cancelled match B.
 #[test]

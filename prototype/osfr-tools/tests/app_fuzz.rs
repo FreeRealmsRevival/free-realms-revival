@@ -1560,10 +1560,10 @@ fn reset_during_a_running_derby_retires_it_and_the_job_stays() {
     assert_eq!(gateway.gameplay().unwrap().derby_phase(), None);
 }
 
-// L936: entering the derby switches to Demo Derby Driver and a cancel leaves the player in it
-// (client 101319), so the job is the one thing the cancel does not undo.
+// L936: entering the derby switches to Demo Derby Driver; the start window closed before Go undoes
+// that too, since starting the game is what switches the job (client 101319).
 #[test]
-fn gateway_offer_cancel_restores_coins_keeps_the_derby_job_and_rejects_a_stale_quit() {
+fn gateway_offer_cancel_restores_coins_and_the_job_and_rejects_a_stale_quit() {
     let fixture = Fixture::new();
     let mut gateway = fixture.gateway(true, false);
     let before = gateway.snapshot();
@@ -1598,8 +1598,8 @@ fn gateway_offer_cancel_restores_coins_keeps_the_derby_job_and_rejects_a_stale_q
     assert!(!gateway.gameplay().unwrap().derby_active());
     assert_eq!(
         gateway.gameplay().unwrap().active_profile(),
-        Some(osfr_tools::derby_gateway::DEMO_DERBY_DRIVER_PROFILE),
-        "the cancel does not switch back to the prior job"
+        before_job,
+        "the cancel switches back to the prior job"
     );
     assert_eq!(
         gateway
@@ -1619,8 +1619,8 @@ fn gateway_offer_cancel_restores_coins_keeps_the_derby_job_and_rejects_a_stale_q
             .any(|packet| packet.starts_with(&[39, 0, 19]))
     );
     assert!(
-        cancelled.nearby.is_empty(),
-        "nobody nearby is told of an outfit change: the job did not change"
+        !cancelled.nearby.is_empty(),
+        "players nearby are told of the outfit change"
     );
 
     let after = gateway.snapshot();
