@@ -20,6 +20,8 @@
    "model": "freestyle_<race>_<gender>_head_knitcap.adr",
    "texture": "freestyle-snowflake-M",
    "icon": 8140,
+   "icon_tint": 228,
+   "tint": "dyetint",
    "gender": 0
   },
   {
