@@ -365,6 +365,42 @@
           "evidence": "(R) Opens only while its goal is current; her own body opens it."
         }
       ]
+    },
+    {
+      "id": "wilds_jintaka",
+      "kind": "starter",
+      "title": "Jintaka",
+      "guid": 100000004128,
+      "encounter_id": 13160,
+      "name": "Jintaka",
+      "name_id": 440724,
+      "model_id": 4094,
+      "scale": 1.0,
+      "at": [
+        -1175.537,
+        -22.50011,
+        -729.2814
+      ],
+      "heading": -1.582647,
+      "roam": 0.0,
+      "fight": 14150,
+      "scene": "FabledRealms",
+      "quest_gate": {
+        "quest": 3958805,
+        "objectives": [
+          2
+        ]
+      },
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441863, 4420171."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Opens only while its goal is current; his own body opens it."
+        }
+      ]
     }
   ],
   "held": [

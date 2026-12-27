@@ -9310,6 +9310,33 @@
         "name_id": "Global.Text 441912.",
         "drop_table": "(R) Personal quest interaction; no inventory drop."
       }
+    },
+    {
+      "key": "quest-obstacle-course-object",
+      "name": "Obstacle Course Object",
+      "name_id": 441917,
+      "model_id": 3091,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "model_id": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "scale": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "composite_effect_id": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "interact_range": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "cursor_id": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "hide_nameplate": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "placement_y_offset": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "name": "Global.Text 441917.",
+        "name_id": "Global.Text 441917.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
     }
   ],
   "pools": [
@@ -14596,6 +14623,21 @@
         "zone_definition_id": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
         "node_type": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
         "max_active_nodes": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-obstacle-course-object",
+      "node_type": "quest-obstacle-course-object",
+      "zone_definition_id": 1,
+      "max_active_nodes": 3,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "zone_definition_id": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "node_type": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
+        "max_active_nodes": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them.",
         "respawn_seconds": "(R) As the other personal quest nodes."
       }
     }
@@ -35023,6 +35065,57 @@
         "position": "(R) By the roots of a very big tree, as in r3jxLZdlBWI 0:55; which tree is chosen.",
         "heading": "(R) Chosen.",
         "zone_definition_id": "(R) Quest 3958798: a report of the thugawug scouts, drawn for the player who looks for it."
+      }
+    },
+    {
+      "id": 101370,
+      "pool_key": "quest-obstacle-course-object",
+      "zone_definition_id": 1,
+      "position": [
+        -1467,
+        -24.65,
+        -842
+      ],
+      "heading": 0.3,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) In the ninja camp, on the grass; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them."
+      }
+    },
+    {
+      "id": 101371,
+      "pool_key": "quest-obstacle-course-object",
+      "zone_definition_id": 1,
+      "position": [
+        -1452,
+        -25.15,
+        -857
+      ],
+      "heading": 1.4,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) In the ninja camp, on the grass; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them."
+      }
+    },
+    {
+      "id": 101372,
+      "pool_key": "quest-obstacle-course-object",
+      "zone_definition_id": 1,
+      "position": [
+        -1482,
+        -18.2,
+        -858
+      ],
+      "heading": 2.5,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) In the ninja camp, on the grass; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958803: a thing for Jojo's obstacle course, drawn for the player who gathers them."
       }
     }
   ]

@@ -53291,6 +53291,400 @@
         }
       ],
       "enabled": true
+    },
+    {
+      "id": 3958801,
+      "title_string_id": 441710,
+      "intro_text_string_id": 441709,
+      "description_string_id": 441711,
+      "end_text_string_id": 441712,
+      "giver_npc_id": 9000000334,
+      "prerequisite_quest_ids": [
+        3958800
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 441833,
+          "npc_id": 9500000294,
+          "dialogue_string_id": 4420159,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441833, spoken 4420159."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441835,
+          "npc_id": 9500000318,
+          "dialogue_string_id": 4420161,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441835, spoken 4420161."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 441837,
+          "npc_id": 9500000295,
+          "dialogue_string_id": 4420163,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441837, spoken 4420163."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 441839,
+          "npc_id": 9500000312,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441839."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 15,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 15 coins, as the walk to the scouts. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441709 to 441712: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958802,
+      "title_string_id": 441714,
+      "intro_text_string_id": 441713,
+      "description_string_id": 441715,
+      "end_text_string_id": 441716,
+      "giver_npc_id": 9500000312,
+      "prerequisite_quest_ids": [
+        3958801
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 441843,
+          "kinds": [
+            3499
+          ],
+          "count": 6,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441843, 441842: several of them."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Six."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441845,
+          "npc_id": 9500000312,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441845."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 42,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 6 x 7 coins, as the bixies of Queensfields. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441713 to 441716: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958803,
+      "title_string_id": 441718,
+      "intro_text_string_id": 441717,
+      "description_string_id": 441719,
+      "end_text_string_id": 441720,
+      "giver_npc_id": 9500000312,
+      "prerequisite_quest_ids": [
+        3958802
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 441849,
+          "node_type": "quest-obstacle-course-object",
+          "quantity": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441849, 441848: from the ninja camp; name 441917."
+            },
+            {
+              "kind": "video",
+              "evidence": "NtjR5zpRDoQ (May 2013) 2:05-2:50: three small orange-red things under beams of light, a few seconds apart below the cliffs; Jojo simply takes them."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Three."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441851,
+          "npc_id": 9500000312,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441851."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 30,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 30 coins, as the caravan. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441717 to 441720: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958804,
+      "title_string_id": 441722,
+      "intro_text_string_id": 441721,
+      "description_string_id": 441723,
+      "end_text_string_id": 441724,
+      "giver_npc_id": 9500000312,
+      "prerequisite_quest_ids": [
+        3958803
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 441855,
+          "model_id": 930047,
+          "count": 1,
+          "in_fight": 14001,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441855, 441854: enter Danger Peaks."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441857,
+          "npc_id": 9500000312,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441857."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention; the battle pays its own prizes. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441721 to 441724: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958805,
+      "title_string_id": 441726,
+      "intro_text_string_id": 441725,
+      "description_string_id": 441727,
+      "end_text_string_id": 441728,
+      "giver_npc_id": 9500000312,
+      "prerequisite_quest_ids": [
+        3958804
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 441861,
+          "kinds": [
+            4118
+          ],
+          "count": 6,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441861, 441860: his guards in the southern ninja camp."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Six."
+            }
+          ]
+        },
+        {
+          "kind": "complete_dungeon",
+          "id": 2,
+          "text_string_id": 441863,
+          "encounter_id": 14150,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441863, 4420171: a camp just south of Merry Vale."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 441865,
+          "npc_id": 9500000312,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441865."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 42,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 6 x 7 coins for the guards; the battle pays its own prizes. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441725 to 441728: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958812,
+      "title_string_id": 4420174,
+      "intro_text_string_id": 4420173,
+      "description_string_id": 4420175,
+      "end_text_string_id": 4420176,
+      "giver_npc_id": 9500000312,
+      "prerequisite_quest_ids": [
+        3958805
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 4420181,
+          "npc_id": 9500000424,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 4420181, 4420173."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 4420173 to 4420176: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
     }
   ]
 }

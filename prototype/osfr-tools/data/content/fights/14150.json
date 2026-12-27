@@ -1,0 +1,286 @@
+{
+  "schema_version": 1,
+  "id": 14150,
+  "kind": "battle",
+  "title_id": 440724,
+  "description_id": 441860,
+  "icon_id": 11409,
+  "difficulty": 2,
+  "entry": {
+    "starter": {
+      "definition": "boss",
+      "at": [
+        -1175.537,
+        -22.50011,
+        -729.2814
+      ],
+      "roam": 0
+    },
+    "quest_ids": [
+      3958805
+    ],
+    "min_combat_level": 8
+  },
+  "place": {
+    "zone": 1292,
+    "arena": "FabledRealms",
+    "arrive": [
+      -1197,
+      -24.55,
+      -731
+    ],
+    "heading": [
+      1,
+      0,
+      0
+    ],
+    "exit_door": [
+      -1203,
+      -25,
+      -729
+    ],
+    "exit_requires_use": true
+  },
+  "rules": {
+    "knockouts": 5,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "boss": {
+      "definition_id": 1415001,
+      "name": "Jintaka",
+      "name_id": 440724,
+      "model_id": 4094,
+      "rank": "boss",
+      "boss": true,
+      "nameplate": "normal",
+      "scale": 1.2,
+      "behaviour": {
+        "notice": 30,
+        "chase_limit": 60,
+        "move_speed": 5,
+        "stance": {
+          "move": "chase",
+          "attack": "peaks_ninja_slash"
+        },
+        "rules": [
+          {
+            "id": "shuriken",
+            "when": {
+              "every": {
+                "ms": 8000,
+                "first_ms": 4000
+              }
+            },
+            "if": [
+              {
+                "target_within": 15
+              }
+            ],
+            "do": [
+              {
+                "attack": {
+                  "id": "peaks_shuriken"
+                }
+              }
+            ]
+          },
+          {
+            "id": "fire",
+            "when": {
+              "every": {
+                "ms": 17000,
+                "first_ms": 10000
+              }
+            },
+            "if": [
+              {
+                "target_within": 5
+              }
+            ],
+            "do": [
+              {
+                "attack": {
+                  "id": "taka_fire_slash"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "deceiver": {
+      "definition_id": 1415002,
+      "name": "Ninja Deceiver",
+      "name_id": 440723,
+      "model_id": 394,
+      "rank": "normal",
+      "nameplate": "normal",
+      "behaviour": {
+        "notice": 30,
+        "chase_limit": 60,
+        "move_speed": 4.5,
+        "stance": {
+          "move": "chase",
+          "attack": "melee"
+        }
+      }
+    },
+    "ambusher": {
+      "definition_id": 1415003,
+      "name": "Ninja Ambusher",
+      "name_id": 440722,
+      "model_id": 393,
+      "rank": "normal",
+      "nameplate": "normal",
+      "behaviour": {
+        "notice": 30,
+        "chase_limit": 60,
+        "move_speed": 4.5,
+        "stance": {
+          "move": "chase",
+          "attack": "melee"
+        }
+      }
+    }
+  },
+  "actors": {
+    "boss": {
+      "definition": "boss",
+      "at": [
+        -1175.5,
+        -22.52,
+        -729.3
+      ],
+      "heading": -1.58,
+      "boss": true
+    },
+    "guard_1": {
+      "definition": "deceiver",
+      "at": [
+        -1182,
+        -22.8,
+        -737
+      ],
+      "heading": -1.58
+    },
+    "guard_2": {
+      "definition": "deceiver",
+      "at": [
+        -1182,
+        -22.5,
+        -722
+      ],
+      "heading": -1.58
+    }
+  },
+  "points": {
+    "camp": [
+      [
+        -1172,
+        -22.6,
+        -719
+      ],
+      [
+        -1171,
+        -22.5,
+        -742
+      ],
+      [
+        -1190,
+        -23.3,
+        -722
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "help_1",
+      "when": {
+        "health_below": {
+          "tag": "actor:boss",
+          "pct": 75
+        }
+      },
+      "spawn": [
+        {
+          "definition": "ambusher",
+          "count": 2,
+          "at": "camp"
+        }
+      ]
+    },
+    {
+      "id": "help_2",
+      "when": {
+        "health_below": {
+          "tag": "actor:boss",
+          "pct": 50
+        }
+      },
+      "spawn": [
+        {
+          "definition": "deceiver",
+          "count": 2,
+          "at": "camp"
+        }
+      ]
+    },
+    {
+      "id": "help_3",
+      "when": {
+        "health_below": {
+          "tag": "actor:boss",
+          "pct": 25
+        }
+      },
+      "spawn": [
+        {
+          "definition": "ambusher",
+          "count": 2,
+          "at": "camp"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "jintaka",
+      "kind": "defeat",
+      "text_id": 441863,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    }
+  ],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [],
+    "drops": []
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 440722-440724, 441860, 441863; Models.txt 393, 394, 4094."
+    },
+    {
+      "kind": "legacy-data",
+      "evidence": "His body and his ninjas stand in this camp of the client's world; the battle uses a copy of it."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) No footage. His attacks are those of the Danger Peaks ninjas. Numbers, order, ranks, level 8 and rewards are chosen, after Stompenmugg (14149)."
+    }
+  ]
+}
