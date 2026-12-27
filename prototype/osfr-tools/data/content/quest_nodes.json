@@ -10505,6 +10505,56 @@
         "placement_y_offset": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen.",
         "drop_table": "(R) Personal quest interaction; no inventory drop."
       }
+    },
+    {
+      "key": "quest-rare-metal-vein",
+      "name": "Rare Metal Vein",
+      "model_id": 4016,
+      "scale": 0.5,
+      "composite_effect_id": 0,
+      "interact_range": 6,
+      "cursor_id": 20,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) the look of a gold vein (mining_nodes.json rich-gold-vein), for the ore is fool's gold (442869); no source shows this one",
+        "name": "(R) the look of a gold vein (mining_nodes.json rich-gold-vein), for the ore is fool's gold (442869); no source shows this one",
+        "model_id": "(R) the look of a gold vein (mining_nodes.json rich-gold-vein), for the ore is fool's gold (442869); no source shows this one",
+        "scale": "(R) the look of a gold vein (mining_nodes.json rich-gold-vein), for the ore is fool's gold (442869); no source shows this one",
+        "composite_effect_id": "(R) the look of a gold vein (mining_nodes.json rich-gold-vein), for the ore is fool's gold (442869); no source shows this one",
+        "interact_range": "(R) the look of a gold vein (mining_nodes.json rich-gold-vein), for the ore is fool's gold (442869); no source shows this one",
+        "cursor_id": "(R) the look of a gold vein (mining_nodes.json rich-gold-vein), for the ore is fool's gold (442869); no source shows this one",
+        "placement_y_offset": "(R) the look of a gold vein (mining_nodes.json rich-gold-vein), for the ore is fool's gold (442869); no source shows this one",
+        "drop_table": "(R) the look of a gold vein (mining_nodes.json rich-gold-vein), for the ore is fool's gold (442869); no source shows this one",
+        "name_id": "Global.Text 442876 'Rare Metal Vein'."
+      },
+      "name_id": 442876
+    },
+    {
+      "key": "quest-legendary-seaside-coin",
+      "name": "Legendary Seaside Coin",
+      "model_id": 529,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "name": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "model_id": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "scale": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "composite_effect_id": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "interact_range": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "cursor_id": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "placement_y_offset": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "drop_table": "(R) the look of the other lost coins (quest-coins); no source shows this one",
+        "name_id": "Global.Text 442875 'Legendary Seaside Coin'."
+      },
+      "name_id": 442875
     }
   ],
   "pools": [
@@ -16452,6 +16502,36 @@
         "node_type": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen.",
         "max_active_nodes": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen.",
         "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-rare-metal-vein",
+      "zone_definition_id": 1,
+      "node_type": "quest-rare-metal-vein",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) one pick-up at one place, back after half a minute",
+        "zone_definition_id": "(R) one pick-up at one place, back after half a minute",
+        "node_type": "(R) one pick-up at one place, back after half a minute",
+        "max_active_nodes": "(R) one pick-up at one place, back after half a minute",
+        "respawn_seconds": "(R) one pick-up at one place, back after half a minute"
+      }
+    },
+    {
+      "key": "quest-legendary-seaside-coin",
+      "zone_definition_id": 1,
+      "node_type": "quest-legendary-seaside-coin",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) one pick-up at one place, back after half a minute",
+        "zone_definition_id": "(R) one pick-up at one place, back after half a minute",
+        "node_type": "(R) one pick-up at one place, back after half a minute",
+        "max_active_nodes": "(R) one pick-up at one place, back after half a minute",
+        "respawn_seconds": "(R) one pick-up at one place, back after half a minute"
       }
     }
   ],
@@ -39943,6 +40023,38 @@
         "position": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen. Height from the terrain files.",
         "heading": "(R) Unrotated.",
         "zone_definition_id": "(R) Quest 3958879: a squirrel in the swamp; spots are chosen."
+      }
+    },
+    {
+      "id": 101600,
+      "pool_key": "quest-rare-metal-vein",
+      "zone_definition_id": 1,
+      "position": [
+        -1039.9,
+        3.87,
+        -1069.2
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) against the rocks at the south end of Seaside's road (road_graph.json node 290). 442857 says only 'in Seaside', and the map in WjpJl2U5OK0 marks no place; the spot is ours",
+        "heading": "(R) not recorded"
+      }
+    },
+    {
+      "id": 101601,
+      "pool_key": "quest-legendary-seaside-coin",
+      "zone_definition_id": 1,
+      "position": [
+        -757.3,
+        -39.78,
+        -1549.3
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) on Shadeside Island, the end of the launch pads (quest 3956073): 442861 and 5101786 say southern Seaside, and the title speaks of hops and a bounce. The spot is ours",
+        "heading": "(R) not recorded"
       }
     }
   ]

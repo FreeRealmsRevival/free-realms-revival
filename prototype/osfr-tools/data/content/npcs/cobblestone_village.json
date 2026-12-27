@@ -3357,11 +3357,24 @@
               "evidence": "title_string_id corrected from raw locale hash 29593774 to Global.Text id 100543 (content_check text_raw_hash, 2026-10-15)"
             }
           ]
+        },
+        {
+          "quest_id": 2587,
+          "title": "Spreading the Cheer",
+          "title_string_id": 5101187,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101186 to 5101196; the journal's sticker page names quest 2587 (data/content/startup/snapshot.json)."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
         3050008,
-        3050009
+        3050009,
+        2587
       ],
       "quests_given_text": [
         "Chef: Package Recovery! (recover her packages from robgoblins; the delivery is for Simone, 3465204697), Chef: Queensfields (sends the player to Honey, 3180537411; the wiki gives Jonelle this quest). Postman text: \"As a Postman help Jonelle deliver packages in Cobblestone Village.\" (3770658307); \"As a Postman help Jonelle deliver care packages to the people of Cobblestone Village.\" (4102638192); \"Ever since you freed Cobblestone Village the care packages have been flowing in like crazy.\" (2385826955) (titles not found; see #Quest index). A warpstone-test hook: \"Jonelle is scared to use warpstones and wonders if you could try it out for her.\" (2265639688, 3753501674; objective 1574399668)."
