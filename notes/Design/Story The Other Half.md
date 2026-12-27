@@ -27,7 +27,7 @@ heart, and it counts down.
 - A choice changes words, never the way.
 - It fits every state of the original Chapter 1, also "never played": nobody in it speaks of Geoffrey or the poison. The
   sisters meet as two people who are not good at it, not as enemies and not as friends.
-- It can be finished alone. The group dungeon "The Room That Counts" of another pack is the machine's memory of its own
+- It can be finished alone. The group dungeon "The Room That Remembers" of another pack is the machine's memory of its own
   defeat; no quest here needs it.
 - Goals are mixed: talks, searches, a chase, dances, letters, a tower defence, fishing, a riddle, five bosses.
 
