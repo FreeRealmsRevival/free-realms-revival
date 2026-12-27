@@ -186,23 +186,26 @@ def locks(tools: Path, folder: Path, older: Path | None) -> list:
         world.check("no second server with the same number", address is None and third.poll() != 0)
         alone, address = world.gateway(None, 40, "alone-meanwhile")
         world.check("a server without copies stays out meanwhile", address is None and alone.poll() != 0)
-        swarms += [world.swarm(0, 8, one, 300), world.swarm(8, 4, two, 25, copy=2)]
+        swarms += [world.swarm(0, 8, one, 300), world.swarm(8, 4, two, 30, copy=2)]
         world.wait_for(lambda: len(world.playing(1)) == 8 and len(world.playing(2)) == 4)
-        twice = world.result(world.swarm(0, 8, two, 0.1, copy=2))
+        twice = world.result(world.swarm(0, 8, two, 0.1, "--patience", 4, copy=2))
         world.check("nobody who plays in the first world gets into the second", twice["in_at_end"] == 0 and len(world.playing(1)) == 8,
                     twice["refused"])
         until, journal = time.time() + 15, False
         while time.time() < until and not journal:
-            journal = any(name.startswith("trade-") for name in os.listdir(world.characters))
+            journal = any(name.endswith(".trade-journal") for name in os.listdir(world.characters))
         os.kill(first.pid, signal.SIGKILL)
         first.wait()
-        left = len(list(world.characters.glob("trade-*")))
+        left = len(list(world.characters.glob("*.trade-journal")))
         swarms[0].kill()
         began = time.time()
         moved = world.swarm(0, 8, two, 0.1, copy=2)
-        world.wait_for(lambda: len(world.playing(2)) == 12, 15)
-        world.check("the killed world's players are in the other", len(world.playing(2)) == 12, {
-            "after_s": round(time.time() - began, 1), "killed_in_a_trade": journal, "journals_left": left})
+        theirs = set(range(1001, 1009))
+        world.wait_for(lambda: theirs <= world.playing(2), 15)
+        world.check("the killed world's players are in the other", theirs <= world.playing(2), {
+            "after_s": round(time.time() - began, 1), "killed_in_a_trade": journal})
+        done = sum(row.get("event") == "trade_journal_recovered" for row in world.events(folder / "two.log"))
+        world.check("which has finished the trades that were left", done == left, {"left": left, "finished": done})
         moved = world.result(moved)
         world.check("and stay there", moved["in_at_end"] == 8, [moved["refused"], moved["lost"]])
         _, one = world.gateway(1, 40, "one-again")
@@ -216,7 +219,7 @@ def locks(tools: Path, folder: Path, older: Path | None) -> list:
         world.close()
     clean = [program.returncode for program in (second, world.programs[-1])]
     world.check("both stop cleanly", clean == [0, 0], clean)
-    world.check("no trade is half done and no coin is lost", pair_coins() == before and not list(world.characters.glob("trade-*")),
+    world.check("no trade is half done and no coin is lost", pair_coins() == before and not list(world.characters.glob("*.trade-journal")),
                 {"before": before, "after": pair_coins()})
     for name, tool in (("alone", None), ("older", older)):
         if name == "alone" or tool:

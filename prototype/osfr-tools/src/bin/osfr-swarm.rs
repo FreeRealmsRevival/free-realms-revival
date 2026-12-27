@@ -12,7 +12,8 @@
 //! With `--broker ADDRESS --login ADDRESS --login-key FILE` (after `--make-store ... --keys yes`) each bot comes in as a
 //! launcher and its game do: asks, proves its key, starts the game, picks its character and only then joins. Whoever
 //! is refused tries again after five seconds, as a person would, for 15 minutes or `--give-up SECONDS`. It joins the
-//! game server that the login server names. `--hurry 10`: starts the game and chooses ten times as fast.
+//! game server that the login server names. `--hurry 10`: starts the game and chooses ten times as fast. `--patience 5`: waits
+//! so many seconds for an answer of the game server, not 30.
 //!
 //! The plan is a list of `{"at":[x,y,z],"radius":m,"target":guid or 0}`; bot n takes row n modulo
 //! its length. A bot walks two thirds of the time and reports its pose ten times a second while it
@@ -588,6 +589,7 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
     let key = std::fs::read(get("--handoff-key-file")?)?;
     // The bots before this one belong to another swarm.
     let head_start = number("--first", 0.0)? as usize;
+    let patience = (number("--patience", 30.0)? * 1000.0) as u64;
     let door = args.get("--door").and(args.get("--account-store")).map(Path::new);
     let front = args.get("--broker").map(|broker| {
         Ok::<_, Box<dyn Error>>(FrontDoor {
@@ -716,7 +718,7 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
                             guid,
                             ticket,
                             version: VERSION.into(),
-                            expect_timeout_ms: 30_000,
+                            expect_timeout_ms: patience,
                             quiet: true,
                         })?;
                         bot.tap = Some(Vec::new());

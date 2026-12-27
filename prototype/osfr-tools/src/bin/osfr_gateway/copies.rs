@@ -187,7 +187,10 @@ pub(super) fn elsewhere(world: &SharedWorld, session: &Session, target: &SocialI
 
 /// Staff send somebody out who plays in another copy. False when the account is in none.
 pub(super) fn send_out(world: &SharedWorld, account: u64) -> bool {
-    let there = others(world).into_iter().find(|(_, report)| report.here.contains(&account));
+    let Some(Ok(accounts)) = world.friend_store.as_ref().map(|store| AccountStore::load_shared(store.accounts())) else { return false };
+    let plays = |guid: &u64| accounts.character(*guid).is_some_and(|record| record.owner_account_id == account);
+    // Not `here`: staff take no place, but can be sent out like everybody.
+    let there = others(world).into_iter().find(|(_, report)| report.characters.iter().any(plays));
     there.is_some_and(|(copy, _)| playing::send_out(copy, account).is_ok())
 }
 
