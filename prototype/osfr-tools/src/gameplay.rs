@@ -2249,6 +2249,11 @@ impl Gameplay {
     /// selected quest changed: after selecting, progress, a zone change or login (R trigger
     /// rules in `quest_journal::Tracker`). No place known means nothing is sent.
     fn sync_tracked_target(&mut self, character: &CharacterState, out: &mut Outcome) {
+        // A running world challenge points at its own goals and clears the pin when it ends.
+        if self.world_challenge.playing() {
+            self.tracked_pin.forget();
+            return;
+        }
         let Some(engine) = &self.npc_quests else {
             return;
         };

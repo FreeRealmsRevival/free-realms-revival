@@ -574,7 +574,11 @@ impl Gameplay {
     /// so a join hook the world tick queued is emitted and saved here.
     pub fn pet_tick(&mut self, character: &CharacterState, now_ms: u64) -> Option<Outcome> {
         let mut out = Outcome::default();
+        let challenge = self.world_challenge.playing();
         self.tick_world_challenge(character, now_ms, &mut out); // L937
+        if challenge && !self.world_challenge.playing() {
+            self.sync_tracked_target(character, &mut out);
+        }
         self.credit_dance_off_join(&mut out);
         self.follow_pet(character, now_ms, &mut out);
         self.sync_happy_buff(character, now_ms, &mut out);

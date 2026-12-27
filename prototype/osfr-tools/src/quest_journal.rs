@@ -391,6 +391,11 @@ pub struct Tracker {
 }
 
 impl Tracker {
+    /// Something else sent its own 47/14, so what was sent here is no longer shown.
+    pub fn forget(&mut self) {
+        self.sent = None;
+    }
+
     pub fn update(&mut self, wanted: Option<Pin>) -> Option<Vec<u8>> {
         if wanted == self.sent {
             return None;
