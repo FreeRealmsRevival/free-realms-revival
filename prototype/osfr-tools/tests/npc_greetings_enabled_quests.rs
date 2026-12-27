@@ -1032,12 +1032,18 @@ fn in_world_talk(
 ) -> (Vec<u8>, Vec<u8>, u64) {
     let record = npc_record(file, npc_id);
     // The client clicks the runtime actor: a legacy_data row uses its NPC key,
-    // an extra spawn uses its spawn GUID. The router maps both back to the
-    // content key before reading the greeting row.
+    // an extra spawn uses its spawn GUID, and a regional row with a body of its own
+    // (a model and a name: Verill, Moanna, Kirill) stands under its NPC key too. The
+    // router maps each back to the content key before reading the greeting row, and
+    // answers nothing for an actor the world does not draw.
     let runtime_guid = if record["placement"].as_str() == Some("legacy_data") {
         npc_id
     } else {
+        let own_body = ["model_id", "name_string_id"]
+            .iter()
+            .all(|field| record[*field].as_u64().is_some_and(|id| id > 0));
         extra_spawn_guid(npc_id)
+            .or(own_body.then_some(npc_id))
             .unwrap_or_else(|| panic!("NPC {npc_id} in {file}: no runtime extra spawn"))
     };
     let character = character_at(npc_position(&record, npc_id));

@@ -333,9 +333,11 @@ const SELF_IDENTIFYING: [u64; 1] = [9500000206];
 
 /// The bindings already in the two files before T317 (W126): Burglz and Troy Ridewrangler;
 /// and the two c9ce06111 added: Oakheart's "Hello, young one" and Mary asking for her son Joey.
-const PRE_EXISTING: [(&str, u64, u32); 4] = [
+/// Moanna's welcome came later (`tests/npc_greetings_enabled_quests.rs`).
+const PRE_EXISTING: [(&str, u64, u32); 5] = [
     (SEASIDE, 9500000563, 441432),
     (SEASIDE, 9500000639, 441037),
+    (SEASIDE, 9000000153, 90094),
     (BRIARWOOD, 9500000188, 16581),
     (BRIARWOOD, 9600000050, 17292),
 ];
