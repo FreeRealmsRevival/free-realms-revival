@@ -601,6 +601,9 @@ fn take_reply<T>(slot: &mut Option<mpsc::Receiver<T>>) -> Option<T> {
     reply
 }
 
+/// The game is over and the world on this computer still saves.
+const SAVING: &str = "The game has closed. Your world is being saved...";
+
 pub(crate) struct Launcher {
     banner: egui::TextureHandle,
     art: theme::UiArt,
@@ -2746,6 +2749,9 @@ impl eframe::App for Launcher {
         }
         if self.stopping.as_ref().is_some_and(std::thread::JoinHandle::is_finished) {
             self.stopping = None;
+            if self.message == SAVING {
+                self.message = "The game has closed. Your world is saved.".into();
+            }
         }
         if let Some((child, _)) = self.child.as_mut() {
             match child.try_wait() {
@@ -2756,6 +2762,7 @@ impl eframe::App for Launcher {
                     self.staff = admin::Panel::default();
                     self.stop_local(ctx);
                     self.message = match ending {
+                        Ending::Closed if self.stopping.is_some() => SAVING,
                         Ending::Closed => "The game has closed.",
                         Ending::NeverStarted => {
                             "Free Realms closed while starting. Please press Play again."

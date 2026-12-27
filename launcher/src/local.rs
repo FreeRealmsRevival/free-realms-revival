@@ -29,7 +29,8 @@ pub const LOCAL_HANDLE: &str = "local";
 const START_TIMEOUT: Duration = Duration::from_secs(300);
 /// (R) After this long the player hears that it takes longer, and may cancel.
 const SLOW_START: Duration = Duration::from_secs(20);
-/// (R) How long a server may take to save and end by itself before it is ended.
+/// (R) How long a server that is to stop may be silent before it is ended. It writes a line for each player it has
+/// saved, so a slow disk or many players take the time they need.
 const STOP_TIMEOUT: Duration = Duration::from_secs(10);
 /// The last servers stop, and then those of a start that was cancelled.
 const CLOSE_TIMEOUT: Duration = Duration::from_secs(2 * STOP_TIMEOUT.as_secs() + 5);
@@ -1131,6 +1132,11 @@ impl LocalRealm {
         ))
     }
 
+    fn log_length(&self) -> u64 {
+        let length = |name: &str| fs::metadata(self.log_dir.join(name)).map_or(0, |log| log.len());
+        length("gateway.log") + length("login.log")
+    }
+
     /// Whether every server is still running.
     pub fn running(&mut self) -> bool {
         self.children
@@ -1159,11 +1165,15 @@ impl Drop for LocalRealm {
         // A server with a pipe stops by itself when that closes, and saves first: the gateway may
         // still hold some seconds of a player's way.
         let asked = self.children.iter_mut().filter_map(|child| child.stdin.take()).count() > 0;
-        let started = Instant::now();
+        let (mut heard, mut said) = (Instant::now(), 0);
         while asked
-            && started.elapsed() < STOP_TIMEOUT
+            && heard.elapsed() < STOP_TIMEOUT
             && self.children.iter_mut().any(|child| matches!(child.try_wait(), Ok(None)))
         {
+            let now = self.log_length();
+            if now != said {
+                (heard, said) = (Instant::now(), now);
+            }
             std::thread::sleep(Duration::from_millis(20));
         }
         for child in self.children.iter_mut().rev() {
@@ -1303,7 +1313,7 @@ mod tests {
             let any = SocketAddr::from(([127, 0, 0, 1], 9));
             let mut realm = LocalRealm {
                 children: Vec::new(), gateway: any, login: any, broker: any, admin_addr: None,
-                log_dir: dir.clone(), identity: [0; 32],
+                log_dir: dir.clone(), identity: [0; 32], kept_world: None,
             };
             let _ = fs::remove_file(dir.join("gateway.log"));
             realm.spawn(&exe, &[], "gateway", true).unwrap();
@@ -1314,6 +1324,10 @@ mod tests {
         let quick = stop(&format!("sleep 1; echo saved >'{}/saved'", dir.display()));
         assert!(dir.join("saved").is_file() && quick < STOP_TIMEOUT);
         assert!(stop("exec sleep 60") < STOP_TIMEOUT + Duration::from_secs(5));
+        // Longer than the limit, but it goes on saving.
+        fs::remove_file(dir.join("saved")).unwrap();
+        stop(&format!("for n in 1 2 3; do sleep 4; echo $n; done; echo saved >'{}/saved'", dir.display()));
+        assert!(dir.join("saved").is_file());
         // The launcher closes while a start still waits for the last servers: they save too.
         fs::remove_file(dir.join("saved")).unwrap();
         let watch = Arc::new(StartWatch::default());
@@ -1619,7 +1633,7 @@ mod tests {
             let any = SocketAddr::from(([127, 0, 0, 1], 9));
             let mut realm = LocalRealm {
                 children: Vec::new(), gateway: any, login: any, broker: any, admin_addr: None,
-                log_dir: dir.clone(), identity: [0; 32],
+                log_dir: dir.clone(), identity: [0; 32], kept_world: None,
             };
             let _ = fs::remove_file(dir.join("gateway.log"));
             realm.spawn(&exe, &[], "gateway", false).unwrap();
@@ -1677,6 +1691,7 @@ mod tests {
             broker: "127.0.0.1:1".parse().unwrap(),
             log_dir: PathBuf::new(),
             identity: [0; 32],
+            kept_world: None,
         };
         drop(realm);
         assert_ne!(id, 0);
