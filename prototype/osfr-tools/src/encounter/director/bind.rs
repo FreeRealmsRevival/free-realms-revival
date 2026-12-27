@@ -362,8 +362,12 @@ impl EncounterEngine {
 
     /// Whether `battle` is a team dungeon, by its own id or the door that opens it.
     pub fn is_team_fight(&self, battle: u32) -> bool {
-        let fight = self.fight_state.doors.fight(battle);
-        self.fight_state.fights.get(&fight).is_some_and(|def| def.rules.team.is_some())
+        self.battle_file(battle).is_some_and(|def| def.rules.team.is_some())
+    }
+
+    /// The file `battle` runs by, also before its run has begun.
+    pub(in crate::encounter) fn battle_file(&self, battle: u32) -> Option<&Fight> {
+        self.fight_state.fights.get(&self.fight_state.doors.fight(battle)).map(|def| &**def)
     }
 
     /// Only an actor in the current fight can supply a footprint for a player attack.
@@ -420,7 +424,7 @@ impl EncounterEngine {
     }
 
     /// Whether the arena row of `fight` holds its roster.
-    fn compiled(&self, fight: &Fight) -> bool {
+    pub(in crate::encounter) fn compiled(&self, fight: &Fight) -> bool {
         let first = (0..fight.roster.len())
             .find(|&i| fight.roster[i].side == Side::Enemy)
             .map(|i| fight.guid(Some(i)));

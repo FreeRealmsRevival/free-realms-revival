@@ -75,6 +75,28 @@ fn a_full_team_dungeon_refuses_in_words_and_opens_no_second_run() {
     assert_eq!(members(&rig, run), Some(BTreeSet::from([A, B])));
 }
 
+/// Friends press Accept while the leader still looks at the loading screen. Ten bots who did were
+/// split: four in one dungeon and six each alone, because the run was not there yet to ask for its rules.
+#[test]
+fn who_answers_before_the_leader_has_loaded_comes_into_the_same_dungeon() {
+    let mut rig = Rig::party_with_fight(3, &dungeon(2, 180));
+    rig.presses_go(A);
+    rig.until("the leader on the way", |rig| rig.has_invite(B) && rig.has_invite(C));
+    let run = rig.host(|s| s.test_location(A)).unwrap().1;
+    assert!(!rig.host(|s| s.test_gateway(A).unwrap().is_world_loaded()), "the leader still loads");
+    joins(&mut rig, B, run);
+    rig.take(2);
+    rig.answers(C, yes(C));
+    let words = b"This battle is full: 2 of 2 players.";
+    rig.until("the refusal", |rig| {
+        rig.inbox[2].iter().any(|m| m.windows(words.len()).any(|part| part == words))
+    });
+    rig.ready(A);
+    rig.pump(Duration::from_millis(400));
+    assert_eq!(members(&rig, run), Some(BTreeSet::from([A, B])));
+    assert_eq!(rig.host(|s| s.test_location(C)).unwrap().0.zone_id, 0, "C stays in the world");
+}
+
 #[test]
 fn a_member_who_lost_the_connection_is_asked_back_in() {
     let mut rig = Rig::party_with_fight(2, &dungeon(10, 180));

@@ -140,6 +140,8 @@ impl EncounterEngine {
     }
 
     pub(super) fn arena_of(&self, member: u64, row: (u32, i32, i32)) -> Option<SharedArena> {
+        // The run itself begins when the first member has loaded; the others may answer before that.
+        let rules = self.battle_file(row.0).filter(|def| self.compiled(def));
         Some(SharedArena {
             sim: ArenaSim {
                 acting: None,
@@ -156,8 +158,8 @@ impl EncounterEngine {
             lost: false,
             encounter_id: row.0,
             row,
-            room: self.fight_run().map_or(USUAL_MEMBERS, |run| run.def.group_max()),
-            team: self.fight_run().is_some_and(|run| run.def.rules.team.is_some()),
+            room: rules.map_or(USUAL_MEMBERS, |def| def.group_max()),
+            team: rules.is_some_and(|def| def.rules.team.is_some()),
             members: BTreeSet::from([member]),
             sessions: BTreeMap::new(),
             away: BTreeSet::new(),

@@ -199,8 +199,8 @@ pub struct RunSlot {
     pub(super) row: Option<Arc<Dungeon>>,
 }
 
-/// What of a run is saved with the character (`ActiveEncounter::run_save`), so a relog resumes
-/// the fight: `run::Saved` as JSON. A save that does not fit the fight is dropped.
+/// What of a run is saved with the character (`ActiveEncounter::run_save`): `run::Saved` as
+/// JSON. A login resumes only the battles of `encounters.json` (row 411); every other one it drops.
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
 pub struct RunSave {
     // Keep the director's existing save keys at the top level for older builds.
