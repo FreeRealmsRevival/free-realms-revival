@@ -2048,7 +2048,7 @@ fn c10_the_new_farm_bushels_start_their_own_games_and_refuse_a_player_without_th
         let refused = click(&mut jobless, fixture.node.guid, 2_000);
         assert_eq!(
             chat_text(&refused).trim_end(),
-            "You need to be a Chef to gather that.",
+            "You need to be a Chef to gather that. Visit Simone in Cobblestone Village to become a Chef!",
             "a bushel of game {region} without the job"
         );
         assert!(!refused.gameplay_changed, "the refusal saved");

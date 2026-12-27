@@ -20,7 +20,7 @@ mod gateway_vendor;
 mod station;
 
 use osfr_tools::{
-    activity_portal, game_store,
+    activity_portal, chat, game_store,
     gameplay::{Gameplay, GameplayState},
     gateway::{Gateway, GatewayOutcome},
     inventory::{InventoryItem, RentalState},
@@ -489,7 +489,7 @@ fn a_wrong_job_recipe_request_changes_nothing() {
         recipe_at(&gateway, case.craft).is_none(),
         "the Chef recipe must not start on the Miner"
     );
-    assert_eq!(sent(&outcome), [missing_job()]);
+    assert_eq!(sent(&outcome), missing_job());
 }
 
 /// A job the player has is one start away: live switched at the offer (`-zp-94_-ImE_24.00`).
@@ -516,8 +516,12 @@ fn sent(outcome: &GatewayOutcome) -> Vec<Vec<u8>> {
         .collect()
 }
 
-fn missing_job() -> Vec<u8> {
-    activity_portal::join_error(activity_portal::MISSING_JOB_TEXT)
+/// The client's alert, then which job it is and where to learn it.
+fn missing_job() -> Vec<Vec<u8>> {
+    vec![
+        activity_portal::join_error(activity_portal::MISSING_JOB_TEXT),
+        chat::system("Visit Simone in Cobblestone Village to become a Chef!"),
+    ]
 }
 
 /// Client 26/8 (`008b6bc0`): actor GUID and a zero flag.
@@ -793,7 +797,7 @@ fn a_station_of_another_job_or_out_of_reach_answers_the_refusal_line() {
     });
     let before = miner.snapshot();
     let outcome = interact(&mut miner, case.station_guid);
-    assert_eq!(sent(&outcome), [missing_job()], "a job the player lacks");
+    assert_eq!(sent(&outcome), missing_job(), "a job the player lacks");
     assert!(!outcome.state_changed && !outcome.gameplay_changed);
     assert_eq!(miner.snapshot(), before, "a refusal changes nothing");
 

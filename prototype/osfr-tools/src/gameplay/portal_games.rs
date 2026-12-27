@@ -3,7 +3,7 @@
 //! `crate::activity_portal`; the race and derby entries are the speedway gates' own.
 use super::*;
 use crate::{
-    activity_portal::{Activity, Catalogue, Kind, MISSING_JOB_TEXT, game_row, join_error},
+    activity_portal::{Activity, Catalogue, Kind, game_row, join_error, missing_job},
     derby_gateway::{DerbyEntryDenied, DerbyGateway},
     fishing_service::FishingSpots,
     harvest_nodes::{Denied, payout_fits},
@@ -268,7 +268,9 @@ impl Gameplay {
                     gather.admit_job(&profiles.state().unlocked)
                 };
                 match admitted {
-                    Err(Denied::NoJob(_)) => return Ok(alert(MISSING_JOB_TEXT)),
+                    Err(Denied::NoJob(_)) => {
+                        return Ok(Outcome { replies: missing_job(gather.job()), ..Outcome::default() });
+                    }
                     Err(denied) => return Ok(refused(&denied.message())),
                     Ok(()) => {}
                 }

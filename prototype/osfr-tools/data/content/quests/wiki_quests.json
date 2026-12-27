@@ -10028,6 +10028,7 @@
       "title_string_id": 421001,
       "intro_text_string_id": 421000,
       "giver_npc_id": 9500000743,
+      "job": 45,
       "prerequisite_quest_ids": [],
       "objectives": [
         {
@@ -10086,6 +10087,10 @@
       ],
       "source": [
         {
+          "kind": "reconstructed",
+          "evidence": "(R) Only a Chef is offered it: cooking refuses everybody else."
+        },
+        {
           "kind": "wiki",
           "evidence": "Curious Gift Baskets (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_curious_gift_baskets_3cdd14)."
         },
@@ -10112,6 +10117,7 @@
       "title_string_id": 428826,
       "intro_text_string_id": 428825,
       "giver_npc_id": 9000000045,
+      "job": 45,
       "prerequisite_quest_ids": [],
       "objectives": [
         {
@@ -10154,6 +10160,10 @@
         }
       ],
       "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Only a Chef is offered it: cooking refuses everybody else."
+        },
         {
           "kind": "wiki",
           "evidence": "Popularly Healthy (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_popularly_healthy_1cc042)."
@@ -33976,6 +33986,7 @@
       "id": 3957176,
       "title_string_id": 427010,
       "giver_npc_id": 9500000393,
+      "job": 4,
       "prerequisite_quest_ids": [],
       "objectives": [
         {
@@ -34053,6 +34064,10 @@
         }
       ],
       "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Only a Postman is offered it: mail sorting refuses everybody else."
+        },
         {
           "kind": "wiki",
           "evidence": "Secret Admirer (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_secret_admirer_d3d888)."
@@ -59772,7 +59787,7 @@
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) Only a Chef is offered it: the bundles are harvested in that job, and the stars go to it."
+          "evidence": "(R) Only a Chef is offered it: the stars go to that job, and nobody else could hand it in."
         },
         {
           "kind": "client",
