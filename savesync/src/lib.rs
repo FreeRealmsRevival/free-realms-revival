@@ -11,6 +11,9 @@ mod accounts;
 mod error;
 pub mod folder;
 pub mod nearby;
+/// The terms a host accepts before other people can join; the Host page asks for them.
+#[path = "../../prototype/osfr-tools/src/operator_terms.rs"]
+pub mod operator_terms;
 mod sealed;
 mod snapshot;
 mod stats;

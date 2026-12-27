@@ -50,7 +50,7 @@
     },
     "terms": {
       "description": "The version of docs/Server-operator-terms.md that the owner accepts for this listing. Every new or changed entry needs it; only an older entry may be without.",
-      "enum": ["2026-12-23"]
+      "enum": ["2026-12-27"]
     },
     "rules": {
       "description": "What the host says about the server. Information, not proof: a changed server can lie. Missing means not said.",

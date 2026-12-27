@@ -130,9 +130,9 @@ class Rules(Folder):
     def test_a_listing_needs_the_current_terms(self):
         text = (ROOT / "docs/Server-operator-terms.md").read_text(encoding="utf-8")
         form_text = (ROOT / ".github/ISSUE_TEMPLATE/add-server.yml").read_text(encoding="utf-8")
-        host = (ROOT / "prototype/osfr-tools/src/bin/freerealms_server/admin.rs").read_text(encoding="utf-8")
-        launcher = (ROOT / "launcher/src/directory.rs").read_text(encoding="utf-8")
-        for place in (text, form_text, host, launcher):
+        # The server and the launcher both take it from here.
+        programs = (ROOT / "prototype/osfr-tools/src/operator_terms.rs").read_text(encoding="utf-8")
+        for place in (text, form_text, programs):
             self.assertIn(servers.TERMS[-1], place)
         for bad in ("", "2020-01-01", "yes", None, True):
             refused(self, servers.check_entry, entry(terms=bad))

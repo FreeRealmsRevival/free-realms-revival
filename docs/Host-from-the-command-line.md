@@ -131,6 +131,29 @@ card game: if it stays closed, players who join cannot play cards, and the rest 
 
 On a public server only people you invited can make an account. `setup --anyone` changes that.
 
+## Accept the terms
+
+Before other people can join, you accept the [server operator terms](Server-operator-terms.md) once. In short: this is an
+unofficial fan project, you pay for your server and are responsible for it, you sell nothing, donations only cover
+what it costs and bring no benefit in the game, and you shut it down when a rights holder asks.
+
+`setup` asks you. Without that, `run` writes the file `operator-terms.txt` beside `server.conf`, says what to do, and stops
+without starting the server. When you have read them and accept them, change `accepted = false` to `accepted = true` in that
+file, or type:
+
+```sh
+freerealms-server terms accept
+```
+
+**You already have a server from 0.7.4 or older?** After the update to 0.8.0 it stops once at its start until you do this. Your
+players and settings stay as they are. Going back to 0.7.4 works too: it does not look at the file. When a later version
+changes the terms, you are asked again.
+
+Where you cannot edit a file, set the environment variable `FREEREALMS_ACCEPT_TERMS` to the date of the version you accept, for
+example `2026-12-27`. A script must not do this for somebody who has not read them.
+
+A server only for your own computer never asks.
+
 ## Invite a friend
 
 ```sh
@@ -330,9 +353,8 @@ details are in the `logs` folder.
 
 Only for public servers. Your address and your GitHub name become public.
 
-First read the [server operator terms](Server-operator-terms.md): you sell nothing, and donations go only towards
-the real hosting costs and bring no benefit in the game. They are a condition of the list, not of the program.
-`--accept-terms` says that you accept them.
+The [server operator terms](Server-operator-terms.md) are a condition of the list too, and your entry names the version you
+accept, where everyone can see it. `--accept-terms` says that you do.
 
 ```sh
 freerealms-server registry-entry --owner YOUR-GITHUB-NAME --region EU --accept-terms --description "Everyone is welcome"

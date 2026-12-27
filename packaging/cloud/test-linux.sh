@@ -218,6 +218,15 @@ step 'With the (made up) game files it starts'
 plant "$DATA"
 chown -R free-realms:free-realms "$DATA/client" "$DATA/keys"
 update 0
+grep -q 'when you have accepted the operator terms' "$T/update.txt"
+want '90.0.0 90.0.0+90.0.0 no clean' "$(status)"
+systemctl start "$SERVICE" # it says why, and systemd does not try again and again
+sleep 20
+want 'inactive 0' "$(systemctl show --property=ActiveState --value "$SERVICE") $(systemctl show --property=NRestarts --value "$SERVICE")"
+update 0 --accept-terms 2020-01-01
+want '90.0.0 90.0.0+90.0.0 no clean' "$(status)"
+terms="$(sed -n 's/^version = //p' "$DATA/operator-terms.txt")"
+update 0 --accept-terms "$terms"
 want '90.0.0 90.0.0+90.0.0 running clean' "$(status)"
 systemctl is-enabled "$SERVICE" free-realms-backup.timer
 systemd-analyze verify "/etc/systemd/system/$SERVICE.service" /etc/systemd/system/free-realms-{recover,backup}.service
@@ -233,6 +242,16 @@ update 0
 want '90.0.1 90.0.1+90.0.1 running clean' "$(status)"
 want "$who" "$(identity)"
 want "$before" "$(rules)"
+
+step 'A server that runs is not updated before its host has accepted the terms'
+release 90.0.2
+rm "$DATA/operator-terms.txt" # as after an update from 0.7.4
+update 1
+want '90.0.1 90.0.1+90.0.1 running clean' "$(status)"
+rm -r "$T/site/v90.0.2"
+update 1 --version v90.0.1
+update 0 --version v90.0.1 --accept-terms "$terms"
+want '90.0.1 90.0.1+90.0.1 running clean' "$(status)"
 
 step 'An older version is refused'
 update 1 --version v90.0.0

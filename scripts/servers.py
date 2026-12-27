@@ -35,7 +35,7 @@ REQUIRED = ("name", "description", "address", "broker", "identity", "listing_key
 # `terms` is newer than the list: an older entry without it stays listed, a new or changed one needs it.
 OPTIONAL = ("website", "terms", "rules")
 # docs/Server-operator-terms.md: the versions an entry may have accepted; the form writes the last one.
-TERMS = ("2026-12-23",)
+TERMS = ("2026-12-27",)
 # What the host says about the server; missing means not said. (type, least, most); the same as
 # prototype/osfr-tools/src/server_rules.rs.
 RULES = {

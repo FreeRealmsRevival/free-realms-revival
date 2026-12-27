@@ -10,6 +10,7 @@ use super::config::{Access, Config};
 use super::doctor::{self, Level, SERVERS};
 use super::files::{Running, World, fingerprint, hold_saves, random};
 use super::mods;
+use super::terms;
 use super::system::{self, FINISHED, STOP, clean, write_private};
 use osfr_tools::older_world::{Kept, keep};
 use serde_json::Value;
@@ -65,6 +66,9 @@ pub fn run(world: &World) -> Result<u8, String> {
     let config = world.load_config()?;
     if world.is_running() {
         return Err("This server is already running. See: freerealms-server status".into());
+    }
+    if !terms::may_start(world, &config)? {
+        return Ok(0);
     }
     let problems: Vec<_> =
         doctor::examine(world, &config, false).into_iter().filter(|found| found.level == Level::Bad).collect();

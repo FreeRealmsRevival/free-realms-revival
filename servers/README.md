@@ -55,7 +55,7 @@ example, not a real server:
   "owner": "your-github-name",
   "region": "EU",
   "website": "https://example.org",
-  "terms": "2026-12-23",
+  "terms": "2026-12-27",
   "rules": {
     "cheats": false,
     "cheats_used": false,
@@ -81,8 +81,8 @@ example, not a real server:
 - At most three servers per person.
 - `terms`: the version of the [server operator terms](../docs/Server-operator-terms.md) that you accept. Every
   new or changed entry needs it; an older entry without it stays listed until its next change.
-  The terms are a condition of this list, not of the software: its licence is the AGPL, and you may run a server
-  without being listed.
+  Every host accepts them once before other people can join the server; being on this list needs them again in
+  the entry, where everyone can see it. They add nothing to the software's licence, which is the AGPL.
 - `rules` (you may leave it out): what players should know before they join. `cheats`: every player may cheat on
   their own character. `cheats_used`: cheats were on at some time. A change to a listed entry
   cannot take this back. It is not a guarantee: a host can lose the label by removing the entry and adding it
