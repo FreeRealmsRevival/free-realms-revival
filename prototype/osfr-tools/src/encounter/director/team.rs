@@ -415,6 +415,14 @@ impl Run {
         goal || self.hears(&format!("held:{name}")) || self.hears(&format!("released:{name}"))
     }
 
+    /// How many places of `hold` must be taken now. Who lies there for good can take none, so nobody
+    /// waits for them. Whoever left is in `fallen` still, but no longer in `down` and in the group.
+    pub(in crate::encounter) fn hold_need(&self, hold: &Hold) -> u32 {
+        let team = &self.bind.team;
+        let lost = team.fallen.intersection(&team.down).count() as u8;
+        hold.need(self.group.saturating_sub(lost))
+    }
+
     /// Times somebody may still stand up again in this room.
     fn lives_left(&self, team: &Team) -> u32 {
         (team.lives_per_player * u32::from(self.group.max(1))).saturating_sub(self.bind.team.falls)
@@ -758,10 +766,11 @@ impl EncounterEngine {
             let taken: Vec<[f32; 3]> = points.iter().copied()
                 .filter(|point| players.iter().any(|p| bind::near(*p, *point, hold.radius)))
                 .collect();
+            let need = run.hold_need(hold);
             let state = run.bind.team.holding.entry(name.clone()).or_default();
             let enough = state.held >= state.need && state.since.is_some();
             state.held = taken.len() as u32;
-            state.need = hold.need(run.group);
+            state.need = need;
             if let Some(effect) = hold.effect.filter(|_| now_ms >= state.pulse) {
                 state.pulse = now_ms + 1_000;
                 for &at in &taken {

@@ -419,6 +419,8 @@ pub struct Bot {
     at: [f32; 3],
     /// Where the enemies of the battle were last seen.
     enemies: BTreeMap<u64, [f32; 3]>,
+    /// Lying on the ground, and when the window there lets this player get up.
+    down: Option<Instant>,
     login_crypto: Option<(login::Rc4, login::Rc4)>,
     #[cfg(test)]
     drop_marker: Option<Vec<u8>>,
@@ -543,6 +545,7 @@ impl Bot {
             load_time: Duration::ZERO,
             at: [0.0; 3],
             enemies: BTreeMap::new(),
+            down: None,
             in_world: false,
             login_crypto: key
                 .map(|key| {
@@ -746,6 +749,7 @@ impl Bot {
                                 self.rezone = Some(Instant::now() + self.load_time);
                                 self.enemies.clear();
                             }
+                            self.own_news(&inner);
                             match enemy_news(&inner) {
                                 Some((guid, Some(at))) => { self.enemies.insert(guid, at); }
                                 Some((guid, None)) => { self.enemies.remove(&guid); }
@@ -977,6 +981,30 @@ impl Bot {
         Ok(true)
     }
 
+    /// Whether this player fell or stands again, and where the server puts them.
+    fn own_news(&mut self, message: &[u8]) {
+        let word = |at: usize| Some(<[u8; 4]>::try_from(message.get(at..at + 4)?).ok()?);
+        match message {
+            [41, 0, 125, 0, ..] => {
+                let ms = word(12).map_or(0, i32::from_le_bytes).max(0) as u64;
+                self.down = Some(Instant::now() + Duration::from_millis(ms));
+                self.log(&format!("fight: down, may get up after {ms} ms"));
+            }
+            [38, 0, 1, 0, ..] if self.down.is_some() && word(4).is_some_and(|hp| i32::from_le_bytes(hp) > 0) => {
+                self.down = None;
+                self.log("fight: on their feet again");
+            }
+            [38, 0, 12, 0, ..] if self.in_world => {
+                let axis = |i: usize| word(4 + 4 * i).map(f32::from_le_bytes);
+                if let (Some(x), Some(y), Some(z)) = (axis(0), axis(1), axis(2)) {
+                    self.at = [x, y, z];
+                    self.log(&format!("fight: put at {x:.1} {y:.1} {z:.1}"));
+                }
+            }
+            _ => {}
+        }
+    }
+
     /// One step towards `to`, until it is `reach` away. Whether there is more to go.
     fn walk(&mut self, to: [f32; 3], reach: f32) -> Result<bool, String> {
         let left = apart(self.at, to);
@@ -1002,6 +1030,15 @@ impl Bot {
                 .map(|(guid, at)| (*guid, *at))
                 .min_by(|a, b| (a.0 == last).cmp(&(b.0 == last)).then(apart(self.at, a.1).total_cmp(&apart(self.at, b.1))));
             self.inbox.clear();
+            if let Some(from) = self.down {
+                // The window's button (41/122), once its countdown is over; asked again every other second.
+                if Instant::now() >= from {
+                    self.send_message(&wrap(&[&[41, 0, 122, 0][..], &[0; 9]].concat()), "get up")?;
+                    self.down = Some(Instant::now() + Duration::from_secs(2));
+                }
+                self.pump(TURN)?;
+                continue;
+            }
             match near {
                 Some((guid, at)) => {
                     self.walk(at, 2.0)?;

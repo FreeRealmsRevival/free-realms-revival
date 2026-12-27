@@ -157,6 +157,23 @@ fn one_player_alone_can_hold_what_a_group_must_share() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+/// Two places need two players. When one of them has no life left, the other must still find a way on.
+#[test]
+fn nobody_waits_at_the_places_for_who_lies_there_for_good() {
+    let (dir, _, mut rig) = group(json!({"lives_per_player": 0}), 2);
+    first_room(&mut rig);
+    rig.seats[0].at = [40., 0., -6.];
+    rig.seats[1].at = [40., 0., 20.];
+    rig.wait(2_500).unwrap();
+    assert_eq!(state(&rig, "levers"), GoalState::Active, "both can still take a place");
+    knock_out(&mut rig, 1);
+    rig.wait(2_500).unwrap();
+    assert_eq!(rig.seats[1].engine.player_health().0, 0, "the other still lies there");
+    assert_eq!(rig.run().unwrap().team_restarts(), 0);
+    assert_eq!(state(&rig, "levers"), GoalState::Done);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 #[test]
 fn a_fallen_team_starts_the_room_again_and_not_the_dungeon() {
     let (dir, _, mut rig) = group(json!({"restarts": 2}), 3);
@@ -246,11 +263,13 @@ fn a_player_who_left_the_keyboard_does_not_keep_the_others_on_the_ground() {
 /// Standing where the team needs somebody is no sign of life; a turn is one.
 #[test]
 fn a_player_away_from_the_keyboard_on_a_wanted_place_does_not_keep_the_others_down() {
-    let (dir, _, mut rig) = group(json!({"lives_per_player": 0}), 3);
+    let (dir, _, mut rig) = group(json!({"lives_per_player": 0}), 4);
     first_room(&mut rig);
     knock_out(&mut rig, 1);
     knock_out(&mut rig, 2);
     rig.seats[0].at = [40., 0., -6.];
+    // The fourth could take the other place, but only stands there.
+    rig.seats[3].at = [40., 0., 20.];
     for turn in 0..45_u8 {
         rig.act(0, |engine, now| {
             engine.stands([40., 0., -6.], [f32::from(turn), 0., 1.], now);

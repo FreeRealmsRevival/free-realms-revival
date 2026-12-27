@@ -245,7 +245,7 @@ impl TeamRig {
             task_since = hold.is_some().then(|| task_since.unwrap_or(self.now));
             let ready = task_since.is_some_and(|since| self.now >= since + skill.slow_ms);
             let mut free: Vec<[f32; 3]> = hold.filter(|_| ready).and_then(|(_, hold)| {
-                let need = hold.need(run.group) as usize;
+                let need = run.hold_need(hold) as usize;
                 Some(def.points.get(&hold.points)?.iter().copied().take(need).collect())
             }).unwrap_or_default();
             // Whom to lead, and where.
