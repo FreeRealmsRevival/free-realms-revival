@@ -393,17 +393,6 @@
           "evidence": "(R) Corrupted Viper stands in the field only during quest 3958688. Defeats count for the quest without repeatable coins or job XP; the quest pays."
         }
       ]
-    },
-    {
-      "definition_id": 1414010,
-      "coins": 0,
-      "job_xp": 0,
-      "source": [
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) Gloamling stands in the field only during quest 3958734. Defeats count for the quest without repeatable coins or job XP; the quest pays."
-        }
-      ]
     }
   ],
   "quest_drops": [

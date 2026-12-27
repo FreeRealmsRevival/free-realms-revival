@@ -20,6 +20,7 @@
   },
   "rules": {
     "knockouts": 5,
+    "alone_damage_percent": 45,
     "wire": {"lives": true},
     "group_max": 4,
     "time_limit_s": 0,
@@ -385,6 +386,7 @@
     {"kind": "reconstructed", "evidence": "(R) Fight 14037 retains quest 3110017 and uses the matching entrances.json gate. Registered the two runs' minimaps to sg_floren_forest_Tile textures (about 0.94 px/m, up is +X, right is +Z); estimated packs from red clusters, not individual spawn captures. Heights use zone_1223.hgt/.obs including both deck levels. Counts, facing, scales, trigger distances, exit use, exact points and off-camera mounds 1 and 3 are estimates. The untracked Warrior Materials pickup is not the chest."},
     {"kind": "reconstructed", "evidence": "(R) The scene sg_floren_forest needs one native load with this roster. Matched skins visually. The statues have the idol's face, not the egg nest of model 1937. Three serpents per statue (two alive at a time), smoke effect, bite, health, damage, notice and speeds approximate the swarms, 75 hits, 488/776 attacks and bar changes. No separate barrier or autonomous idol strike established; neither detour nor a full clear is required."},
     {"kind": "reconstructed", "evidence": "(R) Use consumes each mound once, briefly drawing the speaking Sprout. The curse breaks below 20% or on an overkill; a fresh allied copy appears 3.16 m from the idol. Its 256 damage borrows the hostile hit, 2 s melee, animation 1001 and 4 m reach estimate the swings, not isolated damage reads. Dialogue thresholds, timing and departures approximate the footage; the ally leaves rather than pathing to the exit."},
-    {"kind": "reconstructed", "evidence": "(R) Use the later run's 38/250 coin pickups without duplicating them at results. Chest pays the same estimated 38. Use the guide's star ceiling as fixed XP, not the wiki's 195 total. Wheel and four-rescue gear drawn from release/item-table.json and the named sets; unisex gear only. The Wizard alternative (76423 Practitioner Slacks for boys or 76424 Skirt for girls) requires a fit-aware wheel. No exact drop odds or native parity claimed."}
+    {"kind": "reconstructed", "evidence": "(R) Use the later run's 38/250 coin pickups without duplicating them at results. Chest pays the same estimated 38. Use the guide's star ceiling as fixed XP, not the wiki's 195 total. Wheel and four-rescue gear drawn from release/item-table.json and the named sets; unisex gear only. The Wizard alternative (76423 Practitioner Slacks for boys or 76424 Skirt for girls) requires a fit-aware wheel. No exact drop odds or native parity claimed."},
+    {"kind": "reconstructed", "evidence": "(R) alone_damage_percent 45: quest 3958744 sends every combat job here from level 10, and a simulated player alone, without gear, kits or potions, loses in every job at 100 and wins in every job at 45 with at most five knockouts. A shared run keeps the full damage. Local balance."}
   ]
 }

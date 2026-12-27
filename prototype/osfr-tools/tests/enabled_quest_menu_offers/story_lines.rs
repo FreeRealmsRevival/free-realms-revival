@@ -151,7 +151,20 @@ fn the_seaside_line_runs_from_the_first_errand_to_the_report() {
     let mut state = client.game.state();
     gathering::train(&mut state, SEASIDE.map(|id| &shipped().records[&id]), &fixture);
     client.game = fixture.game(Some(state));
+    // The line pays whatever job is played, so what it paid the Brawler opens the gates for all.
+    let curves = osfr_tools::profiles::load_curves(fixture.path()).unwrap();
+    let xp = |client: &Client| client.game.state().profiles.unwrap().experience[&43];
+    let start = xp(&client);
     for id in SEASIDE {
+        let paid = xp(&client) - start;
+        let fights = ROUTES.iter().filter(|r| r.0 == id).flat_map(|r| r.1);
+        for fight in fights.filter_map(|id| FIGHTS.iter().find(|f| f.id == *id)) {
+            for job in [2, 11, 12, 32, 35, 43] {
+                let curve = &curves[&job];
+                let gate = fight.entry.min_combat_level;
+                assert!(curve.xp_for(3) + paid >= curve.xp_for(gate), "job {job} before {}", fight.id);
+            }
+        }
         play(&fixture, &mut client, id, &[]);
     }
 }
@@ -169,11 +182,10 @@ fn the_wugachug_line_runs_from_the_gate_to_the_captain() {
     const GUARD: u64 = 9_500_006_022;
     const QUEEN: u64 = 9_500_006_023;
     let fixture = world(battles::battle_fixture());
-    // Level 5 opens the line; its own battles pay for the sixth.
-    let mut client = hero(&fixture, *WUGACHUG.start(), 5);
+    let mut client = hero(&fixture, *WUGACHUG.start(), 10);
     let strong = osfr_tools::profiles::load_curves(fixture.path()).unwrap()[&43].xp_for(19);
     for id in WUGACHUG {
-        // The scripted player cannot dodge through the two long dungeons at level 5: it goes in
+        // The scripted player cannot dodge through the two long dungeons at level 10: it goes in
         // strong and keeps only what the dungeon paid.
         let own = matches!(id, 3_958_739 | 3_958_744).then(|| set_xp(&fixture, &mut client, strong));
         // The queen and her guard are in town from the contest to Raven's defeat.

@@ -314,6 +314,36 @@ fn every_overworld_instance_fight_takes_one_to_two_and_a_half_minutes_solo() {
     );
 }
 
+/// Every fight the Seaside and Wugachug lines ask for, at the level a player can meet it, with no
+/// gear at all: each combat job wins it. Escort 14138 is left out as below. A field enemy's private
+/// pack has its battle id from its kind and level.
+#[test]
+fn every_combat_job_wins_the_fights_of_the_two_story_lines_at_their_level() {
+    let engine = engine();
+    let mut abilities = OpeningAbilities::load(&content()).unwrap();
+    abilities.load_job_abilities(&content().join("job_abilities.json")).unwrap();
+    let pack = |kind: u32, level: u32| 50_000_000 + kind * 32 + level;
+    let mut bad = Vec::new();
+    for (id, level) in [(pack(930038, 3), 3), (pack(930008, 5), 3), (14137, 3), (pack(930021, 4), 3), (pack(1414010, 4), 4),
+        (14139, 4), (14140, 5), (14029, 10), (14141, 10), (pack(930058, 5), 10), (14037, 10),
+        (pack(1414201, 6), 10), (pack(1414202, 6), 10), (pack(1414203, 6), 10), (14142, 10), (14143, 10)]
+    {
+        for job in [2, 11, 12, 32, 35, BRAWLER] {
+            match engine.simulate_clear(id, level, job, &bar(&abilities, job, level), home()) {
+                Ok(sim) => {
+                    println!("{id} level {level} job {job}: {:?} {} s, {}/{}, {} knockouts, {} hearts",
+                        sim.end, sim.seconds, sim.health, sim.max_health, sim.knockouts, sim.hearts);
+                    if sim.end != SimEnd::Won {
+                        bad.push((id, job));
+                    }
+                }
+                Err(why) => { println!("{id}: {why}"); bad.push((id, job)) }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "lost: {bad:?}");
+}
+
 /// The owner: pacing is for the fights entered from the overworld; dungeons keep their pace.
 #[test]
 fn pacing_rows_are_overworld_fights_only() {

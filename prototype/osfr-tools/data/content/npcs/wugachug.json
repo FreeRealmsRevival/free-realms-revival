@@ -5374,6 +5374,7 @@
     },
     {
       "npc_id": 9500000977,
+      "quest_gate": {"unless_quest": 3958746, "objectives": [5]},
       "id_kind": "reconstructed_content_key",
       "reference_ids": [],
       "name": "General Wugashima",
@@ -5494,6 +5495,7 @@
         }
       ],
       "field_sources": {
+        "quest_gate": [{"kind": "reconstructed", "evidence": "(R) Global.Text 442667: once found he flees; he waits in the clearing behind Chugzy when the next quest begins."}],
         "npc_id": [
           {
             "kind": "client",

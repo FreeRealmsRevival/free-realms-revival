@@ -50408,7 +50408,7 @@
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) 8 kills x 7 coins, the field rate at level 5 (field_kill_rewards.json), paid once; no payout is recorded."
+              "evidence": "(R) 8 x 7 coins, paid once: the defeats open private battles, which pay 50 job XP and no coins. No payout is recorded."
             }
           ]
         }
@@ -50669,11 +50669,17 @@
         {
           "coins": 5,
           "items": [],
-          "job_xp": {},
+          "job_xp": {
+            "0": 60
+          },
           "source": [
             {
               "kind": "reconstructed",
               "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The battle pays its own prizes."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 60 job XP to the job being played (key 0): with it every combat job that starts the line at exactly level 3 passes its later gates."
             }
           ]
         }
@@ -50821,7 +50827,7 @@
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) 10 kills x 4 coins, the field rate at level 4 (field_kill_rewards.json), paid once; no payout is recorded."
+              "evidence": "(R) 10 x 4 coins, paid once: the defeats open private battles, which pay 50 job XP and no coins. No payout is recorded."
             }
           ]
         }
@@ -50934,7 +50940,7 @@
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) 5 kills x 4 coins, the field rate at level 4 (field_kill_rewards.json); the Gloamlings themselves pay nothing. No payout is recorded."
+              "evidence": "(R) 5 x 4 coins, paid once: the defeats open private battles, which pay 50 job XP and no coins. No payout is recorded."
             }
           ]
         }
@@ -50995,11 +51001,17 @@
         {
           "coins": 5,
           "items": [],
-          "job_xp": {},
+          "job_xp": {
+            "0": 60
+          },
           "source": [
             {
               "kind": "reconstructed",
               "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. The battle pays its own prizes."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 60 job XP to the job being played (key 0): with it every combat job that starts the line at exactly level 3 passes its later gates."
             }
           ]
         }
@@ -51237,11 +51249,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Offered from job level 5: the Floren Forest on its way opens at 5 and the last battle at 6, and the line's own battles pay the experience between."
+          "evidence": "(R) Offered from job level 10: the two dungeons on its way let a level 5 player in, but a simulated player alone loses there; from 10 every combat job wins both."
         }
       ],
       "enabled": true,
-      "min_level": 5
+      "min_level": 10
     },
     {
       "id": 3958739,
@@ -51446,7 +51458,7 @@
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) 6 kills x 7 coins, the field rate at level 5 (field_kill_rewards.json), paid once; no payout is recorded."
+              "evidence": "(R) 6 x 7 coins, paid once: the defeats open private battles, which pay 50 job XP and no coins. No payout is recorded."
             }
           ]
         }
@@ -51479,11 +51491,11 @@
           "id": 1,
           "text_string_id": 5101497,
           "npc_id": 9500006023,
-          "dialogue_string_id": 5101956,
+          "dialogue_string_id": 5101953,
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 5101497, spoken 5101956."
+              "evidence": "Global.Text 5101497, spoken 5101953."
             }
           ]
         },
@@ -51508,7 +51520,7 @@
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. Her two lines 5101880 and 5101882 are drafts, so she says the line she closes the contest with."
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded. Her two lines 5101880 and 5101882 are drafts, so she says the line she stops the quarrel at the contest with."
             }
           ]
         }
@@ -51909,7 +51921,7 @@
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) 9 kills x 7 coins, the field rate at level 6 (field_kill_rewards.json), paid once; no payout is recorded."
+              "evidence": "(R) 9 x 7 coins, paid once: the defeats open private battles, which pay 50 job XP and no coins. No payout is recorded."
             }
           ]
         }
@@ -51994,8 +52006,8 @@
     {
       "id": 3958748,
       "title_string_id": 442633,
-      "intro_text_string_id": 442657,
-      "description_string_id": 442645,
+      "intro_text_string_id": 5101928,
+      "description_string_id": 5101397,
       "end_text_string_id": 442669,
       "giver_npc_id": 9500006026,
       "prerequisite_quest_ids": [
@@ -52069,7 +52081,7 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "Global.Text 442657, 442633, 442645, 442669: offer, title, summary and ending."
+          "evidence": "Global.Text 5101928, 442633, 5101397, 442669: offer, title, summary and ending. The first offer 442657 promises a transport this server does not have; the summary names the place instead."
         },
         {
           "kind": "wiki",
