@@ -646,6 +646,10 @@ def writes(tools: Path, folder: Path) -> list:
         world.check("a letter is read and claimed in the second world, and only once", good(told) and after == before + 25,
                     {"sent": seen, "before": before, "after": after})
 
+        told = world.play((ada, 1, "wait 6000", "chat realm mail online | Every world | Hello", "wait 1500"),
+                          (cyd, 2, "wait 10000", "chat realm mail", "expect-text Every world"))
+        world.check("a letter to everyone online reaches the second world", good(told), tails(told))
+
         # What only the first world changes.
         refused = "expect-text only world 1 can change this"
         told = world.play((ada, 2, "wait 300", "chat realm mark second", refused, "wait 300", "chat realm place 168", refused,
