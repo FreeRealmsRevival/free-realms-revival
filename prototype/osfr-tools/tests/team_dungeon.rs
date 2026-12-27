@@ -691,7 +691,9 @@ fn a_battle_grows_with_the_highest_level_and_hits_each_player_by_their_own() {
 
 #[test]
 fn a_grown_battle_comes_back_from_its_save_with_the_same_wounds() {
-    let (dir, mut engine) = engine_with(&[growing()]);
+    let mut fight = growing();
+    fight["kinds"]["grunt"]["max_health"] = json!(1000); // one blow must not be enough
+    let (dir, mut engine) = engine_with(&[fight]);
     let at = [9., 0., 0.];
     let first = |engine: &EncounterEngine| {
         // The chief still sleeps.
