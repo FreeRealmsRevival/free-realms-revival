@@ -39,7 +39,7 @@ impl Gameplay {
             }
             _ => return Ok(Some(Outcome::default())),
         };
-        let FarmDone { outcome: done, text, deed } = match result {
+        let FarmDone { outcome: done, text, deed, browser } = match result {
             Ok(done) => done,
             Err(error) => {
                 return Ok(Some(Outcome {
@@ -54,6 +54,10 @@ impl Gameplay {
             changed: done.changed,
             ..Outcome::default()
         };
+        if let Some(browser) = browser {
+            out.replies.extend(self.inventory.definitions_of(&browser.seeds));
+            out.replies.push(browser.packet);
+        }
         if !text.is_empty() {
             out.replies.push(chat::system(&text));
         }

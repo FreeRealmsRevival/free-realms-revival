@@ -106,6 +106,24 @@ fn stock_and_recipe_ids() -> BTreeSet<i32> {
     wanted
 }
 
+/// The client's seed browser goes through all farming rows of its FactoryBlueprints.txt and shows nothing
+/// at all when one seed has no definition with a picture; a player owns one seed at first.
+#[test]
+fn a_release_sends_a_definition_with_a_picture_for_every_seed_of_the_browser() {
+    let farm = osfr_tools::farm::FarmContent::load(&content_dir()).unwrap().unwrap();
+    let seeds: Vec<i32> = farm.seeds().collect();
+    // Its farming rows. The two ranching rows (78110, 78111) are not listed for a bed.
+    let listed: BTreeSet<i32> = [14_261, 78_035].into_iter().chain(38_715..=38_733).collect();
+    assert_eq!(seeds.iter().copied().collect::<BTreeSet<_>>(), listed);
+    let release = Inventory::load(&data("release"), None).unwrap();
+    for seed in seeds {
+        let row = release.definition_record(seed).unwrap_or_else(|| panic!("no row for seed {seed}"));
+        assert_ne!(row[12..16], [0; 4], "seed {seed} has no picture");
+        let sent = release.definitions_of(&[seed]).unwrap();
+        assert!(sent.windows(row.len()).any(|part| part == row), "seed {seed} is not sent");
+    }
+}
+
 #[test]
 fn release_content_alone_resolves_the_shop_vendor_recipe_and_collection_ids() {
     let after = Inventory::load(&data("release"), None).unwrap();

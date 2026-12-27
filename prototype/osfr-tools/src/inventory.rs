@@ -1153,6 +1153,12 @@ impl Inventory {
         bytes
     }
 
+    /// 35/37 with the definitions of these items, for a window that shows what nobody here owns.
+    pub fn definitions_of(&self, ids: &[i32]) -> Option<Vec<u8>> {
+        let rows: Vec<_> = ids.iter().filter_map(|&id| Some(self.sent(id)?.bytes.clone())).collect();
+        (!rows.is_empty()).then(|| v2_fixes::encode_definition_batch_v2(&rows, &[]).ok())?
+    }
+
     pub fn definitions_packet(&self) -> Vec<u8> {
         let visible_owned_ids: Vec<_> = self
             .state

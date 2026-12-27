@@ -269,6 +269,9 @@ fn packet(subtype: u16) -> Vec<u8> {
     [FAMILY.to_le_bytes(), subtype.to_le_bytes()].concat()
 }
 
+/// Its tree grows on another lot, but the browser asks for its definition all the same.
+const BRIARAPPLE_SEED: i32 = 14_261;
+
 fn ints(out: &mut Vec<u8>, values: &[u32]) {
     out.extend(values.iter().flat_map(|value| value.to_le_bytes()));
 }
@@ -318,6 +321,11 @@ impl FarmContent {
         out.extend(record);
         ints(&mut out, &[farm.farm_points, self.level(farm.farm_points)]);
         out
+    }
+
+    /// Every seed the client's browser goes through (`FactoryBlueprints.txt`), the Briarapple too.
+    pub fn seeds(&self) -> impl Iterator<Item = i32> {
+        self.crops.iter().map(|crop| crop.seed_item).chain([BRIARAPPLE_SEED])
     }
 
     /// 188/24 (reader 009e6620): open the seed browser on an empty bed. `owned` counts the seeds by

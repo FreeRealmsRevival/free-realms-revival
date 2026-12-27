@@ -1006,7 +1006,7 @@
       900055,
       900056
     ],
-    "farm_crops": "(R) Seeds 38715-38733 and crops 38753-38771 follow the client's order of crops (FactoryBlueprints.txt), names 148454-148472 and 148492-148510 and picture sets; FreeRealms-Legacy@9e08202 ClientItemDefinitions has ten more of these seeds and crop 38753 with the same numbers. The rest of a row is that of seed 38716. Local item 911400 is one Basic Topsoil (client text 8070/148579), which the packs 78660-78662 hold: the row of 78660 as a housing piece."
+    "farm_crops": "(R) Seeds 38715-38733 and crops 38753-38771 follow the client's order of crops (FactoryBlueprints.txt), names 148454-148472 and 148492-148510 and picture sets; FreeRealms-Legacy@9e08202 ClientItemDefinitions has ten more of these seeds and crop 38753 with the same numbers. The rest of a row is that of seed 38716. Vaultberry seed 78035 has its own texts 435375 and 435376 and the picture and rest of seed 38715. Local item 911400 is one Basic Topsoil (client text 8070/148579), which the packs 78660-78662 hold: the row of 78660 as a housing piece."
   },
   "columns": [
     "NameId",
@@ -35593,6 +35593,37 @@
         0,
         0,
         5444,
+        -1,
+        10,
+        0,
+        0,
+        3
+      ],
+      "",
+      "",
+      "dyetint"
+    ],
+    [
+      78035,
+      [
+        435375,
+        435376,
+        7162,
+        0,
+        13,
+        0,
+        0,
+        0,
+        0,
+        1,
+        302,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5425,
         -1,
         10,
         0,
