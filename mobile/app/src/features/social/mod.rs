@@ -262,6 +262,9 @@ impl Social {
                 let line = chat::Line { channel: *channel, from: *from, name: name.clone(), to: to.clone(), text: text.clone() };
                 let said = line.over_world(me);
                 self.chat.hear(line);
+                if matches!(channel, Channel::Tell | Channel::Whisper) && *from != me {
+                    game.hear("UI_TellReceived");
+                }
                 Some(said)
             }
             News::Away(name) => Some(format!("{} isn't online.", star(name))),

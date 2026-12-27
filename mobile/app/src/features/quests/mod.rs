@@ -6,20 +6,24 @@ mod opening;
 mod signs;
 
 use crate::{
-    classic::{self, Socket, window::Frame},
+    classic::{
+        self, Socket,
+        speech::{self, Part, Press, Said, Tone},
+        window::COIN,
+    },
     feature::{Entry, Feature, Game},
     fonts::Face,
     hud::{GOLD, Rect, WHITE},
     icons::Icon,
     input::Mode,
-    ui::{Edge, GAP, ROW, Spot, TEXT, Ui},
+    ui::{Edge, ROW, Spot, TEXT, Ui},
 };
 use freerealms_net::{
-    Event, text,
+    Event, marked, text,
     wire::{
         Op,
         quests::{self, End, Goal, News, Offer, Quest},
-        reward::{self, Reward},
+        reward,
         talk,
     },
 };
@@ -33,7 +37,13 @@ use std::collections::{HashMap, VecDeque};
 const CARD: &str = "card";
 /// How far the name and the arrow over the action button reach up from it.
 const NAME: f32 = 47.0;
+/// The gold star of the reward (`queststart.gfx`).
+const STAR: &str = "img5766624566961974066.dds";
+/// A quest begins, or a part of it is done.
+const STARTED: &str = "UI_Quest_Started";
 const JOURNAL: &str = "journal";
+/// How long the window comes in from the left.
+const SLIDE_S: f32 = 0.4;
 const BANNER_S: f32 = 4.0;
 /// (R) A quest that was accepted begins within a frame or two.
 const BEGIN_S: f32 = 4.0;
@@ -64,6 +74,12 @@ pub struct Quests {
     cards: VecDeque<Card>,
     /// The first card is on the screen and waits for its answer.
     up: bool,
+    /// It shows all that its quest is about.
+    details: bool,
+    /// For how many seconds it has been there.
+    shown_s: f32,
+    /// What it showed, and for how many seconds that has been on its way out.
+    leaving: Option<(Told, f32)>,
     /// So many seconds the next card still waits.
     rest: f32,
     /// The quest whose offer was taken, which needs no other card, and the seconds it has waited.
@@ -125,7 +141,7 @@ impl Quests {
         }
     }
 
-    fn news(&mut self, news: News) {
+    fn news(&mut self, game: &mut Game, news: News) {
         self.book.hear(&news);
         match news {
             News::Offered(offer) => self.show(Card::Offer(offer)),
@@ -135,6 +151,7 @@ impl Quests {
                     // What the player just chose is what they want to do now, before the story too.
                     self.book.track(quest.id);
                     self.banner("New quest", title(quest.name));
+                    game.hear(STARTED);
                 } else {
                     self.show(Card::Started(quest));
                 }
@@ -150,13 +167,17 @@ impl Quests {
                 let goal = self.book.get(quest).and_then(|quest| quest.goals.iter().find(|one| one.id == goal));
                 if let Some(line) = goal.map(goal_text) {
                     self.banner("Done", line);
+                    // The original has the same sound for both.
+                    game.hear(STARTED);
                 }
             }
             News::Finished(id) => {
                 let name = self.book.finished.iter().find(|(one, _)| *one == id).map_or(0, |(_, name)| *name);
                 self.banner("Quest complete!", title(name));
+                game.hear("UI_Quest_Complete");
             }
-            News::Added { .. } | News::Dropped(_) => {}
+            News::Dropped(_) => game.hear("UI_Quest_Abandonded"),
+            News::Added { .. } => {}
         }
     }
 
@@ -288,73 +309,101 @@ impl Quests {
         }
     }
 
-    fn card(&mut self, ui: &mut Ui) -> Option<bool> {
-        let (head, about, goals, reward, yes, no) = match self.cards.front()? {
+    fn told(&self, card: &Card, game: &Game) -> Told {
+        let part = |icon, words: String| Part { icon, words };
+        let (name, (text, marks), goals, reward, answers): (_, _, _, _, &'static [_]) = match card {
             Card::Offer(offer) => {
-                let mut about = vec![words(offer.intro), words(offer.about)];
-                about.retain(|text| !text.is_empty());
-                about.dedup();
-                let about = about.join("\n\n");
-                (title(offer.name), about, Vec::new(), Some(&offer.reward), "Accept", Some("Not now"))
+                let said = marked(offer.intro).or_else(|| marked(offer.about)).unwrap_or_default();
+                // What the quest is about, where that is more than what they say.
+                let about = words(offer.about);
+                let goals: Vec<String> = Some(about).filter(|about| !about.is_empty() && *about != said.0).into_iter().collect();
+                (title(offer.name), said, goals, Some(&offer.reward), &[("Yes, I accept!", Tone::Yes), ("No! I decline.", Tone::No)])
             }
             Card::Started(quest) => {
-                (title(quest.name), words(quest.about), quest.goals.iter().map(goal_line).collect(), None, "Let's go", None)
+                let goals = quest.goals.iter().map(goal_line).collect();
+                (title(quest.name), marked(quest.about).unwrap_or_default(), goals, None, &[("Let's go!", Tone::Yes)])
             }
             Card::End(end) => {
                 let name = i32::try_from(end.quest).ok().and_then(|id| self.book.get(id)).map_or(0, |quest| quest.name);
-                (title(name), words(end.text), Vec::new(), Some(&end.reward), "Thanks!", None)
+                (title(name), marked(end.text).unwrap_or_default(), Vec::new(), Some(&end.reward), &[("Thanks!", Tone::Yes)])
             }
         };
-        let look = if matches!(self.cards.front(), Some(Card::End(_))) { Frame::Stars } else { Frame::Vine };
-        let mut body = ui.window_in(&look, &head, Vec2::new(560.0, 380.0));
-        let mut foot = body.bottom(ROW);
-        body.bottom(GAP);
-        let wide = body.size().x - 8.0;
-        let prizes = reward.map_or(&[][..], |reward| &reward.prizes[..]);
-        let line = 1.35 * TEXT;
-        let high = ui.measure(wide, &about)
-            + goals.iter().map(|goal| ui.measure(wide - 16.0, goal)).sum::<f32>()
-            + if goals.is_empty() { 0.0 } else { 2.0 * line }
-            + if reward.is_some_and(|reward| !reward.is_empty()) { 2.5 * line } else { 0.0 }
-            + prizes.len() as f32 * ROW;
-        ui.scroll("quests.card", body, high, |ui, mut content| {
-            let room = ui.measure(wide, &about);
-            ui.paragraph(content.top(room), WHITE, &about);
-            if !goals.is_empty() {
-                content.top(line * 0.5);
-                ui.line(content.top(line * 1.5), Face::Title, 18.0, GOLD, "What to do", 0.0);
-                for goal in &goals {
-                    let mut row = content.top(ui.measure(wide - 16.0, goal));
-                    let dot = row.left(16.0);
-                    ui.text(Rect { max: Vec2::new(dot.max.x, dot.min.y + line), ..dot }, GOLD, "-");
-                    ui.paragraph(row, WHITE, goal);
-                }
+        let mut pay = Vec::new();
+        if let Some(reward) = reward {
+            if reward.coins > 0 {
+                pay.push(part(Some(Icon::file(COIN)), format!("{} coins", reward.coins)));
             }
-            if let Some(reward) = reward.filter(|reward| !reward.is_empty()) {
-                content.top(line * 0.5);
-                let paid = Reward { prizes: Vec::new(), ..reward.clone() };
-                let mut row = content.top(line * 2.0);
-                ui.line(row.left(90.0), Face::Title, 18.0, GOLD, "Reward", 0.0);
-                ui.text(row, WHITE, &paid.words());
-                for prize in prizes {
-                    let count = if prize.count > 1 { format!("x {}", prize.count) } else { String::new() };
-                    let icon = (prize.icon > 0).then_some(Icon::Set(prize.icon));
-                    ui.item(content.top(ROW), icon.as_ref(), &text(prize.name).unwrap_or_else(|| "Something".into()), &count);
-                }
+            if reward.stars > 0 {
+                pay.push(part(Some(Icon::file(STAR)), format!("{} stars", reward.stars)));
             }
-        });
-        let button = 170.0f32.min((foot.size().x - GAP) * 0.5);
-        if ui.main(foot.right(button), yes) {
-            return Some(true);
+            pay.extend(reward.prizes.iter().map(|prize| {
+                let name = freerealms_net::text(prize.name).unwrap_or_else(|| "Something".into());
+                let words = if prize.count > 1 { format!("{} x {name}", prize.count) } else { name };
+                part((prize.icon > 0).then_some(Icon::Set(prize.icon)), words)
+            }));
         }
-        foot.right(GAP);
-        (no.is_some_and(|no| ui.button(foot.right(button), no))).then_some(false)
+        let speaker = game.desk.speaker;
+        let who = speaker.and_then(|guid| game.person(guid)).map_or_else(String::new, |person| person.actor.shown());
+        Told { who, head: speaker.and_then(|guid| game.head(guid)), text, marks, name, goals, pay, answers, open: self.details }
+    }
+
+    /// The first card. What the player answered: whether to go on.
+    fn card(&mut self, game: &Game, ui: &mut Ui) -> Option<bool> {
+        let told = self.told(self.cards.front()?, game);
+        let press = told.draw(ui, (1.0 - self.shown_s / SLIDE_S).max(0.0).powi(2));
+        self.shown_s += game.dt;
+        // The camera leaves at once, so their name no longer stands over a head.
+        self.leaving = Some((Told { who: String::new(), ..told }, 0.0));
+        match press? {
+            Press::Answer(at) => return Some(at == 0),
+            Press::Details => self.details = !self.details,
+        }
+        None
+    }
+
+    /// The one that was answered goes out to the left again.
+    fn leave(&mut self, ui: &mut Ui, dt: f32) {
+        if let Some((told, age)) = &mut self.leaving {
+            *age += dt;
+            let aside = (*age / SLIDE_S).min(1.0).powi(2);
+            ui.only_seen(|ui| {
+                told.draw(ui, aside);
+            });
+        }
+        self.leaving.take_if(|(_, age)| *age >= SLIDE_S);
+    }
+}
+
+/// What a card shows.
+struct Told {
+    who: String,
+    head: Option<Vec2>,
+    text: String,
+    marks: Vec<std::ops::Range<usize>>,
+    name: String,
+    goals: Vec<String>,
+    pay: Vec<Part>,
+    answers: &'static [(&'static str, Tone)],
+    open: bool,
+}
+
+impl Told {
+    fn draw(&self, ui: &mut Ui, aside: f32) -> Option<Press> {
+        let answers: Vec<_> = self.answers.iter().map(|&(label, tone)| speech::Answer { label, icon: None, tone, on: true }).collect();
+        speech::said(ui, "quests.card", &Said {
+            who: &self.who,
+            head: self.head,
+            text: &self.text,
+            marks: &self.marks,
+            quest: Some(speech::Quest { name: &self.name, goals: &self.goals, pay: &self.pay, open: self.open }),
+            answers: &answers,
+            aside,
+        })
     }
 }
 
 /// How far a place is, and on which side of the picture the way there begins: that is where the marks on the
-/// ground and the map lead, and it can be another side than the place itself.
-/// How far it is and to which side, and that side as an angle on the screen: 0 is right, up is ahead.
+/// ground and the map lead, and it can be another side than the place itself. The side also as an angle on the screen: 0 is right, up is ahead.
 fn way(game: &Game, place: glam::Vec3) -> (String, f32) {
     let far = place.distance(game.player.feet);
     let metres = format!("{far:.0} m");
@@ -391,7 +440,7 @@ impl Feature for Quests {
             return;
         }
         if let Some(news) = quests::news(packet) {
-            self.news(news);
+            self.news(game, news);
         } else if let Some(own) = quests::own(packet) {
             self.book.arrive(quests::log(&own));
             let items = own.inventory.items.iter().map(|item| (item.definition_id, item.id));
@@ -408,6 +457,7 @@ impl Feature for Quests {
             }
         } else if let Some(paid) = reward::paid(packet).filter(|paid| !paid.is_empty()) {
             self.banner("You got", paid.words());
+            game.hear("UI_Notification");
         }
     }
 
@@ -415,6 +465,7 @@ impl Feature for Quests {
         match event {
             Event::Zone(_) => {
                 self.signs.clear();
+                self.leaving = None;
                 // The window is gone with the place. What it told is still news in the next one.
                 if matches!(self.cards.front(), Some(Card::Started(_))) {
                     self.up = false;
@@ -454,13 +505,27 @@ impl Feature for Quests {
         let free = game.desk.screens.window().is_none() && matches!(game.desk.mode(), Mode::Walk) && !game.desk.goals;
         self.rest -= game.dt;
         if !self.up && free && self.rest <= 0.0 && !self.cards.is_empty() {
-            self.up = true;
+            (self.up, self.details, self.shown_s) = (true, false, 0.0);
             game.open(CARD);
+            if matches!(self.cards.front(), Some(Card::Started(_))) {
+                game.hear(STARTED);
+            }
+        }
+        // Whoever gives thanks is known; who offers was just talked to.
+        match self.cards.front() {
+            Some(Card::End(end)) if self.up => {
+                if game.desk.speaker.replace(end.actor).is_none() {
+                    game.cast.speak(end.actor);
+                }
+            }
+            Some(Card::Offer(_)) => {}
+            _ => game.desk.speaker = None,
         }
     }
 
     fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
         self.banners(ui, game.dt);
+        self.leave(ui, game.dt);
         // A talk stands in the middle and needs the place.
         if game.desk.calm() {
             if ui.dock(Spot::Quests, "Quests", (Socket::Bare, Some(&Icon::file("img6663258873037278659.dds"))), (0, 0.0)) {
@@ -487,7 +552,7 @@ impl Feature for Quests {
         // A window with nothing in it would only take the buttons away.
         if self.cards.is_empty() {
             game.close(CARD);
-        } else if let Some(yes) = self.card(ui) {
+        } else if let Some(yes) = self.card(game, ui) {
             self.answer(game, yes);
             game.close(CARD);
         }

@@ -11,6 +11,7 @@ use crate::{
     gpu::Gpu,
     ground,
     hud::{self, Hud, Layer, Rect},
+    classic::foes,
     clock::{self, Running},
     icons::{Icon, Icons},
     input::{Input, Key, Mode, Screen},
@@ -364,6 +365,8 @@ pub struct App {
     offered: (Option<u64>, f32),
     portrait: Portrait,
     seen: View,
+    /// The window that was open in the last frame.
+    window: Option<feature::Open>,
     /// The names on the screen as last drawn, the front one last.
     names: Vec<(Rect, u64)>,
     /// How often the server has put the player somewhere.
@@ -426,6 +429,7 @@ impl App {
             offered: (None, 0.0),
             portrait: Portrait::default(),
             seen: View::default(),
+            window: None,
             names: Vec::new(),
             arrivals: 0,
             sight: Sight::default(),
@@ -1282,7 +1286,7 @@ impl App {
         let mut pressed = false;
         if entered {
             let shown = self.desk.screens.shown();
-            if shown.iter().all(|screen| screen.beside) {
+            if shown.iter().all(|screen| screen.beside) && !self.desk.talks() {
                 self.corner_menu(&mut ui);
                 self.leave_button(&mut ui, dt);
                 self.each_pressed(&[], dt, &mut |feature, game| {
@@ -1323,6 +1327,7 @@ impl App {
                 }
             });
         }
+        self.window_sounds();
         let mut action = None;
         self.each(|feature, game| {
             action = action.take().or_else(|| Some((feature.name(), feature.action(game)?)));
@@ -1349,6 +1354,20 @@ impl App {
         }
         self.ui = memory;
         self.interface_s += (start.elapsed().as_secs_f32() - self.interface_s) * 0.05;
+    }
+
+    /// A window opens and closes with the original's sounds. That of a quest only closes with one.
+    fn window_sounds(&mut self) {
+        let now = self.desk.screens.window();
+        let before = std::mem::replace(&mut self.window, now);
+        let sound = match (before, now) {
+            (before, Some(open)) if before != now && (open.owner, open.name) != ("quests", "card") => "UI_MenuUp",
+            (Some(_), None) => "UI_MenuDown",
+            _ => return,
+        };
+        if let Ok(cast) = &mut self.cast {
+            cast.sound.play_named(sound, At::Everywhere);
+        }
     }
 
     /// What the features and the shell put into the main menu. Test screens show only in a test.
@@ -1503,7 +1522,8 @@ impl App {
             if !alone {
                 frame.characters = cast.draw(&self.gpu, frame.camera.eye, &frustum);
                 frame.instances.extend(&self.desk.stage.instances);
-                frame.paint = Some(&self.desk.stage.paint);
+                // No ring under somebody who speaks.
+                frame.paint = Some(&self.desk.stage.paint).filter(|_| !self.desk.talks());
             }
             frame.effects = cast.effects.draw(&frame.camera, aspect, &frustum, alone);
             // With a wall behind the player the camera is in their head: then it looks out of it.
@@ -1512,7 +1532,9 @@ impl App {
             if apart && self.desk.stage.shot.is_none() && self.desk.show_me && !inside {
                 frame.player = Some(self.player.feet + HEAD * 0.6);
             }
-            if let Some(body) = cast.own_body().filter(|_| self.desk.show_me && !inside) {
+            // The camera of a talk stands about where the player does.
+            let behind = self.desk.talks() && self.desk.stage.shot.is_some();
+            if let Some(body) = cast.own_body().filter(|_| self.desk.show_me && !inside && !behind) {
                 let place = cast.own_ride().map_or_else(|| self.desk.stage.me(&self.player), |(seat, _)| seat);
                 body.place(&self.gpu, place);
                 frame.characters.extend(body.pieces());
@@ -1662,10 +1684,38 @@ impl App {
         for (at, distance, person) in names {
             let chosen = selected == Some(person.actor.guid);
             let color = match (chosen, person.actor.interactable) {
+                _ if self.desk.boss == Some(person.actor.guid) => foes::NAME,
                 (true, _) => [1.0, 0.86, 0.35, 1.0],
                 (_, true) => [0.75, 1.0, 0.75, 0.95],
                 _ => WHITE,
             };
+            // Somebody who is fought has a bar over the name; of two bars, the nearer one shows.
+            if let Some(share) = self.desk.foes.get(&person.actor.guid) {
+                let name = person.actor.shown();
+                let (bar, em) = foes::floating(at, distance);
+                let words = Rect::around(at, Vec2::new(hud.width(Face::Title, em, &name), em));
+                let on = |rect: Rect, aside: f32| Rect { min: rect.min + Vec2::X * aside, max: rect.max + Vec2::X * aside };
+                let clear = |rect: Rect| !covered.iter().any(|other| other.meets(&rect));
+                // Beside a button that lies there, as far as that still tells whose bar it is.
+                let aside = [0.0, -30.0, 30.0, -60.0, 60.0, -90.0, 90.0].into_iter();
+                let Some(aside) = aside.clone().find(|aside| clear(on(bar, *aside)) && clear(on(words, *aside))) else { continue };
+                let (bar, words) = (on(bar, aside), on(words, aside));
+                let mut free = |room: Rect| {
+                    let free = !drawn.iter().any(|(other, _)| other.meets(&room));
+                    if free {
+                        drawn.push((room, person.actor.guid));
+                    }
+                    free
+                };
+                if free(bar) {
+                    foes::foe(hud, bar, *share);
+                    // In a crowd the bars alone.
+                    if free(words) {
+                        hud.label(words.center(), Face::Title, em, foes::NAME, &name);
+                    }
+                }
+                continue;
+            }
             let size = (13.0 - distance * 0.25).clamp(6.0, 11.0) + if chosen { 2.0 } else { 0.0 };
             let name = person.actor.shown();
             let room = hud.around(at, size, &name);

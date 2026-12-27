@@ -11,6 +11,8 @@ use crate::{
 use glam::{Vec2, vec2};
 use std::sync::Arc;
 
+pub mod foes;
+pub mod speech;
 pub mod window;
 
 const SILVER: Color = [0.52, 0.61, 0.82, 1.0];

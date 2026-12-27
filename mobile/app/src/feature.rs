@@ -16,7 +16,7 @@ use crate::{
 };
 use freerealms_net::{Client, Event, Zone, wire::{Op, READ}};
 use glam::{Vec2, Vec3};
-use std::{collections::VecDeque, sync::Arc};
+use std::{collections::{HashMap, VecDeque}, sync::Arc};
 
 /// What the action button does now.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -247,6 +247,12 @@ pub struct Desk {
     pub high_buttons: bool,
     /// Where the way on the ground to the quest's goal leads next: along the roads, not straight to the goal.
     pub ahead: Option<Vec3>,
+    /// Who offers a quest or gives thanks for one, while that is on the screen: the camera looks at them.
+    pub speaker: Option<u64>,
+    /// Whom the player fights here, with how much of their health is left, 0 to 1: a bar floats over them.
+    pub foes: HashMap<u64, f32>,
+    /// The one whose bar is at the top.
+    pub boss: Option<u64>,
     /// The run that the player left with the Quit button that all games share.
     pub given_up: Option<i32>,
     /// How strongly a controller is to shake, 0 to 1.
@@ -258,7 +264,7 @@ pub struct Desk {
 impl Desk {
     /// Whether somebody talks with the player, who then does not walk.
     pub fn talks(&self) -> bool {
-        self.screens.shown().iter().any(|open| open.owner == "talk")
+        self.speaker.is_some() || self.screens.shown().iter().any(|open| open.owner == "talk")
     }
 
     pub fn new(follow: Follow) -> Self {
@@ -279,6 +285,9 @@ impl Desk {
             goals: false,
             high_buttons: false,
             ahead: None,
+            speaker: None,
+            foes: HashMap::new(),
+            boss: None,
             given_up: None,
             shake: 0.0,
             testing: false,
@@ -297,6 +306,9 @@ impl Desk {
 
     /// Nothing that a feature opened or took outlives the place it was in.
     pub fn leave_place(&mut self) {
+        self.speaker = None;
+        self.foes.clear();
+        self.boss = None;
         self.screens.clear();
         self.modes = Modes::default();
         self.stage.clear();
@@ -385,6 +397,19 @@ impl Game<'_> {
 
     pub fn person(&self, guid: u64) -> Option<&Person> {
         self.cast.get(guid)
+    }
+
+    /// The middle of somebody's head on the screen.
+    pub fn head(&self, guid: u64) -> Option<Vec2> {
+        /// (R) Of the height of a body with its hat, as measured in pictures.
+        const HEAD: f32 = 0.80;
+        let person = self.person(guid)?;
+        self.view.point(person.feet.lerp(person.top(), HEAD))
+    }
+
+    /// A sound of the interface, by the client's name for it.
+    pub fn hear(&mut self, name: &str) {
+        self.cast.sound.play_named(name, crate::sound::At::Everywhere);
     }
 
     /// How far an actor is, in metres.

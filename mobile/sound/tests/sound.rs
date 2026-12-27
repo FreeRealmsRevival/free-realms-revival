@@ -21,6 +21,8 @@ const SOUNDS: &str = r#"<Definitions>
         <SoundDefinition fileName="broken.mp3"/><SoundDefinition fileName="hole.ogg"/></EffectDefinition>
     <EffectDefinition name="Gone" id="7" controlType="1" loopCount="0"><SoundDefinition fileName="no.mp3"/></EffectDefinition>
     <EffectDefinition name="Speck" id="8" controlType="1" loopCount="0"><SoundDefinition fileName="speck.wav"/></EffectDefinition>
+    <EffectDefinition name="Mumble" id="9" controlType="2" playbackType="1" category="3" loopCount="1" volume="0"
+        attenuationDistance="2" clipDistance="12"><SoundDefinition fileName="no.mp3"/><SoundDefinition fileName="step.wav"/></EffectDefinition>
 </Definitions>"#;
 
 const AREAS: &str = r#"
@@ -303,6 +305,22 @@ fn an_animation_makes_its_sounds_and_ends_its_loops() {
     room.sounds.actor(7, &humming, HERE, "", 0.0);
     room.hear(1.0);
     assert_eq!(room.sounds.stats().voices(), 0, "nobody mentions the actor any more");
+}
+
+/// The late client has these noises at volume 0, and most rows name files that were never there.
+#[test]
+fn who_speaks_makes_a_quiet_noise_unless_it_is_switched_off() {
+    let mut room = Room::new("talk");
+    let start = record(1, &[record(2, &[1]), record(5, &[9]), record(1, &record(1, &0.0f32.to_be_bytes()))].concat());
+    let slots = record(10, &record(1, &[record(2, b"Emo_Talk_Basic\0"), start].concat()));
+    let speaker = ActorSounds::parse(&slots).unwrap();
+    room.ears = [500.0, 0.0, 0.0];
+    for (talking, loud) in [(fr_sound::TALKING, 0.488 * fr_sound::TALKING), (0.0, 0.0)] {
+        room.sounds.volumes.talking = talking;
+        room.sounds.talk(Some(&speaker));
+        let heard = room.hear(1.0);
+        assert!((peak(&heard, 0) - loud).abs() < 0.01, "{talking}: {}", peak(&heard, 0));
+    }
 }
 
 #[test]

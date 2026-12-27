@@ -697,6 +697,16 @@ impl<'a> Ui<'a> {
         self.memory.zones.push(rect);
     }
 
+    /// Something on its way out: it is seen, but no finger and no controller meets it.
+    pub fn only_seen(&mut self, draw: impl FnOnce(&mut Self)) {
+        let contacts = std::mem::take(&mut self.memory.contacts);
+        let (zones, labels) = (self.memory.zones.len(), self.memory.labels.len());
+        draw(self);
+        self.memory.contacts = contacts;
+        self.memory.zones.truncate(zones);
+        self.memory.labels.truncate(labels);
+    }
+
     /// Something small that a feature puts here by itself: what is said and the names keep off it.
     pub fn hold(&mut self, rect: Rect) {
         self.memory.slots.push(rect);

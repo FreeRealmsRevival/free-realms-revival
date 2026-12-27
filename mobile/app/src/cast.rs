@@ -249,6 +249,11 @@ impl Person {
         self.ride.map_or_else(|| stand(self.feet, self.yaw, self.actor.scale), |ride| ride.place)
     }
 
+    /// Which way it looks, on the ground.
+    pub fn ahead(&self) -> Vec3 {
+        Vec3::new(self.yaw.cos(), 0.0, self.yaw.sin())
+    }
+
     /// Glide to a new place over the time since the last step.
     fn step_to(&mut self, feet: Vec3, yaw: f32) {
         /// (R) Farther than this in one step is a teleport.
@@ -704,6 +709,10 @@ impl Cast {
 
     /// Everyone near `ears`, and the player there, is heard doing what they do. Without `shown` another
     /// body sits on the ride in the player's place, and the hidden one takes no steps.
+    pub fn speak(&mut self, who: u64) {
+        self.sound.talk(self.people.get(&who).and_then(|person| person.body.as_ref()));
+    }
+
     pub fn make_sounds(&mut self, me: u64, ears: Vec3, shown: bool) {
         /// (R) A voice farther away is not worth asking about.
         const EARSHOT: f32 = 60.0;

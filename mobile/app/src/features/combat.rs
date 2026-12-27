@@ -8,7 +8,7 @@ use crate::{
     pad::Button,
     input::{Disc, Key, Mode, Screen},
     stage::{On, Shape},
-    classic::{self, Socket},
+    classic::{self, Socket, foes},
     ui::{Edge, GAP, ROW, Spot, Ui},
 };
 use super::talk::{REACH, left};
@@ -119,6 +119,20 @@ struct Float {
     color: Color,
     em: f32,
     age: f32,
+    /// To which side it drifts, and how far out it began: -1 is a hand's breadth to the left.
+    side: f32,
+}
+
+impl Float {
+    /// How long it is there.
+    const LASTS_S: f32 = 1.3;
+    /// (R) As seen in recordings of the original: it comes large, shrinks while it rises, and drifts aside.
+    fn look(&self) -> (Vec2, f32, f32) {
+        let part = self.age / Self::LASTS_S;
+        let size = 1.0 + 0.45 * (1.0 - self.age / 0.25).max(0.0) - 0.30 * part;
+        let aside = self.side * (22.0 + 34.0 * part);
+        (Vec2::new(aside, -22.0 - 52.0 * part), self.em * size, ((1.0 - part) * 3.0).clamp(0.0, 1.0))
+    }
 }
 
 #[derive(Default)]
@@ -132,6 +146,8 @@ pub struct Combat {
     health: Option<(i32, i32)>,
     energy: Option<(i32, i32)>,
     boss: Option<u64>,
+    /// For how long its bar has been there.
+    boss_s: f32,
     floats: Vec<Float>,
     /// The fight goes on until then.
     until: f32,
@@ -291,6 +307,7 @@ impl Combat {
         if game.time >= self.hush {
             self.hush = game.time + 2.0;
             game.say(line);
+            game.hear("UI_Error");
         }
     }
 
@@ -303,10 +320,15 @@ impl Combat {
             let Some(person) = game.person(on) else { return };
             person.top()
         };
-        // Numbers that come together stand side by side.
-        let beside = self.floats.iter().filter(|other| other.age < 0.3 && other.at.distance(at) < 1.0).count();
-        let at = at + Vec3::Y * 0.35 * beside as f32;
-        self.floats.push(Float { at, text, color, em: if large { 26.0 } else { 19.0 }, age: 0.0 });
+        // Several at once go to different sides: what hurts the player to the left, what helps to the right.
+        let near = self.floats.iter().filter(|other| other.age < 0.7 && other.at.distance(at) < 1.0);
+        let out = near.filter(|other| other.color == color).count() as f32;
+        let side = match () {
+            () if color == HURT => -1.0 - out * 1.4,
+            () if color == HEAL => 1.0 + out * 1.4,
+            () => [0.0, 1.4, -1.4, 2.8, -2.8][out as usize % 5],
+        };
+        self.floats.push(Float { at, text, color, em: if large { 34.0 } else { 22.0 }, age: 0.0, side });
         if self.floats.len() > MOST {
             self.floats.remove(0);
         }
@@ -321,7 +343,7 @@ impl Combat {
         // A summoner is shielded while its helpers stand.
         let number = match blow.damage {
             0 => "Blocked".into(),
-            damage => format!("{damage}{}", if blow.critical { "!" } else { "" }),
+            damage => format!("-{damage}{}", if blow.critical { "!!" } else { "" }),
         };
         self.float(game, blow.target, number, if blow.target == me { HURT } else { GOLD }, blow.critical);
         if blow.target != me {
@@ -341,18 +363,20 @@ impl Combat {
         foe.health = Some((now.max(0), most.max(1)));
     }
 
-    /// The enemy's name and health at the top.
-    fn frame(&self, game: &Game, ui: &mut Ui) {
-        let shown = self.target(game).or(self.boss);
-        let Some((now, most)) = shown.and_then(|guid| self.foe(guid)?.health) else { return };
-        let name = shown.and_then(|guid| game.person(guid)).map_or_else(String::new, |person| person.actor.shown());
-        let boss = shown == self.boss;
-        let size = Vec2::new((ui.safe().size().x * 0.4).min(if boss { 380.0 } else { 260.0 }), 46.0);
-        let mut place = ui.slot(Edge::Top, size);
-        classic::silver(ui, place);
-        place = Rect { min: place.min + Vec2::new(14.0, 3.0), max: place.max - Vec2::new(14.0, 7.0) };
-        ui.line(place.top(19.0), Face::Title, 17.0, if boss { GOLD } else { WHITE }, &name, 0.5);
-        classic::health(ui, place, (now, most));
+    /// The bar of a boss at the top. Everybody else has theirs over the head, see `Desk::foes`.
+    fn boss(&mut self, game: &Game, ui: &mut Ui) {
+        /// It comes down from above the screen.
+        const DOWN_S: f32 = 0.3;
+        let known = self.boss.and_then(|guid| Some((self.foe(guid)?.health?, game.person(guid)?.actor.shown())));
+        let Some(((now, most), name)) = known else {
+            self.boss_s = 0.0;
+            return;
+        };
+        self.boss_s += game.dt;
+        let mut place = ui.slot(Edge::Top, foes::boss_size(ui.safe().size().x));
+        let up = (1.0 - self.boss_s / DOWN_S).max(0.0) * place.max.y;
+        (place.min.y, place.max.y) = (place.min.y - up, place.max.y - up);
+        foes::boss(ui, place, now as f32 / most.max(1) as f32, &name);
     }
 
     /// Nothing hits by itself, unlike in other games: who stands still is knocked out.
@@ -607,7 +631,7 @@ impl Feature for Combat {
                 }
                 if show && by != 0 && (source == me || target == me) {
                     let color = if by > 0 { HEAL } else if target == me { HURT } else { GOLD };
-                    let number = if by > 0 { format!("+{by}") } else { by.unsigned_abs().to_string() };
+                    let number = if by > 0 { format!("+{by}") } else { format!("{by}{}", if critical { "!!" } else { "" }) };
                     self.float(game, target, number, color, critical);
                     if by < 0 {
                         let shake = if target == me { 0.8 } else { 0.35 };
@@ -681,7 +705,7 @@ impl Feature for Combat {
         for float in &mut self.floats {
             float.age += game.dt;
         }
-        self.floats.retain(|float| float.age < 1.3);
+        self.floats.retain(|float| float.age < Float::LASTS_S);
         let rounds = self.fighting
             && !self.goals.met()
             && self.lull.is_some_and(|lull| lull > 0.0 && lull < ROUND_S || !self.near(game, LOOK).is_empty());
@@ -689,6 +713,14 @@ impl Feature for Combat {
         if fighting != std::mem::replace(&mut self.fighting, fighting) {
             if fighting { game.take(Mode::Fight) } else { game.leave() }
         }
+        game.desk.foes.clear();
+        game.desk.boss = self.boss;
+        let shown = self.foes.iter().filter(|(guid, foe)| self.boss != Some(**guid) && foe.fights());
+        game.desk.foes.extend(shown.filter_map(|(guid, foe)| {
+            let (now, most) = foe.health?;
+            // Somebody nobody has hurt has a bar only in a fight.
+            (self.fighting || now < most).then_some((*guid, now as f32 / most.max(1) as f32))
+        }));
         self.approach(game);
         self.idle = if self.fighting && self.approach.is_none() { self.idle + game.dt } else { 0.0 };
         let standing = self.foes.values().any(Foe::fights);
@@ -764,7 +796,7 @@ impl Feature for Combat {
     }
 
     fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
-        self.frame(game, ui);
+        self.boss(game, ui);
         self.hint(game, ui);
         // (R) The result of a won battle comes sooner than this.
         if self.lull.is_some_and(|lull| lull > 2.5) {
@@ -780,13 +812,12 @@ impl Feature for Combat {
         let arc = self.buttons(game, ui);
         self.tray(game, ui, arc);
         for float in &self.floats {
-            let Some(at) = game.view.point(float.at + Vec3::Y * float.age * 0.9) else { continue };
-            let [r, g, b, _] = float.color;
-            let shown = ((1.3 - float.age) * 2.5).clamp(0.0, 1.0);
-            let place = Rect::around(at, Vec2::new(140.0, 30.0));
+            let Some(at) = game.view.point(float.at) else { continue };
+            let ([r, g, b, _], (way, em, shown)) = (float.color, float.look());
+            let place = Rect::around(at + way, Vec2::new(170.0, 44.0));
             let shade = Rect { min: place.min + 1.5, max: place.max + 1.5 };
-            ui.line(shade, Face::Title, float.em, [0.0, 0.0, 0.0, shown * 0.7], &float.text, 0.5);
-            ui.line(place, Face::Title, float.em, [r, g, b, shown], &float.text, 0.5);
+            ui.line(shade, Face::Title, em, [0.0, 0.0, 0.0, shown * 0.7], &float.text, 0.5);
+            ui.line(place, Face::Title, em, [r, g, b, shown], &float.text, 0.5);
         }
     }
 

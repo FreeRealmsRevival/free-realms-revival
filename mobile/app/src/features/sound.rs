@@ -7,6 +7,8 @@ use crate::{
     input::Mode,
     ui::{GAP, ROW, Spot, Ui},
 };
+use fr_sound::TALKING;
+use freerealms_net::Event;
 use glam::Vec2;
 
 const GEAR: &str = "img6220800788711159595.dds";
@@ -24,6 +26,12 @@ pub struct Sound {
 impl Feature for Sound {
     fn name(&self) -> &'static str {
         "sound"
+    }
+
+    fn event(&mut self, game: &mut Game, event: &Event) {
+        if matches!(event, Event::Zone(_)) {
+            game.hear("UI_Area_Symbol");
+        }
     }
 
     /// Last of all features: what they played in this frame begins with it.
@@ -61,7 +69,7 @@ impl Feature for Sound {
     }
 
     fn screen(&mut self, game: &mut Game, _: &'static str, ui: &mut Ui) {
-        let mut body = ui.window_in(&Frame::Crest(Icon::file(GEAR)), "Settings", Vec2::new(480.0, 340.0));
+        let mut body = ui.window_in(&Frame::Crest(Icon::file(GEAR)), "Settings", Vec2::new(480.0, 370.0));
         let mut row = body.bottom(ROW);
         let always = game.input.guide.always();
         if ui.button(row.right(76.0), if always { "On" } else { "Off" }) {
@@ -98,6 +106,11 @@ impl Feature for Sound {
             *volume = ((*volume * 20.0).round() / 20.0).clamp(0.0, 1.0);
             ui.bar(bar, *volume, [0.25, 0.6, 0.9, 1.0], &format!("{:.0}%", *volume * 100.0));
         }
+        let mut row = body.top(ROW);
+        if ui.button(row.right(76.0), if volumes.talking > 0.0 { "On" } else { "Off" }) {
+            volumes.talking = if volumes.talking > 0.0 { 0.0 } else { TALKING };
+        }
+        ui.text(row, WHITE, "Talking sounds");
         if volumes != before {
             game.cast.sound.set_volumes(volumes);
             game.cast.sound.aloud();

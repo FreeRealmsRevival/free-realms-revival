@@ -14,7 +14,7 @@ pub use osfr_tools::{
     identity::NativeCreation, login::client_key as login_key,
     startup_world::NpcAttachment as Attachment,
 };
-pub use packets::{Actor, ActorKind, Event, Zone, text};
+pub use packets::{Actor, ActorKind, Event, Zone, marked, text};
 #[cfg(any(feature = "staff", not(any(target_os = "ios", target_os = "android"))))]
 pub use solo::staff_for_tests;
 pub use solo::{MAX_CHARACTERS, OLD_SAVE, SILENT, Solo, SoloConfig, StartError, device_key, keep_login_key, kept_login_key};

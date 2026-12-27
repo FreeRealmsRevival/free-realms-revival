@@ -262,7 +262,7 @@ impl Shop {
         // The price under the coin on the card's corner.
         let side = card.ball.size().y;
         let price = Rect { min: Vec2::new(card.ball.min.x, card.ball.max.y - side * 0.48), ..card.ball };
-        old::plainly(ui, |ui| ui.line(price, Face::Bold, 14.0, old::INK, &thousands(each), 0.5));
+        old::plainly(ui, |ui| ui.line(price, Face::Bold, 14.0, crate::classic::speech::INK, &thousands(each), 0.5));
         let mut foot = card.lower;
         let trade = foot.bottom(ROW);
         let on = most > 0 && why.is_none() && !poor && self.free();
