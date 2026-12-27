@@ -228,7 +228,7 @@ firewall.
 | more | - | not promised |
 
 Measured on 27 December 2026 with the coming version 0.8.0, **on a Mac with an M4 Pro, not on a rented computer**. The players were test programs that walked,
-chatted, fought, travelled and entered battles. They did not play minigames, visit houses or trade, and real players may need more.
+chatted, fought, travelled and entered battles. They did not play minigames, visit houses or trade. **We have not tried it with real people,** and they may need more.
 
 | | Nobody playing | 100 simulated players |
 |---|---|---|
