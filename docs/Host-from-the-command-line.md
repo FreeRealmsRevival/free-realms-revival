@@ -66,12 +66,13 @@ to check the file and how to allow the programs. Nobody has tried those steps wi
 in the unpacked folder:
 
 ```sh
-./freerealms-server setup --game "/path/to/your/game/folder"
+./freerealms-server setup
 ./freerealms-server run
 ```
 
-The game folder is the one with `FreeRealms.exe`; `setup` does not find it by itself on a Mac. The land is left out, as
-in the Windows download. A Mac that sleeps stops the realm; `caffeinate -i ./freerealms-server run` keeps it awake.
+`setup` finds the game of the launcher on this Mac by itself, and copies the land from it, too. Is your game somewhere
+else? Then name the folder with `FreeRealms.exe`: `--game "/path/to/your/game/folder"`. Without the launcher's copy the
+land is missing, as in the Windows download. A Mac that sleeps stops the realm; `caffeinate -i ./freerealms-server run` keeps it awake.
 
 ## Linux
 

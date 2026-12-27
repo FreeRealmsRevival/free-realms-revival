@@ -148,6 +148,8 @@ pub struct Game {
     tries: u32,
     /// How the client last ended, for a problem report.
     code: Option<u32>,
+    /// Why the server let the player go, once the game has closed (`parting`).
+    parting: Option<String>,
     dropped: Arc<AtomicBool>,
 }
 
@@ -170,6 +172,7 @@ impl Game {
             },
             tries: 1,
             code: None,
+            parting: None,
             dropped: Arc::default(),
         })
     }
@@ -209,6 +212,10 @@ impl Game {
         self.code
     }
 
+    pub fn parting(&self) -> Option<&str> {
+        self.parting.as_deref()
+    }
+
     /// What follows the running client's exit with `code`.
     fn after(&mut self, code: u32) -> State {
         self.code = Some(code);
@@ -224,6 +231,7 @@ impl Game {
         drop(now); // with it whatever the crashed client left running in its job
         let hung = code == HUNG;
         if !hung && (code != CRASHED || clock.elapsed() >= STARTING || start.reached_login(since)) {
+            self.parting = crate::parting::reason(&start.root);
             return State::Ended(Ending::Closed);
         }
         let (what, tries) = if hung { ("did not start", HUNG_TRIES) } else { ("crashed as it started", MAX_TRIES) };

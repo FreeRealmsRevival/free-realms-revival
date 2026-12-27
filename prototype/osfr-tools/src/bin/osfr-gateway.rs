@@ -54,6 +54,8 @@ mod delivery;
 mod shared_field_tick;
 #[path = "osfr_gateway/save_failure.rs"]
 mod save_failure;
+#[path = "osfr_gateway/farewell.rs"]
+mod farewell;
 #[path = "osfr_gateway/silent_runner.rs"]
 mod silent_runner;
 use save_failure::{retry_placement, save, save_as};
@@ -508,6 +510,8 @@ struct Session {
     bundle_budget: BundleBudget,
     /// L042: a moderator's kick or ban; `Server::step` ends the session through `end_session`.
     kicked: bool,
+    /// Since when that waits for a client that is still loading (`farewell`).
+    kick_waits: Option<Instant>,
     /// Why this session must end, found outside its own turn (`Session::fail`); ended like `kicked`.
     fault: Option<io::Error>,
     /// L1177 (security): the CRC-32 this session's client announced in its 115 just before a
@@ -1219,6 +1223,7 @@ impl Session {
             trace,
             bundle_budget: BundleBudget::outside(),
             kicked: false,
+            kick_waits: None,
             fault: None,
             portrait_crc: None,
         })
@@ -1687,7 +1692,7 @@ impl Session {
         sessions: &mut SessionMap,
         transport: Option<(u16, Option<u16>, &'static str, bool)>,
     ) -> Result<(), Box<dyn std::error::Error>> {
-        if self.kicked || self.fault.is_some() {
+        if self.kicked && self.gateway.is_world_loaded() || self.fault.is_some() {
             return Ok(()); // L042: dropped unread until `step` ends the session.
         }
         // One reply budget for the whole client message: `commit_outcome` charges the replies it
@@ -1768,6 +1773,9 @@ impl Session {
             let mut security = world.security.lock().unwrap_or_else(|e| e.into_inner());
             children.retain(|_| {
                 requests.next().into_iter().flatten().all(|request| {
+                    if self.kicked {
+                        return false; // It may finish loading (`may_part`) and nothing else.
+                    }
                     let allowed = security.budgets.allow(self.account_guid, request, now);
                     if !allowed {
                         security.refuse_request(self.account_guid, self.id.0, request);
@@ -3027,6 +3035,8 @@ pub struct Server {
     door: Option<door::Door>,
     pace: loop_pace::LoopPace,
     retired_handshakes: BTreeMap<SessionKey, Instant>,
+    /// Ended sessions whose player is still being told why, each with its end (`farewell`).
+    parting: Vec<(u64, Session)>,
     socket: UdpSocket,
     sessions: SessionMap,
     world: SharedWorld,
@@ -3142,6 +3152,7 @@ impl Server {
             door: None,
             pace: loop_pace::LoopPace::new(),
             retired_handshakes: BTreeMap::new(),
+            parting: Vec::new(),
             world,
             membership,
             start: Instant::now(),
@@ -3208,9 +3219,10 @@ impl Server {
         let keys = self.sessions.keys().copied().collect::<Vec<_>>();
         for key in keys {
             if let Some(session) = self.sessions.remove(&key) {
-                self.end_session(key, session, "server_shutdown");
+                self.end_closed(key, session);
             }
         }
+        self.finish_parting();
         self.flush_security();
         if let (Some(_), Some(accounts)) = (&self.door, &self.options.account_store) {
             osfr_tools::places::Report::remove(accounts);
@@ -3324,12 +3336,12 @@ impl Server {
                                     Ok(false) => {
                                         self.sessions.insert(key, current);
                                     }
-                                    Ok(true) => self.end_session(key, current, "client_disconnect"),
+                                    Ok(true) => drop(self.end_session(key, current, "client_disconnect")),
                                     Err(error) => self.end_failed(key, current, &*error),
                                 }
                             }
                         }
-                    } else {
+                    } else if !self.parting_answers(peer, wire) {
                         self.pace.strays += 1;
                     }
                 }
@@ -3422,12 +3434,13 @@ impl Server {
             } else if self.is_idle(&current) {
                 self.tell_silence(&current);
                 self.end_session(key, current, "idle_timeout");
-            } else if current.kicked {
-                self.end_session(key, current, "moderation");
+            } else if current.kicked && current.may_part() {
+                self.end_removed(key, current);
             } else {
                 self.sessions.insert(key, current);
             }
         }
+        self.flush_parting();
         self.pace.pass_ended();
         self.tick_stats
             .record(step_started, tick_started, self.sessions.len());
@@ -4088,7 +4101,7 @@ impl Server {
         Ok(())
     }
 
-    fn end_session(&mut self, key: SessionKey, mut session: Session, reason: &str) {
+    fn end_session(&mut self, key: SessionKey, mut session: Session, reason: &str) -> Session {
         if let Some(totals) = &mut self.tick_stats.sessions {
             totals.ended += 1;
             totals.sent += session.sent;
@@ -4141,6 +4154,8 @@ impl Server {
             } else {
                 fault("save");
                 self.world.unsaved.insert(session.state_path.clone());
+                // Also when the save broke off inside: `end_closed` asks this before it calls anything saved.
+                session.fault.get_or_insert_with(|| save_failure::marked(io::Error::other("the save broke off")));
                 // A broken disk must not grow a retry queue without bound or
                 // strand other owners in the world. Report any overflow at shutdown.
                 if let Some(pose) = failed_pose
@@ -4209,6 +4224,7 @@ impl Server {
         {
             self.end_session(key, partner, "trade recovery pending");
         }
+        session
     }
 }
 

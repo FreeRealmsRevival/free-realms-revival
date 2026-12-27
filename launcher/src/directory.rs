@@ -203,7 +203,7 @@ fn listing(row: &serde_json::Value) -> Option<Listing> {
 
 /// A stranger's text as we show it: plain ASCII on one line. Both lists allow nothing else, so control
 /// characters, right-to-left overrides and look-alike letters have no business here.
-fn clean(text: &str, limit: usize) -> String {
+pub(crate) fn clean(text: &str, limit: usize) -> String {
     let plain: String = text
         .chars()
         .map(|c| if c.is_whitespace() { ' ' } else { c })

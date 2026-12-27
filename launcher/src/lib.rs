@@ -29,6 +29,7 @@ pub mod rules;
 pub mod scrub;
 pub mod wine;
 mod game;
+mod parting;
 #[cfg(windows)]
 mod sandbox;
 mod welcome;
