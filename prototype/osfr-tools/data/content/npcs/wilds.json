@@ -52943,7 +52943,12 @@
         "[video: V3xStzxf-IU 'Freerealms with Luke Tomahawk' (2013-06-07), quest card 'Farming: Meet Farmer Chug!' with goal 'Talk to Chug' at 0:00-2:40]"
       ],
       "quests_given": [],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3190002,
+        3190003,
+        3190004,
+        3190005
+      ],
       "quests_given_text": [
         "Farming: Meet Farmer Chug! (wiki; client 435268 'Click the Wilds Farm option in your Houses Browser to meet Farmer Chug.')",
         "Farming: Away with Weeds (wiki; return 434738)",

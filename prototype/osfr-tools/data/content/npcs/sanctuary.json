@@ -19967,7 +19967,9 @@
         "Right outside Sanctuary near the warpstone (373916122)"
       ],
       "quests_given": [],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3190001
+      ],
       "quests_given_text": [
         "Harvesting tutorial step (1908284621)"
       ],

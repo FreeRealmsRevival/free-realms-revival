@@ -43,6 +43,9 @@ fn referenced_items(quests: &[Value]) -> Value {
                 ids.extend(item["definition_id"].as_i64());
             }
         }
+        for item in quest["acceptance"]["items"].as_array().into_iter().flatten() {
+            ids.extend(item["definition_id"].as_i64());
+        }
         for goal in quest["objectives"].as_array().into_iter().flatten() {
             ids.extend(goal["item_id"].as_i64().or(goal["definition_id"].as_i64()));
             for leaf in goal["alternatives"].as_array().into_iter().flatten() {
