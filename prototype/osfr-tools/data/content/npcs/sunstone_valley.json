@@ -23339,16 +23339,16 @@
       ],
       "services_reason": null,
       "position": [
-        908.84,
-        0.381,
-        2251.64
+        932.0,
+        10.8,
+        1368.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.9839107013146425,
+        1.0,
         0.0,
-        0.17866094099866447
+        0.0
       ],
       "placement": "unanchored",
       "placement_source": "reconstructed_zone_center",
@@ -23361,7 +23361,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 152. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 6.5 m east from [908.835926, 1.3992, 2245.136441] to [908.84, 0.381, 2251.64], world editor /api/probe: stand.y 0.381 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Moved from [908.84, 0.381, 2251.64], which was no known place of his: Global.Text 413418, \"You can even get some right here in Pony Vale. A little fellow named Razzle sells it from a kart to the east\". The spot on the open meadow east of Marzipan is chosen; no transform of his was recovered.",
       "source": [
         {
           "kind": "client",
@@ -23657,6 +23657,10 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 413418: he sells in Pony Vale, to the east."
           }
         ],
         "position_reason": [
