@@ -697,7 +697,7 @@ mod tests {
             ("access = public\naddress = 8.8.4.4", "0.0.0.0", Some("--allow-public")),
         ] {
             let config = Config::parse(text).unwrap();
-            for arguments in [gateway_arguments(&world, &config, &[]), login_arguments(&world, &config, &[], None)] {
+            for arguments in [gateway_arguments(&world, &config, &[], 1), login_arguments(&world, &config, &[], None)] {
                 assert!(arguments.iter().any(|a| a.starts_with(listen)), "{arguments:?}");
                 let flags: Vec<_> = arguments.iter().filter(|a| a.starts_with("--allow")).map(String::as_str).collect();
                 assert_eq!(flags, flag.into_iter().collect::<Vec<_>>());
@@ -714,10 +714,10 @@ mod tests {
         let accounts = |text: &str| login_arguments(&world, &Config::parse(text).unwrap(), &[], None).join(" ");
         assert!(!accounts("").contains("--new-accounts-per-address"));
         assert!(accounts("new_accounts_per_address = 12").contains("--new-accounts-per-address 12"));
-        let usual = gateway_arguments(&world, &Config::default(), &[]);
+        let usual = gateway_arguments(&world, &Config::default(), &[], 1);
         assert!(!usual.iter().any(|a| osfr_tools::server_rules::FLAGS.contains(&a.as_str())));
         let config = Config::parse("cheats = on\nstarting_coins = 500\nxp_rate = 200").unwrap();
-        let text = gateway_arguments(&world, &config, &[]).join(" ");
+        let text = gateway_arguments(&world, &config, &[], 1).join(" ");
         assert!(text.contains("--cheats on --starting-coins 500 --xp-rate 200"), "{text}");
     }
 
