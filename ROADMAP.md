@@ -31,7 +31,7 @@ Most quests and battles were tested by programs and never played to the end by a
 
 1,195 of 1,296 quests are switched on, 87 of them only during a season or event. They run from the opening story to the job lines. In our data, no quest that is on waits for one that is off. There are 137 travel points in ten regions, and every person you can click has something to say. Many of those lines are new and ours (R).
 
-**Rough:** "Take Me There" sometimes only turns your character. With 100 open quests you get no new ones until you finish one or give one up.
+**Rough:** With 100 open quests you get no new ones until you finish one or give one up.
 
 ### Combat, dungeons and jobs
 
