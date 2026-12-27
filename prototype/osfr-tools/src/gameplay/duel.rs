@@ -67,6 +67,13 @@ impl Gameplay {
         Ok(out)
     }
 
+    /// The one thing a duel leaves behind: the winner's achievement.
+    pub fn count_duel_win(&mut self) -> Outcome {
+        let mut out = Outcome::default();
+        self.achievement_event("pvp_duel_won", 1, &mut out);
+        out
+    }
+
     /// (R) The original kept consumables out of a duel in the arena (locale 440029).
     pub(super) fn refuse_items_in_duel(&self) -> Option<Outcome> {
         self.duel_foe()?;

@@ -38,6 +38,10 @@ impl Gateway {
         self.gameplay.as_deref_mut().ok_or_else(|| invalid("no gameplay session"))?.duel_step(step)
     }
 
+    pub fn count_duel_win(&mut self) -> io::Result<Outcome> {
+        Ok(self.gameplay.as_deref_mut().ok_or_else(|| invalid("no gameplay session"))?.count_duel_win())
+    }
+
     /// Begin the duel against `foe` in the World instance `run`. An error stages nothing.
     pub fn stage_duel(&mut self, arena: &DuelArena, spot: usize, foe: Duelist, run: i32, now_ms: u64) -> io::Result<GatewayOutcome> {
         let mut game = self.gameplay.clone().ok_or_else(|| invalid("no gameplay session"))?;

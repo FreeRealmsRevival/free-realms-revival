@@ -4767,7 +4767,7 @@
       "name": "Duelist",
       "description": "Win a Duel!",
       "threshold": 1,
-      "counter_key": "waiting:pvp_duel_won",
+      "counter_key": "pvp_duel_won",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -10858,8 +10858,8 @@
     "provenance": "(R) Mapping of wiki text onto the server events and saved state that already exist. Counter keys are data bindings, not recovered original server bindings.",
     "retired_rows": 5,
     "retired_reason": "Pet Trainer was removed 2009-12-14 (fandom Pet_Trainer; fanbyte Obsolete Jobs); its five rank rows have no trigger on purpose (A-V check).",
-    "live_rows": 276,
-    "waiting_rows": 50,
+    "live_rows": 277,
+    "waiting_rows": 49,
     "counter_classes": {
       "coins_rewarded": 3,
       "completed_of": 11,

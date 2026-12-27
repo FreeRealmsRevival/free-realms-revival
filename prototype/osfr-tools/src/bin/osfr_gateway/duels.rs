@@ -30,8 +30,8 @@ struct Running {
     pending: [u32; 2],
     /// Stuns, poisons and curses on each player since the last tick: status and duration.
     sent: [Vec<(String, u32)>; 2],
-    /// Whether anybody was hit yet: before that, leaving is no defeat.
-    drawn_blood: bool,
+    /// Who was hit yet. Before anybody was, leaving is no defeat.
+    was_hit: [bool; 2],
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -236,7 +236,7 @@ fn start(
             stage: Stage::Loading { until: now_ms.saturating_add(tuning.load_ms) },
             pending: [0; 2],
             sent: Default::default(),
-            drawn_blood: false,
+            was_hit: [false; 2],
         });
         let [first, second] = staged;
         let [out_first, out_second] = outcomes;
@@ -413,7 +413,7 @@ fn advance(server: &mut Server, tuning: &Tuning, duel: &mut Running, now_ms: u64
         let stays = 1 - i;
         if phases[stays].is_some() {
             let name = &duel.names[i];
-            let (line, fought) = if duel.drawn_blood {
+            let (line, fought) = if duel.was_hit.contains(&true) {
                 (format!("{name} left the duel."), true)
             } else {
                 (format!("{name} left before the first hit, so there is no duel."), false)
@@ -465,10 +465,11 @@ fn advance(server: &mut Server, tuning: &Tuning, duel: &mut Running, now_ms: u64
                 }
                 let hit = std::mem::take(&mut duel.pending[i]);
                 if hit > 0 && step(server, duel.players[i], |gateway| gateway.receive_arena_damage(hit, now_ms)) {
-                    duel.drawn_blood = true;
+                    duel.was_hit[i] = true;
                 }
             }
             let down = [0, 1].map(|i| phase(server, duel, i) == Some(Lost));
+            let knocked_out = down.contains(&true);
             let mut winner = match down {
                 [true, false] => Some(Some(1)),
                 [false, true] => Some(Some(0)),
@@ -487,6 +488,11 @@ fn advance(server: &mut Server, tuning: &Tuning, duel: &mut Running, now_ms: u64
                             gateway.duel_step(|engine| engine.finish_duel(winner == Some(i), now_ms))
                         });
                     }
+                }
+                // (R) Only a fight counts for the achievement: both were hit and one went down. A
+                // win because the other one left, or because time ran out, could be handed out.
+                if let Some(i) = winner.filter(|_| knocked_out && duel.was_hit == [true; 2]) {
+                    step(server, duel.players[i], Gateway::count_duel_win);
                 }
                 let line = match winner {
                     Some(i) => format!("{} won the duel.", duel.names[i]),

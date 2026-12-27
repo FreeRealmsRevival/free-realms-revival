@@ -73,18 +73,18 @@ fn begin(rig: &mut Rig) {
     rig.pump(Duration::from_millis(300));
 }
 
-/// A walks up to B and hits until B is down or `most` hits have landed.
-fn beats(rig: &mut Rig, most: usize) {
-    let at = rig.host(|s| s.test_gateway(B).unwrap().state().position);
-    rig.walk(A, [at[0] - 1.5, at[1], at[2]]);
+/// `one` walks up to `other` and hits until that one is down or `most` hits have landed.
+fn beats(rig: &mut Rig, one: u64, other: u64, most: usize) {
+    let at = rig.host(move |s| s.test_gateway(other).unwrap().state().position);
+    rig.walk(one, [at[0] - 1.5, at[1], at[2]]);
     let mut landed = 0;
     for _ in 0..600 {
-        let before = health(rig, B);
-        rig.hit(A, B);
+        let before = health(rig, other);
+        rig.hit(one, other);
         rig.host(|s| s.test_advance_clock(1_500));
         rig.pump(Duration::from_millis(120));
-        landed += usize::from(health(rig, B) < before);
-        if landed >= most || phase(rig, B) != Some(EncounterPhase::Fighting) {
+        landed += usize::from(health(rig, other) < before);
+        if landed >= most || phase(rig, other) != Some(EncounterPhase::Fighting) {
             return;
         }
     }
@@ -125,7 +125,7 @@ fn a_duel_is_fought_to_its_end_and_costs_and_pays_nothing() {
     let mut rig = Rig::new(false);
     let before = [owns(&rig, A), owns(&rig, B)];
     begin(&mut rig);
-    beats(&mut rig, usize::MAX);
+    beats(&mut rig, A, B, usize::MAX);
     rig.pump(Duration::from_millis(300));
     assert_eq!((phase(&rig, A), phase(&rig, B)), (Some(EncounterPhase::Won), Some(EncounterPhase::Lost)));
     for (seat, guid) in [(0, A), (1, B)] {
@@ -136,6 +136,21 @@ fn a_duel_is_fought_to_its_end_and_costs_and_pays_nothing() {
         at_home(&mut rig, guid);
     }
     assert_eq!([owns(&rig, A), owns(&rig, B)], before);
+}
+
+#[test]
+fn a_win_in_a_fight_counts_for_the_winner_only() {
+    let mut rig = Rig::new(false);
+    let before = [owns(&rig, A), owns(&rig, B)];
+    begin(&mut rig);
+    beats(&mut rig, B, A, 1);
+    beats(&mut rig, A, B, usize::MAX);
+    rig.pump(Duration::from_millis(300));
+    assert_eq!(phase(&rig, A), Some(EncounterPhase::Won));
+    let after = owns(&rig, A);
+    assert_ne!(after, before[0]);
+    assert!(after.to_string().contains("wiki:achievement:178:duelist"), "A is a Duelist now");
+    assert!(!owns(&rig, B).to_string().contains("wiki:achievement:178:duelist"));
 }
 
 #[test]
@@ -150,7 +165,7 @@ fn leaving_counts_as_a_defeat_only_after_the_first_hit() {
     assert_eq!(owns(&rig, B), before[1], "a lost connection costs nothing");
 
     begin(&mut rig);
-    beats(&mut rig, 1);
+    beats(&mut rig, A, B, 1);
     rig.disconnect(B);
     rig.pump(Duration::from_millis(300));
     assert_eq!(phase(&rig, A), Some(EncounterPhase::Won));
