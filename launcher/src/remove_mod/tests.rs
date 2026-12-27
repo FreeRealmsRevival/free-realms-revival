@@ -107,17 +107,38 @@ fn nothing_is_deleted_through_a_link() {
 fn not_while_a_server_of_any_launcher_window_has_the_world() {
     let root = root("runs", &["hat"]);
     fs::create_dir_all(root.join("server")).unwrap();
-    let lock = fs::File::create(root.join("server/state.lock")).unwrap();
-    lock.lock().unwrap();
-    assert!(mods::remove(&found(&root, "hat"), &root).unwrap_err().contains("Close the game first"));
+    let file = root.join("server/state.lock");
+    let server = fs::File::create(&file).unwrap();
+    server.lock().unwrap();
+    for _ in 0..2 {
+        assert!(mods::remove(&found(&root, "hat"), &root).unwrap_err().contains("Close the game first"));
+    }
     assert_eq!(names(&root), ["hat"]);
-    lock.unlock().unwrap();
+    let other = fs::File::open(&file).unwrap();
+    assert!(matches!(other.try_lock(), Err(fs::TryLockError::WouldBlock)), "asking left the server its lock");
+    // Closed, not unlocked: in Wine `File::unlock` lets go too, but always answers with error 33.
+    drop((server, other));
     let starting = osfr_launcher::bring::starting(&root, false).unwrap();
     assert!(mods::remove(&found(&root, "hat"), &root).is_err(), "another window starts the world");
     drop(starting);
     mods::remove(&found(&root, "hat"), &root).unwrap();
-    // Asking left the server's lock free.
-    lock.try_lock().unwrap();
+    // Asking left the lock free for the next server.
+    fs::File::open(&file).unwrap().try_lock().unwrap();
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_mod_stays_when_nobody_can_tell_whether_the_world_runs() {
+    let root = root("unsure", &["hat"]);
+    let file = root.join("server/state.lock");
+    fs::create_dir_all(root.join("server")).unwrap();
+    // A file that is there and does not open.
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(&file, &file).unwrap();
+    #[cfg(windows)]
+    fs::create_dir(&file).unwrap();
+    assert!(mods::remove(&found(&root, "hat"), &root).unwrap_err().contains("can't tell"));
+    assert_eq!(names(&root), ["hat"]);
     fs::remove_dir_all(root).unwrap();
 }
 

@@ -3,6 +3,7 @@ use super::{Found, MANIFEST, MAX_MANIFEST, Manifest, bounded_read};
 use crate::{Result, bring};
 use std::{
     fs::{self, File, TryLockError},
+    io::ErrorKind,
     path::Path,
 };
 
@@ -23,9 +24,7 @@ pub fn removable(found: &Found, mods: &Path) -> bool {
 pub fn remove(found: &Found, root: &Path) -> Result<()> {
     let mods = root.join("mods");
     let _making = bring::starting(root, false)?;
-    if world_runs(root) {
-        return Err("Your world is still running. Close the game first, then remove the mod.".into());
-    }
+    world_rests(root)?;
     if fs::symlink_metadata(&found.folder).is_err() {
         return Err(CHANGED.into());
     }
@@ -59,10 +58,21 @@ fn clear_leftovers(mods: &Path) {
     }
 }
 
-/// Whether a server has the own world, also one that another launcher window started: it holds this file.
-fn world_runs(root: &Path) -> bool {
-    let Ok(lock) = File::open(root.join("server/state.lock")) else { return false };
-    let taken = matches!(lock.try_lock(), Err(TryLockError::WouldBlock));
-    let _ = lock.unlock();
-    taken
+/// No server has the own world, also none that another launcher window started: it holds this file. When that
+/// cannot be told, the mod stays.
+fn world_rests(root: &Path) -> Result<()> {
+    let unsure = |error| format!("The launcher can't tell if your world is still running. Nothing was deleted. Close the game and the other launcher windows, then try again. ({error})");
+    let lock = match File::open(root.join("server/state.lock")) {
+        Ok(lock) => lock,
+        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(()), // no server ran here yet
+        Err(error) => return Err(unsure(error)),
+    };
+    match lock.try_lock() {
+        Ok(()) => {
+            let _ = lock.unlock();
+            Ok(())
+        }
+        Err(TryLockError::WouldBlock) => Err("Your world is still running. Close the game first, then remove the mod.".into()),
+        Err(TryLockError::Error(error)) => Err(unsure(error)),
+    }
 }
