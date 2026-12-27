@@ -237,6 +237,27 @@ pub struct GoalReward {
     pub stars: u32,
 }
 
+/// (R) What a win over the computer is worth on the High Scores page of a board game. Nothing is paid
+/// for it. `moves` counts both sides' moves, as "Total Moves" on the results page does.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct BoardScore {
+    pub win: u32,
+    /// Every move fewer than `moves` adds `per_move`.
+    pub per_move: u32,
+    pub moves: u32,
+}
+
+impl BoardScore {
+    pub(crate) fn valid(self) -> bool {
+        self.win <= 100_000 && self.per_move <= 1_000 && self.moves <= 1_000
+    }
+
+    pub(crate) fn points(self, moves: u32) -> u32 {
+        self.win + self.moves.saturating_sub(moves) * self.per_move
+    }
+}
+
 /// A game's goal payouts (in its Goals panel order) and prize wheel.
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -248,6 +269,8 @@ pub struct GameRewards {
     pub goals: Vec<GoalReward>,
     #[serde(default)]
     pub wheel: Wheel,
+    #[serde(default)]
+    pub score: Option<BoardScore>,
     #[serde(default)]
     pub source: String,
 }
@@ -370,7 +393,9 @@ impl MinigameRewards {
         let mut games = BTreeMap::new();
         for game in file.games {
             game.wheel.validate()?;
-            if game.game_id <= 0 || game.goals.len() > MAX_GOALS || game.goals.iter().any(amount) {
+            if game.game_id <= 0 || game.goals.len() > MAX_GOALS || game.goals.iter().any(amount)
+                || game.score.is_some_and(|score| !score.valid())
+            {
                 return Err(invalid("invalid minigame reward row"));
             }
             if games.insert(game.game_id, game).is_some() {
