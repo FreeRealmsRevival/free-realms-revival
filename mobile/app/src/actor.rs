@@ -373,6 +373,8 @@ pub struct Player {
     fall_speed: f32,
     /// In the air: how fast it pulls down. A throw has its own.
     pull: f32,
+    /// The height of a throw that waits until the player stands: who jumps onto a pad is told while still in the air.
+    thrown: Option<f32>,
     standing: bool,
     emoting: bool,
     landing: bool,
@@ -392,7 +394,7 @@ const THROW_GRAVITY: f32 = 17.0;
 
 impl Player {
     pub fn new(feet: Vec3, yaw: f32) -> Self {
-        Self { feet, yaw, fall_speed: 0.0, pull: GRAVITY, standing: false, emoting: false, landing: false, moved: 0.0 }
+        Self { feet, yaw, fall_speed: 0.0, pull: GRAVITY, thrown: None, standing: false, emoting: false, landing: false, moved: 0.0 }
     }
 
     /// Put the player on the ground under or near a point whose height is only roughly known.
@@ -414,14 +416,18 @@ impl Player {
         floor.is_some()
     }
 
-    /// Fly up so many metres, as from a launch pad. Whoever is in the air already isn't thrown again.
+    /// Fly up so many metres, as from a launch pad: at once, or with the next landing.
     pub fn throw(&mut self, height: f32) {
         /// (R) The original's highest pad has 80.
-        const MOST: f32 = 200.0;
-        if self.standing && height > 0.0 && height <= MOST {
-            self.fall_speed = -(2.0 * THROW_GRAVITY * height).sqrt();
-            (self.pull, self.standing) = (THROW_GRAVITY, false);
+        const MOST: f32 = 180.0;
+        if height > 0.0 && height <= MOST {
+            self.thrown = Some(height);
         }
+    }
+
+    /// Who rides or is knocked out before the landing isn't thrown any more.
+    pub fn forget_throw(&mut self) {
+        self.thrown = None;
     }
 
     /// Stay where there is no floor.
@@ -451,10 +457,13 @@ impl Player {
     fn small_step(&mut self, wish: Wish, grounds: &[&Ground], dt: f32) {
         if self.standing {
             self.pull = GRAVITY;
-        }
-        if wish.jump && self.standing {
-            self.fall_speed = -JUMP_SPEED;
-            self.standing = false;
+            if let Some(height) = self.thrown.take() {
+                self.fall_speed = -(2.0 * THROW_GRAVITY * height).sqrt();
+                (self.pull, self.standing) = (THROW_GRAVITY, false);
+            } else if wish.jump {
+                self.fall_speed = -JUMP_SPEED;
+                self.standing = false;
+            }
         }
         let walk = wish.walk.clamp_length_max(1.0) * SPEED * dt;
         let from = self.feet;
@@ -693,9 +702,12 @@ mod tests {
         let mut player = Player::new(Vec3::ZERO, 0.0);
         player.settle(&[&g]);
         player.throw(f32::NAN);
-        assert!(player.standing());
+        // Told in the middle of a jump onto the pad: the throw begins with the landing.
+        player.step(Wish { jump: true, ..Wish::default() }, &[&g], 1.0 / 60.0);
         player.throw(80.0);
-        player.throw(80.0);
+        while !player.standing() {
+            player.step(Wish::default(), &[&g], 1.0 / 60.0);
+        }
         let (speed, mut top) = ((2.0 * 17.0 * 80.0f32).sqrt(), 0.0f32);
         for frame in 1..=360 {
             player.step(Wish::default(), &[&g], 1.0 / 60.0);
