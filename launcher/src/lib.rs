@@ -636,6 +636,13 @@ fn card_hosts(endpoint: &str) -> Vec<u8> {
     }
 }
 
+/// Where the client asks for the High Scores pages: the same port. No page for an IPv6 realm, like
+/// the card window. The client appends its question right after the `?`.
+fn leaderboard_url(endpoint: &str) -> Option<String> {
+    let (host, _) = endpoint.rsplit_once(':').filter(|(host, _)| !host.starts_with('['))?;
+    Some(format!("http://{host}:{CARD_PORT}/leaderboard?"))
+}
+
 struct Change {
     relative: String,
     contents: Vec<u8>,
@@ -723,6 +730,12 @@ impl LaunchPlan {
             replace_setting(&baseline, "TcgServerAddress", card_art::SET_ADDRESS)?
         } else {
             baseline
+        };
+        let scores = leaderboard_url(endpoint)
+            .filter(|_| baseline.lines().any(|line| line.starts_with("GameLeaderBoardUrl=")));
+        let baseline = match scores {
+            Some(url) => replace_setting(&baseline, "GameLeaderBoardUrl", &url)?,
+            None => baseline,
         };
         // Launchers before 0.4.0 muted the game at every start. Undo that once; after that the
         // volume, also a volume of 0, is the player's.

@@ -87,6 +87,8 @@ mod cake_routing;
 pub mod card_line;
 #[path = "osfr_gateway/card_listener.rs"]
 mod card_listener;
+#[path = "osfr_gateway/leaderboard_http.rs"]
+mod leaderboard_http;
 #[path = "osfr_gateway/card_matches.rs"]
 mod card_matches;
 #[path = "osfr_gateway/portrait_http.rs"]

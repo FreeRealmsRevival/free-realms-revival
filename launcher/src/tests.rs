@@ -320,6 +320,10 @@ fn no_realm_leaves_a_web_address_of_the_old_service_in_the_config() {
             baseline.lines().any(|line| line == "GameCrashUrl="),
             "blank, not missing"
         );
+        // The one address of the realm itself: its High Scores pages.
+        let scores = format!("GameLeaderBoardUrl=http://{}:17782/leaderboard?\n", realm.split(':').next().unwrap());
+        assert!(baseline.contains(&scores), "{baseline}");
+        let baseline = baseline.replace(&scores, "");
         for (at, mark) in baseline.match_indices("://") {
             assert!(
                 baseline[at + mark.len()..].starts_with("127.0.0.1:"),
