@@ -2131,6 +2131,10 @@ impl Client {
             let macannis = (battle == 14085).then(|| {
                 fight.guid(Some(fight.roster.iter().position(|a| a.key == "boss").unwrap()))
             });
+            // Unga is the whole task, and his challenge wakes three nests around him. A Ninja who
+            // ignores them falls to their brood, and one who clears the canyon first without a rest
+            // falls five times on the way. So go to him, and break the nests before he is fought.
+            let unga = (id == 3958782).then(|| fight.roster.iter().find(|a| a.boss).unwrap().spot);
             let mut dancers = fight.roster.iter().enumerate()
                 .filter(|(_, actor)| actor.tags.iter().any(|tag| tag == "fairy"));
             if quake {
@@ -2155,7 +2159,8 @@ impl Client {
                 let mut shot = None;
                 // An open route can reach the boss before the required hunt or drop targets.
                 // Clear guards before their protected leader even when the leader is the target.
-                let live = run.enemies.iter().filter(|e| e.health > 0 && !e.dormant && Some(e.guid) != macannis);
+                let live = run.enemies.iter().filter(|e| e.health > 0 && !e.dormant && Some(e.guid) != macannis)
+                    .filter(|e| unga.is_none_or(|[x, _, z]| (e.position[0] - x).hypot(e.position[2] - z) < 30.0));
                 // Wait out Hildegarde's room handoffs rather than attacking her speaker.
                 let speaking = battle == 14041 && live.clone().any(|e| {
                     fight.roster.iter().enumerate().any(|(slot, actor)| {
@@ -2174,7 +2179,7 @@ impl Client {
                         (a.guarded_by.as_deref().is_some_and(guards)
                             || fight.actors.get(&a.key).and_then(|row| row.protection.as_ref())
                                 .is_some_and(|p| guards(&p.tag))
-                            // Hildegarde's medics heal her, and a Ninja falls to Unga with his whole hall awake.
+                            // Hildegarde's medics heal her, and Unga's nests never stop breeding.
                             || a.boss && (id == 3958782 || matches!(battle, 13052 | 14008 | 14037 | 14041 | 14083)))
                             && fight.guid(Some(i)) == e.guid
                     });
