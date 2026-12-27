@@ -1845,6 +1845,7 @@ impl ChessTable {
         let won = result.winner == Some(player_id);
         let activity = ChessFinishActivity {
             score,
+            moves: self.position().plies(),
             result: ActivityFinish {
                 won,
                 stars,
@@ -1869,12 +1870,16 @@ impl ChessTable {
 
 struct ChessFinishActivity {
     score: u32,
+    moves: u32,
     result: ActivityFinish,
 }
 
 impl Activity for ChessFinishActivity {
     fn score(&self) -> u32 {
         self.score
+    }
+    fn moves(&self) -> Option<u32> {
+        Some(self.moves)
     }
     fn finish(&self) -> Option<ActivityFinish> {
         Some(self.result)

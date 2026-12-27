@@ -493,8 +493,9 @@ impl TreasureWarTable {
                 let Some(winner) = game.result() else {
                     return Ok(TableOutcome::refused("the game is not over"));
                 };
+                let moves = game.moves();
                 self.game = None;
-                return self.settle(instance, winner == Some(0), now_ms, payer);
+                return self.settle(instance, winner == Some(0), moves, now_ms, payer);
             }
             Request::Ready => {
                 said.push((
@@ -541,7 +542,8 @@ impl TreasureWarTable {
                     return Ok(TableOutcome::default());
                 };
                 game.release(player);
-                return self.settle(instance, won, now_ms, payer);
+                let moves = game.game.moves();
+                return self.settle(instance, won, moves, now_ms, payer);
             }
             Request::Ready => game.ready(player)?,
             Request::Play(slot) => game.play(player, slot)?,
@@ -562,6 +564,7 @@ impl TreasureWarTable {
         &mut self,
         instance: i32,
         won: bool,
+        moves: u32,
         now_ms: u64,
         payer: Option<(u64, &RewardState)>,
     ) -> io::Result<TableOutcome> {
@@ -570,6 +573,7 @@ impl TreasureWarTable {
             won,
             score: 0,
             elapsed_seconds: u32::try_from(elapsed).unwrap_or(u32::MAX),
+            moves: Some(moves),
         };
         let content = &self.content;
         // `finish` changes nothing on an error.

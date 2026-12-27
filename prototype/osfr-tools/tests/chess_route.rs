@@ -587,7 +587,12 @@ fn a_single_player_win_pays_once_after_acknowledgement_and_closes_cleanly() {
         .handle_in_world(&movie(instance, "FRServer_GameOver"), &who, 9_000)
         .unwrap();
     assert!(paid_won(&ack), "the acknowledged win pays");
-    assert_eq!(packets(&ack, &[39, 0, 47]).len(), 1, "the score row");
+    let scores = packets(&ack, &[39, 0, 47]);
+    assert_eq!(scores.len(), 1, "the score rows");
+    // The client leaves score rows out for chess; the moves, a statistic (type 101), are what its page shows.
+    let moves = scores[0].windows(16).position(|name| name == b"board_TotalMoves").expect("the moves") + 16;
+    let value = |at: usize| i32::from_le_bytes(scores[0][at..at + 4].try_into().unwrap());
+    assert_eq!((value(moves + 4), value(moves + 8)), (101, human.position.plies() as i32));
     assert_eq!(packets(&ack, &[39, 0, 19]).len(), 1, "state removal");
     let results: Vec<u8> = ack
         .replies

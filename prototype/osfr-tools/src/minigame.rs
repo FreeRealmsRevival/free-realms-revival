@@ -615,6 +615,11 @@ pub struct ActivityFinish {
 pub trait Activity {
     fn score(&self) -> u32;
     fn finish(&self) -> Option<ActivityFinish>;
+    /// The moves both sides made, for a board game (client types 6 and 7). The results page leaves the
+    /// score rows of those types out, so without this row a loss showed an empty page.
+    fn moves(&self) -> Option<u32> {
+        None
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -924,9 +929,16 @@ impl MinigameRuns {
                                 win.stars,
                                 win.elapsed_seconds,
                                 win.score,
+                                None,
                             )?);
                             (RunState::Won, replies)
                         }
+                        // The card window leaves without the client's own quit flag, so 39/19 opens
+                        // the results page: a lost or left game needs its row there.
+                        None if run.spec.mode == RunMode::CardClient && run.state == RunState::Playing => (
+                            RunState::Cancelled,
+                            vec![score_packet(id, game_id, 0, None)?, state_remove_packet(id, game_id)],
+                        ),
                         None => (RunState::Cancelled, vec![state_remove_packet(id, game_id)]),
                     };
                     self.retire(state);
@@ -1096,7 +1108,7 @@ impl MinigameRuns {
             return Ok(RunOutcome::default());
         }
         let mut replies = vec![payload_packet(instance_id, run.spec.game_id, "OnGameLostMsg")?];
-        replies.extend(result_packets(instance_id, run.spec.game_id, false, 0, 0, 0)?);
+        replies.extend(result_packets(instance_id, run.spec.game_id, false, 0, 0, 0, None)?);
         run.state = RunState::Lost;
         Ok(RunOutcome {
             accepted: true,
@@ -1202,6 +1214,7 @@ impl MinigameRuns {
             result.stars,
             result.elapsed_seconds,
             score_i32,
+            activity.moves(),
         )?);
         // The wheel lands on a slot the winner can wear, ahead of 39/19 so the score screen holds
         // its index before the spin; the slot pays inside the win's own grant.
@@ -1534,6 +1547,7 @@ fn result_packets(
     stars: u32,
     elapsed_seconds: u32,
     score: i32,
+    moves: Option<u32>,
 ) -> io::Result<Vec<Vec<u8>>> {
     let stars = i32::try_from(stars).map_err(invalid)?;
     let elapsed = i32::try_from(elapsed_seconds).map_err(invalid)?;
@@ -1543,19 +1557,31 @@ fn result_packets(
         game_over.extend(value.to_le_bytes());
     }
 
-    let mut scores = family39_header(47, instance_id, game_id);
-    scores.extend(1_i32.to_le_bytes());
-    let name = b"scoreTotalScore";
-    scores.extend((name.len() as i32).to_le_bytes());
-    scores.extend(name);
-    for value in [-1_i32, 4, -1, -1, score] {
-        scores.extend(value.to_le_bytes());
-    }
     Ok(vec![
         game_over,
-        scores,
+        score_packet(instance_id, game_id, score, moves)?,
         state_remove_packet(instance_id, game_id),
     ])
+}
+
+/// 39/47, the rows of the results page: the total, and a board game's moves. The client puts a row of a
+/// type above 100 on its statistics page. The name is its own (`CodeStringMappings.txt`, "Total Moves").
+fn score_packet(instance_id: i32, game_id: i32, score: i32, moves: Option<u32>) -> io::Result<Vec<u8>> {
+    let mut rows = vec![("scoreTotalScore", [-1, 4, -1, -1, score])];
+    if let Some(moves) = moves {
+        // 101 is the type of every statistic in the test rows of the client's own page.
+        rows.push(("board_TotalMoves", [-1, 101, i32::try_from(moves).map_err(invalid)?, -1, 0]));
+    }
+    let mut packet = family39_header(47, instance_id, game_id);
+    packet.extend((rows.len() as i32).to_le_bytes());
+    for (name, values) in rows {
+        packet.extend((name.len() as i32).to_le_bytes());
+        packet.extend(name.as_bytes());
+        for value in values {
+            packet.extend(value.to_le_bytes());
+        }
+    }
+    Ok(packet)
 }
 
 /// The client's `39/19` result-screen reader is `009bf190`; its automatic
