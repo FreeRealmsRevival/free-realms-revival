@@ -58616,9 +58616,7 @@
     {
       "npc_id": 9500006083,
       "id_kind": "reconstructed_content_key",
-      "reference_ids": [
-        9000000136
-      ],
+      "reference_ids": [],
       "name": "Madam Zelda",
       "name_reason": null,
       "name_string_id": 432157,
