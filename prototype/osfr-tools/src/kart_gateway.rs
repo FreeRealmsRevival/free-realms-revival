@@ -32,9 +32,10 @@ type Tracks = BTreeMap<String, Arc<TrackPackage>>;
 
 /// Bytes of a start pose in the captured bodies: a 3 x 3 row-major basis then the translation.
 const POSE_BYTES: usize = 48;
-/// Where the captured 41/114 details carry the MiniGameData row id, counted from the end (R: the
-/// word before the Games window row 62 and its `62/14` pair; `initialize` clears a later word).
-const DETAILS_ROW_FROM_END: usize = 43;
+/// Where both captured 41/114 details carry the MiniGameData row id (MiniGameInfo +0x25c, reader
+/// `009bdd70`), counted from the start: their tails differ by 20 bytes. The start screen asks for
+/// the High Scores of this number (`00c468c0` column 16).
+const DETAILS_ROW_AT: usize = 368;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -1191,9 +1192,10 @@ impl KartGateway {
                     slot.copy_from_slice(&value.to_le_bytes());
                 }
             }
-            let id_at = bytes.len().saturating_sub(DETAILS_ROW_FROM_END);
-            if le::u32(&bytes, id_at) == self.default_row() {
-                bytes[id_at..id_at + 4].copy_from_slice(&row.to_le_bytes());
+            if le::u32(&bytes, DETAILS_ROW_AT) == self.default_row()
+                && let Some(slot) = bytes.get_mut(DETAILS_ROW_AT..DETAILS_ROW_AT + 4)
+            {
+                slot.copy_from_slice(&row.to_le_bytes());
             }
         }
         Ok(bytes)
