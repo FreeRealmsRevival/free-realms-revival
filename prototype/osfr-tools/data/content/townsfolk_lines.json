@@ -5,7 +5,11 @@
   "6330": {"tie": "likely", "evidence": "(R) the client's own line for somebody in this place or trade; that it was this person's is a guess"},
   "6338": {"tie": "likely", "evidence": "(R) the client's own line for somebody in this place or trade; that it was this person's is a guess"},
   "6511": {"tie": "client", "evidence": "Silversnow's own text about the barrier"},
+  "15735": {"tie": "likely", "evidence": "(R) the client's own line for somebody in this place or trade; that it was this person's is a guess"},
+  "15739": {"tie": "client", "evidence": "a royal guard speaks of the pay"},
+  "15741": {"tie": "likely", "evidence": "(R) the client's own line for somebody in this place or trade; that it was this person's is a guess"},
   "15743": {"tie": "likely", "evidence": "(R) the client's own line for somebody in this place or trade; that it was this person's is a guess"},
+  "15749": {"tie": "likely", "evidence": "(R) the client's own line for somebody in this place or trade; that it was this person's is a guess"},
   "15764": {"tie": "likely", "evidence": "(R) the client's own line for somebody in this place or trade; that it was this person's is a guess"},
   "15768": {"tie": "likely", "evidence": "(R) the client's own line for somebody in this place or trade; that it was this person's is a guess"},
   "15774": {"tie": "client", "evidence": "the text names Violet"},
@@ -210,7 +214,7 @@
   {"spawn_guid": 100000002338, "name": "Maximus Axegrinder", "town": "sanctuary", "string_ids": [6300159, 6300160]},
   {"spawn_guid": 100000002380, "name": "Quartermaster Oldson", "town": "sanctuary", "string_ids": [6300161, 6300162]},
   {"spawn_guid": 100000002351, "name": "Scotty Trackrunner", "town": "sanctuary", "string_ids": [6300163]},
-  {"spawn_guid": 100000002438, "name": "Tinklycrown", "town": "sanctuary", "string_ids": [6300164, 6300165]},
+  {"npc_id": 9500006053, "name": "Tinklycrown", "town": "sanctuary", "string_ids": [6300164, 6300165]},
   {"spawn_guid": 100000002450, "name": "Hawthorn", "town": "sanctuary", "string_ids": [6300166, 6300167]},
   {"spawn_guid": 100000002459, "name": "Maria", "town": "sanctuary", "string_ids": [6300168]},
   {"spawn_guid": 100000002466, "name": "Geedus", "town": "sanctuary", "string_ids": [6300169, 6300170]},
@@ -1252,7 +1256,15 @@
   {"npc_id": 9500005999, "name": "Pengy", "town": "spawned", "string_ids": [6303764]},
   {"npc_id": 9500006000, "name": "Penga", "town": "spawned", "string_ids": [6303765]},
   {"npc_id": 9500006029, "name": "Advance Scout Herbert", "town": "spawned", "string_ids": [6303768]},
-  {"npc_id": 9500006030, "name": "Advance Scout Hilda", "town": "spawned", "string_ids": [6303769]}
+  {"npc_id": 9500006030, "name": "Advance Scout Hilda", "town": "spawned", "string_ids": [6303769]},
+  {"npc_id": 9500006040, "name": "Captain Stalwart", "town": "spawned", "string_ids": [6303771]},
+  {"npc_id": 9500006043, "name": "Royal Guard", "town": "spawned", "string_ids": [15735]},
+  {"npc_id": 9500006044, "name": "Royal Guard", "town": "spawned", "string_ids": [15739]},
+  {"npc_id": 9500006045, "name": "Royal Guard", "town": "spawned", "string_ids": [15741]},
+  {"npc_id": 9500006046, "name": "Royal Guard Recruit", "town": "spawned", "string_ids": [6303772]},
+  {"npc_id": 9500006047, "name": "Royal Guard Recruit", "town": "spawned", "string_ids": [6303773]},
+  {"npc_id": 9500006048, "name": "Royal Guard Recruit", "town": "spawned", "string_ids": [6303774]},
+  {"npc_id": 9500006052, "name": "Diana", "town": "spawned", "string_ids": [15749]}
  ],
  "texts": {
   "6300000": "I hide the eggs, I count the eggs, and I still find one in my shoe every spring.",
@@ -3121,6 +3133,10 @@
   "6303767": "Every scroll has a secret. Most of the time it's mice.",
   "6303768": "This boulder makes a fine lookout. Nobody ever counts the rock.",
   "6303769": "Shh. If the bandits can't hear you, they can't find you.",
-  "6303770": "Swimming at nine, crafts at ten, and by eleven somebody's stuck in a tree."
+  "6303770": "Swimming at nine, crafts at ten, and by eleven somebody's stuck in a tree.",
+  "6303771": "Stand straight. Salute. Breathe. Most people forget the third one.",
+  "6303772": "This bridge is safe. I've checked it nine times today.",
+  "6303773": "I polish my helmet every morning. You never know who might ask.",
+  "6303774": "One day, somebody's going to need a guard. I'll be the one who's already standing here."
  }
 }

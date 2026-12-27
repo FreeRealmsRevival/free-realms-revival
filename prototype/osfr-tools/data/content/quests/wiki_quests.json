@@ -54142,6 +54142,673 @@
         }
       ],
       "enabled": true
+    },
+    {
+      "id": 3958820,
+      "title_string_id": 391282,
+      "intro_text_string_id": 391281,
+      "description_string_id": 391283,
+      "end_text_string_id": 391284,
+      "giver_npc_id": 9500000503,
+      "prerequisite_quest_ids": [
+        3000050
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 391287,
+          "npc_id": 9000000073,
+          "dialogue_string_id": 391301,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 391301
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391287, spoken 391301."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 391289,
+          "npc_id": 9000000072,
+          "dialogue_string_id": 391303,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 391303
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391289, spoken 391303."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 391291,
+          "npc_id": 9500000503,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391291."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 12,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Twelve coins, as How to Clean in the same palace; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391281, 391282, 391283, 391284: offer, title, summary and ending."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) After the antidote, which the offer speaks of."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958821,
+      "title_string_id": 391313,
+      "intro_text_string_id": 391312,
+      "description_string_id": 391750,
+      "end_text_string_id": 391315,
+      "giver_npc_id": 9500000503,
+      "prerequisite_quest_ids": [
+        3958820
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 391318,
+          "node_type": "quest-palace-bucket",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391318, 391319: the bucket next to Roxana."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 391715,
+          "node_type": "quest-dust-bunny",
+          "quantity": 10,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391314, 391715, 391720 to 391744: click the dust bunnies; the client names 13 hidden spots."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Ten of the 13 are asked for. The timed game of goal 391320 is played as this walk through the hall, without a clock."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 391322,
+          "npc_id": 9500000503,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391322."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 12,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Twelve coins, as How to Clean in the same palace; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391312, 391313, 391750, 391315: offer, title, summary and ending."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) After Reassured Health, whose ending speaks of the filthy palace."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958822,
+      "title_string_id": 391401,
+      "intro_text_string_id": 391400,
+      "description_string_id": 391402,
+      "end_text_string_id": 391403,
+      "giver_npc_id": 9500000503,
+      "prerequisite_quest_ids": [
+        3958821
+      ],
+      "objectives": [
+        {
+          "kind": "finish_minigame",
+          "id": 1,
+          "text_string_id": 391412,
+          "minigame_id": 79,
+          "count": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391411, 391412, 391413: the practice dummy in Sanctuary."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 391322,
+          "npc_id": 9500000503,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391322."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 12,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Twelve coins, as How to Clean in the same palace; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391400, 391401, 391402, 391403: offer, title, summary and ending."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) After Dirty Trails: \"You have been helpful\"."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958823,
+      "title_string_id": 391420,
+      "intro_text_string_id": 391419,
+      "description_string_id": 391421,
+      "end_text_string_id": 391422,
+      "giver_npc_id": 9500006040,
+      "prerequisite_quest_ids": [
+        3000050
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 391429,
+          "npc_id": 9500006043,
+          "dialogue_string_id": 391567,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 391567
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391429, spoken 391567."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 391429,
+          "npc_id": 9500006044,
+          "dialogue_string_id": 391569,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 391569
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391429, spoken 391569."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 391429,
+          "npc_id": 9500006045,
+          "dialogue_string_id": 391572,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 391572
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391429, spoken 391572."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 391553,
+          "npc_id": 9500006040,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391553."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391419, 391420, 391421, 391422: offer, title, summary and ending."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) After the fall of the adviser, which the offer speaks of."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958824,
+      "title_string_id": 391593,
+      "intro_text_string_id": 391592,
+      "description_string_id": 391594,
+      "end_text_string_id": 391595,
+      "giver_npc_id": 9500006040,
+      "prerequisite_quest_ids": [
+        3958823
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 391602,
+          "npc_id": 9500006043,
+          "dialogue_string_id": 3228,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 3228
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391602, spoken 3228."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 391604,
+          "npc_id": 9500006044,
+          "dialogue_string_id": 3239,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 3239
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391604, spoken 3239."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 391606,
+          "npc_id": 9500006045,
+          "dialogue_string_id": 391572,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 391572
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391606, spoken 391572."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 391553,
+          "npc_id": 9500006040,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391553."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391592, 391593, 391594, 391595: offer, title, summary and ending."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 3228, 3239: two dismissed guards."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) No text of the third is known; he tries his oath (391572) once more."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958825,
+      "title_string_id": 391613,
+      "intro_text_string_id": 391612,
+      "description_string_id": 391614,
+      "end_text_string_id": 391615,
+      "giver_npc_id": 9500006040,
+      "prerequisite_quest_ids": [
+        3958824
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 391619,
+          "npc_id": 9500006046,
+          "dialogue_string_id": 391630,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 391630
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391619, spoken 391630."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 391619,
+          "npc_id": 9500006047,
+          "dialogue_string_id": 391632,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 391632
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391619, spoken 391632."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 391619,
+          "npc_id": 9500006048,
+          "dialogue_string_id": 391634,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 391634
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391619, spoken 391634."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 391553,
+          "npc_id": 9500006040,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391553."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 12,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Twelve coins, for the way around the city; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391612, 391613, 391614, 391615: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958826,
+      "title_string_id": 391641,
+      "intro_text_string_id": 391640,
+      "description_string_id": 391642,
+      "end_text_string_id": 391643,
+      "giver_npc_id": 9500006040,
+      "prerequisite_quest_ids": [
+        3958825
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 391647,
+          "npc_id": 9500000520,
+          "dialogue_string_id": 391657,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 391657
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391647, spoken 391657."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 391649,
+          "npc_id": 9500006052,
+          "dialogue_string_id": 391659,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 391659
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391649, spoken 391659."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 391651,
+          "npc_id": 9500000524,
+          "dialogue_string_id": 391661,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 391661
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391651, spoken 391661."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 391653,
+          "npc_id": 9500006053,
+          "dialogue_string_id": 391663,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 391663
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391653, spoken 391663."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 391655,
+          "npc_id": 9500006040,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391655."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391640, 391641, 391642, 391643: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
     }
   ]
 }

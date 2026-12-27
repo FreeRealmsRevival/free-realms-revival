@@ -17909,15 +17909,16 @@
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1181; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2438 (ModelId=330, ModelFileName=sprite_tinklycrown_m.adr, NameId=15427)."
         }
       ],
-      "position_w": null
+      "position_w": null,
+      "content_key": 9500006053
     },
     {
       "spawn_guid": 100000002439,
       "legacy_npc_id": 2439,
       "model_id": 321,
       "model_file_name": "human_f_diana.adr",
-      "name": null,
-      "name_string_id": null,
+      "name": "Diana",
+      "name_string_id": 10084,
       "position": [
         -995.9664,
         5.374141,
@@ -17929,9 +17930,14 @@
         {
           "kind": "legacy-data",
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1182; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2439 (ModelId=321, ModelFileName=human_f_diana.adr, NameId=None)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 10084, 391649: the human ambassador is called Diana; the body is human_f_diana.adr."
         }
       ],
-      "position_w": null
+      "position_w": null,
+      "content_key": 9500006052
     },
     {
       "spawn_guid": 100000002444,

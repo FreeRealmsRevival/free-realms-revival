@@ -9642,6 +9642,60 @@
         "name_id": "Global.Text 5100518.",
         "drop_table": "(R) Personal quest interaction; no inventory drop."
       }
+    },
+    {
+      "key": "quest-palace-bucket",
+      "name": "Water Bucket",
+      "name_id": 403030,
+      "model_id": 521,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "name": "Global.Text 403030.",
+        "name_id": "Global.Text 403030.",
+        "model_id": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "scale": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "composite_effect_id": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "interact_range": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "cursor_id": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "hide_nameplate": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "placement_y_offset": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-dust-bunny",
+      "name": "Dust Bunny",
+      "name_id": 391278,
+      "model_id": 403,
+      "scale": 0.7,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
+        "name": "Global.Text 391278.",
+        "name_id": "Global.Text 391278.",
+        "model_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
+        "scale": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
+        "composite_effect_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
+        "interact_range": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
+        "cursor_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
+        "hide_nameplate": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
+        "placement_y_offset": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
     }
   ],
   "pools": [
@@ -15108,6 +15162,36 @@
         "zone_definition_id": "(R) Quest 3000058: one of Lucky's golden pots.",
         "node_type": "(R) Quest 3000058: one of Lucky's golden pots.",
         "max_active_nodes": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-palace-bucket",
+      "zone_definition_id": 1,
+      "node_type": "quest-palace-bucket",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "zone_definition_id": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "node_type": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "max_active_nodes": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "node_type": "quest-dust-bunny",
+      "max_active_nodes": 13,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
+        "node_type": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
+        "max_active_nodes": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen.",
         "respawn_seconds": "(R) As the other personal quest nodes."
       }
     }
@@ -36129,6 +36213,244 @@
         "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
       },
       "live_event": "saint_patricks"
+    },
+    {
+      "id": 101403,
+      "pool_key": "quest-palace-bucket",
+      "zone_definition_id": 1,
+      "position": [
+        -1056.2,
+        5.12,
+        310.6
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: the bucket next to Roxana; the body is chosen."
+      }
+    },
+    {
+      "id": 101404,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1047.5,
+        4.61,
+        306.5
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101405,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1050,
+        4.57,
+        304.6
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101406,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1051.5,
+        4.93,
+        310.4
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101407,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1056.5,
+        5.0,
+        301.5
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101408,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1057.5,
+        4.69,
+        304.3
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101409,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1061,
+        4.54,
+        307.4
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101410,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1061.5,
+        4.55,
+        303.4
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101411,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1064,
+        4.4,
+        305.6
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101412,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1067,
+        4.3,
+        308.2
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101413,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1067,
+        4.34,
+        303.2
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101414,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1069,
+        4.3,
+        306
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101415,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1072.5,
+        4.4,
+        304.5
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
+    },
+    {
+      "id": 101416,
+      "pool_key": "quest-dust-bunny",
+      "zone_definition_id": 1,
+      "position": [
+        -1073,
+        4.4,
+        308
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958821: a dust bunny on the floor of the hall; spot, body and size are chosen."
+      }
     }
   ]
 }

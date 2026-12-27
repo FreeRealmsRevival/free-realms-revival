@@ -37208,8 +37208,49 @@
       "location_evidence": [
         "Royal Palace"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958820,
+          "title": "Reassured Health",
+          "title_string_id": 391282,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391281, 391282: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958821,
+          "title": "Dirty Trails",
+          "title_string_id": 391313,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391312, 391313: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958822,
+          "title": "Queen Quality",
+          "title_string_id": 391401,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391400, 391401: this offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958820,
+        3958821,
+        3958822
+      ],
       "quests_given_text": [
         "How to Clean (with Roxana) (Adventurer); Belated Bonny and Lofty Letter are listed under \"Royal Palace\" in the wiki with no named giver"
       ],

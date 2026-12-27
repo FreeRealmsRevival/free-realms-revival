@@ -704,3 +704,19 @@ fn red_sends_her_apprentice_after_jarvus() {
     client.game = fixture.game(Some(state));
     play(&fixture, &mut client, world_hunts::HAMMERING, &[]);
 }
+
+/// The palace after Geoffrey: Ladyslipper's three tasks, then Captain Stalwart's four. The guards
+/// who forgot their oath stand there until they are dismissed, and the recruits take their posts.
+#[test]
+fn the_palace_is_put_in_order_after_geoffrey() {
+    const DISMISSED: u64 = 9_500_006_043;
+    const ON_THE_ROAD: u64 = 9_500_006_046;
+    const RECRUITED: u64 = 9_500_006_049;
+    let fixture = world(gathering::fixture());
+    fixture.copy_content(osfr_tools::sword_game::CONTENT_FILE);
+    let mut client = hero(&fixture, 3_958_820, 5);
+    for id in 3_958_820..=3_958_826 {
+        assert_eq!(play(&fixture, &mut client, id, &[DISMISSED, ON_THE_ROAD, RECRUITED]),
+            [id < 3_958_824, false, id >= 3_958_825], "after {id}");
+    }
+}

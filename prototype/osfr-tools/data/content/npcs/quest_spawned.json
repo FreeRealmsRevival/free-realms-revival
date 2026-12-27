@@ -44685,6 +44685,4476 @@
           }
         ]
       }
+    },
+    {
+      "npc_id": 9500006040,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Captain Stalwart",
+      "name_reason": null,
+      "name_string_id": 103915,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 103915
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "zone_reason": null,
+      "region_pages": [
+        "Sanctuary"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Captain of the Pixie Royal Guard"
+      ],
+      "roles": [
+        "quest_giver"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+      ],
+      "quests_given": [
+        {
+          "quest_id": 3958823,
+          "title": "Who is Trustworthy?",
+          "title_string_id": 391420,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391419, 391420: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958824,
+          "title": "Dismissing the Guards",
+          "title_string_id": 391593,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391592, 391593: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958825,
+          "title": "Chivalrous Guards",
+          "title_string_id": 391613,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391612, 391613: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958826,
+          "title": "Ambassadors Desired",
+          "title_string_id": 391641,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391640, 391641: this offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958823,
+        3958824,
+        3958825,
+        3958826
+      ],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "He takes back the tasks he gives; the quest rows name him.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -1059,
+        4.75,
+        309.0
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.681639,
+        0.0,
+        0.731689
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The place in the hall and the pixie guard body are chosen.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The place in the hall and the pixie guard body are chosen."
+        }
+      ],
+      "heading": -1.5,
+      "model_id": 345,
+      "model_file_name": "fairy_royalguard_m.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006041,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Royal Guard",
+      "name_reason": null,
+      "name_string_id": 15915,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 15915
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "zone_reason": null,
+      "region_pages": [
+        "Sanctuary"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Loyal guard of the Royal Palace"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -1070.5,
+        4.2125,
+        309.5
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.681639,
+        0.0,
+        0.731689
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The place in the hall and the pixie guard body are chosen.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The place in the hall and the pixie guard body are chosen."
+        }
+      ],
+      "heading": -1.5,
+      "model_id": 345,
+      "model_file_name": "fairy_royalguard_m.adr",
+      "greeting_string_id": 391562,
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006042,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Royal Guard",
+      "name_reason": null,
+      "name_string_id": 15915,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 15915
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "zone_reason": null,
+      "region_pages": [
+        "Sanctuary"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Loyal guard of the Royal Palace"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -1063.5,
+        4.515,
+        302.2
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.681639,
+        0.0,
+        0.731689
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The place in the hall and the pixie guard body are chosen.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The place in the hall and the pixie guard body are chosen."
+        }
+      ],
+      "heading": -1.5,
+      "model_id": 345,
+      "model_file_name": "fairy_royalguard_m.adr",
+      "greeting_string_id": 391562,
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ],
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006043,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Royal Guard",
+      "name_reason": null,
+      "name_string_id": 15915,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 15915
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "zone_reason": null,
+      "region_pages": [
+        "Sanctuary"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Guard of the Royal Palace who forgot the oath"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -1070.5,
+        4.285,
+        302.4
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.681639,
+        0.0,
+        0.731689
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+        }
+      ],
+      "heading": -1.5,
+      "model_id": 345,
+      "model_file_name": "fairy_royalguard_m.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "until_completed": 3958824
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006044,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Royal Guard",
+      "name_reason": null,
+      "name_string_id": 15915,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 15915
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "zone_reason": null,
+      "region_pages": [
+        "Sanctuary"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Guard of the Royal Palace who forgot the oath"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -1064.5,
+        4.465,
+        309.8
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.681639,
+        0.0,
+        0.731689
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+        }
+      ],
+      "heading": -1.5,
+      "model_id": 344,
+      "model_file_name": "fairy_royalguard_f.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "until_completed": 3958824
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006045,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Royal Guard",
+      "name_reason": null,
+      "name_string_id": 15915,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 15915
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "zone_reason": null,
+      "region_pages": [
+        "Sanctuary"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Guard of the Royal Palace who forgot the oath"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -1046.5,
+        4.6688,
+        302.5
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.681639,
+        0.0,
+        0.731689
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+        }
+      ],
+      "heading": -1.5,
+      "model_id": 345,
+      "model_file_name": "fairy_royalguard_m.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "until_completed": 3958824
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006046,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Royal Guard Recruit",
+      "name_reason": null,
+      "name_string_id": 391623,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 391623
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "zone_reason": null,
+      "region_pages": [
+        "Sanctuary"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Reservist whom Geoffrey never allowed in"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -1424,
+        -35.8398,
+        520
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.29552,
+        0.0,
+        0.955336
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
+        }
+      ],
+      "heading": 0.6,
+      "model_id": 345,
+      "model_file_name": "fairy_royalguard_m.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "quest": 3958825,
+        "objectives": [
+          1
+        ]
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006047,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Royal Guard Recruit",
+      "name_reason": null,
+      "name_string_id": 391623,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 391623
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "zone_reason": null,
+      "region_pages": [
+        "Sanctuary"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Reservist whom Geoffrey never allowed in"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 391622: around the road near Queensfields."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -1500,
+        -36.5,
+        330
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.564642,
+        0.0,
+        0.825336
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391622: around the road near Queensfields."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
+        }
+      ],
+      "heading": 1.2,
+      "model_id": 344,
+      "model_file_name": "fairy_royalguard_f.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "quest": 3958825,
+        "objectives": [
+          2
+        ]
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006048,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Royal Guard Recruit",
+      "name_reason": null,
+      "name_string_id": 391623,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 391623
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "zone_reason": null,
+      "region_pages": [
+        "Sanctuary"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Reservist whom Geoffrey never allowed in"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 391627: on the road southwest of Sanctuary."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -1424,
+        -35.4,
+        172
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.434966,
+        0.0,
+        0.900447
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
+        }
+      ],
+      "heading": 0.9,
+      "model_id": 345,
+      "model_file_name": "fairy_royalguard_m.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "quest": 3958825,
+        "objectives": [
+          3
+        ]
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006049,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Royal Guard",
+      "name_reason": null,
+      "name_string_id": 15915,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 15915
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "zone_reason": null,
+      "region_pages": [
+        "Sanctuary"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Former recruit, now a guard of the Royal Palace"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 391615: they are all standing at attention."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -1070.5,
+        4.285,
+        302.4
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.681639,
+        0.0,
+        0.731689
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Takes the post of a dismissed guard once the player has brought the recruits.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391615: they are all standing at attention."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
+        }
+      ],
+      "heading": -1.5,
+      "model_id": 345,
+      "model_file_name": "fairy_royalguard_m.adr",
+      "quest_gate": {
+        "after_completed": 3958825
+      },
+      "greeting_string_id": 391562,
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
+          }
+        ],
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006050,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Royal Guard",
+      "name_reason": null,
+      "name_string_id": 15915,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 15915
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "zone_reason": null,
+      "region_pages": [
+        "Sanctuary"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Former recruit, now a guard of the Royal Palace"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 391615: they are all standing at attention."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -1064.5,
+        4.465,
+        309.8
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.681639,
+        0.0,
+        0.731689
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Takes the post of a dismissed guard once the player has brought the recruits.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391615: they are all standing at attention."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
+        }
+      ],
+      "heading": -1.5,
+      "model_id": 344,
+      "model_file_name": "fairy_royalguard_f.adr",
+      "quest_gate": {
+        "after_completed": 3958825
+      },
+      "greeting_string_id": 391562,
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
+          }
+        ],
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006051,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Royal Guard",
+      "name_reason": null,
+      "name_string_id": 15915,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 15915
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "zone_reason": null,
+      "region_pages": [
+        "Sanctuary"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Former recruit, now a guard of the Royal Palace"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 391615: they are all standing at attention."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -1046.5,
+        4.6688,
+        302.5
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.681639,
+        0.0,
+        0.731689
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Takes the post of a dismissed guard once the player has brought the recruits.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 391615: they are all standing at attention."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
+        }
+      ],
+      "heading": -1.5,
+      "model_id": 345,
+      "model_file_name": "fairy_royalguard_m.adr",
+      "quest_gate": {
+        "after_completed": 3958825
+      },
+      "greeting_string_id": 391562,
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
+          }
+        ],
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006052,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Diana",
+      "name_reason": null,
+      "name_string_id": 10084,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 10084
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "zone_reason": null,
+      "region_pages": [
+        "Sanctuary"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Ambassador who waits at the Town Hall"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -995.9664,
+        5.374141,
+        426.4001
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.979431,
+        0.0,
+        0.20178
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The body of spawn 100000002439 in npc_spawns_extra.json, which stood there before.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The body of spawn 100000002439 in npc_spawns_extra.json, which stood there before."
+        }
+      ],
+      "heading": -2.735243,
+      "model_id": 321,
+      "model_file_name": "human_f_diana.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The body of spawn 100000002439 in npc_spawns_extra.json, which stood there before."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The body of spawn 100000002439 in npc_spawns_extra.json, which stood there before."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The body of spawn 100000002439 in npc_spawns_extra.json, which stood there before."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The body of spawn 100000002439 in npc_spawns_extra.json, which stood there before."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The body of spawn 100000002439 in npc_spawns_extra.json, which stood there before."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006053,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Tinklycrown",
+      "name_reason": null,
+      "name_string_id": 15427,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 15427
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "zone_reason": null,
+      "region_pages": [
+        "Sanctuary"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Ambassador who waits at the Town Hall"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -993.3115,
+        5.443949,
+        417.719
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.950127,
+        0.0,
+        0.311863
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The body of spawn 100000002438 in npc_spawns_extra.json, which stood there before.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The body of spawn 100000002438 in npc_spawns_extra.json, which stood there before."
+        }
+      ],
+      "heading": -2.507287,
+      "model_id": 330,
+      "model_file_name": "sprite_tinklycrown_m.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The body of spawn 100000002438 in npc_spawns_extra.json, which stood there before."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The body of spawn 100000002438 in npc_spawns_extra.json, which stood there before."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The body of spawn 100000002438 in npc_spawns_extra.json, which stood there before."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The body of spawn 100000002438 in npc_spawns_extra.json, which stood there before."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The body of spawn 100000002438 in npc_spawns_extra.json, which stood there before."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          }
+        ]
+      }
     }
   ]
 }
