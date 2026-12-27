@@ -90,9 +90,8 @@ impl Choice {
 /// program, whose size the player chooses, the answer is what to tell them.
 pub fn apply(client: &Path, choice: Choice) -> Option<&'static str> {
     let original = choice.original;
-    let interface = if original { InterfaceSize::ORIGINAL } else { choice.interface };
     let done = if original { "restored" } else { "fixed" };
-    let size = interface_size::apply(client, interface);
+    let size = interface_size::apply(client, choice.interface, original);
     let trouble = size.as_ref().err().map(|error| size_trouble(error));
     for (what, result) in [
         (

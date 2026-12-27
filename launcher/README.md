@@ -176,8 +176,9 @@ Use **Pause** and **Resume Download** to take a break. When the button changes t
 gives them the share of the picture they have at 1080 lines, or Windows' own scaling when that is more, and never makes
 them so large that the shop no longer fits. The fixed steps work in any window with room. The text is drawn at the new
 size, not enlarged, and the world keeps the full resolution. It changes `FreeRealms.exe`, only when that is the known
-original, and keeps the original beside it; *Original* puts it back (`src/interface_size.rs`,
-`../tools/client-fixes/interface_scale.c`). If it cannot be changed, the game starts all the same and the launcher says why.
+original, and keeps the original beside it (`src/interface_size.rs`, `../tools/client-fixes/interface_scale.c`).
+*Original* is the size and look of 2014 with our repairs against crashes; **Use the original game files** in the
+advanced settings puts the untouched program back, without the repairs. If it cannot be changed, the game starts all the same and the launcher says why.
 
 The same change widens the view in windows wider than 16:9: the original keeps the angle from side to side and loses
 height, so people lose their heads and legs. The view now keeps the height of 16:9 and shows more at the sides. *Original*
