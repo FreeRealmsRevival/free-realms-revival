@@ -2280,7 +2280,7 @@ impl Gameplay {
             battle: &battle,
             battle_enemy: &battle_enemy,
         };
-        let selected = self.followed_quest().and_then(|id| u32::try_from(id).ok());
+        let selected = self.chosen_quest();
         let open = selected.map_or_else(Vec::new, |id| engine.current_objectives(id));
         let mut wanted = crate::quest_journal::tracked_pin(selected, &open, character.zone_id, &places);
         if let (Some(id), Some(opening)) = (selected, &self.opening) {
