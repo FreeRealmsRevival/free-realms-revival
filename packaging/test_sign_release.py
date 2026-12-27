@@ -400,6 +400,24 @@ class SignRelease(unittest.TestCase):
             self.assertIn(says, str(stop.exception))
         self.assertFalse(assets.exists(), "no half a release")
 
+    def test_the_website_offers_only_files_of_a_release(self):
+        release_files.check_website()
+        site = self.temp / "site"
+        shutil.copytree(release_files.SITE, site)
+        page, script = site / "download.html", site / "assets/download.js"
+        good, code = page.read_text(encoding="utf-8"), script.read_text(encoding="utf-8")
+        dmg = release_files.NEWEST + "FreeRealmsRevival.dmg"
+        for says, html, js in (
+                ("download.html offers Old.dmg", good.replace("FreeRealmsRevival.dmg", "Old.dmg"), code),
+                ("the button for FreeRealmsRevival.dmg leads to", good.replace(dmg, release_files.NEWEST), code),
+                ("download.js offers Old.exe", good, code.replace("FreeRealmsRevival-Setup-x64.exe", "Old.exe")),
+                ("buttons were not found", "", code)):
+            page.write_text(html, encoding="utf-8")
+            script.write_text(js, encoding="utf-8")
+            with self.assertRaises(SystemExit) as stop:
+                release_files.check_website(site)
+            self.assertIn(says, str(stop.exception))
+
     def test_the_server_zip_holds_exactly_what_the_release_signs(self):
         def check(change):
             with zipfile.ZipFile(self.temp / tool.SERVER_ZIP) as old:
