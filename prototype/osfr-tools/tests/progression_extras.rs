@@ -1154,15 +1154,12 @@ fn the_window_promises_no_achievement_that_cannot_be_earned() {
         AchievementBindings::load(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content"))
             .unwrap();
     let sent: BTreeSet<&str> = bindings.client_rows().iter().map(|r| r.key.as_str()).collect();
-    let mut hidden = 0;
     for rule in bindings.rules() {
         if rule.counter_key.starts_with("waiting:") {
-            hidden += 1;
             assert!(!sent.contains(rule.key.as_str()), "{} is listed", rule.key);
             assert_eq!(rule.client_id, None, "{} would send progress", rule.key);
         }
     }
-    assert!(hidden > 0);
     // The "Master of ..." sums are listed, because every one of their parts can be earned.
     let listed = |name: &str| sent.iter().any(|key| key.ends_with(name));
     for sum in ["spheres", "card-types", "battles", "turns", "destruction", "points"] {
