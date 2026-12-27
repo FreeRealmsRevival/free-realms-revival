@@ -39,9 +39,9 @@
   "author": "Free Realms Revival",
   "description": "A team dungeon for one to ten players in Briarwood, from level 18: five rooms, tasks that need several players at once, and Latchwick, who picks the locks of a seal. If everyone falls, only the room starts over. Needs server version 0.8.0 or newer. Not part of the original game.",
   "world": true,
-  "size": 57100,
-  "sha256": "1b9c6ab24e1771ed19038ccebe654ad237f2b4de9201319bdd2ff6d29e6a17fe",
-  "asset": "pack-plus-dungeon-remembers-1b9c6ab2.zip"
+  "size": 59334,
+  "sha256": "d66ac62754b3925721916d2e651cb3d16a589cab1e43491b1ff5d31c0b2cc893",
+  "asset": "pack-plus-dungeon-remembers-d66ac627.zip"
  },
  {
   "id": "plus-dungeon-soup",
@@ -83,9 +83,9 @@
   "author": "Free Realms Revival",
   "description": "Made by fans, not by the makers of Free Realms: new quests and battles that carry on stories the original game left open. Voices made with AI.",
   "world": true,
-  "size": 26557216,
-  "sha256": "2f91410c5dd80554658181fd306db32ff7fc088799109acf977d8f4f8f330097",
-  "asset": "pack-plus-expansion-unfinished-tales-2f91410c.zip"
+  "size": 26557389,
+  "sha256": "77389999400e99d94f09a40b027b214e788da45b029a1605299e9b075247ce76",
+  "asset": "pack-plus-expansion-unfinished-tales-77389999.zip"
  },
  {
   "id": "plus-foes-big-nap",
@@ -182,9 +182,9 @@
   "author": "Free Realms Revival",
   "description": "A new story for everyone, starting at level 1. Something in Sanctuary's Lost Property Office is humming. Thirty quests in five chapters, and ten side quests. Not part of the original game. Voices made with AI.",
   "world": true,
-  "size": 19618443,
-  "sha256": "7ce6652ad8cc0db26d6d82b9ba4e55cbc7e0a82b5f65e2080f09b041e6d11ccf",
-  "asset": "pack-plus-story-littlest-seed-7ce6652a.zip"
+  "size": 19618449,
+  "sha256": "2bd59ef5e030b6bc6f30e64f483f3d44990b1055c532ea67d344994bfa0ca345",
+  "asset": "pack-plus-story-littlest-seed-2bd59ef5.zip"
  },
  {
   "id": "plus-town-sanctuary",

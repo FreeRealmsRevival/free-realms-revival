@@ -611,7 +611,8 @@
       ],
       "matches": {
         "idle_seconds": 300,
-        "lost_line_seconds": 180
+        "lost_line_seconds": 180,
+        "watchers": 0
       },
       "events": {
         "utc_offset_minutes": -480,
