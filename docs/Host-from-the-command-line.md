@@ -336,8 +336,14 @@ A server with fewer than about 150 accounts can also go back with the world as i
 With more accounts only the copy works, because older versions can't read a longer list of accounts.
 
 Either way, delete the lines `team_dungeons`, `team_size`, `duels`, `leaderboards` and `listed` from `server.conf` before you start
-the older `freerealms-server`, if they are there. An older version refuses to start with them. The older version also needs its own
-world content: unpack its whole download, not only the program, and run `freerealms-server setup --yes --content content` there.
+the older `freerealms-server`, if they are there. An older version refuses to start with them.
+
+The older version also needs its own world content. **Unpack its whole download into a new, empty folder, not over the 0.8.0 one.**
+Otherwise files that only 0.8.0 has stay behind, and the older server stops when it starts. Your players and settings aren't in
+the download's folder, so you keep them. Then, in the new folder:
+
+- **Windows and Mac:** run `freerealms-server setup --yes --content content`.
+- **Linux:** run the older download's `prepare.py`, as in the [Linux](#linux) steps. It also removes the files that only 0.8.0 has.
 
 If you keep your present world, this is different for your players until the server runs 0.8.0 again:
 
