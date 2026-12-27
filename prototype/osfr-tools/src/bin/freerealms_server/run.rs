@@ -524,7 +524,7 @@ fn readable(line: &str, event: &Value) -> Option<String> {
         "login_turned_away" if event["busy"] == true => Some("a player was turned away at the login: too much load".into()),
         "login_turned_away" => Some(format!("a player was turned away at the login: all {} places are taken (max_players in server.conf)", event["places"])),
         "admission_refused" => Some(format!("turned away {} connection attempts{reason}", event["count"])),
-        "card_unavailable" => Some("the card game is off, because another program uses its port".into()),
+        "card_unavailable" => Some("the card game is off, because another program, or Windows itself, keeps its port".into()),
         "player_reports_numbers_unchecked" => Some(format!(
             "the account numbers in the player reports could not be checked{reason}: after an old backup, look at the characters before you ban by number"
         )),

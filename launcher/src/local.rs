@@ -776,6 +776,9 @@ pub const PLAYED_ELSEWHERE: &str = "Free Realms is already running from another 
 /// pretends to be it: it is on this computer.
 pub const PORTS_TAKEN: &str = "Another Free Realms server is already running on this computer. Close the other launcher or server first, then press PLAY again.";
 
+/// Windows sets ranges of ports aside, other ones after most starts of the computer (`udp_wait::in_words` in the server).
+const PORT_KEPT: &str = "Windows keeps a port that your world needs for itself or for another program. Restart the computer, then press PLAY again.";
+
 /// Before our login server starts: only it may answer on `broker`, or [`LocalRealm::start`] takes another for it.
 fn nobody_answers(broker: SocketAddr) -> io::Result<()> {
     match TcpStream::connect_timeout(&broker, Duration::from_millis(200)) {
@@ -791,6 +794,8 @@ fn why_refused(log: &str) -> Option<&'static str> {
     } else if ["(os error 48)", "(os error 98)", "(os error 10048)"].iter().any(|taken| log.contains(taken)) {
         // "Address already in use" on macOS, Linux and Windows; its words are in the system's language.
         Some(PORTS_TAKEN)
+    } else if log.contains("(os error 10013)") {
+        Some(PORT_KEPT)
     } else if log.contains("account store lock") && log.contains("is held") {
         Some("The last start of your world was cut off. Wait a minute, then press PLAY again.")
     } else {
@@ -1318,6 +1323,7 @@ mod tests {
         nobody_answers(held.local_addr().unwrap()).unwrap();
         // A server that found the port taken by itself, and no second try without the mods.
         assert_eq!(why_refused("osfr-login: Address already in use (os error 48)\n"), Some(PORTS_TAKEN));
+        assert_eq!(why_refused("osfr-gateway: Windows keeps port 20042 (... (os error 10013))\n"), Some(PORT_KEPT));
         let mut tries = 0;
         let failed = without_faulty::<()>(&["one".into()], |_| {
             tries += 1;

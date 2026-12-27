@@ -368,7 +368,8 @@ impl Broker {
         let server_id = options
             .server_id
             .ok_or_else(|| io::Error::other("missing server ID"))?;
-        let listener = TcpListener::bind(options.auth_bind)?;
+        let listener = TcpListener::bind(options.auth_bind)
+            .map_err(|error| osfr_tools::udp_wait::in_words(options.auth_bind, error))?;
         listener.set_nonblocking(true)?;
         Ok(Self {
             listener,

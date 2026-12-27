@@ -258,7 +258,7 @@ pub(super) fn open(options: &Options, players: usize, with_port: bool) -> io::Re
         Err(error) => {
             println!(
                 "{}",
-                json!({"event":"card_unavailable","reason":error.to_string()})
+                json!({"event":"card_unavailable","reason":osfr_tools::udp_wait::in_words((options.bind.ip(), port).into(), error).to_string()})
             );
             None
         }

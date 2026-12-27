@@ -199,7 +199,7 @@ pub(super) fn bind_logged(address: SocketAddr, name: &str, nonblocking: bool) ->
             Some(listener)
         }
         Err(error) => {
-            println!("{}", json!({"event": format!("{name}_unavailable"), "reason": error.to_string()}));
+            println!("{}", json!({"event": format!("{name}_unavailable"), "reason": osfr_tools::udp_wait::in_words(address, error).to_string()}));
             None
         }
     }
