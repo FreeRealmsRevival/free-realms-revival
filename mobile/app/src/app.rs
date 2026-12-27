@@ -1252,6 +1252,9 @@ impl App {
         let dt = dt.min(0.25);
         // Who drives moves the player, and tells the server where to; also while a window is open.
         let walking = !self.desk.modes.driving();
+        if !walking || cast.own_ride().is_some() || self.desk.modes.now().0 == "knockout" {
+            self.player.forget_throw();
+        }
         if walking {
             let walk = self.input.walk();
             let (sin, cos) = self.desk.follow.yaw.sin_cos();

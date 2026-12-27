@@ -211,8 +211,10 @@ fn deed(cursor: Option<u8>, name: &str) -> (&'static str, &'static str) {
 }
 
 /// Of the one the player tapped and the one they stand beside, both with how far they are, whom the button is about.
-fn pick(chosen: Option<(u64, f32)>, near: Option<(u64, f32)>) -> Option<u64> {
+/// The `tap` itself is always about the one that was tapped.
+fn pick(tap: bool, chosen: Option<(u64, f32)>, near: Option<(u64, f32)>) -> Option<u64> {
     let who = match (chosen, near) {
+        (Some(_), _) if tap => chosen,
         // (R) Two steps away from the chosen one, and at somebody else.
         (Some((_, from)), Some((_, other))) if from > 4.0 && other < from * 0.6 => near,
         (Some((_, from)), None) if from > 2.0 * REACH => None,
@@ -229,7 +231,7 @@ fn in_turn(game: &Game) -> Vec<u64> {
 }
 
 fn keep(all: &[(u64, f32)]) -> Vec<u64> {
-    let keeps = |one: &&(u64, f32)| all.iter().all(|other| pick(Some(**one), Some(*other)) == Some(one.0));
+    let keeps = |one: &&(u64, f32)| all.iter().all(|other| pick(false, Some(**one), Some(*other)) == Some(one.0));
     all.iter().filter(keeps).map(|(guid, _)| *guid).collect()
 }
 
@@ -237,7 +239,7 @@ fn keep(all: &[(u64, f32)]) -> Vec<u64> {
 pub(super) fn left(game: &Game, chosen: u64) -> bool {
     let near = beside(game, None).first().map(|(_, guid)| *guid);
     let with = |guid: u64| Some((guid, away(game, guid)?));
-    pick(with(chosen), near.and_then(with)) != Some(chosen)
+    pick(false, with(chosen), near.and_then(with)) != Some(chosen)
 }
 
 fn away(game: &Game, guid: u64) -> Option<f32> {
@@ -246,13 +248,32 @@ fn away(game: &Game, guid: u64) -> Option<f32> {
 }
 
 impl Talk {
-    /// Whom the action button is about: the one the player tapped, unless they went on to somebody else.
-    fn meant(&self, game: &Game) -> Option<u64> {
+    /// Whom the action button is about, or the `tap`: the one the player tapped, unless they went on to somebody else.
+    fn meant(&self, game: &Game, tap: bool) -> Option<u64> {
         let walks = game.desk.mode() == Mode::Walk && !game.desk.goals;
         let near = if walks { beside(game, self.held).first().map(|(_, guid)| *guid) } else { None };
         let chosen = game.desk.selected.filter(|guid| game.person(*guid).is_some_and(|person| person.actor.interactable));
         let with = |guid: Option<u64>| guid.and_then(|guid| Some((guid, away(game, guid)?)));
-        pick(with(chosen), with(near))
+        pick(tap, with(chosen), with(near))
+    }
+
+    /// Ask the server for whom the button or the `tap` is about.
+    fn address(&mut self, game: &mut Game, tap: bool) -> bool {
+        let Some(guid) = self.meant(game, tap) else { return false };
+        if game.desk.selected.is_none() {
+            (game.desk.selected, game.desk.offered) = (Some(guid), Some(guid));
+        }
+        let Some(person) = game.person(guid) else { return false };
+        let (guid, name, way) = (person.actor.guid, person.actor.shown(), person.feet - game.player.feet);
+        if !person.actor.interactable {
+            game.say(silent(game, guid));
+        } else if way.length() > REACH {
+            game.say(format!("{name} is too far away. Move closer."));
+        } else if game.client.is_some() {
+            self.ask(game, guid, &talk::interact(guid), None);
+            game.player.yaw = way.z.atan2(way.x);
+        }
+        true
     }
 
     /// The next one of several who stand together.
@@ -405,10 +426,12 @@ impl Feature for Talk {
                 Some(row) if ![TALK, INTERACT].map(label).contains(&row) => format!("\"{row}\" isn't on the phone yet."),
                 _ => silent(game, asked.guid),
             };
-            game.say(line);
+            if !line.is_empty() {
+                game.say(line);
+            }
         }
         self.look(game);
-        self.held = self.meant(game);
+        self.held = self.meant(game, false);
         game.desk.meant = self.held.filter(|_| game.desk.mode() == Mode::Walk);
         match game.desk.meant {
             Some(guid) => game.mark("meant", On::Actor(guid), Shape::Ring(0.75, GOLD)),
@@ -422,7 +445,7 @@ impl Feature for Talk {
     }
 
     fn action(&self, game: &Game) -> Option<Action> {
-        let person = game.person(self.meant(game)?)?;
+        let person = game.person(self.meant(game, false)?)?;
         let (guid, name) = (person.actor.guid, person.actor.shown());
         let shop = self.shops.contains(&guid);
         let (word, icon) = if shop { ("Shop", "merchant01") } else { deed(self.cursors.get(&guid).copied(), &name) };
@@ -438,7 +461,7 @@ impl Feature for Talk {
             return false;
         }
         (game.desk.selected, game.desk.offered) = (Some(guid), None);
-        self.act(game)
+        self.address(game, true)
     }
 
     fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
@@ -466,21 +489,7 @@ impl Feature for Talk {
     }
 
     fn act(&mut self, game: &mut Game) -> bool {
-        let Some(guid) = self.meant(game) else { return false };
-        if game.desk.selected.is_none() {
-            (game.desk.selected, game.desk.offered) = (Some(guid), Some(guid));
-        }
-        let Some(person) = game.person(guid) else { return false };
-        let (guid, name, way) = (person.actor.guid, person.actor.shown(), person.feet - game.player.feet);
-        if !person.actor.interactable {
-            game.say(silent(game, guid));
-        } else if way.length() > REACH {
-            game.say(format!("{name} is too far away. Move closer."));
-        } else if game.client.is_some() {
-            self.ask(game, guid, &talk::interact(guid), None);
-            game.player.yaw = way.z.atan2(way.x);
-        }
-        true
+        self.address(game, false)
     }
 
     fn screen(&mut self, game: &mut Game, _: &'static str, ui: &mut Ui) {
@@ -621,11 +630,16 @@ fn elsewhere(desk: &Desk) -> Elsewhere {
     (newest, desk.modes.now().0)
 }
 
-/// What to say of somebody or something that does not answer.
+/// What to say of somebody or something that does not answer; nothing of what is gone meanwhile.
 fn silent(game: &Game, guid: u64) -> String {
-    let person = game.person(guid);
-    let (name, model) = person.map_or_else(|| ("No one".into(), 0), |person| (person.actor.shown(), person.actor.model));
-    unanswered(&name, game.cast.file(model))
+    /// How near the server wants the player to a teleporter, `Teleporters::travel`.
+    const PAD: f32 = 5.0;
+    let Some(person) = game.person(guid) else { return String::new() };
+    let file = game.cast.file(person.actor.model);
+    if file.starts_with("hsg_teleport_") && game.distance(guid).is_some_and(|away| away > PAD) {
+        return "Move closer.".into();
+    }
+    unanswered(&person.actor.shown(), file)
 }
 
 /// Scenery has no answer in the original either: the boxes beside the houses are not those with the
@@ -703,12 +717,14 @@ mod tests {
     #[test]
     fn somebody_tapped_long_ago_does_not_keep_the_button_from_who_is_near() {
         // Tapped, then walked on to another one: that one gets it. Alone, far away: nobody.
-        assert_eq!(pick(Some((1, 60.0)), Some((2, 4.0))), Some(2));
-        assert_eq!(pick(Some((1, 60.0)), None), None);
+        assert_eq!(pick(false, Some((1, 60.0)), Some((2, 4.0))), Some(2));
+        assert_eq!(pick(false, Some((1, 60.0)), None), None);
         // Tapped among others who stand together, or a little out of reach.
-        assert_eq!(pick(Some((1, 3.0)), Some((2, 1.0))), Some(1));
-        assert_eq!(pick(Some((1, 14.0)), None), Some(1));
-        assert_eq!(pick(None, Some((2, 4.0))), Some(2));
+        assert_eq!(pick(false, Some((1, 3.0)), Some((2, 1.0))), Some(1));
+        assert_eq!(pick(false, Some((1, 14.0)), None), Some(1));
+        assert_eq!(pick(false, None, Some((2, 4.0))), Some(2));
+        // A tap a few steps away isn't about who stands beside the player.
+        assert_eq!([false, true].map(|tap| pick(tap, Some((1, 5.0)), Some((2, 1.0)))), [Some(2), Some(1)]);
         // The arrow leaves out who would lose the button at once.
         assert_eq!(keep(&[(1, 0.9), (2, 2.5), (3, 6.0)]), [1, 2]);
         assert_eq!(keep(&[(1, 5.0), (3, 6.0)]), [1, 3]);
