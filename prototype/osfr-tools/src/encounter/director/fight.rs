@@ -20,6 +20,8 @@ pub const MAX_OBJECTIVES: usize = 16;
 pub const MAX_RULES: usize = 32;
 pub const MAX_ACTIONS: usize = 8;
 pub const MIN_TIMER_MS: u64 = 250;
+/// Every one of them looks at all its places and all players on each step.
+pub const MAX_HOLDS: usize = 16;
 /// Knockouts a group may take before the fight is lost (wiki combat guide: 10 in a wandering
 /// battle, 15 in a dungeon; a fight's `rules.knockouts` overrides it).
 pub const BATTLE_KNOCKOUTS: u32 = 10;
@@ -1482,6 +1484,13 @@ impl Fight {
             if self.rules.solo || self.place.open_world {
                 return Err("/rules/team: a team dungeon is an instance for a group".into());
             }
+        }
+        let counts_players = |rule: &Rule| rule.conditions.iter().any(|cond| matches!(cond, Cond::Players { .. }));
+        if self.rules.team.is_none() && (!self.holds.is_empty() || self.script.iter().any(counts_players)) {
+            return Err("/rules/team: `holds` and the condition `players` need a team dungeon".into());
+        }
+        if self.holds.len() > MAX_HOLDS {
+            return Err(format!("/holds: at most {MAX_HOLDS}"));
         }
         for (name, hold) in &self.holds {
             let places = self.points.get(&hold.points).map_or(0, Vec::len) as u32;

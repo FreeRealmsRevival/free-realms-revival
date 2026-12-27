@@ -18,6 +18,8 @@ const WIPE_MS: u64 = 4_000;
 const REFILL_MS: u64 = 1_500;
 /// A player who did nothing for this long is not taking part.
 const IDLE_MS: u64 = 20_000;
+/// Without a life left, a team waits this long for those who still stand but do nothing.
+const ABSENT_MS: u64 = 30_000;
 /// Fight time counts while somebody in the team acted this recently.
 const FIGHT_MS: u64 = 10_000;
 /// Most team dungeons one server keeps for players who all lost their connection.
@@ -156,12 +158,17 @@ pub(in crate::encounter) struct TeamRun {
     pub failed: bool,
     /// The last try is over: the next failure ends the run.
     pub last: bool,
+    /// Since when those who still stand do nothing, while others lie there for good.
+    absent: Option<u64>,
+    /// Members who fell after the last life: who leaves and comes back lies down again.
+    fallen: BTreeSet<u64>,
     /// When the room starts again, and from when its actors may show.
     wipe: Option<u64>,
     refill_at: u64,
     pub restarts: u32,
-    /// Of them, those that were nobody's fault: they use up no try.
+    /// Of them, those that were nobody's fault: they use up no try. `free`: the next is one.
     spared: u32,
+    free: bool,
     /// The goal (place in the list, from 1) whose checkpoint counts, and the room behind it.
     reached: usize,
     room: Option<Arc<RoomStart>>,
@@ -171,9 +178,20 @@ pub(in crate::encounter) struct TeamRun {
     pub looted: BTreeSet<u64>,
     /// Of them, those that fell again in a later try.
     pub again: BTreeSet<u64>,
+    /// What was paid besides the win, and in which try each scripted drop first came.
+    paid: BTreeSet<Paid>,
+    dropped: BTreeMap<(u64, String), u32>,
     parts: BTreeMap<u64, Part>,
     fought_ms: u64,
     pub holding: BTreeMap<String, Holding>,
+}
+
+/// Something that a run pays once, however often its room starts again.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) enum Paid {
+    Chest(u64),
+    /// The item for a bonus goal (place in the list), to this member.
+    Bonus(usize, u64),
 }
 
 impl TeamRun {
@@ -191,6 +209,22 @@ impl TeamRun {
         for part in self.parts.values_mut().filter(|part| within(part, IDLE_MS)) {
             part.fought_ms += elapsed;
         }
+    }
+
+    /// Of a team of `size` some lie there, and the others all stand and have done nothing lately: a
+    /// player who left the keyboard must not keep the rest on the ground. Who still loads counts as
+    /// neither.
+    fn nobody_fights(&self, party: impl Iterator<Item = u64>, size: usize, now_ms: u64) -> bool {
+        let standing: Vec<u64> = party.filter(|who| !self.down.contains(who)).collect();
+        !self.down.is_empty() && self.down.len() + standing.len() >= size && standing.iter().all(|who| {
+            let acted = self.parts.get(who).and_then(|part| part.acted);
+            acted.is_none_or(|at| now_ms.saturating_sub(at) >= FIGHT_MS)
+        })
+    }
+
+    /// Tries of the present room that were used up.
+    fn tries(&self) -> u32 {
+        self.restarts.saturating_sub(self.spared)
     }
 
     fn earned(&self, who: u64, least_share: u32) -> bool {
@@ -213,8 +247,11 @@ impl SharedArena {
         match self.kept_since {
             Some(since) => now_ms.saturating_sub(since) < wait,
             None if hope && wait > 0 && !self.away.is_empty() && others < MOST_KEPT => {
-                self.kept_since = Some(now_ms);
-                true
+                // Lost again before the room even started: the first wait goes on.
+                let unused = self.run().is_some_and(|run| run.bind.team.free);
+                let since = self.waited_since.filter(|_| unused).unwrap_or(now_ms);
+                self.kept_since = Some(since);
+                now_ms.saturating_sub(since) < wait
             }
             None => false,
         }
@@ -226,9 +263,11 @@ impl SharedArena {
 
     /// The first of them is back: the room starts again at once, and it costs no try.
     pub fn wake(&mut self, now_ms: u64) {
-        if self.kept_since.take().is_some() && let Some(run) = self.run.run.as_mut() {
+        let Some(since) = self.kept_since.take() else { return };
+        self.waited_since = Some(since);
+        if let Some(run) = self.run.run.as_mut() {
             run.bind.team.wipe = Some(now_ms);
-            run.bind.team.spared += 1;
+            run.bind.team.free = true;
         }
     }
 }
@@ -269,6 +308,27 @@ impl Run {
         self.def.rules.team.as_ref()
     }
 
+    /// How often a room of this team dungeon has started again.
+    pub fn team_restarts(&self) -> u32 {
+        self.bind.team.restarts
+    }
+
+    /// Whether the script pays coins and bags for this drop. In a team dungeon only in the try in
+    /// which it first came; hearts and power-ups come every time.
+    fn pays_drop(&mut self, source: u64, table: String) -> bool {
+        let team = &mut self.bind.team;
+        *team.dropped.entry((source, table)).or_insert(team.restarts) == team.restarts
+    }
+
+    /// Whether anything still waits for the places of hold `name`: its open goal, or a rule of the
+    /// script that would answer now.
+    fn wants_hold(&self, name: &str) -> bool {
+        let goal = self.def.objectives.iter().zip(&self.goals).any(|(goal, state)| {
+            goal.kind == GoalKind::Hold && goal.target.point.as_deref() == Some(name) && state.state == GoalState::Active
+        });
+        goal || self.hears(&format!("held:{name}")) || self.hears(&format!("released:{name}"))
+    }
+
     /// Times somebody may still stand up again in this room.
     fn lives_left(&self, team: &Team) -> u32 {
         (team.lives_per_player * u32::from(self.group.max(1))).saturating_sub(self.bind.team.falls)
@@ -295,6 +355,9 @@ impl EncounterEngine {
         let me = self.my_guid();
         run.bind.team.down.insert(me);
         run.bind.team.falls += 1;
+        if left == 0 {
+            run.bind.team.fallen.insert(me);
+        }
         Some((left > 0, left.saturating_sub(1)))
     }
 
@@ -310,6 +373,7 @@ impl EncounterEngine {
             return false;
         }
         run.bind.team.down.remove(&me);
+        run.bind.team.fallen.remove(&me);
         true
     }
 
@@ -321,9 +385,15 @@ impl EncounterEngine {
             return;
         }
         let size = self.arena.party.max(1);
+        // `falls` counts the one who may still take the last life.
+        let spent = run.bind.team.falls > team.lives_per_player * u32::from(run.group.max(1));
+        let party = &self.arena.pace.party;
         let state = &mut run.bind.team;
-        if state.wipe.is_none() && (state.failed || state.down.len() >= size) {
-            if state.restarts - state.spared >= team.restarts {
+        let absent = spent && state.nobody_fights(party.iter().map(|(guid, _)| *guid), size, now_ms);
+        state.absent = absent.then(|| state.absent.unwrap_or(now_ms));
+        let gone = state.absent.is_some_and(|since| now_ms >= since + ABSENT_MS);
+        if state.wipe.is_none() && (state.failed || gone || state.down.len() >= size) {
+            if state.tries() >= team.restarts {
                 state.last = true;
                 run.lose();
                 return;
@@ -347,6 +417,7 @@ impl EncounterEngine {
         }
         let late = joining && state.room.is_some();
         if self.fight_state.seen.restarts == state.restarts && !late {
+            self.stay_down(run, now_ms, out);
             return;
         }
         self.fight_state.seen.restarts = state.restarts;
@@ -358,7 +429,7 @@ impl EncounterEngine {
             out.replies.push(remove(guid));
         }
         if !joining {
-            let line = format!("Try {} of {}. You can do this!", state.restarts - state.spared + 1, team.restarts + 1);
+            let line = format!("Try {} of {}. You can do this!", state.tries() + 1, team.restarts + 1);
             out.replies.push(crate::chat::broadcast(&line));
         }
         let start = state.room.as_ref().map_or(
@@ -367,6 +438,21 @@ impl EncounterEngine {
         );
         self.fight_state.land = Some((start.at, start.heading));
         self.rise(now_ms, out);
+        self.stay_down(run, now_ms, out);
+    }
+
+    /// Out through the red X and in again is no way to stand up: who fell after the last life lies
+    /// there until the room is done or starts again.
+    fn stay_down(&mut self, run: &mut Run, now_ms: u64, out: &mut EncounterOutcome) {
+        let me = self.my_guid();
+        if self.state.player_health == 0 || !run.bind.team.fallen.contains(&me) {
+            return;
+        }
+        run.bind.team.down.insert(me);
+        self.state.player_health = 0;
+        out.changed = true;
+        out.replies.push(player_hp(0, self.max_health));
+        self.lie_down(bind::NO_LIVES_S, now_ms, out);
     }
 
     /// The room as it was when the team came to it, for everybody.
@@ -414,7 +500,9 @@ impl EncounterEngine {
         self.run.signals.clear();
         team.down.clear();
         team.holding.clear();
-        (team.falls, team.failed, team.wipe) = (0, false, None);
+        team.fallen.clear();
+        (team.falls, team.failed, team.wipe, team.absent) = (0, false, None, None);
+        team.spared += u32::from(std::mem::take(&mut team.free));
         team.refill_at = now_ms + REFILL_MS;
         team.restarts += 1;
         next.bind.team = team;
@@ -490,7 +578,8 @@ impl EncounterEngine {
         let Some(base) = self.content.dungeons.iter().find(|d| d.id == id) else { return };
         let mut row = base.clone();
         let more = |number: u32, percent: u32| {
-            (u64::from(number) * u64::from(100 + percent * u32::from(size - 1)) / 100) as u32
+            let more = u64::from(number) * u64::from(100 + percent * u32::from(size - 1)) / 100;
+            more.min(i32::MAX as u64) as u32 // the client reads a signed number
         };
         for actor in &mut row.enemies {
             actor.max_health = more(actor.max_health, team.health_per_player);
@@ -547,11 +636,14 @@ impl EncounterEngine {
                     format!("held:{name}")
                 })
             };
-            let holders: Vec<u64> = self.arena.pace.party.iter()
+            let mut holders: Vec<u64> = self.arena.pace.party.iter()
                 .filter(|(_, at)| taken.iter().any(|point| bind::near(*at, *point, hold.radius)))
                 .map(|(guid, _)| *guid)
                 .collect();
-            if !taken.is_empty() && self.arena.acting.is_none() {
+            // Nobody waits for these places any more, or not yet: who stands there does nothing for the team.
+            if !run.wants_hold(name) {
+                holders.clear();
+            } else if !taken.is_empty() && self.arena.acting.is_none() {
                 run.bind.team.acted(self.solo_guid(), now_ms);
             }
             for guid in holders {
@@ -577,6 +669,7 @@ impl EncounterEngine {
         let (Some((i, at)), Some(active)) = (last, self.state.active.as_ref()) else { return };
         let room = RoomStart { saved: run.save(), enemies: active.enemies.clone(), at };
         let team = &mut run.bind.team;
+        team.fallen.clear();
         (team.reached, team.falls, team.room) = (i + 1, 0, Some(Arc::new(room)));
     }
 
@@ -587,22 +680,47 @@ impl EncounterEngine {
 
     /// What this win pays. Counted into the day's clears.
     pub(in crate::encounter) fn team_pay(&mut self) -> Pay {
-        let Some((run, team)) = self.fight_run().and_then(|run| Some((run, run.team()?.clone()))) else {
-            return Pay::Full;
-        };
-        if self.in_rehearsal() {
-            return Pay::Full;
+        let Some(run) = self.fight_run() else { return Pay::Full };
+        let (fight, share) = (run.fight, self.team_share(run));
+        if run.team().is_some() && !self.in_rehearsal() && share != Pay::Nothing {
+            let clears = self.state.team_clears.entry(fight).or_default();
+            let day = today();
+            if clears.day != day {
+                *clears = Clears { day, count: 0 };
+            }
+            clears.count = clears.count.saturating_add(1);
         }
+        share
+    }
+
+    /// What this player would be paid now: nothing without a part in the fighting, less after the
+    /// day's full clears.
+    fn team_share(&self, run: &Run) -> Pay {
+        let Some(team) = run.team().filter(|_| !self.in_rehearsal()) else { return Pay::Full };
         if !self.team_earned(run) {
             return Pay::Nothing;
         }
-        let clears = self.state.team_clears.entry(run.fight).or_default();
-        let day = today();
-        if clears.day != day {
-            *clears = Clears { day, count: 0 };
+        let clears = self.state.team_clears.get(&run.fight).filter(|clears| clears.day == today());
+        if clears.map_or(0, |clears| clears.count) >= team.full_rewards_per_day {
+            Pay::Part(team.repeat_percent)
+        } else {
+            Pay::Full
         }
-        clears.count = clears.count.saturating_add(1);
-        if clears.count > team.full_rewards_per_day { Pay::Part(team.repeat_percent) } else { Pay::Full }
+    }
+
+    /// What this player gets for `what`, now and in no later try. Always in full in every other battle.
+    pub(super) fn pay_once(&self, run: &mut Run, what: Paid) -> Pay {
+        let share = self.team_share(run);
+        if run.team().is_none() || share == Pay::Nothing || run.bind.team.paid.insert(what) {
+            share
+        } else {
+            Pay::Nothing
+        }
+    }
+
+    /// Whether a scripted drop of `table` by `source` may hold coins and bags for this player.
+    pub(in crate::encounter) fn drop_pays(&self, run: &mut Run, source: u64, table: String) -> bool {
+        run.team().is_none() || self.team_share(run) == Pay::Full && run.pays_drop(source, table)
     }
 
     /// An enemy drops its coins once, however often its room starts again.

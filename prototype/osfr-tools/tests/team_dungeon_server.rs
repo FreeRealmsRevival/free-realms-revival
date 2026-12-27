@@ -144,3 +144,59 @@ fn go_while_the_group_is_inside_asks_the_player_in() {
     joins(&mut rig, B, run);
     assert_eq!(rig.host(|s| s.test_arena_count()), 1);
 }
+
+#[test]
+fn a_dungeon_waits_for_a_player_who_was_alone_in_it() {
+    let mut rig = Rig::party_with_fight(1, &dungeon(10, 180));
+    let run = rig.starts_battle(A);
+    rig.ready(A);
+    rig.until("the run that can wait", |rig| members(rig, run) == Some(BTreeSet::from([A])));
+    rig.pump(Duration::from_millis(400));
+    rig.disconnect(A);
+    rig.pump(Duration::from_millis(300));
+    assert_eq!(members(&rig, run), Some(BTreeSet::new()));
+    rig.reconnect(A);
+    rig.until("the invitation back", |rig| rig.has_invite(A));
+    joins(&mut rig, A, run);
+    assert_eq!(members(&rig, run), Some(BTreeSet::from([A])));
+    // Leaving on purpose still ends it.
+    rig.pump(Duration::from_millis(400));
+    rig.leaves_battle(A, run);
+    rig.until("the end of the run", |rig| members(rig, run).is_none());
+}
+
+#[test]
+fn who_missed_the_way_back_is_asked_again_and_who_said_no_is_not() {
+    let mut rig = Rig::party_with_fight(2, &dungeon(10, 180));
+    let run = rig.starts_battle(A);
+    joins(&mut rig, B, run);
+    rig.pump(Duration::from_millis(400));
+    rig.disconnect(B);
+    rig.until("A alone", |rig| members(rig, run) == Some(BTreeSet::from([A])));
+    rig.reconnect(B);
+    rig.until("the invitation back", |rig| rig.has_invite(B));
+    rig.host(|s| s.test_advance_clock(31_000));
+    rig.until("the old one gone and a new one there", |rig| rig.has_invite(B));
+    rig.answers(B, Reply { accept: false, ..yes(B) });
+    rig.until("the answer", |rig| !rig.has_invite(B));
+    rig.pump(Duration::from_millis(600));
+    assert!(!rig.has_invite(B), "no is an answer");
+}
+
+#[test]
+fn nobody_is_asked_back_in_by_people_they_blocked() {
+    let mut rig = Rig::party_with_fight(2, &dungeon(10, 180));
+    let run = rig.starts_battle(A);
+    joins(&mut rig, B, run);
+    rig.pump(Duration::from_millis(400));
+    let mut request = vec![26, 0, 30, 0];
+    group_battle_rig::name_record(&mut request, A);
+    request.push(1);
+    rig.sends(B, &request);
+    rig.pump(Duration::from_millis(400));
+    rig.disconnect(B);
+    rig.until("A alone", |rig| members(rig, run) == Some(BTreeSet::from([A])));
+    rig.reconnect(B);
+    rig.pump(Duration::from_millis(1_500));
+    assert!(!rig.has_invite(B));
+}

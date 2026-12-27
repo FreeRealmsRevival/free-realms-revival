@@ -229,6 +229,117 @@ fn a_team_without_lives_stays_down_until_the_room_is_done() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+#[test]
+fn a_player_who_left_the_keyboard_does_not_keep_the_others_on_the_ground() {
+    let (dir, _, mut rig) = group(json!({"lives_per_player": 0}), 3);
+    for i in [0, 1] {
+        knock_out(&mut rig, i);
+    }
+    rig.wait(25_000).unwrap();
+    assert_eq!(rig.run().unwrap().team_restarts(), 0, "the third may still do something");
+    rig.wait(12_000).unwrap();
+    assert_eq!(rig.run().unwrap().team_restarts(), 1, "the room starts again");
+    assert!(rig.seats.iter().all(|seat| seat.engine.player_health().0 > 0));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn leaving_and_coming_back_is_no_way_to_stand_up() {
+    let (dir, engine, mut rig) = group(json!({"lives_per_player": 0}), 2);
+    knock_out(&mut rig, 1);
+    rig.wait(500).unwrap();
+    rig.drop_member(1);
+    rig.wait(500).unwrap();
+    let mut again = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10)]).unwrap().seats.remove(0);
+    again.engine.set_player_guid(2);
+    again.guid = 2;
+    rig.seats[1] = again;
+    rig.arena.members.insert(2);
+    rig.wait(2_000).unwrap();
+    assert_eq!(rig.seats[1].engine.player_health().0, 0, "they lie where they left off");
+    first_room(&mut rig);
+    rig.wait(3_000).unwrap();
+    assert!(rig.seats[1].engine.player_health().0 > 0, "until the room is done");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// The first room with a chest, a bonus goal and a pile of coins from the script.
+fn rich() -> Value {
+    let mut fight = dungeon(json!({"full_rewards_per_day": 1, "repeat_percent": 25}));
+    fight["kinds"]["chest"] = json!({
+        "definition_id": 7010, "name": "Chest", "name_id": 1, "model_id": 151, "rank": "object", "side": "ally",
+        "interact": {"cursor": 17, "single_use": true, "chest": {
+            "blocked_text_id": 1, "open_animation": 1111, "opened_pose": 1301, "effect": 5596, "coins": 500}}});
+    fight["kinds"]["crate"] = json!({
+        "definition_id": 7011, "name": "Crate", "name_id": 1, "model_id": 3, "rank": "object", "side": "ally",
+        "interact": {"cursor": 17, "single_use": true, "goal": "crate"}});
+    fight["actors"]["chest"] = json!({"definition": "chest", "at": [5, 0, 0]});
+    fight["actors"]["crate"] = json!({"definition": "crate", "at": [5, 0, 3]});
+    fight["points"]["pile"] = json!([[5, 0, 40]]);
+    fight["objectives"].as_array_mut().unwrap().push(
+        json!({"id": "crate", "kind": "destroy", "target": {"actor": "crate"}, "bonus": true}));
+    fight["script"].as_array_mut().unwrap().push(json!({
+        "id": "pile", "when": {"talked": {"tag": "actor:crate"}},
+        "do": [{"drop_power_ups": {"table": "dome_bronze", "at": "pile"}}]}));
+    fight["rewards"] = json!({"coins": 100, "bonus_item_on_completion": true, "bonus_by_job": {"43": [75871]}});
+    fight
+}
+
+#[test]
+fn chests_bonus_items_and_scripted_coins_pay_once_however_often_the_room_starts() {
+    let (dir, mut engine) = engine_with(&[rich()]);
+    engine.load_power_ups(&content().join("power_ups.json")).unwrap();
+    let mut rig = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10), (BRAWLER, 10)]).unwrap();
+    rig.wait(300).unwrap();
+    let mut piles = Vec::new();
+    for _ in 0..3 {
+        for actor in ["chest", "crate"] {
+            let at = [5., 0., if actor == "crate" { 3. } else { 0. }];
+            let guid = guid(&rig, actor);
+            rig.click(0, guid, at).unwrap();
+        }
+        // Both walk over the pile.
+        for seat in &mut rig.seats {
+            seat.at = [5., 0., 40.];
+        }
+        rig.wait(1_500).unwrap();
+        piles.push(rig.seats.iter().map(|seat| seat.engine.pile_coins()).sum::<u32>());
+        rig.wait(4_000).unwrap();
+        knock_out(&mut rig, 0);
+        knock_out(&mut rig, 1);
+        rig.wait(6_500).unwrap();
+    }
+    assert_eq!(rig.run().unwrap().team_restarts(), 3);
+    let chests: u32 = rig.seats.iter().flat_map(|seat| &seat.rewards).map(|reward| reward.coins).sum();
+    assert_eq!(chests, 500, "one chest, once");
+    for seat in &rig.seats {
+        let items: usize = seat.rewards.iter().map(|reward| reward.items.len()).sum();
+        assert_eq!(items, 1, "each player has the one item");
+    }
+    assert!(piles[0] > 0, "{piles:?}");
+    assert_eq!(piles[1..], [piles[0]; 2], "no new pile beside the first: {piles:?}");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_chest_pays_the_smaller_part_after_the_days_full_clear() {
+    let (dir, engine) = engine_with(&[rich()]);
+    let mut rig = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10)]).unwrap();
+    rig.wait(300).unwrap();
+    first_room(&mut rig);
+    hold_levers(&mut rig);
+    defeat(&mut rig, &[0], "chief");
+    walk_out(&mut rig);
+    let mut again = rig.seats.remove(0).engine;
+    again.exit().unwrap();
+    let mut rig = TeamRig::enter(&again, ID, &home(), &[(BRAWLER, 10)]).unwrap();
+    rig.wait(300).unwrap();
+    let chest = guid(&rig, "chest");
+    rig.click(0, chest, [5., 0., 0.]).unwrap();
+    assert_eq!(rig.seats[0].rewards.iter().map(|reward| reward.coins).sum::<u32>(), 125);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 /// Out through the open door: the first to leave ends the run for everybody.
 fn walk_out(rig: &mut TeamRig) {
     rig.wait(2_000).unwrap();
@@ -268,6 +379,42 @@ fn a_dungeon_waits_for_a_team_that_lost_its_connection() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+/// A line that breaks again on the loading screen costs no try either, and the wait does not begin anew.
+#[test]
+fn a_connection_lost_twice_before_the_room_starts_costs_no_try() {
+    let (dir, _, mut rig) = group(json!({"restarts": 1, "keep_s": 180}), 2);
+    first_room(&mut rig);
+    rig.drop_member(1);
+    let lose_the_line = |rig: &mut TeamRig| {
+        rig.arena.members.clear();
+        rig.arena.away.insert(1);
+    };
+    lose_the_line(&mut rig);
+    assert!(rig.arena.keep(rig.now, 0));
+    for _ in 0..3 {
+        rig.now += 50_000;
+        rig.arena.wake(rig.now);
+        rig.arena.members.insert(1);
+        lose_the_line(&mut rig);
+        assert!(rig.arena.keep(rig.now, 0), "still within the first 180 seconds");
+    }
+    assert!(!rig.arena.clone().keep(rig.now + 31_000, 0), "180 seconds in all");
+    rig.arena.wake(rig.now);
+    rig.arena.members.insert(1);
+    rig.arena.away.clear();
+    rig.wait(6_000).unwrap();
+    assert_eq!(rig.run().unwrap().team_restarts(), 1);
+    knock_out(&mut rig, 0);
+    rig.wait(6_500).unwrap();
+    assert_eq!(rig.seats[0].engine.run_phase(), Some(EncounterPhase::Fighting), "one more try was left");
+    // Who just stood up cannot be hurt for 3.5 seconds.
+    rig.wait(2_000).unwrap();
+    knock_out(&mut rig, 0);
+    rig.wait(6_500).unwrap();
+    assert_eq!(rig.seats[0].engine.run_phase(), Some(EncounterPhase::Lost), "and that was the last");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 fn hold_levers_alone(rig: &mut TeamRig, i: usize) {
     rig.seats[i].at = [40., 0., -6.];
     rig.wait(2_500).unwrap();
@@ -293,6 +440,38 @@ fn who_stands_idle_is_paid_nothing_and_everybody_else_in_full() {
     let won = |i: usize| rig.seats[i].facts.contains(&FightFact::Won { fight: ID });
     assert!(won(0) && won(1) && !won(2));
     assert_eq!(rig.seats[2].engine.run_phase(), Some(EncounterPhase::Won), "but the idle one is out, too");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// A place that must be held is work only while somebody waits for it.
+#[test]
+fn standing_on_a_place_that_is_done_with_is_no_part_in_the_fighting() {
+    let mut fight = dungeon(json!({"least_share": 40, "health_per_player": 0}));
+    fight["kinds"]["chief"]["max_health"] = json!(120_000);
+    let (dir, engine) = engine_with(&[fight]);
+    let mut rig = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10); 3]).unwrap();
+    rig.wait(300).unwrap();
+    rig.seats[2].at = [40., 0., 6.];
+    defeat(&mut rig, &[0, 1], "g1");
+    defeat(&mut rig, &[0, 1], "g2");
+    rig.seats[0].at = [40., 0., -6.];
+    rig.wait(2_600).unwrap();
+    assert_eq!(state(&rig, "levers"), GoalState::Done);
+    let chief = guid(&rig, "chief");
+    // A long fight, in which the third only stands there.
+    for _ in 0..400 {
+        for i in [0, 1] {
+            let from = [58., 0., 0.];
+            rig.seats[i].at = from;
+            rig.act(i, |engine, now| engine.attack(chief, from, BRAWLER, 0, now)).unwrap();
+        }
+        rig.wait(500).unwrap();
+        if health(&rig, "chief") == 0 {
+            break;
+        }
+    }
+    walk_out(&mut rig);
+    assert_eq!((coins(&rig, 0), coins(&rig, 1), coins(&rig, 2)), (100, 100, 0));
     let _ = std::fs::remove_dir_all(dir);
 }
 
@@ -329,5 +508,20 @@ fn a_broken_team_file_is_refused_in_words() {
     broken(|f| f["holds"]["levers"]["needs"] = json!([3]), "/holds/levers");
     broken(|f| f["holds"]["levers"]["points"] = json!("nowhere"), "/holds/levers");
     broken(|f| f["objectives"][1]["target"] = json!({"point": "doors"}), "holds");
-    broken(|f| { f["rules"].as_object_mut().unwrap().remove("team"); }, "checkpoint");
+    broken(|f| {
+        let hold = f["holds"]["levers"].clone();
+        f["holds"] = (0..17).map(|i| (format!("levers{i}"), hold.clone())).collect::<serde_json::Map<_, _>>().into();
+    }, "/holds: at most 16");
+    broken(|f| {
+        f["rules"].as_object_mut().unwrap().remove("team");
+        f["objectives"][0].as_object_mut().unwrap().remove("checkpoint");
+    }, "need a team dungeon");
+    broken(|f| {
+        let f = f.as_object_mut().unwrap();
+        f["rules"].as_object_mut().unwrap().remove("team");
+        f.remove("holds");
+        f["objectives"] = json!([{"id": "guards", "kind": "defeat", "target": {"tag": "guards"}, "primary": true}]);
+        f["script"] = json!([{"id": "in", "when": {"objective_done": {"id": "guards"}}, "if": [{"players": {"min": 2}}],
+                              "do": [{"wake": {"tag": "actor:chief"}}]}]);
+    }, "need a team dungeon");
 }

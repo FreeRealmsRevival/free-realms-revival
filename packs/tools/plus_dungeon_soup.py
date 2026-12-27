@@ -89,7 +89,9 @@ fire = {"west": [108, 20.99, 62], "east": [155, 21.23, 64], "south": [126, 20.05
 doors = {"west": [80, 25.23, 60], "east": [205, 23.2, 55], "south": [114, 16.0, 120]}
 points = {"middle": [[130, 19.44, 60]], "fires": list(fire.values())}
 for lane in LANES:
-    points[f"to_{lane}"] = [kettle[lane]]
+    x, y, z = kettle[lane]
+    # A route goes round; these few steps keep an eater at its kettle.
+    points[f"to_{lane}"] = [[x + 1, y, z], [x - 1, y, z + 1], [x - 1, y, z - 1]]
     points[f"from_{lane}"] = [doors[lane]]
 
 

@@ -992,6 +992,21 @@ impl Run {
         }
     }
 
+    /// Whether a rule of the script would answer the signal `name` now, chance and a player's own state aside.
+    pub(super) fn hears(&self, name: &str) -> bool {
+        self.def.script.iter().zip(&self.rules).any(|(rule, memory)| {
+            matches!(&rule.when, Trigger::Signal { name: on } if on == name)
+                && !(rule.once && memory.fired > 0)
+                && !(rule.max > 0 && memory.fired >= rule.max)
+                && rule.conditions.iter().all(|cond| match cond {
+                    Cond::TagAlive { tag, min, max } => (*min..=*max).contains(&self.alive(tag)),
+                    Cond::Phase(n) => self.phase == *n,
+                    Cond::Players { min, max } => (*min..=*max).contains(&u32::from(self.group)),
+                    _ => true,
+                })
+        })
+    }
+
     fn rules_step(&mut self) {
         let def = self.def.clone();
         for (r, rule) in def.script.iter().enumerate() {

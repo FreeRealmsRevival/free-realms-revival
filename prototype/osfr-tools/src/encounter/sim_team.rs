@@ -91,6 +91,12 @@ impl TeamRig {
         Ok(())
     }
 
+    /// Member `i` clicks the actor `guid` from beside it.
+    pub fn click(&mut self, i: usize, guid: u64, at: [f32; 3]) -> io::Result<()> {
+        self.seats[i].at = at;
+        self.act(i, |engine, now| Ok(engine.interact(guid, at, now)))
+    }
+
     /// Member `i` is gone: left, or their connection was lost.
     pub fn drop_member(&mut self, i: usize) {
         self.seats[i].here = false;

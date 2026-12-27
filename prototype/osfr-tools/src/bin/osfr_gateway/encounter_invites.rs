@@ -153,6 +153,7 @@ fn answer(
     };
     if !reply.accept || world.social.ignores_either(guid, row.inviter) {
         membership.invites_mut().answer(guid, now_ms); // The party is not touched.
+        not_back(membership, row.run, guid);
         return Ok(());
     }
     // Who lost the connection in that run may go back into it, party or not.
@@ -180,6 +181,7 @@ fn answer(
         Ok(arena) => arena,
         Err(line) => {
             membership.invites_mut().answer(guid, now_ms);
+            not_back(membership, row.run, guid);
             let _ = me.queue_shared_message(&wrap_application(&osfr_tools::chat::system(&line)));
             return Ok(());
         }
@@ -197,6 +199,14 @@ fn answer(
         }
     }
     Ok(())
+}
+
+/// The question whether they come back into this team dungeon is answered.
+fn not_back(membership: &mut World, run: i32, guid: u64) {
+    if let Some(mut arena) = membership.arena(run).filter(|arena| arena.back.contains(&guid)).cloned() {
+        arena.back.remove(&guid);
+        membership.install_arena(run, arena);
+    }
 }
 
 #[cfg(test)]

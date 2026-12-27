@@ -7,8 +7,52 @@ use super::*;
 
 const OPEN_WORLD_ZONE: u32 = 0;
 
+/// A player alone in a team dungeon gets the shared run that a second member would open: only that
+/// one can wait for who lost the connection.
+fn share_lone_runs(server: &mut Server) {
+    let mut lone = Vec::new();
+    for session in server.sessions.values() {
+        let guid = session.character_guid;
+        if let Some((_, run, _)) = session.gateway.team_run()
+            && session.gateway.is_world_loaded()
+            && server.membership.arena(run).is_none()
+            && server.membership.player_location(guid).is_some_and(|at| at.ready && at.instance_id == run)
+            && let Some(arena) = session.gateway.open_arena()
+        {
+            lone.push((run, arena));
+        }
+    }
+    for (run, arena) in lone {
+        server.membership.install_arena(run, arena);
+    }
+}
+
+/// Who let the invitation back run out is asked again; who answered it is not (`encounter_invites`).
+fn forget_unanswered(server: &mut Server, now_ms: u64) {
+    for instance in server.membership.arena_instances() {
+        let Some(arena) = server.membership.arena(instance).filter(|arena| !arena.back.is_empty()) else { continue };
+        let mut arena = arena.clone();
+        let missed: Vec<u64> = (arena.back.iter().copied())
+            .filter(|&guid| {
+                let row = server.membership.invites_mut().live(guid, now_ms);
+                !row.is_some_and(|row| row.run == instance)
+            })
+            .collect();
+        if missed.is_empty() {
+            continue;
+        }
+        for guid in missed {
+            arena.back.remove(&guid);
+            arena.away.insert(guid);
+        }
+        server.membership.install_arena(instance, arena);
+    }
+}
+
 /// Once per server tick, after the arenas.
 pub(super) fn tick(server: &mut Server, now_ms: u64) {
+    share_lone_runs(server);
+    forget_unanswered(server, now_ms);
     // The live run of each group that is inside a team dungeon, and a member who is in it.
     let mut runs: BTreeMap<u32, (u64, (u32, i32, i32))> = BTreeMap::new();
     for session in server.sessions.values() {
@@ -23,10 +67,13 @@ pub(super) fn tick(server: &mut Server, now_ms: u64) {
     for instance in server.membership.arena_instances() {
         let Some(arena) = server.membership.arena(instance) else { continue };
         for &guid in &arena.away {
-            let mates = arena.members.iter().chain(&arena.away).chain(&arena.back);
-            let host = mates.copied()
-                .find(|mate| *mate != guid && !server.world.social.ignores_either(*mate, guid));
-            lost.insert(guid, (host.unwrap_or(guid), arena.row));
+            let mates: Vec<u64> = (arena.members.iter().chain(&arena.away).chain(&arena.back))
+                .copied().filter(|mate| *mate != guid).collect();
+            let host = mates.iter().copied().find(|mate| !server.world.social.ignores_either(*mate, guid));
+            // Alone in there, the player is asked in their own name; among people who are all blocked, not at all.
+            if let Some(host) = host.or(mates.is_empty().then_some(guid)) {
+                lost.insert(guid, (host, arena.row));
+            }
         }
     }
     let mut asked = Vec::new();

@@ -42,6 +42,8 @@ pub struct SharedArena {
     pub back: BTreeSet<u64>,
     /// Everybody lost their connection: nothing moves since then, until one of them is back.
     pub(super) kept_since: Option<u64>,
+    /// When the last such wait began.
+    pub(super) waited_since: Option<u64>,
     /// (battle, run, title id), as an invitation names them.
     pub row: (u32, i32, i32),
     /// A tick of this arena faulted: its enemies stay frozen until the members leave.
@@ -159,6 +161,7 @@ impl EncounterEngine {
             away: BTreeSet::new(),
             back: BTreeSet::new(),
             kept_since: None,
+            waited_since: None,
             faulted: false,
         })
     }

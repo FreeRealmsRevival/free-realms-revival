@@ -606,7 +606,14 @@ A battle file (`server/fights/<id>.json`) can be a dungeon for a group of up to 
   for one player, for two, for three, and so on; the last number is for all larger groups. After `ms` the battle hears
   the signal `held:<name>`, and again after each further `ms`; `released:<name>` when somebody steps away. A `hold` goal
   is done at the first of them. Without the goal, use the signals in your script.
-- **By size.** The condition `{"players": {"min": 5}}` in a script rule counts the players in the dungeon.
+- **By size.** The condition `{"players": {"min": 5}}` in a script rule counts the players in the dungeon. Like
+  `holds` (at most 16 of them), it needs `rules.team`.
+- **Paid once.** A chest, the item for a bonus goal and coins that the script drops are paid once in a run, however often
+  a room starts again. After the day's full clears a chest pays `repeat_percent`, and the other two pay nothing. Hearts
+  and power-ups come every time.
+- **Nobody left to fight.** When a team has no lives left and whoever still stands does nothing for about 40 seconds, the
+  room starts again.
+- A player alone in the dungeon gets the same wait (`keep_s`) after a lost connection as a team.
 - A full dungeon tells the next player so. Who lost the connection is asked back in, and who left comes back with Go.
 - The server's owner can turn team dungeons off, or make their groups smaller.
 
