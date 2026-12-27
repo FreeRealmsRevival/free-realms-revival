@@ -267,7 +267,7 @@ impl Gameplay {
                 Some(crate::quest_engine::QuestStatus::Active) if on_end.abandon_active => {
                     if sides.contains(&id) && engine.state().quests[&id].counts.first() == Some(&1) {
                         out.replies.push(chat::system(
-                            "Choosing Sides has moved to a new region. The duel you won still counts for your side.",
+                            "Choosing Sides is over for today. The duel you won still counts for your side.",
                         ));
                     }
                     dropped.push((id, engine.abandon(id)));
