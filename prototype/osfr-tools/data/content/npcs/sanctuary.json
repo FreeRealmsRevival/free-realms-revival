@@ -51644,8 +51644,23 @@
       "location_evidence": [
         "Memorial Caverns"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958860,
+          "title": "The Missing Mural",
+          "title_string_id": 21535,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 24966, 21535: this offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958860
+      ],
       "quests_given_text": [
         "Retrieve the mural pieces from the Forgotten Caves (2690631065) (Forgotten Caves)"
       ],

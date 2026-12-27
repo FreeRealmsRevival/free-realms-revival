@@ -57986,6 +57986,67 @@
         }
       ],
       "enabled": true
+    },
+    {
+      "id": 3958860,
+      "title_string_id": 21535,
+      "intro_text_string_id": 24966,
+      "description_string_id": 21536,
+      "end_text_string_id": 2122,
+      "giver_npc_id": 9500000528,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 40155,
+          "model_id": 950010,
+          "count": 3,
+          "in_fight": 13019,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 40155, 40156: the Changeling Berserkers would have the pieces; 41462: three pieces."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One piece for each Berserker."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 40158,
+          "npc_id": 9500000528,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 40158."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, as The Search for Kazuo in the same caves; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 24966, 21535, 21536, 2122: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
     }
   ]
 }

@@ -110,6 +110,7 @@ pub(super) const ROUTES: &[(u32, &[u32])] = &[
     (3_958_810, &[14152]),
     (3_958_833, &[14012, 14012]),
     (world_hunts::HAMMERING, &[14154]),
+    (3_958_860, &[13019]),
 ];
 /// Enemies that open a fight of their own where they stand: the quest-gated ones of the invaded
 /// Glade, the unmasked one of Seaside, the ninjawugs, and the camps two lines hunt.
@@ -805,6 +806,15 @@ fn embir_finds_what_stinks_in_the_water() {
     for id in 3_958_857..=3_958_859 {
         assert_eq!(play(&fixture, &mut client, id, &[LITTLE_J]), [true], "after {id}");
     }
+}
+
+/// Saedi's three pieces: one from each Berserker of the Forgotten Caves.
+#[test]
+fn saedi_gets_the_mural_of_her_sister_back() {
+    const SAEDI: u64 = 9_500_000_528;
+    let fixture = world(battles::battle_fixture());
+    let mut client = hero(&fixture, 3_958_860, 20);
+    assert_eq!(play(&fixture, &mut client, 3_958_860, &[SAEDI]), [true]);
 }
 
 /// People who share one line in the journal still say what is theirs, the last one too.
