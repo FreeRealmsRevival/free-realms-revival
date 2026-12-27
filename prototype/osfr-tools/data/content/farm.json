@@ -1,10 +1,11 @@
 {
   "schema_version": 1,
-  "source": "Growth stages, seeds and levels: the client's FactoryBlueprints.txt, FactoryBlueprintRanks.txt and FactoryRanks.txt (field 58); a growth point is one second, as in the players' lists. Farm points per harvest: a player's guide of 2013, for Jellybean, Briarmelon, Winter Melon, Sunleaf and Rainbowleaf one of 2011. Five crops per harvest: a guide of 2011 for Bumbleberry, Spiralmint, Wildroot and Rainleaf. (R): five for the others, Vaultberry's farm points and its crop item (a Bumbleberry, the client has no picture of its own), and that one watering lasts until the crop is ripe.",
+  "source": "Growth stages, seeds and levels: the client's FactoryBlueprints.txt, FactoryBlueprintRanks.txt and FactoryRanks.txt (field 58); a growth point is one second, as in the players' lists. Farm points per harvest: a player's guide of 2013, for Jellybean, Briarmelon, Winter Melon, Sunleaf and Rainbowleaf one of 2011. Five crops per harvest: a guide of 2011 for Bumbleberry, Spiralmint, Wildroot and Rainleaf. (R): five for the others, Vaultberry's farm points and its crop item (a Bumbleberry, the client has no picture of its own), that one watering lasts until the crop is ripe, and soil_limit: a piece takes up to about 820 bytes of a save and its crop about 90, so 500 pieces stay below half of the 1 MiB a save may have.",
   "lots": [34],
   "plot_id": 3,
   "foundation_id": 1,
   "soil_fixture": 10226,
+  "soil_limit": 500,
   "fallow_model": 3453,
   "level_points": [0, 180, 540, 990, 1530, 2370, 3330, 4410, 5910, 7710, 10230, 13110, 16890, 21930, 28410, 35700, 45000, 57600, 72810, 90000],
   "crops": [

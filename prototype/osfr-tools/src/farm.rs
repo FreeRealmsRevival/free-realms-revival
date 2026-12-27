@@ -56,6 +56,9 @@ pub struct FarmContent {
     pub foundation_id: u32,
     /// The housing fixture that is a bed (`FIXTURE_ID` of `FactoryFoundations.txt`).
     pub soil_fixture: i32,
+    /// The pieces of topsoil one character's lots may hold together, so that the save has room for
+    /// everything else. A farm above it still loads.
+    pub soil_limit: usize,
     /// The model of used-up topsoil (`DEPLETED_MODEL_ID`).
     pub fallow_model: i32,
     /// The farm points each farm level needs, from level 1.

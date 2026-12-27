@@ -910,7 +910,7 @@ pub enum StockOperation {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum ServiceError {
-    /// A seed that can't be planted, in the player's words.
+    /// A seed that can't be planted or topsoil that can't be laid, in the player's words.
     Farm(&'static str),
     /// The datagram is not a recovered housing request this build can route.
     MalformedRequest(RequestError),
@@ -2477,6 +2477,7 @@ impl HousingService {
         };
         let row = self.config.row_for_item_definition(definition_id)?;
         let fixture_definition_id = row.fixture_definition_id;
+        self.room_for(fixture_definition_id)?;
         let mut transform = transform;
         if self.upright_models.contains(&row.model_id) {
             transform.rotation =

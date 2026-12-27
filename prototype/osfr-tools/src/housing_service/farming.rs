@@ -229,6 +229,19 @@ impl HousingService {
         Ok(FarmDone { outcome, text, deed: Some(Deed { work: Work::Plant, seed_item }) })
     }
 
+    /// Refuse a piece of topsoil above `soil_limit`, before anything is taken from the bag.
+    pub(super) fn room_for(&self, definition: i32) -> Result<(), ServiceError> {
+        let Some(content) = self.farm.as_ref().filter(|farm| farm.soil_fixture == definition) else {
+            return Ok(());
+        };
+        let lots = self.housing.snapshot_lots();
+        let pieces = lots.iter().flat_map(|lot| &lot.fixtures);
+        if pieces.filter(|f| f.fixture_definition_id == definition).count() < content.soil_limit {
+            return Ok(());
+        }
+        Err(ServiceError::Farm("You can't lay any more topsoil. Take some away first."))
+    }
+
     /// The pieces of topsoil on the farm the character stands on.
     pub fn soil_count(&self, actor: u64) -> usize {
         let Some(lot) = self.house_of(actor).ok().and_then(|house| self.lot(house).ok()) else {
