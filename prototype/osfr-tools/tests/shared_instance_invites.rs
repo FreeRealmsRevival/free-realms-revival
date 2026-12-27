@@ -118,6 +118,9 @@ fn a_grouped_start_invites_the_member_and_only_accept_enters_the_run() {
     rig.leaves_battle(A, run);
     let before = rig.place(B);
     rig.answers(B, reply(0, STALE_RUN, B, true));
+    let words = b"The player who invited you has left the battle";
+    rig.until("the reason", |rig| rig.inbox[1].iter().any(|m| m.windows(words.len()).any(|part| part == words)));
+    rig.take(1);
     rig.assert_inert("accept after the starter left", &before);
 
     // Round 3: an expired reply (clock moved past the 30 s deadline) is inert.
@@ -326,6 +329,8 @@ fn the_world_sweep_voids_an_invite_when_a_player_or_the_run_goes_away() {
     place(&mut world, A, 0, None);
     world.collect_empty_instances(1_000);
     assert!(world.invites_mut().is_empty(), "inviter left the run");
+    assert!(world.invites_mut().take_called_off(B, 1_000).is_some(), "and the invitee can be told");
+    assert!(world.invites_mut().take_called_off(B, 1_000).is_none(), "once");
     // The invitee disconnects (the server's `end_session` calls `leave`).
     offered(&mut world);
     world.leave(B, 2_000);

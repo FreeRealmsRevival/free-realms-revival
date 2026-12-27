@@ -152,10 +152,26 @@ fn a_leader_lost_before_anybody_answered_takes_nobody_into_a_dungeon_alone() {
     let mut rig = Rig::party_with_fight(2, &dungeon(10, 180));
     leader_on_the_way(&mut rig);
     rig.disconnect(A);
+    rig.take(1);
     rig.answers(B, yes(B));
+    let words = b"The player who invited you has left the battle";
+    rig.until("the reason", |rig| rig.inbox[1].iter().any(|m| m.windows(words.len()).any(|part| part == words)));
     rig.pump(Duration::from_millis(600));
     assert_eq!(zone(&rig, B), 0);
     assert_eq!(rig.host(|s| s.test_arena_count()), 0);
+}
+
+#[test]
+fn who_accepts_after_the_leader_was_lost_is_asked_again_by_the_group_inside() {
+    let mut rig = Rig::party_with_fight(3, &dungeon(10, 180));
+    let run = leader_on_the_way(&mut rig);
+    joins(&mut rig, B, run);
+    rig.disconnect(A);
+    rig.until("the old question gone", |rig| !rig.has_invite(C));
+    rig.answers(C, yes(C));
+    rig.until("a new one", |rig| rig.has_invite(C));
+    joins(&mut rig, C, run);
+    assert_eq!(members(&rig, run), Some(BTreeSet::from([B, C])));
 }
 
 /// Ordinary battles: the file's own number of places, or four. Whoever finds none plays a run of their own.

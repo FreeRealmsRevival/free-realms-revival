@@ -7,6 +7,10 @@
 use super::*;
 use osfr_tools::encounter_invite::{self as invite, InvitePacket, Pending, Reply};
 
+const INVITER_LEFT: &str = "The player who invited you has left the battle, so you can't join it.";
+
+const BATTLE_OVER: &str = "This battle is already over. Join your group in the next one.";
+
 /// What one dispatched message left for the route, read before its commit replaces the gateway.
 pub(super) struct Staged {
     replies: Vec<Reply>,
@@ -134,7 +138,8 @@ pub(super) fn prompt(
 }
 
 /// The responder is this session, never the packet, and no reply field is a key (a real client's
-/// word B is its last battle instance). A reply with no live invite changes nothing. Decline
+/// word B is its last battle instance). A reply with no live invite changes nothing; who accepts one
+/// whose inviter has left is told so, or asked again if the group is still inside. Decline
 /// or an ignore consumes the invite. Accept enters the run only after the group, the inviter's
 /// live run and this player's Go gates are rechecked. The invite is not consumed here: the join's
 /// own membership install removes it (`World::commit_membership`), so it goes with the join or
@@ -149,6 +154,11 @@ fn answer(
 ) -> Result<(), Box<dyn std::error::Error>> {
     let guid = me.character_guid;
     let Some(row) = membership.invites_mut().live(guid, now_ms).cloned() else {
+        if let Some(row) = membership.invites_mut().take_called_off(guid, now_ms).filter(|_| reply.accept) {
+            let inside = me.gateway.gameplay_mut().is_some_and(|game| game.ask_in(row.encounter));
+            let line = if inside { osfr_tools::gameplay::Gameplay::GROUP_INSIDE } else { INVITER_LEFT };
+            let _ = me.queue_shared_message(&wrap_application(&osfr_tools::chat::system(line)));
+        }
         return Ok(());
     };
     let again = membership.arena(row.run).is_some_and(|arena| arena.missed.contains_key(&guid));
@@ -182,6 +192,10 @@ fn answer(
     // takes nobody, so the joiner plays their own run (the brief's solo fallback). A team dungeon
     // has no such second run: the player is told, and the invitation is used up.
     let (true, false) = (back || group.is_some() && run_live, in_run) else {
+        if group.is_some() && !in_run {
+            membership.invites_mut().answer(guid, now_ms);
+            let _ = me.queue_shared_message(&wrap_application(&osfr_tools::chat::system(BATTLE_OVER)));
+        }
         return Ok(());
     };
     let arena = match group_arena::prepare(world, sessions, membership, row.inviter, row.run) {

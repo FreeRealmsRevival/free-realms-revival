@@ -33,6 +33,16 @@ impl Gameplay {
         self.encounter.as_ref().is_some_and(|engine| engine.fight_state.asks_in)
     }
 
+    pub const GROUP_INSIDE: &str = field_battle::GROUP_INSIDE;
+
+    /// The player wants to join the group in `battle`: the host asks them again. `false`: nobody is inside.
+    pub fn ask_in(&mut self, battle: u32) -> bool {
+        self.encounter.as_mut().is_some_and(|engine| {
+            engine.fight_state.asks_in |= engine.fight_state.group_inside == Some(battle);
+            engine.fight_state.asks_in
+        })
+    }
+
     /// The host sent the invitation this player asked for.
     pub fn asked_in(&mut self) {
         if let Some(engine) = &mut self.encounter {
