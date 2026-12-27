@@ -227,7 +227,7 @@ fn the_dungeon_is_lost_after_the_last_try() {
         knock_out(&mut rig, 0);
         knock_out(&mut rig, 1);
         // Who just stood up cannot be hurt until 2 seconds after the enemies are back.
-        rig.wait(8_000).unwrap();
+        rig.wait(10_500).unwrap();
     }
     assert!(rig.seats.iter().all(|seat| seat.engine.run_phase() == Some(EncounterPhase::Lost)));
     assert!(rig.seats.iter().all(|seat| seat.rewards.is_empty()));
