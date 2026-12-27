@@ -798,6 +798,34 @@ fn a_click_on_a_piece_that_can_do_something_plays_it() {
     assert_eq!(clicked("{}"), [None; 3]);
 }
 
+/// A launch pad in a house throws who steps on it, once until they step off it, and nobody who is
+/// decorating or flying over it.
+#[test]
+fn a_launch_pad_in_a_house_throws_the_player_who_steps_on_it() {
+    // The kit's block stands in for the pad.
+    let content = Content::with_houses();
+    let settings = r#"{"schema_version":1,"creative_catalog":false,"launch_pads":{"1926":{"radius":1.5,"height":9.0}}}"#;
+    fs::write(content.0.join("housing_settings.json"), settings).unwrap();
+    let mut game = content.game();
+    decorating(&mut game);
+    let [x, y, z] = standing(&game)[0].transform.position;
+    let zone_id = game.current_zone().unwrap().zone_id;
+    let mut step = |game: &mut Gameplay, position, now| {
+        let here = CharacterState { zone_id, position, ..character() };
+        let replies = game.on_location(&here, now).unwrap().replies;
+        let jump = replies.iter().find(|p| p.starts_with(&[35, 0, 70, 0]))?;
+        assert_eq!(jump[4..12], OWNER.to_le_bytes());
+        Some(f32::from_le_bytes(jump[12..16].try_into().unwrap()))
+    };
+    assert_eq!(step(&mut game, [x, y + 0.6, z], 5_000), None, "decorating");
+    game.handle_in_world(&edit(false), &character(), 6_000).unwrap();
+    assert_eq!(step(&mut game, [x, y + 6.0, z], 7_000), None, "above it");
+    assert_eq!(step(&mut game, [x, y + 0.6, z], 8_000), Some(9.0));
+    assert_eq!(step(&mut game, [x, y + 0.6, z], 20_000), None, "still on it");
+    assert_eq!(step(&mut game, [x - 8.0, y, z], 21_000), None, "beside it");
+    assert_eq!(step(&mut game, [x, y + 0.6, z], 30_000), Some(9.0), "and on it again");
+}
+
 /// T847 (native 2026-10-27 23:30Z): the radial's one vertical button (`Housing_Radial_Up`,
 /// `ScriptsBase.lua` `MakeHousingRadialMenu`) enters a mouse-follow vertical mode (`sub_AB2250`
 /// sets edit mode 2; `sub_ABB630` moves from the mouse ray) and commits with 127/5 (`00abf620`).

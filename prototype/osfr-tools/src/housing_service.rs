@@ -1521,6 +1521,7 @@ pub struct HousingService {
     /// Pictures that are hung upright when they are put on a wall (`creative::upright`). Content.
     upright_models: Staged<BTreeSet<i32>>,
     click_animations: Staged<BTreeMap<i32, u8>>,
+    launch_pads: Staged<BTreeMap<i32, creative::LaunchPad>>,
     /// `creative::piece_limit`; content too.
     piece_limit: usize,
     /// The farm table; content too. `None` without `farm.json`.
@@ -1542,6 +1543,7 @@ impl HousingService {
             creative_catalog: false,
             upright_models: Staged::default(),
             click_animations: Staged::default(),
+            launch_pads: Staged::default(),
             piece_limit: creative::PIECE_LIMIT,
             farm: None,
         }
@@ -1575,6 +1577,38 @@ impl HousingService {
     pub fn with_click_animations(mut self, counts: BTreeMap<i32, u8>) -> Self {
         self.click_animations = counts.into();
         self
+    }
+
+    pub fn with_launch_pads(mut self, pads: BTreeMap<i32, creative::LaunchPad>) -> Self {
+        self.launch_pads = pads.into();
+        self
+    }
+
+    /// The launch pad under `position` for a visitor who is not decorating: where it lies, and its
+    /// radius and height as placed. Its tilt does not turn the jump (R): the client's jump goes up.
+    pub(crate) fn launch_pad(
+        &self,
+        actor: u64,
+        house: u64,
+        position: [f32; 3],
+    ) -> Option<([f32; 3], creative::LaunchPad)> {
+        if self.launch_pads.is_empty() || self.edit_mode.contains_key(&actor) {
+            return None;
+        }
+        let widest = self.launch_pads.values().map(|pad| pad.radius).fold(0.0, f32::max);
+        let (fixtures, _) = self.housing.visit_fixtures(actor, house)?;
+        fixtures.values().find_map(|fixture| {
+            let ([x, y, z], scale) = (fixture.transform.position, fixture.transform.scale);
+            let flat = (position[0] - x).hypot(position[2] - z);
+            // (R) The pads are 0.6 to 1.1 m high; nobody who flies over one is launched.
+            if flat > widest * scale || !(-1.0..=1.5 * scale + 0.5).contains(&(position[1] - y)) {
+                return None;
+            }
+            let row = self.config.row_for_fixture_definition(fixture.fixture_definition_id).ok()?;
+            let pad = self.launch_pads.get(&row.model_id)?;
+            let radius = pad.radius * scale;
+            (flat <= radius).then_some(([x, y, z], creative::LaunchPad { radius, ..*pad }))
+        })
     }
 
     pub fn click_animations(&self, model: i32) -> u8 {

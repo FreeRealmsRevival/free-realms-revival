@@ -75,6 +75,14 @@ pub fn next_placed_id(lots: &[LotSnapshot]) -> Option<u32> {
     is_placed_id(next).then_some(next)
 }
 
+/// A launch pad or trampoline: how far from its middle it still throws, and how high, in metres.
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LaunchPad {
+    pub radius: f32,
+    pub height: f32,
+}
+
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Settings {
@@ -87,6 +95,9 @@ struct Settings {
     /// only those whose `.gr2` a player's client can get.
     #[serde(default)]
     click_animations: BTreeMap<i32, u8>,
+    /// Model -> pad. The radius is the model's, a little inside its edge; the heights are ours (R).
+    #[serde(default)]
+    launch_pads: BTreeMap<i32, LaunchPad>,
     piece_limit: Option<usize>,
 }
 
@@ -110,6 +121,16 @@ pub fn click_animations(directory: &Path) -> Result<BTreeMap<i32, u8>, ServiceEr
         return Err(ServiceError::HousingContentInvalid("invalid click animation count"));
     }
     Ok(counts)
+}
+
+/// `launch_pads` from the same file; empty without it.
+pub fn launch_pads(directory: &Path) -> Result<BTreeMap<i32, LaunchPad>, ServiceError> {
+    let pads = settings(directory)?.launch_pads;
+    let sound = |pad: &LaunchPad| (0.1..=10.0).contains(&pad.radius) && (0.1..=80.0).contains(&pad.height);
+    if !pads.values().all(sound) {
+        return Err(ServiceError::HousingContentInvalid("invalid launch pad"));
+    }
+    Ok(pads)
 }
 
 /// (R) The pieces one character's lots may hold together. All of a character is one save of at most

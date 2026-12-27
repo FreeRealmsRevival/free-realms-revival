@@ -43,7 +43,7 @@ impl HousingSession {
         if !path.is_file() {
             return Ok(None);
         }
-        let (content, config, creative, upright, clicks, pieces, farm) = cloned(directory, "housing", || {
+        let (content, config, creative, upright, clicks, pads, pieces, farm) = cloned(directory, "housing", || {
             let content = HousingContent::load(&path).map_err(|e| invalid(format!("{e:?}")))?;
             // The generated table (T518) when the content directory ships it; the historical captured
             // rows stay the fallback for content packages without one.
@@ -59,10 +59,12 @@ impl HousingSession {
                 .map_err(|e| invalid(format!("{e:?}")))?;
             let clicks = crate::housing_service::creative::click_animations(directory)
                 .map_err(|e| invalid(format!("{e:?}")))?;
+            let pads = crate::housing_service::creative::launch_pads(directory)
+                .map_err(|e| invalid(format!("{e:?}")))?;
             let pieces = crate::housing_service::creative::piece_limit(directory)
                 .map_err(|e| invalid(format!("{e:?}")))?;
             let farm = crate::farm::FarmContent::load(directory)?;
-            Ok((content, config, creative, upright, clicks, pieces, farm))
+            Ok((content, config, creative, upright, clicks, pads, pieces, farm))
         })?;
         let service = match saved {
             Some(state) => {
@@ -79,7 +81,8 @@ impl HousingSession {
                 .with_farm(farm)
                 .with_piece_limit(pieces)
                 .with_upright_models(upright)
-                .with_click_animations(clicks),
+                .with_click_animations(clicks)
+                .with_launch_pads(pads),
             return_to: None,
             pending: Vec::new(),
             scene: None,
@@ -380,6 +383,21 @@ impl Gameplay {
             self.placed_soil(&mut out)?;
         }
         Ok(Some(out))
+    }
+
+    /// The launch pad this player stands on in the house they are in.
+    pub(super) fn house_launch_pad(
+        &self,
+        c: &CharacterState,
+    ) -> Option<([f32; 3], crate::housing_service::creative::LaunchPad)> {
+        let session = self.housing.as_ref()?;
+        let house = session.house?;
+        if !session.pending.is_empty()
+            || session.scene.as_ref()?.id != i32::try_from(c.zone_id).ok()?
+        {
+            return None;
+        }
+        session.service.launch_pad(c.guid, house, c.position)
     }
 
     /// After the lot scene loads: zone data, the house record, house info, the item list and the

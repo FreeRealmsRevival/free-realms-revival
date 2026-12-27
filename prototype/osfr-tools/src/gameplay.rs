@@ -354,7 +354,7 @@ pub struct Gameplay {
     mitch: Option<Box<mitch::Disguise>>,
     quest_escort: Option<Box<quest_pickups::QuestEscort>>,
     grexan: Option<Box<quest_pickups::grexan::Rescues>>,
-    noggle_flight: Option<noggle_pads::Flight>,
+    pad_flight: Option<noggle_pads::Flight>,
     /// (R) World-model station rules. Opening actors and current placements are
     /// resolved at use so a placement reload cannot leave stale coordinates.
     world_station_rules: Staged<Vec<crate::recipe_book::WorldStationRule>>,
@@ -1368,7 +1368,7 @@ impl Gameplay {
             mitch: None,
             quest_escort: None,
             grexan: None,
-            noggle_flight: None,
+            pad_flight: None,
             world_station_rules: population.station_rules.clone().into(),
             game_clock: crate::game_clock::GameClock::load(npc_content)?,
             group_credit: None,
@@ -1681,7 +1681,7 @@ impl Gameplay {
         }
         self.quest_escort = None;
         self.grexan = None;
-        self.noggle_flight = None;
+        self.pad_flight = None;
         self.pending_chest = None;
         self.forging_tick_ms = None;
         self.type8_tick_ms = None;
@@ -1857,7 +1857,7 @@ impl Gameplay {
         if let Some(encounter) = &mut self.encounter {
             encounter.set_player_guid(character.guid);
         }
-        self.noggle_flight = None;
+        self.pad_flight = None;
         self.harley = None;
         self.quest_markers.spawned.clear();
         if self.direct_quests && let Some(engine) = &mut self.npc_quests {
@@ -2005,13 +2005,16 @@ impl Gameplay {
 
     pub fn on_location(&mut self, character: &CharacterState, now_ms: u64) -> io::Result<Outcome> {
         self.check_bank_reach(character);
-        if self.in_rehearsal() || self.blocks(|gates| gates.location) {
-            return Ok(Outcome::default());
-        }
         let mut out = Outcome::default();
+        if self.in_rehearsal() || self.blocks(|gates| gates.location) {
+            if self.visiting_house().is_some() {
+                self.step_on_pad(character, now_ms, &mut out);
+            }
+            return Ok(out);
+        }
         self.sync_activity_list(&mut out);
         self.achievement_session.player = Some(character.guid);
-        self.step_on_noggle_pad(character, now_ms, &mut out);
+        self.step_on_pad(character, now_ms, &mut out);
         self.step_mitch(character, now_ms, &mut out)?;
         self.visit_warpstones(&self.warp_context(character), &mut out);
         self.visit_collection_places(character, &mut out)?;
