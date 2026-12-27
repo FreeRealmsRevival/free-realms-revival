@@ -320,7 +320,7 @@ const MAX_BODY: usize = PROOF_BYTES + STATEMENT_BYTES;
 
 // (R) Launcher-only AUTH2 broker. Fixed 69-byte replies never echo credentials; only the list of
 // look packs (type 4), the same for everyone, is longer.
-// One request/connection, at most MAX_BODY bytes and 16 sockets, 3 s total.
+// One request/connection, at most MAX_BODY bytes, `OPEN` connections, 3 s total.
 struct BrokerPeer {
     stream: TcpStream,
     ip: IpAddr,
@@ -706,13 +706,17 @@ impl Broker {
     /// Room for one more connection: when there is none, the oldest that has not said what it wants goes, and among
     /// those of the same address when this one has too many.
     fn make_room(&mut self, ip: IpAddr) -> bool {
-        let crowded = self.peers.iter().filter(|peer| peer.ip == ip).count() >= OPEN.1;
+        let crowded = self.crowded(ip);
         if self.peers.len() < OPEN.0 && !crowded {
             return true;
         }
         let silent = self.peers.iter().enumerate().filter(|(_, peer)| peer.reply.is_none() && (!crowded || peer.ip == ip));
         let oldest = silent.min_by_key(|(_, peer)| peer.started).map(|(index, _)| index);
         oldest.map(|index| self.peers.remove(index)).is_some()
+    }
+
+    fn crowded(&self, ip: IpAddr) -> bool {
+        self.peers.iter().filter(|peer| peer.ip == ip).count() >= OPEN.1
     }
 
     /// Whether the character screen of this account may ask one more thing.
@@ -745,19 +749,19 @@ impl Broker {
                 Ok((stream, address)) => {
                     // Peers pass the bind rule; the per-IP and global buckets
                     // below apply to every peer, loopback included.
-                    if !osfr_tools::net_policy::admits(self.bind, address.ip(), self.allow_lan)
-                        || !self.make_room(one_home(address.ip()))
-                    {
+                    if !osfr_tools::net_policy::admits(self.bind, address.ip(), self.allow_lan) || stream.set_nonblocking(true).is_err() {
                         continue;
                     }
-                    if stream.set_nonblocking(true).is_err() {
+                    let ip = one_home(address.ip());
+                    let admitted = self.ips.allow(ip, now) && self.global.take(1.0, TOGETHER.0, TOGETHER.1, now);
+                    // One that only gets a refusal pushes nobody out.
+                    let room = if admitted { self.make_room(ip) } else { self.peers.len() < OPEN.0 && !self.crowded(ip) };
+                    if !room {
                         continue;
                     }
-                    let admitted =
-                        self.ips.allow(one_home(address.ip()), now) && self.global.take(1.0, TOGETHER.0, TOGETHER.1, now);
                     self.peers.push(BrokerPeer {
                         stream,
-                        ip: one_home(address.ip()),
+                        ip,
                         started: now,
                         input: Vec::new(),
                         written: 0,
@@ -983,6 +987,9 @@ impl Session {
             requests: Bucket::full(REQUESTS.1, Instant::now()),
         })
     }
+    fn account(&self) -> Option<u64> {
+        self.principal.as_ref().map(|(id, _)| *id)
+    }
     fn send(&mut self, socket: &UdpSocket, bytes: &[u8]) -> io::Result<()> {
         socket.send_to(bytes, self.peer)?;
         self.sent += 1;
@@ -1081,7 +1088,7 @@ impl Session {
                             }
                             let mut application = ciphertext.to_vec();
                             self.rx.apply(&mut application);
-                            let account = self.principal.as_ref().map(|(id, _)| *id);
+                            let account = self.account();
                             if let Some(broker) = broker.as_deref_mut()
                                 && !broker.may_ask(self.peer.ip(), account, application.first(), Instant::now())
                             {
@@ -1406,6 +1413,7 @@ pub fn run(
                         }
                     }
                 } else if let Some(session) = sessions.get_mut(&peer) {
+                    let before = session.account();
                     // A panic ends this one session, as in the gateway.
                     if session.packets.take(1.0, 200.0, 256.0, instant)
                         && !matches!(
@@ -1416,6 +1424,11 @@ pub fn run(
                         )
                     {
                         sessions.remove(&peer);
+                    } else if let account @ Some(_) = session.account()
+                        && account != before
+                    {
+                        // An account is on the character screen once: its newest login ends the older ones.
+                        sessions.retain(|address, other| *address == peer || other.account() != account);
                     }
                 }
             }
@@ -1424,8 +1437,8 @@ pub fn run(
             Err(e) => return Err(e.into()),
         }
         if let Some(broker) = &mut broker {
-            for (account, _) in sessions.values().filter_map(|session| session.principal.as_ref()) {
-                broker.coming.choosing(*account, instant);
+            for account in sessions.values().filter_map(Session::account) {
+                broker.coming.choosing(account, instant);
             }
         }
         sessions.retain(|_, session| {
@@ -1731,6 +1744,25 @@ mod tests {
             peer.reply = Some(Vec::new());
         }
         assert!(!broker.make_room(player), "an answer on its way is not cut off");
+    }
+
+    #[test]
+    fn a_connection_over_its_budget_pushes_nobody_out() {
+        let (mut broker, now) = (broker(None), Instant::now());
+        let address = broker.listener.local_addr().unwrap();
+        let waiting: Vec<_> = (0..OPEN.1)
+            .map(|_| {
+                let (client, stream) = (TcpStream::connect(address).unwrap(), broker.listener.accept().unwrap().0);
+                stream.set_nonblocking(true).unwrap();
+                broker.peers.push(BrokerPeer { stream, ip: address.ip(), started: now, input: Vec::new(), reply: None, written: 0 });
+                client
+            })
+            .collect();
+        broker.listener.set_nonblocking(true).unwrap();
+        while broker.ips.allow(address.ip(), now) {}
+        let _late = TcpStream::connect(address).unwrap();
+        broker.poll(std::path::Path::new("nothing is asked"), now);
+        assert_eq!(broker.peers.iter().filter(|peer| peer.reply.is_none()).count(), waiting.len());
     }
 
     #[test]

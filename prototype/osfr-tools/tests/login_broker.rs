@@ -817,6 +817,42 @@ fn silent_connections_cannot_hold_every_login_slot() {
     drop(idle);
 }
 
+/// Whether the server still has this client's session, with another player to tell the time.
+/// No clock decides this, since a busy PC stalls the server for longer than any short wait. The server takes
+/// datagrams in the order they arrive: the player's first answer means what came before the ping is behind it, the
+/// second that the ping was handled, so its reply is here already or never comes.
+fn alive(client: &NativeClient, player: &mut NativeClient) -> bool {
+    assert_eq!(player.request(&[11])[0], 12);
+    let mut buffer = [0; 2048];
+    client.socket.set_nonblocking(true).unwrap();
+    while client.socket.recv(&mut buffer).is_ok() {}
+    client.socket.set_nonblocking(false).unwrap();
+    client.socket.send(&[0, 6]).unwrap();
+    assert_eq!(player.request(&[11])[0], 12);
+    client.socket.set_read_timeout(Some(Duration::from_millis(300))).unwrap();
+    let mut answers = std::iter::from_fn(|| client.socket.recv(&mut buffer).ok());
+    answers.any(|n| n == 2) // the only two-byte datagram; resends may come first
+}
+
+/// An account is on the character screen once.
+#[test]
+fn a_new_login_ends_the_older_one_of_its_account_only() {
+    let server = Server::start(true);
+    let mut other = NativeClient::connect(server.udp);
+    assert_eq!(other.login(&token(&server, "acct_002", 8)), accepted(3));
+    let mut first = NativeClient::connect(server.udp);
+    assert_eq!(first.login(&token(&server, HANDLE, 7)), accepted(2));
+    assert!(alive(&first, &mut other));
+    // A try that is refused ends nobody's.
+    let mut wrong = NativeClient::connect(server.udp);
+    assert_eq!(wrong.login(HANDLE.as_bytes()), login::login_reply(false));
+    assert!(alive(&first, &mut other));
+    let mut second = NativeClient::connect(server.udp);
+    assert_eq!(second.login(&token(&server, HANDLE, 7)), accepted(2));
+    assert!(!alive(&first, &mut other));
+    assert!(alive(&second, &mut other));
+}
+
 /// Every request reads the account store and writes a log line, so one player's flood is cut off.
 #[test]
 fn a_flood_of_login_requests_ends_only_that_session() {
@@ -826,21 +862,6 @@ fn a_flood_of_login_requests_ends_only_that_session() {
     assert_eq!(flooder.login(&first), accepted(2));
     let mut player = NativeClient::connect(server.udp);
     assert_eq!(player.login(&second), accepted(3));
-    // No clock decides this, since a busy PC stalls the server for longer than any short wait. The server takes
-    // datagrams in the order they arrive: the player's first answer means the flood before the ping is behind it, the
-    // second that the ping was handled, so its reply is here already or never comes.
-    let alive = |client: &NativeClient, player: &mut NativeClient| {
-        assert_eq!(player.request(&[11])[0], 12);
-        let mut buffer = [0; 2048];
-        client.socket.set_nonblocking(true).unwrap();
-        while client.socket.recv(&mut buffer).is_ok() {}
-        client.socket.set_nonblocking(false).unwrap();
-        client.socket.send(&[0, 6]).unwrap();
-        assert_eq!(player.request(&[11])[0], 12);
-        client.socket.set_read_timeout(Some(Duration::from_millis(300))).unwrap();
-        let mut answers = std::iter::from_fn(|| client.socket.recv(&mut buffer).ok());
-        answers.any(|n| n == 2) // the only two-byte datagram; resends may come first
-    };
     assert!(alive(&flooder, &mut player));
     for _ in 0..200 {
         let mut body = vec![11];
