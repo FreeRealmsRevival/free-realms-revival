@@ -42,7 +42,7 @@ pub fn plain(line: &str) -> String {
         return "Read it under Rewards, Mail, or at a mailbox.".into();
     }
     /// What the server says of the original's windows and of typed commands.
-    const HERE: [(&str, &str); 7] = [
+    const HERE: [(&str, &str); 8] = [
         (" using the native Jobs menu.", ""),
         (" in the native Jobs menu.", ""),
         ("in the Claim window (Marketplace)", "under Rewards, Gifts"),
@@ -50,6 +50,7 @@ pub fn plain(line: &str) -> String {
         (" Open your Pets window to meet it.", ""),
         (", or type realm help in chat", ""),
         ("You are the host: realm party end ends the party.", "You're the host."),
+        (" Type realm party end to end the party.", ""),
     ];
     if let Some((from, to)) = HERE.iter().find(|(from, _)| line.contains(from)) {
         return line.replace(from, to);
