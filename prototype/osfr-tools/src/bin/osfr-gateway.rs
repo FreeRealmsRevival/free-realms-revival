@@ -1858,7 +1858,7 @@ impl Session {
                 return Ok(());
             }
         };
-        held.leave(&mut staged_gateway, &outcome, combat);
+        held.leave(&mut staged_gateway, &outcome, group_arena::Deed::of(combat, &children));
         let chess_table = staged_gateway.reclaim_table();
         house_visits::settle(&mut staged_gateway);
         housing_directory::project(self, options, world, sessions, &mut outcome.replies)?;
@@ -2470,7 +2470,7 @@ impl Session {
             group_arena::Held::enter(&mut staged_gateway, membership, self.character_guid);
         room_routing::lend(&mut staged_gateway, world);
         let outcome = staged_gateway.tick_at(now_ms)?;
-        held.leave(&mut staged_gateway, &outcome, true);
+        held.leave(&mut staged_gateway, &outcome, group_arena::Deed::Hit);
         let table = staged_gateway.reclaim_table();
         let committed = self.commit_outcome(
             staged_gateway,

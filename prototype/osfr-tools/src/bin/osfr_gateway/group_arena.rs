@@ -21,6 +21,36 @@ pub(super) struct Held {
     public: Vec<Vec<u8>>,
 }
 
+/// What a member did, which decides how much of the answer the others see.
+#[derive(Clone, Copy, PartialEq)]
+pub(super) enum Deed {
+    /// A hit, or the member's own tick.
+    Hit,
+    /// A click on somebody or something (26/8): it can end a goal, send a wave and take actors away.
+    Click,
+    /// Anything else, a scene load above all, answers only its sender.
+    Other,
+}
+
+impl Deed {
+    pub(super) fn of(combat: bool, messages: &[Vec<u8>]) -> Self {
+        let click = |m: &Vec<u8>| m.get(7..).is_some_and(|inner| inner.starts_with(&[26, 0, 8, 0]));
+        if combat { Self::Hit } else if messages.iter().any(click) { Self::Click } else { Self::Other }
+    }
+
+    /// A click's answer about the run's own actors is everybody's: the wave it sent stood unseen
+    /// before nine of ten test players. What an actor says to a click stays with who clicked, and
+    /// the goals reach each member by their own tick.
+    fn shares(self, inner: &[u8], arena: &SharedArena) -> bool {
+        let ours = |actor| arena.run().is_some_and(|run| run.definition().is_actor(actor));
+        match self {
+            Self::Hit => public_reply(inner) || actor_look(inner).is_some_and(ours),
+            Self::Click => !inner.starts_with(&[15, 0]) && public_actor(inner).or(actor_look(inner)).is_some_and(ours),
+            Self::Other => false,
+        }
+    }
+}
+
 impl Held {
     pub(super) fn enter(gateway: &mut Gateway, membership: &World, guid: u64) -> Self {
         let arena = membership.arena_of(guid).and_then(|(instance, arena)| {
@@ -34,8 +64,7 @@ impl Held {
         }
     }
 
-    /// `combat` is true for a hit: other messages (a scene load) answer only their sender.
-    pub(super) fn leave(&mut self, gateway: &mut Gateway, outcome: &GatewayOutcome, combat: bool) {
+    pub(super) fn leave(&mut self, gateway: &mut Gateway, outcome: &GatewayOutcome, deed: Deed) {
         let Some((_, arena)) = &mut self.arena else {
             return;
         };
@@ -43,11 +72,7 @@ impl Held {
         self.public = outcome
             .replies
             .iter()
-            .filter(|reply| combat && reply.get(7..).is_some_and(|inner| {
-                public_reply(inner) || actor_look(inner).is_some_and(|actor| {
-                    arena.run().is_some_and(|run| run.definition().is_actor(actor))
-                })
-            }))
+            .filter(|reply| reply.get(7..).is_some_and(|inner| deed.shares(inner, arena)))
             .cloned()
             .collect();
     }
@@ -89,21 +114,25 @@ impl Held {
 /// enemy health, spawn, removal, effects, motion, animation and the boss bar, what an actor says,
 /// an enemy that gives up (35/28, and 35/11 for its map dot), and the objective count. Window dressing for one member (damage popups, results, wheel) is not.
 fn public_reply(inner: &[u8]) -> bool {
-    let (offset, listed) = match inner.get(..4) {
-        Some([125, 0, ..]) => (2, true),
-        Some([35, 0, 3, 0]) => (6, true),
-        Some([35, 0, 11 | 12, 0]) => (8, true), // after the i32 count
-        Some([35, 0, 2 | 5 | 8 | 16 | 28, 0] | [32, 0, 9, 0] | [15, 0, 4, 0]) => (4, true),
-        Some([45, 0, 1 | 2, _]) => return true,
-        _ => (0, false),
+    matches!(inner, [45, 0, 1 | 2, _, ..])
+        || public_actor(inner).is_some_and(|actor| actor != 1 && !is_pickup_guid(actor)
+            && !osfr_tools::gameplay::Gameplay::personal_quest_actor(actor))
+}
+
+/// The actor such a packet is about.
+fn public_actor(inner: &[u8]) -> Option<u64> {
+    let at = match inner.get(..4)? {
+        [125, 0, ..] => 2,
+        [35, 0, 3, 0] => 6,
+        [35, 0, 11 | 12, 0] => 8, // after the i32 count
+        [35, 0, 2 | 5 | 8 | 16 | 28, 0] | [32, 0, 9, 0] | [15, 0, 4, 0] => 4,
+        _ => return None,
     };
-    listed
-        && inner
-            .get(offset..offset + 8)
-            .and_then(|bytes| bytes.try_into().ok())
-            .map(u64::from_le_bytes)
-            .is_some_and(|actor| actor != 1 && !is_pickup_guid(actor)
-                && !osfr_tools::gameplay::Gameplay::personal_quest_actor(actor))
+    guid_at(inner, at)
+}
+
+fn guid_at(inner: &[u8], at: usize) -> Option<u64> {
+    Some(u64::from_le_bytes(inner.get(at..at + 8)?.try_into().ok()?))
 }
 
 /// Whose look a packet changes: map dot (35/10), state bits (20), speed (23), attached effect
@@ -115,7 +144,7 @@ fn actor_look(inner: &[u8]) -> Option<u64> {
         [35, 0, 20 | 23 | 41 | 42, 0] => 4,
         _ => return None,
     };
-    Some(u64::from_le_bytes(inner.get(at..at + 8)?.try_into().ok()?))
+    guid_at(inner, at)
 }
 
 /// A member's own hit feedback is private. A wolf biting a shared NPC is not.
@@ -541,6 +570,14 @@ mod public_reply_tests {
         }
         assert_eq!(actor_look(&packet([32, 0, 7, 0], 0, ring)), None);
         assert_eq!(actor_look(&[35, 0, 41, 0, 1]), None, "too short");
+    }
+
+    #[test]
+    fn a_deed_is_a_hit_a_click_or_neither() {
+        let wrapped = |inner: &[u8]| vec![[&[0; 7][..], inner].concat()];
+        assert!(Deed::of(true, &wrapped(&[36, 0, 10, 0])) == Deed::Hit);
+        assert!(Deed::of(false, &wrapped(&[26, 0, 8, 0, 1])) == Deed::Click);
+        assert!(Deed::of(false, &wrapped(&[41, 0, 109, 0])) == Deed::Other);
     }
 
     #[test]
