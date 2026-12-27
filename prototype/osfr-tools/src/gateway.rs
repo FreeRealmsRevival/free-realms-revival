@@ -29,6 +29,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 mod admin_move;
 mod application_preload;
 mod companions;
+mod duel;
 mod encounter_join;
 mod group_arena;
 mod staff;

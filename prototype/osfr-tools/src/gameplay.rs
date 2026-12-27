@@ -71,6 +71,8 @@ mod dance_off;
 mod derby_rows;
 mod derby_room;
 mod derby_session;
+mod duel;
+pub use duel::NoDuel;
 mod encounter_rewards;
 mod field_battle;
 mod fishing_scene;

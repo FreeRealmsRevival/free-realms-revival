@@ -413,6 +413,9 @@ impl EncounterEngine {
         out: &mut EncounterOutcome,
         push: Option<arena_ai::Knockback>,
     ) -> bool {
+        if self.is_duel_foe(target) {
+            return self.send_to_duel_foe(id, ms);
+        }
         let Some(row) = self.skills.kit.statuses.row(id).cloned() else {
             return false;
         };

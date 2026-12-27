@@ -58,6 +58,7 @@ pub mod dev_teleport;
 #[cfg(feature = "embedded")]
 pub mod embedded;
 pub mod encounter;
+pub mod duel;
 pub mod encounter_invite;
 mod endless_effects;
 pub mod enemies;

@@ -57,6 +57,11 @@ const TRADE_LABEL: i32 = 3299; // en_us locale "Trade".
 pub const GROUP_ENTRY_ID: i32 = 1003;
 const GROUP_ICON: i32 = 136;
 const GROUP_LABEL: i32 = 3372;
+/// (R) Server-chosen radial entry id for Duel: the client has no message that starts a challenge,
+/// only the label (locale 3318 "Duel"). Icon 1111 is its `icon_UI_context_fight01_64.dds` (R).
+pub const DUEL_ENTRY_ID: i32 = 1004;
+const DUEL_ICON: i32 = 1111;
+const DUEL_LABEL: i32 = 3318;
 /// (R) Default selection reach in metres, tunable per instance.
 pub const DEFAULT_REACH_M: f32 = 40.0;
 const MAX_NAME_BYTES: usize = 64; // (R)
@@ -128,6 +133,8 @@ pub struct MenuOffer {
     pub gm: bool,
     /// PB2: an Invite to Group could be sent now (the social service re-checks on the click).
     pub group: bool,
+    /// Duels are on. The entry never depends on the other player, so it tells nothing about them.
+    pub duel: bool,
 }
 
 /// What a valid 26/10 choice asks the server to do.
@@ -141,6 +148,8 @@ pub enum Chosen {
     Gm(u64, crate::player_gm_menu::Step),
     /// PB2: invite this character to the clicker's group (the 40/1 path re-checks everything).
     GroupInvite(u64),
+    /// Challenge this character to a duel; `duels.rs` checks everything.
+    Duel(u64),
 }
 
 /// Per-session radial state: at most one open menu and one open inspect.
@@ -250,7 +259,7 @@ impl PlayerRadial {
         match self.choose_entry(registry, viewer, inner, look_of)? {
             None => Ok(None),
             Some(Chosen::Inspect(packet)) => Ok(Some(vec![packet])),
-            Some(Chosen::Trade(_) | Chosen::Gm(..) | Chosen::GroupInvite(_)) => {
+            Some(Chosen::Trade(_) | Chosen::Gm(..) | Chosen::GroupInvite(_) | Chosen::Duel(_)) => {
                 Err(RadialError::InvalidChoice)
             }
         }
@@ -281,6 +290,7 @@ impl PlayerRadial {
             (None, INSPECT_ENTRY_ID) => offered.inspect,
             (None, TRADE_ENTRY_ID) => offered.trade,
             (None, GROUP_ENTRY_ID) => offered.group,
+            (None, DUEL_ENTRY_ID) => offered.duel,
             (None, crate::player_gm_menu::ENTRY_GM) => offered.gm,
             // L081: a GM page accepts only the entries it showed.
             (Some(page), id) => crate::player_gm_menu::rows(page).iter().any(|r| r.0 == id),
@@ -298,6 +308,9 @@ impl PlayerRadial {
         }
         if id == GROUP_ENTRY_ID {
             return Ok(Some(Chosen::GroupInvite(guid)));
+        }
+        if id == DUEL_ENTRY_ID {
+            return Ok(Some(Chosen::Duel(guid)));
         }
         let look = look_of(guid).ok_or(RadialError::NoLook)?;
         let packet = start_inspect_packet(guid, &look)?;
@@ -411,6 +424,7 @@ fn menu_packet(guid: u64, name: &str, offer: MenuOffer) -> Vec<u8> {
     let entries: Vec<(i32, i32, i32)> = [
         (offer.group, (GROUP_ENTRY_ID, GROUP_ICON, GROUP_LABEL)),
         (offer.trade, (TRADE_ENTRY_ID, TRADE_ICON, TRADE_LABEL)),
+        (offer.duel, (DUEL_ENTRY_ID, DUEL_ICON, DUEL_LABEL)),
         (
             offer.inspect,
             (INSPECT_ENTRY_ID, INSPECT_ICON, INSPECT_LABEL),
