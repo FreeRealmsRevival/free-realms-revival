@@ -58,7 +58,7 @@ function showHome(system, release) {
     return;
   }
   if (system === "phone") {
-    note.textContent = "You need a computer to play: Windows, or Mac and Linux, which are experimental. A first version for iPhone and iPad is in a small private test, by invitation only. The Download page says how to ask.";
+    note.textContent = "You need a computer to play: Windows, or Mac and Linux, which are experimental. The phone app is not out: a first version for iPhone and iPad is in a small private test, by invitation only.";
     return;
   }
   if (system === "mac") {
