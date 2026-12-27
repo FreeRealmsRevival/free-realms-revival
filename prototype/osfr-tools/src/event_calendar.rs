@@ -457,7 +457,17 @@ impl EventCalendar {
 
     /// An event or a visit: anything a `live_event` tag may name.
     pub fn has_event(&self, key: &str) -> bool {
-        self.keys().any(|event| event == key) || self.content.visits.iter().any(|visit| visit.key == key)
+        self.has_toggle(key) || self.content.visits.iter().any(|visit| visit.key == key)
+    }
+
+    /// An event an admin can switch by hand; a visit has no toggle of its own.
+    pub fn has_toggle(&self, key: &str) -> bool {
+        self.keys().any(|event| event == key)
+    }
+
+    /// The event a visit belongs to; any other key is its own.
+    pub fn event_of<'a>(&'a self, key: &'a str) -> &'a str {
+        self.content.visits.iter().find(|visit| visit.key == key).map_or(key, |visit| &visit.during)
     }
 
     /// An event's display name and its mode under the hand toggles.

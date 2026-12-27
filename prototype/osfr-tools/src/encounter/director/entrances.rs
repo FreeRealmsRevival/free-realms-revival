@@ -544,6 +544,7 @@ impl EncounterEngine {
                 }
                 FieldBattle {
                     field_only: false,
+                    events: Vec::new(),
                     id,
                     title_id: dungeon.map_or(0, |d| d.title_id),
                     description_id: dungeon.map_or(0, |d| d.description_id),

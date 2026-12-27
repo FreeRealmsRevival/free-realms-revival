@@ -416,6 +416,7 @@ If you keep your present world, this is different for your players until the ser
 
 - Quests that are new in 0.8.0 are missing from the quest list. Most come back with their progress. 56 of them, 25 for the Pet
   Trainer, were already in 0.7.4 but switched off: if one of those is running, it starts over in 0.8.0. Finished quests stay finished.
+  0.8.1 switches on nine more of these.
 - Crops on the farm are out of sight. The topsoil stays, and the plants are back in 0.8.0.
 - New seeds and items stay in the bag, but the seeds can't be planted.
 - Players keep the Pet Trainer job and its stars, but not its new activities.

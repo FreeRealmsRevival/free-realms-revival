@@ -473,6 +473,10 @@ struct FieldBattle {
     /// A field body already draws the clickable actor; never draw a second marker.
     #[serde(skip)]
     field_only: bool,
+    /// For a `field_only` battle, the event keys of the enemies that share it; any one opens it.
+    /// Empty when one of them stands all year.
+    #[serde(skip)]
+    events: Vec<String>,
     id: u32,
     title_id: i32,
     description_id: i32,

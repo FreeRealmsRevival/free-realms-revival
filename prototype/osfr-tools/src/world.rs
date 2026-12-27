@@ -1402,7 +1402,7 @@ impl NpcVisibility {
             {
                 (npc.spawn.rotation, npc.spawn.scale) = (facing(heading), scale);
                 if let Some((battle, _)) = engine.entrance(npc.spawn.actor_id) {
-                    npc.live_event = engine.battle_event(battle).map(|(_, key)| key.to_owned());
+                    npc.live_event = engine.battle_event(battle).map(|(_, keys)| keys[0].to_owned());
                 }
             }
         }

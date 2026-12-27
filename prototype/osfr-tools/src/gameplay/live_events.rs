@@ -311,7 +311,7 @@ impl Gameplay {
     pub(crate) fn event_name(&self, key: &str) -> String {
         let hand = BTreeMap::new();
         let named = (self.event_watch.seasons.as_ref())
-            .and_then(|areas| Some(areas.calendar().describe(key, &hand)?.0.to_owned()));
+            .and_then(|areas| Some(areas.calendar().describe(areas.calendar().event_of(key), &hand)?.0.to_owned()));
         named.unwrap_or_else(|| {
             let word = |w: &str| {
                 let mut letters = w.chars();
@@ -613,7 +613,7 @@ impl Gameplay {
         match words.next()? {
             "event" if slash => Some(words.collect()),
             "event" => (words.next() == Some("season")).then(|| words.collect()),
-            key if calendar.has_event(key) => Some(std::iter::once(key).chain(words).collect()),
+            key if calendar.has_toggle(key) => Some(std::iter::once(key).chain(words).collect()),
             _ => None,
         }
     }
@@ -713,7 +713,7 @@ impl Gameplay {
                 }
                 return lines.join("; ") + ".";
             }
-            [key] if areas.calendar().has_event(key) => return line(&view(areas), key) + ".",
+            [key] if areas.calendar().has_toggle(key) => return line(&view(areas), key) + ".",
             [key, "on"] => (*key, Some(Mode::On)),
             [key, "off"] => (*key, Some(Mode::Off)),
             [key, "calendar"] => (*key, Some(Mode::Calendar)),
@@ -723,7 +723,7 @@ impl Gameplay {
                     .into();
             }
         };
-        if !areas.calendar().has_event(key) {
+        if !areas.calendar().has_toggle(key) {
             return format!("{key} is not a calendar event; realm event season lists them.");
         }
         // On and off lapse at the event's next calendar edge; `calendar` has no edge to wait for.

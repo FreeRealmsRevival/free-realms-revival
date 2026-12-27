@@ -1749,6 +1749,12 @@ impl HousingService {
         Ok(())
     }
 
+    /// The shipped content alone names no items, so its bag refuses the starter kit.
+    #[cfg(test)]
+    pub(crate) fn without_starter_kit(&mut self) {
+        self.starter_kit = None;
+    }
+
     /// RECONSTRUCTED policy: give each character the same one starter property type, idempotently.
     pub fn grant_starter_lot(&mut self, owner_guid: u64) -> Result<u64, ServiceError> {
         let property_id = self

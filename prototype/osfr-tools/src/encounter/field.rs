@@ -315,13 +315,18 @@ impl EncounterEngine {
         level_refusal(level, required)
     }
 
-    /// FRX-7: a battle's starter name and its event key, the first `live_event` among its
-    /// starter and enemies. `None`: the battle stands all year (or there is no such battle).
-    pub(crate) fn battle_event(&self, battle: u32) -> Option<(&str, &str)> {
+    /// FRX-7: a battle's starter name and its event keys: the first `live_event` among its
+    /// starter and enemies. Field enemies of one kind and level share a battle, so a
+    /// `field_only` one has a key for each of them, and any of those that runs opens it.
+    /// `None`: the battle stands all year (or there is no such battle).
+    pub(crate) fn battle_event(&self, battle: u32) -> Option<(&str, Vec<&str>)> {
         let row = self.battles.iter().find(|row| row.id == battle)?;
-        let key = (std::iter::once(&row.spawner).chain(&row.enemies))
-            .find_map(|actor| actor.live_event.as_deref())?;
-        Some((row.spawner.name.as_str(), key))
+        let keys: Vec<_> = if row.field_only {
+            row.events.iter().map(String::as_str).collect()
+        } else {
+            vec![(std::iter::once(&row.spawner).chain(&row.enemies)).find_map(|actor| actor.live_event.as_deref())?]
+        };
+        (!keys.is_empty()).then_some((row.spawner.name.as_str(), keys))
     }
 
     /// Placed figures that are away while the event named beside them runs.

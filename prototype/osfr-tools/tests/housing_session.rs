@@ -997,6 +997,7 @@ fn a_race_starts_at_the_first_checkpoint_and_ends_at_the_last() {
     game.initialize_world(&character(), 3_000).unwrap();
     game.handle_in_world(&edit(true), &character(), 4_000).unwrap();
     let [x, y, z, _] = ON_THE_LOT;
+    let z = z - 15.0; // all three arches stand inside the build box
     let mut arches: Vec<_> = owned(&game, CHECKPOINT).into_iter().map(|(id, _)| id as u32).collect();
     arches.sort();
     let place_at = |game: &mut Gameplay, item: u32, along: f32| {

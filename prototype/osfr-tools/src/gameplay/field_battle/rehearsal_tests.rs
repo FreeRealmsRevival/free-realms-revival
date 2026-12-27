@@ -227,3 +227,22 @@ fn rehearsal_reloads_the_same_guids_wakes_the_boss_and_exits_without_credit() {
     let restored = game.encounter().unwrap().behaviour(boss).unwrap();
     assert_eq!(restored.move_speed, 5.0);
 }
+
+/// The three Pumpkin Princes share one battle, and Go worked for the first one only.
+#[test]
+fn the_pumpkin_prince_can_be_fought_in_each_of_his_towns() {
+    const BATTLE: u32 = 50_000_000 + 930_024 * 32 + 5;
+    const MIDNIGHT: u64 = 1792540800000; // 2026-10-21, during Super Spooktacular
+    let (mut game, _) = session();
+    let content = crate::content::bundled_content();
+    game.encounter.as_mut().unwrap().load_field_enemies(&content.join("field_enemies.json")).unwrap();
+    let mut closed = |minute: u64| {
+        game.set_event_clock(Some(MIDNIGHT + minute * 60_000));
+        game.battle_closed(BATTLE)
+    };
+    for minute in [20, 50, 80] {
+        assert_eq!(closed(minute), None, "minute {minute}");
+    }
+    let away = "The Pumpkin Prince is only here during Super Spooktacular.";
+    assert_eq!(closed(42).as_deref(), Some(away));
+}

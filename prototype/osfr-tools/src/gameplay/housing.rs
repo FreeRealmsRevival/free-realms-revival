@@ -624,6 +624,7 @@ mod tests {
         let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
         let mut game = Gameplay::load(&content, None).unwrap();
         let home = CharacterState { guid: 1, zone_id: 0, position: [1.0; 3], rotation: [0.0, 0.0, 1.0] };
+        game.housing.as_mut().unwrap().service.without_starter_kit();
         game.handle_in_world(&[127, 0, 23, 0], &home, 1_000).unwrap();
         let farm = game.own_house_lots().into_iter().find(|lot| lot.property_id == 34).unwrap();
         let enter = [&[127, 0, 19, 0][..], &farm.lot_guid.to_le_bytes(), &[0; 5]].concat();
