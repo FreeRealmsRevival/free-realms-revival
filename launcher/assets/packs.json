@@ -33,6 +33,39 @@
   "asset": "pack-plus-creatures-attic-95183c9e.zip"
  },
  {
+  "id": "plus-dungeon-remembers",
+  "name": "The Seal Under Briarheart",
+  "version": "0.1.0",
+  "author": "Free Realms Revival",
+  "description": "A team dungeon for one to ten players in Briarwood, from level 18: five rooms, tasks that need several players at once, and Latchwick, who picks the locks of a seal. If everyone falls, only the room starts over. Needs server version 0.8.0 or newer. Not part of the original game.",
+  "world": true,
+  "size": 57100,
+  "sha256": "1b9c6ab24e1771ed19038ccebe654ad237f2b4de9201319bdd2ff6d29e6a17fe",
+  "asset": "pack-plus-dungeon-remembers-1b9c6ab2.zip"
+ },
+ {
+  "id": "plus-dungeon-soup",
+  "name": "Soup for Everyone",
+  "version": "0.1.0",
+  "author": "Free Realms Revival",
+  "description": "A short team dungeon for one to five players by the tavern: keep three soup kettles safe from ducks, goats and The Appetite. Needs server version 0.8.0 or newer. Not part of the original game.",
+  "world": true,
+  "size": 29411,
+  "sha256": "eed612d95530d29542b7e3339a77c9f9ffadd1e8ea56761e456969c049d4dbd0",
+  "asset": "pack-plus-dungeon-soup-eed612d9.zip"
+ },
+ {
+  "id": "plus-dungeon-tears",
+  "name": "Under the Isle of Tears",
+  "version": "0.1.0",
+  "author": "Free Realms Revival",
+  "description": "A team dungeon for one to ten players, level 13 and up. It has five rooms under the old ruins, tasks to do together, and Lukov, who has to be freed, not beaten. If everyone falls, only that room starts over. Needs server version 0.8.0 or newer. Not part of the original game.",
+  "world": true,
+  "size": 51348,
+  "sha256": "bebe59d39a21dcabcbf30000fb322c2f6e0fe7af5d44cd394e3c9c6c8d6ba159",
+  "asset": "pack-plus-dungeon-tears-bebe59d3.zip"
+ },
+ {
   "id": "plus-events-lively-days",
   "name": "Lively Days",
   "version": "0.3.1",
@@ -42,6 +75,17 @@
   "size": 31641,
   "sha256": "298ab45bbf4aea9374c8aa54e4ad1580df0ed7fc94e1e576a21cc203bb24b765",
   "asset": "pack-plus-events-lively-days-298ab45b.zip"
+ },
+ {
+  "id": "plus-expansion-unfinished-tales",
+  "name": "The Unfinished Tales",
+  "version": "0.8.0",
+  "author": "Free Realms Revival",
+  "description": "Made by fans, not by the makers of Free Realms: new quests and battles that carry on stories the original game left open.",
+  "world": true,
+  "size": 317704,
+  "sha256": "de1cda165744c33076a62eb4363f9af6db448c4c0359243590deca79b3af8849",
+  "asset": "pack-plus-expansion-unfinished-tales-de1cda16.zip"
  },
  {
   "id": "plus-foes-big-nap",
