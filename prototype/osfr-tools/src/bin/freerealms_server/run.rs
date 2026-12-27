@@ -188,7 +188,8 @@ impl Supervisor<'_> {
                     self.note()?;
                 }
             }
-            if let Some(address) = self.admin {
+            // Not one that hangs: each question would wait half a minute, and nobody would look after the other worlds.
+            if let Some(address) = self.admin.filter(|_| self.servers[GAME].silent.is_none()) {
                 players.look(self.world, address);
             }
         }
