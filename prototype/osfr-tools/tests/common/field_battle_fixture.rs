@@ -104,6 +104,25 @@ impl Fixture {
         }
     }
 
+    /// `files` (name and text) over a copy of the content that is this fixture's own.
+    pub fn lay_over(&mut self, files: &[(String, String)]) {
+        if files.is_empty() {
+            return;
+        }
+        let content = self.root.join("content");
+        fs::create_dir_all(content.join("fights")).unwrap();
+        for entry in fs::read_dir(&self.content).unwrap() {
+            let entry = entry.unwrap();
+            fs::hard_link(entry.path(), content.join(entry.file_name()))
+                .or_else(|_| fs::copy(entry.path(), content.join(entry.file_name())).map(|_| ()))
+                .unwrap();
+        }
+        for (name, text) in files {
+            fs::write(content.join(name), text).unwrap();
+        }
+        self.content = content;
+    }
+
     pub fn login(&self, gateway: &mut Gateway) -> GatewayOutcome {
         let login = gateway_packets::login_with_version(gateway.state().guid, &self.version);
         gateway.handle_at(&login, 0).unwrap()

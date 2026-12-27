@@ -14,6 +14,8 @@ use osfr_tools::{
     account_store::AccountStore,
     character_store::CharacterState,
     encounter_invite::{self as invite, Reply},
+    game_store::Snapshot,
+    gateway::Gateway,
     identity::{NativeCreation, Resources},
     login,
 };
@@ -97,44 +99,43 @@ impl Rig {
         let battle = field_battle_fixture::u32_field(fight, "id");
         let battles = field_battle_fixture::battles();
         let floor = field_battle_fixture::u32_field(field_battle_fixture::battle(&battles, battle), "required_combat_level");
-        let mut rig = Self::build_with(count, false, battle, BRAWLER, floor.max(12), Some(fight));
+        let files = [(format!("fights/{}.json", fight["id"]), fight.to_string())];
+        let mut rig = Self::build_with(count, false, battle, BRAWLER, floor.max(12), &files, None, &|_, seat| seat.snapshot());
         for guid in PLAYERS[1..count].iter().copied() {
             rig.form_party_of(A, guid);
         }
         rig
     }
 
-    fn build(count: usize, grouped: bool, battle: u32, job: i32, level: u32) -> Self {
-        Self::build_with(count, grouped, battle, job, level, None)
+    /// Two Brawlers without a party who stand at `at`. `files` are laid over the content for this
+    /// rig alone, and `prepare` turns each player's seed session into their save.
+    pub fn duelists(at: [f32; 3], files: &[(String, String)], prepare: &dyn Fn(u64, &mut Gateway) -> Snapshot) -> Self {
+        Self::build_with(2, false, BATTLE, BRAWLER, 0, files, Some(at), prepare)
     }
 
+    fn build(count: usize, grouped: bool, battle: u32, job: i32, level: u32) -> Self {
+        Self::build_with(count, grouped, battle, job, level, &[], None, &|_, seat| seat.snapshot())
+    }
+
+    #[allow(clippy::too_many_arguments)]
     fn build_with(
         count: usize,
         grouped: bool,
         battle: u32,
         job: i32,
         level: u32,
-        fight: Option<&serde_json::Value>,
+        files: &[(String, String)],
+        at: Option<[f32; 3]>,
+        prepare: &dyn Fn(u64, &mut Gateway) -> Snapshot,
     ) -> Self {
         let mut seed = field_battle_fixture::Fixture::new();
-        if let Some(fight) = fight {
-            let content = seed.root.join("content");
-            fs::create_dir_all(content.join("fights")).unwrap();
-            for entry in fs::read_dir(&seed.content).unwrap() {
-                let entry = entry.unwrap();
-                fs::hard_link(entry.path(), content.join(entry.file_name()))
-                    .or_else(|_| fs::copy(entry.path(), content.join(entry.file_name())).map(|_| ()))
-                    .unwrap();
-            }
-            fs::write(content.join(format!("fights/{}.json", fight["id"])), fight.to_string()).unwrap();
-            seed.content = content;
-        }
+        seed.lay_over(files);
         let root = seed.root.join("server");
         fs::create_dir_all(root.join("characters")).unwrap();
         let battles = field_battle_fixture::battles();
-        let marker = field_battle_fixture::position(
-            &field_battle_fixture::battle(&battles, battle)["spawner"]["position"],
-        );
+        let marker = at.unwrap_or_else(|| {
+            field_battle_fixture::position(&field_battle_fixture::battle(&battles, battle)["spawner"]["position"])
+        });
         for guid in PLAYERS[..count].iter().copied() {
             let (mut gateway, _) = seed.session(marker, guid);
             field_battle_fixture::send(&mut gateway, &field_battle_fixture::switch_job(job), 300);
@@ -142,7 +143,7 @@ impl Rig {
                 let command = osfr_tools::chat::local_request(&format!("realm level {level}"));
                 field_battle_fixture::send(&mut gateway, &command, 350);
             }
-            let mut saved = gateway.snapshot();
+            let mut saved = prepare(guid, &mut gateway);
             let profiles = saved.gameplay.as_mut().unwrap().profiles.as_mut().unwrap();
             profiles.unlocked.insert(ARCHER);
             let path = root.join(format!("characters/{guid}.json"));
