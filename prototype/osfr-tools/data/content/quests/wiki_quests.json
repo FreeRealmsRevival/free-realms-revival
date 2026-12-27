@@ -57734,6 +57734,258 @@
         }
       ],
       "enabled": true
+    },
+    {
+      "id": 3958857,
+      "title_string_id": 70843,
+      "intro_text_string_id": 70842,
+      "description_string_id": 70844,
+      "end_text_string_id": 70845,
+      "giver_npc_id": 9500000678,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 70850,
+          "node_type": "quest-water-sample-daybreak",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 70850, 70851: a sample from this waterfall."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The spot in the pool of the falls and the jar are chosen."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 70852,
+          "node_type": "quest-water-sample-ayani",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 70852, 70853: a sample from this waterfall."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The spot in the pool of the falls and the jar are chosen."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 3,
+          "text_string_id": 388735,
+          "node_type": "quest-water-sample-dawning",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388735, 388736: a sample from this waterfall."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The spot in the pool of the falls and the jar are chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 70854,
+          "npc_id": 9500000678,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 70854."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 12,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Twelve coins, as a round of several stops in this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 70842, 70843, 70844, 70845: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958858,
+      "title_string_id": 91195,
+      "intro_text_string_id": 91194,
+      "description_string_id": 91196,
+      "end_text_string_id": 91197,
+      "giver_npc_id": 9500000678,
+      "prerequisite_quest_ids": [
+        3958857
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 91200,
+          "npc_id": 9000000146,
+          "dialogue_string_id": 91204,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 91204
+            },
+            {
+              "text_id": 91206
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 91200, spoken 91204 and 91206."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 91071,
+          "npc_id": 9500000678,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 91071."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 12,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Twelve coins, for the way to Lakeshore and back; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 91194, 91195, 91196, 91197: offer, title, summary and ending."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) After From the Falls. The search at Misty Mountain, of which this text speaks, is marked as not live in the client (91064) and stays out."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958859,
+      "title_string_id": 91279,
+      "intro_text_string_id": 91278,
+      "description_string_id": 91280,
+      "end_text_string_id": 91281,
+      "giver_npc_id": 9500000678,
+      "prerequisite_quest_ids": [
+        3958858
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 91285,
+          "npc_id": 9500000699,
+          "dialogue_string_id": 91296,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 91296
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 91285, spoken 91296."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 91298,
+          "npc_id": 9500000699,
+          "dialogue_string_id": 91299,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 91299
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 91298, spoken 91299."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 91071,
+          "npc_id": 9500000678,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 91071."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 12,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Twelve coins, for the way to Snowhill and back; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 91278, 91279, 91280, 91281: offer, title, summary and ending."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 91288: Little J's fishing bait is the cause."
+        }
+      ],
+      "enabled": true
     }
   ]
 }

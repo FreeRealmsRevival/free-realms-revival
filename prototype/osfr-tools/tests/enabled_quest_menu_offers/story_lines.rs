@@ -796,6 +796,17 @@ fn wugachug_keeps_its_sasparilla_from_the_bixies() {
     }
 }
 
+/// Three falls, a warning for Lakeshore and the bait of Little J, who stays where he is.
+#[test]
+fn embir_finds_what_stinks_in_the_water() {
+    const LITTLE_J: u64 = 9_500_000_699;
+    let fixture = world(gathering::fixture());
+    let mut client = hero(&fixture, 3_958_857, 5);
+    for id in 3_958_857..=3_958_859 {
+        assert_eq!(play(&fixture, &mut client, id, &[LITTLE_J]), [true], "after {id}");
+    }
+}
+
 /// An errand to several people counts each of them once, in any order, and a save in the middle of
 /// Show Promoter from the time of the single counter goes on where it was. The journal has one line
 /// for all of them, and the client hears of no other.

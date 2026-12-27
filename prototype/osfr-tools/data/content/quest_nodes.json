@@ -10071,6 +10071,87 @@
         "placement_y_offset": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
         "drop_table": "(R) Personal quest interaction; no inventory drop."
       }
+    },
+    {
+      "key": "quest-water-sample-daybreak",
+      "name": "Samples",
+      "name_id": 7019,
+      "model_id": 3832,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 12,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen.",
+        "name": "Global.Text 7019.",
+        "name_id": "Global.Text 7019.",
+        "model_id": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen.",
+        "scale": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen.",
+        "interact_range": "(R) As the well water of another errand: the player swims, and the surface is known to a metre or two.",
+        "cursor_id": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-water-sample-ayani",
+      "name": "Samples",
+      "name_id": 7019,
+      "model_id": 3832,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 12,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen.",
+        "name": "Global.Text 7019.",
+        "name_id": "Global.Text 7019.",
+        "model_id": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen.",
+        "scale": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen.",
+        "interact_range": "(R) As the well water of another errand: the player swims, and the surface is known to a metre or two.",
+        "cursor_id": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-water-sample-dawning",
+      "name": "Samples",
+      "name_id": 7019,
+      "model_id": 3832,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 12,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen.",
+        "name": "Global.Text 7019.",
+        "name_id": "Global.Text 7019.",
+        "model_id": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen.",
+        "scale": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen.",
+        "interact_range": "(R) As the well water of another errand: the player swims, and the surface is known to a metre or two.",
+        "cursor_id": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
     }
   ],
   "pools": [
@@ -15777,6 +15858,51 @@
         "zone_definition_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
         "node_type": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
         "max_active_nodes": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-water-sample-daybreak",
+      "zone_definition_id": 1,
+      "node_type": "quest-water-sample-daybreak",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen.",
+        "node_type": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-water-sample-ayani",
+      "zone_definition_id": 1,
+      "node_type": "quest-water-sample-ayani",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen.",
+        "node_type": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-water-sample-dawning",
+      "zone_definition_id": 1,
+      "node_type": "quest-water-sample-dawning",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen.",
+        "node_type": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen.",
         "respawn_seconds": "(R) As the other personal quest nodes."
       }
     }
@@ -38164,6 +38290,57 @@
         "position": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen. Height from the terrain files.",
         "heading": "(R) Unrotated.",
         "zone_definition_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101483,
+      "pool_key": "quest-water-sample-daybreak",
+      "zone_definition_id": 1,
+      "position": [
+        94,
+        35.1,
+        996
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958857: a jar that floats in the pool below the falls; height of the water body in the client's world.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958857: Collect a sample from Daybreak Falls; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101484,
+      "pool_key": "quest-water-sample-ayani",
+      "zone_definition_id": 1,
+      "position": [
+        10,
+        52.4,
+        1326
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958857: a jar that floats in the pool below the falls; height of the water body in the client's world.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958857: Collect a sample from Ayani's Rush; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101485,
+      "pool_key": "quest-water-sample-dawning",
+      "zone_definition_id": 1,
+      "position": [
+        168,
+        44.2,
+        1118
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958857: a jar that floats in the pool below the falls; height of the water body in the client's world.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958857: Collect a sample from Dawning Cascade; spot and body are chosen."
       }
     }
   ]
