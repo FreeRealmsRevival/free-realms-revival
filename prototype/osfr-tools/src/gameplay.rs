@@ -2664,8 +2664,9 @@ impl Gameplay {
             return Ok(Some(out));
         };
         if !payout_fits(&self.inventory, spec) {
+            let items = spec.outputs.iter().map(|output| output.definition_id);
             out.replies.push(chat::system(
-                "Your bag is full. Make room before gathering.",
+                self.inventory.gather_refusal(items, "Your bag is full. Make room before gathering."),
             ));
             return Ok(Some(out));
         }

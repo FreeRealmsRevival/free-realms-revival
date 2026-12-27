@@ -1224,6 +1224,22 @@ fn a_full_bag_refuses_the_start_instead_of_stranding_the_win() {
     }
 }
 
+/// Room in the bag does not help when the world lacks the item, so the player is not sent to make some.
+#[test]
+fn an_unknown_payout_is_not_told_as_a_full_bag() {
+    let fixture = Fixture::new(MINING);
+    let file = fixture.directory.join(mining::CONTENT_FILE);
+    let mut content: Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
+    content["spec"]["outputs"][0]["definition_id"] = json!(9_999_998);
+    fs::write(&file, serde_json::to_vec(&content).unwrap()).unwrap();
+    let mut gateway = fixture.near(fixture.state(true, true));
+    let before = gateway.snapshot();
+    let out = click(&mut gateway, fixture.node.guid, 2_000);
+    assert_eq!(chat_text(&out).trim_end(), "You cannot gather that right now.");
+    assert_eq!(gateway.snapshot(), before);
+    assert!(active(&gateway, MINING).is_none());
+}
+
 #[test]
 fn begin_gather_stamps_the_clock_only_after_begin() {
     for game in GAMES {

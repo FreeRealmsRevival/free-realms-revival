@@ -960,6 +960,16 @@ impl Inventory {
         items.len() <= MAX_REWARD_BUNDLE && self.clone().grant_bundle(0, items).is_ok()
     }
 
+    /// What a player reads when the bag did not take `items`: `full`, unless this world does not know
+    /// one of them. Then no room helps, and the host's log names the item.
+    pub fn gather_refusal(&self, items: impl IntoIterator<Item = i32>, full: &'static str) -> &'static str {
+        let Some(item) = items.into_iter().find(|item| !self.has_definition(*item)) else {
+            return full;
+        };
+        println!("{}", serde_json::json!({"event": "gather_unknown_item", "item": item}));
+        "You cannot gather that right now."
+    }
+
     /// Whether the login 35/37 catalogue already carried this row to the client.
     pub fn definition_was_captured(&self, definition_id: i32) -> bool {
         self.content

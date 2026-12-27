@@ -279,7 +279,8 @@ impl Gameplay {
                     return Ok(refused("Gathering is not available in this campaign."));
                 };
                 if !payout_fits(&self.inventory, spec) {
-                    return Ok(refused("Your bag is full. Make room before gathering."));
+                    let items = spec.outputs.iter().map(|output| output.definition_id);
+                    return Ok(refused(self.inventory.gather_refusal(items, "Your bag is full. Make room before gathering.")));
                 }
                 self.commit_if_changed(|staged| {
                     let mut out = Outcome::default();

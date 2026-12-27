@@ -1310,7 +1310,7 @@ fn settle_catch(
         change.replies.extend(escape(tracked, actor));
         change
             .notices
-            .push("Your bag is full, so the fish got away.");
+            .push(tracked.rewards.inventory.gather_refusal([definition_id], "Your bag is full, so the fish got away."));
         change.changed = true;
         return Ok(());
     };

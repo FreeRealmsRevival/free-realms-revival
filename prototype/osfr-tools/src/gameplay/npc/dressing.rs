@@ -114,7 +114,7 @@ impl Gameplay {
         let grant = [(item, 1)];
         if !self.inventory.has_definition(item) || !self.inventory.accepts_reward_bundle(&grant) {
             out.replies.push(chat::system(
-                "Your bag is full. Make room before gathering.",
+                self.inventory.gather_refusal([item], "Your bag is full. Make room before gathering."),
             ));
             return Ok(Some(out));
         }
