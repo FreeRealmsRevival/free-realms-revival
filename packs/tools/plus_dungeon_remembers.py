@@ -60,14 +60,14 @@ name = {
 def number(id, part, ms):
     return {"id": id, "when": {"every": {"ms": ms, "first_ms": ms - 2000}}, "if": [{"phase": part}, {"health_above": 0}], "do": [
         {"target": {"rule": "nearest"}},
-        {"telegraph": {**say("Catch this. It's an old lock.", "Hold still. You're standing in my light."),
+        {"telegraph": {**say("Catch this. It's an old lock.", "You're in my light. Move!"),
                        "ms": 600, "attack": "trr_number"}}]}
 
 
 def zero(id, part, ms):
     return {"id": id, "when": {"every": {"ms": ms, "first_ms": ms - 4000}}, "if": [{"phase": part}, {"health_above": 0}], "do": [
         {"stance": {"move": "hold"}},
-        {"telegraph": {**say("Something is about to spring open. Stand back!", how="red"), "ms": 400, "attack": "trr_zero"}},
+        {"telegraph": {**say("This one's about to spring open. Get away from me!", how="red"), "ms": 400, "attack": "trr_zero"}},
         {"stance": {"move": "chase", "attack": "trr_swipe", "wait_ms": 4000}}]}
 
 
@@ -100,7 +100,7 @@ kinds = {
              "rank": "dungeon_boss", "boss": True, "scale": 1.7, "max_health": BOSS_HEALTH, "behaviour": melee("trr_swipe", 3.8, 4.5, [
                  {"id": "hello", "when": {"spawned": {"after_ms": 800}}, "once": True, "do": [
                      say("Quiet, please. I'm listening to a lock."),
-                     {**say("Three locks. He can't open them from inside, so he sent me.", how="red"), "wait_ms": 5000}]},
+                     {**say("Three locks. The Overlord can't open them from inside, so he sent me.", how="red"), "wait_ms": 5000}]},
                  # Part one, the first lock: thrown locks, and a burst now and then.
                  number("number", 0, 7000), zero("zero", 0, 16000),
                  # Part two: both come faster, and small constructs help (the fight's script).
@@ -110,7 +110,7 @@ kinds = {
              ] + [
                  {"id": f"count_{n}", "when": {"health_below": {"pct": pct}}, "once": True, "if": [{"health_above": 0}],
                   "do": [{"set": {"invulnerable": True}}, {"phase": {"n": n * 2 - 1}}, {"stance": {"move": "hold"}},
-                         say("There it goes. One lock is open. Keep off, I'm working!", how="red"),
+                         say("There it goes. One lock is open. Stay back, I'm working!", how="red"),
                          {"signal": {"name": f"counting_{n}"}}]}
                  for n, pct in ((1, 66), (2, 33))
              ] + [
@@ -122,15 +122,15 @@ kinds = {
                      # Nothing here waits but the last words: a strong group reaches the next count before the
                      # stun is over, and a late step would undo it.
                      {"phase": {"n": n * 2}}, {"set": {"invulnerable": False}},
-                     say("Who shut that? It took me ages to open that!", how="red"),
+                     say("Who shut that? It took me forever to open!", how="red"),
                      {"status": {"id": "stun", "to": "self", "ms": 6000}},
                      {"stance": {"move": "chase", "attack": "trr_swipe"}},
                      {**say(words, how="red"), "wait_ms": 6000}]}
-                 for n, words in ((1, "Then the second one. Constructs! Hold them off!"),
+                 for n, words in ((1, "Fine. On to the second lock. Constructs! Hold them off!"),
                                   (2, "The last lock. It's only a little rusty. I'll be quick."))
              ] + [
                  {"id": "bye", "when": {"died": {}}, "once": True, "do": [
-                     say("Tell him it was a very good lock.")]},
+                     say("Tell the Overlord it was a very good lock.")]},
              ])},
     "hand": {"definition_id": 3540105, "name": "The Empowered Construct", "name_id": name["hand"], "model_id": 3933, "rank": "boss",
              "boss": True, "scale": 1.9, "behaviour": melee("trr_swipe", 3.2, 4.5, [
@@ -245,7 +245,7 @@ objectives = [
      "speed": 6.0, "radius": 6.0, "primary": True, "follow_text_id": t("I'll show you the way under the palace. You go first, please."),
      "delivered_text_id": t("This is as far as I go. Someone has to guard the way back."),
      "checkpoint": {"at": [-14, 10.6, -243], "heading": [-1, 0, 0]}},
-    {"id": "minutes", "kind": "destroy", "text_id": t("Find the splinters of the seal in the basin"), "target": {"definition": "minute"},
+    {"id": "minutes", "kind": "destroy", "text_id": t("Collect the splinters of the seal in the basin"), "target": {"definition": "minute"},
      "count": len(minutes), "primary": True},
     {"id": "hand", "kind": "defeat", "text_id": t("Defeat the Empowered Construct"), "target": {"actor": "hand"}, "primary": True,
      "checkpoint": {"at": [-62, 18.61, -197], "heading": [-1, 0, 0]}},
@@ -263,8 +263,8 @@ script = [
         tell("I'm a palace guard, so I'm not allowed to be afraid. You go first.", wait=6000)]},
     {"id": "posts_open", "when": {"objective_done": {"id": "wheels"}}, "once": True, "do": [
         {"phase": {"n": 5}},
-        tell("They keep coming! Go to the stones with the arrows!"),
-        tell("Spread out and stand there at the same time. That'll shut the way!", wait=5000)]},
+        tell("They keep coming! Go to the Seal Stones, under the arrows!"),
+        tell("Spread out and stay at the stones together. That'll shut the way in!", wait=5000)]},
     # They come back until the stones are held, and then lie down for good.
     {"id": "wind", "when": {"every": {"ms": 11000, "first_ms": 3000}}, "if": [{"phase": 5}], "max": 5, "do": [
         {"spawn_wave": {"id": "winding"}}]},
@@ -279,8 +279,8 @@ script = [
         {"spawn_wave": {"id": "walk_1"}}]},
     {"id": "down", "when": {"objective_done": {"id": "pim"}}, "once": True, "do": [
         rest("rest_corner"),
-        tell("Take a breath. Six splinters of the seal are down in the basin.", wait=1500),
-        tell("Something big is there. One of you lead it away. The rest, get the splinters!", wait=6500),
+        tell("Pick up the hearts here. Six splinters of the seal are down in the basin.", wait=1500),
+        tell("You can't hurt the big one yet! One of you lead it away. The rest, splinters!", wait=6500),
         {"phase": {"n": 6}}]},
     {"id": "hand_in", "when": {"player_within": {"point": "heights", "m": 24}}, "if": [{"phase": 6}], "once": True, "do": [
         {"wake": {"tag": "actor:hand"}, "wait_ms": 1500}]},
@@ -295,14 +295,14 @@ script = [
     {"id": "hand_out", "when": {"objective_done": {"id": "hand"}}, "once": True, "do": [rest("rest_cave")]},
     # The hounds wait until somebody stands in the bay.
     {"id": "plant", "when": {"objective_done": {"id": "reach_bay"}}, "once": True, "do": [
-        tell("I need my hands for the seal. They're coming from east and west. Split up!", "actor:sprout", wait=1000),
+        tell("I need my hands for the seal. They're coming from both sides. Split up!", "actor:sprout", wait=1000),
         {"phase": {"n": 4}, "wait_ms": 7000}]},
     {"id": "seed_south", "when": {"every": {"ms": 21000, "first_ms": 500}}, "if": [{"phase": 4}], "max": 4, "do": [
         {"spawn_wave": {"id": "seed_south"}}, {"spawn_wave": {"id": "seed_west"}, "wait_ms": 6000}]},
     {"id": "phase_2", "when": {"objective_done": {"id": "seed"}}, "once": True, "do": [
         {"phase": {"n": 2}}, rest("rest_bay"),
-        tell("It's holding. Rest on the way west. Someone's at the locks in the great hall.", "actor:sprout", wait=1500),
-        tell("Nothing hurts him while he picks a lock. Hold the marks together to shut it!", "actor:sprout", wait=8000)]},
+        tell("It's holding. Pick up the hearts, then go to the great hall. Someone's there!", "actor:sprout", wait=1500),
+        tell("You can't hurt him while he picks a lock. Stand on the marks together!", "actor:sprout", wait=8000)]},
     {"id": "council_in", "when": {"player_within": {"point": "heart", "m": 22}}, "if": [{"phase": 2}], "once": True, "do": [
         {"wake": {"tag": "actor:boss"}, "wait_ms": 1500}]},
     # While the boss picks a lock, the script stands at 11 or 12; between and after, at 8 and 9.
@@ -311,12 +311,12 @@ script = [
         tell("The marks! Stand on them, all together!", "actor:sprout", wait=1000)]} for n in (1, 2)),
     *({"id": f"clocks_held_{n}", "when": {"signal": {"name": "held:clocks"}}, "if": [{"phase": 10 + n}], "do": [
         {"phase": {"n": 7 + n}}, {"signal": {"name": "lost_count"}, "on": "actor:boss"},
-        tell("It's shut again! Now!", "actor:sprout", wait=500)]} for n in (1, 2)),
+        tell("It's shut again! Get him now!", "actor:sprout", wait=500)]} for n in (1, 2)),
     {"id": "backwards", "when": {"every": {"ms": 16000, "first_ms": 8000}}, "if": [{"phase": 8}], "max": 5, "do": [
         {"spawn_wave": {"id": "backwards"}}]},
     {"id": "won", "when": {"objective_done": {"id": "council"}}, "once": True, "do": [
         {"phase": {"n": 0}},
-        tell("The seal is holding. Go over the bridge. I felt something there that isn't his.", "actor:sprout", wait=2000)]},
+        tell("The seal is holding. Cross the bridge. Something there isn't the Overlord's.", "actor:sprout", wait=2000)]},
     {"id": "opened", "when": {"objective_done": {"id": "treasure"}}, "once": True, "do": [
         tell("A green shoot, right through solid stone. Its roots still reach us, somewhere.", "actor:sprout")]},
 ]
@@ -348,8 +348,8 @@ fight = {
     "schema_version": 1, "id": FIGHT, "kind": "dungeon",
     "title_id": t("The Seal Under Briarheart"),
     "description_id": t("For one to ten players, best with friends. The Gloam Overlord is sealed away at Briarheart, and someone is picking "
-                        "the locks from outside. Stand at the stones and the marks together, keep Darkthorne safe, and step back "
-                        "when you're warned. If everyone falls, only the room starts over."),
+                        "the locks from outside. Stand at the stones and the marks together, keep Darkthorne safe, and get out of "
+                        "the way when you're warned. If everyone falls, you only start that room over."),
     "icon_id": 674, "difficulty": 5,
     "entry": {"min_combat_level": 18, "starter": {"definition": "door", "at": door_at, "roam": 0}},
     "place": {"zone": 1215, "arena": "bw_briarheart_caverns", "arrive": [-24.54, 25.02, -78.74], "heading": [0.64, 0, -0.77], "fall_below": 0,
@@ -368,7 +368,7 @@ fight = {
         "sprout": {"definition": "sprout", "at": [-88, 15.67, -198]},
         "shoot": {"definition": "shoot", "at": [-226, 18.16, -154]},
         "treasure": {"definition": "chest", "at": [-223, 18.16, -152], "heading": 0.8, "guarded_by": "actor:boss",
-                     "guarded_text_id": t("It won't open while Latchwick is standing.")},
+                     "guarded_text_id": t("It won't open until you beat Latchwick.")},
         **{f"minute_{i + 1}": {"definition": "minute", "at": at, "guarded_by": "actor:clerk"} for i, at in enumerate(minutes)},
         **{f"lever_{i + 1}": {"definition": "lever", "at": at} for i, at in enumerate(levers)},
         **{f"clock_{i + 1}": {"definition": "clock", "at": at} for i, at in enumerate(clocks)},
