@@ -444,12 +444,13 @@ mod tests {
     #[test]
     fn the_notes_of_a_newer_server_are_let_through_and_stay_behind() {
         use osfr_tools::{account::{AccountFlags, SlotPolicy}, account_store::AccountStore};
-        let mut sent = world(&[(PLACES, b"{}"), (WORLD_FORMAT, b"{}"), ("guilds.json", b"{}")]);
+        let mut sent = world(&[(PLACES, b"{}"), (WORLD_FORMAT, b"{}"), ("marketplace.json", b"{}")]);
         let mut store = AccountStore::new();
         store.create_account(sha256(b"local"), AccountFlags::NEW_ACCOUNT, SlotPolicy { max_characters: 6 }).unwrap();
         let path = std::env::temp_dir().join(format!("savesync-notes-{}.json", std::process::id()));
         store.save(&path).unwrap();
-        sent.files[0] = std::fs::read(&path).unwrap();
+        let accounts = Accounts::read(&std::fs::read(&path).unwrap()).unwrap();
+        sent.files[0] = accounts.with_owner_keys(Vec::new()).unwrap();
         std::fs::remove_file(&path).unwrap();
         (sent.header.files[0].size, sent.header.files[0].sha256) = (sent.files[0].len() as u32, hex(&sha256(&sent.files[0])));
         sent.header = sent.header.seal().unwrap();
@@ -459,7 +460,8 @@ mod tests {
         let here = crate::World::open(&root, device, None).unwrap();
         here.import(&sent, crate::Replace::IfNewer).unwrap();
         let there = |name: &str| root.join("state").join(name).exists();
-        assert!(there("guilds.json") && there(accounts::FILE) && !there(PLACES) && !there(WORLD_FORMAT));
+        assert!(there("marketplace.json") && there(accounts::FILE) && !there(PLACES) && !there(WORLD_FORMAT));
+        assert!(crate::world::whole(&root.join("state")).unwrap(), "one cut off at its last step can be finished");
         std::fs::remove_dir_all(&root).unwrap();
     }
 

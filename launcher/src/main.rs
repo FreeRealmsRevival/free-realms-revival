@@ -725,9 +725,9 @@ pub(crate) struct Launcher {
     pending_local: Option<mpsc::Receiver<Result<(Game, Option<Responder>, LocalRealm), String>>>,
     /// Of the start in `pending_local`.
     start_watch: Arc<StartWatch>,
-    /// Seconds until a start goes on that waits for a leftover lock (`own_world::wait_for_left_locks`).
     /// The log of a server that ended badly while PLAY already waited for its end.
     last_unsaved: Arc<std::sync::Mutex<Option<PathBuf>>>,
+    /// Seconds until a start goes on that waits for a leftover lock (`own_world::wait_for_left_locks`).
     lock_wait: Arc<AtomicU64>,
     lock_told: bool,
     /// The player has heard that it takes longer.
