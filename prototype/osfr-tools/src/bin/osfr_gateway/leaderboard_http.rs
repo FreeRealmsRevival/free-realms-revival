@@ -20,6 +20,9 @@ pub(super) const DEADLINE_MS: u64 = 5_000;
 /// (R) Open questions of one address; more of them would take room from the card windows there.
 /// This computer itself is not held to that, as elsewhere.
 pub(super) const PER_ADDRESS: usize = 2;
+/// (R) Pages made in one server step, so that many questions at once can't hold up the game. The
+/// others wait for the next step, the oldest first.
+pub(super) const PER_STEP: usize = 4;
 /// (R) How soon a new name, a ban or a deletion reaches the boards. Reading the accounts is the
 /// one thing that costs time here, so no question ever causes it.
 const REFRESH_MS: u64 = 60_000;

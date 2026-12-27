@@ -398,10 +398,10 @@ impl CardListener {
         });
     }
 
-    /// Answer and close the connections that asked for a High Scores page.
+    /// Answer and close the connections that asked for a High Scores page, a few in each step.
     pub(super) fn answer_questions(&mut self, mut answer: impl FnMut(IpAddr, &[u8], &Leaderboards) -> Vec<u8>) {
         let (events, boards) = (&mut self.events, &self.boards);
-        let mut open = BTreeMap::new();
+        let (mut open, mut answered) = (BTreeMap::new(), 0);
         self.connections.retain_mut(|c| {
             if !c.asks_for_scores() {
                 return true;
@@ -413,6 +413,10 @@ impl CardListener {
                 return false;
             }
             let Some(request) = leaderboard_http::request(&c.inbox) else { return true };
+            if answered == leaderboard_http::PER_STEP {
+                return true;
+            }
+            answered += 1;
             let page = answer(c.peer.ip(), request, boards);
             let _ = c.stream.write_all(&page);
             events.push(c.closed("leaderboard"));
@@ -568,7 +572,9 @@ impl Connection {
             }
         }
         if self.asks_for_scores() {
-            if now_ms.saturating_sub(self.opened_ms) > leaderboard_http::DEADLINE_MS {
+            // A whole question only waits for its turn.
+            let whole = leaderboard_http::request(&self.inbox).is_some();
+            if !whole && now_ms.saturating_sub(self.opened_ms) > leaderboard_http::DEADLINE_MS {
                 return Some("deadline");
             }
             return (self.inbox.len() > leaderboard_http::MAX_REQUEST).then_some("bad_request");
@@ -1280,6 +1286,24 @@ pub(super) mod tests {
         assert_eq!(step(2), ["bad_frame", "too_many_questions"]);
         assert_eq!(step(leaderboard_http::DEADLINE_MS).len(), 2);
         assert_eq!(step(leaderboard_http::DEADLINE_MS + 2)[2..], ["deadline"; 3]);
+    }
+
+    /// Many questions at once are answered a few in each step, and those that wait are not lost.
+    #[test]
+    fn a_step_answers_a_few_questions_and_the_others_wait() {
+        let mut card = CardListener::new(None, String::new(), 0);
+        let mut lines = Vec::new();
+        for ip in 1..=6 {
+            let (mut app, server) = card_line::line();
+            app.write_all(b"GET /leaderboard? HTTP/1.1\r\n\r\n").unwrap();
+            card.admit(Stream::App(server), (Ipv4Addr::new(203, 0, 113, ip), 1).into(), 1);
+            lines.push(app);
+        }
+        for (now, answered) in [(2, 4), (leaderboard_http::DEADLINE_MS + 2, 6)] {
+            card.poll(now, refuse);
+            card.answer_questions(|_, _, _| b"page".to_vec());
+            assert_eq!(closed(&card), vec!["leaderboard"; answered]);
+        }
     }
 
     /// A phone's app plays over a line of its own: no port is open, and either end sees the other
