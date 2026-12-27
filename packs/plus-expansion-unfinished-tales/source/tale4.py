@@ -156,7 +156,7 @@ isle = fight(
         {**HELP, **say("Lukov! It's me. I'm taking you home, and you're not going to argue.")}]},
      {"id": "held", "when": {"signal": {"name": "grip"}}, "do": [
          {**BOSS, "set": {"invulnerable": True}}, {"phase": {"n": 1}},
-         {**say("Nothing can hurt him now! Click Iliya!", "notice_yellow"), "wait_ms": 14000}, {"signal": {"name": "late"}}]},
+         say("Nothing can hurt him now! Click Iliya!", "notice_yellow"), {"signal": {"name": "late"}, "wait_ms": 14000}]},
      {"id": "asked", "when": {"talked": {"tag": "actor:iliya"}}, "cooldown_ms": 1000, "if": GRIP, "do": hum},
      {"id": "by_herself", "when": {"signal": {"name": "late"}}, "if": GRIP, "do": hum}],
     {"definition": "lukov", "at": DOOR, "roam": 0}, 5, level=13, difficulty=5, alone=60, prizes=14105)

@@ -334,13 +334,13 @@
      "say": {
       "text_id": 7488209,
       "how": "notice_yellow"
-     },
-     "wait_ms": 14000
+     }
     },
     {
      "signal": {
       "name": "late"
-     }
+     },
+     "wait_ms": 14000
     }
    ]
   },
