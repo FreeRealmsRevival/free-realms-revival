@@ -804,6 +804,40 @@ fn wugachug_keeps_its_sasparilla_from_the_bixies() {
     }
 }
 
+const WUGACHUG_FARM: [f32; 2] = [64.0, -353.0];
+/// The place the client's text 406919 names for Bran's gummyfruit.
+const LAKESHORE_FIELDS: [f32; 2] = [-797.42, 938.269];
+pub(super) const BRANS_FOOD: u32 = 3_958_873;
+
+impl Client {
+    /// Pick `count` plants of that name near `place`, each of them twice: it counts once.
+    fn pick_plants(&mut self, name: &str, place: [f32; 2], count: usize, picked: impl Fn(&Client) -> u32) {
+        let extras = read_json(&content_dir().join("npc_spawns_extra.json"));
+        let plants: Vec<_> = extras["records"].as_array().unwrap().iter()
+            .filter(|row| row["name"] == name)
+            .map(|row| (serde_json::from_value::<[f32; 3]>(row["position"].clone()).unwrap(), row["spawn_guid"].as_u64().unwrap()))
+            .filter(|(at, _)| (at[0] - place[0]).hypot(at[2] - place[1]) < 25.0)
+            .take(count).collect();
+        assert_eq!(plants.len(), count, "{name} near {place:?}");
+        for (n, (position, plant)) in (1..).zip(plants) {
+            self.at = character_at_for(CHARACTER, 0, position);
+            self.game.update_npc_visibility(&self.at).unwrap();
+            for _ in 0..2 {
+                self.now += 10;
+                self.send(npc_interact(plant)).unwrap();
+                assert_eq!(picked(self), n, "{name} {plant}");
+            }
+        }
+    }
+
+    /// Bran's gummyfruit comes from the plants of Lakeshore Fields, so nobody has to become a Chef.
+    pub(super) fn pick_gummyfruit(&mut self, quest: &RawQuest, i: usize) {
+        assert!(!self.game.state().profiles.unwrap().unlocked.contains(&osfr_tools::harvesting::CHEF_PROFILE_ID));
+        let needed = quest.objectives[i]["quantity"].as_u64().unwrap() as usize;
+        self.pick_plants("Gummyfruit Plant", LAKESHORE_FIELDS, needed, |client| counts(&client.game, quest.id)[i]);
+    }
+}
+
 /// The plants of Wugachug count for the goal, so nobody has to become a Chef for it. One plant
 /// counts once until it has grown back.
 #[test]
@@ -822,21 +856,7 @@ fn choychoy_picked_in_wugachug_counts_without_the_chef_job() {
     state.npc_quests.as_mut().unwrap().quests.get_mut(&QUEST).unwrap().counts[0] = 1;
     client.game = fixture.game(Some(state));
     let picked = |client: &Client| client.game.state().npc_quests.unwrap().quests[&QUEST].counts[1];
-    let extras: serde_json::Value =
-        serde_json::from_slice(&std::fs::read(content_dir().join("npc_spawns_extra.json")).unwrap()).unwrap();
-    let plants: Vec<_> = extras["records"].as_array().unwrap().iter()
-        .filter(|row| row["name"] == "Choychoy Plant").take(4).collect();
-    assert_eq!(plants.len(), 4);
-    for (n, plant) in (1..).zip(plants) {
-        let position = serde_json::from_value(plant["position"].clone()).unwrap();
-        client.at = character_at_for(CHARACTER, 0, position);
-        client.game.update_npc_visibility(&client.at).unwrap();
-        for _ in 0..2 {
-            client.now += 10;
-            client.send(npc_interact(plant["spawn_guid"].as_u64().unwrap())).unwrap();
-            assert_eq!(picked(&client), n);
-        }
-    }
+    client.pick_plants("Choychoy Plant", WUGACHUG_FARM, 4, picked);
 }
 
 /// Three falls, a warning for Lakeshore and the bait of Little J, who stays where he is.
@@ -867,12 +887,6 @@ fn the_people_of_the_gateway_each_have_their_own_tasks() {
     for line in [3_958_861..=3_958_864, 3_958_865..=3_958_867, 3_958_868..=3_958_870,
         3_958_871..=3_958_874, 3_958_875..=3_958_875, 3_958_876..=3_958_877] {
         let mut client = hero(&fixture, *line.start(), 10);
-        if line.contains(&3_958_873) {
-            // Bran's gummyfruit grows on a Chef's farm.
-            let mut state = client.game.state();
-            gathering::train(&mut state, std::iter::once(&shipped().records[&3_958_873]), &fixture);
-            client.game = fixture.game(Some(state));
-        }
         for id in line {
             play(&fixture, &mut client, id, &[]);
         }
@@ -880,7 +894,7 @@ fn the_people_of_the_gateway_each_have_their_own_tasks() {
 }
 
 /// Sirdo calls himself Squirrel Chaser until the player finds a better name for him. The King of
-/// Squirrels, who has the older tasks, stands there from then on. Every answer reaches the end.
+/// Squirrels stands there from then on. Every answer reaches the end.
 #[test]
 fn sirdo_becomes_the_king_of_squirrels() {
     const CHASER: u64 = 9_500_006_078;
