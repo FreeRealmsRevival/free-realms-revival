@@ -9115,6 +9115,35 @@
         "drop_table": "(R) Personal quest interaction; no inventory drop.",
         "show_pickup_effect": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him."
       }
+    },
+    {
+      "key": "quest-draketongue",
+      "name": "Draketongue",
+      "name_id": 417296,
+      "model_id": 931,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 5,
+      "cursor_id": 17,
+      "hide_nameplate": true,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "show_pickup_effect": true,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "name": "Global.Text 417296.",
+        "name_id": "Global.Text 417296.",
+        "model_id": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "scale": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "composite_effect_id": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "interact_range": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "cursor_id": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "hide_nameplate": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "placement_y_offset": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop.",
+        "show_pickup_effect": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac."
+      }
     }
   ],
   "pools": [
@@ -14296,6 +14325,21 @@
         "zone_definition_id": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
         "node_type": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
         "max_active_nodes": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-draketongue",
+      "zone_definition_id": 1226,
+      "node_type": "quest-draketongue",
+      "max_active_nodes": 3,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "zone_definition_id": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "node_type": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
+        "max_active_nodes": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac.",
         "respawn_seconds": "(R) As the other personal quest nodes."
       }
     }
@@ -34315,6 +34359,57 @@
         "position": "(R) Behind Darvon's place, zone_1234.obs floor 8.38.",
         "heading": "(R) Chosen.",
         "zone_definition_id": "(R) Quest 3958761: the captive in Darvon's Descent, drawn for the ninja who looks for him."
+      }
+    },
+    {
+      "id": 101346,
+      "pool_key": "quest-draketongue",
+      "zone_definition_id": 1226,
+      "position": [
+        156,
+        45.2,
+        56
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) On open ground beside the path between two groups of hooligans, height from zone_1226.hgt.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac."
+      }
+    },
+    {
+      "id": 101347,
+      "pool_key": "quest-draketongue",
+      "zone_definition_id": 1226,
+      "position": [
+        90,
+        60.2,
+        62
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) On open ground beside the path between two groups of hooligans, height from zone_1226.hgt.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac."
+      }
+    },
+    {
+      "id": 101348,
+      "pool_key": "quest-draketongue",
+      "zone_definition_id": 1226,
+      "position": [
+        50,
+        65.7,
+        92
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) On open ground beside the path between two groups of hooligans, height from zone_1226.hgt.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958770: the herb for Kazuo, along the way up to Mac."
       }
     }
   ]

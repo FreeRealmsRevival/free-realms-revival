@@ -62,6 +62,16 @@ pub(super) const ROUTES: &[(u32, &[u32])] = &[
     (3_958_759, &[14080]),
     (3_958_760, &[13019]),
     (3_958_761, &[14079, 14079]),
+    (3_958_762, &[14049]),
+    (3_958_763, &[14089]),
+    (3_958_764, &[14086]),
+    (3_958_765, &[14064, 14064]),
+    (3_958_766, &[14095]),
+    (3_958_767, &[13003]),
+    (3_958_768, &[13041]),
+    (3_958_769, &[14021]),
+    (3_958_770, &[13075, 13075]),
+    (3_958_771, &[14043]),
 ];
 /// Enemies that open a fight of their own where they stand: the quest-gated ones of the invaded
 /// Glade, the unmasked one of Seaside, the ninjawugs, and the camps two lines hunt.
@@ -320,13 +330,23 @@ fn nobody_is_stuck_without_kazuo() {
     }
     // Every quest of today's game that starts or ends with Kazuo.
     let mut kept = 0;
-    for (&id, quest) in book.records.iter().filter(|(id, _)| !CAPTURE.contains(id) && book.engine.is_enabled(**id)) {
+    for (&id, quest) in book.records.iter().filter(|(id, _)| *id < CAPTURE.start() && book.engine.is_enabled(**id)) {
         if quest.giver_npc_id == KAZUO || quest.objectives.iter().any(|goal| goal["npc_id"] == KAZUO) {
             assert!(there(&mut captured(3_958_759, 0, Some(id)), KAZUO), "open quest {id}");
             kept += 1;
         }
     }
     assert!(kept >= 11, "{kept}");
+}
+
+/// Rokuro's tasks from the ghosts of the dojo to the cure that fails, then Akari's first.
+#[test]
+fn the_search_for_a_cure_goes_from_the_dojo_to_the_tavern_cellar() {
+    let fixture = world(battles::battle_fixture());
+    let mut client = hero_as(&fixture, 2, 3_958_762, 20);
+    for id in 3_958_762..=3_958_771 {
+        play(&fixture, &mut client, id, &[]);
+    }
 }
 
 /// Who came to the clan's later tasks before the earlier ones were there keeps them, and Kazuo.
@@ -393,8 +413,8 @@ impl Client {
         let id = quest.id;
         let goal = &quest.objectives[i];
         let clear = goal["kind"] == "complete_dungeon";
-        let captive = goal["kind"] == "collect_node";
-        let needed = if clear || captive { 1 } else { goal["count"].as_u64().unwrap() as u32 };
+        let pick_up = goal["kind"] == "collect_node";
+        let needed = if clear { 1 } else { goal[if pick_up { "quantity" } else { "count" }].as_u64().unwrap() as u32 };
         let door = DOORS.entrances.iter().find(|d| d.fight == Some(battle)).unwrap();
         let fight = FIGHTS.iter().find(|f| f.id == battle).unwrap();
         for _ in 0..12 {
@@ -403,12 +423,13 @@ impl Client {
             }
             self.at = character_at_for(CHARACTER, 0, door.at);
             let mut arena = self.enter_battle(quest, i, door.guid, battle).0;
-            if captive {
-                let person = npc_quest_chain::pickups(goal["node_type"].as_str().unwrap()).remove(0);
-                arena.position = person.position;
-                self.now += 100;
-                self.game.update_npc_visibility(&arena).unwrap();
-                send(&mut self.game, &arena, &npc_interact(person.guid), self.now);
+            if pick_up {
+                for thing in npc_quest_chain::pickups(goal["node_type"].as_str().unwrap()) {
+                    arena.position = thing.position;
+                    self.now += 100;
+                    self.game.update_npc_visibility(&arena).unwrap();
+                    send(&mut self.game, &arena, &npc_interact(thing.guid), self.now);
+                }
                 quest_battle::leave(&mut self.game, &arena, &mut self.now);
                 continue;
             }

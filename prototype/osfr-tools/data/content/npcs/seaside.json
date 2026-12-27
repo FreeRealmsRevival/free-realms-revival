@@ -37405,13 +37405,130 @@
               "evidence": "Global.Text 416986, 416987: this offer."
             }
           ]
+        },
+        {
+          "quest_id": 3958762,
+          "title": "Dark Legacy",
+          "title_string_id": 417007,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417006, 417007: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958763,
+          "title": "Tourist Turmoil",
+          "title_string_id": 417019,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417018, 417019: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958764,
+          "title": "A Royal Pain",
+          "title_string_id": 417031,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417030, 417031: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958765,
+          "title": "Dangerous Tides",
+          "title_string_id": 417223,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417222, 417223: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958766,
+          "title": "Rowdy Rebels",
+          "title_string_id": 417237,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417236, 417237: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958767,
+          "title": "A Royal Rescue",
+          "title_string_id": 417249,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417248, 417249: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958768,
+          "title": "Wolves at the Door",
+          "title_string_id": 417261,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417260, 417261: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958769,
+          "title": "Hooligan Hazards",
+          "title_string_id": 417274,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417273, 417274: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958770,
+          "title": "Two Birds with One Stone",
+          "title_string_id": 417287,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417286, 417287: this offer."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
         3958574,
         3958759,
         3958760,
-        3958761
+        3958761,
+        3958762,
+        3958763,
+        3958764,
+        3958765,
+        3958766,
+        3958767,
+        3958768,
+        3958769,
+        3958770
       ],
       "quests_given_text": [
         "The Scroll of the Jade Tiger (418604–10); Rokuro requests the scroll in the Finding the Phoenix close, 418518."

@@ -437,7 +437,7 @@ pub(super) fn fight_step(goal: &serde_json::Value) -> bool {
             | "quest-injured-bixie-q3090002"
             | "quest-wounded-chugawug-q3090032" | "quest-weapon-crate-q3090032"
             | "quest-vale-strange-artifact" | "quest-vale-thirty-point-buck"
-            | "quest-druid-stone-q3958570" | "quest-rare-flower-q3958571" | "quest-lavenders-locker"
+            | "quest-druid-stone-q3958570" | "quest-rare-flower-q3958571" | "quest-lavenders-locker" | "quest-draketongue"
             | "quest-eggs-q3957859" | "quest-spirit-container-q3150024"
             | "quest-mineral-water-q3957980"
             | "quest-shadow-clue-q3110011"
@@ -1262,7 +1262,7 @@ fn check_battles(routes: &[(u32, &[u32])], family: &str) {
 
 impl Client {
     // Only a preceding entry goal may advance on Go, never the kill or clear.
-    fn enter_battle(&mut self, quest: &RawQuest, i: usize, selector: u64, credit: u32) -> (CharacterState, Vec<u32>) {
+    pub(super) fn enter_battle(&mut self, quest: &RawQuest, i: usize, selector: u64, credit: u32) -> (CharacterState, Vec<u32>) {
         let (arena, mut expected) = quest_battle::enter_with_progress(
             &mut self.game, &self.at, selector, quest.id, &mut self.now,
         );
