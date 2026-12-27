@@ -2320,6 +2320,29 @@ fn topsoil_above_the_limit_stays_in_the_bag() {
     assert_eq!((laid.count(), owned(&game, SOIL).len()), (1, 1));
 }
 
+/// All pieces of a character share one save. At the limit nothing leaves the bag; who is above it
+/// still enters, and can take pieces away.
+#[test]
+fn a_piece_above_the_limit_stays_in_the_bag_and_pieces_can_still_be_taken_away() {
+    let limited = |pieces: usize| {
+        let content = farm_content(500);
+        let settings = format!(r#"{{"schema_version":1,"creative_catalog":false,"piece_limit":{pieces}}}"#);
+        fs::write(content.0.join("housing_settings.json"), settings).unwrap();
+        content
+    };
+    let mut game = owning(&limited(usize::MAX), &[SOIL, SOIL]);
+    let bed = updates(&lay_soil(&mut game).replies)[0].instance.guid;
+    let mut game = Gameplay::load(&limited(0).0, Some(game.state())).unwrap();
+    let refused = lay_soil(&mut game);
+    assert!(!refused.changed);
+    let text = refused.replies.iter().find_map(|reply| osfr_tools::chat::broadcast_text(reply));
+    assert!(text.unwrap().contains("place any more items"));
+    assert_eq!(owned(&game, SOIL).len(), 1);
+    assert!(game.handle_in_world(&pickup(bed), &character(), 7_000).unwrap().changed);
+    let soil = owned(&game, SOIL).iter().map(|item| item.1).sum::<u32>();
+    assert_eq!(soil, 2, "picked up");
+}
+
 /// One bed on the free Wilds Farm through the real packets: placed, planted, watered, grown while
 /// the world is closed, and harvested once.
 #[test]

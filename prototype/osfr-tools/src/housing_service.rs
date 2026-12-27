@@ -910,8 +910,8 @@ pub enum StockOperation {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum ServiceError {
-    /// A seed that can't be planted or topsoil that can't be laid, in the player's words.
-    Farm(&'static str),
+    /// A seed that can't be planted or a piece that can't be placed, in the player's words.
+    Refused(&'static str),
     /// The datagram is not a recovered housing request this build can route.
     MalformedRequest(RequestError),
     /// A recovered request whose remaining fields are not decoded; `missing` names them.
@@ -1020,7 +1020,7 @@ impl ServiceError {
     /// message always fits the codec's string bound.
     pub fn denial_message(&self) -> String {
         let text = match self {
-            Self::Farm(text) => text,
+            Self::Refused(text) => text,
             Self::Housing(
                 HousingError::NotPropertyOwner
                 | HousingError::InvalidOwner
@@ -1509,6 +1509,8 @@ pub struct HousingService {
     creative_catalog: bool,
     /// Pictures that are hung upright when they are put on a wall (`creative::upright`). Content.
     upright_models: BTreeSet<i32>,
+    /// `creative::piece_limit`; content too.
+    piece_limit: usize,
     /// The farm table; content too. `None` without `farm.json`.
     farm: Option<Arc<crate::farm::FarmContent>>,
 }
@@ -1527,6 +1529,7 @@ impl HousingService {
             foreign: BTreeMap::new(),
             creative_catalog: false,
             upright_models: BTreeSet::new(),
+            piece_limit: creative::PIECE_LIMIT,
             farm: None,
         }
     }
@@ -1553,6 +1556,27 @@ impl HousingService {
     pub fn with_upright_models(mut self, models: BTreeSet<i32>) -> Self {
         self.upright_models = models;
         self
+    }
+
+    pub fn with_piece_limit(mut self, pieces: usize) -> Self {
+        self.piece_limit = pieces;
+        self
+    }
+
+    /// Refuse a piece above `piece_limit`, or topsoil above the farm's own limit, before anything is
+    /// taken from the bag. Pieces that already stand are never touched.
+    fn room_for(&self, definition: i32) -> Result<(), ServiceError> {
+        let lots = self.state().lots;
+        if lots.iter().map(|lot| lot.fixtures.len()).sum::<usize>() >= self.piece_limit {
+            return Err(ServiceError::Refused("You can't place any more items. Put some away first."));
+        }
+        let farm = self.farm.as_ref().filter(|farm| farm.soil_fixture == definition);
+        let soil = lots.iter().flat_map(|lot| &lot.fixtures);
+        let soil = soil.filter(|piece| piece.fixture_definition_id == definition).count();
+        if farm.is_some_and(|farm| soil >= farm.soil_limit) {
+            return Err(ServiceError::Refused("You can't lay any more topsoil. Take some away first."));
+        }
+        Ok(())
     }
 
     /// The item a catalog selector names, while the catalog is on.
