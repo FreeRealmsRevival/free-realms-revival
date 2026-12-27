@@ -10,7 +10,7 @@ use crate::{
     actor::{WALK_SPEED, stand},
     feature::{Entry, Feature, Game},
     ground,
-    hud::{Rect, WHITE},
+    hud::Rect,
     icons::Icon,
     library::Library,
     ui::{Spot, Ui},
@@ -572,7 +572,7 @@ impl Feature for Mounts {
         const HIGH: f32 = 56.0;
         let body = ui.window("Rides", Vec2::new(520.0, 380.0));
         if self.rides.is_empty() {
-            ui.paragraph(body, WHITE, "You don't have a ride yet. Look for one in shops and chests.");
+            ui.empty(body, &Icon::file("icon_category_mounts_128.dds"), "You don't have a ride yet. Look for one in shops and chests.");
             return;
         }
         let mut chosen = None;

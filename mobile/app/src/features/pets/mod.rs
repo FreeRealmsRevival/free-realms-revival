@@ -413,7 +413,7 @@ impl Pets {
     fn list(&mut self, game: &mut Game, ui: &mut Ui) {
         let body = ui.window("Pets", Vec2::new(520.0, 380.0));
         if self.pets.is_empty() {
-            ui.paragraph(body, WHITE, "You don't have a pet yet. Visit a pet shop or an adoption center to get one!");
+            ui.empty(body, &Icon::file("icon_ui_gamedock_pets.dds"), "You don't have a pet yet. Visit a pet shop or an adoption center to get one!");
             return;
         }
         let mut opened = None;

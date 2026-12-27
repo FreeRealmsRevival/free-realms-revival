@@ -6,7 +6,7 @@ mod opening;
 mod signs;
 
 use crate::{
-    classic::{self, Socket},
+    classic::{self, Socket, window::Frame},
     feature::{Entry, Feature, Game},
     fonts::Face,
     hud::{GOLD, Rect, WHITE},
@@ -305,7 +305,8 @@ impl Quests {
                 (title(name), words(end.text), Vec::new(), Some(&end.reward), "Thanks!", None)
             }
         };
-        let mut body = ui.window(&head, Vec2::new(560.0, 380.0));
+        let look = if matches!(self.cards.front(), Some(Card::End(_))) { Frame::Stars } else { Frame::Vine };
+        let mut body = ui.window_in(&look, &head, Vec2::new(560.0, 380.0));
         let mut foot = body.bottom(ROW);
         body.bottom(GAP);
         let wide = body.size().x - 8.0;

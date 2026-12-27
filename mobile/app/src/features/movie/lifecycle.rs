@@ -9,6 +9,7 @@
 //! Races and derbies have result windows of their own ([`own_result`]): their features show them and
 //! send `minigame::close(&offer)` when the player closes them.
 use crate::{
+    classic::window::Frame,
     feature::Game,
     fonts::Face,
     hud::{GOLD, Rect, WHITE},
@@ -539,7 +540,8 @@ impl Run {
     fn result(&mut self, game: &mut Game, ui: &mut Ui) {
         let Some(over) = &self.over else { return game.close(RESULT) };
         let (id, instead) = if over.won { (YOU_WIN, "You win!") } else { (YOU_LOSE, "You lose") };
-        let mut body = ui.window(&words(id, instead), Vec2::new(680.0, 440.0));
+        let look = if over.won { Frame::Stars } else { Frame::Vine };
+        let mut body = ui.window_in(&look, &words(id, instead), Vec2::new(680.0, 440.0));
         let foot = body.bottom(ROW);
         body.bottom(GAP);
         let mut prizes = Prizes::new(&self.offer.prizes);

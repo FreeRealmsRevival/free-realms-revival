@@ -85,7 +85,7 @@ pub fn framed(ui: &mut Ui, frame: &Frame, rect: Rect, title: &str) -> (Rect, boo
             let part = |from: f32, to: f32, edges| cut([size; 2], [from, 0.0], [to, size], edges);
             piece(ui, left, file, part(0.0, half, [side[0], half, side[1], half]), high / size, SUNKEN);
             piece(ui, far, file, part(half, size, [side[1], half, side[0], half]), high / size, SUNKEN);
-            let (at, wide) = if crest { (0.052, 0.062) } else { (0.075, 0.12) };
+            let (at, wide) = if crest { (0.052, 0.075) } else { (0.075, 0.12) };
             ui.icon(Rect::around(vec2(rect.center().x, rect.min.y + at * high), Vec2::splat(wide * high)), icon);
             let mut body = Rect { min: rect.min + vec2(0.035 * high, 0.125 * high), max: rect.max - vec2(0.035 * high, 0.06 * high) };
             let closed = cross(ui, vec2(rect.max.x - 24.0, rect.min.y + 0.125 * high + 6.0));
@@ -235,6 +235,43 @@ pub fn stall(ui: &mut Ui, rect: Rect, title: &str, coins: &str) -> (Rect, Stall,
     words.left(GAP);
     ui.line(words, Face::Title, 20.0, GOLD, title, 0.5);
     (body, Stall { slot, ball, upper, lower }, closed)
+}
+
+/// The card of a knockout (`revive_window.gfx`): the star at the left, and at the right how many seconds are left
+/// in the red figures. Gives the room for a line under those.
+pub fn knocked(ui: &mut Ui, rect: Rect, seconds: u32) -> Rect {
+    const FIGURES: [&str; 10] = [
+        "img15856839133268379974.dds", "img10402162798671336188.dds", "img5336805997058227517.dds",
+        "img7229728279042565404.dds", "img14379508164484403121.dds", "img6247700370988294255.dds",
+        "img1489290626754153257.dds", "img2662856352306425304.dds", "img14818416694187810609.dds",
+        "img2430712793664973843.dds",
+    ];
+    ui.block(rect);
+    let high = rect.size().y;
+    stretched(ui, rect, "img9369384745950317715.dds", false);
+    let mut dark = Rect { min: rect.min + vec2(rect.size().x * 0.53, 0.09 * high), max: rect.max - vec2(rect.size().x * 0.08, 0.13 * high) };
+    let star = Rect { min: rect.min + vec2(rect.size().x * 0.02, 0.05 * high), max: vec2(dark.min.x + 4.0, rect.max.y - 0.07 * high) };
+    stretched(ui, star, "img10927258211047145647.dds", false);
+    let em = high * 0.155;
+    for (line, i) in ["You Got", "Knocked", "Out!"].into_iter().zip([-1.0, 0.0, 1.0]) {
+        let at = Rect::around(star.center() + vec2(0.0, i * em * 1.05), vec2(star.size().x, em * 1.1));
+        ui.line(at, Face::Title, em, WHITE, line, 0.5);
+    }
+    dark.top(4.0);
+    ui.line(dark.top(high * 0.15), Face::Title, high * 0.12, WHITE, "Recover in", 0.5);
+    let line = dark.bottom(20.0);
+    let side = dark.size().y.min(high * 0.42);
+    let ball = Rect::around(dark.center(), Vec2::splat(side));
+    stretched(ui, ball, "img6779498344459903214.dds", false);
+    let figures = seconds.min(99).to_string();
+    let wide = side * 0.40;
+    let first = ball.center().x - wide * (figures.len() as f32 - 1.0) * 0.5;
+    for (digit, i) in figures.bytes().zip(0u8..) {
+        let at = vec2(first + wide * f32::from(i), ball.center().y);
+        stretched(ui, Rect::around(at, Vec2::splat(side * 0.62)), FIGURES[usize::from(digit - b'0')], false);
+    }
+    ui.word(&figures);
+    line
 }
 
 /// The places of the oval card: its slot, the ball at its corner, the dark panel under the slot, and what is below.
