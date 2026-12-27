@@ -156,7 +156,7 @@ impl Circle {
                 let mut near: Vec<_> = near.map(|one| (one.feet.distance(game.player.feet), one)).collect();
                 near.sort_by(|a, b| a.0.total_cmp(&b.0));
                 rows.extend(near.iter().map(|(_, one)| (one.actor.guid, one.actor.name.clone(), "near")));
-                "No other player is near you."
+                "No other player is near you. Friends and groups can be asked by name from anywhere: see the tabs above."
             }
             1 => {
                 rows.extend(self.friends.iter().map(|one| (one.guid, one.name.whole(), if one.online { "here" } else { "away" })));
@@ -179,6 +179,13 @@ impl Circle {
         };
         if rows.is_empty() {
             ui.paragraph(body, FAINT, empty);
+        } else if self.tab != 3 {
+            // Beside a short list there is room to say what can be done with it.
+            const HELP: &str = "Tap a name to whisper, trade, or see what they wear.";
+            let high = ui.measure(body.size().x, HELP);
+            if rows.len() as f32 * (ROW + 2.0) + high + GAP < body.size().y {
+                ui.paragraph(body.bottom(high), FAINT, HELP);
+            }
         }
         ui.list("social.people", body, rows.len(), ROW + 2.0, |ui, i, row| {
             let (guid, name, what) = &rows[i];

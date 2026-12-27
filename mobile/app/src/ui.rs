@@ -13,7 +13,7 @@
 //! of drawing without its feature noticing.
 use crate::{
     fonts::Face,
-    hud::{Color, GOLD, Hud, Layer, RIM, ROUND, Rect, WHITE},
+    hud::{Color, GOLD, Hud, Layer, ROUND, Rect, WHITE},
     icons::{Icon, Icons, Picture},
     input::{Disc, Phase, Screen, Touch},
     look::{self, Plate},
@@ -26,7 +26,9 @@ pub const ROW: f32 = 44.0;
 pub const GAP: f32 = 8.0;
 pub const TEXT: f32 = 14.0;
 const TITLE: f32 = 22.0;
-pub const FAINT: Color = [1.0, 1.0, 1.0, 0.78];
+pub const FAINT: Color = [0.88, 0.94, 1.0, 0.95];
+/// The letters of names in lists.
+const NAMES: f32 = 15.5;
 /// (R) The most letters of a paragraph; the client's longest texts have about 2,000.
 const PARAGRAPH: usize = 4000;
 /// (R) A finger that moves less than this taps.
@@ -604,9 +606,7 @@ impl<'a> Ui<'a> {
         let size = if self.compact() && size.y >= LIST { size.max(safe.size() * 0.9) } else { size };
         let frame = Rect::around(safe.center(), size.min(safe.size()));
         self.panel(frame);
-        let mut body = frame.shrink(12.0);
-        // The rim is thicker there.
-        body.bottom(6.0);
+        let mut body = look::inside(frame);
         let mut head = body.top(ROW);
         body.top(GAP);
         let back = head.left(ROW);
@@ -671,12 +671,17 @@ impl<'a> Ui<'a> {
         })
     }
 
-    /// A row of a list: a picture, words, and something at the right, which has its room first: a name
-    /// that is too long beside it is cut.
+    /// A row of a list: a picture, words on one line or two, and something at the right, which has its room
+    /// first.
     pub fn item(&mut self, rect: Rect, icon: Option<&Icon>, label: &str, right: &str) -> bool {
+        self.choice(rect, icon, label, right, false)
+    }
+
+    /// The same in a list where one is chosen.
+    pub fn choice(&mut self, rect: Rect, icon: Option<&Icon>, label: &str, right: &str, chosen: bool) -> bool {
         self.touch(rect, label, |ui, down| {
-            look::row(ui, Rect { max: rect.max - Vec2::new(0.0, 3.0), ..rect }, down);
-            let mut rest = rect.shrink(4.0);
+            look::row(ui, Rect { max: rect.max - Vec2::new(0.0, 3.0), ..rect }, chosen, down);
+            let mut rest = Rect { min: rect.min + 4.0, max: rect.max - Vec2::new(4.0, 7.0) };
             if let Some(icon) = icon {
                 let side = rest.size().y;
                 let place = rest.left(side);
@@ -687,20 +692,46 @@ impl<'a> Ui<'a> {
             if !right.is_empty() {
                 /// (R) What stands at the right leaves the name at least this share.
                 const NAME: f32 = 0.4;
-                let wide = ui.hud.width(Face::Body, TEXT, right).ceil().min(rest.size().x * (1.0 - NAME));
+                let wide = ui.hud.width(Face::Title, NAMES, right).ceil().min(rest.size().x * (1.0 - NAME));
                 let end = rest.right(wide);
-                rest.right(2.0 * GAP);
-                ui.line(end, Face::Body, TEXT, GOLD, right, 1.0);
+                rest.right(GAP);
+                ui.line(end, Face::Title, NAMES, if chosen { WHITE } else { GOLD }, right, 1.0);
             }
-            ui.text(rest, WHITE, label);
+            ui.two_lines(rest, Face::Title, NAMES, WHITE, label);
         })
+    }
+
+    /// One of a few choices that stand side by side, as tabs do.
+    pub fn pick(&mut self, rect: Rect, label: &str, chosen: bool) -> bool {
+        look::button(self, rect, if chosen { Plate::Blue } else { Plate::Quiet }, label)
+    }
+
+    /// A name on one line, or on two; smaller where it needs more than that.
+    pub fn two_lines(&mut self, mut rect: Rect, face: Face, em: f32, color: Color, text: &str) {
+        let wide = rect.size().x;
+        if self.hud.width(face, em, text) <= wide {
+            return self.line(rect, face, em, color, text, 0.0);
+        }
+        let fits = |ui: &Self, em: f32| {
+            let lines = ui.hud.wrap(face, em, text, wide);
+            lines.len() <= 2 && look::whole(&lines, text)
+        };
+        let em = [em.min(TEXT), 12.0].into_iter().find(|em| fits(self, *em)).unwrap_or(11.0);
+        let lines = self.hud.wrap(face, em, text, wide);
+        let Some((first, others)) = lines.split_first() else { return };
+        if others.is_empty() || !look::whole(&lines, text) {
+            return self.line(rect, face, em, color, text, 0.0);
+        }
+        let high = rect.size().y * 0.5;
+        self.line(rect.top(high), face, em, color, first, 0.0);
+        self.line(rect, face, em, color, &others.join(" "), 0.0);
     }
 
     /// A round button for the world, such as an ability; `wait` is the share of its cooldown left.
     pub fn round(&mut self, disc: Disc, icon: Option<&Icon>, label: &str, wait: f32) -> bool {
         let rect = Rect::around(disc.center, Vec2::splat(disc.radius * 2.0));
         self.touch(rect, label, |ui, down| {
-            ui.hud.disc(disc, if down { [0.04, 0.13, 0.28, 0.85] } else { ROUND }, 0.0);
+            ui.hud.knob(disc, if down { [0.04, 0.13, 0.28, 0.85] } else { ROUND });
             match icon {
                 Some(icon) => ui.icon(rect.shrink(disc.radius * 0.25), icon),
                 None => ui.line(rect.shrink(6.0), Face::Title, 15.0, WHITE, label, 0.5),
@@ -708,7 +739,6 @@ impl<'a> Ui<'a> {
             if wait > 0.0 {
                 ui.hud.disc(Disc { radius: disc.radius * wait.min(1.0), ..disc }, [0.0, 0.0, 0.0, 0.65], 0.0);
             }
-            ui.hud.disc(disc, RIM, 2.5);
         })
     }
 
@@ -718,7 +748,7 @@ impl<'a> Ui<'a> {
         for (i, name) in names.iter().enumerate() {
             let tab = rest.left(wide);
             let tab = Rect { max: tab.max - Vec2::new(4.0, 0.0), ..tab };
-            if look::button(self, tab, if i == *chosen { Plate::Blue } else { Plate::Quiet }, name) {
+            if self.pick(tab, name, i == *chosen) {
                 *chosen = i;
             }
         }
@@ -751,6 +781,15 @@ impl<'a> Ui<'a> {
         let top = Vec2::new(rect.min.x, rect.min.y - offset);
         let wide = rect.size().x - if most > 0.0 { 8.0 } else { 0.0 };
         draw(self, Rect::new(top, Vec2::new(wide, high)));
+        // A soft edge where there is more, on a panel, whose colour is known.
+        if most > 0.0 && self.memory.panels.iter().any(|(layer, panel)| *layer == self.layer && panel.overlap(&clip) == clip) {
+            /// (R)
+            const SOFT: f32 = 22.0;
+            let ([r, g, b, _], edge) = (look::FADE, Rect { max: Vec2::new(clip.max.x - 8.0, clip.max.y), ..clip });
+            let (above, below) = ((offset / SOFT).min(1.0), ((most - offset) / SOFT).min(1.0));
+            self.hud.fade(edge.clone().top(SOFT), [r, g, b, above], [r, g, b, 0.0]);
+            self.hud.fade(edge.clone().bottom(SOFT), [r, g, b, 0.0], [r, g, b, below]);
+        }
         if most > 0.0 {
             let bar = (rect.size().y * rect.size().y / high).max(20.0);
             let y = rect.min.y + (rect.size().y - bar) * offset / most;

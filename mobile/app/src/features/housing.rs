@@ -732,13 +732,18 @@ impl Housing {
 
     /// The buttons for the chosen piece.
     fn tools(&mut self, game: &mut Game, ui: &mut Ui) {
-        const NAMES: [&str; 5] = ["< Turn", "Turn >", "Up", "Down", "Take"];
-        const WIDE: f32 = 62.0;
+        const NAMES: [&str; 5] = ["Left", "Right", "Up", "Down", "Take"];
         let Some((id, one)) = self.chosen() else { return };
-        let mut row = ui.slot(Edge::Bottom, Vec2::new(5.0 * (WIDE + GAP) - GAP, ROW));
+        // On a small phone the row fits between the stick and the action's button.
+        let (stick, act) = (ui.screen.stick_rest(), ui.screen.act());
+        let free = act.center.x - act.radius - stick.center.x - stick.radius - 2.0 * GAP;
+        let wide = ((free + GAP) / 5.0 - GAP).clamp(48.0, 62.0);
+        let mut row = ui.slot(Edge::Bottom, Vec2::new(5.0 * (wide + GAP) - GAP, ROW));
+        let over = (row.max.x - (act.center.x - act.radius - GAP)).max(0.0);
+        (row.min.x, row.max.x) = (row.min.x - over, row.max.x - over);
         let mut pressed = None;
         for (i, name) in NAMES.iter().enumerate() {
-            if ui.button(row.left(WIDE), name) {
+            if ui.button(row.left(wide), name) {
                 pressed = Some(i);
             }
             row.left(GAP);

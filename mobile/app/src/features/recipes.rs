@@ -1,6 +1,6 @@
 //! The recipe window: what the player can make, and whether the parts are in the bag. It opens at a
 //! crafting station, and from the menu to look things up. The crafting games are the movies'.
-use super::bag::{note, row, side_window, with};
+use super::bag::{note, side_window, with};
 use crate::{
     feature::{Entry, Feature, Game},
     fonts::Face,
@@ -114,12 +114,12 @@ impl Feature for Recipes {
             ui.list("recipes.parts", side, recipe.parts.len(), ROW, |ui, i, place| {
                 let part = recipe.parts[i];
                 let have = format!("{} of {}", self.items.owned(part.item), part.count);
-                row(ui, place, Some(&Icon::item(part.icon, part.tint, 0)), &name(part.name), &have);
+                ui.item(place, Some(&Icon::item(part.icon, part.tint, 0)), &name(part.name), &have);
             });
         }
         ui.list(&format!("recipes.{station}"), body, rows.len(), ROW, |ui, i, place| {
             let right = if enough(&self.items, rows[i]) { "ready" } else { "" };
-            if row(ui, place, Some(&Icon::item(rows[i].icon, rows[i].tint, 0)), &name(rows[i].name), right) {
+            if ui.choice(place, Some(&Icon::item(rows[i].icon, rows[i].tint, 0)), &name(rows[i].name), right, self.chosen == Some(rows[i].id)) {
                 self.chosen = Some(rows[i].id);
             }
         });

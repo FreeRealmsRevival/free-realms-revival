@@ -215,10 +215,19 @@ impl Hud {
         self.quad([disc.center - r, disc.center + r], [-Vec2::ONE, Vec2::ONE], color, shape, None);
     }
 
+    /// A round thing over the world, which shows through it: a dark edge, a bright rim and a shine.
+    pub fn knob(&mut self, disc: Disc, color: Color) {
+        self.disc(Disc { radius: disc.radius + 1.5, ..disc }, [0.01, 0.05, 0.12, 0.55], 4.0);
+        self.disc(disc, color, 0.0);
+        // Its edge is as soft as it is wide, so it looks like light and not like another disc.
+        let (at, r) = (disc.center - Vec2::new(0.0, disc.radius * 0.28), Vec2::splat(disc.radius * 0.70));
+        self.quad([at - r, at + r], [-Vec2::ONE, Vec2::ONE], [1.0, 1.0, 1.0, 0.26], [0.0, 1.0, 0.0], None);
+        self.disc(disc, RIM, 2.5);
+    }
+
     /// A round button.
     pub fn button(&mut self, disc: Disc, label: &str) {
-        self.disc(disc, ROUND, 0.0);
-        self.disc(disc, RIM, 2.5);
+        self.knob(disc, ROUND);
         let wide = self.width(Face::Title, 1.0, label).max(0.1);
         self.label(disc.center, Face::Title, 16.0f32.min(disc.radius * 1.6 / wide), [1.0, 1.0, 1.0, 0.9], label);
     }
@@ -265,6 +274,16 @@ impl Hud {
     /// A text around a point, as wide as it needs.
     pub fn centered(&mut self, at: Vec2, size: f32, color: Color, text: &str) {
         self.label(at, Face::Bold, size * EM, color, text);
+    }
+
+    /// A box that goes from one colour at its top to another one at its bottom.
+    pub fn fade(&mut self, rect: Rect, top: Color, bottom: Color) {
+        let from = self.layer.vertices.len();
+        self.rect(rect, top);
+        // In the order of `quad`: two corners above and one below, then the other way round.
+        for (vertex, low) in self.layer.vertices[from..].iter_mut().zip([false, false, true, true, false, true]) {
+            vertex.color = if low { bottom } else { top };
+        }
     }
 
     pub fn rect(&mut self, rect: Rect, color: Color) {
@@ -360,9 +379,8 @@ impl Hud {
     pub fn controls(&mut self, screen: &Screen, input: &Input, act: &str) {
         let rest = screen.stick_rest();
         let (center, offset) = input.stick().unwrap_or((rest.center, Vec2::ZERO));
-        self.disc(Disc { center, radius: STICK_RADIUS }, ROUND, 0.0);
-        self.disc(Disc { center, radius: STICK_RADIUS }, RIM, 2.5);
-        self.disc(Disc { center: center + offset, radius: 24.0 }, [1.0, 1.0, 1.0, 0.7], 0.0);
+        self.knob(Disc { center, radius: STICK_RADIUS }, ROUND);
+        self.knob(Disc { center: center + offset, radius: 25.0 }, [0.55, 0.76, 0.98, 0.65]);
         if input.buttons() {
             self.button(screen.jump(), "JUMP");
             self.button(screen.act(), act);

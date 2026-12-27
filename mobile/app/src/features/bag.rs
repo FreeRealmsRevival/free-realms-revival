@@ -170,7 +170,7 @@ impl Bag {
                 Some(stack) => (self.items.name(stack.item), Some(icon(&self.items, stack.item, stack.tint))),
                 None => ("Nothing".into(), None),
             };
-            if self::row(ui, row, icon.as_ref(), &name, &place) && worn.is_some() {
+            if ui.item(row, icon.as_ref(), &name, &place) && worn.is_some() {
                 self.chosen = worn.map(|stack| stack.id);
             }
         });
@@ -279,7 +279,7 @@ pub(super) fn side_window_for(ui: &mut Ui, title: &str, money: &str) -> (Rect, R
     free.max.x = frame.min.x;
     ui.cover(Rect { min: Vec2::ZERO, max: ui.screen.size });
     ui.panel(frame);
-    let mut body = frame.shrink(12.0);
+    let mut body = look::inside(frame);
     let mut head = body.top(ROW);
     body.top(GAP);
     let back = head.left(ROW);
@@ -303,39 +303,6 @@ pub(super) fn thousands(number: u32) -> String {
     out
 }
 
-/// A row of a list as [`Ui::item`] draws it, but a long name takes two lines and stays clear of what
-/// is at the right.
-pub(super) fn row(ui: &mut Ui, rect: Rect, icon: Option<&Icon>, name: &str, right: &str) -> bool {
-    let pressed = ui.tile(rect, None, 0, false, name);
-    let mut rest = rect.shrink(4.0);
-    if let Some(icon) = icon {
-        let side = rest.size().y;
-        ui.icon(rest.left(side), icon);
-    }
-    rest.left(GAP);
-    let wide = ui.hud.width(Face::Body, TEXT, right);
-    let end = rest.right(wide + GAP);
-    rest.right(GAP);
-    ui.text(end, GOLD, right);
-    two_lines(ui, rest, Face::Body, TEXT, WHITE, name);
-    pressed
-}
-
-/// A name on one line, or on two; smaller where it needs more than that.
-fn two_lines(ui: &mut Ui, mut rect: Rect, face: Face, em: f32, color: Color, text: &str) {
-    let wide = rect.size().x;
-    if ui.hud.width(face, em, text) <= wide {
-        return ui.line(rect, face, em, color, text, 0.0);
-    }
-    let fits = |ui: &Ui, em: f32| ui.hud.wrap(face, em, text, wide).len() <= 2;
-    let em = [em.min(TEXT), 12.0].into_iter().find(|em| fits(ui, *em)).unwrap_or(11.0);
-    let lines = ui.hud.wrap(face, em, text, wide);
-    let Some((first, others)) = lines.split_first() else { return };
-    let high = rect.size().y * 0.5;
-    ui.line(rect.top(high), face, em, color, first, 0.0);
-    ui.line(rect, face, em, color, &others.join(" "), 0.0);
-}
-
 /// A sentence at the bottom of the room, over as many lines as it needs.
 pub(super) fn note(ui: &mut Ui, body: &mut Rect, color: Color, text: &str) {
     let high = ui.measure(body.size().x, text);
@@ -351,7 +318,7 @@ pub(super) fn describe(ui: &mut Ui, body: &mut Rect, items: &Items, what: &Defin
     let color = RARITY[usize::try_from(what.rarity).unwrap_or(0).min(3)];
     let name = items.name(what.id);
     let high = if ui.hud.width(Face::Bold, 16.0, &name) > head.size().x { 32.0 } else { 26.0 };
-    two_lines(ui, head.top(high), Face::Bold, 16.0, color, &name);
+    ui.two_lines(head.top(high), Face::Bold, 16.0, color, &name);
     let mut facts = Vec::new();
     if let Some(place) = text(slot::name(what.slot)) {
         facts.push(place);

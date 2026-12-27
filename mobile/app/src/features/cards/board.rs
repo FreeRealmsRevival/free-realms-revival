@@ -17,7 +17,7 @@ use fr_assets::tcg::Kind;
 use glam::Vec2;
 use std::sync::Arc;
 
-const TABLE: Color = [0.05, 0.13, 0.20, 1.0];
+const TABLE: [Color; 2] = [[0.15, 0.24, 0.39, 1.0], [0.05, 0.10, 0.19, 1.0]];
 const PLACE: Color = [1.0, 1.0, 1.0, 0.07];
 /// Under dark words.
 const SHEET: Color = [0.93, 0.89, 0.80, 1.0];
@@ -151,7 +151,7 @@ impl Table {
     /// Give up now? True once the player said so.
     pub fn draw(&mut self, ui: &mut Ui, data: &mut Data, testing: bool) -> bool {
         let screen = Rect { min: Vec2::ZERO, max: ui.screen.size };
-        ui.hud.rect(screen, TABLE);
+        ui.hud.fade(screen, TABLE[0], TABLE[1]);
         ui.cover(screen);
         let mut rest = ui.safe();
         let size = rest.size();
@@ -584,7 +584,7 @@ impl Table {
     fn first_hand(&mut self, ui: &mut Ui, data: &mut Data) {
         let safe = ui.safe();
         ui.panel(safe);
-        let mut room = safe.shrink(12.0);
+        let mut room = crate::look::inside(safe);
         self.title(ui, &mut room, "Your first cards");
         let mut buttons = room.bottom(ROW);
         room.bottom(GAP);
@@ -608,7 +608,7 @@ impl Table {
     fn ask(&mut self, ui: &mut Ui, data: &mut Data, ask: &Ask) {
         let safe = ui.safe();
         ui.panel(safe);
-        let mut room = safe.shrink(12.0);
+        let mut room = crate::look::inside(safe);
         self.title(ui, &mut room, &ask.what);
         let mut buttons = room.bottom(ROW);
         room.bottom(GAP);
@@ -730,7 +730,7 @@ impl Table {
     fn stock(&mut self, ui: &mut Ui, data: &mut Data) {
         let safe = ui.safe();
         ui.panel(safe);
-        let mut room = safe.shrink(12.0);
+        let mut room = crate::look::inside(safe);
         let mut head = room.top(ROW);
         let close = head.right(110.0);
         ui.line(head, Face::Title, 20.0, GOLD, "Inventories", 0.0);

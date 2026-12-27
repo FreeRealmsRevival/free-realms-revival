@@ -86,7 +86,7 @@ impl Feature for Licences {
         let side = body.left(body.size().x * 0.3);
         body.left(GAP);
         ui.list("licences", side, self.all.len(), ROW, |ui, i, rect| {
-            if ui.item(rect, None, self.all[i].0, if i == self.chosen { ">" } else { "" }) {
+            if ui.choice(rect, None, self.all[i].0, "", i == self.chosen) {
                 self.chosen = i;
             }
         });

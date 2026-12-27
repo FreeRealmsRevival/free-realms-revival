@@ -1,6 +1,6 @@
 //! The player's jobs: which there are, how far each has come, and changing between them. A
 //! trainer teaches new ones, from the menu that a click on them opens.
-use super::bag::{row, side_window, with};
+use super::bag::{side_window, with};
 use crate::{
     feature::{Entry, Feature, Game},
     fonts::Face,
@@ -80,7 +80,7 @@ impl Feature for Jobs {
                 ui.paragraph(side, FAINT, &name(job.description));
             }
             return ui.list("jobs.new", body, rows.len(), ROW, |ui, i, place| {
-                if row(ui, place, Some(&Icon::Image(rows[i].icon)), &name(rows[i].title), "") {
+                if ui.choice(place, Some(&Icon::Image(rows[i].icon)), &name(rows[i].title), "", self.chosen == Some(rows[i].job)) {
                     self.chosen = Some(rows[i].job);
                 }
             });
@@ -115,7 +115,7 @@ impl Feature for Jobs {
         ui.list("jobs.mine", body, rows.len(), ROW, |ui, i, place| {
             let job = rows[i];
             let right = if job.id == present { format!("now, {}", job.rank) } else { job.rank.to_string() };
-            if row(ui, place, Some(&Icon::Image(job.icon)), &name(job.name), &right) {
+            if ui.choice(place, Some(&Icon::Image(job.icon)), &name(job.name), &right, job.id == chosen) {
                 self.chosen = Some(job.id);
             }
         });

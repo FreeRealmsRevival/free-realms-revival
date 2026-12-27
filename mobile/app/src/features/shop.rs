@@ -1,12 +1,13 @@
 //! Shops for coins: an NPC's stock, to buy, sell and buy back, and the Coin Shop that is open
 //! everywhere. Coins are the game's own; nothing here costs real money.
-use super::bag::{Dyes, Figure, describe, icon, note, row, side_window, thousands, with, words};
+use super::bag::{Dyes, Figure, describe, icon, note, side_window, thousands, with, words};
 use crate::{
     feature::{Entry, Feature, Game},
     fonts::Face,
     hud::{GOLD, Rect, WHITE},
     icons::Icon,
     input::Disc,
+    look,
     ui::{FAINT, GAP, ROW, Ui},
 };
 use freerealms_net::{
@@ -167,7 +168,7 @@ impl Shop {
             let goods = &self.stock[i];
             let what = self.items.definitions.get(&goods.item);
             let price = what.map_or_else(|| "...".into(), |what| thousands(what.price_for(self.items.member)));
-            if row(ui, place, Some(&icon(&self.items, goods.item, 0)), &self.items.name(goods.item), &price) {
+            if ui.choice(place, Some(&icon(&self.items, goods.item, 0)), &self.items.name(goods.item), &price, self.chosen == Some(goods.item)) {
                 (self.chosen, self.count, self.tint, self.news) = (Some(goods.item), 1, 0, None);
             }
         });
@@ -189,7 +190,7 @@ impl Shop {
             let name = self.items.name(stack.item);
             let name = if count > 1 { format!("{name} x{count}") } else { name };
             let worth = self.items.what(stack.id).map_or(0, |what| what.worth);
-            if row(ui, place, Some(&icon(&self.items, stack.item, stack.tint)), &name, &thousands(worth)) {
+            if ui.choice(place, Some(&icon(&self.items, stack.item, stack.tint)), &name, &thousands(worth), self.chosen == Some(ids[i])) {
                 (self.chosen, self.count, self.news) = (Some(ids[i]), 1, None);
             }
         });
@@ -204,7 +205,7 @@ impl Shop {
             let sale = &self.sales[self.sales.len() - 1 - i];
             let name = format!("{} x{}", self.items.name(sale.item), sale.count);
             let cost = thousands(sale.price.saturating_mul(sale.count));
-            if row(ui, place, Some(&icon(&self.items, sale.item, 0)), &name, &format!("Buy back for {cost}")) {
+            if ui.item(place, Some(&icon(&self.items, sale.item, 0)), &name, &format!("Buy back for {cost}")) {
                 wanted = Some((sale.transaction, sale.price.saturating_mul(sale.count)));
             }
         });
@@ -335,8 +336,7 @@ impl Shop {
     fn shelves(&mut self, ui: &mut Ui, body: Rect) -> bool {
         let before = self.aisle;
         ui.list("shop.aisles", body, self.aisles.len(), ROW, |ui, i, place| {
-            let mark = if i == before { "<" } else { "" };
-            if row(ui, place, None, &self.aisles[i].1, mark) {
+            if ui.choice(place, None, &self.aisles[i].1, "", i == before) {
                 (self.aisle, self.picked) = (i, true);
             }
         });
@@ -497,7 +497,7 @@ impl Feature for Shop {
             let mut place = free.overlap(&ui.safe());
             place.max.x -= GAP;
             ui.panel(place);
-            if self.shelves(ui, place.shrink(10.0)) {
+            if self.shelves(ui, look::inside(place)) {
                 self.chosen = None;
                 self.arrange();
             }

@@ -10,7 +10,7 @@ use crate::{
     feature::{Entry, Feature, Game},
     features::movie::lifecycle::leaving,
     fonts::Face,
-    hud::{GOLD, Rect, WHITE},
+    hud::{GOLD, ROUND, Rect, WHITE},
     icons::Icon,
     input::{Disc, Mode, STICK_RADIUS},
     library::guarded,
@@ -578,10 +578,9 @@ fn item(item: kart::Item) -> &'static str {
 fn pedal(ui: &mut Ui, disc: Disc, label: &str, on: bool) -> bool {
     let rect = Rect::around(disc.center, Vec2::splat(disc.radius * 2.0));
     let held = ui.held(rect);
-    let color = if held || on { [0.95, 0.65, 0.15, 0.7] } else { [0.05, 0.10, 0.18, 0.5] };
-    ui.hud.disc(disc, color, 0.0);
-    ui.hud.disc(disc, [1.0, 1.0, 1.0, 0.75], 2.0);
-    ui.line(rect.shrink(5.0), Face::Bold, 13.0, WHITE, label, 0.5);
+    let color = if held || on { [0.95, 0.65, 0.15, 0.7] } else { ROUND };
+    ui.hud.knob(disc, color);
+    ui.line(rect.shrink(5.0), Face::Title, 15.0, WHITE, label, 0.5);
     held
 }
 
@@ -773,7 +772,7 @@ impl Feature for Drive {
                 used = !was && (down || tapped);
                 for (i, next) in race.items.iter().skip(1).enumerate() {
                     let spot = at(146.0 + i as f32 * 58.0, 222.0, 25.0);
-                    ui.hud.disc(spot, [0.05, 0.10, 0.18, 0.5], 0.0);
+                    ui.hud.knob(spot, ROUND);
                     let rect = Rect::around(spot.center, Vec2::splat(48.0));
                     ui.line(rect, Face::Bold, 9.0, WHITE, item(*next), 0.5);
                 }

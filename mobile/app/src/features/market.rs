@@ -1,7 +1,7 @@
 //! The Station Cash shop. Station Cash is a play currency here: the server gives it for playing, and
 //! this screen shows only the balance and the prices that the server reports.
 use super::{
-    bag::{Figure, describe, icon, note, row, side_window_for, thousands, with, words},
+    bag::{Figure, describe, icon, note, side_window_for, thousands, with, words},
     shop::REST_S,
 };
 use crate::{
@@ -9,6 +9,7 @@ use crate::{
     fonts::Face,
     hud::{GOLD, Rect, WHITE},
     icons::Icon,
+    look,
     ui::{FAINT, GAP, ROW, Ui},
 };
 use freerealms_net::{
@@ -138,7 +139,7 @@ impl Market {
         ui.list(&key, body, self.shown.len(), ROW, |ui, i, place| {
             let bundle = &self.bundles[self.shown[i]];
             let price = if self.owned.contains(&bundle.id) { "Yours".into() } else { thousands(bundle.price) };
-            if row(ui, place, Some(&Icon::Set(bundle.icon)), &Self::name(bundle), &price) {
+            if ui.choice(place, Some(&Icon::Set(bundle.icon)), &Self::name(bundle), &price, self.chosen == Some(bundle.id)) {
                 (self.chosen, self.news) = (Some(bundle.id), None);
             }
         });
@@ -150,7 +151,7 @@ impl Market {
         ui.list("market.aisles", body, self.aisles.len(), ROW, |ui, i, mut place| {
             let (_, name, deep) = &self.aisles[i];
             place.left(14.0 * *deep as f32);
-            if row(ui, place, None, name, if i == before { "<" } else { "" }) {
+            if ui.choice(place, None, name, "", i == before) {
                 self.aisle = i;
             }
         });
@@ -202,7 +203,7 @@ impl Market {
             let place = body.top(high.min(body.size().y));
             return ui.list("market.pack", place, bundle.items.len(), 36.0, |ui, i, place| {
                 let (item, count) = bundle.items[i];
-                row(ui, place, Some(&icon(&self.items, item, 0)), &self.items.name(item), &format!("x{count}"));
+                ui.item(place, Some(&icon(&self.items, item, 0)), &self.items.name(item), &format!("x{count}"));
             });
         }
         match &what {
@@ -324,7 +325,7 @@ impl Feature for Market {
                 let mut place = free.overlap(&ui.safe());
                 place.max.x -= GAP;
                 ui.panel(place);
-                if self.aisles(ui, place.shrink(10.0)) {
+                if self.aisles(ui, look::inside(place)) {
                     self.chosen = None;
                     self.arrange();
                 }

@@ -187,7 +187,7 @@ impl Join {
         body.bottom(GAP);
         ui.line(body.top(22.0), Face::Bold, 16.0, WHITE, "Which month and year were you born?", 0.0);
         body.top(4.0);
-        let across = if body.size().x > 620.0 { 6 } else { 4 };
+        let across = if body.size().x > 540.0 { 6 } else { 4 };
         for row in 0..12 / across {
             let mut line = body.top(ROW);
             body.top(4.0);
@@ -195,10 +195,9 @@ impl Join {
             for i in 0..across {
                 let month = row * across + i;
                 let place = line.left(wide);
-                if ui.tile(place.shrink(1.0), None, 0, self.month == month as u32 + 1, MONTHS[month]) {
+                if ui.pick(place.shrink(1.0), MONTHS[month], self.month == month as u32 + 1) {
                     self.month = month as u32 + 1;
                 }
-                ui.line(place.shrink(6.0), Face::Bold, TEXT, WHITE, MONTHS[month], 0.5);
             }
         }
         ui.entry("social.year", body.top(ROW).left(200.0), &mut self.year, "Year", 4, (Entry::Number, TEXT));

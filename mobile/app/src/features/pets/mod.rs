@@ -724,7 +724,7 @@ impl Pets {
             let (list, chosen) = (&names.lists[half], &mut names.chosen[half]);
             ui.list(key, column, list.len(), ROW, |ui, i, row| {
                 let label = if list[i].is_empty() { "(nothing)" } else { &list[i] };
-                if ui.item(row, None, label, if i == *chosen { "<" } else { "" }) {
+                if ui.choice(row, None, label, "", i == *chosen) {
                     *chosen = i;
                 }
             });

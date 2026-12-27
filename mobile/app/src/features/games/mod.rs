@@ -186,8 +186,8 @@ impl Games {
         let one = self.chosen.and_then(|id| shown.iter().find(|one| one.id == id)).or(shown.first()).copied();
         let mut chosen = None;
         ui.list("games.list", list, shown.len(), ROW, |ui, i, row| {
-            let right = if one.is_some_and(|one| one.id == shown[i].id) { ">" } else { "" };
-            if ui.item(row, Some(&Icon::file(&shown[i].thumb)), &name(shown[i].name), right) {
+            let on = one.is_some_and(|one| one.id == shown[i].id);
+            if ui.choice(row, Some(&Icon::file(&shown[i].thumb)), &name(shown[i].name), "", on) {
                 chosen = Some(shown[i].id);
             }
         });

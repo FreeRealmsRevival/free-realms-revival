@@ -2,7 +2,8 @@
 use super::Tell;
 use crate::{
     feature::Game,
-    hud::{GOLD, WHITE},
+    hud::{GOLD, Rect, WHITE},
+    look,
     ui::{Entry, FAINT, GAP, ROW, TEXT, Ui},
 };
 use freerealms_net::wire::{
@@ -145,6 +146,12 @@ impl Chat {
         }
         let words: Vec<String> = shown.iter().map(|line| line.words(game.me())).collect();
         let highs: Vec<f32> = words.iter().map(|text| ui.measure(wide - 16.0, text).max(TEXT) + 14.0).collect();
+        // Beside a few lines there is room for what counts everywhere.
+        const CARE: &str = "Never write your real name, your address or a password. Tap a line to mute or report who said it.";
+        let high = ui.measure(wide, CARE);
+        if !shown.is_empty() && !writing && highs.iter().sum::<f32>() + high + GAP < body.size().y {
+            ui.paragraph(body.bottom(high), FAINT, CARE);
+        }
         let place = body;
         ui.scroll("social.lines", body, highs.iter().sum(), |ui, mut content| {
             for ((line, words), high) in shown.iter().zip(&words).zip(&highs) {
@@ -159,6 +166,8 @@ impl Chat {
                     if ui.item(row, None, "", "") {
                         *tell = Tell::About(line.from, line.name.clone());
                     }
+                } else {
+                    look::row(ui, Rect { max: row.max - Vec2::new(0.0, 3.0), ..row }, false, false);
                 }
                 ui.paragraph(row.shrink(6.0), if own { GOLD } else { WHITE }, words);
             }

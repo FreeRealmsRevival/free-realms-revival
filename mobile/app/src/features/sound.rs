@@ -1,7 +1,6 @@
 //! What is heard: the place, everyone in it, and the two volumes the player sets.
 use crate::{
     feature::{Entry, Feature, Game},
-    fonts::Face,
     hud::WHITE,
     icons::Icon,
     input::Mode,
@@ -72,10 +71,9 @@ impl Feature for Sound {
             body.top(GAP);
             ui.text(row.left(80.0), WHITE, label);
             for (place, sign, step) in [(row.left(ROW), "-", -0.1), (row.right(ROW), "+", 0.1)] {
-                if ui.tile(place, None, 0, false, &format!("{label} {sign}")) {
+                if ui.button(place, sign) {
                     *volume += step;
                 }
-                ui.line(place, Face::Bold, 22.0, WHITE, sign, 0.5);
             }
             let bar = row.shrink(GAP);
             if let Some(drag) = ui.drag(bar) {

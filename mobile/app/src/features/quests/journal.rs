@@ -63,12 +63,8 @@ impl Journal {
         let mut chosen = None;
         ui.list("quests.active", list, book.quests.len(), ROW, |ui, i, row| {
             let one = &book.quests[i];
-            let mark = match (one.id == quest.id, followed == Some(one.id)) {
-                (_, true) => "following",
-                (true, _) => ">",
-                _ => "",
-            };
-            if ui.item(row, None, &title(one.name), mark) {
+            let mark = if followed == Some(one.id) { "following" } else { "" };
+            if ui.choice(row, None, &title(one.name), mark, one.id == quest.id) {
                 chosen = Some(one.id);
             }
         });

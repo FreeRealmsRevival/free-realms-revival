@@ -309,7 +309,7 @@ impl Hub {
         }
         let screen = Rect { min: Vec2::ZERO, max: ui.screen.size };
         ui.cover(screen);
-        ui.hud.rect(screen, [0.05, 0.13, 0.20, 1.0]);
+        ui.hud.fade(screen, [0.17, 0.27, 0.44, 1.0], [0.05, 0.10, 0.19, 1.0]);
         let mut room = ui.safe();
         let mut head = room.top(ROW);
         room.top(GAP);

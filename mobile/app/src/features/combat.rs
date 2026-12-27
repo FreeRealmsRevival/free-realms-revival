@@ -361,9 +361,10 @@ impl Combat {
         let alive = self.health.is_none_or(|(now, _)| now > 0);
         let new = self.strikes < KNOWS || self.idle > IDLE_S;
         if self.fighting && alive && new && game.input.buttons() && self.ability(0).is_some() && !self.near(game, LOOK).is_empty() {
-            let place = ui.slot(Edge::Top, Vec2::new(ui.safe().size().x.min(290.0), 26.0));
+            const HINT: &str = "Keep tapping the weapon!";
+            let place = ui.slot(Edge::Top, Vec2::new(ui.hud.width(Face::Bold, 13.0, HINT) + 16.0, 26.0));
             ui.hud.glass(place, 0.75);
-            ui.line(place.shrink(4.0), Face::Bold, 14.0, GOLD, "Keep tapping or hold the weapon!", 0.5);
+            ui.line(place.shrink(4.0), Face::Bold, 13.0, GOLD, HINT, 0.5);
         }
     }
 

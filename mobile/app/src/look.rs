@@ -27,6 +27,13 @@ pub enum Plate {
 }
 
 pub const DARK: Color = [0.24, 0.15, 0.07, 1.0];
+/// (R) The panel is a little darker than in the original, whose screens nobody read in the sun: gold and
+/// grey words have a contrast of 4.5 to 1 on it.
+const GROUND: Color = [0.72, 0.74, 0.80, 1.0];
+/// What a list fades into at its ends: the panel's own colour.
+pub const FADE: Color = [0.24, 0.33, 0.49, 1.0];
+/// (R) Points of one texel of the panel's rim.
+const PANEL: f32 = 0.36;
 const PALE: Color = [1.0, 1.0, 1.0, 0.75];
 
 impl Plate {
@@ -76,7 +83,7 @@ pub fn plate(ui: &mut Ui, rect: Rect, plate: Plate, color: Color) {
         return ui.hud.rounded(rect, 10.0, [plain[0] * r, plain[1] * g, plain[2] * b, a]);
     };
     // A button's height is stretched as a whole, for its shine runs from the top to the bottom.
-    let scale = if plate == Plate::Panel { 0.42 } else { rect.size().y / cut.part.size().y };
+    let scale = if plate == Plate::Panel { PANEL } else { rect.size().y / cut.part.size().y };
     if plate == Plate::Blue {
         let (mut right, part) = (rect, cut.part);
         let left = right.left(rect.size().x * 0.5);
@@ -89,7 +96,12 @@ pub fn plate(ui: &mut Ui, rect: Rect, plate: Plate, color: Color) {
 
 pub fn panel(ui: &mut Ui, rect: Rect) {
     ui.block(rect);
-    plate(ui, rect, Plate::Panel, WHITE);
+    plate(ui, rect, Plate::Panel, GROUND);
+}
+
+/// The room of a panel for what it shows, clear of its curved lower rim.
+pub fn inside(panel: Rect) -> Rect {
+    Rect { min: panel.min + 12.0, max: panel.max - Vec2::new(12.0, 20.0) }
 }
 
 fn ink(ui: &mut Ui, color: Color, write: impl FnOnce(&mut Ui, Color)) {
@@ -109,6 +121,8 @@ pub fn button_with(ui: &mut Ui, rect: Rect, look: Plate, on: bool, label: &str, 
         };
         plate(ui, rect, look, color);
         let em = (rect.size().y * if look == Plate::Main { 0.44 } else { 0.38 }).min(26.0);
+        // A plus or an arrow is a picture rather than a word.
+        let em = if label.chars().count() == 1 { em * 1.4 } else { em };
         let mut words = rect.shrink(rect.size().y * 0.18);
         // The lower rim is thicker than the upper one.
         words.max.y -= rect.size().y * 0.04;
@@ -144,6 +158,7 @@ fn caption(ui: &mut Ui, room: Rect, em: f32, color: Color, label: &str) {
     if fit < LEAST.min(em) {
         let lines = ui.hud.wrap(Face::Title, LEAST, label, room.size().x);
         if let [first, second] = lines.as_slice()
+            && whole(&lines, label)
             && room.size().y >= 2.0 * LEAST
         {
             let (mut upper, one) = (room, room.size().y * 0.5);
@@ -152,19 +167,29 @@ fn caption(ui: &mut Ui, room: Rect, em: f32, color: Color, label: &str) {
             return ui.line(Rect { min: Vec2::new(room.min.x, upper.max.y), ..room }, Face::Title, LEAST, color, second, 0.5);
         }
     }
-    ui.line(room, Face::Title, fit.max(LEAST.min(em)), color, label, 0.5);
+    // One long word: small, but all of it.
+    ui.line(room, Face::Title, fit.max(9.5).min(em), color, label, 0.5);
+}
+
+/// Whether a text was broken between its words only.
+pub fn whole(lines: &[String], text: &str) -> bool {
+    lines.iter().flat_map(|line| line.split_whitespace()).eq(text.split_whitespace())
 }
 
 /// The ground of a row in a list.
-pub fn row(ui: &mut Ui, rect: Rect, down: bool) {
-    ui.hud.rounded(rect, 8.0, [0.04, 0.12, 0.26, if down { 0.85 } else { 0.55 }]);
+pub fn row(ui: &mut Ui, rect: Rect, chosen: bool, down: bool) {
+    if chosen {
+        return plate(ui, rect, Plate::Blue, if down { [0.85, 0.85, 0.85, 1.0] } else { WHITE });
+    }
+    ui.hud.rounded(rect, 8.0, [0.52, 0.67, 0.86, 1.0]);
+    ui.hud.rounded(rect.shrink(1.2), 6.8, if down { [0.04, 0.10, 0.20, 1.0] } else { [0.09, 0.19, 0.35, 1.0] });
 }
 
 /// The frame of a picture in a grid.
 pub fn cell(ui: &mut Ui, rect: Rect, chosen: bool, down: bool) {
     let (rim, wide) = if chosen { (GOLD, 3.0) } else { ([0.62, 0.76, 0.93, 0.85], 1.5) };
     ui.hud.rounded(rect, 9.0, rim);
-    ui.hud.rounded(rect.shrink(wide), 9.0 - wide, if down { [0.08, 0.17, 0.31, 1.0] } else { [0.15, 0.29, 0.49, 1.0] });
+    ui.hud.rounded(rect.shrink(wide), 9.0 - wide, if down { [0.04, 0.10, 0.20, 1.0] } else { [0.12, 0.24, 0.42, 1.0] });
 }
 
 /// A tab with a picture in its frame; `picture` draws that.
