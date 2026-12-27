@@ -306,7 +306,7 @@ mod tests {
         // What a mod brings to the players, and a note in the content made from mods.
         "clothing.json", "de_de.json", "en_us.json", "es_es.json", "fr_fr.json", "images.json", "models.json", "voices.json", "mods-room.json",
         // Stay behind, or stop a world from being read (`snapshot::kind`).
-        "packs.json", "places.json", "world-format.json", "claim-undo.json", "{target}-{stamp}.json", "{game}.json",
+        "packs.json", "places.json", "places-{copy}.json", "world-format.json", "claim-undo.json", "{target}-{stamp}.json", "{game}.json",
         // Made by tests.
         "a-character.json", "b-character.json", "blocked.json", "character-{guid}.json", "character-{id}.json",
         "legacy-identity-v1.json", "movie_harvesting.json", "pets-save-with-pets.json", "quest_giver_258.json",
@@ -339,7 +339,7 @@ mod tests {
             }
         });
         let sealed = |name: &str| {
-            let numbered = name.replace("{guid}", "1").replace("{account}", "1");
+            let numbered = name.replace("{guid}", "1").replace("{account}", "1").replace("{character}", "1");
             let places = ["", "character.", "characters/", "characters/1.", "gifts/", "mail/"];
             places.iter().any(|place| listed(&format!("{place}{numbered}")))
         };

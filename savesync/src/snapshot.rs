@@ -302,7 +302,7 @@ pub(crate) fn kind(path: &str) -> Kind {
     let name = parts[parts.len() - 1];
     let folder = |name: &str| parts[..parts.len() - 1].contains(&name);
     // `PACKS`: which mods the game of this device has. Every login writes it anew. The other two are no progress either.
-    if name.ends_with(".lock") || name.ends_with(".tmp") || [PACKS, PLACES, WORLD_FORMAT].contains(&plain.as_str())
+    if name.ends_with(".lock") || name.ends_with(".tmp") || [PACKS, WORLD_FORMAT].contains(&plain.as_str()) || is_places(&plain)
         || matches!(name, "thumbs.db" | "desktop.ini" | ".ds_store" | LINEAGE) {
         return Kind::Junk;
     }
@@ -336,7 +336,14 @@ pub(crate) fn kind(path: &str) -> Kind {
 /// Servers before 0.8.0 do not know these two and send them with a world that a newer one has used. They are taken for
 /// what they are, and stay behind: a device has its own.
 pub(crate) fn is_note(path: &str) -> bool {
-    [PLACES, WORLD_FORMAT].contains(&path.to_ascii_lowercase().as_str())
+    let plain = path.to_ascii_lowercase();
+    plain == WORLD_FORMAT || is_places(&plain)
+}
+
+/// The second and further copies of a world (`osfr_tools::playing`) have a list each: `places-2.json`.
+fn is_places(plain: &str) -> bool {
+    let copy = plain.strip_prefix("identity.accounts.places-").and_then(|rest| rest.strip_suffix(".json"));
+    plain == PLACES || copy.is_some_and(|number| number.parse::<u32>().is_ok())
 }
 
 /// What the server notes at a login beside the accounts (`osfr_tools::mods::named`).
@@ -362,7 +369,7 @@ mod tests {
             "leaderboards/91.json", "leaderboards/91.damaged"] {
             assert_eq!(kind(path), Kind::Local, "{path}");
         }
-        for path in ["characters/.osfr-gateway.lock", "character.json.gateway.lock", "savesync.json", "Savesync.JSON", "a.json.1.2.tmp", PACKS, PLACES, WORLD_FORMAT] {
+        for path in ["characters/.osfr-gateway.lock", "character.json.gateway.lock", "savesync.json", "Savesync.JSON", "a.json.1.2.tmp", PACKS, PLACES, "identity.accounts.places-2.json", WORLD_FORMAT] {
             assert_eq!(kind(path), Kind::Junk, "{path}");
         }
         for path in [
@@ -446,7 +453,7 @@ mod tests {
     #[test]
     fn the_notes_of_a_newer_server_are_let_through_and_stay_behind() {
         use osfr_tools::{account::{AccountFlags, SlotPolicy}, account_store::AccountStore};
-        let mut sent = world(&[(PLACES, b"{}"), (WORLD_FORMAT, b"{}"), ("marketplace.json", b"{}")]);
+        let mut sent = world(&[(PLACES, b"{}"), ("identity.accounts.places-2.json", b"{}"), (WORLD_FORMAT, b"{}"), ("marketplace.json", b"{}")]);
         let mut store = AccountStore::new();
         store.create_account(sha256(b"local"), AccountFlags::NEW_ACCOUNT, SlotPolicy { max_characters: 6 }).unwrap();
         let path = std::env::temp_dir().join(format!("savesync-notes-{}.json", std::process::id()));
@@ -462,7 +469,7 @@ mod tests {
         let here = crate::World::open(&root, device, None).unwrap();
         here.import(&sent, crate::Replace::IfNewer).unwrap();
         let there = |name: &str| root.join("state").join(name).exists();
-        assert!(there("marketplace.json") && there(accounts::FILE) && !there(PLACES) && !there(WORLD_FORMAT));
+        assert!(there("marketplace.json") && there(accounts::FILE) && !there(PLACES) && !there("identity.accounts.places-2.json") && !there(WORLD_FORMAT));
         assert!(crate::world::whole(&root.join("state")).unwrap(), "one cut off at its last step can be finished");
         std::fs::remove_dir_all(&root).unwrap();
     }
