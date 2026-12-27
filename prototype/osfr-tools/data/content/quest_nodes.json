@@ -8715,6 +8715,31 @@
         "drop_table": "(R) Quest 3958718: the look of the present in The Gifting Tree."
       },
       "name_id": 2238
+    },
+    {
+      "key": "quest-lost-meep",
+      "name": "Meep",
+      "model_id": 4552,
+      "texture_alias": "penguin_baby8bit-P",
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
+        "name": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
+        "model_id": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
+        "scale": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
+        "composite_effect_id": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
+        "interact_range": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
+        "cursor_id": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
+        "placement_y_offset": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
+        "drop_table": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps"
+      },
+      "name_id": 5102414
     }
   ],
   "pools": [
@@ -13717,6 +13742,21 @@
         "node_type": "(R) Quest 3958718: one present, as in The Gifting Tree.",
         "max_active_nodes": "(R) Quest 3958718: one present, as in The Gifting Tree.",
         "respawn_seconds": "(R) Quest 3958718: one present, as in The Gifting Tree."
+      }
+    },
+    {
+      "key": "quest-lost-meep",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-meep",
+      "max_active_nodes": 5,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
+        "zone_definition_id": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
+        "node_type": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
+        "max_active_nodes": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
+        "respawn_seconds": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps"
       }
     }
   ],
@@ -33268,6 +33308,96 @@
         "position": "(R) Quest 3958718: beside a present of The Gifting Tree, on the floor of the terrain files.",
         "heading": "(R) Unrotated.",
         "live_event": "Quest 3958718 runs in snow_days."
+      }
+    },
+    {
+      "id": 101317,
+      "live_event": "eight_bit_month",
+      "pool_key": "quest-lost-meep",
+      "zone_definition_id": 1,
+      "position": [
+        151.89,
+        23.4,
+        369.98
+      ],
+      "heading": 0.6,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) beside a road of Snowhill (road_graph.json), on flat ground, 1.5 m clear of every placed object",
+        "heading": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
+        "live_event": "picked up only for quest 3959900"
+      }
+    },
+    {
+      "id": 101318,
+      "live_event": "eight_bit_month",
+      "pool_key": "quest-lost-meep",
+      "zone_definition_id": 1,
+      "position": [
+        188.16,
+        28.8,
+        423.35
+      ],
+      "heading": 1.6,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) beside a road of Snowhill (road_graph.json), on flat ground, 1.5 m clear of every placed object",
+        "heading": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
+        "live_event": "picked up only for quest 3959900"
+      }
+    },
+    {
+      "id": 101319,
+      "live_event": "eight_bit_month",
+      "pool_key": "quest-lost-meep",
+      "zone_definition_id": 1,
+      "position": [
+        179.2,
+        23.21,
+        385.66
+      ],
+      "heading": 2.4,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) beside a road of Snowhill (road_graph.json), on flat ground, 1.5 m clear of every placed object",
+        "heading": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
+        "live_event": "picked up only for quest 3959900"
+      }
+    },
+    {
+      "id": 101320,
+      "live_event": "eight_bit_month",
+      "pool_key": "quest-lost-meep",
+      "zone_definition_id": 1,
+      "position": [
+        114.5,
+        22.7,
+        338.33
+      ],
+      "heading": 3.1,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) beside a road of Snowhill (road_graph.json), on flat ground, 1.5 m clear of every placed object",
+        "heading": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
+        "live_event": "picked up only for quest 3959900"
+      }
+    },
+    {
+      "id": 101321,
+      "live_event": "eight_bit_month",
+      "pool_key": "quest-lost-meep",
+      "zone_definition_id": 1,
+      "position": [
+        228.71,
+        24.34,
+        420.24
+      ],
+      "heading": -1.2,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) beside a road of Snowhill (road_graph.json), on flat ground, 1.5 m clear of every placed object",
+        "heading": "(R) our spot and count: the client has the quest's texts, but no source has the places or the number of Meeps",
+        "live_event": "picked up only for quest 3959900"
       }
     }
   ]

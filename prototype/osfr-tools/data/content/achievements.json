@@ -8071,7 +8071,7 @@
       "name": "8-Bit Hero",
       "description": "Summon an 8-Bit Meep pet after completing Momma Meepster's quest.",
       "threshold": 1,
-      "counter_key": "waiting:eight_bit_meep_summoned",
+      "counter_key": "pet_out:910310",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -10858,8 +10858,8 @@
     "provenance": "(R) Mapping of wiki text onto the server events and saved state that already exist. Counter keys are data bindings, not recovered original server bindings.",
     "retired_rows": 5,
     "retired_reason": "Pet Trainer was removed 2009-12-14 (fandom Pet_Trainer; fanbyte Obsolete Jobs); its five rank rows have no trigger on purpose (A-V check).",
-    "live_rows": 276,
-    "waiting_rows": 50,
+    "live_rows": 277,
+    "waiting_rows": 49,
     "counter_classes": {
       "coins_rewarded": 3,
       "completed_of": 11,
@@ -10873,6 +10873,7 @@
       "house_customized": 1,
       "house_items_max": 4,
       "house_visited": 1,
+      "pet_out": 1,
       "item_equipped": 1,
       "job_rank": 80,
       "job_rank_max": 1,
@@ -10897,7 +10898,7 @@
       "waiting": 50
     },
     "counter_vocabulary": "job_rank:<job>, quest_completed_count, dungeon_clear:<dungeon> (needs a fight in the dungeon record), kill:<region>:<enemy name part> (region 0 = anywhere; names from enemies.json and the fight files), minigame_win:<id>|<id> (a winning settle: MinigameResult, or the id-only win of a song/cooking run), pet_trick, consumable_use, tcg_win, tcg_win_under:<s>, join_dance_team:<team>, quest_done:<id> (an enabled quest), completed_of:<nnn>|<nnn> (a sum of other rows), job_rank_max, opening_complete, pets_owned, mounts_owned, mounts_owned_of:<mount id>|<mount id>, recipes_all:blacksmith:lt100 or :ge100; group_clear:<dungeon> (the same clear by a full group, counted when the last goal falls), coins_rewarded (coins paid by quests, battles, minigames and prizes; a sale or a staff gift is not a reward, and an old save starts at zero), marketplace_visited (the store screen's own opening request 66/38), costume_shop_visited (standing at the Dress Up! sign while Halloween runs), cow_tipped, rocket_launched, event_repeats_each:<live_event> (1 when every repeatable quest of the event was finished once), waiting:<event> is raised by a game or hook that does not exist yet (reason table in tests/progression_extras.rs); retired:<reason> has no trigger on purpose.",
-    "observed_counters": "quest_repeat_completions:<id> and event_repeat_completions:<live_event> count completed repeatable turn-ins, not accepts. style_card_equipped needs a committed look; item_equipped:<item id> needs an owned worn instance (Spectral Spectacles: quest 3957541). house_visited needs foreign lot entry; house_customized a saved wall or floor; house_items_max counts fixtures in one owned lot.",
+    "observed_counters": "quest_repeat_completions:<id> and event_repeat_completions:<live_event> count completed repeatable turn-ins, not accepts. style_card_equipped needs a committed look; item_equipped:<item id> needs an owned worn instance (Spectral Spectacles: quest 3957541). pet_out:<item id> is the pet that is out now, by the item it came from. house_visited needs foreign lot entry; house_customized a saved wall or floor; house_items_max counts fixtures in one owned lot.",
     "event_notes": "Event counters add amounts. Rows that mean a maximum (tcg_battle_margin, tcg_game_turns, tcg_point_margin) must be raised by a later hook as a value to compare, not as increments. Every group member gets +1 for each battle kill, the same as quest credit (R): in a group of four the 500-kill rows fill four times as fast.",
     "item_rewards": {
       "bound_as_claims": {

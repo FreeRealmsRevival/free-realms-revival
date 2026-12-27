@@ -50247,6 +50247,94 @@
       ],
       "enabled": true,
       "members_only": true
+    },
+    {
+      "id": 3959900,
+      "title_string_id": 5102406,
+      "intro_text_string_id": 5102408,
+      "giver_npc_id": 9500000757,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5102410,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5102405-5102412: Momma Meepster, Misplaced Meeps and its lines; 5102498 (8-Bit Hero) names her quest and the 8-Bit Meep pet."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) our own quest id; no source has the original one, the number of Meeps or the reward. Momma Meepster offers a Meep a good home (5102409), and 5102415 is the Black Meep."
+            }
+          ],
+          "node_type": "quest-lost-meep",
+          "quantity": 5
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5102412,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5102405-5102412: Momma Meepster, Misplaced Meeps and its lines; 5102498 (8-Bit Hero) names her quest and the 8-Bit Meep pet."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) our own quest id; no source has the original one, the number of Meeps or the reward. Momma Meepster offers a Meep a good home (5102409), and 5102415 is the Black Meep."
+            }
+          ],
+          "npc_id": 9500000757
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 910310,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 5102405-5102412: Momma Meepster, Misplaced Meeps and its lines; 5102498 (8-Bit Hero) names her quest and the 8-Bit Meep pet."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) our own quest id; no source has the original one, the number of Meeps or the reward. Momma Meepster offers a Meep a good home (5102409), and 5102415 is the Black Meep."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5102405-5102412: Momma Meepster, Misplaced Meeps and its lines; 5102498 (8-Bit Hero) names her quest and the 8-Bit Meep pet."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) our own quest id; no source has the original one, the number of Meeps or the reward. Momma Meepster offers a Meep a good home (5102409), and 5102415 is the Black Meep."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5102405-5102412: Momma Meepster, Misplaced Meeps and its lines; 5102498 (8-Bit Hero) names her quest and the 8-Bit Meep pet."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) our own quest id; no source has the original one, the number of Meeps or the reward. Momma Meepster offers a Meep a good home (5102409), and 5102415 is the Black Meep."
+        }
+      ],
+      "description_string_id": 5102407,
+      "enabled": true,
+      "end_text_string_id": 5102409,
+      "live_event": "eight_bit_month"
     }
   ]
 }

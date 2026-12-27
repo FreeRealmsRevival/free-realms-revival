@@ -221,6 +221,12 @@ impl Gameplay {
                 profiles.state().unlocked.iter().map(|&id| profiles.rank(id)).max()
             }
             "opening_complete" => Some(u32::from(self.opening.as_ref()?.complete())),
+            // The pet that is out now came from this item.
+            "pet_out" => {
+                let item: i32 = arg.parse().ok()?;
+                let out = self.pets.active_pet_id().and_then(|id| self.pets.pet(id));
+                Some(u32::from(out.is_some_and(|pet| pet.adoption_item_definition_id == Some(item))))
+            }
             "pets_owned" => Some(u32::try_from(self.pets.pet_count()).unwrap_or(u32::MAX)),
             "mounts_owned" => {
                 let mounts = self.mounts.as_ref()?.catalog();

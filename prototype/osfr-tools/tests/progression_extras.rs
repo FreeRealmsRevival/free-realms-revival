@@ -820,7 +820,6 @@ const WAITING: &[(&str, &str)] = &[
     ("tcg_point_margin", "the card DLL plays the game; the server sees only win/loss and time"),
     ("spooktacular_three_of_three", "the One/Two/Three of Three fight is not built"),
     ("spooktacular_great_scare", "The Great Scare quest is not built"),
-    ("eight_bit_meep_summoned", "the 8-Bit Meep pet is not built"),
     ("love_arrows_hit_stone_heart", "the Stone Heart arrow game is not built"),
     // A68: live 2014 rows with no counter yet.
     ("quest_book", "quest records carry no quest-book membership, so a whole book cannot be counted"),
@@ -1015,6 +1014,13 @@ fn every_achievement_has_a_trigger_or_a_stated_reason() {
                     }) {
                         problems.push(format!("{name}: sum row names {n}, missing or retired"));
                     }
+                }
+            }
+            "pet_out" => {
+                let item: i64 = arg.parse().unwrap_or(0);
+                let pets = read("pets.json");
+                if !pets["items"].as_array().unwrap().iter().any(|pet| pet["item_id"] == item) {
+                    problems.push(format!("{name}: no pet item {arg}"));
                 }
             }
             "quest_completed_count" | "pet_trick" | "consumable_use" | "tcg_win"

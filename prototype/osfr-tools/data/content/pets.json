@@ -47932,6 +47932,39 @@
         "src": "Pets.json Id=4567 IdleAnimations, BathroomAnimations, RestPostures; AnimationTypes.xml slot names; ADR toeny_m_basic.adr declares every slot"
       },
       "src": "Pets.json Id=4567; Models.txt 4567"
+    },
+    {
+      "model_id": 4552,
+      "adr": "penguin_baby_8bit_01.adr",
+      "gender": 0,
+      "icon_id": 653,
+      "default_tint_id": null,
+      "default_tint_alias": null,
+      "vanity": true,
+      "tricks": [],
+      "item_classes": [
+        {
+          "key": 73,
+          "id": 73,
+          "unknown": 3
+        },
+        {
+          "key": 144,
+          "id": 144,
+          "unknown": 0
+        },
+        {
+          "key": 145,
+          "id": 145,
+          "unknown": 0
+        },
+        {
+          "key": 146,
+          "id": 146,
+          "unknown": 0
+        }
+      ],
+      "src": "Models.txt 4552; (R) a pet without tricks: penguin_baby_8bit_01.adr has the walk, run and turn moves, but no trick, feed or groom move"
     }
   ],
   "items": [
@@ -54498,6 +54531,18 @@
       "texture_alias": "stripes",
       "members_only": false,
       "src": "B3 scripts/event_items.py row 911292 (R): pets.json model 1760 triceratops_m_basic.adr"
+    },
+    {
+      "item_id": 910310,
+      "model_id": 4552,
+      "name_id": 5102415,
+      "name": "Black Meep",
+      "image_set_id": 8561,
+      "icon_tint_id": 494,
+      "tint_alias": "dyetint-midnight",
+      "texture_alias": "penguin_baby8bit-P",
+      "members_only": false,
+      "src": "(R) our own item 910310: Global.Text 5102415, ImageSets 8561 icon_item_pet_babypenguin_m_8bit, skin and tint names from penguin_baby_8bit_01.adr"
     }
   ],
   "follow": {
