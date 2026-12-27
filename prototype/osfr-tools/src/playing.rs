@@ -187,12 +187,11 @@ pub fn kept() -> std::collections::BTreeSet<u64> {
     LOCKS.get().map_or_else(Default::default, |locks| lock(&locks.kept).keys().copied().collect())
 }
 
-/// For somebody who comes in to play: nobody of this account is in any other copy meanwhile.
+/// For somebody who comes in to play: nobody of this account is in any other copy meanwhile. What this copy kept of
+/// the character stays kept: the caller calls [`give_up`] once it really has it.
 pub fn enter(account: u64, character: u64) -> io::Result<Entered> {
     let Some(locks) = LOCKS.get() else { return Ok(Entered::default()) };
-    let entered = locks.enter(&[format!("account-{account}"), character.to_string()], MOMENT)?;
-    give_up(character);
-    Ok(entered)
+    locks.enter(&[format!("account-{account}"), character.to_string()], MOMENT)
 }
 
 /// To change a character who is not in. [`Elsewhere`] when another copy has it.

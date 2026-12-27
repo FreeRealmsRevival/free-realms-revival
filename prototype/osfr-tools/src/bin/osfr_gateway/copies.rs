@@ -36,6 +36,8 @@ pub(super) fn enter(options: &Options, world: &mut SharedWorld, account: u64, gu
         if !world.trade_recovery.contains_key(&guid) {
             settle(options, guid)?;
         }
+        // Not before: without this lock another copy could play the character while an old position still waits here.
+        playing::give_up(guid);
     }
     Ok(entered)
 }
