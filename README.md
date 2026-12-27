@@ -52,7 +52,7 @@ Before joining an unfamiliar realm or opening yours to the public, read the [pla
 
 ## What's new
 
-The launcher on `main` downloads prebuilt asset packs from Cloudflare R2. The current snapshot transfers about **3.1 GB** and takes about **5 GB** on disk. The server adds about 0.7 GB. With both, plan for 6.5 GB on your disk, or about 8 GB on a Mac or on Linux, where Wine needs room too. The launcher checks each chunk against a SHA-256 digest and can reuse intact parts of a damaged pack during repair.
+The launcher on `main` downloads prebuilt asset packs from Cloudflare R2. The current snapshot transfers about **3.1 GB** and takes about **5 GB** on disk. The server adds about 0.7 GB. With both, plan for 6.5 GB on your disk, or about 8.5 GB on a Mac or on Linux, where Wine needs room too. The launcher checks each chunk against a SHA-256 digest and can reuse intact parts of a damaged pack during repair.
 
 See the [release notes](https://github.com/Thomasc33/free-realms-revival/releases) for what ships in each published build. The [snapshot guide](launcher/R2.md) explains how maintainers package and verify the client.
 

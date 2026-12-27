@@ -408,6 +408,8 @@ impl Launcher {
             question.seen = 0.0; // other line breaks
         }
         let size = question.size.min(room);
+        // A yes counts from the frame after the last warning: before that nobody can have seen it.
+        let read = question.read;
         let (pressed, needed) = self.dialog_frame(ctx, "rd-move-question", size, &question.title, |ui| {
             let start = ui.available_height();
             let part = |ui: &mut egui::Ui, name: &str, height: f32, lines: &[String], color: Color32| {
@@ -432,12 +434,15 @@ impl Launcher {
                 ui.separator();
             }
             let worlds = part(ui, "worlds", ui.available_height() - 60.0, &question.lines, Color32::WHITE);
-            buttons.iter_mut().for_each(|(_, _, ready)| *ready |= question.read);
+            buttons.iter_mut().for_each(|(_, _, ready)| *ready |= read);
             let pressed = self.dialog_buttons(ui, buttons);
             (pressed, size.y + hidden(&warnings).max(0.0) + hidden(&worlds).max(0.0))
         });
         if needed > question.size.y + 0.5 {
             question.size.y = needed;
+            ctx.request_repaint();
+        }
+        if question.read != read {
             ctx.request_repaint();
         }
         pressed

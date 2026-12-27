@@ -4,7 +4,7 @@
 //! opening the credit card pages, the shop's sort menu gets its options, the way to the membership
 //! sales page says that everyone is a member, the help buttons say where help is instead of opening
 //! a dead web page, and early chat messages keep their text. `locale/en_us_data.dat`: the shop line
-//! about credit cards says so.
+//! about credit cards says so, and what the video button says when it fails names the keys that work.
 //! `LoadingScreen.xml`: no loading screen sells membership or Station Cash cards.
 //! `custom/marketplace.gfx`: the shop's prices are gold instead of red.
 //!
@@ -60,6 +60,28 @@ const SHOP_ORIGINAL: &str = "92703504d1e8d946466b6462527e6a538979144e2159bb7d604
 const SHOP_TEXT: &[u8] =
     b"\tStation Cash is free here! Press Add Station Cash to get 5,000 more.";
 
+/// What the game says when its video button cannot record, after "Error capturing video". On Windows
+/// that is always: the Videos folder is closed to the game (`sandbox.rs`). (R) Which of them it shows
+/// is not known, so all have the hint, but not those that name a full disk or a limit.
+const VIDEO_ROWS: [(u32, &str); 8] = [
+    (62_473_024, ". Please try again later."),
+    (944_147_428, " [No Buffers]"),
+    (1_495_890_572, " [Bad File Open]"),
+    (1_617_660_266, " [No Encode Jobs]"),
+    (2_636_295_718, " [No Write Jobs]"),
+    (2_846_363_636, " [Bad File Data]"),
+    (2_967_303_395, " [Bad File]"),
+    (3_057_887_797, " [Bad File Write]"),
+];
+/// The system's own way to record. No longer than the shortest of those lines.
+const VIDEO_TEXT: &str = if cfg!(windows) {
+    "Press Windows+Alt+R to record."
+} else if cfg!(target_os = "macos") {
+    "Press Shift+Command+5 to record."
+} else {
+    "Use your PC's screen recorder."
+};
+
 /// The shop's movie, in the client's packs; a copy in `custom/` wins over them.
 const SHOP_MOVIE: &str = "marketplace.gfx";
 const SHOP_MOVIE_COPY: &str = "custom/marketplace.gfx";
@@ -104,6 +126,7 @@ pub fn apply(client: &Path, choice: Choice) -> Option<&'static str> {
             whole_file(client, &LOADING_SCREENS, original),
         ),
         ("shop text", shop_text(client, original)),
+        ("video text", video_text(client, original)),
         ("shop prices", shop_prices(client, original)),
         ("interface size", size),
     ] {
@@ -182,15 +205,42 @@ pub(crate) fn whole_file(client: &Path, file: &Fix, original: bool) -> Result<bo
     Ok(true)
 }
 
-/// The new line has the old one's length, so every offset in the index stays right.
-fn shop_text(client: &Path, original: bool) -> Result<bool> {
-    let root = patch::root(client)?;
+/// Whether the game's text is here, each of its files a plain one inside `root`.
+fn has_text(root: &Path) -> Result<bool> {
     if fs::symlink_metadata(root.join("locale/en_us_data.dat")).is_err() {
         return Ok(false); // not downloaded yet
     }
     no_link(&root.join("locale"))?;
     for name in crate::LOCALE {
-        safe_target(&root, &format!("locale/{name}"))?;
+        safe_target(root, &format!("locale/{name}"))?;
+    }
+    Ok(true)
+}
+
+/// Like `shop_text`, but the original lines are known, so there is nothing to keep.
+fn video_text(client: &Path, original: bool) -> Result<bool> {
+    let root = patch::root(client)?;
+    if !has_text(&root)? {
+        return Ok(false);
+    }
+    let mut changed = false;
+    for (row, rest) in VIDEO_ROWS {
+        let stock = format!("\tError capturing video{rest}");
+        let ours = format!("{:<1$}", format!("\t{VIDEO_TEXT}"), stock.len());
+        let (from, to) = if original { (ours, stock) } else { (stock, ours) };
+        if client_text::row(&root, row).map_err(io_error)?.is_some_and(|line| line == from.as_bytes()) {
+            client_text::set_row(&root, row, to.as_bytes()).map_err(io_error)?;
+            changed = true;
+        }
+    }
+    Ok(changed)
+}
+
+/// The new line has the old one's length, so every offset in the index stays right.
+fn shop_text(client: &Path, original: bool) -> Result<bool> {
+    let root = patch::root(client)?;
+    if !has_text(&root)? {
+        return Ok(false);
     }
     let is_original = |line: &[u8]| patch::sha256(line).is_ok_and(|hash| hash == SHOP_ORIGINAL);
     let row = client_text::row(&root, SHOP_ROW).map_err(io_error)?;
@@ -986,6 +1036,28 @@ mod tests {
     }
 
     #[test]
+    fn the_video_button_names_the_keys_that_record_and_the_original_comes_back() {
+        let folder = Folder::new("video");
+        let (mut dat, mut dir) = ("\u{feff}".to_owned(), String::new());
+        let full = (3_549_370_953, " [Disk Limit Exceeded]");
+        for (row, rest) in VIDEO_ROWS.into_iter().chain([full]) {
+            let line = format!("{row}\tucdt\tError capturing video{rest}");
+            dir += &format!("{row}\t{}\t{}\td\r\n", dat.len(), line.len());
+            dat += &format!("{line}\r\n");
+        }
+        folder.write("locale/en_us_data.dat", dat.as_bytes());
+        folder.write("locale/en_us_data.dir", dir.as_bytes());
+        assert_eq!(video_text(&folder.0, false), Ok(true));
+        assert_eq!(video_text(&folder.0, false), Ok(false));
+        let new = String::from_utf8(folder.read("locale/en_us_data.dat")).unwrap();
+        assert_eq!((new.len(), new.matches(VIDEO_TEXT).count()), (dat.len(), VIDEO_ROWS.len()));
+        assert_eq!(new.matches("Error capturing").count(), 1);
+        assert_eq!(video_text(&folder.0, true), Ok(true));
+        assert_eq!(folder.read("locale/en_us_data.dat"), dat.as_bytes());
+        assert_eq!(folder.read("locale/en_us_data.dir"), dir.as_bytes());
+    }
+
+    #[test]
     fn a_hard_linked_file_is_refused_and_a_stale_temporary_file_is_not_in_the_way() {
         let folder = Folder::new("links");
         folder.write("UI/other", b"kept");
@@ -1031,7 +1103,7 @@ mod tests {
             }
         }
         // Whatever state the install is in, start from the original.
-        if let Err(error) = scripts(&folder.0, true).and(shop_text(&folder.0, true)) {
+        if let Err(error) = scripts(&folder.0, true).and(shop_text(&folder.0, true)).and(video_text(&folder.0, true)) {
             eprintln!("skipped: the installed game is one the fixes leave alone: {error}");
             return;
         }

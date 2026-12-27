@@ -160,7 +160,7 @@ The game's own network traffic is not encrypted (the original client's protocol)
 
 **Play → Download Client** installs the game and its completed asset packs into
 `%LOCALAPPDATA%\FreeRealmsExpanded\client`. Allow about 3.1 GB of downloads and 6.5 GB on disk,
-the server included, or about 8 GB on a Mac or on Linux, where Wine needs room too.
+the server included, or about 8.5 GB on a Mac or on Linux, where Wine needs room too.
 The launcher checks the Cloudflare R2 index against a built-in SHA-256 digest, verifies each
 downloaded chunk and checks every file before replacing it. Resume and repair reuse verified
 chunks from partial and installed packs. If the index is unreachable on an empty install, the
@@ -396,8 +396,9 @@ folder to PATH: host build scripts then select an incompatible compiler.
 Start the executable from PowerShell or cmd; Git Bash's loader is unsuitable
 for this UCRT build. The launcher keeps its OpenGL renderer.
 
-Controller: left stick/D-pad moves focus, A selects, B returns, LB advances,
-Start toggles Settings. Tab/Shift+Tab, Space/Enter, Escape and mouse also work.
+Controller: left stick/D-pad moves focus, A selects, B returns, Start toggles Settings.
+LB and RB scroll a page up and down in windows with long text; elsewhere LB moves to the next
+button. Tab/Shift+Tab, Space/Enter, Escape and mouse also work.
 The original `scripts/launcher/gamepad.json` is compiled in, not duplicated.
 
 Capture the running launcher without any game launch (output folder must exist;
@@ -645,9 +646,11 @@ them, close the game and choose **Remove legacy GM overlay** in advanced setting
 ## Fixes to the game's own files
 
 Before each launch, for every realm, the launcher fixes the player's own `UI/ScriptsBase.bin`,
-`LoadingScreen.xml` and one line of `locale/en_us_data.dat` (`src/client_fixes.rs`): **Add Station Cash** gives free Station Cash
+`LoadingScreen.xml` and some lines of `locale/en_us_data.dat` (`src/client_fixes.rs`): **Add Station Cash** gives free Station Cash
 instead of opening the credit card pages, the shop's sort menu gets its options, and early chat
 messages keep their text, and no loading screen sells membership or Station Cash cards.
+The game's own video button cannot record in the sandbox on Windows, so its error names the system's keys instead
+(Windows+Alt+R, or Shift+Command+5 on a Mac).
 The shop's prices are gold instead of a red that reads as "can't afford": a copy of the player's own
 `marketplace.gfx` with two colours changed goes into `custom/`, and undoing it deletes that copy. It changes only the exact files it knows, by SHA-256; anything else is
 left alone with a line in the log. The originals stay beside them as `ScriptsBase.bin.original`,

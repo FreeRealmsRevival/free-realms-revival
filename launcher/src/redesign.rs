@@ -15,7 +15,7 @@ const GAP: f32 = 10.0;
 #[cfg(windows)]
 macro_rules! on_disk { () => { "6.5 GB" } }
 #[cfg(not(windows))]
-macro_rules! on_disk { () => { "8 GB" } }
+macro_rules! on_disk { () => { "8.5 GB" } }
 const DOWNLOAD_SIZE: &str = concat!("About 3 GB to download, ", on_disk!(), " on your disk");
 /// Keep the original content inset inside the brass corner caps.
 pub(super) const PANEL_PAD: f32 = 36.0;
