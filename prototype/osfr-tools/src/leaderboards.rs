@@ -1,0 +1,289 @@
+//! Best scores and times of this server's players, for the High Scores page of a minigame's start
+//! screen. The page is no game packet: the client fetches `GameLeaderBoardUrl` with a query and
+//! reads an XML answer (`00b85e80`, `00b86720`, `00b86390`). It asks for the board number of the
+//! game's `MiniGameData.txt` row, and for the game's own number where that row has none
+//! (`00c468c0`), so a board's number here is always the number the game is played under.
+//!
+//! Only what the server measured itself gets here (`gameplay/minigame_credit.rs`). (R) A won run, or
+//! any finished race, counts, the best one of each player; equal values share a rank; a board never starts over.
+use serde::{Deserialize, Serialize};
+use std::{collections::BTreeMap, fmt::Write as _, fs, io, path::PathBuf};
+
+/// The client turns no further than 50 pages of ten.
+const MAX_ROWS: usize = 500;
+/// (R) A board is cut back to its best rows once it holds this many players.
+const MAX_PLAYERS: usize = 2 * MAX_ROWS + 200;
+const MAX_FILE_BYTES: u64 = 1 << 20;
+
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Best {
+    name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    score: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    seconds: Option<u32>,
+}
+
+type Board = BTreeMap<u64, Best>;
+
+/// What a page shows; the client chooses by the game's type.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Measure {
+    Score,
+    Time,
+}
+
+#[derive(Debug, Default)]
+pub struct Leaderboards {
+    /// One file per game; without a folder the boards live in memory.
+    folder: Option<PathBuf>,
+    boards: BTreeMap<u32, Board>,
+}
+
+/// One page the client asks for.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Question {
+    board: u32,
+    measure: Measure,
+    /// From 1.
+    page: usize,
+    rows: usize,
+    /// The page that holds the asking player, not page `page`.
+    mine: bool,
+}
+
+impl Question {
+    /// `GET /leaderboard?leaderboardType=1&leaderboardId=91&pageSize=10&page=1&topRank=true ...`
+    pub fn parse(request: &[u8]) -> Option<Self> {
+        let line = std::str::from_utf8(request.split(|byte| matches!(byte, b'\r' | b'\n')).next()?).ok()?;
+        let query = line.strip_prefix("GET /leaderboard?")?.split(' ').next()?;
+        let value = |key: &str| query.split('&').find_map(|pair| pair.strip_prefix(key)?.strip_prefix('='));
+        let number = |key: &str| value(key).and_then(|text| text.parse::<usize>().ok());
+        Some(Self {
+            board: value("leaderboardId")?.parse().ok()?,
+            measure: if value("leaderboardType") == Some("2") { Measure::Time } else { Measure::Score },
+            page: number("page").unwrap_or(1).clamp(1, MAX_ROWS),
+            rows: number("pageSize").unwrap_or(10).clamp(1, 50),
+            mine: value("topRank") == Some("false"),
+        })
+    }
+}
+
+impl Best {
+    fn value(&self, measure: Measure) -> Option<u32> {
+        match measure {
+            Measure::Score => self.score,
+            Measure::Time => self.seconds,
+        }
+    }
+}
+
+/// The best rows: rank, guid, name and value. `name` gives the present name, or nothing for a
+/// player who isn't shown.
+fn ranked(board: &Board, measure: Measure, name: impl Fn(u64, &str) -> Option<String>) -> Vec<(usize, u64, String, u32)> {
+    let mut rows: Vec<_> = (board.iter())
+        .filter_map(|(guid, best)| Some((0, *guid, name(*guid, &best.name)?, best.value(measure)?)))
+        .collect();
+    rows.sort_by_key(|(_, _, _, value)| match measure {
+        Measure::Score => u32::MAX - value,
+        Measure::Time => *value,
+    });
+    rows.truncate(MAX_ROWS);
+    for i in 0..rows.len() {
+        rows[i].0 = if i > 0 && rows[i].3 == rows[i - 1].3 { rows[i - 1].0 } else { i + 1 };
+    }
+    rows
+}
+
+fn escaped(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        match c {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            c if c.is_control() => {}
+            c => out.push(c),
+        }
+    }
+    out
+}
+
+impl Leaderboards {
+    /// Read the boards of `folder`. A file that can't be read is set aside, never overwritten.
+    pub fn open(folder: PathBuf) -> Self {
+        let mut boards = BTreeMap::new();
+        for entry in fs::read_dir(&folder).into_iter().flatten().flatten() {
+            let path = entry.path();
+            let game = path.file_name().and_then(|name| name.to_str()?.strip_suffix(".json")?.parse::<u32>().ok());
+            let Some(game) = game else { continue };
+            let read = entry.metadata().and_then(|file| {
+                if file.len() > MAX_FILE_BYTES {
+                    return Err(io::Error::other("the file is too large"));
+                }
+                serde_json::from_slice::<Board>(&fs::read(&path)?).map_err(io::Error::other)
+            });
+            match read {
+                Ok(board) => {
+                    boards.insert(game, board);
+                }
+                Err(error) => {
+                    eprintln!("leaderboard {game} starts empty, its file is set aside: {error}");
+                    let _ = fs::rename(&path, path.with_extension("damaged"));
+                }
+            }
+        }
+        Self { folder: Some(folder), boards }
+    }
+
+    /// A finished run. `Ok(true)`: it was the player's best so far, and it is saved.
+    pub fn record(&mut self, game: u32, guid: u64, name: &str, score: Option<u32>, seconds: Option<u32>) -> io::Result<bool> {
+        // Some results carry a 0 where nothing was measured.
+        let (score, seconds) = (score.filter(|score| *score > 0), seconds.filter(|seconds| *seconds > 0));
+        if name.is_empty() || (score.is_none() && seconds.is_none()) {
+            return Ok(false);
+        }
+        let board = self.boards.entry(game).or_default();
+        let before = board.get(&guid).cloned().unwrap_or_default();
+        let best = Best {
+            name: name.to_owned(),
+            score: before.score.max(score),
+            seconds: before.seconds.into_iter().chain(seconds).min(),
+        };
+        if best == before {
+            return Ok(false);
+        }
+        board.insert(guid, best);
+        if board.len() > MAX_PLAYERS {
+            let kept: std::collections::BTreeSet<u64> = [Measure::Score, Measure::Time]
+                .into_iter()
+                .flat_map(|measure| ranked(board, measure, |_, _| Some(String::new())))
+                .map(|row| row.1)
+                .collect();
+            board.retain(|guid, _| kept.contains(guid));
+        }
+        self.save(game)?;
+        Ok(true)
+    }
+
+    fn save(&self, game: u32) -> io::Result<()> {
+        let (Some(folder), Some(board)) = (&self.folder, self.boards.get(&game)) else { return Ok(()) };
+        fs::create_dir_all(folder)?;
+        let bytes = serde_json::to_vec(board).map_err(io::Error::other)?;
+        crate::character_store::replace_bytes(&folder.join(format!("{game}.json")), &bytes)
+    }
+
+    /// Take the rows of deleted characters away. A board that can't be saved is tried again after
+    /// the next start.
+    pub fn forget(&mut self, gone: impl Fn(u64) -> bool) -> io::Result<()> {
+        let mut changed = Vec::new();
+        for (game, board) in &mut self.boards {
+            let before = board.len();
+            board.retain(|guid, _| !gone(*guid));
+            if board.len() != before {
+                changed.push(*game);
+            }
+        }
+        changed.into_iter().map(|game| self.save(game)).fold(Ok(()), Result::and)
+    }
+
+    /// The answer to `question` from one of the players `asking`; `name` as in [`ranked`]. Only
+    /// their own rows carry the guid, by which the client lights up a player's own row.
+    pub fn page(&self, question: &Question, asking: &[u64], name: impl Fn(u64, &str) -> Option<String>) -> String {
+        let rows = self.boards.get(&question.board).map(|board| ranked(board, question.measure, name)).unwrap_or_default();
+        let page = if question.mine {
+            // (R) A player without a row sees the top.
+            rows.iter().position(|row| asking.contains(&row.1)).map_or(0, |at| at / question.rows)
+        } else {
+            question.page - 1
+        };
+        let kind = if question.measure == Measure::Time { 2 } else { 1 };
+        let mut out = format!("<result totalPages=\"{}\">", rows.len().div_ceil(question.rows));
+        for (rank, guid, name, value) in rows.iter().skip(page * question.rows).take(question.rows) {
+            let guid = if asking.contains(guid) { *guid } else { 0 };
+            let _ = write!(
+                out,
+                "<entry guid=\"{guid}\" rank=\"{rank}\" id=\"{}\" score=\"{value}\" name=\"{}\" type=\"{kind}\"/>",
+                question.board,
+                escaped(name),
+            );
+        }
+        out + "</result>"
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ask(query: &str) -> Question {
+        Question::parse(format!("GET /leaderboard?{query} HTTP/1.1\r\nHost: x\r\n\r\n").as_bytes()).unwrap()
+    }
+
+    fn stored(_: u64, name: &str) -> Option<String> {
+        Some(name.to_owned())
+    }
+
+    #[test]
+    fn the_best_run_counts_and_equal_ones_share_a_rank() {
+        let mut boards = Leaderboards::default();
+        for (guid, name, score, seconds) in
+            [(1, "Ann", 400, 90), (2, "Bo <&> \"Co\"", 900, 70), (3, "Cy", 400, 70), (1, "Ann", 300, 80), (4, "Di", 100, 0)]
+        {
+            assert!(boards.record(91, guid, name, Some(score), Some(seconds)).unwrap());
+        }
+        assert!(!boards.record(91, 2, "Bo <&> \"Co\"", Some(1), Some(500)).unwrap());
+        assert!(!boards.record(91, 5, "Ed", Some(0), None).unwrap(), "nothing was measured");
+        let top = boards.page(&ask("login=false&leaderboardType=1&leaderboardId=91&pageSize=10&page=1&topRank=true"), &[3], stored);
+        assert_eq!(
+            top,
+            "<result totalPages=\"1\">\
+             <entry guid=\"0\" rank=\"1\" id=\"91\" score=\"900\" name=\"Bo &lt;&amp;&gt; &quot;Co&quot;\" type=\"1\"/>\
+             <entry guid=\"0\" rank=\"2\" id=\"91\" score=\"400\" name=\"Ann\" type=\"1\"/>\
+             <entry guid=\"3\" rank=\"2\" id=\"91\" score=\"400\" name=\"Cy\" type=\"1\"/>\
+             <entry guid=\"0\" rank=\"4\" id=\"91\" score=\"100\" name=\"Di\" type=\"1\"/></result>"
+        );
+        let fastest = boards.page(&ask("leaderboardType=2&leaderboardId=91"), &[], stored);
+        let ranks: Vec<_> = fastest.match_indices("rank=\"").map(|(at, _)| &fastest[at + 6..at + 7]).collect();
+        assert_eq!(ranks, ["1", "1", "3"], "the shortest time leads: {fastest}");
+        let mine = boards.page(&ask("leaderboardType=1&leaderboardId=91&pageSize=2&page=1&topRank=false&guids=9"), &[4], stored);
+        assert!(mine.contains("name=\"Di\"") && !mine.contains("name=\"Ann\""), "{mine}");
+        assert_eq!(boards.page(&ask("leaderboardId=7"), &[], stored), "<result totalPages=\"0\"></result>");
+    }
+
+    #[test]
+    fn a_strange_question_is_no_question() {
+        for bad in ["", "GET /", "GET /leaderboard?", "GET /leaderboard?leaderboardId=-1", "POST /leaderboard?leaderboardId=1"] {
+            assert_eq!(Question::parse(bad.as_bytes()), None, "{bad}");
+        }
+        let far = ask("leaderboardId=1&page=0&pageSize=99999999");
+        assert_eq!((far.page, far.rows), (1, 50));
+    }
+
+    #[test]
+    fn boards_come_back_after_a_restart_and_a_damaged_file_is_kept_aside() {
+        let folder = std::env::temp_dir().join(format!("osfr-leaderboards-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&folder);
+        let mut boards = Leaderboards::open(folder.clone());
+        boards.record(91, 1, "Ann", Some(400), None).unwrap();
+        fs::write(folder.join("93.json"), b"{").unwrap();
+        let mut again = Leaderboards::open(folder.clone());
+        assert_eq!(again.boards, boards.boards);
+        again.record(93, 1, "Ann", Some(5), None).unwrap();
+        assert_eq!(fs::read(folder.join("93.damaged")).unwrap(), b"{");
+        fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn a_full_board_keeps_its_best() {
+        let mut boards = Leaderboards::default();
+        for guid in 1..=(MAX_PLAYERS as u64 + 1) {
+            boards.record(1, guid, "Ann", Some(guid as u32), None).unwrap();
+        }
+        let board = &boards.boards[&1];
+        assert_eq!(board.len(), MAX_ROWS);
+        assert!(board.contains_key(&(MAX_PLAYERS as u64 + 1)) && !board.contains_key(&1));
+    }
+}

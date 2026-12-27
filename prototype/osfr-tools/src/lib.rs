@@ -111,6 +111,7 @@ pub mod kart_service;
 pub mod kart_tracks;
 pub mod kart_weapons;
 pub mod le;
+pub mod leaderboards;
 pub mod linked_identity;
 pub mod lobby_wire;
 pub mod login;

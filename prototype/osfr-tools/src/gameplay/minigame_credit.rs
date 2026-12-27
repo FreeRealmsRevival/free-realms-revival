@@ -20,6 +20,18 @@ impl crate::quest_engine::MinigameResult {
 }
 
 impl Gameplay {
+    /// Keep a won run, or a finished race whatever its place, for the leaderboards. A host without
+    /// them never asks, so only a few are kept.
+    pub(super) fn note_minigame_result(&mut self, minigame_id: u32, result: crate::quest_engine::MinigameResult) {
+        if (result.won || result.placement.is_some()) && self.minigame_results.len() < 16 {
+            self.minigame_results.push((minigame_id, result));
+        }
+    }
+
+    pub fn take_minigame_results(&mut self) -> Vec<(u32, crate::quest_engine::MinigameResult)> {
+        std::mem::take(&mut self.minigame_results)
+    }
+
     /// Credit one settle at most once per objective. `result` carries only facts the
     /// server observed; a producer that has none sends the id-only event alone.
     pub(super) fn credit_minigame(
@@ -29,6 +41,7 @@ impl Gameplay {
         out: &mut Outcome,
     ) -> io::Result<()> {
         self.pet_earn_minigame(minigame_id);
+        self.note_minigame_result(minigame_id, result);
         self.npc_quest_event(
             crate::quest_engine::QuestEvent::FinishMinigame { minigame_id },
             out,

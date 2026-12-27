@@ -127,7 +127,7 @@ Before you go public, know this:
 - Use a rented server or a spare computer, not the one with your photos and passwords.
 
 Open only these ports, and nothing else: **UDP 20041**, **UDP 20042**, **TCP 20043** and **TCP 17782**. The last one is for the
-card game: if it stays closed, players who join cannot play cards, and the rest works.
+card game and the High Scores pages: if it stays closed, players who join have neither, and the rest works.
 
 On a public server only people you invited can make an account. `setup --anyone` changes that.
 
@@ -182,6 +182,7 @@ freerealms-server setup --yes --cheats on --starting-coins 500 --starting-statio
 | `starting_station_cash` | `--starting-station-cash N` | The same for Station Cash. Empty, or `game`: the usual small welcome. |
 | `coin_rate`, `xp_rate` | `--coin-rate N`, `--xp-rate N` | Coins and XP earned by playing, in percent: 100 is the usual game, 200 is double, 1000 is the most. Trades, sales, refunds and codes stay as they are. |
 | `duels` | `--duels on`, `off` or `even` | `on` (the start): a player can challenge another one to a duel from the click wheel. Both have to agree, and nothing is won or lost. `off`: nobody can. `even`: they can, and a low level has the same chance as a high one. |
+| `leaderboards` | `--leaderboards on` or `off` | `on` (the start): the High Scores page of a minigame shows the best scores and times of your players, to players on your server only. `off`: the pages are closed and no new runs are kept. |
 
 A character gets its start once, when it first enters the world. That includes a character made before you set the
 numbers that never entered. A character that already played never gets it, also when its old save holds only pets or

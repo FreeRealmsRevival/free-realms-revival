@@ -17,8 +17,8 @@ pub const MAX_START: u32 = 1_000_000;
 pub const RATES: std::ops::RangeInclusive<u32> = 100..=1000;
 
 /// The names in `server.conf`; the same words with `--` and dashes are the gateway's arguments.
-pub const KEYS: [&str; 6] = ["cheats", "starting_coins", "starting_station_cash", "coin_rate", "xp_rate", "duels"];
-pub const FLAGS: [&str; 6] = ["--cheats", "--starting-coins", "--starting-station-cash", "--coin-rate", "--xp-rate", "--duels"];
+pub const KEYS: [&str; 7] = ["cheats", "starting_coins", "starting_station_cash", "coin_rate", "xp_rate", "duels", "leaderboards"];
+pub const FLAGS: [&str; 7] = ["--cheats", "--starting-coins", "--starting-station-cash", "--coin-rate", "--xp-rate", "--duels", "--leaderboards"];
 
 /// Whether players may challenge each other. Both must agree anyway.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -50,11 +50,13 @@ pub struct ServerRules {
     pub coin_rate: u32,
     pub xp_rate: u32,
     pub duels: DuelRule,
+    /// Whether best scores and times are kept and shown on the High Scores pages.
+    pub leaderboards: bool,
 }
 
 impl Default for ServerRules {
     fn default() -> Self {
-        Self { cheats: false, starting_coins: None, starting_station_cash: None, coin_rate: 100, xp_rate: 100, duels: DuelRule::On }
+        Self { cheats: false, starting_coins: None, starting_station_cash: None, coin_rate: 100, xp_rate: 100, duels: DuelRule::On, leaderboards: true }
     }
 }
 
@@ -92,13 +94,20 @@ impl ServerRules {
                     _ => return Err("duels must be on, off or even.".into()),
                 }
             }
+            "leaderboards" => {
+                self.leaderboards = match value {
+                    "" | "on" => true,
+                    "off" => false,
+                    _ => return Err("leaderboards must be on or off.".into()),
+                }
+            }
             _ => return Ok(false),
         }
         Ok(true)
     }
 
     /// The value of each of [`KEYS`], as [`Self::set`] reads it.
-    pub fn values(&self) -> [String; 6] {
+    pub fn values(&self) -> [String; 7] {
         let start = |amount: Option<u32>| amount.map(|n| n.to_string()).unwrap_or_default();
         [
             if self.cheats { "on" } else { "off" }.into(),
@@ -107,6 +116,7 @@ impl ServerRules {
             self.coin_rate.to_string(),
             self.xp_rate.to_string(),
             self.duels.word().into(),
+            if self.leaderboards { "on" } else { "off" }.into(),
         ]
     }
 
@@ -142,13 +152,14 @@ impl std::fmt::Display for ServerRules {
         let start = |amount: Option<u32>| amount.map_or("the game's own".to_owned(), |n| n.to_string());
         write!(
             f,
-            "cheats {}, starting coins {}, starting Station Cash {}, coins {}%, XP {}%, duels {}",
+            "cheats {}, starting coins {}, starting Station Cash {}, coins {}%, XP {}%, duels {}, leaderboards {}",
             if self.cheats { "on" } else { "off" },
             start(self.starting_coins),
             start(self.starting_station_cash),
             self.coin_rate,
             self.xp_rate,
             self.duels.word(),
+            if self.leaderboards { "on" } else { "off" },
         )
     }
 }
@@ -200,7 +211,7 @@ mod tests {
     fn values_read_back_and_bad_ones_are_refused() {
         let mut rules = ServerRules::default();
         assert!(rules.arguments().is_empty());
-        for (key, value) in KEYS.iter().zip(["on", "500", "0", "150", "1000", "even"]) {
+        for (key, value) in KEYS.iter().zip(["on", "500", "0", "150", "1000", "even", "off"]) {
             assert!(rules.set(key, value).unwrap());
         }
         let mut again = ServerRules::default();
@@ -209,7 +220,7 @@ mod tests {
         }
         assert_eq!(again, rules);
         assert_eq!(rules.arguments()[..2], ["--cheats", "on"]);
-        assert_eq!(rules.arguments().len(), 12);
+        assert_eq!(rules.arguments().len(), 14);
         for key in KEYS {
             again.set(key, "").unwrap();
         }
@@ -218,7 +229,7 @@ mod tests {
         for (key, value) in [
             ("cheats", "yes"), ("cheats", "1"), ("starting_coins", "-1"), ("starting_coins", "+1"), ("starting_coins", "1000001"),
             ("starting_coins", "4294967296"), ("starting_station_cash", "1e6"), ("starting_station_cash", "99999999999999999999"),
-            ("coin_rate", "99"), ("coin_rate", "0"), ("xp_rate", "1001"), ("xp_rate", "2x"), ("duels", "yes"),
+            ("coin_rate", "99"), ("coin_rate", "0"), ("xp_rate", "1001"), ("xp_rate", "2x"), ("duels", "yes"), ("leaderboards", "yes"),
         ] {
             assert!(again.set(key, value).is_err(), "{key} = {value}");
         }
