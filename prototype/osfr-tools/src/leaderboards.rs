@@ -368,7 +368,7 @@ mod tests {
         boards.record(91, 1, "Ann", Some(400), None).unwrap();
         fs::write(folder.join("93.json"), b"{").unwrap();
         let mut again = Leaderboards::open(folder.clone());
-        assert_eq!(again.boards, boards.boards);
+        assert!(again.boards[&91] == boards.boards[&91] && again.boards[&93].is_empty());
         again.record(93, 1, "Ann", Some(5), None).unwrap();
         assert_eq!(fs::read(folder.join("93.damaged")).unwrap(), b"{");
 
