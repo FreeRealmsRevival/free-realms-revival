@@ -172,7 +172,7 @@ fn the_wrong_job_and_a_missing_errand_change_nothing() {
 fn the_other_rows_stay_off() {
     for id in [
         // 3_060_007 Demo Derby: Routine Maintenance went live in the round-4 batch (derby 606).
-        3_070_045, // Fisherman: no treasure catch
+        // Fisherman: Sunken Treasure (3070045) went live: four kinds of chest bite in our waters.
         // Ninja: Real Ultimate Power (the hermit's book) went live in L1223 through Misty Mountain.
         3_140_027, // Soccer Star: no prank mechanic
     ] {
