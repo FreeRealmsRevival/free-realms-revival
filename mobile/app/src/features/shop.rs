@@ -241,7 +241,7 @@ impl Shop {
         } else {
             u32::try_from(what.max_stack).ok().filter(|most| *most > 0).unwrap_or(MOST).min(MOST)
         };
-        self.count = self.count.clamp(1, most.max(1));
+        self.count = self.count.min(most).max(1);
         let total = each.saturating_mul(self.count);
         let listed = self.stock.iter().any(|goods| goods.item == what.id && goods.can_buy);
         let poor = !selling && total > self.items.coins;
@@ -275,15 +275,22 @@ impl Shop {
         }
         if most > 1 {
             let mut row = foot.bottom(ROW);
-            let steps = [("-", -1), ("+", 1), ("+10", 10), ("All", i64::from(most))];
-            let steps = &steps[..if selling { 4 } else { 3 }];
-            let wide = ((row.size().x - 32.0) / steps.len() as f32).clamp(34.0, 56.0);
-            for (i, (label, step)) in steps.iter().enumerate() {
-                if ui.button(row.left(wide).shrink(1.0), label) {
-                    self.count = (i64::from(self.count) + step).clamp(1, i64::from(most)) as u32;
+            const NUMBER: f32 = 32.0;
+            let mut steps = vec![("-", -1), ("+", 1), ("+10", 10)];
+            if selling {
+                steps.push(("All", i64::from(most)));
+            }
+            // A small phone has room for three that a finger hits.
+            if row.size().x < NUMBER + ROW * steps.len() as f32 {
+                steps.retain(|(label, _)| !selling || *label != "+10");
+            }
+            let wide = ((row.size().x - NUMBER) / steps.len() as f32).min(56.0);
+            for (i, (label, step)) in steps.into_iter().enumerate() {
+                if ui.button(row.left(wide), label) {
+                    self.count = (i64::from(self.count) + step).min(i64::from(most)).max(1) as u32;
                 }
                 if i == 0 {
-                    ui.line(row.left(32.0), Face::Bold, 15.0, WHITE, &self.count.to_string(), 0.5);
+                    ui.line(row.left(NUMBER), Face::Bold, 15.0, WHITE, &self.count.to_string(), 0.5);
                 }
             }
         }

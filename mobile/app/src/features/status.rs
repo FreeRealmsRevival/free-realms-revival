@@ -8,7 +8,7 @@ use crate::{
     hud::{Rect, WHITE},
     icons::Icon,
     input::Mode,
-    ui::Ui,
+    ui::{ROW, Ui},
 };
 use freerealms_net::{
     text,
@@ -103,7 +103,10 @@ impl Status {
         let mut next = None;
         if calm && known.len() > 1 {
             for (place, right, label) in [(row.left(38.0 * big), false, "Previous job"), (row.right(38.0 * big), true, "Next job")] {
-                if ui.touch(place, label, |ui, down| classic::arrow(ui, place, right, down)) && self.wait == 0.0 {
+                // Over the edge of the job's plate, or a finger would miss it.
+                let least = Vec2::splat(ROW).max(place.size());
+                let reach = Rect::new(Vec2::new(if right { place.max.x - least.x } else { place.min.x }, place.min.y), least);
+                if ui.touch(reach, label, |ui, down| classic::arrow(ui, place, right, down)) && self.wait == 0.0 {
                     let step = if right { 1 } else { known.len() - 1 };
                     next = Some(known[(at + step) % known.len()]);
                 }

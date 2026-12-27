@@ -592,7 +592,7 @@ impl Housing {
             } else if entering == Some(house.id) {
                 "Entering...".into()
             } else {
-                format!("{} pieces", house.pieces.max(0))
+                format!("{} items", house.pieces.max(0))
             };
             if ui.item(row, Some(&Icon::Image(house.icon)), &label(house.name), &right) {
                 go = Some(house.id);
