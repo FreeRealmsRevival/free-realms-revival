@@ -73,7 +73,7 @@ king = {
     "behaviour": {"notice": 60, "chase_limit": 90, "move_speed": 4.0, "stance": {"move": "chase", "attack": "melee"}, "rules": [
         {"id": "hello", "when": {"spawned": {"after_ms": 900}}, "once": True, "do": [say("Bow to me! And don't look at the puddle! Kings don't drip!")]},
         {"id": "slush", "when": {"every": {"ms": 11000, "first_ms": 7000}}, "if": [{"target_within": 18}], "do": [
-            {"telegraph": {**say("He's scooping up slush! Move!", "red"), "ms": 2000, "attack": "tales_slush"}}]},
+            {"telegraph": {**say("He's scooping up slush! Move!", "notice_red"), "ms": 2000, "attack": "tales_slush"}}]},
         {"id": "help", "when": {"health_below": {"pct": 50}}, "once": True, "do": [say("Royal guards! Somebody stole my nose!"), {"signal": {"name": "help"}}]},
         {"id": "over", "when": {"died": {}}, "once": True, "do": [say("Oh! That's much cooler. I was so hot in there. Is it over?"), {"yield": {}}]}]}}
 guard = {"definition_id": foe(21), "name": "Royal Snowguard", "name_id": label("Royal Snowguard"), "model_id": 140, "rank": "minion",

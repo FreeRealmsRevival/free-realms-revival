@@ -421,3 +421,85 @@ fn nobody_is_asked_back_in_by_people_they_blocked() {
     rig.pump(Duration::from_millis(1_500));
     assert!(!rig.has_invite(B));
 }
+
+/// A crate whose click ends a goal: one enemy comes, another one goes.
+fn dungeon_with_a_crate() -> Value {
+    let mut fight = dungeon(10, 180);
+    fight["kinds"]["crate"] = json!({
+        "definition_id": 7011, "name": "Crate", "name_id": 1, "model_id": 3, "rank": "object", "side": "ally",
+        "interact": {"cursor": 17, "single_use": true, "goal": "crate"}});
+    let wheel = |at: Value, dormant: bool| json!({"definition": "wheel", "at": at, "dormant": dormant});
+    fight["actors"] = json!({
+        "a_comes": wheel(json!([139, 0.15, 160]), true),
+        "b_goes": wheel(json!([141, 0.15, 160]), false),
+        "crate": {"definition": "crate", "at": [134, 0.6, 136]},
+        "wheel": wheel(json!([137, 0.15, 160]), false)
+    });
+    fight["objectives"] = json!([
+        {"id": "crate", "kind": "destroy", "target": {"actor": "crate"}, "primary": true},
+        {"id": "main", "kind": "defeat", "target": {"actor": "wheel"}, "primary": true}
+    ]);
+    fight["script"] = json!([{"id": "next", "when": {"objective_done": {"id": "crate"}}, "once": true, "do": [
+        {"wake": {"tag": "actor:a_comes"}}, {"leave": {}, "on": "actor:b_goes"}]}]);
+    fight
+}
+
+/// Its roster is in the order of the names: who comes, who goes, the crate, the wheel.
+fn slot(slot: u64) -> u64 {
+    0x4647 << 48 | u64::from(BATTLE) << 8 | slot
+}
+
+fn opens_the_crate(rig: &mut Rig, who: u64) {
+    rig.sends(who, &[&[26, 0, 8, 0][..], &slot(3).to_le_bytes(), &[0]].concat());
+}
+
+/// How often `who` was told that the actor appears (35/2) and that it is gone (35/3).
+fn told(rig: &Rig, who: usize, actor: u64) -> [usize; 2] {
+    [(2, 4), (3, 6)].map(|(sub, at)| {
+        rig.inbox[who].iter()
+            .filter(|m| m.starts_with(&[35, 0, sub, 0]) && m.get(at..at + 8) == Some(&actor.to_le_bytes()[..]))
+            .count()
+    })
+}
+
+/// The last crystal called the next wave and sent the warden to sleep: nine of ten test players
+/// saw neither, because the answer to a click went only to who clicked.
+#[test]
+fn a_click_that_sends_a_wave_shows_it_to_the_whole_group() {
+    let mut rig = Rig::party_with_fight(3, &dungeon_with_a_crate());
+    let run = rig.starts_battle(A);
+    joins(&mut rig, B, run);
+    joins(&mut rig, C, run);
+    // C lies on the ground and sees it all the same.
+    rig.host(|s| s.test_knock_out(C, 5_000));
+    rig.settle();
+    opens_the_crate(&mut rig, A);
+    rig.until("the wave on every screen", |rig| (0..3).all(|who| told(rig, who, slot(1))[0] > 0));
+    rig.pump(Duration::from_millis(600));
+    for who in 0..3 {
+        assert_eq!(told(&rig, who, slot(1)), [1, 0], "player {who}: the wave comes once");
+        assert_eq!(told(&rig, who, slot(2)), [0, 1], "player {who}: the other one goes once");
+    }
+}
+
+/// Who still loads, or comes in later, gets the battle as it is: the wave, and nobody who left.
+#[test]
+fn who_loads_during_the_click_or_joins_after_it_meets_no_ghosts() {
+    let mut rig = Rig::party_with_fight(3, &dungeon_with_a_crate());
+    let run = rig.starts_battle(A);
+    rig.answers(B, yes(B));
+    rig.until("B on the way", |rig| rig.host(move |s| s.test_arena(B).is_some_and(|(at, _)| at == run)));
+    assert!(!loaded(&rig, B), "B still loads");
+    opens_the_crate(&mut rig, A);
+    rig.until("the wave", |rig| told(rig, 0, slot(1))[0] > 0);
+    rig.ready(B);
+    // Joining empties every inbox: each looks around before the next one comes.
+    let looks = |rig: &mut Rig, who: usize| {
+        rig.pump(Duration::from_millis(600));
+        assert_eq!(told(rig, who, slot(1)), [1, 0], "player {who}: the wave stands there once");
+        assert_eq!(told(rig, who, slot(2))[0], 0, "player {who}: no ghost");
+    };
+    looks(&mut rig, 1);
+    joins(&mut rig, C, run);
+    looks(&mut rig, 2);
+}

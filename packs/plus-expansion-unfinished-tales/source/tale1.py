@@ -69,7 +69,7 @@ clerk = {
     "behaviour": {"notice": 60, "chase_limit": 90, "move_speed": 4.5, "stance": {"move": "chase", "attack": "melee"}, "rules": [
         {"id": "hello", "when": {"spawned": {"after_ms": 900}}, "once": True, "do": [say("This paper is overdue! I have to file it. In the sea!")]},
         {"id": "ink", "when": {"every": {"ms": 11000, "first_ms": 7000}}, "if": [{"target_within": 18}], "do": [
-            {"telegraph": {**say("He's throwing his inkwell! Move!", "red"), "ms": 2000, "attack": "tales_ink"}}]},
+            {"telegraph": {**say("He's throwing his inkwell! Move!", "notice_red"), "ms": 2000, "attack": "tales_ink"}}]},
         {"id": "help", "when": {"health_below": {"pct": 50}}, "once": True, "do": [say("Assistants! Overtime!"), {"signal": {"name": "help"}}]}]}}
 assistant = {"definition_id": foe(21), "name": "Clerk's Assistant", "name_id": label("Clerk's Assistant"), "model_id": 199, "rank": "minion",
              "behaviour": {"notice": 40, "chase_limit": 90, "move_speed": 5.0, "stance": {"move": "chase", "attack": "melee"}}}

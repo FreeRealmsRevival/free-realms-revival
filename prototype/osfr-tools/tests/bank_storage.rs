@@ -423,7 +423,7 @@ fn deposits_respect_catalogue_limits_without_stranding_old_bank_rows() {
     let before = inventory(&gateway);
     for id in [1, 2] {
         let refused = send(&mut gateway, &move_item(id, 1));
-        assert!(chat_text(&refused).contains("can't put rented items in the bank"));
+        assert!(chat_text(&refused).contains("can't put that item in the bank"));
         assert_eq!(inventory(&gateway), before);
     }
     assert_eq!(update_of(&send(&mut gateway, &move_item(1, -1)), 1), (2, 0, 0));

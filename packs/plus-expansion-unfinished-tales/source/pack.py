@@ -191,7 +191,12 @@ def prizes(shipped):
 
 # (R) Each battle's "alone" is the share of the damage that reaches a player without a group.
 # Chosen so that a player at the battle's lowest level, who makes no mistakes, keeps about a third of their health.
+CARD_LEVEL = {1: 0, 2: 3, 3: 5, 4: 9, 5: 13}  # what the client's start window says for each difficulty; it has no other words
+
+
 def fight(number, title, about, icon, place, kinds, actors, points, waves, goals, script, starter, quest_id, **more):
+    if more["level"] > CARD_LEVEL[more.get("difficulty", 2)]:
+        about = f"Level {more['level']} combat job needed. {about}"
     row = {"schema_version": 1, "id": SMALL + base + number, "kind": "battle", "title_id": battle(title),
            "description_id": battle(about), "icon_id": icon, "difficulty": more.get("difficulty", 2),
            "entry": {"min_combat_level": more["level"], "quest_ids": [QUEST + base + quest_id], "starter": starter}, "place": place,
@@ -212,6 +217,7 @@ def item(number, name, about, like, **more):
 
 
 def say(words, how="bubble"):
+    """A warning that comes back every few seconds is a `notice_red`: on the screen, but not in the chat."""
     return {"say": {"text_id": battle(words), "how": how}}
 
 

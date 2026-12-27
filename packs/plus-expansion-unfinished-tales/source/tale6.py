@@ -13,14 +13,16 @@ from pack import *
 tale(6)
 RESTORING_HONOR, DEFEAT_THE_KRAKEN = 3958713, 3958736
 KAI, TY, SAKKA = 9500000592, 9000000223, 9500000766
-AT_THE_GATE = [-1058, 16.0, -1167]
+# The original's Ghost Ninjas stand all over the front yard; ours stand at least 11 m from each of them.
+AT_THE_GATE = [-1048, 16.05, -1165]
+AT_THE_POND = [-1050, 16.37, -1183.5]
 
 pickup("sword", "Wooden Practice Sword", 2037, 60, [
-    [-1042, 16.65, -1209], [-1034, 16.6, -1188], [-1074, 15.95, -1167], [-1090, 16.7, -1202], [-1050, 16.6, -1202], [-1082, 16.1, -1174]])
+    [-1042, 16.65, -1209], [-1034, 16.6, -1188], [-1074, 15.95, -1167], [-1090, 16.7, -1202], [-1050, 16.6, -1202], [-1082, 16.3, -1182]])
 pickup("lantern", "Dusty Lantern", 3188, 70, [
     [-1050, 16.7, -1209], [-1074, 17.0, -1216], [-1070, 16.05, -1171], [-1060, 16.47, -1184], [-1090, 16.35, -1181]])
 
-pim = person(1, "Pim Quickbroom", 241, [-1066, 16.1, -1174], 0.0, "I'm going to be the first student of the Flying Dragon Dojo. I've already got a broom!")
+pim = person(1, "Pim Quickbroom", 241, AT_THE_POND, 0.0, "I'm going to be the first student of the Flying Dragon Dojo. I've already got a broom!")
 
 cowl = item(90, "First Student's Cowl", "Kai kept it in a box for years, for the day the dojo opened again. It still smells a little of cedar.", 19522)
 
@@ -96,7 +98,7 @@ mari = {
     "tags": ["mari_stands"],
     "behaviour": {"notice": 60, "chase_limit": 90, "move_speed": 5.0, "stance": {"move": "chase", "attack": "melee"}, "rules": [
         {"id": "wither", "when": {"every": {"ms": 12000, "first_ms": 9000}}, "if": [{"target_within": 9}], "do": [
-            {"telegraph": {**say("The Withering Touch! Step back from her!", "red"), "ms": 2000, "attack": "tales_wither"}}]},
+            {"telegraph": {**say("The Withering Touch! Step back from her!", "notice_red"), "ms": 2000, "attack": "tales_wither"}}]},
         {"id": "ask", "when": {"health_below": {"pct": 66}}, "once": True, "do": [say("You don't even know why it's forbidden! Nobody does!"), {"signal": {"name": "ask"}}]},
         {"id": "ask_again", "when": {"health_below": {"pct": 33}}, "once": True, "do": [say("I asked! Every single day, I asked!"), {"signal": {"name": "ask"}}]},
         {"id": "over", "when": {"died": {}}, "once": True, "do": [say("Fine. Fine! Then say it. Say \"because it is\". I dare you.")]}]}}
@@ -145,7 +147,7 @@ quest(4, "The Dojo Opens", KAI,
             [("Is she coming back?", [("I asked. She said: \"Don't wait up.\" But she didn't tell me to put the lights out!", "Leave them on.")]),
              ("Was it better?", [("Much better! I got the whole step in one go. Don't tell anybody that she's good at it.", "It's our secret.")])]),
            ("There's a boy at the gate now, and two pixies. They saw the lanterns, and they want to know when it starts.", "Tell them: now!")]),
-       emote(145, [-1066, 16.1, -1174], "Welcome the new students: type /cheer"),
+       emote(145, AT_THE_POND, "Welcome the new students: type /cheer"),
        talk(KAI, "Tell Kai that the dojo is open", [
            ("Four students. I started with three, back then. Did they ask you anything yet?", "Why the sky is up."),
            ("Then I'll need a better answer than \"because\". (He laughs. It sounds a little rusty.) Do you know what I'll teach them first?",

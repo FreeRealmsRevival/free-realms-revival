@@ -412,7 +412,7 @@ fn pb3_an_invited_guest_lands_in_the_same_instance_and_a_stranger_cannot_enter()
     );
     assert!(said(
         &got,
-        "Alpha Tester invites you to the Pixiewood Hills party"
+        "Alpha Tester invited you to the Pixiewood Hills party"
     ));
     // The stranger got nothing, and an unknown name is refused.
     assert!(

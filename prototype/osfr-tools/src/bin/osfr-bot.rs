@@ -752,7 +752,11 @@ impl Bot {
                             self.own_news(&inner);
                             match enemy_news(&inner) {
                                 Some((guid, Some(at))) => { self.enemies.insert(guid, at); }
-                                Some((guid, None)) => { self.enemies.remove(&guid); }
+                                Some((guid, None)) => {
+                                    if self.enemies.remove(&guid).is_some() {
+                                        self.log(&format!("fight: {} is gone", guid & 0xff));
+                                    }
+                                }
                                 None => {}
                             }
                             if let Some(tap) = &mut self.tap {
@@ -1020,6 +1024,7 @@ impl Bot {
 
     fn fight(&mut self, post: [f32; 3], radius: f32, ms: u64, text: Option<i32>, last: u64) -> Result<(), String> {
         let (end, mut turn) = (Instant::now() + Duration::from_millis(ms), 0_i32);
+        let mut goal = None;
         while Instant::now() < end {
             let heard = |m: &Vec<u8>| text.is_some_and(|id| m.windows(4).any(|w| w == id.to_le_bytes()));
             if self.inbox.iter().any(heard) {
@@ -1041,6 +1046,9 @@ impl Bot {
             }
             match near {
                 Some((guid, at)) => {
+                    if goal.replace(guid) != Some(guid) {
+                        self.log(&format!("fight: goes for {} at {:.0} {:.0}", guid & 0xff, at[0], at[2]));
+                    }
                     self.walk(at, 2.0)?;
                     if apart(self.at, at) < 3.5 && turn % 3 == 0 {
                         self.send_message(&wrap(&ability_request((turn / 3) % 4, guid)), "hit")?;
