@@ -1703,17 +1703,17 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("osfr-slow-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
-        let exe = dir.join("server");
+        // The shell itself, not a script written here: a test beside this one can still hold a new
+        // script open for a moment, and Linux then refuses to run it ("Text file busy").
         let start = |program: &str, watch: &StartWatch, ready: &mut dyn FnMut(Duration) -> bool| {
-            fs::write(&exe, format!("#!/bin/sh\n{program}\n")).unwrap();
-            crate::platform::make_runnable(&exe).unwrap();
             let any = SocketAddr::from(([127, 0, 0, 1], 9));
             let mut realm = LocalRealm {
                 children: Vec::new(), gateway: any, login: any, broker: any, admin_addr: None,
                 log_dir: dir.clone(), identity: [0; 32], kept_world: None, cards_shut: false,
             };
             let _ = fs::remove_file(dir.join("gateway.log"));
-            realm.spawn(&exe, &[], "gateway", false).unwrap();
+            let program = ["-c".to_string(), program.to_string()];
+            realm.spawn(Path::new("/bin/sh"), &program, "gateway", false).unwrap();
             let started = Instant::now();
             realm.wait(|| ready(started.elapsed()), "gateway", watch)
         };
