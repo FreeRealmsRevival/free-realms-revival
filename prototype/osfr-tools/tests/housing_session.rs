@@ -2267,23 +2267,64 @@ fn a_ride_works_on_a_lot_and_edit_mode_ends_and_refuses_it() {
     assert!(game.ride_view(OWNER).is_some(), "allowed again after edit mode");
 }
 
-/// One bed on the free Wilds Farm through the real packets: placed, planted, watered, grown while
-/// the world is closed, and harvested once.
-#[test]
-fn a_seed_grows_on_the_farm_while_the_world_is_closed() {
-    const SOIL: i32 = 911_400;
-    const SEED: i32 = 38_715;
-    const CROP: i32 = 38_753;
+const SOIL: i32 = 911_400;
+const SEED: i32 = 38_715;
+const CROP: i32 = 38_753;
+
+fn farm_content(soil_limit: usize) -> Content {
     let content = Content::with_fixtures();
-    fs::copy(
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content/farm.json"),
-        content.0.join("farm.json"),
-    )
-    .unwrap();
+    let shipped = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content/farm.json");
+    let mut farm: serde_json::Value = serde_json::from_slice(&fs::read(shipped).unwrap()).unwrap();
+    farm["soil_limit"] = soil_limit.into();
+    fs::write(content.0.join("farm.json"), farm.to_string()).unwrap();
     item_catalogue::write(
         &content.0,
         &[KIT_BLOCK, SOIL, SEED, CROP].map(|id| item_catalogue::sized_row(id as u32, 64)),
     );
+    content
+}
+
+/// Stand on the free Wilds Farm in edit mode and lay the first piece of topsoil in the bag.
+fn lay_soil(game: &mut Gameplay) -> osfr_tools::gameplay::Outcome {
+    let list = only_list(&game.handle_in_world(&GRANT, &character(), 1_000).unwrap().replies);
+    let farm = list.records.iter().find(|lot| lot.name_id == WILDS_FARM).unwrap().instance_guid;
+    game.handle_in_world(&enter(farm), &character(), 2_000).unwrap();
+    game.initialize_world(&character(), 3_000).unwrap();
+    game.handle_in_world(&edit(true), &character(), 4_000).unwrap();
+    let soil = owned(game, SOIL)[0].0 as u32;
+    game.handle_in_world(&ask(soil), &character(), 5_000).unwrap();
+    let mut placing = place(soil);
+    for (at, value) in [(8, 1_380.0f32), (12, 0.0), (16, 750.0)] {
+        placing[at..at + 4].copy_from_slice(&value.to_le_bytes());
+    }
+    game.handle_in_world(&placing, &character(), 6_000).unwrap()
+}
+
+/// The save has room for so much topsoil only. A piece too many stays in the bag, and a farm that
+/// already holds more than the limit still loads.
+#[test]
+fn topsoil_above_the_limit_stays_in_the_bag() {
+    let mut game = owning(&farm_content(1), &[SOIL, SOIL]);
+    assert_eq!(updates(&lay_soil(&mut game).replies).len(), 1);
+    let refused = lay_soil(&mut game);
+    assert!(!refused.changed && updates(&refused.replies).is_empty());
+    let text = refused.replies.iter().find_map(|reply| osfr_tools::chat::broadcast_text(reply));
+    assert!(text.unwrap().contains("any more topsoil"));
+    assert_eq!(owned(&game, SOIL).len(), 1);
+
+    let lower = farm_content(0);
+    let mut game = Gameplay::load(&lower.0, Some(game.state())).unwrap();
+    assert!(!lay_soil(&mut game).changed);
+    let lots = game.state().housing.unwrap().lots;
+    let laid = lots.iter().flat_map(|lot| &lot.fixtures).filter(|f| f.fixture_definition_id == 10_226);
+    assert_eq!((laid.count(), owned(&game, SOIL).len()), (1, 1));
+}
+
+/// One bed on the free Wilds Farm through the real packets: placed, planted, watered, grown while
+/// the world is closed, and harvested once.
+#[test]
+fn a_seed_grows_on_the_farm_while_the_world_is_closed() {
+    let content = farm_content(500);
     let farm_packets = |replies: &[Vec<u8>], sub: u8| {
         replies.iter().filter(|r| r.starts_with(&[188, 0, sub, 0])).count()
     };
