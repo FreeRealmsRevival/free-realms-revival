@@ -19,7 +19,7 @@ use crate::{
     Error, Header, Id, Result, Sheet, Snapshot, Version,
     accounts::{self, Access, Accounts, device_keys, saved},
     hex, now, random, sha256, shown,
-    snapshot::{Entry, FORMAT, Kind, LINEAGE, MAX_BYTES, MAX_HEADER, is_json, kind},
+    snapshot::{Entry, FORMAT, Kind, LINEAGE, MAX_BYTES, MAX_HEADER, WORLD_FORMAT, is_json, kind},
     stats::{self, Curves},
 };
 pub use save_moves::{left_locks_go, lock_from_the_future};
@@ -812,6 +812,10 @@ impl World {
         let lists: Vec<&str> = LISTS.into_iter().filter(|name| self.state().join(name).exists()).collect();
         for name in &lists {
             write_new(&staging.join(name), &fs::read(self.state().join(name))?)?;
+        }
+        // Without it the server would put a copy of the world aside after each sync: the one from here is a backup already.
+        if let Ok(format) = fs::read(self.state().join(WORLD_FORMAT)) {
+            write_new(&staging.join(WORLD_FORMAT), &format)?;
         }
         let closed = lists.is_empty() && others && (first || !self.accounts_here().is_some_and(|here| here.has_others()));
         if closed {

@@ -38,7 +38,7 @@ fn file(accounts: &Path) -> PathBuf {
 impl Report {
     /// Whole or not at all, but without a wait for the disk: after a power cut nobody is on the server.
     pub fn write(&self, accounts: &Path) -> io::Result<()> {
-        let (file, new) = (file(accounts), accounts.with_extension("places.new"));
+        let (file, new) = (file(accounts), accounts.with_extension("places.tmp"));
         File::create(&new)?.write_all(&serde_json::to_vec(self)?)?;
         fs::rename(new, file)
     }

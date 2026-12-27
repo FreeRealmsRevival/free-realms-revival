@@ -13,7 +13,7 @@ use std::{
 
 /// Goes up when servers begin to write what the ones before cannot read, not with every release. 1: 0.8.0.
 const FORMAT: u32 = 1;
-/// In the world, and moves with it from computer to computer (`savesync` takes it for a save).
+/// In the world. Each device has its own: `savesync` leaves it where it is.
 const MARKER: &str = "world-format.json";
 const ACCOUNTS: &str = "identity.accounts.json";
 /// A copy has this ending until all of it is on the disk.

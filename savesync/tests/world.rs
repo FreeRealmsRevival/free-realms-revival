@@ -79,6 +79,27 @@ fn no_login_key_of_the_player_leaves_the_device() {
 }
 
 #[test]
+fn an_update_of_the_server_on_both_devices_asks_nothing() {
+    let scratch = Scratch::new();
+    let (pc, phone) = pc_and_phone(&scratch);
+    let (pc_root, phone_root) = (scratch.join("pc"), scratch.join("phone"));
+    phone.import(&snapshot(&pc), Replace::IfNewer).unwrap();
+    // What the first start of the new server does, on each device by itself.
+    let keep = |root: &Path| osfr_tools::older_world::keep(&root.join("state"), &root.join("older"), "before-", |_| Ok(())).unwrap();
+    assert!(matches!(keep(&pc_root), osfr_tools::older_world::Kept::In(_)));
+    play(&phone_root, 5);
+    keep(&phone_root);
+    for (root, inside) in [(&pc_root, 0), (&phone_root, 1)] {
+        fs::write(root.join("state/identity.accounts.places.json"), format!("{{\"here\":{inside}}}")).unwrap();
+    }
+    let played = snapshot(&phone);
+    assert!(played.header().replaces(snapshot(&pc).header()));
+    pc.import(&played, Replace::IfNewer).unwrap();
+    assert_eq!(coins(&pc_root), coins(&phone_root));
+    assert_eq!(keep(&pc_root), osfr_tools::older_world::Kept::Nothing, "no copy after each sync");
+}
+
+#[test]
 fn an_older_copy_or_a_fork_never_replaces_a_world_by_itself() {
     let scratch = Scratch::new();
     let (pc, phone) = pc_and_phone(&scratch);
