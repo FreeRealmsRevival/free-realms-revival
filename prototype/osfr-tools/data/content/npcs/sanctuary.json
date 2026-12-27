@@ -20265,9 +20265,16 @@
             "kind": "reference",
             "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3452 spawnNpcWithGuid(33161); src/Resources/Npcs.json Id=33161"
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 434688 sends the player to the farm. 435283, which reads like a greeting, is Farmer Chug's."
+          }
         ]
       },
-      "heading": 0.118100999
+      "heading": 0.118100999,
+      "greeting_reason": "Global.Text 434688 sends the player to the farm. 435283, which reads like a greeting, is Farmer Chug's."
     },
     {
       "npc_id": 9500000476,
@@ -37187,10 +37194,21 @@
             "kind": "reconstructed",
             "evidence": "(R) stand-in body: the most common model of drawn human male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AKirill_Moonrunner"
           }
+        ],
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "T378: en_us_data.dat Global.Text.90104, JenkinsLookup2 hash 1998188128, line 52629; Kirill Moonrunner's own welcome, the closing line of 'Pet Trainer: Seek the Master' (data/content/quests/pet_trainer.json quest 3120024). notes/Build Guides/Content/Jobs/Pet Trainer.md line 127."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) T378: use this recovered speaker line as the fixed default Talk greeting. The original server greeting/phase binding is not recovered; no text is invented and a later quest phase does not change the body."
+          }
         ]
       },
       "model_id": 312,
-      "model_file_name": "human_m_freestyle_03.agr"
+      "model_file_name": "human_m_freestyle_03.agr",
+      "greeting_string_id": 90104
     },
     {
       "npc_id": 9500000503,
@@ -37647,10 +37665,17 @@
             "kind": "reconstructed",
             "evidence": "(R) stand-in body: the most common model of drawn pixie female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob:Ladyslipper"
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Ladyslipper's lines (391281 to 391403) are the offers and thanks of the three palace errands, not a separate greeting."
+          }
         ]
       },
       "model_id": 456,
-      "model_file_name": "fairy_druid_f.adr"
+      "model_file_name": "fairy_druid_f.adr",
+      "greeting_reason": "Ladyslipper's lines (391281 to 391403) are the offers and thanks of the three palace errands, not a separate greeting."
     },
     {
       "npc_id": 9000000376,
@@ -49551,11 +49576,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1183; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2440 (ModelId=380, ModelFileName=dwarf_rocken_m.adr, NameId=7673)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 391661 is the answer when the relief for the watch arrives; townsfolk_lines.json already has it for a talk with nothing else to say."
+          }
         ]
       },
       "heading": 2.839529,
       "model_id": 380,
-      "model_file_name": "dwarf_rocken_m.adr"
+      "model_file_name": "dwarf_rocken_m.adr",
+      "greeting_reason": "Global.Text 391661 is the answer when the relief for the watch arrives; townsfolk_lines.json already has it for a talk with nothing else to say."
     },
     {
       "npc_id": 9000000184,
@@ -50298,9 +50330,20 @@
             "kind": "reference",
             "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3407 spawnNpcWithGuid(33116); src/Resources/Npcs.json Id=33116"
           }
+        ],
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "T378: en_us_data.dat Global.Text.90029, JenkinsLookup2 hash 4191996113, line 110759; Roscoe's own welcome, the closing line of 'Pet Trainer: To Sanctuary!' (data/content/quests/pet_trainer.json quest 3120006). notes/Build Guides/Content/Jobs/Pet Trainer.md line 89."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) T378: use this recovered speaker line as the fixed default Talk greeting. The original server greeting/phase binding is not recovered; no text is invented and a later quest phase does not change the body."
+          }
         ]
       },
-      "heading": -0.376160001
+      "heading": -0.376160001,
+      "greeting_string_id": 90029
     },
     {
       "npc_id": 9500000525,
@@ -55262,9 +55305,16 @@
             "kind": "reference",
             "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3434 spawnNpcWithGuid(33143); src/Resources/Npcs.json Id=33143"
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The sergeant's lines (441669 to 441688, 4420123) are the bixie quests' offers and endings, not a separate greeting."
+          }
         ]
       },
-      "heading": -2.26485398
+      "heading": -2.26485398,
+      "greeting_reason": "The sergeant's lines (441669 to 441688, 4420123) are the bixie quests' offers and endings, not a separate greeting."
     },
     {
       "npc_id": 9500000533,

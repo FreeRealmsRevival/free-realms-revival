@@ -10509,11 +10509,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:703; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1945 (ModelId=754, ModelFileName=cray_m_crabcake.adr, NameId=5101601)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crabcake's lines (5100923 to 5100932, 5101416) follow the pearls and the Cray step by step. No separate greeting identified."
+          }
         ]
       },
       "heading": 1.917425,
       "model_id": 754,
-      "model_file_name": "cray_m_crabcake.adr"
+      "model_file_name": "cray_m_crabcake.adr",
+      "greeting_reason": "Crabcake's lines (5100923 to 5100932, 5101416) follow the pearls and the Cray step by step. No separate greeting identified."
     },
     {
       "npc_id": 9500000569,
@@ -15156,11 +15163,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:637; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1879 (ModelId=780, ModelFileName=human_sanctuary_m.adr, NameId=100250)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 5101031 answers the question about the Cray and sends the player on to Alonzo: a step of Cray Investigation, not a greeting."
+          }
         ]
       },
       "heading": -1.445332,
       "model_id": 780,
-      "model_file_name": "human_sanctuary_m.adr"
+      "model_file_name": "human_sanctuary_m.adr",
+      "greeting_reason": "Global.Text 5101031 answers the question about the Cray and sends the player on to Alonzo: a step of Cray Investigation, not a greeting."
     },
     {
       "npc_id": 9500000577,
@@ -28320,11 +28334,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:796; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2040 (ModelId=547, ModelFileName=human_f_freestyle_05.agr, NameId=94400)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 5101035 answers the question about the Cray and sends the player on to Seaspray. The beach lines 94416, 94421 and 94422 are in townsfolk_lines.json."
+          }
         ]
       },
       "heading": -1.62796,
       "model_id": 547,
-      "model_file_name": "human_f_freestyle_05.agr"
+      "model_file_name": "human_f_freestyle_05.agr",
+      "greeting_reason": "Global.Text 5101035 answers the question about the Cray and sends the player on to Seaspray. The beach lines 94416, 94421 and 94422 are in townsfolk_lines.json."
     },
     {
       "npc_id": 9500000601,
@@ -30344,10 +30365,21 @@
             "kind": "reconstructed",
             "evidence": "(R) stand-in body: the most common model of drawn human female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AMoanna"
           }
+        ],
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "T378: en_us_data.dat Global.Text.90094, JenkinsLookup2 hash 362986422, line 9655; Moanna's own welcome, the closing line of 'Pet Trainer: Down by the Bay' (data/content/quests/pet_trainer.json quest 3120022). notes/Build Guides/Content/Jobs/Pet Trainer.md line 120."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) T378: use this recovered speaker line as the fixed default Talk greeting. The original server greeting/phase binding is not recovered; no text is invented and a later quest phase does not change the body."
+          }
         ]
       },
       "model_id": 7,
-      "model_file_name": "humanchild_f_skirtandtunic.adr"
+      "model_file_name": "humanchild_f_skirtandtunic.adr",
+      "greeting_string_id": 90094
     },
     {
       "npc_id": 9500000604,
@@ -37864,10 +37896,17 @@
         "model_id": [{"kind": "reconstructed", "evidence": "(R) Models.txt 392, male Flying Dragon ninja; the client names Rokuro's clan, not an exact costume."}],
         "model_file_name": [{"kind": "reconstructed", "evidence": "(R) Models.txt 392."}],
         "heading": [{"kind": "reconstructed", "evidence": "(R) Face into the camp, beside Kazuo."}],
-        "quest_gate": [{"kind": "client", "evidence": "Global.Text 418515, 418517 and 418549: he leaves for Seaside, goes missing, and is back in Lakeshore afterwards."}, {"kind": "reconstructed", "evidence": "(R) Away from his farewell to his rescue."}]
+        "quest_gate": [{"kind": "client", "evidence": "Global.Text 418515, 418517 and 418549: he leaves for Seaside, goes missing, and is back in Lakeshore afterwards."}, {"kind": "reconstructed", "evidence": "(R) Away from his farewell to his rescue."}],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Rokuro's lines follow Kazuo's rescue and cure quest by quest. No separate greeting identified."
+          }
+        ]
       },
       "heading": 0.3,
-      "quest_gate": {"away_after": 3958771, "away_goal": 2, "back_after": 3958785, "back_goal": 4}
+      "quest_gate": {"away_after": 3958771, "away_goal": 2, "back_after": 3958785, "back_goal": 4},
+      "greeting_reason": "Rokuro's lines follow Kazuo's rescue and cure quest by quest. No separate greeting identified."
     },
     {
       "npc_id": 9500000620,

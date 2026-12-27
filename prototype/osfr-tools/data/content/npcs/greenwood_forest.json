@@ -6004,8 +6004,15 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 4420163 tells where Jojo is during the package errand. No separate greeting identified."
+          }
         ]
-      }
+      },
+      "greeting_reason": "Global.Text 4420163 tells where Jojo is during the package errand. No separate greeting identified."
     },
     {
       "npc_id": 9500000296,
@@ -11228,11 +11235,18 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 5100759 and 5100762 are the turquoise quest's offer and thanks, not a separate greeting."
+          }
         ]
       },
       "heading": -0.3601,
       "model_id": 4598,
-      "model_file_name": "human_m_merchant_miner_cauasian.agr"
+      "model_file_name": "human_m_merchant_miner_cauasian.agr",
+      "greeting_reason": "Global.Text 5100759 and 5100762 are the turquoise quest's offer and thanks, not a separate greeting."
     },
     {
       "npc_id": 9500000307,
@@ -16296,11 +16310,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1245; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2502 (ModelId=4427, ModelFileName=chugawug_m_jojo.adr, NameId=3287)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Jojo's lines (441712 to 441728, 4420173) belong to the steps of the ninja quests, not to a greeting."
+          }
         ]
       },
       "heading": -2.042677,
       "model_id": 4427,
-      "model_file_name": "chugawug_m_jojo.adr"
+      "model_file_name": "chugawug_m_jojo.adr",
+      "greeting_reason": "Jojo's lines (441712 to 441728, 4420173) belong to the steps of the ninja quests, not to a greeting."
     },
     {
       "npc_id": 9000000122,

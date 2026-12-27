@@ -8252,10 +8252,17 @@
             "kind": "reconstructed",
             "evidence": "(R) A Freewheeler dwarf with the common biker body; his own look is unknown."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Finnerty's lines (406720 to 412740) are the Sasparilla quests' offers and thanks, not a separate greeting."
+          }
         ]
       },
       "model_id": 1639,
-      "model_file_name": "dwarf_m_biker.adr"
+      "model_file_name": "dwarf_m_biker.adr",
+      "greeting_reason": "Finnerty's lines (406720 to 412740) are the Sasparilla quests' offers and thanks, not a separate greeting."
     },
     {
       "npc_id": 9500000817,
@@ -12889,10 +12896,17 @@
             "kind": "reconstructed",
             "evidence": "(R) The body is chosen; no picture of this person is known."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 406816 introduces Hutch, but it is the fossil quest's offer and ends in its request. No separate greeting identified."
+          }
         ]
       },
       "model_id": 37,
-      "model_file_name": "dwarf_m_miner_01.adr"
+      "model_file_name": "dwarf_m_miner_01.adr",
+      "greeting_reason": "Global.Text 406816 introduces Hutch, but it is the fossil quest's offer and ends in its request. No separate greeting identified."
     },
     {
       "npc_id": 9000000109,
@@ -18168,11 +18182,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2693; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4026 (ModelId=4758, ModelFileName=horse_m_nosaddle.adr, NameId=413067)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 413418 opens like a greeting and then answers the player's story about the remedy: a quest step, not a greeting."
+          }
         ]
       },
       "heading": -0.673095,
       "model_id": 4758,
-      "model_file_name": "horse_m_nosaddle.adr"
+      "model_file_name": "horse_m_nosaddle.adr",
+      "greeting_reason": "Global.Text 413418 opens like a greeting and then answers the player's story about the remedy: a quest step, not a greeting."
     },
     {
       "npc_id": 9500000835,
@@ -21829,11 +21850,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2692; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4025 (ModelId=4758, ModelFileName=horse_m_nosaddle.adr, NameId=413058)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 413079 is the offer that sends newcomers to Unicorn Forest, not a separate greeting."
+          }
         ]
       },
       "heading": -0.387133,
       "model_id": 4758,
-      "model_file_name": "horse_m_nosaddle.adr"
+      "model_file_name": "horse_m_nosaddle.adr",
+      "greeting_reason": "Global.Text 413079 is the offer that sends newcomers to Unicorn Forest, not a separate greeting."
     },
     {
       "npc_id": 9500000842,
@@ -22646,6 +22674,12 @@
             "kind": "client",
             "evidence": "Global.Text 413654: she has come to Green Watch; 413503: she went back afterwards."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 413352 welcomes the player who has already helped Honeydew: a quest step, not a greeting for everybody."
+          }
         ]
       },
       "heading": -2.304958,
@@ -22658,7 +22692,8 @@
           3,
           4
         ]
-      }
+      },
+      "greeting_reason": "Global.Text 413352 welcomes the player who has already helped Honeydew: a quest step, not a greeting for everybody."
     },
     {
       "npc_id": 9500000844,
@@ -31322,11 +31357,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2705; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4038 (ModelId=4761, ModelFileName=horse_unicorn_nosaddle.adr, NameId=413065)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Silverspark's lines (413098 to 413119, 413392, 413414) are about the sneezing and its cure. No separate greeting identified."
+          }
         ]
       },
       "heading": 1.861608,
       "model_id": 4761,
-      "model_file_name": "horse_unicorn_nosaddle.adr"
+      "model_file_name": "horse_unicorn_nosaddle.adr",
+      "greeting_reason": "Silverspark's lines (413098 to 413119, 413392, 413414) are about the sneezing and its cure. No separate greeting identified."
     },
     {
       "npc_id": 9500000857,
@@ -32936,10 +32978,17 @@
             "kind": "reconstructed",
             "evidence": "(R) A Freewheeler dwarf with the common biker body; his own look is unknown."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Wade's lines (406679 to 406979, 412741, 412744) are the diner quests' offers and endings, not a separate greeting."
+          }
         ]
       },
       "model_id": 1639,
-      "model_file_name": "dwarf_m_biker.adr"
+      "model_file_name": "dwarf_m_biker.adr",
+      "greeting_reason": "Wade's lines (406679 to 406979, 412741, 412744) are the diner quests' offers and endings, not a separate greeting."
     },
     {
       "npc_id": 9500000861,
@@ -33981,10 +34030,17 @@
             "kind": "reconstructed",
             "evidence": "(R) The body is chosen; no picture of this person is known."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Will Bartley's lines (406760 to 406775) are about the deal with the Freewheelers, not a separate greeting."
+          }
         ]
       },
       "model_id": 1457,
-      "model_file_name": "human_m_manager_landon.agr"
+      "model_file_name": "human_m_manager_landon.agr",
+      "greeting_reason": "Will Bartley's lines (406760 to 406775) are about the deal with the Freewheelers, not a separate greeting."
     },
     {
       "npc_id": 9500000863,
@@ -34419,6 +34475,12 @@
             "kind": "client",
             "evidence": "Global.Text 413365: Yarith has seen nobody but the horses and Lorel; 413446, 413256: she comes to Green Watch."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Xeydia's lines (413448, 413461, 413503) follow the quarrel about the plants and its end. No separate greeting identified."
+          }
         ]
       },
       "heading": 1.186213,
@@ -34427,7 +34489,8 @@
       "quest_gate": {
         "away_after": 3958842,
         "back_after": 3958850
-      }
+      },
+      "greeting_reason": "Xeydia's lines (413448, 413461, 413503) follow the quarrel about the plants and its end. No separate greeting identified."
     },
     {
       "npc_id": 9500000864,
@@ -34896,11 +34959,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2689; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4022 (ModelId=468, ModelFileName=fairy_druid_m.adr, NameId=413063)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 413365 leads into the search for the cause of the sneezing: a quest step. No separate greeting identified."
+          }
         ]
       },
       "heading": 2.090193,
       "model_id": 468,
-      "model_file_name": "fairy_druid_m.adr"
+      "model_file_name": "fairy_druid_m.adr",
+      "greeting_reason": "Global.Text 413365 leads into the search for the cause of the sneezing: a quest step. No separate greeting identified."
     },
     {
       "npc_id": 9500000865,

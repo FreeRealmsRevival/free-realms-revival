@@ -6794,11 +6794,18 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 5100755 and 5100758 are the lost coin's offer and thanks, not a separate greeting."
+          }
         ]
       },
       "heading": 1.1581,
       "model_id": 321,
-      "model_file_name": "human_f_diana.adr"
+      "model_file_name": "human_f_diana.adr",
+      "greeting_reason": "Global.Text 5100755 and 5100758 are the lost coin's offer and thanks, not a separate greeting."
     },
     {
       "npc_id": 9500000380,
@@ -16544,8 +16551,15 @@
             "kind": "wiki",
             "evidence": "EV live_event saint_patricks: Fandom Lucky_Chance_McXander: the Saint Patrick's leprechaun; his four quests are the event's"
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 5100411 to 5100426 are the offers and thanks of the four days of the coin hunt, not a separate greeting."
+          }
         ]
-      }
+      },
+      "greeting_reason": "Global.Text 5100411 to 5100426 are the offers and thanks of the four days of the coin hunt, not a separate greeting."
     },
     {
       "npc_id": 9500000400,
