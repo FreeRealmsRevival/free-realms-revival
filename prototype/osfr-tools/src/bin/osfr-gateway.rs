@@ -2722,7 +2722,7 @@ fn finish_waiting_trade(world: &mut SharedWorld, journal: &Path) -> Result<(), B
     for entry in entries {
         world.trade_recovery.remove(&entry.snapshot.character.guid);
         world.pending_placements.remove(&entry.path);
-        osfr_tools::playing::give_up(entry.snapshot.character.guid);
+        copies::give_up(&mut world.social, entry.snapshot.character.guid);
     }
     Ok(())
 }

@@ -116,6 +116,14 @@ pub(super) fn left(world: &mut SharedWorld, options: &Options, session: &mut Ses
     world.social.forget(guid);
 }
 
+/// Another copy may have the character from now on, and change the friends list that is still in the memory here.
+pub(super) fn give_up(social: &mut SocialService, guid: u64) {
+    if playing::shared() {
+        social.forget(guid);
+        playing::give_up(guid);
+    }
+}
+
 /// Before each step: give back what the last one borrowed, and try again what could not be written.
 pub(super) fn tick(server: &mut Server) {
     if !playing::shared() {
@@ -135,7 +143,7 @@ pub(super) fn tick(server: &mut Server) {
         world.pending_placements.retain(|path, pose| {
             let waits = retry_placement(path, pose).is_err();
             if !waits && !world.trade_recovery.contains_key(&pose.guid) {
-                playing::give_up(pose.guid);
+                give_up(&mut world.social, pose.guid);
             }
             waits
         });
