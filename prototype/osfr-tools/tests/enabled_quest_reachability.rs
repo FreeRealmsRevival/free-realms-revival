@@ -538,7 +538,8 @@ impl Catalogue {
             }
             "complete_dungeon" => {
                 let encounter = as_u32(&goal["encounter_id"]).unwrap_or(0);
-                if !self.targets.dungeons.contains(&encounter) {
+                // 0 is any won fight.
+                if encounter != 0 && !self.targets.dungeons.contains(&encounter) {
                     violations.push(format!(
                                 "{owner} (complete_dungeon): encounter {encounter} is not a shipped field battle or dungeon id"
                             ));

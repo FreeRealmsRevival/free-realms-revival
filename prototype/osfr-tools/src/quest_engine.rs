@@ -3545,14 +3545,10 @@ fn definition_from_content(
                     ));
                 }
             }
-            ContentGoal::CompleteDungeon {
-                encounter_id,
-                source,
-                ..
-            } => {
-                if *encounter_id == 0 || source.is_empty() {
+            ContentGoal::CompleteDungeon { count, source, .. } => {
+                if !(1..=MAX_COUNT).contains(&count.unwrap_or(1)) || source.is_empty() {
                     return Err(invalid(
-                        "complete_dungeon objective requires a positive encounter and provenance",
+                        "complete_dungeon objective requires count 1..=MAX_COUNT and provenance",
                     ));
                 }
             }
@@ -3923,10 +3919,10 @@ fn definition_from_content(
                 },
             },
             ContentGoal::CompleteDungeon {
-                id, encounter_id, ..
+                id, encounter_id, count, ..
             } => QuestObjective {
                 id: *id,
-                required: 1,
+                required: count.unwrap_or(1),
                 description: format!("Objective {}", id),
                 kind: ObjectiveKind::CompleteDungeon {
                     encounter_id: *encounter_id,
@@ -4439,7 +4435,7 @@ fn valid_objective_kind(kind: &ObjectiveKind) -> bool {
             *profile_id > 0 && (1..=20).contains(level)
         }
         ObjectiveKind::EquipItem { definition_id } => *definition_id > 0,
-        ObjectiveKind::CompleteDungeon { encounter_id } => *encounter_id != 0,
+        ObjectiveKind::CompleteDungeon { .. } => true,
         ObjectiveKind::UseAbility {
             ability_id,
             target_actor_kind_id,
@@ -4737,7 +4733,7 @@ fn event_matches(kind: &ObjectiveKind, event: &QuestEvent) -> u32 {
         (
             ObjectiveKind::CompleteDungeon { encounter_id: a },
             QuestEvent::CompleteDungeon { encounter_id: b },
-        ) if a == b => 1,
+        ) if a == b || *a == 0 => 1,
         (
             ObjectiveKind::UseAbility {
                 ability_id: a,

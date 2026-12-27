@@ -59863,6 +59863,998 @@
         }
       ],
       "enabled": true
+    },
+    {
+      "id": 3959910,
+      "title_string_id": 5102578,
+      "intro_text_string_id": 5102580,
+      "giver_npc_id": 9500000537,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "complete_dungeon",
+          "id": 1,
+          "text_string_id": 5102582,
+          "encounter_id": 0,
+          "count": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5102579 'Complete combat encounters to collect lost treasure map scraps.' and 5102582."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Any won battle gives one scrap, and three are enough."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5102583,
+          "npc_id": 9500000537,
+          "dialogue_string_id": 5102584,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5102583, spoken 5102584."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 5102586,
+          "npc_id": 9500000501,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5102586, closing line 5102581."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 25,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Our own quest id, pay and number of scraps; no source has the original ones."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5102577 to 5102586."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Our own quest id, pay and number of scraps; no source has the original ones."
+        }
+      ],
+      "description_string_id": 5102579,
+      "enabled": true,
+      "end_text_string_id": 5102581,
+      "live_event": "lost_treasures",
+      "repeatable": true,
+      "repeat_hours": 24
+    },
+    {
+      "id": 3959911,
+      "title_string_id": 5102587,
+      "intro_text_string_id": 5102589,
+      "giver_npc_id": 9500000501,
+      "prerequisite_quest_ids": [],
+      "in_turn_after": 3959910,
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5102603,
+          "node_type": "quest-lost-treasure-chest-01",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5102603, the riddle alone."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Place: beside the doors of the Royal Palace, the great tree of Sanctuary."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 75,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Our own quest id, pay and number of scraps; no source has the original ones. The chest's own prizes have no item in the client's table (5102710 to 5102728)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5102587, 5102588, 5102589 and 5102731."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Each player gets the fourteen riddles in the order of their texts and then from the start again, one for each finished Scrap Collector. How the original chose is not recorded."
+        }
+      ],
+      "description_string_id": 5102588,
+      "enabled": true,
+      "end_text_string_id": 5102731,
+      "live_event": "lost_treasures",
+      "repeatable": true,
+      "repeat_hours": 24
+    },
+    {
+      "id": 3959912,
+      "title_string_id": 5102587,
+      "intro_text_string_id": 5102590,
+      "giver_npc_id": 9500000501,
+      "prerequisite_quest_ids": [],
+      "in_turn_after": 3959910,
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5102604,
+          "node_type": "quest-lost-treasure-chest-02",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5102604, the riddle alone."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Place: at Wildwood Speedway, the southernmost of the five (north is +x: Snowhill lies north, Blackspore south)."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 75,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Our own quest id, pay and number of scraps; no source has the original ones. The chest's own prizes have no item in the client's table (5102710 to 5102728)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5102587, 5102588, 5102590 and 5102731."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Each player gets the fourteen riddles in the order of their texts and then from the start again, one for each finished Scrap Collector. How the original chose is not recorded."
+        }
+      ],
+      "description_string_id": 5102588,
+      "enabled": true,
+      "end_text_string_id": 5102731,
+      "live_event": "lost_treasures",
+      "repeatable": true,
+      "repeat_hours": 24
+    },
+    {
+      "id": 3959913,
+      "title_string_id": 5102587,
+      "intro_text_string_id": 5102591,
+      "giver_npc_id": 9500000501,
+      "prerequisite_quest_ids": [],
+      "in_turn_after": 3959910,
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5102605,
+          "node_type": "quest-lost-treasure-chest-03",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5102605, the riddle alone."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Place: beside the rainbow fountain of Merry Vale (terrain object mv_rainbow_fountain_01). No object of the client is called a rainbow spire."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 75,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Our own quest id, pay and number of scraps; no source has the original ones. The chest's own prizes have no item in the client's table (5102710 to 5102728)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5102587, 5102588, 5102591 and 5102731."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Each player gets the fourteen riddles in the order of their texts and then from the start again, one for each finished Scrap Collector. How the original chose is not recorded."
+        }
+      ],
+      "description_string_id": 5102588,
+      "enabled": true,
+      "end_text_string_id": 5102731,
+      "live_event": "lost_treasures",
+      "repeatable": true,
+      "repeat_hours": 24
+    },
+    {
+      "id": 3959914,
+      "title_string_id": 5102587,
+      "intro_text_string_id": 5102592,
+      "giver_npc_id": 9500000501,
+      "prerequisite_quest_ids": [],
+      "in_turn_after": 3959910,
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5102606,
+          "node_type": "quest-lost-treasure-chest-04",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5102606, the riddle alone."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Place: on the deck of the pirate ship off Seaside on which nobody stands (hsg_pirateship_01); the pirates stand at the other one."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 75,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Our own quest id, pay and number of scraps; no source has the original ones. The chest's own prizes have no item in the client's table (5102710 to 5102728)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5102587, 5102588, 5102592 and 5102731."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Each player gets the fourteen riddles in the order of their texts and then from the start again, one for each finished Scrap Collector. How the original chose is not recorded."
+        }
+      ],
+      "description_string_id": 5102588,
+      "enabled": true,
+      "end_text_string_id": 5102731,
+      "live_event": "lost_treasures",
+      "repeatable": true,
+      "repeat_hours": 24
+    },
+    {
+      "id": 3959915,
+      "title_string_id": 5102587,
+      "intro_text_string_id": 5102593,
+      "giver_npc_id": 9500000501,
+      "prerequisite_quest_ids": [],
+      "in_turn_after": 3959910,
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5102607,
+          "node_type": "quest-lost-treasure-chest-05",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5102607, the riddle alone."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Place: at the entrance of Sandstorm Speedway in Seaside."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 75,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Our own quest id, pay and number of scraps; no source has the original ones. The chest's own prizes have no item in the client's table (5102710 to 5102728)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5102587, 5102588, 5102593 and 5102731."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Each player gets the fourteen riddles in the order of their texts and then from the start again, one for each finished Scrap Collector. How the original chose is not recorded."
+        }
+      ],
+      "description_string_id": 5102588,
+      "enabled": true,
+      "end_text_string_id": 5102731,
+      "live_event": "lost_treasures",
+      "repeatable": true,
+      "repeat_hours": 24
+    },
+    {
+      "id": 3959916,
+      "title_string_id": 5102587,
+      "intro_text_string_id": 5102594,
+      "giver_npc_id": 9500000501,
+      "prerequisite_quest_ids": [],
+      "in_turn_after": 3959910,
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5102608,
+          "node_type": "quest-lost-treasure-chest-06",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5102608, the riddle alone."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Place: on the stage of Wugachug (wc_stage_01)."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 75,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Our own quest id, pay and number of scraps; no source has the original ones. The chest's own prizes have no item in the client's table (5102710 to 5102728)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5102587, 5102588, 5102594 and 5102731."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Each player gets the fourteen riddles in the order of their texts and then from the start again, one for each finished Scrap Collector. How the original chose is not recorded."
+        }
+      ],
+      "description_string_id": 5102588,
+      "enabled": true,
+      "end_text_string_id": 5102731,
+      "live_event": "lost_treasures",
+      "repeatable": true,
+      "repeat_hours": 24
+    },
+    {
+      "id": 3959917,
+      "title_string_id": 5102587,
+      "intro_text_string_id": 5102595,
+      "giver_npc_id": 9500000501,
+      "prerequisite_quest_ids": [],
+      "in_turn_after": 3959910,
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5102609,
+          "node_type": "quest-lost-treasure-chest-07",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5102609, the riddle alone."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Place: behind the goal of the soccer field that has the entrance gate (sh_soccer_goal_01, sg_soccer_entrance_01)."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 75,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Our own quest id, pay and number of scraps; no source has the original ones. The chest's own prizes have no item in the client's table (5102710 to 5102728)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5102587, 5102588, 5102595 and 5102731."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Each player gets the fourteen riddles in the order of their texts and then from the start again, one for each finished Scrap Collector. How the original chose is not recorded."
+        }
+      ],
+      "description_string_id": 5102588,
+      "enabled": true,
+      "end_text_string_id": 5102731,
+      "live_event": "lost_treasures",
+      "repeatable": true,
+      "repeat_hours": 24
+    },
+    {
+      "id": 3959918,
+      "title_string_id": 5102587,
+      "intro_text_string_id": 5102596,
+      "giver_npc_id": 9500000501,
+      "prerequisite_quest_ids": [],
+      "in_turn_after": 3959910,
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5102610,
+          "node_type": "quest-lost-treasure-chest-08",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5102610, the riddle alone."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Place: at the anvil in Blackspore (sg_anvil_stump_01)."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 75,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Our own quest id, pay and number of scraps; no source has the original ones. The chest's own prizes have no item in the client's table (5102710 to 5102728)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5102587, 5102588, 5102596 and 5102731."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Each player gets the fourteen riddles in the order of their texts and then from the start again, one for each finished Scrap Collector. How the original chose is not recorded."
+        }
+      ],
+      "description_string_id": 5102588,
+      "enabled": true,
+      "end_text_string_id": 5102731,
+      "live_event": "lost_treasures",
+      "repeatable": true,
+      "repeat_hours": 24
+    },
+    {
+      "id": 3959919,
+      "title_string_id": 5102587,
+      "intro_text_string_id": 5102597,
+      "giver_npc_id": 9500000501,
+      "prerequisite_quest_ids": [],
+      "in_turn_after": 3959910,
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5102611,
+          "node_type": "quest-lost-treasure-chest-09",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5102611, the riddle alone."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Place: at the end of the tunnel to Blackspore (sg_blackspore_tunnel_01)."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 75,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Our own quest id, pay and number of scraps; no source has the original ones. The chest's own prizes have no item in the client's table (5102710 to 5102728)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5102587, 5102588, 5102597 and 5102731."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Each player gets the fourteen riddles in the order of their texts and then from the start again, one for each finished Scrap Collector. How the original chose is not recorded."
+        }
+      ],
+      "description_string_id": 5102588,
+      "enabled": true,
+      "end_text_string_id": 5102731,
+      "live_event": "lost_treasures",
+      "repeatable": true,
+      "repeat_hours": 24
+    },
+    {
+      "id": 3959920,
+      "title_string_id": 5102587,
+      "intro_text_string_id": 5102598,
+      "giver_npc_id": 9500000501,
+      "prerequisite_quest_ids": [],
+      "in_turn_after": 3959910,
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5102612,
+          "node_type": "quest-lost-treasure-chest-10",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5102612, the riddle alone."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Place: in the hedge maze of Briarwood, on a point of its path (road_graph.json). Which turn is the first right one was not walked."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 75,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Our own quest id, pay and number of scraps; no source has the original ones. The chest's own prizes have no item in the client's table (5102710 to 5102728)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5102587, 5102588, 5102598 and 5102731."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Each player gets the fourteen riddles in the order of their texts and then from the start again, one for each finished Scrap Collector. How the original chose is not recorded."
+        }
+      ],
+      "description_string_id": 5102588,
+      "enabled": true,
+      "end_text_string_id": 5102731,
+      "live_event": "lost_treasures",
+      "repeatable": true,
+      "repeat_hours": 24
+    },
+    {
+      "id": 3959921,
+      "title_string_id": 5102587,
+      "intro_text_string_id": 5102599,
+      "giver_npc_id": 9500000501,
+      "prerequisite_quest_ids": [],
+      "in_turn_after": 3959910,
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5102613,
+          "node_type": "quest-lost-treasure-chest-11",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5102613, the riddle alone."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Place: before the gates of the palisade in Briarwood (sh_gates_01, bw_palisade_02), the only gates there with a fort around them."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 75,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Our own quest id, pay and number of scraps; no source has the original ones. The chest's own prizes have no item in the client's table (5102710 to 5102728)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5102587, 5102588, 5102599 and 5102731."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Each player gets the fourteen riddles in the order of their texts and then from the start again, one for each finished Scrap Collector. How the original chose is not recorded."
+        }
+      ],
+      "description_string_id": 5102588,
+      "enabled": true,
+      "end_text_string_id": 5102731,
+      "live_event": "lost_treasures",
+      "repeatable": true,
+      "repeat_hours": 24
+    },
+    {
+      "id": 3959922,
+      "title_string_id": 5102587,
+      "intro_text_string_id": 5102600,
+      "giver_npc_id": 9500000501,
+      "prerequisite_quest_ids": [],
+      "in_turn_after": 3959910,
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5102614,
+          "node_type": "quest-lost-treasure-chest-12",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5102614, the riddle alone."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Place: in the tunnel to Shrouded Glade (gl_cave_tunnel_01)."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 75,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Our own quest id, pay and number of scraps; no source has the original ones. The chest's own prizes have no item in the client's table (5102710 to 5102728)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5102587, 5102588, 5102600 and 5102731."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Each player gets the fourteen riddles in the order of their texts and then from the start again, one for each finished Scrap Collector. How the original chose is not recorded."
+        }
+      ],
+      "description_string_id": 5102588,
+      "enabled": true,
+      "end_text_string_id": 5102731,
+      "live_event": "lost_treasures",
+      "repeatable": true,
+      "repeat_hours": 24
+    },
+    {
+      "id": 3959923,
+      "title_string_id": 5102587,
+      "intro_text_string_id": 5102601,
+      "giver_npc_id": 9500000501,
+      "prerequisite_quest_ids": [],
+      "in_turn_after": 3959910,
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5102615,
+          "node_type": "quest-lost-treasure-chest-13",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5102615, the riddle alone."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Place: outside the entrance of the Precursor Ruins in Sunstone Valley."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 75,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Our own quest id, pay and number of scraps; no source has the original ones. The chest's own prizes have no item in the client's table (5102710 to 5102728)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5102587, 5102588, 5102601 and 5102731."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Each player gets the fourteen riddles in the order of their texts and then from the start again, one for each finished Scrap Collector. How the original chose is not recorded."
+        }
+      ],
+      "description_string_id": 5102588,
+      "enabled": true,
+      "end_text_string_id": 5102731,
+      "live_event": "lost_treasures",
+      "repeatable": true,
+      "repeat_hours": 24
+    },
+    {
+      "id": 3959924,
+      "title_string_id": 5102587,
+      "intro_text_string_id": 5102602,
+      "giver_npc_id": 9500000501,
+      "prerequisite_quest_ids": [],
+      "in_turn_after": 3959910,
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5102616,
+          "node_type": "quest-lost-treasure-chest-14",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5102616, the riddle alone."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Place: east of the dam in Sunstone Valley (sv_river_dam_01), taken for the great gears of water."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 75,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Our own quest id, pay and number of scraps; no source has the original ones. The chest's own prizes have no item in the client's table (5102710 to 5102728)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5102587, 5102588, 5102602 and 5102731."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Each player gets the fourteen riddles in the order of their texts and then from the start again, one for each finished Scrap Collector. How the original chose is not recorded."
+        }
+      ],
+      "description_string_id": 5102588,
+      "enabled": true,
+      "end_text_string_id": 5102731,
+      "live_event": "lost_treasures",
+      "repeatable": true,
+      "repeat_hours": 24
     }
   ]
 }

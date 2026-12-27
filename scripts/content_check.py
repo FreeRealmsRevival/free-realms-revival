@@ -1452,6 +1452,11 @@ class Checker:
                 elif key == "node_type":
                     valid_target = (isinstance(target, str) and 1 <= len(target) <= 64
                                     and not any(ord(c) < 32 for c in target))
+                elif key == "encounter_id":
+                    # 0 is any won fight, and `count` may ask for several.
+                    valid_target = target == 0 and type(target) is int or identity(target)
+                    if "count" in goal and not positive(goal["count"]):
+                        error(field + ".count", goal["count"], "objective count must be 1..1000000")
                 elif key == "work":
                     valid_target = target in ("place_soil", "plant", "water", "harvest", "clear_soil")
                 elif key == "profile_id":

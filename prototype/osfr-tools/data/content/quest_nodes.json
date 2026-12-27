@@ -10565,6 +10565,342 @@
         "name_id": "Global.Text 442875 'Legendary Seaside Coin'."
       },
       "name_id": 442875
+    },
+    {
+      "key": "quest-lost-treasure-chest-01",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-02",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-03",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-04",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-05",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-06",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-07",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-08",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-09",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-10",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-11",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-12",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-13",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-14",
+      "name": "Lost Treasure Chest",
+      "name_id": 5102617,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 6,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "name": "Global.Text 5102617.",
+        "name_id": "Global.Text 5102617.",
+        "model_id": "(R) Models.txt 151 sg_treasure_chest_01.adr, the body of the other quest chests; the original's is not recorded",
+        "scale": "(R)",
+        "composite_effect_id": "(R) the sparkle of the other quest pickups",
+        "interact_range": "(R)",
+        "cursor_id": "(R) as the other quest pickups",
+        "placement_y_offset": "(R)"
+      }
     }
   ],
   "pools": [
@@ -16542,6 +16878,216 @@
         "node_type": "(R) one pick-up at one place, back after half a minute",
         "max_active_nodes": "(R) one pick-up at one place, back after half a minute",
         "respawn_seconds": "(R) one pick-up at one place, back after half a minute"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-01",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-01",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-02",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-02",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-03",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-03",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-04",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-04",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-05",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-05",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-06",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-06",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-07",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-07",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-08",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-08",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-09",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-09",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-10",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-10",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-11",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-11",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-12",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-12",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-13",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-13",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
+      }
+    },
+    {
+      "key": "quest-lost-treasure-chest-14",
+      "zone_definition_id": 1,
+      "node_type": "quest-lost-treasure-chest-14",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "zone_definition_id": "FabledRealms",
+        "node_type": "(R) Lost Treasures Month: one chest per riddle, seen by the player whose quest asks for it. (R) Our own quest id, pay and number of scraps; no source has the original ones.",
+        "max_active_nodes": "(R) one place for each riddle",
+        "respawn_seconds": "(R) the quest gates it"
       }
     }
   ],
@@ -40065,6 +40611,258 @@
       "source_tags": {
         "position": "(R) on Shadeside Island, the end of the launch pads (quest 3956073): 442861 and 5101786 say southern Seaside, and the title speaks of hops and a bounce. The spot is ours",
         "heading": "(R) not recorded"
+      }
+    },
+    {
+      "id": 101602,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-01",
+      "zone_definition_id": 1,
+      "position": [
+        -1051.61,
+        5.38,
+        296.14
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) beside the doors of the Royal Palace, the great tree of Sanctuary. Riddle 5102603. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959911"
+      }
+    },
+    {
+      "id": 101603,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-02",
+      "zone_definition_id": 1,
+      "position": [
+        -2275.39,
+        -16.33,
+        589.9
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) at Wildwood Speedway, the southernmost of the five (north is +x: Snowhill lies north, Blackspore south). Riddle 5102604. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959912"
+      }
+    },
+    {
+      "id": 101604,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-03",
+      "zone_definition_id": 1,
+      "position": [
+        -1047.3,
+        -40.54,
+        -396.2
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) beside the rainbow fountain of Merry Vale (terrain object mv_rainbow_fountain_01). No object of the client is called a rainbow spire. Riddle 5102605. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959913"
+      }
+    },
+    {
+      "id": 101605,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-04",
+      "zone_definition_id": 1,
+      "position": [
+        -998.3,
+        -47.75,
+        -1423.8
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) on the deck of the pirate ship off Seaside on which nobody stands (hsg_pirateship_01); the pirates stand at the other one. Riddle 5102606. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959914"
+      }
+    },
+    {
+      "id": 101606,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-05",
+      "zone_definition_id": 1,
+      "position": [
+        29.5,
+        -14.56,
+        -1188.9
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) at the entrance of Sandstorm Speedway in Seaside. Riddle 5102607. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959915"
+      }
+    },
+    {
+      "id": 101607,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-06",
+      "zone_definition_id": 1,
+      "position": [
+        77.24,
+        26.74,
+        -413.47
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) on the stage of Wugachug (wc_stage_01). Riddle 5102608. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959916"
+      }
+    },
+    {
+      "id": 101608,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-07",
+      "zone_definition_id": 1,
+      "position": [
+        -160.0,
+        -5.4,
+        178.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) behind the goal of the soccer field that has the entrance gate (sh_soccer_goal_01, sg_soccer_entrance_01). Riddle 5102609. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959917"
+      }
+    },
+    {
+      "id": 101609,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-08",
+      "zone_definition_id": 1,
+      "position": [
+        -2500.8,
+        -24.58,
+        1093.8
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) at the anvil in Blackspore (sg_anvil_stump_01). Riddle 5102610. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959918"
+      }
+    },
+    {
+      "id": 101610,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-09",
+      "zone_definition_id": 1,
+      "position": [
+        -1869.15,
+        -25.1,
+        658.37
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) at the end of the tunnel to Blackspore (sg_blackspore_tunnel_01). Riddle 5102611. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959919"
+      }
+    },
+    {
+      "id": 101611,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-10",
+      "zone_definition_id": 1,
+      "position": [
+        -905.6,
+        -50.0,
+        1821.9
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) in the hedge maze of Briarwood, on a point of its path (road_graph.json). Which turn is the first right one was not walked. Riddle 5102612. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959920"
+      }
+    },
+    {
+      "id": 101612,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-11",
+      "zone_definition_id": 1,
+      "position": [
+        -550.5,
+        -40.8,
+        2588.01
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) before the gates of the palisade in Briarwood (sh_gates_01, bw_palisade_02), the only gates there with a fort around them. Riddle 5102613. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959921"
+      }
+    },
+    {
+      "id": 101613,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-12",
+      "zone_definition_id": 1,
+      "position": [
+        -75.44,
+        46.14,
+        995.27
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) in the tunnel to Shrouded Glade (gl_cave_tunnel_01). Riddle 5102614. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959922"
+      }
+    },
+    {
+      "id": 101614,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-13",
+      "zone_definition_id": 1,
+      "position": [
+        421.6,
+        5.91,
+        2207.5
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) outside the entrance of the Precursor Ruins in Sunstone Valley. Riddle 5102615. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959923"
+      }
+    },
+    {
+      "id": 101615,
+      "live_event": "lost_treasures",
+      "pool_key": "quest-lost-treasure-chest-14",
+      "zone_definition_id": 1,
+      "position": [
+        954.09,
+        1.18,
+        2430.94
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) east of the dam in Sunstone Valley (sv_river_dam_01), taken for the great gears of water. Riddle 5102616. The spot is ours, clear of the placed objects by the terrain files",
+        "heading": "(R) not recorded",
+        "live_event": "opened only for quest 3959924"
       }
     }
   ]

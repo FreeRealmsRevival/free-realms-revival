@@ -810,7 +810,6 @@ const WAITING: &[(&str, &str)] = &[
     ("spooktacular_great_scare", "The Great Scare quest is not built"),
     ("love_arrows_hit_stone_heart", "the Stone Heart arrow game is not built"),
     // A68: live 2014 rows with no counter yet.
-    ("lost_treasure_chest_opened", "no Lost Treasure Chest exists in the world"),
 ];
 
 #[test]
@@ -945,7 +944,7 @@ fn every_achievement_has_a_trigger_or_a_stated_reason() {
                 }
             }
             "quest_repeat_completions" => {
-                if !repeatable.contains_key(&arg.parse::<u64>().unwrap_or(0)) {
+                if !arg.split('|').all(|id| repeatable.contains_key(&id.parse::<u64>().unwrap_or(0))) {
                     problems.push(format!("{name}: quest {arg} is not repeatable"));
                 }
             }

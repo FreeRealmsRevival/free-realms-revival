@@ -128,6 +128,15 @@
       "end_day": 7,
       "area_ids": [],
       "source": "Global.Text 510259: 'September is 8-bit Month!'. Fandom wiki, 8-Bit Month: September 1 to October 7, 2013. (R) Every year; no client area switches."
+    },
+    {
+      "name": "Lost Treasures Month",
+      "start_month": 11,
+      "start_day": 1,
+      "end_month": 12,
+      "end_day": 10,
+      "area_ids": [],
+      "source": "Global.Text 5102732 'Lost Treasures Month!'. Free Realms fandom wiki, Lost Treasures Month (search extract of 2026-12-27): 1 November to 10 December 2013; Sunstone Jones has Scrap Collector and Kara Loft has Hunting Treasure. (R) Every year; no client area switches."
     }
   ]
 }

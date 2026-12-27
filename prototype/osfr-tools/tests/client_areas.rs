@@ -259,12 +259,8 @@ fn a_season_without_client_areas_gates_by_date_and_switches_nothing() {
     for (name, start, end, _) in quiet {
         let (first, last) = window(2026, *start, *end);
         let mut areas = shipped();
-        assert!(
-            !areas.is_season_active("Halloween", first),
-            "{name} overlaps Halloween"
-        );
         // Only the pad is held, in and out of the window, besides the areas of another season
-        // that runs then (8-Bit Month ends inside Halloween).
+        // that runs then (8-Bit Month ends inside Halloween, Lost Treasures Month opens in it).
         for time in [first, last + 60_000] {
             let others = rows.iter().filter(|row| areas.is_season_active(&row.0, time));
             let held: Vec<i32> =

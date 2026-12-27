@@ -185,10 +185,13 @@ impl Gameplay {
                 Some(arg.split('|').filter(|id| id.parse().is_ok_and(|id| state.is_done(id))).count() as u32)
             }
             "quest_repeat_completions" => {
-                let id = arg.parse().ok()?;
+                // One quest, or several counted together (`<id>|<id>`).
                 let quests = self.npc_quests.as_ref()?;
-                quests.repeat_hours(id)?;
-                Some(quests.state().completions(id))
+                arg.split('|').try_fold(0u32, |sum, id| {
+                    let id = id.parse().ok()?;
+                    quests.repeat_hours(id)?;
+                    Some(sum.saturating_add(quests.state().completions(id)))
+                })
             }
             "event_repeat_completions" => {
                 let quests = self.npc_quests.as_ref()?;
@@ -959,5 +962,82 @@ mod tests {
         let mut again = Outcome::default();
         game.sync_achievement_at_login(&mut again).unwrap();
         assert!(!again.replies.iter().any(|p| p.starts_with(&[150, 0, 3, 0])));
+    }
+
+    /// Fortune and Glory: Kara Loft's fourteen riddles come in turn, one for each finished Scrap
+    /// Collector, and every chest counts, a riddle's second one too.
+    #[test]
+    fn twenty_five_lost_treasure_chests_count_and_the_riddles_take_turns() {
+        use crate::quest_engine::{CharacterEligibility, OfferBlock, QuestEngine, QuestRepeat};
+
+        const JONES: u64 = 9_500_000_537;
+        const SCRAPS: u32 = 3_959_910;
+        const HUNTS: std::ops::RangeInclusive<u32> = 3_959_911..=3_959_924;
+        let mut game = game();
+        let content = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        let load = |saved| {
+            QuestEngine::from_split_content(&content, 1, CharacterEligibility::default(), saved).unwrap()
+        };
+        let mut saved = load(None).state().clone();
+        let turn = |saved: &crate::quest_engine::QuestState| {
+            let engine = load(Some(saved.clone()));
+            HUNTS.filter(|&id| engine.turn_block(id).is_none()).collect::<Vec<_>>()
+        };
+        assert!(turn(&saved).is_empty(), "no scraps, no riddle");
+        // The first two chests, the end of the first round, the start of the second, the last one.
+        for found in [0, 1, 13, 14, 24u32] {
+            for (place, id) in (0u32..).zip(HUNTS) {
+                let times = found / 14 + u32::from(place < found % 14);
+                if times > 0 {
+                    saved.repeats.insert(id, QuestRepeat { last: 1, times });
+                }
+            }
+            saved.repeats.insert(SCRAPS, QuestRepeat { last: 1, times: found });
+            assert!(turn(&saved).is_empty(), "one riddle for one map, {found} found");
+            saved.repeats.insert(SCRAPS, QuestRepeat { last: 1, times: found + 1 });
+            assert_eq!(turn(&saved), [HUNTS.start() + found % 14], "{found} found");
+        }
+        game.npc_quests = Some(load(Some(saved.clone())));
+        game.sync_achievement_at_login(&mut Outcome::default()).unwrap();
+        assert!(!done(&game, 1063), "twenty-four chests");
+        saved.repeats.insert(HUNTS.start() + 10, QuestRepeat { last: 2, times: 2 });
+        let engine = load(Some(saved.clone()));
+        assert_eq!(engine.offer_block(SCRAPS, JONES), Some(OfferBlock::LiveEventOff), "outside the month");
+        game.npc_quests = Some(engine);
+        game.sync_achievement_at_login(&mut Outcome::default()).unwrap();
+        assert!(done(&game, 1063), "twenty-five chests");
+
+        // A release that does not know the quests keeps the trophy, and it is not paid again here.
+        let kept = game.progression_extras.state();
+        game.progression_extras =
+            crate::progression_extras::ProgressionExtras::load(Some(kept)).unwrap();
+        for quests in [None, Some(saved)] {
+            game.npc_quests = Some(load(quests));
+            let mut again = Outcome::default();
+            game.sync_achievement_at_login(&mut again).unwrap();
+            assert!(done(&game, 1063));
+            assert!(!again.replies.iter().any(|p| p.starts_with(&[150, 0, 3, 0])));
+        }
+    }
+
+    /// Scrap Collector counts any won fight, three of them.
+    #[test]
+    fn any_won_fight_gives_a_map_scrap() {
+        use crate::quest_engine::{CharacterEligibility, QuestEngine, QuestProgress, QuestStatus};
+
+        const SCRAPS: u32 = 3_959_910;
+        let content = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        let load = |saved| {
+            QuestEngine::from_split_content(&content, 1, CharacterEligibility::default(), saved).unwrap()
+        };
+        let mut saved = load(None).state().clone();
+        saved.quests.insert(SCRAPS, QuestProgress { status: QuestStatus::Active, counts: vec![0, 0, 0] });
+        let mut engine = load(Some(saved));
+        for (won, fight) in [13_003, 930_041, 13_003].into_iter().enumerate() {
+            assert_eq!(engine.state().quests[&SCRAPS].counts[0], won as u32);
+            assert!(engine.on_event(QuestEvent::CompleteDungeon { encounter_id: fight }).unwrap().changed);
+        }
+        assert_eq!(engine.state().quests[&SCRAPS].counts[0], 3);
+        assert!(!engine.on_event(QuestEvent::CompleteDungeon { encounter_id: 13_003 }).unwrap().changed);
     }
 }

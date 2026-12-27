@@ -35118,7 +35118,22 @@
         "Northwest of the Sanctuary warpstone; \"last seen exploring just outside Sanctuary\" (297683805)"
       ],
       "quests_given": [],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3959911,
+        3959912,
+        3959913,
+        3959914,
+        3959915,
+        3959916,
+        3959917,
+        3959918,
+        3959919,
+        3959920,
+        3959921,
+        3959922,
+        3959923,
+        3959924
+      ],
       "quests_given_text": [
         "Hunting Treasure (client 969066515)"
       ],
@@ -58820,7 +58835,9 @@
         "South of the hospital"
       ],
       "quests_given": [],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3959910
+      ],
       "quests_given_text": [
         "Scrap Collector (daily; client 657220927)"
       ],

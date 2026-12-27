@@ -358,7 +358,10 @@ impl Shipped {
         let mut layers = BTreeMap::<_, Vec<u32>>::new();
         for &quest in quests {
             let record = &self.records[&quest];
-            let exclusive = (!record.excludes_quest_ids.is_empty()).then_some(quest);
+            // So does a quest that takes turns: each is the next one after another count.
+            let alone = !record.excludes_quest_ids.is_empty()
+                || self.engine.completions_needed(quest).next().is_some();
+            let exclusive = alone.then_some(quest);
             // A referral can pay XP without gating its offer on that job. Keep
             // trained recipients apart from players still awaiting introductions.
             let mut learned = BTreeSet::<i32>::new();
