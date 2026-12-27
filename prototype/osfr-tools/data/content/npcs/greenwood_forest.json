@@ -10893,7 +10893,9 @@
         "Southvale Quarry: \"Gerald Gemcutter in Southvale Quarry needs help finding Turquoise. Mine some from Copper Veins and return to Gerald.\" (809310732)."
       ],
       "quests_given": [],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        2569
+      ],
       "quests_given_text": [
         "\"Help Gerald Gemcutter mine Turquoise from Copper Veins.\" (4249604752); \"Return to Gerald\" (1370300735). A Miner note, not a numbered Miner quest. Title not found."
       ],
@@ -10938,6 +10940,24 @@
         }
       ],
       "field_sources": {
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) faces the road; not recorded"
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 4598 = human_m_merchant_miner_cauasian.agr"
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 4598 = human_m_merchant_miner_cauasian.agr"
+          }
+        ],
         "npc_id": [
           {
             "kind": "client",
@@ -18332,7 +18352,8 @@
         3100014,
         3100015,
         3100016,
-        3100001
+        3100001,
+        2570
       ],
       "quests_given_text": [
         "Miner: Finding Southvale (hand-in), Miner: Gems For Good Luck, Miner: Marriage Proposal, Miner: Checking the Chug; Blacksmith: Bolstering the Bows, Blacksmith: Chivalrous Carlos, Blacksmith: Local Bonesaw Shortage, Blacksmith: Breaking Bank, Blacksmith: Reach Level 15; receiver of Scalpel for Mili (client title 541505727; no description matched)."

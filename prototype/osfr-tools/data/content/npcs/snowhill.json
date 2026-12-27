@@ -27707,7 +27707,9 @@
         "Near Big J's (wiki). Added 10 Sep 2013 (wiki)."
       ],
       "quests_given": [],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3959900
+      ],
       "quests_given_text": [
         "Misplaced Meeps (wiki quest page; find 6 baby Meeps)."
       ],

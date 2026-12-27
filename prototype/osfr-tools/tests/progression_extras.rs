@@ -805,6 +805,7 @@ fn shipped_achievement_rules_join_every_title_by_name() {
 /// Why each `waiting:<event>` row has no trigger yet: the game, hook or data it needs does not
 /// exist. The first segment after `waiting:` is the key; a new waiting row must be listed here.
 const WAITING: &[(&str, &str)] = &[
+    ("quest_disabled", "the quest is not open yet; Sticker Fever I needs ten and has eight without the farm's three"),
     ("quest_title", "the wiki questline's last quest has no record in the quest files"),
     ("enemy_missing", "no enemy of that name exists in the enemy or fight files"),
     ("questline", "the client holds only the achievement's own text (Global.Text 441609 to 441612)"),
@@ -1176,11 +1177,10 @@ fn the_window_promises_no_achievement_that_cannot_be_earned() {
         }
     }
     assert!(hidden > 0);
-    // Six "Master of ..." sums of card game rows go with their parts; the two whose parts can be
-    // earned stay.
+    // The "Master of ..." sums are listed, because every one of their parts can be earned.
     let listed = |name: &str| sent.iter().any(|key| key.ends_with(name));
-    for gone in ["spheres", "card-types", "battles", "turns", "destruction", "points"] {
-        assert!(!listed(&format!("master-of-{gone}")), "{gone}");
+    for sum in ["spheres", "card-types", "battles", "turns", "destruction", "points"] {
+        assert!(listed(&format!("master-of-{sum}")), "{sum}");
     }
     assert!(listed("master-of-victories") && listed("master-of-minutes"));
     assert!(listed("sunny-smithy"));

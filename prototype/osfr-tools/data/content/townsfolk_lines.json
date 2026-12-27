@@ -277,6 +277,8 @@
   {"npc_id": 9000000143, "name": "Mayor Crystalline", "town": "snowhill", "string_ids": [6300473, 6300474]},
   {"npc_id": 9500000756, "name": "Milo", "town": "snowhill", "string_ids": [6300475, 6300476]},
   {"npc_id": 9500000699, "name": "Little J", "town": "snowhill", "string_ids": [6300477, 6300478]},
+  {"npc_id": 9500000379, "name": "Diana Jones", "town": "merry_vale", "string_ids": [6303780, 6303781]},
+  {"npc_id": 9500000306, "name": "Gerald Gemcutter", "town": "greenwood", "string_ids": [6303782, 6303783]},
   {"npc_id": 9500000757, "name": "Momma Meepster", "town": "snowhill", "string_ids": [6300479]},
   {"npc_id": 9000000154, "name": "Morgulg", "town": "snowhill", "string_ids": [6300480, 6300481]},
   {"npc_id": 9600000315, "name": "Morgulg", "town": "snowhill", "string_ids": [6300482, 6300483]},
@@ -3112,6 +3114,10 @@
   "6303762": "Wak wak! *offers you a pebble*",
   "6303763": "Mep? *leans against your leg*",
   "6303764": "Wonk! *looks suspicious of your shoes*",
-  "6303765": "Squonk! *flaps, goes nowhere, flaps again*"
+  "6303765": "Squonk! *flaps, goes nowhere, flaps again*",
+  "6303780": "I had a pocket full of coins this morning. Now it's full of pocket.",
+  "6303781": "A real adventurer never gets lost. Her coins do.",
+  "6303782": "Measure twice, cut once, sweep up the sparkles.",
+  "6303783": "That isn't glitter in my hair. That's a day's work."
  }
 }

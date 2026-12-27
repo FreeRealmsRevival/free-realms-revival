@@ -101470,6 +101470,7 @@
           "member_only": null,
           "price_basis": "Free Realms fandom wiki, Quest:Misplaced Meeps, Lost Meep and Momma Meepster (search extracts of 2026-12-27): 25,000 coins, 22,500 for members.",
           "source_tags": [
+            "client",
             "wiki",
             "stores"
           ],

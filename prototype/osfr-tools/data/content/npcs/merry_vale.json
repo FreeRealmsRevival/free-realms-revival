@@ -6480,7 +6480,9 @@
         "\"Diana Jones of Merry Vale\" (1313387927); no standing place."
       ],
       "quests_given": [],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        2568
+      ],
       "quests_given_text": [
         "The Adventurer coin hunts: \"Diana Jones of Merry Vale has lost an Adventurer's Coin in the depths of the Memorial Caverns\" (1313387927, title not found, Adventurer); the Seaside Legendary Seaside Coin hunt (3848255152; NPCs - Seaside)."
       ],
@@ -6525,6 +6527,24 @@
         }
       ],
       "field_sources": {
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) faces the road; not recorded"
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 321 = human_f_diana.adr, the body with her name"
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 321 = human_f_diana.adr, the body with her name"
+          }
+        ],
         "npc_id": [
           {
             "kind": "client",

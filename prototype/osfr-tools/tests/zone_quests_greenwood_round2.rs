@@ -154,7 +154,8 @@ fn mili_blacksmith_level_fifteen_gate_runs_and_pays_once() {
         MILI,
         BLACKSMITH,
         &[ADVENTURER, BLACKSMITH],
-        &[(BECOME_A_MINER, &[1])],
+        // Mili's sticker quest (2570) is done, or she would offer it while the rank goal is open.
+        &[(BECOME_A_MINER, &[1]), (2_570, &[1, 1])],
     );
 }
 
