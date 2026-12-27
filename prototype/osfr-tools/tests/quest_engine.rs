@@ -10,7 +10,7 @@ use profiles::ProfileState;
 use quest_engine::{
     CharacterEligibility, ObjectiveKind, OutboundMessage, QuestDefinition, QuestDenial,
     QuestEngine, QuestEvent, QuestMessage, QuestObjective, QuestRequirements, QuestRewardSummary,
-    QuestStatus,
+    QuestStatus, shared_goals,
 };
 use rewards::{ItemGrant, RewardDisplay, RewardGrant, RewardState};
 use serde_json::{Value, json};
@@ -1033,9 +1033,15 @@ fn enabled_split_quests_send_their_goal_text_and_live_keys() {
             assert!(accepted.changed && accepted.denial.is_none(), "quest {quest_id}: {:?}", accepted.denial);
             let record = engine.quest_add_packet(quest_id).unwrap();
             let dword = |at: usize| u32::from_le_bytes(record[at..at + 4].try_into().unwrap());
-            // Remain Vigilant saves its two bosses apart but shows them as one journal line.
-            let goals: Vec<_> = quest["objectives"].as_array().unwrap().iter().enumerate()
-                .filter(|(index, _)| quest_id != 3_010_028 || *index != 1)
+            // Remain Vigilant's two bosses, and an errand to several people, are saved apart but
+            // shown as one journal line. That line must say what each of its goals says.
+            let shared = shared_goals(quest_id);
+            let objectives = quest["objectives"].as_array().unwrap();
+            for goal in &objectives[shared.clone()] {
+                assert_eq!(goal["text_string_id"], objectives[shared.start]["text_string_id"], "quest {quest_id}");
+            }
+            let goals: Vec<_> = objectives.iter().enumerate()
+                .filter(|(index, _)| *index == shared.start || !shared.contains(index))
                 .map(|(_, goal)| goal)
                 .collect();
             assert_eq!(dword(109) as usize, goals.len());

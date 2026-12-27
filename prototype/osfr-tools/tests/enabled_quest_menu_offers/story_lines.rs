@@ -797,7 +797,8 @@ fn wugachug_keeps_its_sasparilla_from_the_bixies() {
 }
 
 /// An errand to several people counts each of them once, in any order, and a save in the middle of
-/// Show Promoter from the time of the single counter goes on where it was.
+/// Show Promoter from the time of the single counter goes on where it was. The journal has one line
+/// for all of them, and the client hears of no other.
 #[test]
 fn nobody_counts_twice_for_an_errand_to_several_people() {
     let fixture = world(gathering::fixture());
@@ -815,12 +816,22 @@ fn nobody_counts_twice_for_an_errand_to_several_people() {
         saved[..first].fill(1);
         client.game = fixture.game(Some(state));
         for (met, &npc) in who.iter().rev().enumerate() {
+            let (line, met_now) = (first as u32 + 1, met as u32 + 1);
+            let mut told = vec![];
             for _ in 0..people {
                 let (at, actor) = book.giver(CHARACTER, npc).unwrap();
                 client.at = at;
                 client.now += 10;
-                npc_quest_chain::talk(&mut client.game, &client.at, actor, client.now);
+                let said = npc_quest_chain::talk(&mut client.game, &client.at, actor, client.now);
+                let read = |p: &Vec<u8>, at: usize| u32::from_le_bytes(p[at..at + 4].try_into().unwrap());
+                told.extend(said.replies.iter()
+                    .filter(|p| npc_quest_chain::has_family(p, 49, 9, Some(id)))
+                    .map(|p| (read(p, 10), read(p, 14))));
+                if met + 1 < people {
+                    assert!(!npc_quest_chain::objective_complete(&said, id, line), "quest {id}: done after {met_now}");
+                }
             }
+            assert_eq!(told, [(line, met_now)], "quest {id}, {npc}: one step of the one line");
             let given: u32 = counts(&client.game, id)[first..first + people].iter().sum();
             assert_eq!(given, met as u32 + 1, "quest {id}, {npc} asked {people} times");
         }

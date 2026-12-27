@@ -31,6 +31,7 @@
 use crate::content::{SCHEMA_VERSION, SourceTag, VersionedFile};
 use crate::quest_engine::{
     ObjectiveKind, QuestDenial, QuestEngine, QuestObjective, QuestOutcome, QuestStatus,
+    shared_goals,
 };
 use crate::world::OPEN_WORLD_ZONE;
 use serde::Deserialize;
@@ -351,10 +352,11 @@ pub fn locate(quest_id: u32, objective: &QuestObjective, places: &Places) -> Opt
         }
         _ => return None,
     };
+    let shared = shared_goals(quest_id);
     position.iter().all(|v| v.is_finite()).then_some(Pin {
         quest_id,
-        // Han and Hannah share the journal's first row even after Han dies.
-        objective_id: if quest_id == 3_010_028 && objective.id == 2 { 1 } else { objective.id },
+        // Han and Hannah share the journal's first row even after Han dies. Goal ids count from 1.
+        objective_id: if shared.contains(&(objective.id.wrapping_sub(1) as usize)) { shared.start as u32 + 1 } else { objective.id },
         guid,
         zone_id,
         position,
