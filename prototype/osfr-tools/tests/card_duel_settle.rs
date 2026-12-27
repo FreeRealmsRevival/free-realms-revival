@@ -346,3 +346,21 @@ fn a_win_without_a_launched_card_window_pays_nothing() {
     assert!(finish(&mut game, SKIRMISH, WIN, 1_793_000_000, 100_000).is_none());
     assert_eq!((coins(&game), profile_xp(&game, CARD_DUELIST)), before);
 }
+
+#[test]
+fn a_tournaments_pack_waits_for_room_and_its_coins_do_not() {
+    let (_fixture, mut game) = launched(POES_TRICK_ROW);
+    let prize = |session, coins| osfr_tools::card_events::Prize { session, place: 1, coins, pack: 55_340 };
+    let before = coins(&game);
+    assert!(game.pay_card_event(CHARACTER, &prize(1, 500)).unwrap().unwrap().changed);
+    assert_eq!(coins(&game) - before, 500);
+    assert!(game.earned_cards().is_empty(), "the pack comes by itself");
+    assert!(!game.pay_card_event(CHARACTER, &prize(1, 500)).unwrap().unwrap().changed, "once");
+    let full = (1..10_000).find(|session| game.pay_card_event(CHARACTER, &prize(*session, 0)).unwrap().is_none());
+    let full = full.expect("a collection has an end");
+    assert!(full > 1, "the first pack has room");
+    let kept = game.state().earned_cards;
+    assert!(!kept.is_empty());
+    assert!(game.pay_card_event(CHARACTER, &prize(full + 1, 500)).unwrap().unwrap().changed, "coins still come");
+    assert_eq!(game.state().earned_cards.copies, kept.copies);
+}

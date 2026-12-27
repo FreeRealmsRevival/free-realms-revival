@@ -8,6 +8,7 @@ use super::{
 };
 use osfr_tools::{
     card_events::{self, Events, wire as events},
+    chat,
     card_game::{Lobby, StarterCard, collection_with},
     card_match::{Duelist, Matches, Rules},
     card_rules::{play::Duels, script::{self, Scripts}},
@@ -17,7 +18,7 @@ use osfr_tools::{
 };
 use serde_json::json;
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     ops::Bound,
     path::{Path, PathBuf},
     sync::Arc,
@@ -35,6 +36,7 @@ const PEOPLE_EVERY_MS: u64 = 60_000;
 const PRIZES_AT_ONCE: usize = 3;
 /// The events' book, beside the character save.
 const BOOK: &str = "card_events.json";
+const NO_ROOM: &str = "You won a card pack at a card event, but your collection doesn't have room for it. The pack waits for you.";
 /// (R) A window's line and the player's own word that they closed the game (39/6) take different ways.
 /// The word counts this long after the line; a player who closes a dead window later may come back.
 const CLOSING_MS: u64 = 5_000;
@@ -54,6 +56,8 @@ pub(super) struct CardMatches {
     next_prizes: i64,
     /// The last account a prize was tried for; the next look goes on after it.
     last_prize: i32,
+    /// Whose collection had no room for a pack. It is tried again when they open their cards anew.
+    no_room: BTreeSet<i32>,
 }
 
 impl CardMatches {
@@ -118,7 +122,7 @@ impl CardMatches {
         let pairs = events.pairs(now, |one| matches.is_free(one), |one, two| matches.may_meet(one, two));
         for pair in pairs {
             if let Some(id) = self.matches.pair(now_ms, pair, events.deck_seconds()) {
-                events.started(id, pair);
+                events.started(now, id, pair);
                 println!("{}", json!({"event":"card_event_match","match":id,"players":pair}));
             }
         }
@@ -232,6 +236,7 @@ impl Server {
                 card.matches.here.insert(account, window);
             } else {
                 card.matches.matches.leave(now_ms, account);
+                card.matches.no_room.remove(&account);
                 if let Some((events, _)) = &mut card.matches.events {
                     events.leave(account);
                 }
@@ -300,7 +305,9 @@ impl Server {
             if let (Some(spheres), Some((events, _))) = (over.event, &mut card.matches.events) {
                 let (match_id, players, winner, broken) =
                     (over.match_id, over.players, over.winner, over.broken);
-                events.finished(now, &card_events::Outcome { match_id, players, spheres, winner, broken });
+                let played = over.loss.is_none();
+                let over = card_events::Outcome { match_id, players, spheres, winner, played, broken };
+                events.finished(now, &over);
             }
             println!(
                 "{}",
@@ -340,33 +347,41 @@ impl Server {
             println!("{}", json!({"event":"card_events_save_failed","reason":error.to_string()}));
             return;
         }
-        let turn = next_owed(&matches.here, matches.last_prize, |account| events.owed(account).is_some());
+        let turn = next_owed(&matches.here, matches.last_prize, |account| {
+            events.owed(account, matches.no_room.contains(&account)).is_some()
+        });
         if turn.len() == PRIZES_AT_ONCE {
             matches.next_prizes = now + 1;
         }
         for (account, window) in turn {
             matches.last_prize = account;
-            if let Some(prize) = events.owed(account).cloned()
-                && self.pay_card_event(window, &prize)
-            {
-                events.paid(account);
+            let Some(prize) = events.owed(account, matches.no_room.contains(&account)).cloned() else {
+                continue;
+            };
+            match self.pay_card_event(window, &prize) {
+                Some(true) => events.paid(account, &prize),
+                Some(false) => {
+                    matches.no_room.insert(account);
+                }
+                None => {}
             }
         }
     }
 
-    /// Pays one prize, staged like a duel's. False when it could not be saved; it is tried again.
-    fn pay_card_event(&mut self, window: CardWindow, prize: &card_events::Prize) -> bool {
+    /// Pays one prize, staged like a duel's: whether there was room for it. `None` when it could not be
+    /// saved; it is tried again.
+    fn pay_card_event(&mut self, window: CardWindow, prize: &card_events::Prize) -> Option<bool> {
         let character = window.character;
-        let Some(session) = self.card_session(window) else {
-            return false;
-        };
+        let session = self.card_session(window)?;
         let mut staged = session.gateway.clone();
-        let Some(Ok(out)) = staged.gameplay_mut().map(|game| game.pay_card_event(character, prize)) else {
-            return false;
+        let Some(out) = staged.gameplay_mut()?.pay_card_event(character, prize).ok()? else {
+            // The pack stays owed, whether or not this line arrives.
+            let _ = session.queue_shared_message(&wrap_application(&chat::system(NO_ROOM)));
+            return Some(false);
         };
         if out.changed && save(&session.state_path, &staged.snapshot()).is_err() {
             println!("{}", json!({"event":"card_event_prize_save_failed","character":character}));
-            return false;
+            return None;
         }
         session.gateway = staged;
         for reply in out.replies {
@@ -378,10 +393,10 @@ impl Server {
             "{}",
             json!({
                 "event":"card_event_prize","character":character,"session":prize.session,
-                "place":prize.place,"coins":prize.coins
+                "place":prize.place,"coins":prize.coins,"pack":prize.pack
             })
         );
-        true
+        Some(true)
     }
 
     /// The player behind a window, or `None` while the server does not know their character.

@@ -623,7 +623,8 @@
         "deck_seconds": 60,
         "place_coins": [500, 300, 200],
         "taking_part_coins": 50,
-        "winner_pack": 55340
+        "winner_pack": 55340,
+        "short_game_seconds": 300
       }
     },
     "duel": {
