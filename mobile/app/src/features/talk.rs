@@ -467,7 +467,8 @@ impl Feature for Talk {
         let icon = |i: usize| panel.icons.get(i).map(|&id| Icon::Image(id)).filter(Icon::named);
         let answers = panel.answers.iter().enumerate().map(|(i, (label, answer))| {
             let on = *answer != Answer::Undrawn;
-            speech::Answer { label, icon: icon(i), tone: if *answer == Answer::Close { Tone::No } else { Tone::Plain }, on }
+            let ends = *answer == Answer::Close || *answer == Answer::Send(talk::answer(GOODBYE_CHOICE));
+            speech::Answer { label, icon: icon(i), tone: if ends { Tone::No } else { Tone::Plain }, on }
         });
         let answers: Vec<_> = answers.collect();
         // A menu alone has no words of its own.
