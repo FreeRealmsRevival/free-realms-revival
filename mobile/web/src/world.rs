@@ -22,7 +22,7 @@ use serde_json::json;
 use std::collections::BTreeMap;
 
 pub const ME: u64 = 1;
-pub const HUSH: u64 = 100;
+pub const GUIDE: u64 = 100;
 /// The rows of the fight's table (`tables`), by the number of their model.
 pub const BUNNY: i32 = 1;
 pub const GRANDMOTHER: i32 = 2;
@@ -37,7 +37,7 @@ const MEADOW: ZoneInstanceKey = ZoneInstanceKey { zone_id: ZONE, instance_id: 0 
 const HOLLOW: ZoneInstanceKey = ZoneInstanceKey { zone_id: ZONE + 1, instance_id: 0 };
 const BUNNIES: u32 = 4;
 /// How near one must be to talk.
-const TALK_M: f32 = 4.5;
+const TALK_M: f32 = 6.0;
 /// Quiet for so long, health comes back.
 const CALM_MS: u64 = 4000;
 const DOWN_MS: u64 = 3500;
@@ -140,23 +140,23 @@ fn quest() -> QuestDefinition {
     QuestDefinition {
         id: QUEST,
         title: "Lights Out".into(),
-        description: "Dust has put out the lighthouse.".into(),
-        giver_npc_id: HUSH,
-        turnin_npc_id: HUSH,
+        description: "Dust has put out the warpstone.".into(),
+        giver_npc_id: GUIDE,
+        turnin_npc_id: GUIDE,
         prerequisite_quest_ids: Vec::new(),
         requirements: QuestRequirements::default(),
         ordered: true,
         objectives: vec![
             goal(1, BUNNIES, "Sweep up dust bunnies in the meadow", ObjectiveKind::KillActorKind { actor_kind_id: BUNNY as u32 }),
             goal(2, 1, "Wake Grandmother Fluff in the hollow", ObjectiveKind::KillActorKind { actor_kind_id: GRANDMOTHER as u32 }),
-            goal(3, 1, "Tell Mister Hush", ObjectiveKind::TalkToNpc { npc_id: HUSH }),
+            goal(3, 1, "Tell Chatty", ObjectiveKind::TalkToNpc { npc_id: GUIDE }),
         ],
         reward: RewardGrant {
             coins: 50,
             items: Vec::new(),
             job_xp: BTreeMap::from([(JOB, 100)]),
             sc: 0,
-            display: RewardDisplay { source_guid: HUSH, player_guid: ME, reward_kind: 0, icon_id: 0, name_id: 0, rows: Vec::new() },
+            display: RewardDisplay { source_guid: GUIDE, player_guid: ME, reward_kind: 0, icon_id: 0, name_id: 0, rows: Vec::new() },
         },
     }
 }
@@ -216,7 +216,7 @@ impl World {
         self.quests.progress(QUEST).map(|progress| &progress.status)
     }
 
-    /// Whether the porter has something new to say.
+    /// Whether the guide has something new to say.
     pub fn wanted(&self) -> bool {
         match self.status() {
             None | Some(QuestStatus::Offered | QuestStatus::Abandoned) => true,
@@ -225,8 +225,8 @@ impl World {
         }
     }
 
-    pub fn near_hush(&self) -> bool {
-        let [x, z] = island::HUSH;
+    pub fn near_guide(&self) -> bool {
+        let [x, z] = island::GUIDE;
         distance(self.me.position, [x, island::height(x, z), z]) < TALK_M
     }
 
@@ -278,37 +278,37 @@ impl World {
     }
 
     pub fn talk(&mut self) -> std::io::Result<()> {
-        if !self.near_hush() || self.down_at.is_some() {
+        if !self.near_guide() || self.down_at.is_some() {
             return Ok(());
         }
-        let name = "Mister Hush";
+        let name = "Chatty";
         let say = |pages: &[&'static str], button, then| Told::Talk { name, pages: pages.to_vec(), button, then };
         let told = match self.status() {
             Some(QuestStatus::Completed) => say(
-                &["Listen. The whole island is asleep, and nobody has bumped into anything. That is your doing.", "There is a much larger world past the water, you know. I hear it is loud. You would like it."],
-                "Good night",
+                &["Look at it glow! You did that. I am going to tell everybody. Twice.", "There is a much bigger world past the water, you know. You would like it there."],
+                "Goodbye, Chatty",
                 "end",
             ),
             Some(QuestStatus::Active) => {
                 let ready = self.wanted();
                 if ready {
-                    let outcome = self.quests.on_event(QuestEvent::TalkToNpc { npc_id: HUSH })?;
+                    let outcome = self.quests.on_event(QuestEvent::TalkToNpc { npc_id: GUIDE })?;
                     self.quest_news(outcome)?;
-                    let outcome = self.quests.begin_turnin(QUEST, HUSH);
+                    let outcome = self.quests.begin_turnin(QUEST, GUIDE);
                     self.quest_news(outcome)?;
                     say(
-                        &["She was in the lamp room the whole time? Dear me. I have been wishing that lump of dust a good night for eleven years.", "Watch the hill now. There. There it is.", "Take this for your trouble. And keep the little light, it seems to like you."],
+                        &["She was sleeping on the shine the whole time? And I told everybody it was squirrels.", "Quick, look up at the hill. Wait for it. There!", "This is for you. And keep the little light. It likes you, I can tell."],
                         "Thank you",
                         "finish",
                     )
                 } else {
-                    say(&["The meadow is up the path and to the right. Sweep gently. No, on second thought, sweep hard."], "On my way", "close")
+                    say(&["The meadow is up the path and to the right. Sweep gently. No, wait. Sweep hard."], "On my way", "close")
                 }
             }
             _ => {
-                self.quests.offer(QUEST, HUSH);
+                self.quests.offer(QUEST, GUIDE);
                 say(
-                    &["Shh. Ah, a visitor. Good. I am Hush, the night porter. I look after the light on the hill.", "It has gone out. Dust bunnies got into the lamp and carried off every bit of the shine. Now nobody can find their slippers.", "You will find a broom in your hands. I took the liberty. Would you sweep the meadow for me?"],
+                    &["Oh good, a visitor! I am Chatty. I do the talking here, so somebody else has to do the walking.", "See the warpstone up on the hill? It has gone dark. Dust bunnies carried off every bit of the shine, and now nobody can warp in or out.", "You have a broom. I have advice. Would you sweep the meadow?"],
                     "I will do it",
                     "accept",
                 )
@@ -387,7 +387,7 @@ impl World {
         if let Some(at) = self.down_at {
             if self.now - at >= DOWN_MS {
                 self.down_at = None;
-                let [x, z] = island::HUSH;
+                let [x, z] = island::GUIDE;
                 let (x, z) = (x - 2.0, z + 3.0);
                 self.me.position = [x, island::height(x, z), z];
                 (self.me.health, self.me.energy) = (HEALTH, ENERGY);
@@ -451,7 +451,7 @@ mod tests {
         let mut world = World::new().unwrap();
         let place = |[x, z]: [f32; 2]| [x, island::height(x, z), z];
         world.attack(&combat::attack(0, 0)).unwrap();
-        world.walk(place(island::HUSH));
+        world.walk(place(island::GUIDE));
         world.talk().unwrap();
         world.accept().unwrap();
         assert_eq!(world.status(), Some(&QuestStatus::Active));
@@ -481,7 +481,7 @@ mod tests {
         }
         assert!(world.wanted(), "the fights did not end");
         assert!(lowest < HEALTH && downs == 0, "lowest health {lowest}, {downs} knockouts");
-        world.walk(place(island::HUSH));
+        world.walk(place(island::GUIDE));
         world.talk().unwrap();
         world.take();
         world.finish().unwrap();

@@ -1,7 +1,7 @@
 {
-  "name": "sweeper",
-  "gltf": "sweeper.gltf",
-  "materials": { "paint": { "definition": "SimpleSkin", "diffuse": "sweeper.dds" } },
+  "name": "adventurer",
+  "gltf": "adventurer.gltf",
+  "materials": { "paint": { "definition": "SimpleSkin", "diffuse": "adventurer.dds" } },
   "clips": {
     "loc_stand": "stand", "loc_walk": "walk", "loc_run": "run", "loc_jump": "jump", "loc_fall": "fall", "loc_land": "land",
     "com_stand": "com_stand", "com_h2h_attack_01": "sweep", "com_h2h_attack_02": "back", "com_h2h_attack_03": "whirl",

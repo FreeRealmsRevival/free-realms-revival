@@ -1,0 +1,1 @@
+{ "name": "blossom", "gltf": "tree.gltf", "materials": { "paint": { "definition": "SimpleRigid", "diffuse": "island.dds" }, "leaf": { "definition": "SimpleRigidAlphaTest", "diffuse": "blossom.dds" } } }

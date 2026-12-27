@@ -6,16 +6,19 @@ pub const HALF: f32 = 72.0;
 /// The landing stage, whose deck is this high and goes along z.
 pub const STAGE: [f32; 3] = [0.0, 0.30, 45.5];
 pub const DECK: f32 = STAGE[1] + 0.345;
-/// Where the player begins: on it, looking up the path at the porter.
+/// Where the player begins: on it, looking up the path at the guide.
 pub const START: [f32; 3] = [0.0, DECK, 44.0];
-pub const HUSH: [f32; 2] = [2.6, 25.0];
-/// The lighthouse, whose lamp is out.
-pub const LIGHTHOUSE: [f32; 2] = [-14.0, -26.0];
+pub const GUIDE: [f32; 2] = [2.6, 25.0];
+/// The warpstone on the hill, which has gone dark, and how much larger it is than its model.
+pub const WARPSTONE: [f32; 2] = [-14.0, -26.0];
+pub const WARPSTONE_SIZE: f32 = 1.9;
+/// The houses under leaves: x, z, turn and size.
+const HOUSES: [[f32; 4]; 2] = [[-9.4, 23.0, 0.75, 0.9], [13.2, 18.5, -0.65, 0.8]];
 /// Where the bunnies are, and where their grandmother sleeps.
 pub const MEADOW: [f32; 2] = [15.0, 1.0];
 pub const HOLLOW: [f32; 2] = [27.0, -20.0];
 
-/// The path: from the beach past the porter, then a fork to the lighthouse and one to the meadow.
+/// The path: from the beach past the guide, then a fork to the warpstone and one to the meadow.
 const PATHS: [&[[f32; 2]]; 2] = [
     &[[0.0, 41.5], [0.5, 34.0], [0.0, 25.0], [-3.0, 14.0], [-10.0, 2.0], [-10.0, -10.0], [-14.0, -22.0]],
     &[[-3.0, 14.0], [6.0, 7.0], [15.0, 1.0], [22.0, -9.0], [26.0, -17.0]],
@@ -64,21 +67,25 @@ pub fn height(x: f32, z: f32) -> f32 {
     let shore = 47.0 + 4.0 * (3.0 * angle + 0.6).sin() + 2.5 * (5.0 * angle + 1.0).sin();
     let land = smooth((shore + 10.0 - away) / 20.0);
     let waves = 1.5 * (noise(x / 17.0, z / 17.0, 3, 0) - 0.5) + 0.35 * (noise(x / 5.0, z / 5.0, 5, 0) - 0.5);
-    // The lighthouse stands on a hill with a flat top, the grandmother sleeps in a hollow with a rim.
-    let hill = (9.5 * smooth(1.16 - far([x, z], LIGHTHOUSE) / 25.0)).min(8.2);
+    // The warpstone stands on a hill with a flat top, the grandmother sleeps in a hollow with a rim.
+    let hill = (9.5 * smooth(1.16 - far([x, z], WARPSTONE) / 25.0)).min(8.2);
     let ring = far([x, z], HOLLOW);
     let hollow = 1.7 * smooth(1.0 - (ring - 13.0).abs() / 5.0) * smooth(path(x, z) / 5.0);
-    let level = 1.0 - 0.8 * smooth(1.4 - path(x, z) / 5.0);
+    let house = HOUSES.iter().map(|[hx, hz, _, _]| far([x, z], [*hx, *hz])).fold(f32::MAX, f32::min);
+    let level = (1.0 - 0.8 * smooth(1.4 - path(x, z) / 5.0)) * (1.0 - 0.9 * smooth(1.9 - house / 5.0));
     -5.0 + land * (7.4 + waves * level + hill + hollow)
 }
 
-/// How much of the ground is sand, bare earth, rock and clover, each from 0 to 1.
+/// How much of the ground is sand, paved, rock and clover, each from 0 to 1.
 pub fn cover(x: f32, z: f32) -> [f32; 4] {
     let y = height(x, z);
     let edge = noise(x / 2.3, z / 2.3, 9, 0) - 0.5;
     let slope = (height(x + 0.5, z) - height(x - 0.5, z)).hypot(height(x, z + 0.5) - height(x, z - 0.5));
     let sand = smooth((1.75 - y + 0.7 * edge) / 0.8);
-    let earth = smooth((2.0 - path(x, z) + 1.3 * edge) / 1.1) * (1.0 - sand);
+    let way = path(x, z);
+    let earth = smooth((2.1 - way + 0.5 * edge) / 0.45) * (1.0 - sand);
+    // Bare earth beside the stones.
+    let sand = sand.max(0.85 * smooth((3.1 - way + 1.6 * edge) / 0.9) * (1.0 - earth));
     let rock = smooth((slope - 0.62 + 0.25 * edge) / 0.25);
     let clover = smooth((noise(x / 8.0, z / 8.0, 21, 0) - 0.55 + 0.2 * edge) / 0.18);
     [sand, earth, rock, clover]
@@ -103,7 +110,7 @@ pub struct Thing {
 pub fn things() -> Vec<Thing> {
     let thing = |model, x: f32, z: f32, turn, scale, sunk| Thing { model, at: [x, height(x, z) - sunk, z], turn, scale };
     let mut out = vec![
-        thing("lighthouse", LIGHTHOUSE[0], LIGHTHOUSE[1], 0.0, 1.0, 0.15),
+        thing("warpstone", WARPSTONE[0], WARPSTONE[1], 0.35, WARPSTONE_SIZE, 0.12),
         thing("bench", 5.4, 27.4, -1.9, 1.0, 0.02),
         thing("signpost", -4.6, 15.6, 0.3, 1.0, 0.05),
         Thing { model: "stage", at: STAGE, turn: 0.0, scale: 1.0 },
@@ -112,10 +119,13 @@ pub fn things() -> Vec<Thing> {
         thing("rock", -9.0, 41.0, 0.4, 1.3, 0.3),
         thing("rock", 13.0, 40.5, 4.0, 1.0, 0.2),
     ];
+    out.extend(HOUSES.map(|[x, z, turn, size]| thing("house", x, z, turn, size, 0.0)));
+    out.extend([(-5.6, 30.2, 1.15), (-7.6, 33.0, 0.75), (8.6, 24.6, -0.5), (11.6, 25.5, -0.1)].map(|(x, z, turn)| thing("fence", x, z, turn, 1.0, 0.0)));
     let free = |x: f32, z: f32, room: f32| {
         path(x, z) > room
-            && far([x, z], HUSH) > room + 2.0
-            && far([x, z], LIGHTHOUSE) > room + 5.0
+            && far([x, z], GUIDE) > room + 2.0
+            && far([x, z], WARPSTONE) > room + 5.0
+            && HOUSES.iter().all(|[hx, hz, _, _]| far([x, z], [*hx, *hz]) > room + 4.0)
             && far([x, z], HOLLOW) > 11.0
             && far([x, z], MEADOW) > 9.0
     };
@@ -124,8 +134,8 @@ pub fn things() -> Vec<Thing> {
         let (x, z) = (away * turn.cos(), away * turn.sin());
         let y = height(x, z);
         let size = 0.8 + 0.5 * noise(f32::from(n) * 0.7, 0.5, 31, 0);
-        if y > 2.0 && n % 3 == 0 && free(x, z, 4.2) {
-            out.push(thing(if n % 2 == 0 { "tree" } else { "pine" }, x, z, turn, size, 0.15));
+        if y > 2.0 && n % 3 == 0 && free(x, z, 4.6) {
+            out.push(thing(if n % 4 == 0 { "blossom" } else { "tree" }, x, z, turn, size, 0.15));
         } else if y > 1.2 && n % 7 == 1 && free(x, z, 2.5) {
             out.push(thing("rock", x, z, turn, size * 0.7, 0.2));
         } else if y > 2.0 && free(x, z, 1.8) {
@@ -142,7 +152,7 @@ pub fn tufts() -> Vec<([f32; 3], f32, f32, usize)> {
         let k = f32::from(n);
         let (x, z) = ((noise(k * 1.37, 0.5, 41, 0) - 0.5) * 100.0, (noise(0.5, k * 1.71, 43, 0) - 0.5) * 100.0);
         let [sand, earth, rock, clover] = cover(x, z);
-        if sand + earth + rock > 0.15 || far([x, z], LIGHTHOUSE) < 4.5 {
+        if sand + earth + rock > 0.15 || far([x, z], WARPSTONE) < 6.0 || HOUSES.iter().any(|[hx, hz, _, _]| far([x, z], [*hx, *hz]) < 4.3) {
             continue;
         }
         let which = if clover > 0.4 { 1 + usize::from(n % 3) } else if n % 9 == 0 { 1 } else { 0 };
@@ -157,7 +167,7 @@ mod tests {
 
     #[test]
     fn everybody_stands_on_dry_ground_and_the_way_there_is_open() {
-        for [x, z] in [HUSH, LIGHTHOUSE, MEADOW, HOLLOW] {
+        for [x, z] in [GUIDE, WARPSTONE, MEADOW, HOLLOW] {
             assert!(height(x, z) > 0.5, "{x} {z}: {}", height(x, z));
         }
         assert!(dry(START[0], START[2]) && DECK - height(0.0, STAGE[2] - 4.6) < 0.55, "{}", height(0.0, STAGE[2] - 4.6));

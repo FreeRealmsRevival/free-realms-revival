@@ -1,6 +1,6 @@
 # The browser demo
 
-A few minutes of the game in a web page: walk a small island, talk to Mister Hush, sweep up dust bunnies, light the lighthouse. It is static files, for the project's website (`site/play`), and has nothing of the original game in it.
+A few minutes of the game in a web page: walk a small island, talk to Chatty the treeble, sweep up dust bunnies, wake the warpstone. It is static files, for the project's website (`site/play`), and has nothing of the original game in it.
 
 ## What is real, and what is not
 
@@ -14,12 +14,14 @@ It is one WebAssembly program that holds both sides:
 
 ## Build
 
-Needed: Python 3.9 or later, Rust with the target `wasm32-unknown-unknown`, `wasm-bindgen` of the version in `Cargo.lock`, and `wasm-opt` from Binaryen.
+Needed: Python 3.11 or later, Rust with the target `wasm32-unknown-unknown`, `wasm-bindgen` of the version in `Cargo.lock`, and `wasm-opt` from Binaryen.
 
     python build.py              # everything, into site/play
     python build.py --page-only  # only the page
     python build.py --art-only   # models and sounds, and the page
     cargo test --lib             # the whole quest, played without a picture
+
+`python licences.py FILE` writes the list of the libraries inside with their licence texts; `build.py` puts it beside the page. The same sources and tools give the same bytes.
 
 To look at it, serve `site` with any static server and open `/play/`. With `?test` in the address the page has `frDemo` for scripts.
 

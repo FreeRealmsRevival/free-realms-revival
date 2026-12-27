@@ -6,14 +6,16 @@ const FILES = new URL("./files/", import.meta.url);
 const WEIGHT = 1;
 
 const LOADING = `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs><linearGradient id="fr-sky" x2="0" y2="1"><stop stop-color="#2d3f7c"/><stop offset=".55" stop-color="#c0708a"/><stop offset=".8" stop-color="#f7b27a"/></linearGradient></defs>
-<path fill="url(#fr-sky)" d="M0 0h160v62H0z"/><circle cx="36" cy="54" r="7" fill="#ffe2a0"/><path fill="#1f5265" d="M0 58h160v32H0z"/>
-<path fill="#f7b27a" opacity=".5" d="M27 60h18v.7H27zM30 63h13v.7H30zM24 67h22v.7H24z"/>
-<path fill="#20414a" d="M62 64c10-7 18-7 26-15 6-6 13-9 21-6 9 3 11 12 21 14 13 2 19 6 30 8v25H40c8-9 14-20 22-26z"/>
-<path fill="#f4ead6" d="M103 44l2-25h6l2 25z"/><path fill="#c8483c" d="M103.500 38l.5-6h8l.5 6zM104.500 27l.4-5h6.200l.4 5z"/><path fill="#26313c" d="M103.500 18.500h9v1.200h-9zM105 13h6v5.500h-6zM104 13l4-4 4 4z"/>
-<path id="fr-beam" fill="#ffe7a3" opacity="0" d="M108 15.500L0 3v24zM108 15.500l52-7v14z"/></svg>`;
+<defs><linearGradient id="fr-sky" x2="0" y2="1"><stop stop-color="#2a7fd0"/><stop offset=".62" stop-color="#9fdcf5"/><stop offset=".8" stop-color="#fdf3cf"/></linearGradient></defs>
+<path fill="url(#fr-sky)" d="M0 0h160v62H0z"/><path fill="#2f93b8" d="M0 58h160v32H0z"/>
+<g fill="#fff" opacity=".85"><circle cx="24" cy="24" r="6"/><circle cx="32" cy="21" r="8"/><circle cx="41" cy="25" r="6"/><path d="M19 24h27v6H19z"/><circle cx="142" cy="16" r="5"/><circle cx="149" cy="14" r="7"/></g>
+<path fill="#6d9fb6" d="M88 60c4-12 12-18 20-18s17 6 22 18z"/><path fill="#4aa83a" d="M20 72c18-14 40-6 58-14 14-7 24-12 40-9 18 3 22 12 42 15v26H0V84c6-5 12-8 20-12z"/><path fill="#66c447" d="M0 90c20-16 50-14 74-18 30-5 52-4 86 6v12z"/>
+<path fill="#d9c79c" d="M96 90c-6-9 4-12 8-18 3-5 2-9 4-13l5 0c2 6-2 9-3 14-2 7 0 10 6 17z"/>
+<path fill="#8a5735" d="M104 52c-2-10 0-22 7-27 6 6 7 18 4 28-3 2-8 2-11-1z"/><path fill="none" stroke="#7ff1ff" stroke-width="1.1" stroke-linecap="round" d="M111 29c-4 6-4 12 0 15 4-1 4-6 0-7M106.500 46c1-4 2-5 4.500-2"/>
+<path fill="#e6cf94" d="M43 73c-3-8 1-14 13-14s16 6 13 14z"/><path fill="#1f7f8d" d="M52.500 73v-6a3.500 3.500 0 0 1 7 0v6z"/><circle cx="47.500" cy="67" r="1.800" fill="#ffd36a"/><circle cx="64.500" cy="67" r="1.800" fill="#ffd36a"/>
+<path fill="#58b336" d="M56 55c-9 0-17 5-19 11 4-1 6-2 8-1 2-2 4-2 6-1 2-2 8-2 10 0 2-1 4-1 6 1 2-1 4 0 8 1-2-6-10-11-19-11z"/><path fill="none" stroke="#7a4a2c" stroke-width="1.200" d="M52.500 55a3.500 3.500 0 1 1 7 0"/></svg>`;
 const ABOUT = `A small demo with our own art, running the revival's own code for drawing, quests, abilities and rewards. The full game is bigger and uses the original world.<br>
-No account, nothing to install, nothing is saved. An unofficial, free fan project.`;
+No account, nothing to install, nothing is saved. An unofficial, free fan project. <a href="SOURCE.md">Source</a> and <a href="THIRD-PARTY.txt">licences</a>.`;
 const ICONS = [
   '<path d="M20 4L11 13M11 13l-3-2-5 6 4 4 6-5-2-3M5.500 15.500l3 3"/>',
   '<path d="M12 12a2.500 2.500 0 1 1 2.500 2.500A5 5 0 1 1 19.500 9.500M12 12a5 5 0 1 1-5-5M4 18c4 4 12 4 16-1"/>',
@@ -137,7 +139,7 @@ export async function mount(place, { more = "../download.html" } = {}) {
   root.setAttribute("aria-label", "Lights Out, a small game");
   place.replaceChildren(root);
   let canvas = root.appendChild(make("canvas", ""));
-  const load = root.appendChild(make("div", "fr-load", `${LOADING}<h1>Lights Out</h1><p>The lighthouse on Snooze Isle has gone dark. Somebody should do something about the dust.</p><div><progress max="1" value="0" aria-label="Loading"></progress></div>`));
+  const load = root.appendChild(make("div", "fr-load", `${LOADING}<h1>Lights Out</h1><p>The warpstone on Snooze Isle has gone dark. Somebody should do something about the dust.</p><div><progress max="1" value="0" aria-label="Loading"></progress></div>`));
   const foot = load.lastElementChild;
   const small = foot.appendChild(make("small", ""));
   const failed = (why, error) => {
@@ -221,9 +223,9 @@ function play(root, canvas, demo, pack, { load, foot, failed, more, size, query 
     b.addEventListener("click", (e) => { if (e.detail === 0) act(); });
     return b;
   };
-  const bars = add("div", "fr-bars", '<div class="fr-bar"><i></i><b></b></div><div class="fr-bar fr-energy"><i></i></div>');
-  const [health, energy] = bars.querySelectorAll("i"), healthText = bars.querySelector("b");
-  const tracker = add("div", "fr-tracker");
+  const bars = add("div", "fr-bars", '<div class="fr-job" title="Adventurer"><svg viewBox="0 0 24 24"><path fill="#8a5735" d="M1.500 14.500C5 18 19 18 22.500 14.500c-1.500-.6-3-.4-5 .2L16 7.500c-.4-1.600-2.400-1-4-1s-3.600-.6-4 1L6.500 14.700c-2-.6-3.500-.8-5-.2z"/><path fill="#ffce4a" d="M7 12.300c3 1.300 7 1.300 10 0l.5 2.400c-3.500 1.300-7.500 1.300-11 0z"/><path fill="#46a7e8" d="M16.500 11c-.5-4 1-7 4.500-9 .5 4-1 7.500-4.500 9z"/></svg><b>1</b></div><div class="fr-bar"><i></i><b></b></div><div class="fr-bar fr-energy"><i></i></div>');
+  const [health, energy] = bars.querySelectorAll("i"), healthText = bars.querySelector(".fr-bar b");
+  const tracker = add("div", "fr-tracker fr-box");
   const boss = add("div", "fr-boss", '<span></span><div class="fr-bar"><i></i></div>');
   const corner = add("div", "fr-corner");
   const mute = button(corner, "", "♪", "Sound on or off (M)", () => { mute.style.opacity = noise.mute() ? 1 : 0.45; });
@@ -234,11 +236,11 @@ function play(root, canvas, demo, pack, { load, foot, failed, more, size, query 
   button(skills, "fr-skill fr-jump", '<svg viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></svg>', "Jump", () => { jump = true; });
   const ask = button(hud, "fr-ask", "Talk", "Talk (E)", () => demo.act("talk", 0));
   const stick = add("div", "fr-stick", "<i></i>");
-  const words = add("div", "fr-talk", '<h2></h2><p aria-live="polite"></p><div></div>');
+  const words = add("div", "fr-talk fr-box", '<h2></h2><p aria-live="polite"></p><div></div>');
   const next = button(words.lastElementChild, "", "", "Next", () => turnPage());
   next.removeAttribute("aria-label");
   next.removeAttribute("title");
-  const down = make("div", "fr-down", "<div>Out of breath.<br>Mister Hush is coming with a blanket.</div>");
+  const down = make("div", "fr-down", "<div>Out of breath.<br>Chatty is coming, and has a lot to say about it.</div>");
   for (const one of [tracker, boss, ask, stick, words, down]) one.hidden = true;
 
   // --- input
@@ -369,7 +371,7 @@ function play(root, canvas, demo, pack, { load, foot, failed, more, size, query 
     if (ended) return;
     ended = true;
     keys.clear();
-    const card = root.appendChild(make("div", "fr-card", `<section role="dialog" aria-label="The end of the demo"><h1>The light is on</h1>
+    const card = root.appendChild(make("div", "fr-card", `<section class="fr-box" role="dialog" aria-label="The end of the demo"><h1>The warpstone shines!</h1>
       <div class="fr-pay"${paid ? "" : " hidden"}><span>${paid?.coins} coins</span><span>${paid?.stars} stars</span><span>a little light</span></div>
       <p>That was one small island of our own. The full game is bigger, uses the original world, and is free as well.</p>
       <div class="fr-row"><a class="fr-link" target="_top">Get the full game</a><button type="button" class="fr-quiet">Stay a little</button></div></section>`));
@@ -402,6 +404,7 @@ function play(root, canvas, demo, pack, { load, foot, failed, more, size, query 
         label = over.appendChild(make("div", "fr-mark", '<div><em></em><span></span><div class="fr-bar"><i></i></div></div>'));
         marks.set(mark.id, label);
       }
+      label.classList.toggle("fr-foe", !!mark.health);
       label.style.transform = `translate(${(mark.x * width).toFixed(1)}px, ${(mark.y * height).toFixed(1)}px)`;
       const [sign, name] = [label.querySelector("em"), label.querySelector("span")];
       sign.textContent = { quest: "!", turnin: "?" }[mark.kind] ?? "";

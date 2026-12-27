@@ -33,12 +33,14 @@ const HERO: &[&str] = &[
     actor::STAND, actor::WALK, actor::RUN, "loc_jump", "loc_fall", "loc_land", "emo_dance_freestyle_01", SWEEP[0], SWEEP[1], WHIRL, BREATH,
     RECOIL, DOWN, READY, TALK, CHEER,
 ];
-const HUSH: &[&str] = &[actor::STAND, TALK, "loc_fidget_01", "loc_fidget_02", "emo_bow"];
+const GUIDE: &[&str] = &[actor::STAND, TALK, "loc_fidget_01", "loc_fidget_02", "emo_bow"];
 const BUNNY: &[&str] = &[actor::STAND, actor::RUN, READY, SWEEP[0], RECOIL, DOWN, "com_spawn"];
 
 /// Seconds from the start of a clip until it touches: the broom, and the bunny.
 const BROOM_S: f32 = 0.22;
 const BUMP_S: f32 = 0.34;
+/// Seconds from the last blow until a bunny is a cloud of dust.
+const POOF_S: f32 = 0.75;
 /// How far one looks for somebody to strike.
 const NOTICED_M: f32 = 9.0;
 /// The world's own steps.
@@ -123,8 +125,9 @@ pub struct Demo {
     terrain: Terrain,
     ground: Ground,
     standing: Vec<Instance>,
-    /// The lamp of the lighthouse: out, and lit.
-    lamp: [Instance; 2],
+    /// The lines on the warpstone, dark and lit, and what turns round it when it is awake.
+    lamp: [Instance; 3],
+    lamp_at: Vec3,
     lit: bool,
     dusk: f32,
 
@@ -151,6 +154,8 @@ pub struct Demo {
     stepped: f32,
 
     look: Vec2,
+    /// Seconds for which the camera turns to the warpstone by itself.
+    gaze: f32,
     distance: f32,
     reach: f32,
     focus: Vec3,
@@ -286,14 +291,19 @@ impl Demo {
             };
             match thing.model {
                 "tree" => pillar(0.0, 0.0, 0.26, 3.0),
-                "pine" => pillar(0.0, 0.0, 0.24, 3.0),
-                "rock" => pillar(0.0, 0.0, 0.86, 0.80),
+                "blossom" => pillar(0.0, 0.0, 0.26, 3.0),
+                "house" => {
+                    pillar(0.0, 0.0, 4.0, 0.24);
+                    pillar(0.0, 0.0, 3.3, 2.6);
+                }
+                "fence" => [-1.5, -0.9, -0.3, 0.3, 0.9, 1.5].into_iter().for_each(|x| pillar(x, 0.0, 0.16, 1.0)),
+                "rock" => pillar(0.0, 0.0, 0.92, 1.05),
                 "signpost" => pillar(0.0, 0.0, 0.12, 2.0),
                 "bench" => [-0.55, 0.0, 0.55].into_iter().for_each(|x| pillar(x, 0.0, 0.30, 0.48)),
-                "lighthouse" => {
+                "warpstone" => {
                     lamp_at = at;
-                    pillar(0.0, 0.0, 3.0, 0.34);
-                    pillar(0.0, 0.0, 2.0, 8.0);
+                    pillar(0.0, 0.0, 2.95, 0.17);
+                    pillar(0.1, 0.2, 1.0, 4.6);
                 }
                 "stage" => {
                     let deck = |x: f32, z: f32| Vec3::new(at.x + x, island::DECK, at.z + z);
@@ -304,33 +314,36 @@ impl Demo {
                 _ => {}
             }
         }
-        let [hx, hz] = island::HUSH;
-        let hush_at = Vec3::new(hx, island::height(hx, hz), hz);
-        pillar(&mut ground, hush_at, 0.30, 1.8);
-        let lamp = [place("lamp_out", lamp_at, 0.0, 1.0, 1 << 42)?, place("lamp_lit", lamp_at, 0.0, 1.0, 1 << 42)?];
+        let [hx, hz] = island::GUIDE;
+        let guide_at = Vec3::new(hx, island::height(hx, hz), hz);
+        pillar(&mut ground, guide_at, 0.30, 1.8);
+        let part = |model: &str| place(model, lamp_at, 0.35, island::WARPSTONE_SIZE, 1 << 42);
+        let lamp = [part("runes_out")?, part("runes_lit")?, part("rings")?];
 
-        let hero = load(&library, "sweeper", HERO)?;
-        let hush = Body {
-            guid: world::HUSH,
-            character: load(&library, "plus_creatures_attic_hush", HUSH)?,
+        let hero = load(&library, "adventurer", HERO)?;
+        let guide = Body {
+            guid: world::GUIDE,
+            character: load(&library, "plus_creatures_attic_hush", GUIDE)?,
             once: None,
             runs: false,
-            feet: hush_at,
+            feet: guide_at,
             yaw: PI * 0.5,
-            goal: hush_at,
+            goal: guide_at,
             goal_yaw: PI * 0.5,
             scale: 1.0,
-            name: "Mister Hush".into(),
+            name: "Chatty".into(),
             health: (0, 0),
             gone: None,
             cross: 0.0,
         };
         let start = Vec3::from(island::START);
+        // A narrow picture shows less at the sides, so it is taken from further away.
+        let distance = if size.0 < size.1 { 9.0 } else { 7.5 };
         let mut demo = Demo {
             environment: paint::environment(&gpu).map_err(text)?,
             world: World::new().map_err(text)?,
             me: Player::new(start, -PI * 0.5),
-            surface, config, scene, library, letters, terrain, ground, standing, lamp, hero, gpu,
+            surface, config, scene, library, letters, terrain, ground, standing, lamp, lamp_at, hero, gpu,
             lit: false,
             dusk: 0.0,
             tick: 0.0,
@@ -343,14 +356,15 @@ impl Demo {
             fight: 0.0,
             health: (100, 100),
             energy: (100, 100),
-            bodies: vec![hush],
+            bodies: vec![guide],
             light: None,
             puffs: Vec::new(),
             stepped: 0.0,
             look: Vec2::new(-PI * 0.5 + 0.25, -0.22),
-            distance: 7.5,
-            reach: 7.5,
-            focus: start + Vec3::Y * 1.3,
+            gaze: 0.0,
+            distance,
+            reach: distance,
+            focus: start + Vec3::Y * 1.45,
             time: 0.0,
             pace: Pace::default(),
             seed: 1,
@@ -398,6 +412,13 @@ impl Demo {
         self.time += dt;
         self.look.x = actor::turn_between(0.0, self.look.x + turn_x);
         self.look.y = (self.look.y + turn_y).clamp(-1.2, 0.25);
+        self.gaze = if turn_x != 0.0 || turn_y != 0.0 || walk_x != 0.0 || walk_y != 0.0 { 0.0 } else { (self.gaze - dt).max(0.0) };
+        if self.gaze > 0.0 {
+            let way = self.lamp_at - self.me.feet;
+            let near = 1.0 - (-2.2 * dt).exp();
+            self.look.x += actor::turn_between(self.look.x, way.z.atan2(way.x)) * near;
+            self.look.y += (0.02 - self.look.y) * near;
+        }
         self.distance = (self.distance * zoom.clamp(0.5, 2.0)).clamp(3.0, 14.0);
         let stick = if talks || self.down { Vec2::ZERO } else { Vec2::new(walk_x, walk_y).clamp_length_max(1.0) };
         self.walk(stick, jump && !talks && !self.down, dt);
@@ -487,7 +508,7 @@ impl Demo {
                 Told::Up => {
                     self.down = false;
                     self.motion.once = None;
-                    let [x, z] = island::HUSH;
+                    let [x, z] = island::GUIDE;
                     let feet = Vec3::new(x - 2.0, island::height(x - 2.0, z + 3.0), z + 3.0);
                     self.me.put(feet, -PI * 0.3);
                     self.puff(feet + Vec3::Y * 0.6, 14, 1.4, Vec3::splat(0.95));
@@ -501,10 +522,11 @@ impl Demo {
 
     fn reward(&mut self) {
         self.lit = true;
+        self.gaze = 6.0;
         self.motion.once = Some(CHEER.into());
         self.sound("reward", self.me.feet, 1.0);
-        if let Some(hush) = self.bodies.iter_mut().find(|body| body.guid == world::HUSH) {
-            hush.once = Some("emo_bow");
+        if let Some(guide) = self.bodies.iter_mut().find(|body| body.guid == world::GUIDE) {
+            guide.once = Some("emo_bow");
         }
         match load(&self.library, "plus_creatures_attic_jar", &[actor::STAND]) {
             Ok(light) => self.light = Some((light, self.me.feet + Vec3::Y * 3.0)),
@@ -604,7 +626,7 @@ impl Demo {
             if by < 0 && !self.down && self.motion.once.is_none() {
                 self.motion.once = Some(RECOIL.into());
             }
-            self.me.feet + Vec3::Y * 1.7
+            self.me.feet + Vec3::Y * 2.0
         } else {
             let Some(body) = self.body(target) else { return };
             body.health = (now, most);
@@ -633,7 +655,7 @@ impl Demo {
             let flat = Vec2::new(way.x, way.z);
             way.length() - 1.5 * flat.normalize_or_zero().dot(ahead) - 0.4 * body.scale
         };
-        let foes = self.bodies.iter().filter(|b| b.guid != world::HUSH && b.gone.is_none() && b.feet.distance(self.me.feet) < NOTICED_M);
+        let foes = self.bodies.iter().filter(|b| b.guid != world::GUIDE && b.gone.is_none() && b.feet.distance(self.me.feet) < NOTICED_M);
         foes.min_by(|a, b| cost(a).total_cmp(&cost(b)))
     }
 
@@ -732,9 +754,10 @@ impl Demo {
     fn move_bodies(&mut self, dt: f32, talks: bool) {
         let me = self.me.feet;
         let mut idle = self.chance() < dt * 0.09;
+        let mut burst = Vec::new();
         for body in &mut self.bodies {
-            let hush = body.guid == world::HUSH;
-            if hush {
+            let guide = body.guid == world::GUIDE;
+            if guide {
                 let way = me - body.feet;
                 body.goal_yaw = if way.length() < 9.0 { way.z.atan2(way.x) } else { PI * 0.5 };
                 if std::mem::take(&mut idle) && !talks && body.once.is_none() {
@@ -750,6 +773,10 @@ impl Demo {
             body.feet.y = island::height(body.feet.x, body.feet.z);
             body.yaw += actor::turn_between(body.yaw, body.goal_yaw) * (1.0 - (-9.0 * dt).exp());
             if let Some(gone) = &mut body.gone {
+                // What is swept up falls over, and is dust again.
+                if *gone < POOF_S && *gone + dt >= POOF_S {
+                    burst.push((body.feet + Vec3::Y * 0.35 * body.scale, body.scale));
+                }
                 *gone += dt;
             }
             if let Some(once) = body.once {
@@ -761,7 +788,7 @@ impl Demo {
             }
             if body.once.is_none() {
                 let base = match () {
-                    _ if hush && talks => TALK,
+                    _ if guide && talks => TALK,
                     _ if body.runs => actor::RUN,
                     _ if body.cross > 0.0 => READY,
                     _ => actor::STAND,
@@ -771,7 +798,10 @@ impl Demo {
             // A big one is slower in everything.
             body.character.advance(dt / body.scale.sqrt());
         }
-        self.bodies.retain(|body| body.gone.is_none_or(|gone| gone < 2.4));
+        self.bodies.retain(|body| body.gone.is_none_or(|gone| gone < POOF_S + 0.12));
+        for (at, scale) in burst {
+            self.puff(at, 24, 1.7 * scale, Vec3::new(0.80, 0.77, 0.80));
+        }
         for puff in &mut self.puffs {
             puff.age += dt;
             puff.at += puff.speed * dt;
@@ -812,7 +842,7 @@ impl Demo {
     }
 
     fn see(&mut self, dt: f32) {
-        let focus = self.me.feet + Vec3::Y * 1.3;
+        let focus = self.me.feet + Vec3::Y * 1.45;
         self.focus = if self.focus.distance(focus) > 6.0 { focus } else { self.focus.lerp(focus, 1.0 - (-16.0 * dt).exp()) };
         let away = -self.camera().forward;
         let free = ground::clear([&self.ground].into_iter(), self.focus, away, self.distance + 0.3) - 0.3;
@@ -840,7 +870,7 @@ impl Demo {
         let high = (self.me.feet.y - floor).clamp(0.0, 3.0);
         disc(&mut paint, self.me.feet.with_y(floor), 0.52, Vec4::new(0.04, 0.05, 0.10, 0.42 * (1.0 - high / 4.0)), 0.75, 0.0);
         for body in self.bodies.iter() {
-            let fade = body.gone.map_or(1.0, |gone| (1.0 - gone / 2.0).max(0.0));
+            let fade = body.gone.map_or(1.0, |gone| (1.0 - gone / POOF_S).max(0.0));
             disc(&mut paint, body.feet, 0.52 * body.scale, Vec4::new(0.04, 0.05, 0.10, 0.42 * fade), 0.75, 0.0);
             if Some(body.guid) == target {
                 let beat = 1.0 + 0.04 * (self.time * 6.0).sin();
@@ -878,17 +908,16 @@ impl Demo {
             }
         }
         if self.lit {
-            let [x, z] = island::LIGHTHOUSE;
-            let lamp = Vec3::new(x, island::height(x, z) + 9.15, z);
-            for side in [0.0, PI] {
-                // A beam: bright at the lamp, nothing at its end, soft at its edges (`shape` counts from its middle).
-                let way = Vec2::from_angle(self.time * 0.5 + side);
-                let way = Vec3::new(way.x, -0.03, way.y);
-                let across = way.cross(lamp - camera.eye).normalize_or_zero();
-                let corner = |along: f32, edge: f32| PaintVertex {
-                    position: (lamp + way * along * 60.0 + across * edge * (0.6 + 6.5 * along)).to_array(),
+            // A column of light up into the sky: bright at the stone, nothing at its end, soft at its edges
+            // (`shape` counts from its middle).
+            let lamp = self.lamp_at + Vec3::Y * 3.0;
+            let across = Vec3::Y.cross(lamp - camera.eye).normalize_or_zero();
+            for (wide, strength) in [(4.2, 0.30), (1.5, 0.45)] {
+                let strength = strength * (0.45 + 0.55 * self.dusk) * (1.0 + 0.10 * (self.time * 1.9 + wide).sin());
+                let corner = |up: f32, edge: f32| PaintVertex {
+                    position: (lamp + Vec3::Y * up * 62.0 + across * edge * wide * (1.0 + 0.5 * up)).to_array(),
                     uv: [edge, 0.0],
-                    color: [1.0, 0.88, 0.58, 0.50 * (1.0 - along) * (0.35 + 0.65 * self.dusk)],
+                    color: [0.52, 0.94, 1.0, strength * (1.0 - up)],
                     shape: [0.0, 1.0, 0.0],
                 };
                 let [a, b, c, d] = [corner(0.0, -1.0), corner(0.0, 1.0), corner(1.0, -1.0), corner(1.0, 1.0)];
@@ -896,16 +925,14 @@ impl Demo {
                 let [m, n] = [corner(0.0, 0.0), corner(1.0, 0.0)];
                 paint.vertices.extend([a, m, c, c, m, n, m, b, n, n, b, d]);
             }
-            for (size, strength) in [(4.6, 0.35), (1.7, 0.85)] {
-                glow(&mut paint, lamp, size, Vec4::new(1.0, 0.86, 0.52, strength));
-            }
+            glow(&mut paint, lamp + Vec3::Y * 2.6, 8.5, Vec4::new(0.50, 0.92, 1.0, 0.34));
         }
         paint.runs.push((0..paint.vertices.len() as u32, None));
 
         self.hero.place(&self.gpu, actor::stand(self.me.feet, self.me.yaw, 1.0));
         for body in &self.bodies {
-            let sunk = body.gone.map_or(0.0, |gone| (gone - 1.5).max(0.0) * 0.9 * body.scale);
-            body.character.place(&self.gpu, actor::stand(body.feet - Vec3::Y * sunk, body.yaw, body.scale));
+            let left = body.gone.map_or(1.0, |gone| (1.0 - (gone - POOF_S) / 0.12).clamp(0.05, 1.0));
+            body.character.place(&self.gpu, actor::stand(body.feet, body.yaw, body.scale * left));
         }
         let mut lamps = Vec::new();
         if let Some((light, at)) = &self.light {
@@ -914,8 +941,9 @@ impl Demo {
             lamps.push(Lamp { position: at.to_array(), range: 7.0, color: [glow, glow * 0.70, glow * 0.34] });
         }
         if self.lit {
-            let [x, z] = island::LIGHTHOUSE;
-            lamps.push(Lamp { position: [x, island::height(x, z) + 9.2, z], range: 26.0, color: [0.9, 0.66, 0.34] });
+            lamps.push(Lamp { position: (self.lamp_at + Vec3::Y * 6.0).to_array(), range: 24.0, color: [0.30, 0.80, 0.92] });
+            let turned = Mat4::from_scale_rotation_translation(Vec3::splat(island::WARPSTONE_SIZE), Quat::from_rotation_y(self.time * 0.7), self.lamp_at);
+            self.lamp[2].placement = scene::placement(turned);
         }
 
         let mut characters: Vec<_> = self.hero.pieces().collect();
@@ -926,7 +954,7 @@ impl Demo {
             environment: Some(&self.environment),
             terrain: vec![&self.terrain],
             lamps: lamps.iter().collect(),
-            instances: self.standing.iter().chain([&self.lamp[usize::from(self.lit)]]).collect(),
+            instances: self.standing.iter().chain(if self.lit { &self.lamp[1..] } else { &self.lamp[..1] }).collect(),
             characters,
             paint: Some(&paint),
             effects: Drawn::default(),
@@ -954,25 +982,25 @@ impl Demo {
             .iter()
             .filter(|body| body.gone.is_none())
             .filter_map(|body| {
-                let hush = body.guid == world::HUSH;
+                let guide = body.guid == world::GUIDE;
                 let far = body.feet.distance(self.me.feet);
-                if far > if hush { 70.0 } else { 16.0 } {
+                if far > if guide { 70.0 } else { 16.0 } {
                     return None;
                 }
                 let (x, y) = self.on_screen(body.feet + Vec3::Y * (body.character.height * body.scale + 0.25))?;
                 let kind = match () {
-                    _ if hush && wanted => if self.world.status().is_some_and(|s| *s == osfr_tools::quest_engine::QuestStatus::Active) { "turnin" } else { "quest" },
-                    _ if hush => "",
+                    _ if guide && wanted => if self.world.status().is_some_and(|s| *s == osfr_tools::quest_engine::QuestStatus::Active) { "turnin" } else { "quest" },
+                    _ if guide => "",
                     _ if Some(body.guid) == target => "target",
                     _ => "foe",
                 };
-                Some(Mark { id: body.guid, x, y, name: body.name.clone(), health: (!hush).then_some(body.health), kind })
+                Some(Mark { id: body.guid, x, y, name: body.name.clone(), health: (!guide).then_some(body.health), kind })
             })
             .collect();
         let shown = &mut self.shown;
         shown.marks = marks;
         (shown.health, shown.energy, shown.rest) = (self.health, self.energy, self.world.resting());
-        shown.talk = self.world.near_hush();
+        shown.talk = self.world.near_guide();
         shown.detail = self.pace.detail().size;
     }
 }

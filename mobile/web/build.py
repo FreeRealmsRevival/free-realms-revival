@@ -1,6 +1,6 @@
 """Make the browser demo: python build.py [--art-only | --page-only] [--dev]
 
-Needs Python 3.9, cargo with the target wasm32-unknown-unknown, `wasm-bindgen` of the version in Cargo.lock, and
+Needs Python 3.11, cargo with the target wasm32-unknown-unknown, `wasm-bindgen` of the version in Cargo.lock, and
 `wasm-opt` (Binaryen; without it the download is larger). What comes out is `site/play`, plain files for any static host."""
 import gzip, os, re, shutil, struct, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -63,6 +63,7 @@ def code():
             run("wasm-opt", "-Os", "--mvp-features", *(f"--enable-{one}" for one in known), "--strip-debug", "--strip-producers", small, "-o", small)
         packed(out / "files/demo.wasm.gz", small.read_bytes())
         shutil.copy(made / "demo_wasm.js", out / "files")
+    run(sys.executable, "-B", here / "licences.py", out / "THIRD-PARTY.txt")
 
 
 def page():
@@ -71,7 +72,7 @@ def page():
     weight = sum(path.stat().st_size for path in (out / "files").glob("*.gz"))
     text = (here / "page/demo.js").read_text(encoding="utf-8")
     (out / "demo.js").write_text(re.sub(r"const WEIGHT = \d+;", f"const WEIGHT = {weight};", text), encoding="utf-8")
-    print(f"download before the first step: {sum(path.stat().st_size for path in out.rglob('*') if path.is_file()):,} bytes")
+    print(f"download before the first step: {sum(path.stat().st_size for path in out.rglob('*') if path.is_file() and path.suffix not in ('.txt', '.md')):,} bytes")
 
 
 (out / "files").mkdir(parents=True, exist_ok=True)

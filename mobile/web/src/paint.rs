@@ -89,32 +89,55 @@ fn layers(gpu: &Gpu) -> Result<[View; 5], String> {
     };
     let grass = drawn(gpu, SIDE, |u, v| {
         let k = 0.28 * blades(u, v, 1) + 0.44 * grain(u, v, 52, 2) + 0.28 * grain(u, v, 7, 3);
-        shade([0.46 + 0.10 * grain(u, v, 5, 4), 0.63, 0.27], 0.72 + 0.46 * k, 0.05)
+        shade([0.38 + 0.12 * grain(u, v, 5, 4), 0.69, 0.22], 0.74 + 0.44 * k, 0.05)
     })?;
     let clover = drawn(gpu, SIDE, |u, v| {
         let spot = grain(u, v, 34, 5);
         let k = 0.5 * grain(u, v, 60, 6) + 0.5 * spot;
         let flower = (spot > 0.93) as u8 as f32;
-        let green = shade([0.34, 0.56, 0.27], 0.66 + 0.58 * k, 0.05);
+        let green = shade([0.27, 0.61, 0.24], 0.66 + 0.58 * k, 0.05);
         let white = [0.93, 0.92, 0.86, 0.05];
         std::array::from_fn(|i| green[i] + (white[i] - green[i]) * flower)
     })?;
-    let earth = drawn(gpu, SIDE, |u, v| {
-        let k = 0.5 * grain(u, v, 12, 7) + 0.3 * grain(u, v, 48, 8) + 0.2 * grain(u, v, 100, 9);
-        let stone = ((grain(u, v, 38, 10) - 0.90) * 14.0).clamp(0.0, 1.0);
-        let soil = shade([0.71, 0.57, 0.40], 0.74 + 0.44 * k, 0.03);
-        let gray = shade([0.74, 0.71, 0.66], 0.80 + 0.3 * k, 0.12);
+    // Flat stones, each of its own colour, with earth between them: which one is nearest, and how much nearer than the next.
+    const STONES: i32 = 7;
+    let stones = |u: f32, v: f32| {
+        let (x, y) = (u * STONES as f32, v * STONES as f32);
+        let mut near = [(9.0f32, 0, 0); 2];
+        for k in -1..=1 {
+            for i in -1..=1 {
+                let (ci, ck) = (x.floor() as i32 + i, y.floor() as i32 + k);
+                let spot = |seed| noise(ci as f32, ck as f32, seed, STONES);
+                let far = (ci as f32 + 0.12 + 0.76 * spot(121) - x).hypot(ck as f32 + 0.12 + 0.76 * spot(122) - y);
+                if far < near[0].0 {
+                    near = [(far, ci, ck), near[0]];
+                } else if far < near[1].0 {
+                    near[1] = (far, ci, ck);
+                }
+            }
+        }
+        (near[1].0 - near[0].0, noise(near[0].1 as f32, near[0].2 as f32, 123, STONES))
+    };
+    let earth = drawn(gpu, 512, |u, v| {
+        let k = 0.5 * grain(u, v, 14, 7) + 0.3 * grain(u, v, 48, 8) + 0.2 * grain(u, v, 110, 9);
+        let (gap, which) = stones(u + 0.012 * (grain(u, v, 22, 18) - 0.5), v + 0.012 * (grain(u, v, 22, 19) - 0.5));
+        let stone = ((gap - 0.07) * 13.0).clamp(0.0, 1.0);
+        // A light rim, as if the stone were a little round.
+        let rim = 1.0 + 0.16 * (1.0 - ((gap - 0.17).abs() * 14.0).min(1.0));
+        let soil = shade([0.52, 0.36, 0.22], 0.62 + 0.44 * k, 0.03);
+        let color = Vec3::new(0.50, 0.62, 0.63).lerp(Vec3::new(0.78, 0.72, 0.60), which);
+        let gray = shade(color.to_array(), (0.70 + 0.46 * k) * rim, 0.14);
         std::array::from_fn(|i| soil[i] + (gray[i] - soil[i]) * stone)
     })?;
     let rock = drawn(gpu, SIDE, |u, v| {
         let k = 0.45 * grain(u, v, 6, 11) + 0.3 * grain(u, v, 18, 12) + 0.25 * grain(u, v, 70, 13);
         let crack = 1.0 - 0.45 * (1.0 - ((grain(u, v, 9, 14) - 0.5).abs() * 26.0).min(1.0));
-        shade([0.60, 0.59, 0.58], (0.66 + 0.55 * k) * crack, 0.14)
+        shade([0.42, 0.60, 0.68], (0.66 + 0.55 * k) * crack, 0.14)
     })?;
     let sand = drawn(gpu, SIDE, |u, v| {
         let ripple = (2.0 * PI * (v * 9.0 + 0.5 * grain(u, v, 5, 15))).sin();
         let k = 0.5 + 0.10 * ripple + 0.25 * (grain(u, v, 90, 16) - 0.5) + 0.2 * (grain(u, v, 10, 17) - 0.5);
-        shade([0.92, 0.82, 0.62], 0.78 + 0.34 * k, 0.05)
+        shade([0.93, 0.76, 0.52], 0.76 + 0.36 * k, 0.05)
     })?;
     Ok([grass, clover, earth, rock, sand])
 }
@@ -181,7 +204,7 @@ pub fn ground(gpu: &Gpu, layouts: &Layouts) -> Result<(Terrain, Ground), String>
     let mask = gpu.texture(&mask).map_err(|e| e.to_string())?;
     let views = layers(gpu)?;
     // Metres that one copy of each picture covers.
-    let repeats = [3.1, 2.7, 3.7, 5.3, 4.1].map(|metres: f32| (2.0 * HALF / metres).round());
+    let repeats = [3.1, 2.7, 4.6, 5.3, 4.1].map(|metres: f32| (2.0 * HALF / metres).round());
     let tiles = bounds
         .into_iter()
         .map(|(indices, bounds)| {
