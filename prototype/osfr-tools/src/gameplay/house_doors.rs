@@ -34,10 +34,12 @@ struct Doors {
     /// Open doors so far: each gets an actor guid of its own.
     count: u64,
     decorated: BTreeSet<u64>,
+    /// A house, and what everybody in it is sent at the next tick.
+    due: Vec<(u64, Vec<u8>)>,
 }
 
 static DOORS: Mutex<Doors> =
-    Mutex::new(Doors { open: BTreeMap::new(), count: 0, decorated: BTreeSet::new() });
+    Mutex::new(Doors { open: BTreeMap::new(), count: 0, decorated: BTreeSet::new(), due: Vec::new() });
 
 fn doors() -> MutexGuard<'static, Doors> {
     DOORS.lock().unwrap_or_else(PoisonError::into_inner)
@@ -46,6 +48,11 @@ fn doors() -> MutexGuard<'static, Doors> {
 /// The houses in which somebody decorates now.
 pub fn note_decorated(houses: BTreeSet<u64>) {
     doors().decorated = houses;
+}
+
+/// The doors that open and shut now, each packet with its house.
+pub fn due_doors() -> Vec<(u64, Vec<u8>)> {
+    std::mem::take(&mut doors().due)
 }
 
 /// For who leaves this house: its open doors go with the furniture.
@@ -83,7 +90,8 @@ impl Gameplay {
         self.housing.as_ref()?.service.door(house, actor)
     }
 
-    /// A click on a door, shown to everyone near; `None` for every other target.
+    /// A click on a door; `None` for every other target. The next tick shows it to everybody in the
+    /// house, however far away (`due_doors`).
     pub(super) fn door_click(
         &mut self,
         target: u64,
@@ -116,17 +124,17 @@ impl Gameplay {
             packets.push(crate::encounter::animation(open, OPENS, false));
             packets
         };
+        doors.due.extend(packets.into_iter().map(|packet| (house, packet)));
         drop(doors);
         self.achievement_session.one_shot_after = now_ms.saturating_add(REST_MS);
-        out.nearby.clone_from(&packets);
-        out.replies = packets;
         Ok(Some(out))
     }
 
-    /// Shut every door of the house this player is in, before they decorate it.
-    pub(super) fn shut_doors(&self) -> io::Result<Vec<Vec<u8>>> {
-        let Some(house) = self.visiting_house() else { return Ok(Vec::new()) };
+    /// Shut every door of the house this player begins to decorate. From now on they stay shut.
+    pub(super) fn shut_doors(&self) -> io::Result<()> {
+        let Some(house) = self.visiting_house() else { return Ok(()) };
         let mut doors = doors();
+        doors.decorated.insert(house);
         let mut packets = Vec::new();
         doors.open.retain(|&(at, actor), open| {
             if at == house {
@@ -137,7 +145,9 @@ impl Gameplay {
             }
             at != house
         });
-        Ok(packets.into_iter().collect::<io::Result<Vec<_>>>()?.concat())
+        let packets = packets.into_iter().collect::<io::Result<Vec<_>>>()?.concat();
+        doors.due.extend(packets.into_iter().map(|packet| (house, packet)));
+        Ok(())
     }
 
     /// The doors that stand open in the house just entered.

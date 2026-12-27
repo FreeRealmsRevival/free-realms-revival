@@ -410,11 +410,9 @@ impl Gameplay {
             self.forget_songs(house);
             self.forget_dominos(house);
         }
-        if matches!(request, Ok(Request::SetEditMode { in_edit_mode: true })) {
-            let mut shut = self.shut_doors()?;
-            out.nearby.extend(shut.iter().cloned());
-            shut.append(&mut out.replies);
-            out.replies = shut;
+        if matches!(request, Ok(Request::SetEditMode { in_edit_mode: true })) && self.decorating() {
+            self.shut_doors()?;
+            self.stop_dominos();
         }
         if let Some(interaction) = self.npc_interaction.as_mut() {
             interaction.set_in_house(in_house);

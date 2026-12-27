@@ -35,11 +35,14 @@ const GETS_UP: i32 = 1403;
 struct Dominos {
     /// House and actor.
     fallen: BTreeSet<(u64, u64)>,
-    /// When, in which house, and what everybody there is sent.
-    due: Vec<(u64, u64, Vec<u8>)>,
+    /// When, house and actor, and what everybody in the house is sent.
+    due: Vec<(u64, (u64, u64), Vec<u8>)>,
+    /// Houses in which no chain goes on.
+    stopped: BTreeSet<u64>,
 }
 
-static DOMINOS: Mutex<Dominos> = Mutex::new(Dominos { fallen: BTreeSet::new(), due: Vec::new() });
+static DOMINOS: Mutex<Dominos> =
+    Mutex::new(Dominos { fallen: BTreeSet::new(), due: Vec::new(), stopped: BTreeSet::new() });
 
 fn dominos() -> MutexGuard<'static, Dominos> {
     DOMINOS.lock().unwrap_or_else(PoisonError::into_inner)
@@ -47,11 +50,19 @@ fn dominos() -> MutexGuard<'static, Dominos> {
 
 /// The packets whose time has come, each with its house.
 pub fn due_dominos(now_ms: u64) -> Vec<(u64, Vec<u8>)> {
-    let mut dominos = dominos();
-    let (due, later): (Vec<_>, Vec<_>) =
-        std::mem::take(&mut dominos.due).into_iter().partition(|(at, ..)| *at <= now_ms);
-    dominos.due = later;
-    due.into_iter().map(|(_, house, packet)| (house, packet)).collect()
+    let Dominos { fallen, due, stopped } = &mut *dominos();
+    let stopped = std::mem::take(stopped);
+    let (now, mut later): (Vec<_>, Vec<_>) =
+        std::mem::take(due).into_iter().partition(|(at, ..)| *at <= now_ms);
+    later.retain(|(_, piece, _)| {
+        let stays = !stopped.contains(&piece.0);
+        if !stays {
+            fallen.remove(piece);
+        }
+        stays
+    });
+    *due = later;
+    now.into_iter().map(|(_, (house, _), packet)| (house, packet)).collect()
 }
 
 struct Piece {
@@ -135,14 +146,19 @@ impl Gameplay {
             FINALE_REST_MS
         };
         let mut dominos = dominos();
-        if resting || dominos.due.iter().any(|(_, at, _)| *at == house) {
-            return Some(Outcome::default());
+        let mut out = Outcome::default();
+        if resting {
+            return Some(out);
+        }
+        if dominos.due.iter().any(|(_, (at, _), _)| *at == house) {
+            out.replies.push(chat::system("Wait until the last domino has fallen."));
+            return Some(out);
         }
         if dominos.fallen.contains(&(house, target)) {
             let lying: Vec<_> = dominos.fallen.extract_if((house, 0)..=(house, u64::MAX), |_| true).collect();
             for (_, actor) in lying {
-                dominos.due.push((now_ms, house, animation(actor, STANDS, true)));
-                dominos.due.push((now_ms, house, animation(actor, GETS_UP, false)));
+                dominos.due.push((now_ms, (house, actor), animation(actor, STANDS, true)));
+                dominos.due.push((now_ms, (house, actor), animation(actor, GETS_UP, false)));
             }
         } else {
             let mut pieces = self.domino_pieces(house);
@@ -150,17 +166,22 @@ impl Gameplay {
             for (after, Piece { actor, at, finale, .. }) in chain(pieces, target) {
                 let when = now_ms.saturating_add(after);
                 if let Some(effect) = finale {
-                    dominos.due.push((when, house, encode_play_composite_effect(actor, effect, at)));
+                    dominos.due.push((when, (house, actor), encode_play_composite_effect(actor, effect, at)));
                 } else {
                     dominos.fallen.insert((house, actor));
-                    dominos.due.push((when, house, animation(actor, LIES, true)));
-                    dominos.due.push((when, house, animation(actor, FALLS, false)));
+                    dominos.due.push((when, (house, actor), animation(actor, LIES, true)));
+                    dominos.due.push((when, (house, actor), animation(actor, FALLS, false)));
                 }
             }
         }
         drop(dominos);
         self.achievement_session.one_shot_after = now_ms.saturating_add(rest);
-        Some(Outcome::default())
+        Some(out)
+    }
+
+    /// Somebody begins to decorate this house: a chain that still runs ends at the next tick.
+    pub(super) fn stop_dominos(&self) {
+        dominos().stopped.extend(self.visiting_house());
     }
 
     /// A domino that was taken away stands when it is put down again.

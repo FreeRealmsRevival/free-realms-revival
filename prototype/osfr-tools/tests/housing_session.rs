@@ -829,21 +829,38 @@ fn a_jukebox_goes_through_its_songs_and_plays_on_for_the_next_visitor() {
     assert_eq!(song(&loaded.replies), Some(2100), "the song plays on");
 }
 
-/// A door opens and shuts with a click for everybody in the house, stands open for who comes later, and
-/// is shut again before somebody decorates.
+/// A door opens and shuts with a click for everybody in the house, however far away, stands open for
+/// who comes later, and is shut from the moment somebody begins to decorate. A house of its own, as
+/// the doors of all houses of the program are shared.
 #[test]
 fn a_door_opens_and_shuts_and_is_shut_for_decorating() {
+    use osfr_tools::gameplay::{due_doors, note_decorated};
     const OPEN_MODEL: i32 = 4_087;
     // The kit's block stands in for the door.
     let content = Content::with_houses();
     let settings = r#"{"schema_version":1,"creative_catalog":false,"doors":{"1926":4087}}"#;
     fs::write(content.0.join("housing_settings.json"), settings).unwrap();
-    let mut game = content.game();
-    decorating(&mut game);
-    game.handle_in_world(&edit(false), &character(), 6_000).unwrap();
+    let me = CharacterState { guid: 4_087, ..character() };
+    let inside = || {
+        let mut game = content.game();
+        let granted = game.handle_in_world(&GRANT, &me, 1_000).unwrap();
+        let lot = starter_record(&only_list(&granted.replies).records).instance_guid;
+        game.handle_in_world(&enter(lot), &me, 2_000).unwrap();
+        let loaded = game.initialize_world(&me, 3_000).unwrap();
+        (game, lot, loaded.replies)
+    };
+    let (mut game, lot, _) = inside();
     let block = standing(&game)[0].clone();
     let door = fixture_actor_guid(block.fixture_guid);
-    let click = |actor: u64| [vec![26, 0, 8, 0], actor.to_le_bytes().to_vec(), vec![0]].concat();
+    // What everybody in the house gets. Nothing goes the way that ends at a distance.
+    let click = |game: &mut Gameplay, actor: u64, now: u64| {
+        let click = [vec![26, 0, 8, 0], actor.to_le_bytes().to_vec(), vec![0]].concat();
+        let out = game.handle_in_world(&click, &me, now).unwrap();
+        assert!(out.nearby.is_empty());
+        let due = due_doors();
+        assert!(due.iter().all(|(house, _)| *house == lot));
+        due.into_iter().map(|(_, packet)| packet).collect::<Vec<_>>()
+    };
     let open = |packets: &[Vec<u8>]| {
         let spawned = actors(packets);
         spawned.iter().find(|npc| npc.model_id == OPEN_MODEL).map(|npc| (npc.actor_id, npc.position))
@@ -855,32 +872,31 @@ fn a_door_opens_and_shuts_and_is_shut_for_decorating() {
     };
     let [x, y, z] = block.transform.position;
 
-    let opened = game.handle_in_world(&click(door), &character(), 20_000).unwrap();
-    let (first, place) = open(&opened.nearby).expect("the open door");
-    assert_eq!((opened.nearby.len(), &place[..3]), (opened.replies.len(), &[x, y, z][..]));
-    assert!(height(&opened.nearby).unwrap() < y - 100.0, "the shut one is out of the way");
-    let early = game.handle_in_world(&click(first), &character(), 20_500).unwrap();
-    assert!(early.nearby.is_empty());
-    let shut = game.handle_in_world(&click(first), &character(), 22_000).unwrap();
-    assert!(shut.nearby.contains(&removal(first)));
-    assert_eq!(height(&shut.nearby), Some(y));
+    let opened = click(&mut game, door, 20_000);
+    let (first, place) = open(&opened).expect("the open door");
+    assert_eq!(&place[..3], &[x, y, z][..]);
+    assert!(height(&opened).unwrap() < y - 100.0, "the shut one is out of the way");
+    assert!(click(&mut game, first, 20_500).is_empty());
+    let shut = click(&mut game, first, 22_000);
+    assert!(shut.contains(&removal(first)));
+    assert_eq!(height(&shut), Some(y));
 
-    // Out and in again, as another player who comes to visit would.
-    let opened = game.handle_in_world(&click(door), &character(), 24_000).unwrap();
-    let (second, _) = open(&opened.nearby).unwrap();
+    let (second, _) = open(&click(&mut game, door, 24_000)).unwrap();
     assert_ne!(first, second);
-    let lot = game.visiting_house().unwrap();
-    let left = game.handle_in_world(&LEAVE, &character(), 26_000).unwrap();
+    let (mut visitor, _, loaded) = inside();
+    assert_eq!(open(&loaded).map(|(actor, _)| actor), Some(second), "it still stands open");
+    let left = visitor.handle_in_world(&LEAVE, &me, 26_000).unwrap();
     assert!(left.replies.contains(&removal(second)));
-    game.handle_in_world(&enter(lot), &character(), 27_000).unwrap();
-    let loaded = game.initialize_world(&character(), 28_000).unwrap();
-    assert_eq!(open(&loaded.replies).map(|(actor, _)| actor), Some(second), "it still stands open");
+    let (mut visitor, ..) = inside();
 
-    let decorate = game.handle_in_world(&edit(true), &character(), 29_000).unwrap();
-    assert!(decorate.replies.contains(&removal(second)) && decorate.nearby.contains(&removal(second)));
-    assert_eq!(height(&decorate.replies), Some(y));
-    let refused = game.handle_in_world(&click(door), &character(), 32_000).unwrap();
-    assert!(refused.nearby.is_empty(), "shut while somebody decorates");
+    game.handle_in_world(&edit(true), &me, 29_000).unwrap();
+    let decorate: Vec<_> = due_doors().into_iter().map(|(_, packet)| packet).collect();
+    assert!(decorate.contains(&removal(second)));
+    assert_eq!(height(&decorate), Some(y));
+    // The other player clicks before the next tick has told who decorates.
+    assert!(click(&mut visitor, door, 32_000).is_empty(), "shut while somebody decorates");
+    note_decorated(BTreeSet::new());
+    assert!(open(&click(&mut visitor, door, 34_000)).is_some());
 }
 
 /// A click on a finale block sends up its fireworks where it lies, and not again while they last. A
