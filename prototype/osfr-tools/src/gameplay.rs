@@ -2304,6 +2304,10 @@ impl Gameplay {
         if let (Some(id), Some(opening)) = (selected, &self.opening) {
             wanted = wanted.or_else(|| opening.pin(id, character.zone_id, &battle));
         }
+        wanted = wanted.or_else(|| {
+            let (guid, objective_id) = engine.returning_to(selected?)?;
+            crate::quest_journal::way_back(selected?, objective_id, guid, character.zone_id, &npc)
+        });
         self.pin_harley(&mut wanted);
         if let Some(pin) = &mut wanted && pin.quest_id == 3_958_628
             && self.mitch_needs_disguise() && let Some(position) = npc(mitch::MITCH)

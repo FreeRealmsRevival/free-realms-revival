@@ -100,12 +100,7 @@ impl EncounterEngine {
     /// The card of the encounter now running (a zone-ready refresh when `launch`).
     pub(super) fn details(&self, d: &Dungeon, a: &ActiveEncounter, launch: bool) -> Vec<u8> {
         let goals = match d.guide {
-            Some(_) => vec![GoalRow {
-                key: d.objective_id,
-                name: CAVE_GOAL_NAME,
-                category: 0,
-                total: d.enemies.len() as i32,
-            }],
+            Some(_) => vec![own_goal(d, d.enemies.len() as i32)],
             None => self.card_goals(
                 d.id,
                 d.objective_id,
@@ -122,6 +117,15 @@ impl EncounterEngine {
             &goals,
         )
     }
+}
+
+/// The one goal of an encounter without a fight file. The opening cave's own id names no text.
+pub(super) fn own_goal(d: &Dungeon, total: i32) -> GoalRow {
+    let mut row = goal_row(d.objective_id, false, total);
+    if d.guide.is_some() {
+        row.name = CAVE_GOAL_NAME;
+    }
+    row
 }
 
 fn client_goal(row: &GoalRow) -> crate::minigame::Goal {
