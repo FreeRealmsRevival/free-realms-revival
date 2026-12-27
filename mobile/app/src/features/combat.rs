@@ -650,10 +650,6 @@ impl Feature for Combat {
                     }
                     let known = self.foes.entry(guid).or_insert(Foe { cursor, health: None });
                     known.cursor = cursor;
-                    // The other one of a duel: the server first tells their health with the first hit.
-                    if cursor == Cursor::Opponent && game.person(guid).is_some_and(|person| person.actor.kind == ActorKind::Player) {
-                        known.health.get_or_insert((1, 1));
-                    }
                     if cursor == Cursor::Opponent {
                         self.lull.get_or_insert(0.0);
                     }
@@ -714,6 +710,15 @@ impl Feature for Combat {
             float.age += game.dt;
         }
         self.floats.retain(|float| float.age < Float::LASTS_S);
+        // The other one of a duel: the server first tells their health with the first hit, and may name them as the
+        // opponent before they are seen.
+        for (guid, foe) in &mut self.foes {
+            if foe.cursor == Cursor::Opponent && foe.health.is_none()
+                && game.person(*guid).is_some_and(|person| person.actor.kind == ActorKind::Player)
+            {
+                foe.health = Some((1, 1));
+            }
+        }
         let rounds = self.fighting
             && !self.goals.met()
             && self.lull.is_some_and(|lull| lull > 0.0 && lull < ROUND_S || !self.near(game, LOOK).is_empty());
