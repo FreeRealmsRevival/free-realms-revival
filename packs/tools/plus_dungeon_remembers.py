@@ -362,7 +362,8 @@ fight = {
                         "the way when you're warned. If everyone falls, you only start that room over."),
     # The client's card has its own words for difficulty 3 to 5: "level 5", "level 9" and "level 13". This dungeon
     # needs 18, so it takes 2, which has none, and our own text names the level.
-    "icon_id": 674, "difficulty": 2,
+    # Its coin piles and power-ups stay those of the hardest battles.
+    "icon_id": 674, "difficulty": 2, "loot_tier": 5,
     "entry": {"min_combat_level": 18, "starter": {"definition": "door", "at": door_at, "roam": 0}},
     "place": {"zone": 1215, "arena": "bw_briarheart_caverns", "arrive": [-24.54, 25.02, -78.74], "heading": [0.64, 0, -0.77], "fall_below": 0,
               "exit_door": [-214, 18.82, -160]},

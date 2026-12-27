@@ -6,6 +6,7 @@
  "description_id": 7500057,
  "icon_id": 674,
  "difficulty": 2,
+ "loot_tier": 5,
  "entry": {
   "min_combat_level": 18,
   "starter": {

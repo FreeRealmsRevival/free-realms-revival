@@ -29,11 +29,14 @@ impl EncounterEngine {
             .slot(self.held_power_up.as_deref()?)
     }
 
-    /// The active fight's battle tier, 1..5: a director fight's authored `difficulty` (0 is
-    /// unset), else a field battle's. The overworld and the opening cave carry no battle tier,
-    /// so they count as tier 1.
+    /// The active fight's battle tier, 1..5: a director fight's `loot_tier`, else its authored
+    /// `difficulty` (0 is unset in both), else a field battle's. The overworld and the opening
+    /// cave carry no battle tier, so they count as tier 1.
     pub(super) fn battle_tier(&self) -> usize {
-        let fight = (self.run.run.as_ref()).map(|run| run.def.difficulty);
+        let fight = (self.run.run.as_ref()).map(|run| match run.def.loot_tier {
+            0 => run.def.difficulty,
+            tier => tier,
+        });
         let fight = fight.filter(|&d| d > 0);
         let battle = (self.dungeon())
             .and_then(|d| self.battles.iter().find(|b| b.id == d.id))

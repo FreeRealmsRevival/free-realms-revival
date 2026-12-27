@@ -763,14 +763,15 @@ fn a_captive_gets_the_talk_cursor_and_its_toggle_switches_it_off() {
 fn an_instance_coin_pile_pays_the_coins_of_the_fights_tier() {
     let shipped: Value =
         serde_json::from_str(include_str!("../data/content/power_ups.json")).unwrap();
-    for (id, difficulty) in [(627_u32, 0_u64), (628, 3)] {
+    // The last one's difficulty only serves the words on the start card.
+    for (id, difficulty, loot) in [(627_u32, 0_u64, 0_u64), (628, 3, 0), (636, 2, 5)] {
         let mut kinds = kinds();
         kinds["grunt"]["power_up_table"] = json!("t_coins");
         kinds["grunt"]["max_health"] = json!(1);
         let coin_fight = fight(
             id,
             json!({
-                "kind": "dungeon", "difficulty": difficulty, "kinds": kinds,
+                "kind": "dungeon", "difficulty": difficulty, "loot_tier": loot, "kinds": kinds,
                 "actors": {
                     "boss": {"definition": "chief", "at": [0, 0, 40]},
                     "grunt": {"definition": "grunt", "at": [0, 0, 3]}
@@ -802,7 +803,7 @@ fn an_instance_coin_pile_pays_the_coins_of_the_fights_tier() {
         }
         let landing = power_ups["kinds"]["coins_small"]["duration_ms"].as_u64().unwrap();
         let picked = engine.tick(spot, BRAWLER, now + landing).unwrap();
-        let tier = difficulty.max(1) as usize - 1;
+        let tier = if loot > 0 { loot } else { difficulty.max(1) } as usize - 1;
         let coins = shipped["kinds"]["coins_small"]["coins_by_tier"][tier].as_u64().unwrap();
         let paid: Vec<u64> = picked.rewards.iter().map(|r| u64::from(r.coins)).collect();
         assert_eq!(paid, [coins], "fight {id}: tier {}", tier + 1);
