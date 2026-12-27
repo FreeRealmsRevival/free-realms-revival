@@ -5,7 +5,7 @@ use super::files::{LOCALE, TABLES, World};
 use super::system::check_private;
 use std::fs;
 use std::io::ErrorKind;
-use std::net::{TcpListener, UdpSocket};
+use std::net::{SocketAddr, TcpListener, UdpSocket};
 use std::path::PathBuf;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -80,10 +80,39 @@ pub fn examine(world: &World, config: &Config, running: bool) -> Vec<Finding> {
         found.push(good("The server is running, so its ports are in use as they should be."));
     } else {
         ports(config, &mut found);
+        if let Err(error) = room_for_worlds(config) {
+            found.push(bad(error));
+        }
     }
     clock(world, &mut found);
     reach(config, &mut found);
     found
+}
+
+/// (R) A game server uses one core; one more stays for the login server and the system.
+/// (R) About 830 MB for a game server and 6 MB for each player in it, and half a GB for the system.
+pub fn room_for_worlds(config: &Config) -> Result<(), String> {
+    let worlds = u64::from(config.worlds);
+    if worlds == 1 {
+        return Ok(());
+    }
+    let cores = std::thread::available_parallelism().map_or(1, |cores| cores.get() as u64);
+    if worlds + 1 > cores {
+        return Err(format!(
+            "{worlds} worlds need {} processor cores, and this computer has {cores}. More worlds than that make the server \
+             slower, not larger. Set worlds lower in server.conf.",
+            worlds + 1
+        ));
+    }
+    let need = worlds * (830 + 6 * u64::from(config.max_players)) + 512;
+    match super::system::memory_mb() {
+        Some(memory) if memory < need => Err(format!(
+            "{worlds} worlds with {} players each need about {need} MB of memory, and this computer has {memory} MB. Set \
+             worlds or max_players lower in server.conf.",
+            config.max_players
+        )),
+        _ => Ok(()),
+    }
 }
 
 fn files(world: &World, found: &mut Vec<Finding>) {
@@ -121,13 +150,14 @@ fn files(world: &World, found: &mut Vec<Finding>) {
 fn ports(config: &Config, found: &mut Vec<Finding>) {
     let before = found.len();
     let [game, login, accounts] = [0, 1, 2].map(|at| config.listen(at));
+    let further = config.further_ports().map(|port| SocketAddr::new(game.ip(), port));
     // The sockets close again at once; nothing is sent.
     let tries = [
         ("UDP", game, UdpSocket::bind(game).map(drop)),
         ("UDP", login, UdpSocket::bind(login).map(drop)),
         ("TCP", accounts, TcpListener::bind(accounts).map(drop)),
     ];
-    for (kind, address, tried) in tries {
+    for (kind, address, tried) in tries.into_iter().chain(further.map(|at| ("UDP", at, UdpSocket::bind(at).map(drop)))) {
         match tried.map_err(|error| (error.kind(), error)) {
             Ok(()) => {}
             Err((ErrorKind::AddrNotAvailable, _)) => {
@@ -171,6 +201,10 @@ fn clock(world: &World, found: &mut Vec<Finding>) {
 }
 
 fn reach(config: &Config, found: &mut Vec<Finding>) {
+    if config.access != Access::Private && config.worlds > 1 {
+        let ports: Vec<_> = config.further_ports().map(|port| port.to_string()).collect();
+        found.push(note(format!("With {} worlds, also let in UDP {}.", config.worlds, ports.join(", "))));
+    }
     let [game, login, accounts] = config.ports;
     match config.access {
         Access::Private => found.push(good("Private: only this computer can join.")),

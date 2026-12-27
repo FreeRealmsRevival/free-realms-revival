@@ -108,6 +108,7 @@ const SETUP_FLAGS: &[Flag] = &[
     ("--game-port", true),
     ("--login-port", true),
     ("--account-port", true),
+    ("--worlds", true),
     ("--yes", false),
     ("--cheats", true),
     ("--starting-coins", true),

@@ -13,6 +13,7 @@ use super::mods;
 use super::terms;
 use super::system::{self, FINISHED, STOP, clean, write_private};
 use osfr_tools::older_world::{Kept, keep};
+use osfr_tools::places::Report;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::fs::{self, File};
@@ -31,6 +32,8 @@ const CRASHES: usize = 5;
 const CRASH_WINDOW: Duration = Duration::from_secs(600);
 /// A log moves to `<name>.log.1` once it is this large.
 const LOG_LIMIT: u64 = 32 * 1024 * 1024;
+/// (R) See `end_silent`.
+const SILENCE: Duration = Duration::from_secs(30);
 const PLAYERS_EVERY: Duration = Duration::from_secs(5);
 
 const GAME: usize = 0;
@@ -44,12 +47,17 @@ struct Server {
     read: u64,
     ready: bool,
     crashes: Vec<Instant>,
+    /// With several worlds: since when its report of who plays is old.
+    silent: Option<Instant>,
+    /// Not when it cannot write the report, as on a full disk.
+    silence_counts: bool,
 }
 
 struct Supervisor<'a> {
     world: &'a World,
     config: &'a Config,
-    servers: [Server; 2],
+    /// The game server, the login server, and the game servers of world 2, 3... if there are any.
+    servers: Vec<Server>,
     admin: Option<SocketAddr>,
     started: u64,
     restarts: usize,
@@ -95,14 +103,16 @@ pub fn run(world: &World) -> Result<u8, String> {
     let mut supervisor = Supervisor {
         world,
         config: &config,
-        servers: SERVERS.map(|name| Server {
+        servers: SERVERS.into_iter().chain((1..config.worlds).map(|_| SERVERS[GAME])).enumerate().map(|(which, name)| Server {
             name,
-            log: world.logs().join(format!("{name}.log")),
+            log: world.logs().join(if which <= LOGIN { format!("{name}.log") } else { format!("{name}-{which}.log") }),
             child: None,
             read: 0,
             ready: false,
             crashes: Vec::new(),
-        }),
+            silent: None,
+            silence_counts: true,
+        }).collect(),
         admin: None,
         started: admin::now(),
         restarts: 0,
@@ -133,7 +143,8 @@ pub fn keep_older_world(world: &World) -> Result<(), String> {
 
 impl Supervisor<'_> {
     fn serve(&mut self, identity: &[u8; 32]) -> Result<(), String> {
-        for which in [GAME, LOGIN] {
+        // The first world alone brings an older world up to date; the login server comes last.
+        for which in [GAME].into_iter().chain(LOGIN + 1..self.servers.len()).chain([LOGIN]) {
             self.start(which)?;
             if !self.wait_ready(which)? {
                 return Ok(());
@@ -156,8 +167,9 @@ impl Supervisor<'_> {
         let mut listed = self.whitelist_changed();
         while !self.asked_to_stop() {
             std::thread::sleep(Duration::from_millis(200));
-            for which in [GAME, LOGIN] {
+            for which in 0..self.servers.len() {
                 self.show(which);
+                self.end_silent(which);
                 let Some(child) = &mut self.servers[which].child else { continue };
                 let Ok(Some(status)) = child.try_wait() else { continue };
                 self.world.clear_locks_of(child.id());
@@ -184,6 +196,26 @@ impl Supervisor<'_> {
         Ok(())
     }
 
+    /// One of several worlds that hangs would keep its characters for ever: the others cannot let them in. (R) Its report
+    /// is old after half a minute; after half a minute more it is ended, and started again like one that crashed.
+    fn end_silent(&mut self, which: usize) {
+        if self.servers.len() <= SERVERS.len() || which == LOGIN {
+            return;
+        }
+        let report = Report::read_of(&self.world.accounts(), copy_number(which), admin::now());
+        let server = &mut self.servers[which];
+        if report.is_some() || !server.ready || !server.silence_counts || server.child.is_none() {
+            server.silent = None;
+        } else if server.silent.get_or_insert_with(Instant::now).elapsed() > SILENCE {
+            server.silent = None;
+            say(&format!("The {} server does not answer any more and is ended.", plain(which)));
+            if let Some(child) = &mut server.child {
+                let _ = child.kill();
+                let _ = child.wait();
+            }
+        }
+    }
+
     fn asked_to_stop(&self) -> bool {
         STOP.load(Ordering::Relaxed) || self.world.stop_note().exists()
     }
@@ -206,11 +238,19 @@ impl Supervisor<'_> {
     fn crashed(&mut self, which: usize, status: &str) -> Result<(), String> {
         let name = plain(which);
         say(&format!("The {name} server stopped by itself ({status})."));
+        if which != LOGIN {
+            // Or the login server sends players there for half a minute more.
+            Report::remove(&self.world.accounts(), copy_number(which));
+        }
         loop {
             let crashes = &mut self.servers[which].crashes;
             crashes.retain(|at| at.elapsed() < CRASH_WINDOW);
             crashes.push(Instant::now());
             let count = crashes.len();
+            if count > CRASHES && which > LOGIN {
+                say(&format!("It keeps stopping and stays off now. The other worlds go on. What it said last is in {}.", self.servers[which].log.display()));
+                return Ok(());
+            }
             if count > CRASHES {
                 return Err(format!(
                     "The {name} server keeps stopping, so everything was stopped. What it said last is in {}. \
@@ -246,9 +286,10 @@ impl Supervisor<'_> {
         let log = File::options().create(true).append(true).open(&server.log).map_err(failed)?;
         server.read = log.metadata().map_err(failed)?.len();
         server.ready = false;
+        server.silence_counts = true;
         let arguments = match which {
-            GAME => gateway_arguments(self.world, self.config, &self.mods.0),
-            _ => login_arguments(self.world, self.config, &self.mods.0, self.mods.1.clone()),
+            LOGIN => login_arguments(self.world, self.config, &self.mods.0, self.mods.1.clone()),
+            _ => gateway_arguments(self.world, self.config, &self.mods.0, copy_number(which)),
         };
         let mut command = Command::new(doctor::program(self.config, server.name)?);
         command
@@ -321,7 +362,10 @@ impl Supervisor<'_> {
                         .and_then(|text| text.parse::<SocketAddr>().ok())
                         .filter(|address| address.ip().is_loopback() && address.port() != 0);
                 }
-                (GAME, Some("listening")) | (LOGIN, Some("auth_listening")) => server.ready = true,
+                (LOGIN, Some("auth_listening")) => server.ready = true,
+                (LOGIN, _) => {}
+                (_, Some("listening")) => server.ready = true,
+                (_, Some("places_file_failed")) => server.silence_counts = false,
                 _ => {}
             }
             if let Some(text) = readable(line, &event) {
@@ -362,8 +406,15 @@ impl Supervisor<'_> {
 
     /// Login first, so nobody enters while the game server saves.
     fn stop(&mut self) -> Result<(), String> {
-        let login = self.end(LOGIN);
-        self.end(GAME).and(login)
+        let mut ended = self.end(LOGIN);
+        // All at once: each saves its own players.
+        for server in &mut self.servers {
+            drop(server.child.as_mut().and_then(|child| child.stdin.take()));
+        }
+        for which in [GAME].into_iter().chain(LOGIN + 1..self.servers.len()) {
+            ended = self.end(which).and(ended);
+        }
+        ended
     }
 }
 
@@ -373,8 +424,17 @@ impl Drop for Supervisor<'_> {
     }
 }
 
-fn plain(which: usize) -> &'static str {
-    if which == GAME { "game" } else { "login" }
+fn plain(which: usize) -> String {
+    match which {
+        GAME => "game".into(),
+        LOGIN => "login".into(),
+        _ => format!("world {}", copy_number(which)),
+    }
+}
+
+/// Which copy of the world (`osfr_tools::playing`) a game server is.
+fn copy_number(which: usize) -> u32 {
+    if which == GAME { 1 } else { which as u32 }
 }
 
 /// Keep one older log. The servers hold the file open in append mode, so it is emptied in place.
@@ -386,10 +446,10 @@ fn roll(log: &std::path::Path) -> std::io::Result<()> {
     Ok(())
 }
 
-fn gateway_arguments(world: &World, config: &Config, mods: &[PathBuf]) -> Vec<String> {
+fn gateway_arguments(world: &World, config: &Config, mods: &[PathBuf], copy: u32) -> Vec<String> {
     let path = |path: PathBuf| path.display().to_string();
     let mut arguments = vec![
-        config.listen(0).to_string(),
+        config.further_ports().nth(copy.wrapping_sub(2) as usize).map_or(config.listen(0), |port| SocketAddr::new(config.bind(), port)).to_string(),
         "--state".into(),
         path(world.state().join("character.json")),
         "--identity".into(),
@@ -405,18 +465,22 @@ fn gateway_arguments(world: &World, config: &Config, mods: &[PathBuf]) -> Vec<St
         "--handoff-key-file".into(),
         path(world.key("handoff.key")),
         "--security-log".into(),
-        path(world.logs().join("security.jsonl")),
+        path(world.logs().join(if copy == 1 { "security.jsonl".into() } else { format!("security-{copy}.jsonl") })),
         "--player-reports".into(),
         path(world.reports()),
         "--max-sessions".into(),
         config.max_players.to_string(),
         "--seconds".into(),
         "0".into(),
-        // Any free port, on 127.0.0.1 only, whoever may join the game.
-        "--admin-port".into(),
-        "0".into(),
         "--stop-with-stdin".into(),
     ];
+    if copy == 1 {
+        // Any free port, on 127.0.0.1 only, whoever may join the game.
+        arguments.extend(["--admin-port".into(), "0".into()]);
+    }
+    if config.worlds > 1 {
+        arguments.extend(["--copy".into(), copy.to_string()]);
+    }
     for folder in mods {
         arguments.extend(["--mod".into(), path(folder.clone())]);
     }
@@ -463,6 +527,9 @@ fn login_arguments(world: &World, config: &Config, mods: &[PathBuf], look_packs:
         "0".into(),
         "--stop-with-stdin".into(),
     ];
+    for port in config.further_ports() {
+        arguments.extend(["--copy-port".into(), port.to_string()]);
+    }
     // An older osfr-login, in a folder of the host's own, does not know the option.
     if config.new_accounts_per_address != super::config::NEW_ACCOUNTS {
         arguments.extend(["--new-accounts-per-address".into(), config.new_accounts_per_address.to_string()]);
