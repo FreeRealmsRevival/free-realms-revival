@@ -439,7 +439,7 @@ impl Social {
                 let question = format!("Remove {shown} from the group?");
                 self.sure = Some(Sure::new(&question, "", "Remove", social::remove_from_group(&mate)));
             }
-            Some("Invite to guild") => game.send(&social::invite_to_guild(self.hall.guid(), &name)),
+            Some("Invite to guild") => game.send(&social::invite_to_guild(self.hall.guid(), guid, &name)),
             Some("Trade") => self.trade.ask(game, guid, &name, false),
             Some("Give a gift") => self.trade.ask(game, guid, &name, true),
             Some("Inspect") => social::look_at(me, guid).iter().for_each(|request| game.send(request)),

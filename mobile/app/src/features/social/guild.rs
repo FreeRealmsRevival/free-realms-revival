@@ -205,7 +205,7 @@ impl Hall {
         let done = ui.entry("social.guildname", foot, &mut self.name, hint, 70, (Entry::Word, TEXT));
         let ready = !self.name.trim().is_empty();
         if ui.main_if(ready, ask, "Invite") || done && ready {
-            game.send(&social::invite_to_guild(guild.guid, &Name::split(&std::mem::take(&mut self.name)).whole()));
+            game.send(&social::invite_to_guild(guild.guid, 0, &Name::split(&std::mem::take(&mut self.name)).whole()));
         }
     }
 
