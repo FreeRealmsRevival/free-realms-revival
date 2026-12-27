@@ -272,7 +272,6 @@ impl EncounterEngine {
     /// Enemy damage the shared run dealt this member (its own health, knockout and results).
     pub fn receive_arena_damage(&mut self, damage: u32, now_ms: u64) -> EncounterOutcome {
         let mut out = EncounterOutcome::default();
-        self.woke(now_ms);
         self.take_enemy_damage(damage, now_ms, &mut out);
         self.present_results(now_ms, &mut out);
         out

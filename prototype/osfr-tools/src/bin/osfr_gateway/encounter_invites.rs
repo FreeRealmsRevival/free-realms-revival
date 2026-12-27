@@ -204,8 +204,9 @@ fn answer(
     Ok(())
 }
 
-/// (R) A no this close to the end of the countdown may be the client's own.
-const LAST_MOMENT_MS: u64 = 2_000;
+/// (R) A no this close to the end may be the client's own: from two seconds before its countdown
+/// is over until the server forgets the question.
+const LAST_MOMENT_MS: u64 = 2_000 + invite::LATE_MS;
 
 /// The question whether they come back into this team dungeon is answered.
 fn not_back(membership: &mut World, run: i32, guid: u64) {
@@ -235,6 +236,12 @@ impl Server {
     pub fn test_has_invite(&mut self, guid: u64) -> bool {
         let now = self.start.elapsed().as_millis() as u64;
         self.membership.invites_mut().live(guid, now).is_some()
+    }
+
+    /// How long the character's open question still counts (tests only).
+    pub fn test_invite_left(&mut self, guid: u64) -> Option<u64> {
+        let now = self.start.elapsed().as_millis() as u64;
+        self.membership.invites_mut().live(guid, now).map(|row| row.deadline_ms - now)
     }
 
     /// Move the server clock forward: every deadline is measured on `start` (tests only).
