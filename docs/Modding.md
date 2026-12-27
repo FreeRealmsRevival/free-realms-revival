@@ -15,7 +15,7 @@ This is an unofficial fan project, not affiliated with Daybreak Game Company or 
 > your own computer, but do not put them in a mod you share, not even with small changes. Draw your own.
 
 Mods need version 0.5.0 or newer of the launcher and the server. [New things](#new-things)
-need 0.6.0 or newer, and [some of them](#what-needs-format-3) 0.7.0.
+need 0.6.0 or newer, [some of them](#what-needs-format-3) 0.7.0, and [the newest](#what-needs-format-4) 0.8.0.
 
 - [Quick start](#quick-start)
 - [What is in a mod](#what-is-in-a-mod)
@@ -85,7 +85,7 @@ Everything but `mod.json` is optional. Most mods have only one or two.
 
 | Field | Needed | What to write |
 |---|---|---|
-| `format` | yes | `1`, or `2` for a mod with [new things](#new-things), or `3` for what [needs it](#what-needs-format-3). Without quotes |
+| `format` | yes | `1`, or `2` for a mod with [new things](#new-things), `3` for what [needs it](#what-needs-format-3), or `4` for what [needs that](#what-needs-format-4). Without quotes |
 | `id` | yes | 2 to 40 small letters, digits and dashes. No dash at the start or end. Use the same name for the folder |
 | `name` | yes | What people see, up to 60 characters |
 | `version` | yes | Up to 20 characters, such as `1.0.0`. Change it each time you share a new one |
