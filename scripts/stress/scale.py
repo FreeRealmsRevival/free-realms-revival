@@ -65,13 +65,25 @@ def usage(pid: int) -> tuple[float, float]:
     return cpu + 86400 * int(days or 0), int(out[1]) / 1024
 
 
+def write_accounts(path: Path, over: threading.Event) -> None:
+    """What the game server sees when somebody makes and deletes a character every second."""
+    plain, new, extra = path.read_bytes(), path.with_name("accounts.new"), False
+    while not over.wait(0.5):
+        extra = not extra
+        with new.open("wb") as file:
+            file.write(plain + b" " * extra)
+            os.fsync(file.fileno())
+        new.replace(path)
+
+
 def step(args, count: int) -> dict:
     run = args.out / f"{args.mode}-{count}"
     run.mkdir(parents=True)
     (run / "plan.json").write_text(json.dumps(plan(args.mode, count)), "utf-8")
     (run / "key").write_bytes(os.urandom(32))
     swarm = [str(args.bin / "osfr-swarm"), "--count", str(count), "--plan", str(run / "plan.json")]
-    subprocess.run([*swarm, "--make-store", str(run / "accounts.json"), "--content", str(args.content),
+    # Accounts beyond the players' belong to people who are not there.
+    subprocess.run([swarm[0], "--count", str(max(count, args.accounts)), *swarm[3:], "--make-store", str(run / "accounts.json"), "--content", str(args.content),
                     "--saves", str(run / "state/characters")], check=True)
     log = (run / "gateway.log").open("w")
     command = [str(args.gateway or args.bin / "osfr-gateway"), "127.0.0.1:0", "--state", str(run / "state/character.json"),
@@ -93,6 +105,7 @@ def step(args, count: int) -> dict:
                     pass
         return [row for row in rows if row.get("event") == name]
 
+    over = threading.Event()
     try:
         for _ in range(1200):
             if events("listening") or gateway.poll() is not None:
@@ -101,6 +114,8 @@ def step(args, count: int) -> dict:
         address = events("listening")[0]["address"]
         time.sleep(1)
         idle_mb = usage(gateway.pid)[1]
+        if args.account_writes:
+            threading.Thread(target=write_accounts, args=(run / "accounts.json", over), daemon=True).start()
         limit = count / args.join_per_second + args.seconds + 400
         player = subprocess.Popen(
             [*swarm, "--gateway", address, "--account-store", str(run / "accounts.json"),
@@ -131,6 +146,7 @@ def step(args, count: int) -> dict:
         gateway.wait(timeout=300)
         leaving = time.monotonic() - began
     finally:
+        over.set()
         if gateway.poll() is None:
             gateway.kill()
         log.close()
@@ -188,6 +204,8 @@ def main() -> int:
     parser.add_argument("--terrain", type=Path)
     parser.add_argument("--gateway-args", default="", help="more options for the gateway, in one text")
     parser.add_argument("--door", action="store_true", help="ask first, as the login server does, whether the server is full or overloaded")
+    parser.add_argument("--accounts", type=int, default=0, help="accounts in the file, if more than the players")
+    parser.add_argument("--account-writes", action="store_true", help="a new account file every half second")
     parser.add_argument("--places", type=int, help="max_players of the server; else room for all")
     parser.add_argument("--sample", action="store_true", help="macOS: a 15 s profile of the full server")
     args = parser.parse_args()

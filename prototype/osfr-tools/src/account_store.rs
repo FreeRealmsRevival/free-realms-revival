@@ -694,6 +694,10 @@ impl AccountStore {
     }
 
     pub fn load(path: &Path) -> io::Result<Self> {
+        Self::parse(&Self::read(path)?)
+    }
+
+    fn read(path: &Path) -> io::Result<Vec<u8>> {
         let file = File::open(path)?;
         let mut bytes = Vec::new();
         file.take((MAX_FILE_BYTES + 1) as u64)
@@ -701,7 +705,11 @@ impl AccountStore {
         if bytes.len() > MAX_FILE_BYTES {
             return Err(invalid_data("account store exceeds 32 MiB"));
         }
-        let document: Document = serde_json::from_slice(&bytes).map_err(invalid_data)?;
+        Ok(bytes)
+    }
+
+    fn parse(bytes: &[u8]) -> io::Result<Self> {
+        let document: Document = serde_json::from_slice(bytes).map_err(invalid_data)?;
         let mut data = document.store;
         if document.schema_version < SCHEMA_VERSION {
             if !data.public_keys.is_empty() {
@@ -733,29 +741,40 @@ impl AccountStore {
     /// kept until the file changes. A demotion or a mute still counts from the next message, and a
     /// store that cannot be read is an error each time, never the last good copy.
     pub fn load_shared(path: &Path) -> io::Result<Arc<Self>> {
-        /// (R) A clock tick of a coarse file system could hide a second write of the same size, so
-        /// a file is read anew each time until it is this old.
-        const SETTLED: Duration = Duration::from_secs(2);
+        /// (R) A clock tick of a coarse file system could hide a second write of the same size, so a
+        /// file younger than this is read again and parsed only if its bytes are new. On Unix the
+        /// stamp also has the file's number and the time of its last change, to a few milliseconds.
+        const SETTLED: Duration = Duration::from_millis(if cfg!(unix) { 20 } else { 2_000 });
         /// (R) A server has one store; tests have many.
         const KEPT: usize = 4;
-        type Kept = Vec<(PathBuf, Stamp, Arc<AccountStore>)>;
-        static KEPT_STORES: Mutex<Kept> = Mutex::new(Vec::new());
+        struct Kept {
+            path: PathBuf,
+            stamp: Stamp,
+            settled: bool,
+            bytes: Vec<u8>,
+            store: Arc<AccountStore>,
+        }
+        static KEPT_STORES: Mutex<Vec<Kept>> = Mutex::new(Vec::new());
 
         let stamp = Stamp::of(path)?;
         let mut kept = KEPT_STORES.lock().unwrap_or_else(PoisonError::into_inner);
-        let at = kept.iter().position(|(kept, ..)| kept == path);
-        if let Some(at) = at {
-            if kept[at].1 == stamp {
-                return Ok(Arc::clone(&kept[at].2));
+        let before = kept.iter().position(|kept| kept.path == path).map(|at| kept.swap_remove(at));
+        // Both taken before the read: a write in between leaves an older stamp, which never matches.
+        let settled = stamp.modified.elapsed().is_ok_and(|age| age >= SETTLED);
+        let next = match before {
+            Some(same) if same.settled && same.stamp == stamp => same,
+            before => {
+                let bytes = Self::read(path)?;
+                let store = match before {
+                    Some(same) if same.bytes == bytes => same.store,
+                    _ => Arc::new(Self::parse(&bytes)?),
+                };
+                Kept { path: path.to_owned(), stamp, settled, bytes, store }
             }
-            kept.swap_remove(at);
-        }
-        let store = Arc::new(Self::load(path)?);
-        // Taken before the read: a write in between leaves an older stamp, which never matches.
-        if stamp.modified.elapsed().is_ok_and(|age| age >= SETTLED) {
-            kept.truncate(KEPT - 1);
-            kept.push((path.to_owned(), stamp, Arc::clone(&store)));
-        }
+        };
+        let store = Arc::clone(&next.store);
+        kept.truncate(KEPT - 1);
+        kept.push(next);
         Ok(store)
     }
 
@@ -1059,6 +1078,8 @@ mod tests {
             store.set_account_role_offline(id, wanted).unwrap();
             store.save(&path).unwrap();
             assert_eq!(role(), Some(wanted), "a demotion counts at once");
+            let again = || AccountStore::load_shared(&path).unwrap();
+            assert!(Arc::ptr_eq(&again(), &again()), "a file just written is parsed once, not for every message");
         }
         let age = |hours: u64| {
             let file = OpenOptions::new().write(true).open(&path).unwrap();

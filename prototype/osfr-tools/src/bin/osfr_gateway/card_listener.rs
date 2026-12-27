@@ -397,12 +397,14 @@ impl CardListener {
     }
 
     /// Whether one more connection from `ip` fits. An address gets (R) half of the room, so a family or a
-    /// school behind one address can play and still cannot shut out the others; this computer itself is
-    /// not held to that.
+    /// school behind one address can play and still cannot shut out the others, and only a few of its
+    /// connections may be without a login; this computer itself is not held to that.
     fn has_room(&self, ip: IpAddr) -> bool {
-        let from_there = self.connections.iter().filter(|c| c.peer.ip() == ip).count();
+        let few = MAX_SESSIONS_PER_IP * PER_PLAYER;
+        let from_there = self.connections.iter().filter(|c| c.peer.ip() == ip);
+        let (all, unknown) = from_there.fold((0, 0), |(all, unknown), c| (all + 1, unknown + usize::from(c.window.is_none())));
         self.connections.len() < self.room
-            && (ip.is_loopback() || from_there < (self.room / 2).max(MAX_SESSIONS_PER_IP * PER_PLAYER))
+            && (ip.is_loopback() || (unknown < few && all < (self.room / 2).max(few)))
     }
 
     /// Keeps what waits to be sent within bounds, however many windows there are.
