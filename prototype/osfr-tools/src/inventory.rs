@@ -527,7 +527,8 @@ impl Inventory {
 /// or per purchase cost seconds and ~50 MiB each. The key includes each file's
 /// size and modification time, so edited content is parsed again.
 fn shared_content(directory: &Path) -> io::Result<Arc<Content>> {
-    type Key = (PathBuf, Option<[u8; 32]>, Option<[u8; 32]>, [Option<(u64, SystemTime)>; 7]);
+    type Stamp = (u64, SystemTime, Option<[u8; 32]>);
+    type Key = (PathBuf, Option<[u8; 32]>, Option<[u8; 32]>, [Option<Stamp>; 7]);
     static CACHE: OnceLock<Mutex<HashMap<Key, Arc<Content>>>> = OnceLock::new();
     // inventory.json (~2 MB) is keyed by its content: a same-size rewrite inside
     // one timestamp tick must not return the old definitions. The ~50 MB
@@ -546,10 +547,20 @@ fn shared_content(directory: &Path) -> io::Result<Arc<Content>> {
         Err(error) if error.kind() == io::ErrorKind::NotFound => None,
         Err(error) => return Err(error),
     };
-    let stamp = |name| {
-        fs::metadata(directory.join(name))
-            .ok()
-            .and_then(|m| Some((m.len(), m.modified().ok()?)))
+    // Windows moves a file's time in coarse steps: a second write of the same size can keep the
+    // first one's time. So a file that was just written is also keyed by its content.
+    let stamp = |name| -> Option<Stamp> {
+        let path = directory.join(name);
+        let metadata = fs::metadata(&path).ok()?;
+        let time = metadata.modified().ok()?;
+        let digest = if crate::content_cache::just_written(time) {
+            let mut hasher = Sha256::new();
+            io::copy(&mut File::open(&path).ok()?.take(MAX_CATALOGUE_FILE), &mut hasher).ok()?;
+            Some(hasher.finalize().into())
+        } else {
+            None
+        };
+        Some((metadata.len(), time, digest))
     };
     // Standalone item imports must not inherit an unrelated bundled shop.
     let shop_enabled = crate::content::npc_shop_enabled(directory);
