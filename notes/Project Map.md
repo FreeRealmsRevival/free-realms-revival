@@ -1,6 +1,6 @@
 # Project Map
 
-Generated from the code at `b3255052c` by `scripts/project_map.py`; rerun it after a merge instead of editing by hand.
+Generated from the code at `1acb11338` by `scripts/project_map.py`; rerun it after a merge instead of editing by hand.
 System status (what works in the client) is not here: it lives in the per-game checklist sheets and native runs.
 
 Columns: module, lines, used by the gateway/gameplay hub/a binary, test files naming it, purpose (its first doc line).
@@ -62,7 +62,7 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `game_room.rs` | 548 | yes | 2 | The game lobby's rooms: who opened the list, who sits in which game, and when it starts. |
 | `game_rules.rs` | 328 | yes | 16 | Account membership and local game-rule policy. |
 | `game_store.rs` | 451 | yes | 69 | Version-seven character, gameplay, housing, pet and recipe snapshots, committed together. |
-| `gameplay.rs` | 4825 | yes | 316 | Local gameplay integration. |
+| `gameplay.rs` | 4832 | yes | 316 | Local gameplay integration. |
 | `gateway.rs` | 2095 | yes | 258 | Per-character application gateway backed by a private, verified reference. |
 | `gm_panel.rs` | 238 |  | 1 | L072: the referee (GM) panel's chat protocol, for the client mod from Sanctuary PR #163. |
 | `group_play.rs` | 129 |  | 0 | PB2 group play: the tunable values of shared credit and the job a group row shows. |
@@ -131,9 +131,9 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `obstacles.rs` | 1281 | yes | 7 | Zone obstacle meshes from the client's placed `CDTA` collision assets (T534). |
 | `offer_boosts.rs` | 342 |  | 2 | The Marketplace panel on every minigame offer (P-games-window): which store bundles an offer advertises, and the session's watch over the offer that is open. |
 | `older_world.rs` | 271 |  | 0 | One complete copy of a world that an older server wrote, made before this one changes anything. |
-| `opening.rs` | 1073 | yes | 213 | Bounded, persistent opening-story progression from private recovered content. |
+| `opening.rs` | 1138 | yes | 213 | Bounded, persistent opening-story progression from private recovered content. |
 | `opening_abilities.rs` | 708 | yes | 13 | Basic native hotbars from private, pinned community metadata. |
-| `opening_journal.rs` | 609 | yes | 2 | Native opening quest journal, derived from the preserved client readers. |
+| `opening_journal.rs` | 610 | yes | 2 | Native opening quest journal, derived from the preserved client readers. |
 | `opening_world.rs` | 167 | yes | 8 | Native actors and interaction menus for the bounded opening content. |
 | `operator_terms.rs` | 136 |  | 1 | `operator-terms.txt` beside `server.conf`: whoever runs a server that other people can reach accepts docs/Server-operator-terms.md first. |
 | `pathing.rs` | 590 | yes | 2 | Answer to the client's path request (98/1): the objective breadcrumb and Take Me There. |
@@ -152,8 +152,8 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `profiles.rs` | 1103 | yes | 185 | Native class selection backed by verified private profile payloads. |
 | `progression_extras.rs` | 2168 | yes | 20 | Collections, achievements, titles and claim-window state. |
 | `quest_dialogue.rs` | 299 | yes | 0 | T543: multi-line quest talk conversations with player responses and retries. |
-| `quest_engine.rs` | 5066 | yes | 136 | Definition-driven quest state and protocol sequence candidate. |
-| `quest_journal.rs` | 406 | yes | 10 | Quest journal requests from the client: select a tracked quest (47/12), lock the selection (47/13) and start a breadcrumb quest (49/15). |
+| `quest_engine.rs` | 5071 | yes | 136 | Definition-driven quest state and protocol sequence candidate. |
+| `quest_journal.rs` | 411 | yes | 10 | Quest journal requests from the client: select a tracked quest (47/12), lock the selection (47/13) and start a breadcrumb quest (49/15). |
 | `quest_markers.rs` | 194 | yes | 5 | Quest markers: the 35/10 and 35/11 packets and the rule that picks each NPC's marker. |
 | `quest_offer_block.rs` | 236 |  | 0 | Why a quest giver cannot offer a quest now: the one gate list `offer_denial` and `accept` read, kept finer than [`QuestDenial`] so an NPC click that offers noth |
 | `quest_repeat.rs` | 298 |  | 0 | Repeatable quests and completion counts (owner 2026-11-11: a "Repeatable" checkbox and "every N hours", 24 being daily; fanbyte: Going Batty "is repeatable once |
@@ -525,7 +525,7 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `gameplay/kart_garage.rs` | 1136 | yes | 2 | The Kart & Demo Derby Garage, first slice (sheet `kart-garage`): the Games row shows the offer with the encounter's Kind at 12, and Go zones the player into `sg |
 | `gameplay/kart_rows.rs` | 24 | yes | 7 | L930: kart row selection at entry (the derby's `derby_rows.rs`, for the kart race). |
 | `gameplay/knockout.rs` | 50 | yes | 25 | Knockout on the gameplay side: field damage that can knock the player out, and the paid revive back up. |
-| `gameplay/l1208_opening_twins.rs` | 196 | yes | 0 | L1208: an opening stage and a regional quest record can be the same client quest (one title id: Fighting off the Pack 910007 = Fighting the Pack 3000009). |
+| `gameplay/l1208_opening_twins.rs` | 266 | yes | 0 | L1208: an opening stage and a regional quest record can be the same client quest (one title id: Fighting off the Pack 910007 = Fighting the Pack 3000009). |
 | `gameplay/live_events/presents/tests.rs` | 330 | yes | 298 |  |
 | `gameplay/live_events/presents.rs` | 182 | yes | 3 | FRX-120: the 2012 Big Present #3 (Polar Bear). |
 | `gameplay/live_events/truffles.rs` | 37 | yes | 0 | Fenwink gives five of a single flavor for trading (FR_Quest:Truffle_Shuffle). |
@@ -541,8 +541,8 @@ Columns: module, lines, used by the gateway/gameplay hub/a binary, test files na
 | `gameplay/npc/dressing.rs` | 162 | yes | 6 | rc-0136 F4: world dressing that answers a click. |
 | `gameplay/npc/mailbox.rs` | 195 | yes | 3 | Mail's gameplay side (gm-panel G2). |
 | `gameplay/npc/sc_display.rs` | 98 | yes | 0 | F3 (rc-0136, owner: "sellable sc mounts and pets aren't clickable to open the shop menu in the overworld"): the Station Cash ride and pet displays that stand in |
-| `gameplay/npc.rs` | 2752 | yes | 184 | NPC interaction router: the 26/x, 45/7, 49/x, 165/x and 66/x families, NPC visibility, and the dialogue, merchant and quest-offer packet builders. |
-| `gameplay/npc_quests.rs` | 895 | yes | 82 | NPC quest glue: catalogue binding, breadcrumbs, eligibility and quest events for NPC interactions. |
+| `gameplay/npc.rs` | 2754 | yes | 184 | NPC interaction router: the 26/x, 45/7, 49/x, 165/x and 66/x families, NPC visibility, and the dialogue, merchant and quest-offer packet builders. |
+| `gameplay/npc_quests.rs` | 911 | yes | 82 | NPC quest glue: catalogue binding, breadcrumbs, eligibility and quest events for NPC interactions. |
 | `gameplay/npc_turnin.rs` | 57 | yes | 0 | Saved turn-in replay: a pending 49/13 end screen is re-sent only in a batch that also carries its opener's 35/2 AddNpc, on both the per-session and shared-field |
 | `gameplay/occupation.rs` | 436 | yes | 10 | What a player is doing right now, and what each activity blocks. |
 | `gameplay/offer_extras.rs` | 164 | yes | 0 | P-games-window: the shared minigame window's extras on `Gameplay`: the offer's Marketplace panel (`crate::offer_boosts`) and the loading screens (`crate::splash |
