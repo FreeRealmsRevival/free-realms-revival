@@ -300,6 +300,11 @@ impl Gameplay {
         Ok(())
     }
 
+    /// What the journal's sticker page shows as done.
+    pub(crate) fn finished_quests_packet(&self) -> Option<Vec<u8>> {
+        self.npc_quests.as_ref()?.finished_quests_packet()
+    }
+
     fn sync_quest_actors(&mut self) -> bool {
         self.npc_visibility.as_mut().is_some_and(|view| {
             view.sync_quest_actors(self.npc_quests.as_ref(), self.encounter.as_ref())
@@ -353,6 +358,9 @@ impl Gameplay {
                 crate::quest_engine::OutboundMessage::Quest(message) => {
                     if let Some(packet) = message.encode_exact() {
                         out.replies.push(packet);
+                    }
+                    if matches!(message, crate::quest_engine::QuestMessage::QuestComplete { .. }) {
+                        out.replies.extend(self.finished_quests_packet());
                     }
                     self.refresh_training_goal(&message, out)?;
                 }

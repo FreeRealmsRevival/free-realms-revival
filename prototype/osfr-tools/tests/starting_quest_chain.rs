@@ -774,6 +774,18 @@ fn mustang_talk_completes_return_objective_and_pays_once_after_reconnect() {
             .any(|body| body.starts_with(&[49, 0, 4, 0]))
     );
     let after = gateway.snapshot().gameplay.unwrap();
+    // The journal's sticker page hears of it at once, and again at the next login.
+    let finished = |replies: &[Vec<u8>]| {
+        let list = replies.iter().find(|body| body.starts_with(&[209, 0, 2, 0, 0, 0]));
+        list.is_some_and(|body| body[10..].chunks(8).any(|row| row[..4] == 3_080_002u32.to_le_bytes()))
+    };
+    assert!(finished(&completion));
+    let character = gateway.state().clone();
+    let guid = character.guid;
+    let mut next =
+        Gateway::load_gameplay(&reference_root(), character, &route.0, Some(after.clone())).unwrap();
+    next.handle_at(&login(guid), ROUTE_NOW).unwrap();
+    assert!(finished(&bodies(&next.handle_at(&application(&[13, 0]), ROUTE_NOW).unwrap())));
     assert_eq!(after.inventory.coins, coins_before + 5);
     assert_eq!(
         after.npc_quests.as_ref().unwrap().quests[&3_080_002].status,
