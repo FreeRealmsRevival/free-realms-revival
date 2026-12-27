@@ -770,6 +770,34 @@ fn a_standing_block_picks_up_as_one_block_and_the_save_reloads() {
     assert_eq!(standing(&relogged), standing(&game));
 }
 
+/// A placed piece whose model has click animations plays one for everybody near, and the player
+/// rests before the next. A piece without a row in the table does nothing.
+#[test]
+fn a_click_on_a_piece_that_can_do_something_plays_it() {
+    // The kit's block stands in for a Stone Head: it is the piece every new Condo has.
+    const BLOCK_MODEL: i32 = 1926;
+    let clicked = |table: &str| {
+        let content = Content::with_houses();
+        let settings = format!(r#"{{"schema_version":1,"creative_catalog":false,"click_animations":{table}}}"#);
+        fs::write(content.0.join("housing_settings.json"), settings).unwrap();
+        let mut game = content.game();
+        decorating(&mut game);
+        game.handle_in_world(&edit(false), &character(), 6_000).unwrap();
+        let block = fixture_actor_guid(standing(&game)[0].fixture_guid);
+        let click = [vec![26, 0, 8, 0], block.to_le_bytes().to_vec(), vec![0]].concat();
+        // 35/8: the actor, then the animation.
+        let played = |out: Option<osfr_tools::gameplay::Outcome>| {
+            let nearby = out.map(|out| out.nearby).unwrap_or_default();
+            let play = nearby.iter().find(|p| p.starts_with(&[35, 0, 8, 0]))?;
+            assert_eq!(play[4..12], block.to_le_bytes());
+            Some(i32::from_le_bytes(play[12..16].try_into().unwrap()))
+        };
+        [20_003, 21_000, 30_004].map(|now| played(game.handle_in_world(&click, &character(), now).unwrap()))
+    };
+    assert_eq!(clicked(&format!(r#"{{"{BLOCK_MODEL}":5}}"#)), [Some(2004), None, Some(2005)]);
+    assert_eq!(clicked("{}"), [None; 3]);
+}
+
 /// T847 (native 2026-10-27 23:30Z): the radial's one vertical button (`Housing_Radial_Up`,
 /// `ScriptsBase.lua` `MakeHousingRadialMenu`) enters a mouse-follow vertical mode (`sub_AB2250`
 /// sets edit mode 2; `sub_ABB630` moves from the mouse ray) and commits with 127/5 (`00abf620`).

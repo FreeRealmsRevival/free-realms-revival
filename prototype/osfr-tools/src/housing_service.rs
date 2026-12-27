@@ -1520,6 +1520,7 @@ pub struct HousingService {
     creative_catalog: bool,
     /// Pictures that are hung upright when they are put on a wall (`creative::upright`). Content.
     upright_models: Staged<BTreeSet<i32>>,
+    click_animations: Staged<BTreeMap<i32, u8>>,
     /// `creative::piece_limit`; content too.
     piece_limit: usize,
     /// The farm table; content too. `None` without `farm.json`.
@@ -1540,6 +1541,7 @@ impl HousingService {
             foreign: BTreeMap::new(),
             creative_catalog: false,
             upright_models: Staged::default(),
+            click_animations: Staged::default(),
             piece_limit: creative::PIECE_LIMIT,
             farm: None,
         }
@@ -1567,6 +1569,16 @@ impl HousingService {
     pub fn with_upright_models(mut self, models: BTreeSet<i32>) -> Self {
         self.upright_models = models.into();
         self
+    }
+
+    /// The models that play an animation when somebody clicks them, with how many they have.
+    pub fn with_click_animations(mut self, counts: BTreeMap<i32, u8>) -> Self {
+        self.click_animations = counts.into();
+        self
+    }
+
+    pub fn click_animations(&self, model: i32) -> u8 {
+        self.click_animations.get(&model).copied().unwrap_or(0)
     }
 
     pub fn with_piece_limit(mut self, pieces: usize) -> Self {

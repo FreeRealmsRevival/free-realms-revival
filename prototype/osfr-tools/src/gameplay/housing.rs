@@ -43,7 +43,7 @@ impl HousingSession {
         if !path.is_file() {
             return Ok(None);
         }
-        let (content, config, creative, upright, pieces, farm) = cloned(directory, "housing", || {
+        let (content, config, creative, upright, clicks, pieces, farm) = cloned(directory, "housing", || {
             let content = HousingContent::load(&path).map_err(|e| invalid(format!("{e:?}")))?;
             // The generated table (T518) when the content directory ships it; the historical captured
             // rows stay the fallback for content packages without one.
@@ -57,10 +57,12 @@ impl HousingSession {
                 .map_err(|e| invalid(format!("{e:?}")))?;
             let upright = crate::housing_service::creative::upright_models(directory)
                 .map_err(|e| invalid(format!("{e:?}")))?;
+            let clicks = crate::housing_service::creative::click_animations(directory)
+                .map_err(|e| invalid(format!("{e:?}")))?;
             let pieces = crate::housing_service::creative::piece_limit(directory)
                 .map_err(|e| invalid(format!("{e:?}")))?;
             let farm = crate::farm::FarmContent::load(directory)?;
-            Ok((content, config, creative, upright, pieces, farm))
+            Ok((content, config, creative, upright, clicks, pieces, farm))
         })?;
         let service = match saved {
             Some(state) => {
@@ -76,7 +78,8 @@ impl HousingSession {
                 .with_creative_catalog(creative)
                 .with_farm(farm)
                 .with_piece_limit(pieces)
-                .with_upright_models(upright),
+                .with_upright_models(upright)
+                .with_click_animations(clicks),
             return_to: None,
             pending: Vec::new(),
             scene: None,
@@ -424,13 +427,18 @@ impl Gameplay {
 
     /// P-banking: the item a fixture actor in the lot this character stands in was placed from.
     pub(super) fn lot_fixture_item(&self, actor_guid: u64) -> Option<i32> {
+        self.lot_fixture(actor_guid).map(|(item, _)| item)
+    }
+
+    /// That item, and how many click animations the fixture's model has.
+    pub(super) fn lot_fixture(&self, actor_guid: u64) -> Option<(i32, u8)> {
         let session = self.housing.as_ref().filter(|s| s.in_house())?;
         let lot = session.service.lot(session.house?).ok()?;
         let fixture = (lot.fixtures.iter())
             .find(|f| crate::housing_service::fixture_actor_guid(f.fixture_guid) == actor_guid)?;
         (session.service.config().rows.iter())
             .find(|row| row.fixture_definition_id == fixture.fixture_definition_id)
-            .map(|row| row.item_definition_id)
+            .map(|row| (row.item_definition_id, session.service.click_animations(row.model_id)))
     }
 
     /// P-banking: whether one of this character's own lots has `item` standing in it (a placed

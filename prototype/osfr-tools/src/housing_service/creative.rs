@@ -24,7 +24,7 @@
 use super::ServiceError;
 use crate::housing::LotSnapshot;
 use serde::Deserialize;
-use std::{collections::BTreeSet, fs::File, io::Read, path::Path};
+use std::{collections::{BTreeMap, BTreeSet}, fs::File, io::Read, path::Path};
 
 /// First reserved id. Bit 30 keeps every id a positive `i32`, the type of an inventory item id.
 pub const SELECTOR_BASE: u32 = 1 << 30;
@@ -83,6 +83,10 @@ struct Settings {
     /// Pictures: models that lie on their back and are hung upright on a wall (`upright`).
     #[serde(default)]
     upright_models: BTreeSet<i32>,
+    /// Model -> how many `amb_oneshot_NN` animations it has. Read from the client's `.adr` files;
+    /// only those whose `.gr2` a player's client can get.
+    #[serde(default)]
+    click_animations: BTreeMap<i32, u8>,
     piece_limit: Option<usize>,
 }
 
@@ -96,6 +100,16 @@ pub fn catalog_setting(directory: &Path) -> Result<bool, ServiceError> {
 /// `upright_models` from the same file; empty without it.
 pub fn upright_models(directory: &Path) -> Result<BTreeSet<i32>, ServiceError> {
     Ok(settings(directory)?.upright_models)
+}
+
+/// `click_animations` from the same file; empty without it. A model with none has no row, and the
+/// client knows ten (`AnimationTypes.xml`, 2001 to 2010).
+pub fn click_animations(directory: &Path) -> Result<BTreeMap<i32, u8>, ServiceError> {
+    let counts = settings(directory)?.click_animations;
+    if counts.values().any(|count| !(1..=10).contains(count)) {
+        return Err(ServiceError::HousingContentInvalid("invalid click animation count"));
+    }
+    Ok(counts)
 }
 
 /// (R) The pieces one character's lots may hold together. All of a character is one save of at most

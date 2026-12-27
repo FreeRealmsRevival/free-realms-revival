@@ -8,7 +8,7 @@ use crate::npc_interaction::{self, INTERACTION_RADIUS};
 const COW_MODEL: u32 = 145;
 /// The Rocket Ship housing item, `hsg_rocket_01.adr`: `amb_oneshot_01` is `rocket_amb_01_blastoff`.
 const ROCKET_SHIP: i32 = 2710;
-/// AnimationGroups.xml `amb_oneshot_01`.
+/// AnimationGroups.xml `amb_oneshot_01`; the next ones follow it.
 const ONE_SHOT: i32 = 2001;
 /// (R) One rest for the player, whatever is clicked: everyone near sees each cow and rocket.
 const ONE_SHOT_REST_MS: u64 = 8_000;
@@ -73,8 +73,9 @@ impl Gameplay {
         }
     }
 
-    /// A click on a cow tips it; a click on a placed Rocket Ship launches it. The animation is
-    /// the model's own one-shot, shown to everyone near.
+    /// A click on a cow tips it; a click on a placed piece that can do something (a Rocket Ship
+    /// launches, a Pirate Ship fires, a Stone Head makes one of its five noises) plays the model's
+    /// own one-shot, shown to everyone near.
     pub(super) fn one_shot_click(
         &mut self,
         inner: &[u8],
@@ -84,8 +85,10 @@ impl Gameplay {
         let Ok(click) = npc_interaction::decode_npc_interact_26_8(inner) else {
             return Ok(None);
         };
-        let event = if self.lot_fixture_item(click.target) == Some(ROCKET_SHIP) {
-            "rocket_launched"
+        let (event, shot) = if let Some((item, count @ 1..)) = self.lot_fixture(click.target) {
+            // (R) Which of several is played: the client's tables don't say, so it varies.
+            let shot = ONE_SHOT + (now_ms % u64::from(count)) as i32;
+            ((item == ROCKET_SHIP).then_some("rocket_launched"), shot)
         } else if self.content_npc_key(click.target).is_none()
             && (self.npc_visibility.as_ref())
                 .and_then(|view| view.model_location(click.target))
@@ -95,7 +98,7 @@ impl Gameplay {
                         && within(at, character, INTERACTION_RADIUS as f32)
                 })
         {
-            "cow_tipped"
+            (Some("cow_tipped"), ONE_SHOT)
         } else {
             return Ok(None);
         };
@@ -104,10 +107,12 @@ impl Gameplay {
             return Ok(Some(out));
         }
         self.achievement_session.one_shot_after = now_ms.saturating_add(ONE_SHOT_REST_MS);
-        let play = crate::encounter::animation(click.target, ONE_SHOT, false);
+        let play = crate::encounter::animation(click.target, shot, false);
         out.nearby.push(play.clone());
         out.replies.push(play);
-        self.achievement_event(event, 1, &mut out);
+        if let Some(event) = event {
+            self.achievement_event(event, 1, &mut out);
+        }
         Ok(Some(out))
     }
 }

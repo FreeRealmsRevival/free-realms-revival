@@ -3377,6 +3377,26 @@ fn the_catalog_setting_reads_housing_settings_json() {
     }
 }
 
+#[test]
+fn the_click_animations_name_placeable_models_and_a_count_the_client_knows() {
+    use housing_service::creative::click_animations;
+    let shipped = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let counts = click_animations(&shipped).unwrap();
+    let config = housing_service::FixtureConfig::load(&shipped.join("housing_fixtures.json")).unwrap();
+    for model in counts.keys() {
+        assert!(config.rows.iter().any(|row| row.model_id == *model), "{model} is no furniture");
+    }
+    assert_eq!(counts.get(&1920), Some(&5), "the Stone Head's five noises");
+    assert_eq!(counts.get(&1925), Some(&1), "the Rocket Ship's way back is not in the client");
+    let scratch = scratch::Scratch::new("click-animations");
+    assert!(click_animations(scratch.path()).unwrap().is_empty());
+    for count in [0, 11] {
+        let text = format!(r#"{{"schema_version":1,"creative_catalog":false,"click_animations":{{"1920":{count}}}}}"#);
+        fs::write(scratch.path().join("housing_settings.json"), text).unwrap();
+        assert!(click_animations(scratch.path()).is_err(), "{count}");
+    }
+}
+
 /// Hygiene pass (L115): every short or long body of the hand-decoded requests is a refusal, never
 /// a panic, and the exact-length ones still decode.
 #[test]
