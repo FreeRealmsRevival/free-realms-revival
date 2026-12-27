@@ -260,6 +260,9 @@ fn the_openings_guide_carries_the_mark_of_its_stage() {
     state.stages.get_mut(&910001).unwrap().counts[1] = 1;
     reading.opening = Some(OpeningEngine::load(&release(), Some(state)).unwrap());
     assert_ne!(reading.quest_marker_revision(), before);
+    let none = reading.quest_marker_packets(&BTreeSet::new());
+    assert!(none.is_empty(), "the client does not have the guide");
+    reading.quest_markers.spawned.insert(darkthorne);
     let packets = reading.quest_marker_packets(&BTreeSet::new());
     assert_eq!(packets.len(), 1);
     assert_eq!(packets[0][25..29], images.turnin_image_id.to_le_bytes());

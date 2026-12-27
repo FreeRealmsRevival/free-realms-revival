@@ -1143,9 +1143,17 @@ fn a_disabled_quest_with_a_number_above_i32_still_loads() {
 }
 
 #[test]
-fn a_goal_id_the_quest_panel_cannot_draw_is_a_load_error_that_names_it() {
-    let error = load_error("large-goal", |quest| quest["objectives"][0]["id"] = json!(1_000_000));
-    assert_eq!(error.to_string(), "quest 3000059: objective id 1000000 is above 999999");
+fn a_goal_id_above_i32_is_a_load_error_that_names_it() {
+    let error = load_error("large-goal", |quest| quest["objectives"][0]["id"] = json!(TOO_LARGE));
+    assert_eq!(error.to_string(), "quest 3000059: objective id 2147483648 is above 2147483647");
+}
+
+/// The quest panel shows no text for such a goal, but the quest works, and packs that have one
+/// must still load.
+#[test]
+fn a_quest_with_a_goal_id_the_panel_cannot_draw_still_loads() {
+    let loaded = load_changed("long-goal", |quest| quest["objectives"][0]["id"] = json!(1_000_000));
+    assert!(loaded.is_ok(), "{:?}", loaded.err());
 }
 
 #[test]
