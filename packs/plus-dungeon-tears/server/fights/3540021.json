@@ -1433,7 +1433,13 @@
      "definition": "spirit",
      "count": 4,
      "at": "landing_b"
-    },
+    }
+   ]
+  },
+  {
+   "id": "land_5",
+   "when": "manual",
+   "spawn": [
     {
      "definition": "wraith",
      "count": 2,
@@ -2549,6 +2555,32 @@
    ]
   },
   {
+   "id": "more_land_5",
+   "when": {
+    "wave_left": {
+     "wave": "land_3",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "if": [
+    {
+     "players": {
+      "min": 2,
+      "max": 10
+     }
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "land_5"
+     }
+    }
+   ]
+  },
+  {
    "id": "more_hall_4",
    "when": {
     "wave_left": {
@@ -2649,10 +2681,10 @@
    ]
   },
   {
-   "id": "alone_rest_landing",
+   "id": "alone_landing",
    "when": {
     "wave_left": {
-     "wave": "land_2",
+     "wave": "land_1",
      "left": 1,
      "after_ms": 0
     }
@@ -2676,7 +2708,34 @@
    ]
   },
   {
-   "id": "alone_rest_rings",
+   "id": "alone_landing_2",
+   "when": {
+    "wave_left": {
+     "wave": "land_3",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "if": [
+    {
+     "players": {
+      "min": 1,
+      "max": 1
+     }
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "drop_power_ups": {
+      "table": "healing",
+      "at": "rest_landing"
+     }
+    }
+   ]
+  },
+  {
+   "id": "alone_rings",
    "when": {
     "signal": {
      "name": "gripping"
@@ -2746,6 +2805,10 @@
     {
      "leave": {},
      "on": "wave:land_4"
+    },
+    {
+     "leave": {},
+     "on": "wave:land_5"
     }
    ]
   },

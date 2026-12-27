@@ -185,7 +185,8 @@ waves = [
     wave("land_1", {"player_within": {"point": "landing", "m": 18}}, [("spirit", 4, "landing_a")]),
     wave("land_2", after("land_1", 1), [("wraith", 2, "landing_b"), ("spirit", 2, "landing_a")], or_after_ms=30000),
     wave("land_3", after("land_2", 1), [("wraith", 2, "landing_a"), ("wailer", 2, "landing_b")], or_after_ms=35000),
-    wave("land_end", after("land_3", 1), [("spirit", 4, "landing_b"), ("wraith", 2, "landing_a")], or_after_ms=35000),
+    wave("land_end", after("land_3", 1), [("spirit", 4, "landing_b")], or_after_ms=35000),
+    wave("land_5", manual, [("wraith", 2, "landing_a")]),
     wave("hall_1", {"player_within": {"point": "hall", "m": 26}}, [("wraith", 3, "hall_a"), ("wailer", 1, "hall_b")]),
     wave("hall_2", after("hall_1", 1), [("spirit", 4, "hall_b"), ("wailer", 2, "hall_a")], or_after_ms=35000),
     wave("risen", manual, [("spirit", 3, "hall_b")], repeat={"times": 5, "every_ms": far}),
@@ -291,17 +292,18 @@ script = [
         tell("I packed that in case nobody came with me. Thank you for coming with me.")]},
 ]
 for when, least, more in [
-    (after("land_1", 1), 4, "land_4"), (after("hall_1", 1), 4, "hall_4"), (after("hall_2", 3), 7, "hall_7"),
+    (after("land_1", 1), 4, "land_4"), (after("land_3", 1), 2, "land_5"), (after("hall_1", 1), 4, "hall_4"), (after("hall_2", 3), 7, "hall_7"),
     ({"objective_done": {"id": "lamps"}}, 4, "lamp_4"), ({"signal": {"name": "gripping"}}, 4, "grip_4"),
 ]:
     script.append({"id": f"more_{more}", "when": when, "if": [{"players": {"min": least, "max": 10}}], "once": True,
                    "do": [{"spawn_wave": {"id": more}}]})
 # (R) Who goes alone has nobody to help them up: a fall is a new try. More hearts for them.
-for when, mark in [(after("land_2", 1), "rest_landing"), ({"signal": {"name": "gripping"}}, "rest_rings")]:
-    script.append({"id": f"alone_{mark}", "when": when, "if": [{"players": {"min": 1, "max": 1}}], "once": True, "do": [rest(mark)]})
+for name_, when, mark in [("landing", after("land_1", 1), "rest_landing"), ("landing_2", after("land_3", 1), "rest_landing"),
+                          ("rings", {"signal": {"name": "gripping"}}, "rest_rings")]:
+    script.append({"id": f"alone_{name_}", "when": when, "if": [{"players": {"min": 1, "max": 1}}], "once": True, "do": [rest(mark)]})
 script.append({"id": "more_cross_4", "when": {"every": {"ms": 23000, "first_ms": 9000}},
                "if": [{"phase": 3}, hand, {"players": {"min": 4, "max": 10}}], "max": 3, "do": [{"spawn_wave": {"id": "cross_4"}}]})
-for goal, gone in [("landing", ["land_4"]), ("stones", ["risen", "hall_4", "hall_7"]), ("lamps", ["lamp_a"]), ("gallery", ["lamp_4"]),
+for goal, gone in [("landing", ["land_4", "land_5"]), ("stones", ["risen", "hall_4", "hall_7"]), ("lamps", ["lamp_a"]), ("gallery", ["lamp_4"]),
                    ("pieces", ["cross_a", "cross_4"]), ("lukov", ["grip", "grip_4", "last", "drain"])]:
     script.append({"id": f"rest_{goal}", "when": {"objective_done": {"id": goal}}, "once": True,
                    "do": [{"leave": {}, "on": f"wave:{wave_id}"} for wave_id in gone]})
