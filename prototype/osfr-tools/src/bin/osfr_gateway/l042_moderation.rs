@@ -555,6 +555,17 @@ fn ban_kicks_only_the_target() {
     run(&files.store(), account(MO), &command, past).unwrap();
     let pip = rig.join(PIP).unwrap();
 
+    // A ban that another program writes ends the session within a second or so, idle or not.
+    let command = Command::parse("ban pip player 30").unwrap();
+    run(&files.store(), account(MO), &command, unix_now()).unwrap();
+    std::thread::sleep(std::time::Duration::from_millis(1_100));
+    rig.step();
+    assert!(!rig.server.sessions.contains_key(&pip));
+    assert!([ada, mo, bea].iter().all(|key| rig.live(*key)));
+    let command = Command::parse("unban pip player").unwrap();
+    run(&files.store(), account(MO), &command, unix_now()).unwrap();
+    let pip = rig.join(PIP).unwrap();
+
     // A kick ends the live session only; the player may come straight back.
     assert!(said(
         &rig.command(mo, "realm kick Pip Player"),

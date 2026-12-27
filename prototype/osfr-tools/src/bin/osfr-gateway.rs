@@ -2953,6 +2953,7 @@ pub struct Server {
     refusal_logged: Option<Instant>,
     security_flushed: Instant,
     next_tick_ms: u64,
+    next_ban_check_ms: u64,
     pace: loop_pace::LoopPace,
     retired_handshakes: BTreeMap<SessionKey, Instant>,
     socket: UdpSocket,
@@ -3065,6 +3066,7 @@ impl Server {
             socket,
             sessions: BTreeMap::new(),
             next_tick_ms: 0,
+            next_ban_check_ms: 0,
             pace: loop_pace::LoopPace::new(),
             retired_handshakes: BTreeMap::new(),
             world,
@@ -3298,6 +3300,7 @@ impl Server {
             boombox_routing::tick(&mut self.world, &mut self.sessions, now_ms);
             cake_routing::tick(&mut self.world, &mut self.sessions, now_ms);
             mail_routing::tick(&mut self.sessions, &self.options);
+            moderation::tick(self, now_ms);
             report_routing::tick(&self.world);
         }
         let keys = self.sessions.keys().copied().collect::<Vec<_>>();

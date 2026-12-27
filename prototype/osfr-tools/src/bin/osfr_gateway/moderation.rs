@@ -88,6 +88,20 @@ pub(super) fn refuse_banned(store: &AccountStore, account: u64) -> Result<(), &'
     Ok(())
 }
 
+/// Once a second: a ban that another program wrote (`osfr-account`, a second server's panel) ends the
+/// session too, not only the next login. An unreadable store bans nobody.
+pub(super) fn tick(server: &mut Server, now_ms: u64) {
+    let Some(path) = server.options.account_store.as_ref().filter(|_| now_ms >= server.next_ban_check_ms) else {
+        return;
+    };
+    server.next_ban_check_ms = now_ms.saturating_add(1_000);
+    let Ok(store) = AccountStore::load_shared(path) else { return };
+    let now = rules::unix_now();
+    for session in server.sessions.values_mut() {
+        session.kicked |= session.selected_character && store.sanctions(session.account_guid).banned(now);
+    }
+}
+
 /// Mark the target's bound sessions; `Server::step` ends them through `end_session`, which
 /// saves the character. Only a selected session carries a verified account id, so a
 /// handshake session's placeholder id never matches.
