@@ -443,6 +443,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         int action = event.getActionMasked(), index = event.getActionIndex();
         switch (action) {
             case MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+                // It may open another line, and what was typed after return is not for that one.
+                returned = false;
                 finger(event, index, Native.DOWN);
             }
             case MotionEvent.ACTION_MOVE -> {
@@ -521,6 +523,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         line.setOnEditorActionListener((v, action, event) -> {
             // Return on a real keyboard comes twice, down and up.
             if (event != null && event.getAction() != KeyEvent.ACTION_DOWN) return true;
+            // Until the game has answered the last return it would not hear this one, and the letters would be lost.
+            if (returned) return true;
             // The game goes to the next line or ends the writing.
             game.write(line.getText().toString(), true);
             // The next letter may come before the game's answer, and must not bring this line back.
