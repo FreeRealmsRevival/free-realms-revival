@@ -181,7 +181,7 @@ impl TeamRig {
     /// The whole group plays until the run is over or `limit_ms` is up. Each plays the rotation
     /// of their own bar (`simulate_clear`): a strike when the energy allows, First Aid below 60 %
     /// health, hearts below 85 %. They stand at the places that must be held together, lead who
-    /// must be led, click what a goal wants clicked, and step out of a warned blast as well as
+    /// must be led, go where a goal sends them, click what it wants clicked, and step out of a warned blast as well as
     /// `skill` lets them. They walk straight at 8 m/s, through walls, so a real group needs longer.
     pub fn play(&mut self, bars: &[Vec<JobAbility>], skill: &Skill, limit_ms: u64) -> io::Result<TeamClear> {
         let begun = self.now;
@@ -250,7 +250,12 @@ impl TeamRig {
                 .map(|(i, slot)| (def.guid(Some(i)), slot.spot))
                 .collect();
             let mut hands = awake.div_ceil(2);
-            let ahead = run.places_ahead().first().and_then(|name| def.points.get(*name)?.first().copied());
+            // Where to go when nobody is left to fight: the place an open goal names, or the next wave's.
+            let named = def.objectives.iter().zip(&run.goals).find_map(|(goal, state)| {
+                (goal.kind == GoalKind::Reach && state.state == GoalState::Active).then_some(goal.target.point.as_deref()?)
+            });
+            let ahead = named.or_else(|| run.places_ahead().first().copied())
+                .and_then(|name| def.points.get(name)?.first().copied());
             let door = run.exit_open.then(|| run.door_spot());
             for i in 0..self.seats.len() {
                 if !self.seats[i].here {
