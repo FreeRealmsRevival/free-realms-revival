@@ -1102,6 +1102,15 @@
     -244
    ]
   },
+  "not_asked": {
+   "definition": "corner",
+   "at": [
+    -16,
+    9.93,
+    -244
+   ],
+   "dormant": true
+  },
   "clerk": {
    "definition": "clerk",
    "at": [
@@ -1388,6 +1397,88 @@
     -143,
     19.45,
     -231
+   ]
+  ],
+  "way_down": [
+   [
+    14,
+    17.15,
+    -122
+   ],
+   [
+    10.5,
+    22.3,
+    -132.5
+   ],
+   [
+    10.5,
+    23.01,
+    -136
+   ],
+   [
+    5,
+    22.34,
+    -141.5
+   ],
+   [
+    -7,
+    23.08,
+    -157
+   ],
+   [
+    -7,
+    22.74,
+    -167
+   ],
+   [
+    -7,
+    20.54,
+    -173
+   ],
+   [
+    -6.5,
+    15.73,
+    -182.5
+   ],
+   [
+    -6.5,
+    11.85,
+    -189.5
+   ],
+   [
+    -6.5,
+    9.84,
+    -200.5
+   ],
+   [
+    -6.5,
+    11.26,
+    -207.5
+   ],
+   [
+    -1,
+    13.25,
+    -222.5
+   ],
+   [
+    1.5,
+    13.89,
+    -228.5
+   ],
+   [
+    1.5,
+    14.09,
+    -239.5
+   ],
+   [
+    -3,
+    14.33,
+    -244
+   ],
+   [
+    -13,
+    11.25,
+    -244
    ]
   ],
   "hall": [
@@ -2229,12 +2320,16 @@
    "target": {
     "actor": "pim"
    },
-   "to": "corner",
+   "route": "way_down",
    "speed": 6.0,
-   "radius": 6.0,
+   "follow_m": 30,
    "primary": true,
-   "follow_text_id": 7500031,
-   "delivered_text_id": 7500032,
+   "stops": {
+    "1": {
+     "signal": "asked",
+     "blocked_by": "actor:not_asked"
+    }
+   },
    "checkpoint": {
     "at": [
      -14,
@@ -2499,6 +2594,56 @@
    ]
   },
   {
+   "id": "ask",
+   "when": {
+    "talked": {
+     "tag": "actor:pim"
+    }
+   },
+   "if": [
+    {
+     "phase": 1
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "wake": {
+      "tag": "actor:not_asked"
+     }
+    },
+    {
+     "leave": {},
+     "on": "actor:not_asked"
+    }
+   ]
+  },
+  {
+   "id": "asked",
+   "when": {
+    "signal": {
+     "name": "asked"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "say": {
+      "text_id": 7500031,
+      "how": "green"
+     },
+     "on": "actor:pim",
+     "wait_ms": 0
+    },
+    {
+     "spawn_wave": {
+      "id": "walk_1"
+     },
+     "wait_ms": 1500
+    }
+   ]
+  },
+  {
    "id": "walk",
    "when": {
     "player_within": {
@@ -2534,6 +2679,14 @@
       "table": "healing",
       "at": "rest_corner"
      }
+    },
+    {
+     "say": {
+      "text_id": 7500032,
+      "how": "green"
+     },
+     "on": "actor:pim",
+     "wait_ms": 0
     },
     {
      "say": {
