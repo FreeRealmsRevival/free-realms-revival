@@ -2,3 +2,4 @@
 LoadingScreen.xml text eol=lf
 revival.luac binary
 interface_scale.patch binary
+crash_repairs.patch binary
