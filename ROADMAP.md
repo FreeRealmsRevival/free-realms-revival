@@ -15,7 +15,7 @@ Programs have tested most quests and battles, but nobody has played them all to 
 This is the full list. The website shows the most important ones. We only take something off the list when it's built, checked, and seen working in the game, or when we can prove that it can't be done.
 
 - **Being built:** it's part of our current work.
-- **Next:** we know how to do it, but nobody has started.
+- **Planned:** we know how to do it, but nobody has started.
 - **Needs players:** we can't finish it without help from real people.
 
 There are no dates here, because we don't want to promise something we can't keep.
@@ -27,10 +27,10 @@ There are no dates here, because we don't want to promise something we can't kee
 | Duels between players, outside the card game | You can't challenge anyone yet. Four achievements wait for it. | Being built. The rules are still in the game's own files. |
 | Leaderboards | There aren't any. | Being built, after duels. |
 | Farming on your own lot | You can't plant anything at home yet. The farm plots out in the world start the Harvesting game. | Being built. The game still has the 21 crops, their growing times and the tools. Old player guides gave us most of the rest. |
-| Treasure War, the second card game | Closed. | Next. We know the rules and prizes. We only found the color and power of 27 of the 82 cards, so the others will be (R). |
+| Treasure War, the second card game | Closed. | Planned. We know the rules and prizes. We only found the color and power of 27 of the 82 cards, so the others will be (R). |
 | Card tournaments, and watching other people's matches | Not there. | Being built. |
-| Racing Tutorial and Advanced Racing Tutorial | Closed. | Next. We thought their tracks were lost, but two old videos show them: Frost Ridge and Tangletrack. |
-| Pet Trainer job | Not there. The original game removed it on December 14, 2009. | Next. The job's quests and tricks are still in the game's files, so it may come back. |
+| Racing Tutorial and Advanced Racing Tutorial | Closed. | Planned. We thought their tracks were lost, but two old videos show them: Frost Ridge and Tangletrack. |
+| Pet Trainer job | Not there. The original game removed it on December 14, 2009. | Planned: we're bringing it back. Its quests and tricks are still in the game's files. How many points and coins you earn will be (R). |
 | Tower Defense | It has 44 games. We've recorded a win in only 10 of them, and 17 quests need one of the others. | Being built. |
 | Achievements | You can't earn about 50 of the 331 yet, so the game doesn't show them. | Being built. |
 | Quests | 1,195 of 1,296 are switched on. See [the quests that are off](#the-quests-that-are-off). | Being built. |
@@ -72,7 +72,7 @@ There are no dates here, because we don't want to promise something we can't kee
 | How many | Why | What's next |
 |---|---|---|
 | 21 | We hadn't connected their steps yet. The game still has the words. | Being built. |
-| 26 | They belong to the Pet Trainer job. | They come back with the job, if it does. |
+| 26 | They belong to the Pet Trainer job. | Planned: they come back with the job. |
 | 13 | They're from an older opening. Ours replaces them. | They stay off. |
 | 13 | They're old introductions to jobs. We hadn't found their goals. | We're checking them again. |
 | 9 | We only had a title. We've now found the full text of four. The other five were never quests of their own: three are names of derby arenas, and two are old copies of race quests that already work. | Four are being built. We'll take the other five off the list. |
