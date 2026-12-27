@@ -124,7 +124,12 @@ fn a_giver_whose_quest_waits_for_a_level_names_it() {
         // Docaloc takes any trained combat job, whichever is being played.
         (9_000_000_071, "briarwood.json", "with a combat job of level 15"),
     ] {
-        let mut game = zone_player(&fixture, CHARACTER, ADVENTURER);
+        // The Captain's errand to Queensfields (3958814) is open to everybody and comes first.
+        // Once it is done, only the quests that want a level are left.
+        let mut state = zone_player(&fixture, CHARACTER, ADVENTURER).state();
+        state.npc_quests.as_mut().unwrap().quests
+            .insert(3_958_814, QuestProgress { status: QuestStatus::Completed, counts: vec![1] });
+        let mut game = fixture.game_as(CHARACTER, Some(state));
         let here = character_at_for(CHARACTER, 0, content_position(file, giver));
         let talked = talk(&mut game, &here, giver, 1_000);
         assert_eq!(offers(&talked.replies), 0);
