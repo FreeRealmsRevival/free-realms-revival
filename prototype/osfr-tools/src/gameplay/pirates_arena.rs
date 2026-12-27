@@ -880,6 +880,10 @@ impl Gameplay {
         self.pirates_link.line = Some(stats);
     }
 
+    pub(crate) fn pirates_line(&self) -> Option<(u32, u32)> {
+        self.pirates_link.line
+    }
+
     /// The line request this transaction made, for the World after the commit.
     pub(crate) fn take_pirates_request(&mut self) -> Option<PiratesQueueRequest> {
         self.pirates_link.requests.pop_front()

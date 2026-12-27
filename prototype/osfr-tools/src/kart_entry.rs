@@ -50,6 +50,7 @@
 use crate::kart_progress_native::{self, ProgressPayload};
 use crate::le;
 use crate::zone_transition::{self, ZoneTransition};
+use crate::staged::Staged;
 use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::io;
@@ -544,7 +545,7 @@ fn validate_content(content: &RaceEntryContent) -> Result<(), EntryError> {
 /// The bounded entry handler. One open speedway entry at a time; the gate defaults off.
 #[derive(Clone, Debug)]
 pub struct KartEntryHandler {
-    content: RaceEntryContent,
+    content: Staged<RaceEntryContent>,
     gate: EntryGate,
     phase: EntryPhase,
     context: Option<RaceEntryContext>,
@@ -556,7 +557,7 @@ impl KartEntryHandler {
     pub fn new(content: RaceEntryContent) -> Result<Self, EntryError> {
         validate_content(&content)?;
         Ok(Self {
-            content,
+            content: content.into(),
             gate: EntryGate::Disabled,
             phase: EntryPhase::Closed,
             context: None,

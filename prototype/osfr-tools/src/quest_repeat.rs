@@ -14,6 +14,7 @@
 //! moves the marker revision on a timer, so the session's once-a-second event tick asks
 //! [`QuestEngine::tick_repeats`] and a quest coming due draws its giver's (!) again.
 use super::*;
+use crate::staged::Staged;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 const HOUR: u64 = 3_600;
@@ -54,18 +55,18 @@ impl Repeats {
 /// The catalogue's repeat and completion-count rules, and the clock they are judged at.
 #[derive(Clone, Debug, Default)]
 pub(super) struct Rules {
-    hours: BTreeMap<u32, u32>,
+    hours: Staged<BTreeMap<u32, u32>>,
     /// Quest id to its `event_calendar.json` key (`content::LiveEvent::Calendar`).
-    event_keys: BTreeMap<u32, String>,
+    event_keys: Staged<BTreeMap<u32, String>>,
     /// Quest id to (prerequisite quest, completions it needs).
-    needs: BTreeMap<u32, Vec<(u32, u32)>>,
+    needs: Staged<BTreeMap<u32, Vec<(u32, u32)>>>,
     /// Tests pin the clock (unix seconds); `None` is the wall clock.
     clock: Option<u64>,
     /// When the next finished repeatable quest comes due (unix seconds), if one waits.
     wake: Option<u64>,
     /// L1241: quest id to the recipe ids its reward teaches (`RewardGrant::recipe_ids`).
-    recipes: BTreeMap<u32, Vec<u32>>,
-    acceptance: BTreeMap<u32, crate::content::QuestAcceptance>,
+    recipes: Staged<BTreeMap<u32, Vec<u32>>>,
+    acceptance: Staged<BTreeMap<u32, crate::content::QuestAcceptance>>,
     /// Jobs-window referrals, not ordinary job quests.
     referrals: BTreeMap<u32, i32>,
 }

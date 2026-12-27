@@ -190,6 +190,7 @@ pub mod social_lists;
 pub mod soe;
 pub mod soe_send;
 pub mod splash_screens;
+pub mod staged;
 pub mod startup_catalogues;
 pub mod startup_messages;
 pub mod startup_selfdata;

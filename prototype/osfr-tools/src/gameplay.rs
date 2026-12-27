@@ -32,6 +32,7 @@ use crate::{
     rewards::RewardState,
     smelting::{Smelting, SmeltingState},
 };
+use crate::staged::Staged;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
@@ -293,7 +294,7 @@ pub struct Gameplay {
     /// Optional native five-table test catalogue. Not character progression.
     kart_lobby_reply: Option<Arc<[u8]>>,
     /// W150 (R): battles published in the activity portal (167/1/1). Not persisted.
-    activities: crate::activity_portal::Catalogue,
+    activities: Staged<crate::activity_portal::Catalogue>,
     /// Soccer content and one live session-only match; neither is saved (a reconnect drops it).
     soccer_content: Option<Arc<crate::soccer_entry::Content>>,
     /// Boxed, as the Tower Defense run is: `Gameplay` is cloned on the stack per packet.
@@ -349,7 +350,7 @@ pub struct Gameplay {
     noggle_flight: Option<noggle_pads::Flight>,
     /// (R) World-model station rules. Opening actors and current placements are
     /// resolved at use so a placement reload cannot leave stale coordinates.
-    world_station_rules: Vec<crate::recipe_book::WorldStationRule>,
+    world_station_rules: Staged<Vec<crate::recipe_book::WorldStationRule>>,
     /// The authored content directory (data/content), for developer reloads.
     content_dir: PathBuf,
     /// Derby loads from the session's package, not the NPC catalogue fallback.
@@ -388,11 +389,11 @@ pub struct Gameplay {
     npc_quests: Option<crate::quest_engine::QuestEngine>,
     saved_npc_quests: Option<crate::quest_engine::QuestState>,
     /// Quests a player may start remotely with 49/15 (R), each with its giver NPC.
-    breadcrumb_quests: std::collections::BTreeMap<u32, u64>,
+    breadcrumb_quests: Staged<std::collections::BTreeMap<u32, u64>>,
     /// Original breadcrumb quest id -> regional quest (`data/content/breadcrumb_quests.json`).
-    breadcrumb_crosswalk: crate::quest_journal::Crosswalk,
+    breadcrumb_crosswalk: Staged<crate::quest_journal::Crosswalk>,
     /// The 147/1 Jobs-window list (`data/content/job_browser.json`), built at bind; empty = none.
-    job_browser_packet: Vec<u8>,
+    job_browser_packet: Staged<Vec<u8>>,
     /// Client-reported goals the client has been told to watch; not saved.
     client_objectives: crate::quest_engine::ClientObjectives,
     /// T499 quest-marker content and the per-player render revision; not saved.
@@ -1241,9 +1242,9 @@ impl Gameplay {
             npc_coin_shop,
             npc_quests: None,
             saved_npc_quests,
-            breadcrumb_quests: std::collections::BTreeMap::new(),
+            breadcrumb_quests: Staged::default(),
             breadcrumb_crosswalk: Default::default(),
-            job_browser_packet: Vec::new(),
+            job_browser_packet: Staged::default(),
             client_objectives: Default::default(),
             quest_markers: Default::default(),
             tracked_pin: crate::quest_journal::Tracker::default(),
@@ -1318,7 +1319,7 @@ impl Gameplay {
             role: crate::account_store::AccountRole::Player,
             role_commands: false,
             kart_lobby_reply,
-            activities,
+            activities: activities.into(),
             soccer_content,
             soccer: None,
             soccer_room: None,
@@ -1353,7 +1354,7 @@ impl Gameplay {
             quest_escort: None,
             grexan: None,
             noggle_flight: None,
-            world_station_rules: population.station_rules.clone(),
+            world_station_rules: population.station_rules.clone().into(),
             game_clock: crate::game_clock::GameClock::load(npc_content)?,
             group_credit: None,
             consumable_effects: Default::default(),
@@ -3440,6 +3441,10 @@ impl Gameplay {
 
     pub fn set_role(&mut self, role: crate::account_store::AccountRole) {
         self.role = role;
+    }
+
+    pub(crate) fn role(&self) -> crate::account_store::AccountRole {
+        self.role
     }
 
     /// Developer commands need `--dev-tools` or a server-owned role

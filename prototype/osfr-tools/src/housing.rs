@@ -35,7 +35,10 @@ use std::{
     fs::{self, File, OpenOptions},
     io::{self, Read, Write},
     path::{Path, PathBuf},
-    sync::atomic::{AtomicU64, Ordering},
+    sync::{
+        Arc,
+        atomic::{AtomicU64, Ordering},
+    },
 };
 
 /// RECONSTRUCTED local defensive bound, matching the existing `character_store` convention. This is
@@ -685,7 +688,7 @@ impl Lot {
 /// inventory mutation succeeded. Cloning this state never touches a file.
 #[derive(Clone, Debug)]
 pub struct Housing {
-    properties: BTreeMap<i32, PropertyDefinition>,
+    properties: Arc<BTreeMap<i32, PropertyDefinition>>,
     grants: BTreeMap<u64, (u64, i32)>,
     lots: BTreeMap<u64, Lot>,
 }
@@ -699,7 +702,7 @@ impl Default for Housing {
 impl Housing {
     pub fn new() -> Self {
         Self {
-            properties: BTreeMap::new(),
+            properties: Arc::default(),
             grants: BTreeMap::new(),
             lots: BTreeMap::new(),
         }
@@ -729,7 +732,7 @@ impl Housing {
     /// Add a content property row; an invalid row is refused. A row already registered is kept.
     pub fn register_property(&mut self, property: PropertyDefinition) -> Result<(), HousingError> {
         property.validate()?;
-        self.properties
+        Arc::make_mut(&mut self.properties)
             .entry(property.property_id)
             .or_insert(property);
         Ok(())
@@ -764,7 +767,7 @@ impl Housing {
         let max_fixtures = property.max_fixtures;
         let max_landmarks = property.max_landmarks;
         // A row already registered wins over the grant's copy: its build areas bound the lot.
-        let property = self.properties.entry(property_id).or_insert(property);
+        let property = Arc::make_mut(&mut self.properties).entry(property_id).or_insert(property);
         let build_areas = property.build_areas.clone();
         self.grants.insert(lot_guid, owner_property);
         self.lots.insert(
@@ -883,7 +886,7 @@ impl Housing {
             })?
             .pop_first()
             .ok_or(HousingError::CorruptSnapshot)?;
-        self.properties
+        Arc::make_mut(&mut self.properties)
             .entry(property.property_id)
             .or_insert(property);
         self.lots.insert(guid, lot);
@@ -1373,7 +1376,7 @@ impl Housing {
             grants.insert(lot.lot_guid, (lot.owner_guid, lot.property_id));
         }
         let staged = Housing {
-            properties,
+            properties: properties.into(),
             grants,
             lots: restored,
         };
