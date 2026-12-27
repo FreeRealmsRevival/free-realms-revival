@@ -49,7 +49,12 @@ and whether it changes your own world too. Press **Get** to download one. It is 
 launcher brings a newer one, the button says **Update**, and the pack stays on or off as it was.
 
 **To add a mod somebody sent you** as a `.zip`, drop the file on the launcher window while the Mods page is open. To
-replace a mod you already have, delete its old folder first.
+replace a mod you already have, remove the old one first.
+
+**To remove a mod**, close the game and press **Remove** beside its name. The launcher asks first, because the mod's whole
+folder is deleted. Your worlds keep what they have of the mod, as when it is off: its items and quests in progress
+are hidden, and come back with the mod. You can download this project's packs again on the same page. If you made the mod
+yourself, keep a copy.
 
 ## What is in a mod
 
@@ -488,6 +493,75 @@ files in those folders. A quest also needs a place in a job's list, in `server/j
 { "records": [ { "id": "adventurer", "quest_ids": { "$append": [4100001] } } ] }
 ```
 
+A whole small mod: Testa Teapot stands in Sanctuary, and you say hello to her. Beside `mod.json` (with `"format": 2`) and
+the `server/jobs.json` above it has three files. `text/en_us.json`:
+
+```json
+{
+  "7612300": "Testa Teapot",
+  "7612301": "Hello! Mind the teapot.",
+  "7612302": "The Lost Teapot",
+  "7612303": "I found my teapot again! Say hello to me once more, and we have a party.",
+  "7612304": "Talk to Testa Teapot",
+  "7612305": "Splendid! Here is something for the way."
+}
+```
+
+`server/npcs/your-mod.json`:
+
+```json
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "npc_id": 9790123401,
+      "name": "Testa Teapot",
+      "name_string_id": 7612300,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "roles": ["quest_giver"],
+      "model_id": 24,
+      "position": [-1257.0, -14.5, 410.0],
+      "heading": 0.0,
+      "scale": 1.0,
+      "greeting_string_id": 7612301,
+      "quest_ids_given": [4100001]
+    }
+  ]
+}
+```
+
+`server/quests/your-mod.json`:
+
+```json
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": 4100001,
+      "title_string_id": 7612302,
+      "giver_npc_id": 9790123401,
+      "prerequisite_quest_ids": [],
+      "description_string_id": 7612303,
+      "intro_text_string_id": 7612303,
+      "end_text_string_id": 7612305,
+      "objectives": [
+        { "kind": "talk_to_npc", "id": 1, "text_string_id": 7612304, "npc_id": 9790123401, "source": [] }
+      ],
+      "rewards": [
+        { "coins": 25, "items": [], "job_xp": {}, "source": [] }
+      ],
+      "enabled": true,
+      "source": []
+    }
+  ]
+}
+```
+
+Leave none of these fields out, or the server does not start with your mod. `source` is where this project notes how it
+knows something about the original game: leave it empty. In your own world you
+get to her by typing `realm goto -1257 -14 414` in the chat, or through the launcher's **Cheats**.
+
 A person can come and go with a player's own story. Others see them, or not, by their own quests:
 
 | In the person's row | They are there |
@@ -553,7 +627,7 @@ z and where it faces. The rest is optional:
 - **Always give a place a door with `"to": "home"`.**
 - People who talk, sell or give quests are ordinary [people](#people-and-quests), with your place's `id` as their `house_zone_id`.
 - A goal of a quest may be to go there: `visit_zone` with your place's `id`.
-- As the host you can go there without the door. Type `/realm area my_cellar`, and `/realm area home` to come back.
+- As the host you can go there without the door. Type `realm area my_cellar` in the chat, without a slash, and `realm area home` to come back.
 - Some models of the game have a name and no shape, and stay invisible. Look at each thing in the game.
 - Who logs off inside, or comes back when the mod is off, stands outside where they went in.
 
@@ -665,7 +739,7 @@ and the Mods page says why.
 | *is damaged, or not what its name says* | Changing the end of a name does not change the kind of file. Save it again from your drawing program |
 | *is one of the few files a mod cannot change* | This project uses that file itself. Choose another |
 | *Mods need the game's own file list* | `Assets_manifest.txt` is missing from your game folder. Download the game again with the launcher |
-| *You already have ...* | Delete the old folder in the mods folder, then drop the new `.zip` again |
+| *You already have ...* | Press **Remove** beside the old one, then drop the new `.zip` again |
 | *does not belong in a mod, so nothing was added* | A `.zip` for the launcher may hold only pictures and sounds in `client`, `.json` files in `server`, and `.json`, `.txt` and `.md` files beside `mod.json` |
 | World changes do nothing | Your server may be older than 0.5.0. Update it. On someone else's server they never count |
 | *was left out* | The mod has a mistake, and the rest of the line names it. Your world starts without it, and what it has of the mod waits, as if the mod were off |

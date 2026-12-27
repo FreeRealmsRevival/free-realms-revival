@@ -165,13 +165,14 @@ impl Launcher {
                 && self.removing.is_none()
                 && !self.welcome_open
                 && self.strangers.caution.is_none()
-                && self.modding.offer.is_none();
+                && !self.modding.asks();
             self.notes_window(ctx);
             self.join_window(ctx);
             self.remove_window(ctx);
             self.welcome_window(ctx);
             self.caution_window(ctx);
             self.offer_window(ctx);
+            self.remove_mod_window(ctx);
             if free && self.host_internet && self.unlisted == Some(false) {
                 self.unlisted_window(ctx);
             } else if free {
