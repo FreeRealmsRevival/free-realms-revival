@@ -11,7 +11,7 @@ pub(crate) struct Packs {
     /// The pack that did not come, and why.
     trouble: Option<(String, Trouble)>,
     /// Those that the server of the last PLAY uses and this player does not.
-    missing: Vec<String>,
+    missing: Vec<(String, &'static str)>,
 }
 
 struct Job {
@@ -40,14 +40,14 @@ impl Packs {
     /// PLAY on a server with these new things in its world.
     pub(crate) fn server_has(&mut self, things: &mods::basics::Things, root: Option<&Path>) {
         let missing = root.filter(|_| !things.is_empty()).map(|root| mods::missing(&self.list, things, &mods::list(&root.join("mods"))));
-        self.missing = missing.into_iter().flatten().map(|pack| pack.id.clone()).collect();
+        self.missing = missing.into_iter().flatten().map(|lost| (lost.pack.id.clone(), lost.words())).collect();
     }
 
     /// For whoever plays there without them: the game shows other things in their place, and says nothing.
     pub(crate) fn hint(&self) -> Option<String> {
         let what = match self.missing.as_slice() {
             [] => return None,
-            [id] => self.list.iter().find(|pack| pack.id == *id)?.name.clone(),
+            [(id, _)] => self.list.iter().find(|pack| pack.id == *id)?.name.clone(),
             more => format!("{} of our packs", more.len()),
         };
         Some(format!("This server uses {what}, which you don't have turned on. Check the Mods page before you play next time."))
@@ -114,9 +114,8 @@ impl Launcher {
             let updates = old.is_some_and(|old| pack.updates(old));
             ui.label(RichText::new(&pack.name).size(18.0).strong().color(Color32::WHITE));
             ui.indent(("pack", &pack.id), |ui| {
-                if self.packs.missing.contains(&pack.id) {
-                    let why = "The last server you played on uses this pack. Without it, you'll see the game's own things instead of the new ones, and new places stay closed.";
-                    ui.label(small(why.into(), Color32::from_rgb(255, 236, 160)));
+                if let Some((_, why)) = self.packs.missing.iter().find(|(id, _)| *id == pack.id) {
+                    ui.label(small((*why).into(), Color32::from_rgb(255, 236, 160)));
                 }
                 if old.is_some() && !updates {
                     ui.label(small("You have this one. Turn it on or off in the list above.".into(), soft));

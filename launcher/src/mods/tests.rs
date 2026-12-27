@@ -801,7 +801,7 @@ fn a_friend_is_told_which_of_our_packs_a_server_uses() {
         ..Default::default()
     };
     let ours = ours();
-    let ids = |found: &[Found]| missing(&ours, &things, found).iter().map(|pack| pack.id.clone()).collect::<Vec<_>>();
+    let ids = |found: &[Found]| missing(&ours, &things, found).iter().map(|lost| lost.pack.id.clone()).collect::<Vec<_>>();
     assert_eq!(ids(&[]), ["plus-home-open-door"]);
     let scratch = std::env::temp_dir().join(format!("friend-packs-{}", std::process::id()));
     let folder = scratch.join("plus-home-open-door");
@@ -828,6 +828,20 @@ fn a_friend_is_told_which_of_our_packs_a_server_uses() {
     fs::remove_dir_all(&scratch).unwrap();
 }
 
+#[test]
+fn a_friend_is_told_why_nobody_speaks() {
+    let line = |file: &str| basics::Voice { text: 7_300_102, file: file.into(), ms: 900, speaker: None };
+    let voices = vec![line("plus_story_littlest_seed_voice_7300102.mp3"), line("somebody_elses_voice.mp3")];
+    let mut things = basics::Things { voices, ..Default::default() };
+    let ours = ours();
+    let lost = missing(&ours, &things, &[]);
+    assert_eq!(lost.iter().map(|lost| lost.pack.id.as_str()).collect::<Vec<_>>(), ["plus-story-littlest-seed"]);
+    assert!(lost[0].words().contains("won't hear") && !lost[0].words().contains("own things"));
+    things.models.push(basics::Model { id: 7_300_001, file: "plus_story_littlest_seed_pea.adr".into(), like: 1, scale: None });
+    let words = missing(&ours, &things, &[])[0].words();
+    assert!(words.contains("won't hear") && words.contains("own things"));
+}
+
 /// A mod with two spoken lines, of which one has its sound.
 #[test]
 fn spoken_lines_go_into_the_lists_of_sounds_and_effects() {
@@ -852,6 +866,8 @@ fn spoken_lines_go_into_the_lists_of_sounds_and_effects() {
         folder
     };
     let (pip, pop) = (make("pip"), make("pop"));
+    let row = &crate::mods::list(&scratch.mods())[0];
+    assert_eq!((row.voices, row.things), (2, 2), "the Mods page counts them by themselves");
     let first = std::slice::from_ref(&pip);
     // Without the text file of a client the words cannot go in, so the lists are looked at by themselves.
     let voices = |folder: &Path| basics::Things { text: Default::default(), ..tables::things(folder, "pip_").unwrap() };

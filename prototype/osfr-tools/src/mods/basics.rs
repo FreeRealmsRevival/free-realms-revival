@@ -232,6 +232,11 @@ pub fn is_device(name: &str) -> bool {
     ["con", "prn", "aux", "nul"].contains(&stem.as_str()) || numbered("com") || numbered("lpt")
 }
 
+/// What Windows and macOS leave in folders by themselves, and so in the zip of one: it is passed over.
+pub fn left_by_the_system(name: &str) -> bool {
+    matches!(name, "Thumbs.db" | "desktop.ini" | ".DS_Store")
+}
+
 /// What the names of all new files of the mod `id` begin with, so that two mods never meet.
 pub fn own_start(id: &str) -> String {
     format!("{}_", id.replace('-', "_"))
