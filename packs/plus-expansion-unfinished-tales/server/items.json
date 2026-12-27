@@ -16,7 +16,13 @@
    "id": 3530390,
    "like": 76592,
    "name": 7481202,
-   "description": 7481203
+   "description": 7481203,
+   "model": "freestyle_<race>_<gender>_head_knitcap.adr",
+   "texture": "freestyle-snowflake-M",
+   "icon": 8140,
+   "icon_tint": 228,
+   "tint": "dyetint",
+   "gender": 0
   },
   {
    "id": 3530490,

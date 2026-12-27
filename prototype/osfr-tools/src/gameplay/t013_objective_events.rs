@@ -1372,7 +1372,7 @@ fn kart_entry_runs_the_row_an_open_objective_names_and_credits_that_row() {
     let character = kart_character();
     let mut game = kart_rows_game(&scratch, ObjectiveKind::FinishMinigame { minigame_id: 631 });
     // The Games window row played is 28, but the open objective names the sprint row.
-    game.begin_kart_row(&character, Some(28)).unwrap();
+    game.begin_kart_row(&character, Some(28), None).unwrap();
     assert_eq!(game.kart_entry.as_ref().unwrap().row(), Some(631));
     // One lap is four gates here: the sprint finishes where the default row would still race.
     drive_kart_round(&mut game, &character, &[1., 2., 3., 4.]);
@@ -1390,7 +1390,7 @@ fn kart_entry_without_an_objective_runs_the_entered_row_and_never_credits_the_sp
     let character = kart_character();
     // An objective on the speedway POI id 31 (the old, wrong credit) must stay unmet.
     let mut game = kart_rows_game(&scratch, ObjectiveKind::FinishMinigame { minigame_id: 31 });
-    game.begin_kart_row(&character, Some(28)).unwrap();
+    game.begin_kart_row(&character, Some(28), None).unwrap();
     assert_eq!(game.kart_entry.as_ref().unwrap().row(), Some(28));
     drive_kart_round(&mut game, &character, &[1., 2., 3., 4., 1., 2., 3., 4.]);
     assert_eq!(

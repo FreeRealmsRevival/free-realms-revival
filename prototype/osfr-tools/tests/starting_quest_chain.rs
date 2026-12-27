@@ -708,6 +708,55 @@ fn mustang_racing_tutorial_offer_and_race_entry_use_npc_packets() {
     );
 }
 
+/// Alli's gate is on Frost Ridge and her advanced lesson on Tangletrack: her race option starts
+/// the lesson of her open quest, and Frost Ridge again once that goal is met.
+#[test]
+fn mustang_race_option_starts_the_lesson_her_open_quest_names() {
+    let content = content_root();
+    let route = RouteContent::new();
+    fs::copy(content.join("kart_rows.json"), route.0.join("kart_rows.json")).unwrap();
+    fs::create_dir(route.0.join("kart_tracks")).unwrap();
+    for entry in fs::read_dir(content.join("kart_tracks")).unwrap() {
+        let path = entry.unwrap().path();
+        fs::copy(&path, route.0.join("kart_tracks").join(path.file_name().unwrap())).unwrap();
+    }
+    let mut character = Gateway::reference_state(&reference_root()).unwrap();
+    character.zone_id = 0;
+    character.position = MUSTANG_POSITION;
+    let start = |quests: QuestState| {
+        let mut gameplay = Gameplay::load(&route.0, None).unwrap().state();
+        kart_driver_profiles(&mut gameplay);
+        gameplay.npc_quests = Some(quests);
+        let mut gateway = packet_gateway(&route.0, character.clone(), gameplay);
+        let race = interaction_options(&mut gateway)
+            .iter()
+            .find_map(|(id, label)| (*label == RACE_MENU_STRING_ID).then_some(*id))
+            .expect("Mustang Alli's race option");
+        send(&mut gateway, &npc_select(MUSTANG_ALLI, race));
+        gateway.snapshot().gameplay.unwrap().kart_entry.unwrap().active.unwrap().row
+    };
+    let engine = |state| {
+        QuestEngine::from_split_content(&content, character.guid, eligibility(), Some(state))
+            .unwrap()
+    };
+    let mut basic = engine(seed_tutorial_prerequisites(&content, character.guid, false));
+    assert!(basic.offer(3_080_002, MUSTANG_ALLI).changed);
+    assert!(basic.accept(3_080_002).changed);
+    assert_eq!(start(basic.state().clone()), Some(KART_TUTORIAL_ROW));
+
+    let mut state = seed_tutorial_prerequisites(&content, character.guid, true);
+    state.pending_turnin = None;
+    state.quests.get_mut(&3_080_002).unwrap().status = QuestStatus::Completed;
+    let mut advanced = engine(state);
+    assert!(advanced.offer(3_080_051, MUSTANG_ALLI).changed);
+    assert!(advanced.accept(3_080_051).changed);
+    assert_eq!(start(advanced.state().clone()), Some(278));
+
+    let raced = QuestEvent::FinishMinigame { minigame_id: 278 };
+    assert!(advanced.on_event(raced).unwrap().changed);
+    assert_eq!(start(advanced.state().clone()), Some(37));
+}
+
 #[test]
 fn mustang_talk_completes_return_objective_and_pays_once_after_reconnect() {
     let content = content_root();

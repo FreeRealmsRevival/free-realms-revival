@@ -1309,7 +1309,7 @@ impl Gameplay {
                             // never starts the Wildwood race.
                             let row = self.kart_entry.as_ref().and_then(|k| k.gate_row(key));
                             out = self.commit_if_changed(|staged| {
-                                staged.begin_kart_row(character, row)
+                                staged.begin_kart_row(character, row, Some(key))
                             })?;
                         }
                         Some(Err(denied)) => out.replies.push(chat::system(denied.message())),
