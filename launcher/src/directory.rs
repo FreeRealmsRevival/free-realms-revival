@@ -24,7 +24,7 @@ pub const ADD_URL: &str =
 /// The terms for using either list, and the version a host accepts here (`scripts/servers.py` `TERMS`).
 pub const TERMS_URL: &str =
     "https://github.com/Thomasc33/free-realms-revival/blob/main/docs/Server-operator-terms.md";
-pub const TERMS: &str = "2026-12-23";
+pub const TERMS: &str = savesync::operator_terms::VERSION;
 /// More rows than this from one list are ignored.
 const MAX_ROWS: usize = 500;
 /// The community list is checked every half hour; an older "online" says nothing any more.

@@ -46,6 +46,8 @@ pub enum AuthError {
     /// Players and places.
     Full(u32, u32),
     Overloaded,
+    /// The server makes no more accounts.
+    NoMoreAccounts,
 }
 
 impl fmt::Display for AuthError {
@@ -63,6 +65,7 @@ impl fmt::Display for AuthError {
         f.write_str(match self {
             Self::Full(..) => "This server is full. Try again in a few minutes.",
             Self::Overloaded => "This server has as many players as it can handle right now. Try again in a few minutes.",
+            Self::NoMoreAccounts => "This server cannot take new players: it has as many accounts as its host allows. Ask the person who runs it to allow more.",
             Self::TooManyNew(_) => "This server lets in only a few new players at a time from one internet connection.",
             Self::Banned(_) => "This server has banned you.",
             Self::CannotSave => "This server cannot save anything right now, so the game was not started: nothing you do would be kept. The disk of its computer is probably full. If it is your own world, free some space on this computer, then press PLAY again. Else tell the person who runs the server.",
@@ -109,6 +112,7 @@ fn trouble(address: SocketAddr, login: &[u8]) -> Option<AuthError> {
             u32::from_le_bytes(reply[6..10].try_into().ok()?),
         )),
         5 => Some(AuthError::Overloaded),
+        6 => Some(AuthError::NoMoreAccounts),
         _ => None,
     }
 }

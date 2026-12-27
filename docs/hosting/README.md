@@ -26,6 +26,7 @@ it yet, so choose Intel or AMD.
 | [Google Cloud](Google-Cloud.md) | e2-small, 2 GB | $18 + traffic | many settings |
 | [Oracle Cloud](Oracle-Cloud.md) | E4 Flex, 1 OCPU, 2 GB | $21 | its free computers are too small, or ARM |
 | [Azure](Azure.md) | B1ms, 2 GB | $21 + traffic | many settings |
+| [Any other](Other-provider.md) | see there what it must have | | never tried |
 
 Prices were looked up on 23 December 2026, without tax. Each page names its source. **They change: trust the price that
 the provider shows you before you click.** You pay for as long as the computer exists, also when it is switched off.
@@ -97,6 +98,10 @@ cloud-init status --wait
 sudo free-realms-install --game-files game-files.frgame
 ```
 
+It shows the **terms for running a server**. Read them, and type `yes` if you accept them; without that the server does not start.
+In short: this is an unofficial fan project, you pay for your server and are responsible for it, you sell nothing, donations only
+cover what it costs, and you shut it down when a rights holder asks. All of it: [server operator terms](../Server-operator-terms.md).
+
 When it says **Your server runs**, invite yourself and your friends, each with their own name:
 
 ```sh
@@ -147,9 +152,34 @@ All other commands are in [Host a server from the command line](../Host-from-the
 settings. If the new version does not start, or the update is cut off by a lost connection or a restart, the old one comes back with your players.
 One case needs you: if the power fails in the first minutes after a new version was started, and that version never runs, it stays. Your players are safe
 in the backup, and the next release repairs it.
+**The first update from 0.7.4 or older to 0.8.0 needs the new installer,** because the new version asks you to accept the
+[terms for running a server](../Server-operator-terms.md) and your old update command does not know that. Type this once:
+
+```sh
+curl -fLO https://raw.githubusercontent.com/Thomasc33/free-realms-revival/main/packaging/cloud/install.sh
+sudo bash install.sh
+```
+
+It shows the terms and asks before it stops anything. If you do not accept, the old version runs on. After that,
+`sudo free-realms-install` does the same at every update. Did you use the old command first? Then your server was off for some minutes and
+the old version came back with your players. Nothing is lost: type the two lines above. In a script, without a window to type in, add
+`--accept-terms` and the date of the terms, after you have read them.
+
 The first start of 0.8.0 keeps one more copy of your world as the older version left it: `backups/freerealms-from-0.7-or-older-...`. It is
-never deleted by itself. If you ever go back to 0.7.3 by hand, bring back that whole folder as described below, never single files.
+never deleted by itself. If you ever go back to 0.7.4 or older by hand, bring back that whole folder as described below, never single
+files. A server with more than about 150 accounts can only go back with this copy: the older versions cannot read a larger list of accounts.
+What was played since then is lost.
 An update never changes this computer's firewall. If you want it set up again, add `--firewall`.
+
+**Watch it.** There is no web page for this: you look when you want to, or let your provider look.
+
+- `freerealms-server status` says how many play and whether something is wrong. `freerealms-server doctor` checks more, and says what to do.
+- `journalctl -u free-realms-server --since today` shows what happened. Look for these: "turned away" (full, or too much load), "could not
+  be saved" (usually a full disk) and "memory".
+- `free -m` shows the memory and `df -h /` the disk. Under 1 GB of free disk, delete old copies in
+  `/var/lib/free-realms-server/backups`, but fetch them first.
+- If your provider has an alarm for the processor or for "the computer does not answer", turn it on.
+- After a crash or a restart of the computer the server starts again by itself.
 
 **Backups.** Every night at 04:30 (the server's clock, usually UTC) the server stops for a moment and copies its players, settings and keys. Players who are online
 are told one minute before. It keeps the newest 14 copies, but on the same computer. **If that is gone, they are gone too.** So

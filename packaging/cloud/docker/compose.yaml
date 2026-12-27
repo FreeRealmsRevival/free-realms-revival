@@ -1,6 +1,7 @@
 # docs/hosting/Docker.md is the guide. Next to this file, make a file .env with:
 #   ADDRESS=your internet address
 #   SERVER_NAME=My Realm
+# When you have read docs/Server-operator-terms.md and accept it, also: FREEREALMS_ACCEPT_TERMS=the date of its version
 # and put game-files.frgame (from: freerealms-server export-game) in the folder import.
 name: free-realms
 services:
@@ -13,6 +14,7 @@ services:
     environment:
       ADDRESS: ${ADDRESS:?Write ADDRESS=your internet address in the file .env}
       SERVER_NAME: ${SERVER_NAME:-}
+      FREEREALMS_ACCEPT_TERMS: ${FREEREALMS_ACCEPT_TERMS:-}
     ports:
       - "20041:20041/udp"
       - "20042:20042/udp"

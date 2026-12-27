@@ -752,7 +752,7 @@ fn account_lockout_unknown_lockout_ip_budget_and_malformed_replies_are_generic()
         }
         assert_eq!(challenge(server.auth, handle), [0; 69]);
         // Exhaust the shared IP's budget using malformed requests; none reveal state.
-        for _ in 0..10 {
+        for _ in 0..220 {
             assert_eq!(exchange(server.auth, b"AUTH2\x03xxxx"), [0; 69]);
         }
         assert_eq!(challenge(server.auth, "acct_002"), [0; 69]);
@@ -767,11 +767,11 @@ fn account_lockout_unknown_lockout_ip_budget_and_malformed_replies_are_generic()
 fn questions_about_mods_have_a_limit_of_their_own() {
     let server = Server::open(&["--mod", concat!(env!("CARGO_MANIFEST_DIR"), "/../../examples/mods/story-hat")]);
     let things = || exchange(server.auth, b"AUTH2\x09\0\0\0\0")[0];
-    let first: Vec<u8> = (0..20).map(|_| things()).collect();
-    assert_eq!(first, [1; 20]);
+    let first: Vec<u8> = (0..80).map(|_| things()).collect();
+    assert_eq!(first, [1; 80]);
     assert_eq!(challenge(server.auth, HANDLE)[0], 1, "the logins are untouched");
     // More of them are refused, and do count: a flood ends as any other.
-    let more = (0..60).filter(|_| things() == 1).count();
+    let more = (0..300).filter(|_| things() == 1).count();
     assert!(more < 10, "{more} more were answered");
     assert_eq!(challenge(server.auth, HANDLE), [0; 69]);
 }
@@ -780,7 +780,9 @@ fn questions_about_mods_have_a_limit_of_their_own() {
 #[test]
 fn silent_connections_cannot_hold_every_login_slot() {
     let server = Server::start(true);
-    let idle: Vec<_> = (0..32u32)
+    let started = Instant::now();
+    // All of them (`SLOTS` in osfr-login). It takes 32 new connections at once, then 20 a second; clients send again.
+    let idle: Vec<_> = (0..256u32)
         .map(|id| {
             let socket = UdpSocket::bind("127.0.0.1:0").unwrap();
             let mut hello = vec![0, 1];
@@ -788,17 +790,21 @@ fn silent_connections_cannot_hold_every_login_slot() {
                 hello.extend(value.to_be_bytes());
             }
             hello.extend(b"LoginUdp_6\0");
-            socket.send_to(&hello, server.udp).unwrap();
-            socket.set_read_timeout(Some(PATIENCE)).unwrap();
-            assert_eq!(socket.recv(&mut [0; 64]).unwrap(), 21);
+            socket.set_read_timeout(Some(Duration::from_millis(60))).unwrap();
+            let answer = (0..100).find_map(|_| {
+                socket.send_to(&hello, server.udp).unwrap();
+                socket.recv(&mut [0; 64]).ok()
+            });
+            assert_eq!(answer, Some(21));
             socket
         })
         .collect();
-    let started = Instant::now();
+    // The player has the same address here, whose new connections were just used up; `connect` needs two at once.
+    std::thread::sleep(Duration::from_millis(500));
     let token = token(&server, HANDLE, 7);
     let mut player = NativeClient::connect(server.udp);
     assert_eq!(player.login(&token), accepted(2));
-    assert!(started.elapsed() < Duration::from_secs(20), "before the 30 s deadline frees one");
+    assert!(started.elapsed() < Duration::from_secs(29), "before the 30 s deadline frees one");
     drop(idle);
 }
 

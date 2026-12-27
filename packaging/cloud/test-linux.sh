@@ -3,7 +3,10 @@
 # changes the firewall and SSH, so it runs only on a THROWAWAY Ubuntu or Debian virtual machine that you delete afterwards.
 #
 #   sudo cp /etc/machine-id /etc/free-realms-throwaway      "yes, this machine may be ruined"
-#   sudo bash packaging/cloud/test-linux.sh free-realms-server-linux-x86_64.tar.gz      from build-server.sh
+#   sudo bash packaging/cloud/test-linux.sh free-realms-server-linux-x86_64.tar.gz [OLD]      from build-server.sh
+#
+#   OLD is a folder with a real 0.7.4: its free-realms-server-linux-*.tar.gz as server.tar.gz, and its prototype/osfr-tools/data/content.
+#   cloud-checks.yml makes it. Without it the update from 0.7.4 is not tested.
 #
 #   bash packaging/cloud/test-linux.sh --plant DIR       only make up the game's tables in an empty data folder
 #
@@ -67,6 +70,7 @@ done
 ! id free-realms >/dev/null 2>&1 || refuse 'there is already a user free-realms here.'
 [ -f "${1:-}" ] || refuse 'name the server archive that build-server.sh made.'
 archive="$(readlink -f "$1")"
+old="${2:+$(readlink -f "$2")}"
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 step() { printf '\n######## %s\n' "$*"; }
@@ -88,14 +92,17 @@ mkdir -p "$T/bin" "$T/site" "$T/home"
 openssl genpkey -algorithm ed25519 -out "$T/key.pem"
 public="$(openssl pkey -in "$T/key.pem" -pubout -outform DER | base64 -w 0)"
 
-release() { # VERSION [broken]: a signed release; its world says the version in two files
-    local to="$T/site/v$1" top="$T/build/free-realms-server"
+release() { # VERSION [broken|old]: a signed release; its world says the version in two files
+    local to="$T/site/v$1" top="$T/build/free-realms-server" archive="$archive" installer="$repo/packaging/cloud/install.sh" from="$repo"
+    if [ "${2:-}" = old ]; then
+        archive="$old/server.tar.gz" installer="$top/install.sh" from="$old"
+    fi
     rm -rf "$T/build"
     mkdir -p "$to" "$T/build"
     tar -xzf "$archive" -C "$T/build" --no-same-owner
     echo "$1" >"$top/VERSION"
     base64 -d <<<"$public" | tail -c 32 | od -An -v -tx1 | tr -d ' \n' >"$top/release-key.pub"
-    python3 -I - "$repo/packaging/cloud/install.sh" "$top" "$public" "$T" <<'PY'
+    python3 -I - "$installer" "$top" "$public" "$T" <<'PY'
 import re, sys
 from pathlib import Path
 script, top, public, test = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], sys.argv[4]
@@ -119,7 +126,7 @@ PY
         printf '#!/bin/sh\necho "# spoilt" >>%s/state/whitelist.txt\necho "this version is broken"\nexit 1\n' "$DATA" >"$top/bin/osfr-gateway"
     fi
     tar -czf "$to/free-realms-server-linux-$(uname -m).tar.gz" -C "$T/build" free-realms-server
-    python3 -I - "$repo/prototype/osfr-tools/data/content" "$to" "$1" <<'PY'
+    python3 -I - "$from/prototype/osfr-tools/data/content" "$to" "$1" <<'PY'
 import hashlib, json, sys
 from pathlib import Path
 content, to, version = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
@@ -218,6 +225,15 @@ step 'With the (made up) game files it starts'
 plant "$DATA"
 chown -R free-realms:free-realms "$DATA/client" "$DATA/keys"
 update 0
+grep -q 'when you have accepted the operator terms' "$T/update.txt"
+want '90.0.0 90.0.0+90.0.0 no clean' "$(status)"
+systemctl start "$SERVICE" # it says why, and systemd does not try again and again
+sleep 20
+want 'inactive 0' "$(systemctl show --property=ActiveState --value "$SERVICE") $(systemctl show --property=NRestarts --value "$SERVICE")"
+update 0 --accept-terms 2020-01-01
+want '90.0.0 90.0.0+90.0.0 no clean' "$(status)"
+terms="$(sed -n 's/^version = //p' "$DATA/operator-terms.txt")"
+update 0 --accept-terms "$terms"
 want '90.0.0 90.0.0+90.0.0 running clean' "$(status)"
 systemctl is-enabled "$SERVICE" free-realms-backup.timer
 systemd-analyze verify "/etc/systemd/system/$SERVICE.service" /etc/systemd/system/free-realms-{recover,backup}.service
@@ -233,6 +249,16 @@ update 0
 want '90.0.1 90.0.1+90.0.1 running clean' "$(status)"
 want "$who" "$(identity)"
 want "$before" "$(rules)"
+
+step 'A server that runs is not updated before its host has accepted the terms'
+release 90.0.2
+rm "$DATA/operator-terms.txt" # as after an update from 0.7.4
+update 1
+want '90.0.1 90.0.1+90.0.1 running clean' "$(status)"
+rm -r "$T/site/v90.0.2"
+update 1 --version v90.0.1
+update 0 --version v90.0.1 --accept-terms "$terms"
+want '90.0.1 90.0.1+90.0.1 running clean' "$(status)"
 
 step 'An older version is refused'
 update 1 --version v90.0.0
@@ -400,5 +426,49 @@ systemctl stop ssh.socket ssh 2>/dev/null || systemctl stop ssh
 update 0 --firewall
 grep -q 'not clear which port' "$T/update.txt"
 [[ "$(ufw status)" == *'Status: inactive'* ]]
+
+if [ -n "$old" ]; then
+    step 'From the real 0.7.4: its own update command goes back, and the new installer asks and updates'
+    systemctl stop "$SERVICE" free-realms-backup.timer
+    rm -rf "$APP" "$DATA"
+    release 91.0.0 old
+    cp "$T/build/free-realms-server/install.sh" "$T/home/install.sh"
+    (cd "$T/home" && bash install.sh --name 'Old Realm' --no-firewall)
+    plant "$DATA"
+    chown -R free-realms:free-realms "$DATA/client" "$DATA/keys"
+    update 0
+    want '91.0.0 91.0.0+91.0.0 running clean' "$(status)"
+    freerealms-server invite pip >/dev/null
+    who="$(identity)"
+    release 91.1.0
+    update 1
+    grep -q 'Operator terms not accepted: this server was not started' "$T/update.txt"
+    until_running 60
+    want '91.0.0 91.0.0+91.0.0 running clean' "$(status)"
+    want "$who" "$(identity)"
+    # As docs/hosting/README.md says, by somebody at a terminal: first no, then yes.
+    cp "$T/build/free-realms-server/install.sh" "$T/home/install.sh"
+    answers() { # WORD
+        python3 -I -c 'import os, pty, sys
+word, script = sys.argv[1:]
+seen = b""
+def read(terminal):
+    global seen
+    data = os.read(terminal, 1024)
+    seen += data
+    if b"Type yes or no: " in seen:
+        seen = b""
+        os.write(terminal, word.encode() + b"\n")
+    return data
+sys.exit(os.waitstatus_to_exitcode(pty.spawn(["bash", script], read)))' "$1" "$T/home/install.sh"
+    }
+    running="$(systemctl show --property=MainPID --value "$SERVICE")"
+    if answers no >"$T/no.txt"; then false; fi
+    grep -q 'The operator terms are not accepted. Nothing was changed.' "$T/no.txt"
+    want "$running" "$(systemctl show --property=MainPID --value "$SERVICE")" # it was never stopped
+    answers yes
+    want '91.1.0 91.1.0+91.1.0 running clean' "$(status)"
+    want "$who" "$(identity)"
+fi
 
 step 'All cloud tests passed. Delete this machine now.'

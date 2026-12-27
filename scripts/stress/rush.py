@@ -65,7 +65,7 @@ def main() -> int:
         programs.append(program)
         for _ in range(600):
             rows = [json.loads(row) for row in log.read_text("utf-8", "replace").splitlines() if row.startswith("{")]
-            found = {row["event"]: row["address"] for row in rows if row.get("event", "").endswith("listening")}
+            found = {row["event"]: row["address"] for row in rows if "address" in row and "listening" in row.get("event", "")}
             if event in found:
                 return found
             if program.poll() is not None:
@@ -82,7 +82,7 @@ def main() -> int:
                       game, "--resources", str(out / "resources"), "--state", str(out / "state/character.json"),
                       "--identity", str(out / "identity.json"), "--account-store", str(accounts), "--key-file",
                       str(out / "login-key"), "--handoff-key-file", str(out / "key"), "--server-id-file",
-                      str(out / "server.id"), "--authenticated")
+                      str(out / "server.id"))
         rows = subprocess.run([*swarm, "--gateway", game, "--account-store", str(accounts), "--handoff-key-file",
                                str(out / "key"), "--broker", login["auth_listening"], "--login", login["listening"],
                                "--login-key", str(out / "login-key"), "--seconds", "5", "--join-per-second",

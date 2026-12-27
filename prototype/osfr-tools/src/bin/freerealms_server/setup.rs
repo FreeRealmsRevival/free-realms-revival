@@ -7,7 +7,9 @@ use super::doctor::{self, Level};
 use super::files::{LOCALE, World, copy_tree, copy_world, hold_saves, swap_in, waiting};
 use super::game::GameFiles;
 use super::system::write_private;
+use super::terms;
 use osfr_tools::net_policy::is_private_network;
+use osfr_tools::operator_terms::FILE;
 use osfr_tools::save_lease::Unfinished;
 use osfr_tools::server_rules::{self, ServerRules};
 use std::fs;
@@ -43,6 +45,15 @@ pub fn setup(world: &World, args: &Arguments) -> Result<u8, String> {
         return Err("Setup cannot ask questions here. Give the flags you want, and add --yes.".into());
     }
     choose(&mut config, args, &mut input)?;
+    let accepts = input.is_some() && !terms::settled(world, &config)? && {
+        println!();
+        terms::show();
+        question(&mut input, "Do you accept these terms? yes, or no to decide later", "no", |text| match text {
+            "yes" => Ok(true),
+            "no" => Ok(false),
+            _ => Err("please type yes or no.".into()),
+        })?
+    };
     let game = match args.get("--game") {
         Some(dir) => Some(PathBuf::from(dir)),
         None if world.login_key().is_file() => None,
@@ -50,6 +61,9 @@ pub fn setup(world: &World, args: &Arguments) -> Result<u8, String> {
     };
 
     world.make_private()?;
+    if accepts {
+        terms::accept(world)?;
+    }
     if !new {
         super::run::keep_older_world(world)?;
     }
@@ -88,6 +102,10 @@ pub fn setup(world: &World, args: &Arguments) -> Result<u8, String> {
         }
         return Ok(1);
     }
+    if !terms::settled(world, &config)? {
+        println!("\nOne step before the first start: read the operator terms with  freerealms-server terms");
+        println!("If you accept them, type  freerealms-server terms accept");
+    }
     println!("\nReady. Start it with:  freerealms-server run");
     println!("Then join it in the launcher: freerealms-server invite  prints what to paste.");
     if new && !args.has("--import") {
@@ -106,7 +124,7 @@ fn refuse_foreign_folder(data: &Path) -> Result<(), String> {
             data.display()
         ));
     }
-    let known = ["content", "terrain", "client", "state", "state.lock", "state.accounts.lock", "keys", "logs", "backups", "run", "reports", "mods", "mod-packs", "modded-content"];
+    let known = ["content", "terrain", "client", "state", "state.lock", "state.accounts.lock", "keys", "logs", "backups", "run", "reports", "mods", "mod-packs", "modded-content", FILE];
     let Ok(entries) = fs::read_dir(data) else { return Ok(()) };
     for entry in entries.flatten() {
         // `.new` and `.previous` are left by a setup that was interrupted.

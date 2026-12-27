@@ -3,6 +3,7 @@
 //!
 //! ```text
 //! server.conf                     the settings
+//! operator-terms.txt              whether the host accepted the terms; in no backup
 //! content/ terrain/               the world
 //! client/Resources client/locale  copied from the player's own game (`game.rs`)
 //! state/                          accounts, characters, whitelist.txt, admin-audit/,

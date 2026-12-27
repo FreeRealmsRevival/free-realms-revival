@@ -10,6 +10,7 @@ use super::config::{Access, Config};
 use super::doctor::{self, Level, SERVERS};
 use super::files::{Running, World, fingerprint, hold_saves, random};
 use super::mods;
+use super::terms;
 use super::system::{self, FINISHED, STOP, clean, write_private};
 use osfr_tools::older_world::{Kept, keep};
 use serde_json::Value;
@@ -65,6 +66,9 @@ pub fn run(world: &World) -> Result<u8, String> {
     let config = world.load_config()?;
     if world.is_running() {
         return Err("This server is already running. See: freerealms-server status".into());
+    }
+    if !terms::may_start(world, &config)? {
+        return Ok(0);
     }
     let problems: Vec<_> =
         doctor::examine(world, &config, false).into_iter().filter(|found| found.level == Level::Bad).collect();
@@ -525,6 +529,9 @@ fn readable(line: &str, event: &Value) -> Option<String> {
         "server_has_memory_again" => Some("there is memory for new players again".into()),
         "server_busy_over" => Some(format!("the load is ordinary again ({} players): new ones can join", event["players"])),
         "login_turned_away" if event["busy"] == true => Some("a player was turned away at the login: too much load".into()),
+        "login_turned_away" if event["accounts"].is_u64() => Some(format!(
+            "a new player was turned away at the login: there are {} accounts, and no more are allowed (max_accounts in server.conf)", event["accounts"]
+        )),
         "login_turned_away" => Some(format!("a player was turned away at the login: all {} places are taken (max_players in server.conf)", event["places"])),
         "admission_refused" => Some(format!("turned away {} connection attempts{reason}", event["count"])),
         "card_unavailable" => Some("the card game is off, because another program, or Windows itself, keeps its port".into()),

@@ -11,6 +11,7 @@ use std::fs;
 use std::net::{TcpListener, UdpSocket};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Output, Stdio};
+use std::sync::atomic::{AtomicU16, Ordering};
 use std::time::{Duration, Instant};
 
 struct Host {
@@ -31,11 +32,15 @@ impl Host {
     fn new(name: &str) -> Self {
         let data = std::env::temp_dir().join(format!("freerealms-cli-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&data);
-        // Three different free ports: all held until the last is known.
-        let game = UdpSocket::bind("127.0.0.1:0").unwrap();
-        let login = UdpSocket::bind("127.0.0.1:0").unwrap();
-        let accounts = TcpListener::bind("127.0.0.1:0").unwrap();
-        let ports = [game.local_addr(), login.local_addr(), accounts.local_addr()].map(|at| at.unwrap().port());
+        // Three free ports below the ones that systems hand out: a bot of another test could get one of those meanwhile.
+        static NEXT: AtomicU16 = AtomicU16::new(0);
+        let ports = loop {
+            let first = 21_000 + (std::process::id() % 100) as u16 * 100 + NEXT.fetch_add(3, Ordering::Relaxed) % 99;
+            let ports = [first, first + 1, first + 2];
+            if ports.iter().all(|port| UdpSocket::bind(("127.0.0.1", *port)).is_ok() && TcpListener::bind(("127.0.0.1", *port)).is_ok()) {
+                break ports;
+            }
+        };
         Self { data, ports }
     }
 
@@ -45,7 +50,7 @@ impl Host {
         // A test machine in a container is often root.
         command.arg("--allow-root");
         // Never look at this computer's own launcher, game or worlds.
-        command.env_remove("LOCALAPPDATA").env_remove("APPDATA").env_remove("FREEREALMS_SERVER_DATA");
+        command.env_remove("LOCALAPPDATA").env_remove("APPDATA").env_remove("FREEREALMS_SERVER_DATA").env_remove("FREEREALMS_ACCEPT_TERMS");
         command.env("HOME", self.data.join("nobody")).env_remove("XDG_DATA_HOME").env_remove("XDG_CONFIG_HOME");
         command
     }
@@ -131,7 +136,7 @@ impl Host {
         let mut run = Run(command.stdout(log.try_clone().unwrap()).stderr(log).spawn().unwrap());
         self.until("the server to be ready", || {
             assert!(run.0.try_wait().unwrap().is_none(), "run ended: {}", self.said());
-            self.said().contains("Ready on this computer")
+            self.said().contains("  Ready ")
         });
         run
     }
@@ -264,7 +269,7 @@ fn a_host_sets_up_runs_uses_and_stops_a_server() {
     let mut run = host.start();
 
     let status = host.ok(&["status"]);
-    assert!(status.contains("Test Realm is running.") && status.contains("Playing now   0 of 16"), "{status}");
+    assert!(status.contains("Test Realm is running.") && status.contains("Playing now   0 of 40"), "{status}");
     assert!(host.refused(&["run"]).contains("already running"));
     assert!(host.refused(&["backup"]).contains("Stop the server"));
     assert!(host.ok(&["players"]).contains("Nobody is playing"));
@@ -376,6 +381,73 @@ fn a_host_sets_up_runs_uses_and_stops_a_server() {
     let _run = host.start();
     let status = host.ok(&["status"]);
     assert!(status.contains("cheats off") && status.contains("have been used in this world"), "{status}");
+}
+
+#[test]
+fn a_server_for_others_starts_only_after_its_host_accepted_the_terms() {
+    use osfr_tools::operator_terms::{FILE, VERSION};
+    const NOT_ACCEPTED: &str = "Operator terms not accepted: this server was not started.";
+    let host = Host::new("terms");
+    host.setup();
+    let file = host.data.join(FILE);
+    // For this computer alone nothing is asked.
+    drop(host.start());
+    host.until("the servers to stop", || host.ports_are_free());
+    host.ok(&["terms"]);
+    assert!(!file.exists());
+
+    // An address that this computer does not have: what comes after the terms opens no port here.
+    let asks = || {
+        let text = host.ok(&["run"]);
+        assert!(text.contains(NOT_ACCEPTED), "{text}");
+        assert!(fs::read_to_string(&file).unwrap().contains("accepted = false"));
+    };
+    let goes_on = |code: i32, text: String| assert!(code == 1 && text.contains("does not have the address"), "{text}");
+    let friends = ["setup", "--yes", "--friends", "--address", "10.255.255.254"];
+    assert!(host.refused(&friends).contains("does not have the address"));
+    assert!(!file.exists(), "setup never answers or asks in a script");
+    let settings = fs::read(host.data.join("server.conf")).unwrap();
+    asks();
+    asks();
+    assert_eq!(host.call(&["terms"]).0, 3);
+    let (code, text) = host.call(&["status"]);
+    assert!(code == 3 && text.contains("accepts the operator terms first"), "{text}");
+    assert!(host.refused(&["doctor"]).contains("accepts the operator terms first"));
+
+    let accepted = fs::read_to_string(&file).unwrap().replace("accepted = false", "accepted = true");
+    fs::write(&file, &accepted).unwrap();
+    let (code, text) = host.call(&["run"]);
+    goes_on(code, text);
+    // An older version, and a damaged file, ask again.
+    for other in [accepted.replace(&format!("version = {VERSION}"), "version = 2026-12-23"), "yes".into()] {
+        fs::write(&file, other).unwrap();
+        asks();
+    }
+    let typed = |value: &str| {
+        let out = host.command(&["run"]).env("FREEREALMS_ACCEPT_TERMS", value).output().unwrap();
+        (out.status.code().unwrap(), String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr))
+    };
+    let (code, text) = typed("2026-12-23");
+    assert!(code == 0 && text.contains(NOT_ACCEPTED) && text.contains(VERSION), "{text}");
+    let (code, text) = typed(VERSION);
+    goes_on(code, text);
+    assert_eq!(host.ok(&["terms", "accept"]).matches(VERSION).count(), 1);
+    // 0.7.4 refuses a settings file with a line that it does not know.
+    assert_eq!(fs::read(host.data.join("server.conf")).unwrap(), settings);
+}
+
+/// Not on a PC or Mac at home, whose firewall would ask about it: this server listens for everyone.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_public_server_starts_once_the_terms_are_accepted() {
+    let host = Host::new("public");
+    host.setup();
+    // An address of the switched-off 6to4 relays (RFC 7526): nobody has it.
+    host.ok(&["setup", "--yes", "--public", "--address", "192.88.99.1"]);
+    host.ok(&["terms", "accept"]);
+    drop(host.start());
+    assert!(host.said().contains("Ready for the internet"));
+    host.until("the servers to stop", || host.ports_are_free());
 }
 
 #[test]

@@ -32,6 +32,10 @@ A new server is private: only this computer can join. To change that, stop it an
 `setup --public --address YOUR-INTERNET-IP`. Read "Who may join" in the
 [hosting guide](https://github.com/Thomasc33/free-realms-revival/blob/main/docs/Host-from-the-command-line.md) first.
 
+Then accept the [terms for running a server](https://github.com/Thomasc33/free-realms-revival/blob/main/docs/Server-operator-terms.md),
+if you do: `sudo -u free-realms bin/freerealms-server terms` shows them, and `terms accept` accepts them. Until then a server that
+others can reach says so in the log and stops; the service does not try again by itself. That is also so once after the update to 0.8.0.
+
 ## Run
 
 ```sh

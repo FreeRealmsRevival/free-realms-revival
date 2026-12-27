@@ -27,7 +27,15 @@ This always makes a **public** server, for invited players only. For friends on 
    docker compose logs -f
    ```
 
-4. Invite people. Other commands go the same way:
+4. The log shows the [terms for running a server](../Server-operator-terms.md), and the container waits. Read them. If you accept them:
+
+   ```sh
+   docker compose exec server freerealms-server terms accept
+   ```
+
+   The server starts within ten seconds. You can also write `FREEREALMS_ACCEPT_TERMS=` and the date of the version in the file
+   `.env` before you start it.
+5. Invite people. Other commands go the same way:
 
    ```sh
    docker compose exec server freerealms-server invite pip
@@ -68,6 +76,8 @@ docker compose build --pull --no-cache
 docker compose up -d
 docker compose logs -f
 ```
+
+The first start of 0.8.0 waits until you have accepted the terms, as in step 4. Nobody can play until then.
 
 The build takes only a release that our key signed. We do not publish a ready image, and yours must not be published with your `import` folder or
 volume: they hold game files and secret keys.

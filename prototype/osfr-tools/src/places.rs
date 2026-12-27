@@ -29,6 +29,14 @@ pub struct Report {
 pub enum Closed {
     Full { players: u32, places: u32 },
     Busy,
+    /// No new account: there are as many as the host allows.
+    Accounts(u32),
+}
+
+impl Closed {
+    pub fn accounts(most: usize) -> Self {
+        Self::Accounts(u32::try_from(most).unwrap_or(u32::MAX))
+    }
 }
 
 fn file(accounts: &Path) -> PathBuf {
