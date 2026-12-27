@@ -249,6 +249,8 @@ pub struct Desk {
     pub ahead: Option<Vec3>,
     /// Who offers a quest or gives thanks for one, while that is on the screen: the camera looks at them.
     pub speaker: Option<u64>,
+    /// Who offered the last quest: they speak once its card is up.
+    pub offers: Option<u64>,
     /// Whom the player fights here, with how much of their health is left, 0 to 1: a bar floats over them.
     pub foes: HashMap<u64, f32>,
     /// The one whose bar is at the top.
@@ -286,6 +288,7 @@ impl Desk {
             high_buttons: false,
             ahead: None,
             speaker: None,
+            offers: None,
             foes: HashMap::new(),
             boss: None,
             given_up: None,
@@ -306,7 +309,7 @@ impl Desk {
 
     /// Nothing that a feature opened or took outlives the place it was in.
     pub fn leave_place(&mut self) {
-        self.speaker = None;
+        (self.speaker, self.offers) = (None, None);
         self.foes.clear();
         self.boss = None;
         self.screens.clear();
@@ -328,6 +331,7 @@ impl Desk {
         self.stage.marks.retain(|(one, _), _| *one != owner);
         self.stage.shot = self.stage.shot.filter(|(one, _)| *one != owner);
         (self.show_me, self.goals) = (true, false);
+        self.speaker = None;
     }
 
     pub fn say(&mut self, line: impl Into<String>) {

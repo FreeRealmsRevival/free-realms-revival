@@ -212,44 +212,50 @@ fn about(ui: &mut Ui, rect: Rect, quest: &Quest) -> bool {
         ui.line(place, Face::Bold, 12.0, WHITE, word, 1.0);
     }
     ui.two_lines(strip, Face::Title, 17.0, GOLD, quest.name);
-    if quest.open {
-        for goal in quest.goals {
-            let lines = ui.hud.wrap(Face::Bold, 14.0, goal, body.size().x - 14.0);
-            for (line, i) in lines.iter().zip(0..) {
-                let mut row = body.top(GOAL);
-                let dot = row.left(14.0);
-                if i == 0 {
-                    ui.line(dot, Face::Bold, 14.0, GOLD, "-", 0.0);
+    ui.soft = [0.36, 0.52, 0.68, 1.0];
+    // Where it doesn't fit, it can be scrolled under the name.
+    ui.scroll("speech.about", body, about_high(ui, quest, rect.size().x) - RIM - HEAD, |ui, mut body| {
+        if quest.open {
+            for goal in quest.goals {
+                let lines = ui.hud.wrap(Face::Bold, 14.0, goal, body.size().x - 14.0);
+                for (line, i) in lines.iter().zip(0..) {
+                    let mut row = body.top(GOAL);
+                    let dot = row.left(14.0);
+                    if i == 0 {
+                        ui.line(dot, Face::Bold, 14.0, GOLD, "-", 0.0);
+                    }
+                    ui.line(row, Face::Bold, 14.0, WHITE, line, 0.0);
                 }
-                ui.line(row, Face::Bold, 14.0, WHITE, line, 0.0);
             }
         }
-    }
-    let shown = if quest.open { quest.pay.len() } else { quest.pay.len().min(FEW) };
-    for pair in quest.pay[..shown].chunks(FEW) {
-        body.top(3.0);
-        let mut row = body.top(PAY - 3.0);
-        let wide = (row.size().x - 6.0 * (FEW as f32 - 1.0)) / FEW as f32;
-        for part in pair {
-            let mut pill = row.left(wide);
-            row.left(6.0);
-            // The dark pill with a golden rim.
-            ui.hud.rounded(pill, pill.size().y * 0.5, [0.86, 0.72, 0.36, 1.0]);
-            ui.hud.rounded(pill.shrink(1.5), pill.size().y * 0.5, [0.13, 0.25, 0.42, 1.0]);
-            pill.left(6.0);
-            if let Some(icon) = &part.icon {
-                ui.icon(Rect::around(pill.left(26.0).center(), Vec2::splat(26.0)), icon);
+        let shown = if quest.open { quest.pay.len() } else { quest.pay.len().min(FEW) };
+        for pair in quest.pay[..shown].chunks(FEW) {
+            body.top(3.0);
+            let mut row = body.top(PAY - 3.0);
+            let wide = (row.size().x - 6.0 * (FEW as f32 - 1.0)) / FEW as f32;
+            for part in pair {
+                let mut pill = row.left(wide);
+                row.left(6.0);
+                // The dark pill with a golden rim.
+                ui.hud.rounded(pill, pill.size().y * 0.5, [0.86, 0.72, 0.36, 1.0]);
+                ui.hud.rounded(pill.shrink(1.5), pill.size().y * 0.5, [0.13, 0.25, 0.42, 1.0]);
+                pill.left(6.0);
+                if let Some(icon) = &part.icon {
+                    ui.icon(Rect::around(pill.left(26.0).center(), Vec2::splat(26.0)), icon);
+                }
+                pill.left(4.0);
+                pill.right(6.0);
+                ui.two_lines(pill, Face::Bold, 14.0, WHITE, &part.words);
             }
-            pill.left(4.0);
-            pill.right(6.0);
-            ui.two_lines(pill, Face::Bold, 14.0, WHITE, &part.words);
         }
-    }
+    });
     more && ui.touch(rect, word, |_, _| {})
 }
 
 /// So many things that a quest pays show without its details.
 const FEW: usize = 2;
+/// Over and under what is in the panel.
+const RIM: f32 = 13.0;
 const HEAD: f32 = 36.0;
 const GOAL: f32 = 19.0;
 const PAY: f32 = 35.0;
@@ -258,7 +264,7 @@ fn about_high(ui: &Ui, quest: &Quest, wide: f32) -> f32 {
     let rows = |goal: &String| ui.hud.wrap(Face::Bold, 14.0, goal, wide - 18.0 - 14.0).len() as f32 * GOAL;
     let goals = if quest.open { quest.goals.iter().map(rows).sum() } else { 0.0 };
     let pay = if quest.open { quest.pay.len() } else { quest.pay.len().min(FEW) };
-    13.0 + HEAD + goals + pay.div_ceil(FEW) as f32 * PAY
+    RIM + HEAD + goals + pay.div_ceil(FEW) as f32 * PAY
 }
 
 /// Both bubbles with all that is in them, beside the head of who speaks or in the middle.
@@ -294,10 +300,12 @@ pub fn said(ui: &mut Ui, key: &str, said: &Said) -> Option<Press> {
     let panel = said.quest.as_ref().map_or(0.0, |quest| about_high(ui, quest, inner + 8.0) + 6.0);
     let title = if named { 26.0 } else { 0.0 };
     let (above, rows) = (18.0 + OVER + title, said.answers.len() as f32);
+    let least = rows.min(2.0) * ROW + RIMS;
+    let panel = panel.min((size.y + OVER - least - above - LINE).max(RIM + HEAD + PAY));
     let (upper, lower) = (above + words.max(LINE) + panel, rows * ROW + RIMS);
     // Where not all of it fits, the words keep a few lines and the answers two rows; both can be scrolled.
-    let few = upper.min(above + 2.6 * LINE + panel);
-    let lower = lower.min((size.y - few + OVER).max(rows.min(2.0) * ROW + RIMS));
+    let few = upper.min(above + words.clamp(LINE, 2.6 * LINE) + panel);
+    let lower = lower.min((size.y - few + OVER).max(least));
     let upper = upper.min(size.y - lower + OVER);
     let name = Rect::around(vec2(0.0, 0.0), vec2(called, NAMED * 1.2));
     let mut min = vec2(right - wide, safe.center().y - (upper + lower - OVER) * 0.5);

@@ -310,8 +310,7 @@ impl Feature for Talk {
         let name = game.person(with).map_or_else(String::new, |person| person.actor.shown());
         let Some(reply) = reply(packet, &name, undrawn) else { return };
         if talk::QUEST_OFFER.matches(packet) {
-            game.desk.speaker = Some(with);
-            game.cast.speak(with);
+            game.desk.offers = Some(with);
         }
         let asked = self.answered(with, reply == Reply::Close);
         match reply {

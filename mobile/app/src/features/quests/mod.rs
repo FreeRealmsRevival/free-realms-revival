@@ -512,14 +512,18 @@ impl Feature for Quests {
             }
         }
         // Whoever gives thanks is known; who offers was just talked to.
-        match self.cards.front() {
-            Some(Card::End(end)) if self.up => {
-                if game.desk.speaker.replace(end.actor).is_none() {
-                    game.cast.speak(end.actor);
-                }
-            }
-            Some(Card::Offer(_)) => {}
-            _ => game.desk.speaker = None,
+        let who = match self.cards.front().filter(|_| self.up) {
+            Some(Card::End(end)) => Some(end.actor),
+            Some(Card::Offer(_)) => game.desk.offers,
+            _ => None,
+        };
+        if let Some(who) = who.filter(|_| who != game.desk.speaker) {
+            game.cast.speak(who);
+        }
+        game.desk.speaker = who;
+        // The next one, or another talk, takes its place.
+        if self.up || game.desk.talks() {
+            self.leaving = None;
         }
     }
 
