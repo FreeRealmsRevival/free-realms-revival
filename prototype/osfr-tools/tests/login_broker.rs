@@ -779,6 +779,15 @@ fn questions_about_mods_have_a_limit_of_their_own() {
 /// Forged or abandoned handshakes take every slot; a real player still gets in seconds later.
 #[test]
 fn silent_connections_cannot_hold_every_login_slot() {
+    // Its 256 sockets do not fit in the usual limit of a Mac shell, and would starve the other tests.
+    #[cfg(unix)]
+    {
+        let allowed = Command::new("sh").args(["-c", "ulimit -n"]).output().unwrap().stdout;
+        if String::from_utf8_lossy(&allowed).trim().parse().is_ok_and(|files: u32| files < 512) {
+            eprintln!("SKIPPED: this shell allows fewer than 512 open files. Type first: ulimit -n 1024");
+            return;
+        }
+    }
     let server = Server::start(true);
     let started = Instant::now();
     // All of them (`SLOTS` in osfr-login). It takes 32 new connections at once, then 20 a second; clients send again.
