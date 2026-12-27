@@ -62,7 +62,7 @@ function showHome(system, release) {
     return;
   }
   if (system === "mac") {
-    button.textContent = "See all downloads";
+    button.textContent = "Download for Mac";
     note.textContent = "Mac is experimental. We have tried it only on Macs with Apple chips.";
     return;
   }

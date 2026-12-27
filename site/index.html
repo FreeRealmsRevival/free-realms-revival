@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <title>Free Realms Revival (unofficial fan project)</title>
   <meta name="description" content="Play Free Realms again. A free fan project that brings the 2009 family game back to life on your own computer or with friends.">
-  <meta name="theme-color" content="#102a3d">
+  <meta name="theme-color" content="#1583e0">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Free Realms Revival">
   <meta property="og:title" content="Free Realms Revival (unofficial fan project)">
@@ -23,59 +23,110 @@
   <link rel="apple-touch-icon" href="assets/img/touch-icon.png">
   <link rel="preload" href="assets/fonts/LilitaOne-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/home.css">
+  <link rel="preload" href="assets/img/island.webp" as="image" type="image/webp">
   <script src="assets/download.js" defer></script>
-  <script src="assets/scene.js" defer></script>
+  <script src="assets/home.js" type="module"></script>
 </head>
 <body>
+  <div class="sky" aria-hidden="true"></div>
   <a class="skip" href="#main">Skip to the page</a>
   <header class="wrap bar">
-    <img class="vine left" src="assets/img/vine.svg" alt="" width="160" height="40">
-    <img class="vine right" src="assets/img/vine.svg" alt="" width="160" height="40">
-    <a class="brand" href="./"><img src="assets/img/wordmark.svg" alt="Free Realms Revival" width="144" height="48"></a>
-    <nav aria-label="Main">
+    <a class="brand" href="./"><img src="assets/img/wordmark.svg" alt="Free Realms Revival" width="901" height="300"></a>
+    <p class="unofficial"><strong>Unofficial fan project.</strong> Not affiliated with Daybreak Game Company or Sony.</p>
+    <nav class="tabs" aria-label="Main">
       <ul>
-        <li><a class="tab" href="./" aria-current="page">Home</a></li>
-        <li><a class="tab" href="download.html">Download</a></li>
-        <li><a class="tab" href="servers.html">Servers</a></li>
-        <li><a class="tab" href="host.html">Host</a></li>
-        <li><a class="tab" href="safety.html">Stay safe</a></li>
-        <li><a class="tab" href="help.html">Help</a></li>
+        <li><a href="./" aria-current="page">Home</a></li>
+        <li><a href="download.html">Download</a></li>
+        <li><a href="servers.html">Servers</a></li>
+        <li><a href="host.html">Host</a></li>
+        <li><a href="mods.html">Mods</a></li>
+        <li><a href="safety.html">Stay safe</a></li>
+        <li><a href="help.html">Help</a></li>
       </ul>
     </nav>
   </header>
-  <p class="unofficial"><strong>Unofficial fan project.</strong> Not affiliated with Daybreak Game Company or Sony.</p>
   <main id="main" class="wrap">
-    <div class="hero">
-      <h1><img src="assets/img/wordmark.svg" alt="Free Realms Revival" width="901" height="300"></h1>
-      <p class="lead">Free Realms closed in 2014. We are fans bringing it back, for free. Play on your own computer, or with friends.</p>
-      <a class="play" id="download" href="download.html">Download</a>
-      <p class="pill" id="download-note" role="status">For Windows. Linux and Mac are experimental.</p>
-      <p class="pill"><a href="download.html">All downloads</a> and what to expect. About 3 GB to download, 6.5 GB on your disk (about 8 GB on a Mac or on Linux). Stuck? See <a href="help.html">Help</a>.</p>
-    </div>
+    <div class="page">
+      <section class="stage" id="stage" aria-label="Welcome">
+        <!-- The still picture comes first; assets/home.js puts the living island (a drawing made on the spot) over it. -->
+        <div class="space">
+        <img class="poster" src="assets/img/island.webp" alt="A small floating island with a great tree, a house that is a teapot, a duck on a pond, and Sprig, a round green pea with a hat" width="1600" height="1000" fetchpriority="high">
+        <canvas class="island" id="island" aria-hidden="true"></canvas>
+        <p class="burst">Free!<small>No ads,<br>no costs</small></p>
+        </div>
+        <div class="pitch">
+          <h1>Free Realms closed in 2014. We are fans bringing it back.</h1>
+          <a class="play" id="download" href="download.html">Download</a>
+          <!-- Try it in your browser: the demo comes from another branch. When it is there, set its address and take "hidden" away. -->
+          <p id="try" hidden><a class="button blue" href="play/">Try it in your browser</a></p>
+          <p class="note" id="download-note" role="status">For Windows. Linux and Mac are experimental.</p>
+          <p class="note preview"><strong>Early preview.</strong> Parts work, parts do not, and you will find bugs. <a href="#works">What works?</a></p>
+          <p class="note size"><a href="download.html">All downloads</a>. About 3 GB to download, 6.5 GB on your disk (about 8 GB on a Mac or on Linux). Stuck? See <a href="help.html">Help</a>.</p>
+        </div>
+        <p class="bubble" id="bubble" role="status"></p>
+        <p class="loading" id="loading" hidden>Loading the island</p>
+        <div class="tools" id="tools" role="group" aria-label="The island" hidden>
+          <label>Time <input type="range" id="hour" min="0" max="23.98" step="0.02" value="12" aria-label="Time of day on the island"> <output id="hour-now" for="hour">12:00</output></label>
+          <button type="button" id="hour-back" hidden>Realm time</button>
+          <span class="set" role="group" aria-label="Weather">
+          <button type="button" data-weather="clear" aria-pressed="false" aria-label="Clear sky" title="Clear sky"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.500"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M5 19l1.700-1.700M17.300 6.700L19 5"/></svg></button>
+          <button type="button" data-weather="rain" aria-pressed="false" aria-label="Rain" title="Rain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 13a4 4 0 010-8 5 5 0 019.500 1A3.500 3.500 0 0117 13z"/><path d="M8 16.500l-1 3.500M12.500 16.500l-1 3.500M17 16.500L16 20" fill="none"/></svg></button>
+          <button type="button" data-weather="snow" aria-pressed="false" aria-label="Snow" title="Snow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500v19M3.800 7.200l16.400 9.500M20.200 7.200L3.800 16.700M9.500 4L12 6l2.500-2M9.500 20l2.500-2 2.500 2" fill="none"/></svg></button>
+          <button type="button" data-weather="petals" aria-pressed="false" aria-label="Blossom" title="Blossom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-3-3-3-8 0-9.500C15 4 15 9 12 12c3-3 8-2.500 9.500 0-1.500 3-6.500 3-9.500 0 3 3 3 8 0 9.500C9 20 9 15 12 12c-3 3-8 3-9.500 0C4 9 9 9 12 12"/></svg></button>
+          <button type="button" data-weather="leaves" aria-pressed="false" aria-label="Falling leaves" title="Falling leaves"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 3C9 3 4 8 5 17c8 2 15-3 15-14zM4 21c2-5 6-9 10-12" /><path d="M5.500 18.500C8 14 11 11 14.500 8.500" stroke="#c44d00"/></svg></button>
+          </span>
+          <span class="set">
+          <button type="button" data-turn="-0.5" aria-label="Turn the island left" title="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke-width="3.500"/></svg></button>
+          <button type="button" data-turn="0.5" aria-label="Turn the island right" title="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke-width="3.500"/></svg></button>
+          </span>
+          <button type="button" id="sound" aria-pressed="false">Sound</button>
+          <button type="button" id="stop" aria-pressed="false">Pause</button>
+        </div>
+      </section>
 
-    <section class="panel">
-      <h2>See it running</h2>
-      <p>These were taken in the game as it runs today. Press one to see it larger.</p>
-      <ul class="shots">
-        <li><a href="assets/game/friends.webp"><img src="assets/game/friends-small.webp" alt="Five friends on a stone path in Sanctuary, one of them on a dragon" width="640" height="360" loading="lazy"><span>Meet up in Sanctuary</span></a></li>
-        <li><a href="assets/game/dragon.webp"><img src="assets/game/dragon-small.webp" alt="A character riding a dragon with its wings spread" width="640" height="360" loading="lazy"><span>Ride a dragon</span></a></li>
-        <li><a href="assets/game/fight.webp"><img src="assets/game/fight-small.webp" alt="A character fighting a big blue yeti and an ice wolf trainer in the snow" width="640" height="360" loading="lazy"><span>Fight Snognosh</span></a></li>
-        <li><a href="assets/game/race.webp"><img src="assets/game/race-small.webp" alt="A kart boosting along a stone track" width="640" height="360" loading="lazy"><span>Race karts</span></a></li>
-        <li><a href="assets/game/home.webp"><img src="assets/game/home-small.webp" alt="A character and a winged zebra at sunset beside a decorated tree on an island" width="640" height="360" loading="lazy"><span>Decorate your own island</span></a></li>
-        <li><a href="assets/game/phoenix.webp"><img src="assets/game/phoenix-small.webp" alt="A character riding a burning phoenix" width="640" height="360" loading="lazy"><span>Fly a phoenix</span></a></li>
-        <li><a href="assets/game/snowhill.webp"><img src="assets/game/snowhill-small.webp" alt="The village of Snowhill, with snowy roofs and pine trees" width="640" height="360" loading="lazy"><span>Visit Snowhill</span></a></li>
-        <li><a href="assets/game/pet.webp"><img src="assets/game/pet-small.webp" alt="A character with a small winged zebra on the grass" width="640" height="360" loading="lazy"><span>Bring a pet</span></a></li>
-      </ul>
-    </section>
+      <div class="sheet two">
+        <div class="main">
+          <section class="panel orange">
+            <h2>News</h2>
+            <ul class="news">
+              <li><time datetime="2026-12-26">26 December 2026</time><h3><a href="https://github.com/Thomasc33/free-realms-revival/releases/tag/v0.7.3">Version 0.7.3: fewer crashes, tidier battles</a></h3><p>A crash in fights with very many effects is repaired, and battle effects that stayed on the ground now end.</p></li>
+              <li><time datetime="2026-12-26">26 December 2026</time><h3><a href="https://github.com/Thomasc33/free-realms-revival/releases/tag/v0.7.2">Version 0.7.2: easier to play at a friend's</a></h3><p>Give a friend's realm a name of your own, and see how many quests your journal really holds.</p></li>
+              <li><time datetime="2026-12-26">26 December 2026</time><h3><a href="https://github.com/Thomasc33/free-realms-revival/releases/tag/v0.7.0">Version 0.7.0: card duels and six new packs</a></h3><p>Two players can duel at the card table. New to visit: the Lost Property Room and the Bare Hill.</p></li>
+            </ul>
+            <p class="small"><a href="https://github.com/Thomasc33/free-realms-revival/releases">All versions and their notes</a></p>
+          </section>
 
-    <section class="panel">
-      <h2>This is an early preview</h2>
-      <p class="lead">Parts of the game work. Parts do not. You will find bugs.</p>
-      <p>This is what the project's own test notes say. More detail is in the <a href="https://github.com/Thomasc33/free-realms-revival/blob/main/ROADMAP.md">roadmap</a>.</p>
-      <div class="columns">
-        <div class="card">
-          <h3>What works</h3>
-          <ul>
+          <section class="panel" data-needs-script hidden>
+            <h2>Pick a job</h2>
+            <div class="jobs" id="jobs" role="group" aria-label="Jobs"></div>
+            <div class="jobcard" id="job-card" aria-live="polite"></div>
+            <p class="small">Sixteen jobs, and you can change at any time. The hats are ours, for Sprig only. The game has its own clothes.</p>
+          </section>
+
+          <section class="panel green">
+            <h2>See it running</h2>
+            <figure class="viewer" id="viewer"><img src="assets/game/friends.webp" alt="Five friends on a stone path in Sanctuary, one of them on a dragon" width="1280" height="720" loading="lazy"><figcaption aria-live="polite">Meet up in Sanctuary</figcaption></figure>
+            <ul class="shots">
+            <li><a href="assets/game/friends.webp" data-say="Meet up in Sanctuary" aria-current="true"><img src="assets/game/friends-small.webp" alt="Five friends on a stone path in Sanctuary, one of them on a dragon" width="640" height="360" loading="lazy"></a></li>
+            <li><a href="assets/game/dragon.webp" data-say="Ride a dragon"><img src="assets/game/dragon-small.webp" alt="A character riding a dragon with its wings spread" width="640" height="360" loading="lazy"></a></li>
+            <li><a href="assets/game/fight.webp" data-say="Fight Snognosh"><img src="assets/game/fight-small.webp" alt="A character fighting a big blue yeti and an ice wolf trainer in the snow" width="640" height="360" loading="lazy"></a></li>
+            <li><a href="assets/game/race.webp" data-say="Race karts"><img src="assets/game/race-small.webp" alt="A kart boosting along a stone track" width="640" height="360" loading="lazy"></a></li>
+            <li><a href="assets/game/home.webp" data-say="Decorate your own island"><img src="assets/game/home-small.webp" alt="A character and a winged zebra at sunset beside a decorated tree on an island" width="640" height="360" loading="lazy"></a></li>
+            <li><a href="assets/game/phoenix.webp" data-say="Fly a phoenix"><img src="assets/game/phoenix-small.webp" alt="A character riding a burning phoenix" width="640" height="360" loading="lazy"></a></li>
+            <li><a href="assets/game/snowhill.webp" data-say="Visit Snowhill"><img src="assets/game/snowhill-small.webp" alt="The village of Snowhill, with snowy roofs and pine trees" width="640" height="360" loading="lazy"></a></li>
+            <li><a href="assets/game/pet.webp" data-say="Bring a pet"><img src="assets/game/pet-small.webp" alt="A character with a small winged zebra on the grass" width="640" height="360" loading="lazy"></a></li>
+            <li><a class="film" href="assets/game/scenery.mp4" data-say="Look around Sanctuary (film without sound)"><img src="assets/game/scenery.webp" alt="Film: the trees and houses of Sanctuary" width="640" height="360" loading="lazy"></a></li>
+            </ul>
+            <p class="small">All of these were taken in the game as it runs today.</p>
+          </section>
+
+          <section class="panel purple book" id="book">
+            <h2>The honest book</h2>
+            <p>What the project's own test notes say, good and bad. More detail is in the <a href="https://github.com/Thomasc33/free-realms-revival/blob/main/ROADMAP.md">roadmap</a>.</p>
+            <div class="leaf" id="works" data-tab="What works">
+              <h3>What works</h3>
+              <ul>
             <li>Make a character and step into the world.</li>
             <li>Follow quests. 1,195 are switched on, from the opening story to the job lines. 87 of them come only with a season or an event.</li>
             <li>Travel by warpstone.</li>
@@ -91,10 +142,10 @@
             <li>Enter more than 100 dungeons and battles. A test program that cannot be hurt finished them all. That shows they can be finished, not that they are fair. In the real game, our AI testers have played only some.</li>
             <li>Make friends, groups and guilds, and trade. Most of this was tried only with test players.</li>
           </ul>
-        </div>
-        <div class="card">
-          <h3>What is missing or rough</h3>
-          <ul>
+            </div>
+            <div class="leaf" id="rough" data-tab="Missing or rough">
+              <h3>What is missing or rough</h3>
+              <ul>
             <li>These are not in this version: duels between players outside the card game, leaderboards, card tournaments, farming on your own lot, Treasure War, the racing tutorial and the Pet Trainer job. The original game removed that job in 2009.</li>
             <li>About 50 of the 331 achievements cannot be earned yet. The game does not show those.</li>
             <li>Seven of the 31 house lots are closed.</li>
@@ -105,38 +156,19 @@
             <li>The original server is lost. Many rewards, prices and lines are our best guess.</li>
             <li>It is quiet. In your own world you are alone until friends join.</li>
           </ul>
-        </div>
-      </div>
-    </section>
-
-    <div class="columns">
-      <section class="panel">
-        <h2>How it works</h2>
-        <ol>
+            </div>
+            <div class="leaf" id="start" data-tab="How to start">
+              <h3>How to start</h3>
+              <ol>
           <li><strong>Get the launcher.</strong> It is a small program that sets everything up.</li>
           <li><strong>Let it fetch the game.</strong> It downloads about 3 GB, and about 0.7 GB more when you play for the first time. With a 50 Mbit/s connection that takes about 10 minutes together. It needs about 6.5 GB on your disk, or about 8 GB on a Mac or on Linux.</li>
           <li><strong>Press Play.</strong> The world runs on your own computer. No one else is needed.</li>
         </ol>
-      </section>
-      <section class="panel">
-        <h2>Play together</h2>
-        <p>You can <a href="host.html">host a world for your friends</a>, or look at the <a href="servers.html">list of servers</a> that other players run.</p>
-        <p>Those servers belong to strangers, not to us. Please read <a href="safety.html">how to stay safe</a> first. If you are a kid, read it with a grown-up.</p>
-      </section>
-    </div>
-
-    <section class="panel" id="phone">
-      <h2>iPhone and iPad</h2>
-      <p>There is no phone app to download. A first version for iPhone and iPad exists. It is in a small private test through Apple's TestFlight, by invitation only. <a href="download.html#phone">More about the test</a>.</p>
-      <p>The Android version has run only in an emulator, a pretend phone on a computer. The source code of both is <a href="https://github.com/Thomasc33/free-realms-revival/tree/main/mobile">on GitHub</a>.</p>
-    </section>
-
-    <section class="panel">
-      <h2>Make it your own</h2>
-      <p>Mods give the game new pictures and sounds, or change the rules of your own world. You need no programming, and the game's own files stay as they are.</p>
-      <p><a href="https://github.com/Thomasc33/free-realms-revival/blob/main/docs/Modding.md">Read how to make and use mods</a>. There is an example to copy.</p>
-      <p>The launcher's Mods page also has 15 extra packs made by this project. They are not part of the original game. Press <strong>Get</strong> on the ones you like.</p>
-      <ul>
+            </div>
+            <div class="leaf" id="packs" data-tab="Extra packs">
+              <h3>Extra packs</h3>
+              <p>The launcher's Mods page has 15 packs made by this project. They are not part of the original game. Press <strong>Get</strong> on the ones you like. <a href="mods.html">See them all</a>.</p>
+              <ul>
         <li><strong>New looks for Sanctuary:</strong> Painted Sanctuary, Snow Day in Sanctuary, Sanctuary Goes Sweet and Sanctuary in High Detail. Use one at a time.</li>
         <li><strong>New loading pictures:</strong> Postcards from Sanctuary.</li>
         <li><strong>New places:</strong> The Lost Property Room and The Bare Hill, a small island.</li>
@@ -145,7 +177,69 @@
         <li><strong>Something every day:</strong> Lively Days, with five small events and a Fun Board.</li>
         <li><strong>For other packs to use:</strong> Things from the Attic.</li>
       </ul>
-    </section>
+            </div>
+          </section>
+        </div>
+
+        <div class="side">
+          <section class="panel teal" data-needs-script hidden>
+            <h2>Today in the realm</h2>
+            <div class="clock"><span class="dial" id="dial" aria-hidden="true"></span><p><strong id="realm-time">12:00</strong> is the time in the game. One day there takes three hours here.</p></div>
+            <ul class="events" id="events"></ul>
+            <p id="no-event" hidden>No event today. The roads are quiet.</p>
+            <p class="small" id="next-event"></p>
+          </section>
+
+          <section class="panel purple" data-needs-script hidden>
+            <h2>Lost property</h2>
+            <p>Seven things got lost on the island. Can you find them? <strong id="lost-count" role="status">0 of 7 found</strong></p>
+            <ul class="shelf" id="shelf"></ul>
+            <p class="small" id="lost-note" role="status">Press a shadow for a hint.</p>
+          </section>
+
+          <section class="panel pink" data-needs-script hidden>
+            <h2>Quick poll</h2>
+            <form class="poll" id="poll">
+              <fieldset>
+                <legend>What do you do first?</legend>
+                <label><input type="radio" name="first" value="quest"> Follow the first quest</label>
+                <label><input type="radio" name="first" value="kart"> Race a kart</label>
+                <label><input type="radio" name="first" value="fish"> Go fishing</label>
+                <label><input type="radio" name="first" value="home"> Move furniture</label>
+                <label><input type="radio" name="first" value="dance"> Dance in the street</label>
+              </fieldset>
+              <button class="vote" type="submit">Vote!</button>
+            </form>
+            <p class="answer" id="poll-answer" role="status" hidden></p>
+          </section>
+
+          <section class="panel">
+            <h2>Play together</h2>
+            <p>You can <a href="host.html">host a world for your friends</a>, or look at the <a href="servers.html">list of servers</a> that other players run.</p>
+            <p>Those servers belong to strangers, not to us. Please read <a href="safety.html">how to stay safe</a> first. If you are a kid, read it with a grown-up.</p>
+          </section>
+
+          <section class="panel green">
+            <h2>Make it your own</h2>
+            <p>Mods give the game new pictures and sounds, or change the rules of your own world. You need no programming, and the game's own files stay as they are.</p>
+            <p><a href="mods.html">Mods and packs</a></p>
+          </section>
+
+          <section class="panel teal" id="phone">
+            <h2>iPhone and iPad</h2>
+            <p>There is no phone app to download. A first version for iPhone and iPad exists. It is in a small private test through Apple's TestFlight, by invitation only. <a href="download.html#phone">More about the test</a>.</p>
+            <p>The Android version has run only in an emulator, a pretend phone on a computer. The source code of both is <a href="https://github.com/Thomasc33/free-realms-revival/tree/main/mobile">on GitHub</a>.</p>
+          </section>
+
+          <ul class="stickers">
+            <li><img src="assets/img/sticker-fans.svg" alt="Made by fans" width="88" height="31"></li>
+            <li><img src="assets/img/sticker-cookies.svg" alt="No cookies" width="88" height="31"></li>
+            <li><a href="https://github.com/Thomasc33/free-realms-revival"><img src="assets/img/sticker-source.svg" alt="Open source, on GitHub" width="88" height="31"></a></li>
+            <li><img src="assets/img/sticker-size.svg" alt="Best at any size" width="88" height="31"></li>
+          </ul>
+        </div>
+      </div>
+    </div>
   </main>
   <footer>
     <div class="wrap">
@@ -157,7 +251,7 @@
         <li><a href="https://github.com/Thomasc33/free-realms-revival/blob/main/LICENSE">License (AGPL 3.0)</a></li>
         <li><a href="assets/fonts/LilitaOne-OFL.txt">Font license</a></li>
       </ul>
-      <p>Free Realms Revival is an unofficial fan project, not affiliated with Daybreak Game Company or Sony. Free Realms and its art belong to their owners. The scenery and screenshots on this site were taken in the game. The buttons, frames and lettering are our own drawings.</p>
+      <p>Free Realms Revival is an unofficial fan project, not affiliated with Daybreak Game Company or Sony. Free Realms and its art belong to their owners. The scenery and screenshots on this site were taken in the game. The island, Sprig, the buttons and the lettering are our own work.</p>
       <p>This site has no ads, cookies or trackers.</p>
     </div>
   </footer>
