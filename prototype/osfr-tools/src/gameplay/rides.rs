@@ -588,7 +588,7 @@ impl Gameplay {
             // T488: a grooming session that times out plays its dry-off animation for the viewers.
             out.nearby.extend(care.nearby);
             if let Err(error) = self.pet_care_quest_events(&mut out) {
-                npc_event(json!({"event": "pet_care_quest_refused", "reason": error.to_string()}));
+                npc_event(serde_json::json!({"event": "pet_care_quest_refused", "reason": error.to_string()}));
             }
         } else if !self.pets.has_treasure() && !out.changed {
             return (!out.replies.is_empty()).then_some(out);
