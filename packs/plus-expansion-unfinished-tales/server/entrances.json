@@ -33,6 +33,38 @@
    ]
   },
   {
+   "id": "plus_expansion_unfinished_tales_201",
+   "kind": "starter",
+   "title": "First We Bonk",
+   "guid": 9790200220,
+   "encounter_id": 3530251,
+   "name": "Queen Verda",
+   "name_id": 7480803,
+   "model_id": 408,
+   "scale": 1.0,
+   "at": [
+    -440,
+    0.4,
+    1290
+   ],
+   "heading": 0.0,
+   "roam": 0,
+   "fight": 3530201,
+   "scene": "sg_random_encounter_treefort",
+   "quest_gate": {
+    "quest": 4120204,
+    "objectives": [
+     1
+    ]
+   },
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. The person who opens the battle, in a place chosen by us."
+    }
+   ]
+  },
+  {
    "id": "plus_expansion_unfinished_tales_301",
    "kind": "starter",
    "title": "The King of Slush",

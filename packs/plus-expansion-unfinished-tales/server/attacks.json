@@ -10,6 +10,15 @@
    "land_effect": 15194,
    "note": "(R) The Unfinished Tales: the clerk's inkwell lands where the player stood. Timing and size chosen by us; the effect is the client's."
   },
+  "tales_queen_jump": {
+   "kind": "burst",
+   "at": "self",
+   "radius": 5,
+   "hit": 1.2,
+   "windup_ms": 500,
+   "land_effect": 5336,
+   "note": "(R) The Unfinished Tales: Queen Verda lands with both feet. Timing and size chosen by us; the effect is the client's, as verda_fall has it."
+  },
   "tales_slush": {
    "kind": "burst",
    "at": "target",

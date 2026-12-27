@@ -665,6 +665,573 @@
    "enabled": true
   },
   {
+   "id": 4120201,
+   "title_string_id": 7420100,
+   "giver_npc_id": 9500003821,
+   "prerequisite_quest_ids": [
+    3955186,
+    3953153
+   ],
+   "objectives": [
+    {
+     "kind": "talk_to_npc",
+     "id": 1,
+     "text_string_id": 7420104,
+     "npc_id": 9500000954,
+     "lines": [
+      {
+       "text_id": 7420105,
+       "response_text_id": 7420106
+      },
+      {
+       "text_id": 7420107,
+       "choices": [
+        {
+         "response_text_id": 7420108,
+         "then": [
+          {
+           "text_id": 7420109,
+           "response_text_id": 7420110
+          }
+         ]
+        },
+        {
+         "response_text_id": 7420111,
+         "then": [
+          {
+           "text_id": 7420112,
+           "response_text_id": 7420113
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "complete_after_dialogue": true,
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+      }
+     ]
+    },
+    {
+     "kind": "talk_to_npc",
+     "id": 2,
+     "text_string_id": 7420114,
+     "npc_id": 9500000958,
+     "lines": [
+      {
+       "text_id": 7420115,
+       "response_text_id": 7420116
+      },
+      {
+       "text_id": 7420117,
+       "choices": [
+        {
+         "response_text_id": 7420118,
+         "then": [
+          {
+           "text_id": 7420119,
+           "response_text_id": 7420120
+          }
+         ]
+        },
+        {
+         "response_text_id": 7420121,
+         "then": [
+          {
+           "text_id": 7420122,
+           "response_text_id": 7420123
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "text_id": 7420124,
+       "response_text_id": 7420125
+      }
+     ],
+     "complete_after_dialogue": true,
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+      }
+     ]
+    },
+    {
+     "kind": "talk_to_npc",
+     "id": 3,
+     "text_string_id": 7420126,
+     "npc_id": 9500003821,
+     "lines": [
+      {
+       "text_id": 7420127,
+       "response_text_id": 7420128
+      }
+     ],
+     "complete_after_dialogue": true,
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+      }
+     ]
+    }
+   ],
+   "description_string_id": 7420101,
+   "intro_text_string_id": 7420102,
+   "end_text_string_id": 7420103,
+   "rewards": [
+    {
+     "coins": 5,
+     "items": [],
+     "job_xp": {
+      "0": 75
+     },
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. Coins and stars stay within what the original pays for quests of this level."
+      }
+     ]
+    }
+   ],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": 4120202,
+   "title_string_id": 7420200,
+   "giver_npc_id": 9500003821,
+   "prerequisite_quest_ids": [
+    4120201
+   ],
+   "objectives": [
+    {
+     "kind": "talk_to_npc",
+     "id": 1,
+     "text_string_id": 7420204,
+     "npc_id": 9000000027,
+     "lines": [
+      {
+       "text_id": 7420205,
+       "response_text_id": 7420206
+      },
+      {
+       "text_id": 7420207,
+       "choices": [
+        {
+         "response_text_id": 7420208,
+         "then": [
+          {
+           "text_id": 7420209,
+           "response_text_id": 7420210
+          }
+         ]
+        },
+        {
+         "response_text_id": 7420211,
+         "then": [
+          {
+           "text_id": 7420212,
+           "response_text_id": 7420213
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "text_id": 7420214,
+       "response_text_id": 7420215
+      },
+      {
+       "text_id": 7420216,
+       "response_text_id": 7420217
+      }
+     ],
+     "complete_after_dialogue": true,
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+      }
+     ]
+    },
+    {
+     "kind": "collect_node",
+     "id": 2,
+     "text_string_id": 7420218,
+     "node_type": "plus-expansion-unfinished-tales-stamp",
+     "quantity": 5,
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+      }
+     ]
+    },
+    {
+     "kind": "talk_to_npc",
+     "id": 3,
+     "text_string_id": 7420219,
+     "npc_id": 9500003821,
+     "lines": [
+      {
+       "text_id": 7420220,
+       "response_text_id": 7420221
+      },
+      {
+       "text_id": 7420222,
+       "choices": [
+        {
+         "response_text_id": 7420223,
+         "then": [
+          {
+           "text_id": 7420224,
+           "response_text_id": 7420225
+          }
+         ]
+        },
+        {
+         "response_text_id": 7420226,
+         "then": [
+          {
+           "text_id": 7420227,
+           "response_text_id": 7420228
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "complete_after_dialogue": true,
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+      }
+     ]
+    }
+   ],
+   "description_string_id": 7420201,
+   "intro_text_string_id": 7420202,
+   "end_text_string_id": 7420203,
+   "rewards": [
+    {
+     "coins": 10,
+     "items": [],
+     "job_xp": {
+      "0": 75
+     },
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. Coins and stars stay within what the original pays for quests of this level."
+      }
+     ]
+    }
+   ],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": 4120203,
+   "title_string_id": 7420300,
+   "giver_npc_id": 9500003821,
+   "prerequisite_quest_ids": [
+    4120202
+   ],
+   "objectives": [
+    {
+     "kind": "talk_to_npc",
+     "id": 1,
+     "text_string_id": 7420304,
+     "npc_id": 9500000909,
+     "lines": [
+      {
+       "text_id": 7420305,
+       "response_text_id": 7420306
+      },
+      {
+       "text_id": 7420307,
+       "choices": [
+        {
+         "response_text_id": 7420308,
+         "then": [
+          {
+           "text_id": 7420309,
+           "response_text_id": 7420310
+          }
+         ]
+        },
+        {
+         "response_text_id": 7420311,
+         "then": [
+          {
+           "text_id": 7420312,
+           "response_text_id": 7420313
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "text_id": 7420314,
+       "response_text_id": 7420315
+      }
+     ],
+     "complete_after_dialogue": true,
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+      }
+     ]
+    },
+    {
+     "kind": "talk_to_npc",
+     "id": 2,
+     "text_string_id": 7420316,
+     "npc_id": 9500000958,
+     "lines": [
+      {
+       "text_id": 7420317,
+       "response_text_id": 7420318
+      },
+      {
+       "text_id": 7420319,
+       "choices": [
+        {
+         "response_text_id": 7420320,
+         "then": [
+          {
+           "text_id": 7420321,
+           "response_text_id": 7420322
+          }
+         ]
+        },
+        {
+         "response_text_id": 7420323,
+         "then": [
+          {
+           "text_id": 7420324,
+           "response_text_id": 7420325
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "complete_after_dialogue": true,
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+      }
+     ]
+    },
+    {
+     "kind": "talk_to_npc",
+     "id": 3,
+     "text_string_id": 7420326,
+     "npc_id": 9500003821,
+     "lines": [
+      {
+       "text_id": 7420327,
+       "response_text_id": 7420328
+      }
+     ],
+     "complete_after_dialogue": true,
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+      }
+     ]
+    }
+   ],
+   "description_string_id": 7420301,
+   "intro_text_string_id": 7420302,
+   "end_text_string_id": 7420303,
+   "rewards": [
+    {
+     "coins": 10,
+     "items": [],
+     "job_xp": {
+      "0": 75
+     },
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. Coins and stars stay within what the original pays for quests of this level."
+      }
+     ]
+    }
+   ],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": 4120204,
+   "title_string_id": 7420400,
+   "giver_npc_id": 9500003821,
+   "prerequisite_quest_ids": [
+    4120203
+   ],
+   "objectives": [
+    {
+     "kind": "complete_dungeon",
+     "id": 1,
+     "text_string_id": 7420404,
+     "encounter_id": 3530201,
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+      }
+     ]
+    },
+    {
+     "kind": "talk_to_npc",
+     "id": 2,
+     "text_string_id": 7420405,
+     "npc_id": 9500000954,
+     "lines": [
+      {
+       "text_id": 7420406,
+       "response_text_id": 7420407
+      },
+      {
+       "text_id": 7420408,
+       "choices": [
+        {
+         "response_text_id": 7420409,
+         "then": [
+          {
+           "text_id": 7420410,
+           "response_text_id": 7420411
+          }
+         ]
+        },
+        {
+         "response_text_id": 7420412,
+         "then": [
+          {
+           "text_id": 7420413,
+           "response_text_id": 7420414
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "complete_after_dialogue": true,
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+      }
+     ]
+    },
+    {
+     "kind": "talk_to_npc",
+     "id": 3,
+     "text_string_id": 7420415,
+     "npc_id": 9500003821,
+     "lines": [
+      {
+       "text_id": 7420416,
+       "response_text_id": 7420417
+      },
+      {
+       "text_id": 7420418,
+       "choices": [
+        {
+         "response_text_id": 7420419,
+         "then": [
+          {
+           "text_id": 7420420,
+           "response_text_id": 7420421
+          }
+         ]
+        },
+        {
+         "response_text_id": 7420422,
+         "then": [
+          {
+           "text_id": 7420423,
+           "response_text_id": 7420424
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "complete_after_dialogue": true,
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+      }
+     ]
+    }
+   ],
+   "description_string_id": 7420401,
+   "intro_text_string_id": 7420402,
+   "end_text_string_id": 7420403,
+   "rewards": [
+    {
+     "coins": 25,
+     "items": [
+      {
+       "definition_id": 3530290,
+       "count": 1,
+       "source": [
+        {
+         "kind": "reconstructed",
+         "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+        }
+       ]
+      }
+     ],
+     "job_xp": {
+      "0": 150
+     },
+     "source": [
+      {
+       "kind": "reconstructed",
+       "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. Coins and stars stay within what the original pays for quests of this level."
+      }
+     ]
+    }
+   ],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+    }
+   ],
+   "enabled": true
+  },
+  {
    "id": 4120301,
    "title_string_id": 7430100,
    "giver_npc_id": 9000000143,

@@ -1,6 +1,30 @@
 {
  "node_types": [
   {
+   "key": "plus-expansion-unfinished-tales-stamp",
+   "name": "Letter with a Stamp",
+   "name_id": 7480800,
+   "model_id": 585,
+   "scale": 1.0,
+   "composite_effect_id": 5386,
+   "interact_range": 6,
+   "cursor_id": 17,
+   "hide_nameplate": false,
+   "notifications": [
+    {
+     "image_id": 6,
+     "name_id": 7480800,
+     "hide_overhead": true
+    }
+   ],
+   "placement_y_offset": 0.0,
+   "drop_table": [],
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
    "key": "plus-expansion-unfinished-tales-splinter",
    "name": "Black Splinter",
    "name_id": 7481200,
@@ -195,6 +219,17 @@
  ],
  "pools": [
   {
+   "key": "plus-expansion-unfinished-tales-stamp",
+   "node_type": "plus-expansion-unfinished-tales-stamp",
+   "zone_definition_id": 1,
+   "max_active_nodes": 6,
+   "respawn_seconds": 30,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
    "key": "plus-expansion-unfinished-tales-splinter",
    "node_type": "plus-expansion-unfinished-tales-splinter",
    "zone_definition_id": 1,
@@ -284,6 +319,96 @@
   }
  ],
  "spawns": [
+  {
+   "id": 3530260,
+   "pool_key": "plus-expansion-unfinished-tales-stamp",
+   "zone_definition_id": 1,
+   "position": [
+    -540,
+    1.2,
+    1300
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530261,
+   "pool_key": "plus-expansion-unfinished-tales-stamp",
+   "zone_definition_id": 1,
+   "position": [
+    -520,
+    0.3,
+    1290
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530262,
+   "pool_key": "plus-expansion-unfinished-tales-stamp",
+   "zone_definition_id": 1,
+   "position": [
+    -530,
+    0.4,
+    1320
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530263,
+   "pool_key": "plus-expansion-unfinished-tales-stamp",
+   "zone_definition_id": 1,
+   "position": [
+    -560,
+    0.4,
+    1310
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530264,
+   "pool_key": "plus-expansion-unfinished-tales-stamp",
+   "zone_definition_id": 1,
+   "position": [
+    -460,
+    0.8,
+    1290
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530265,
+   "pool_key": "plus-expansion-unfinished-tales-stamp",
+   "zone_definition_id": 1,
+   "position": [
+    -470,
+    -0.1,
+    1320
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
   {
    "id": 3530360,
    "pool_key": "plus-expansion-unfinished-tales-splinter",
