@@ -9526,6 +9526,122 @@
         "name_id": "Global.Text 407343.",
         "drop_table": "(R) Personal quest interaction; no inventory drop."
       }
+    },
+    {
+      "key": "quest-lucky-gold-pot-1",
+      "name": "Lucky's Golden Pot O' Coins",
+      "name_id": 5100518,
+      "model_id": 4212,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "texture_alias": "gold",
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "model_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "scale": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "composite_effect_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "interact_range": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "cursor_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "hide_nameplate": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "placement_y_offset": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "texture_alias": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "name": "Global.Text 5100518.",
+        "name_id": "Global.Text 5100518.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-lucky-gold-pot-2",
+      "name": "Lucky's Golden Pot O' Coins",
+      "name_id": 5100518,
+      "model_id": 4212,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "texture_alias": "gold",
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "model_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "scale": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "composite_effect_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "interact_range": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "cursor_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "hide_nameplate": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "placement_y_offset": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "texture_alias": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "name": "Global.Text 5100518.",
+        "name_id": "Global.Text 5100518.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-lucky-gold-pot-3",
+      "name": "Lucky's Golden Pot O' Coins",
+      "name_id": 5100518,
+      "model_id": 4212,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "texture_alias": "gold",
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "model_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "scale": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "composite_effect_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "interact_range": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "cursor_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "hide_nameplate": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "placement_y_offset": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "texture_alias": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "name": "Global.Text 5100518.",
+        "name_id": "Global.Text 5100518.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-lucky-gold-pot-4",
+      "name": "Lucky's Golden Pot O' Coins",
+      "name_id": 5100518,
+      "model_id": 4212,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "texture_alias": "gold",
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "model_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "scale": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "composite_effect_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "interact_range": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "cursor_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "hide_nameplate": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "placement_y_offset": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "texture_alias": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "name": "Global.Text 5100518.",
+        "name_id": "Global.Text 5100518.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
     }
   ],
   "pools": [
@@ -14932,6 +15048,66 @@
         "zone_definition_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
         "node_type": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
         "max_active_nodes": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-lucky-gold-pot-1",
+      "node_type": "quest-lucky-gold-pot-1",
+      "zone_definition_id": 1,
+      "max_active_nodes": 4,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "zone_definition_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "node_type": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "max_active_nodes": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-lucky-gold-pot-2",
+      "node_type": "quest-lucky-gold-pot-2",
+      "zone_definition_id": 1,
+      "max_active_nodes": 4,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "zone_definition_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "node_type": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "max_active_nodes": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-lucky-gold-pot-3",
+      "node_type": "quest-lucky-gold-pot-3",
+      "zone_definition_id": 1,
+      "max_active_nodes": 4,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "zone_definition_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "node_type": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "max_active_nodes": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-lucky-gold-pot-4",
+      "node_type": "quest-lucky-gold-pot-4",
+      "zone_definition_id": 1,
+      "max_active_nodes": 4,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "zone_definition_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "node_type": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "max_active_nodes": "(R) Quest 3000058: one of Lucky's golden pots.",
         "respawn_seconds": "(R) As the other personal quest nodes."
       }
     }
@@ -35649,6 +35825,310 @@
         "heading": "(R) Chosen.",
         "zone_definition_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only."
       }
+    },
+    {
+      "id": 101387,
+      "pool_key": "quest-lucky-gold-pot-1",
+      "zone_definition_id": 1,
+      "position": [
+        -1202.7,
+        -36.89,
+        -451.8
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Merry Vale, behind a tree; the page says behind the tree in the field where players trade. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101388,
+      "pool_key": "quest-lucky-gold-pot-1",
+      "zone_definition_id": 1,
+      "position": [
+        -1202,
+        -14.27,
+        150
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Sanctuary, by the clothes shop on the Pixiewood Hills side; the page says right of the costume shop. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101389,
+      "pool_key": "quest-lucky-gold-pot-1",
+      "zone_definition_id": 1,
+      "position": [
+        15.5,
+        39.08,
+        1006
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Shrouded Glade, behind the tree in front of the pet center, next to Twiggi. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101390,
+      "pool_key": "quest-lucky-gold-pot-1",
+      "zone_definition_id": 1,
+      "position": [
+        -732.6,
+        4.08,
+        -1205.4
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Seaside, west end of Bacala's house. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000055: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101391,
+      "pool_key": "quest-lucky-gold-pot-2",
+      "zone_definition_id": 1,
+      "position": [
+        -2128.3,
+        -32.29,
+        1022
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Blackspore Swamp, west of the warpstone against the mountain wall. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101392,
+      "pool_key": "quest-lucky-gold-pot-2",
+      "zone_definition_id": 1,
+      "position": [
+        318,
+        27.2,
+        508
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Snowhill, the small hill east of the stage. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101393,
+      "pool_key": "quest-lucky-gold-pot-2",
+      "zone_definition_id": 1,
+      "position": [
+        -68.3,
+        40.48,
+        -455.3
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Wugachug, a nook in the hill near the warpstone. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101394,
+      "pool_key": "quest-lucky-gold-pot-2",
+      "zone_definition_id": 1,
+      "position": [
+        58,
+        -30.3,
+        2816
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Briarheart, between the tunnel and the fort. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000056: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101395,
+      "pool_key": "quest-lucky-gold-pot-3",
+      "zone_definition_id": 1,
+      "position": [
+        109,
+        34.0,
+        -370
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Wugachug, behind Shifty the Shuffler. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101396,
+      "pool_key": "quest-lucky-gold-pot-3",
+      "zone_definition_id": 1,
+      "position": [
+        -233.7,
+        -25.11,
+        -1153.8
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Seaside, north end of the fishermen's shanties behind Heddy Heathcliff's house. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101397,
+      "pool_key": "quest-lucky-gold-pot-3",
+      "zone_definition_id": 1,
+      "position": [
+        -1080,
+        4.3,
+        300
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Sanctuary, around the side of the Royal Palace. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101398,
+      "pool_key": "quest-lucky-gold-pot-3",
+      "zone_definition_id": 1,
+      "position": [
+        -400,
+        -53.0,
+        2098
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Bristlewood, in the vines around the Briar Patch gate. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000057: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101399,
+      "pool_key": "quest-lucky-gold-pot-4",
+      "zone_definition_id": 1,
+      "position": [
+        -2106.6,
+        -31.9,
+        1139
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Blackspore Swamp, by the ghost pet cemetery. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101400,
+      "pool_key": "quest-lucky-gold-pot-4",
+      "zone_definition_id": 1,
+      "position": [
+        -181.3,
+        -5.21,
+        252
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Snowhill, left of the soccer field behind a root of the tree. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101401,
+      "pool_key": "quest-lucky-gold-pot-4",
+      "zone_definition_id": 1,
+      "position": [
+        -1036,
+        -30.3,
+        -577
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Merry Vale, far behind the cooking table, under a root of a large tree. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
+    },
+    {
+      "id": 101402,
+      "pool_key": "quest-lucky-gold-pot-4",
+      "zone_definition_id": 1,
+      "position": [
+        103,
+        69.05,
+        1226
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "Fandom wiki Saint Patrick's rev 49116: Shrouded Glade, at the left side of the Druid Academy. (R) No position is recorded; the spot is chosen by the landmark.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3000058: one of Lucky's golden pots.",
+        "live_event": "EV live_event saint_patricks: found only on Lucky's four quests"
+      },
+      "live_event": "saint_patricks"
     }
   ]
 }

@@ -6237,8 +6237,65 @@
       "title_string_id": 5100412,
       "giver_npc_id": 9000000134,
       "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5100435,
+          "node_type": "quest-lucky-gold-pot-1",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100435, 5100413: one of his golden pots."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Four pots stand; any one will do."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5100449,
+          "npc_id": 9000000134,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100449."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 911051,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Fandom wiki Saint Patrick's rev 49116: Lucky's Green Clover is one of the four rewards."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Which quest gave which is not recorded; the pot comes last because 5100426 calls it a prized possession."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fandom wiki Saint Patrick's rev 49116: four rewards, one a quest."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -6262,42 +6319,113 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
         },
         {
           "kind": "wiki",
           "evidence": "Event quest: offered only while event saint_patricks runs; event_calendar.json event saint_patricks's quest list (scripts/quest_fidelity.py)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100411 to 5100414: offer, title, summary and ending."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The pots show without the hat on. The original let the next search start a day later; here the four follow at once, so a player who comes on the last day still gets all of them."
         }
       ],
       "description_string_id": 5100413,
       "intro_text_string_id": 5100411,
       "end_text_string_id": 5100414,
-      "enabled": false,
-      "live_event": "saint_patricks"
+      "enabled": true,
+      "live_event": "saint_patricks",
+      "acceptance": {
+        "items": [
+          {
+            "definition_id": 911048,
+            "count": 1,
+            "source": [
+              {
+                "kind": "client",
+                "evidence": "Global.Text 5100470: tell me when you are ready and I will give you the hat; item name 5100527, 5100528."
+              }
+            ]
+          }
+        ],
+        "source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 5100411: put on the lucky hat I gave ya."
+          }
+        ]
+      }
     },
     {
       "id": 3000056,
       "title_string_id": 5100416,
       "giver_npc_id": 9000000134,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "prerequisite_quest_ids": [
+        3000055
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5100439,
+          "node_type": "quest-lucky-gold-pot-2",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100439, 5100417: one of his golden pots."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Four pots stand; any one will do."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5100451,
+          "npc_id": 9000000134,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100451."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 911049,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Fandom wiki Saint Patrick's rev 49116: Lucky's Clover Shirt is one of the four rewards."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Which quest gave which is not recorded; the pot comes last because 5100426 calls it a prized possession."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fandom wiki Saint Patrick's rev 49116: four rewards, one a quest."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "wiki",
@@ -6321,42 +6449,93 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
         },
         {
           "kind": "wiki",
           "evidence": "Event quest: offered only while event saint_patricks runs; event_calendar.json event saint_patricks's quest list (scripts/quest_fidelity.py)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100415 to 5100418: offer, title, summary and ending."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The pots show without the hat on. The original let the next search start a day later; here the four follow at once, so a player who comes on the last day still gets all of them."
         }
       ],
       "description_string_id": 5100417,
       "intro_text_string_id": 5100415,
       "end_text_string_id": 5100418,
-      "enabled": false,
+      "enabled": true,
       "live_event": "saint_patricks"
     },
     {
       "id": 3000057,
       "title_string_id": 5100420,
       "giver_npc_id": 9000000134,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "prerequisite_quest_ids": [
+        3000056
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5100443,
+          "node_type": "quest-lucky-gold-pot-3",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100443, 5100421: one of his golden pots."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Four pots stand; any one will do."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5100453,
+          "npc_id": 9000000134,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100453."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 911050,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Fandom wiki Saint Patrick's rev 49116: Lucky's Green Jacket is one of the four rewards."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Which quest gave which is not recorded; the pot comes last because 5100426 calls it a prized possession."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fandom wiki Saint Patrick's rev 49116: four rewards, one a quest."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -6376,58 +6555,89 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
         },
         {
           "kind": "wiki",
           "evidence": "Event quest: offered only while event saint_patricks runs; event_calendar.json event saint_patricks's quest list (scripts/quest_fidelity.py)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100419 to 5100422: offer, title, summary and ending."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The pots show without the hat on. The original let the next search start a day later; here the four follow at once, so a player who comes on the last day still gets all of them."
         }
       ],
       "description_string_id": 5100421,
       "intro_text_string_id": 5100419,
       "end_text_string_id": 5100422,
-      "enabled": false,
+      "enabled": true,
       "live_event": "saint_patricks"
     },
     {
       "id": 3000058,
       "title_string_id": 5100424,
       "giver_npc_id": 9000000134,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [
+      "prerequisite_quest_ids": [
+        3000057
+      ],
+      "objectives": [
         {
-          "coins": 1,
-          "items": [],
-          "job_xp": {},
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 5100447,
+          "node_type": "quest-lucky-gold-pot-4",
+          "quantity": 1,
           "source": [
             {
               "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Adventurer.md: Quest line > Part G. Lucky's seasonal coin hunt (Merry Vale, Saint Patrick's), row G4; reward cell '1 coin shown when the pot is found (video myQyxfTSRpM/00012)'"
+              "evidence": "Global.Text 5100447, 5100425: one of his golden pots."
             },
             {
-              "kind": "video",
-              "evidence": "notes/Build Guides/Content/Jobs/Adventurer.md: Quest line > Part G. Lucky's seasonal coin hunt (Merry Vale, Saint Patrick's), row G4; reward cell '1 coin shown when the pot is found (video myQyxfTSRpM/00012)'"
-            },
+              "kind": "reconstructed",
+              "evidence": "(R) Four pots stand; any one will do."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5100455,
+          "npc_id": 9000000134,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100455."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 1,
+          "items": [
+            {
+              "definition_id": 911052,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Fandom wiki Saint Patrick's rev 49116: Lucky's Replica Golden Pot O' Coins is one of the four rewards."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Which quest gave which is not recorded; the pot comes last because 5100426 calls it a prized possession."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
             {
               "kind": "wiki",
-              "evidence": "notes/Build Guides/Content/Jobs/Adventurer.md: Quest line > Part G. Lucky's seasonal coin hunt (Merry Vale, Saint Patrick's), row G4; reward cell '1 coin shown when the pot is found (video myQyxfTSRpM/00012)'"
+              "evidence": "Fandom wiki Saint Patrick's rev 49116: four rewards, one a quest."
             }
           ]
         }
@@ -6455,29 +6665,25 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
         },
         {
           "kind": "wiki",
           "evidence": "Event quest: offered only while event saint_patricks runs; event_calendar.json event saint_patricks's quest list (scripts/quest_fidelity.py)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100423 to 5100426: offer, title, summary and ending."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The pots show without the hat on. The original let the next search start a day later; here the four follow at once, so a player who comes on the last day still gets all of them."
         }
       ],
       "description_string_id": 5100425,
       "intro_text_string_id": 5100423,
       "end_text_string_id": 5100426,
-      "enabled": false,
+      "enabled": true,
       "live_event": "saint_patricks"
     },
     {
