@@ -68,6 +68,11 @@ for i in range(0, len(by[b'.hooks']) // 16 * 16, 16):
         spot = file_offset(site)
         if exe[spot:spot + 4] != struct.pack('<I', was): sys.exit(f'{site:#x} is not the code expected')
         edits[spot] = struct.pack('<I', now)
+    elif kind == 6: # a compare of `was` bytes goes to the end of its loop, right before the jump back at `now`
+        spot, jump = file_offset(site), file_offset(now)
+        back = now + 2 + struct.unpack_from('<b', exe, jump + 1)[0]
+        if exe[jump] & 0xF0 != 0x70 or not back < site < now: sys.exit(f'{now:#x} does not jump back over {site:#x}')
+        edits[spot] = exe[spot + was:jump] + exe[spot:spot + was]
     else:           # pointer in a table of script functions
         want = struct.pack('<I', was)
         name, _, _, stored, raw = next(s for s in old if s[0] == b'.rdata')

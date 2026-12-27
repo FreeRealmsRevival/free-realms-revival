@@ -531,7 +531,7 @@ __attribute__((naked, used)) void start(void) { __asm__("call %P0\n movl $0x00d8
 /* read by interface_scale.py: where, what is there now (to be sure), and what comes there;
    0 is the one place in the script function tables that names it */
 
-enum { CALL = 1, POINTER = 2, IMPORT = 3, CODE = 4, BYTES = 5 };
+enum { CALL = 1, POINTER = 2, IMPORT = 3, CODE = 4, BYTES = 5, COMPARE = 6 };
 __attribute__((used, section(".hooks"))) static const struct { int kind, at, was; const void *now; } hooks[] = {
     { CALL, 0x008a684d, 0x00818360, init },
     { CALL, 0x00917226, 0x009797a0, resized },
@@ -593,17 +593,14 @@ __attribute__((used, section(".hooks"))) static const struct { int kind, at, was
     // Orbit, the part of an effect that lets its particles circle (00886ea0). One of its loops compares its counter with the end at
     // 00886f22, works out a sine and a cosine, and only then jumps back at 00886f6e. What was seen in the crashes is a write past the end
     // of an emitter's array of positions. In tests on a Mac with 200 effects a second the program without this change
-    // crashed in all four runs, after 14 to 38 seconds; with only this change it kept running in both runs of 201 seconds. That the
-    // compare's result is lost on the way is a guess; it was not seen directly. The same instructions in the same order otherwise:
+    // crashed in all four runs, after 14 to 38 seconds; with only this change it kept running in both runs of 201 seconds. A later
+    // test saw that the jump did not follow the compare; why is not known. The same instructions in the same order otherwise:
     // the ones between neither use the flags nor write the counter or the end.
-    { BYTES, 0x00886f22, 0xd8104d3b, (const void *)0xfc8a4cd8 }, { BYTES, 0x00886f26, 0x8bfc8a4c, (const void *)0x1024548b },
-    { BYTES, 0x00886f2a, 0xd9102454, (const void *)0xffd9c0d9 }, { BYTES, 0x00886f2e, 0xd9ffd9c0, (const void *)0x0c245cd9 },
-    { BYTES, 0x00886f32, 0xf30c245c, (const void *)0x44100ff3 }, { BYTES, 0x00886f36, 0x2444100f, (const void *)0xfed90c24 },
-    { BYTES, 0x00886f3a, 0x0ffed90c, (const void *)0x074c280f }, { BYTES, 0x00886f3e, 0xf0074c28, (const void *)0xc0c60ff0 },
-    { BYTES, 0x00886f42, 0x00c0c60f, (const void *)0xc1590f00 }, { BYTES, 0x00886f46, 0x0fc1590f, (const void *)0xf048280f },
-    { BYTES, 0x00886f4a, 0x0ff04828, (const void *)0xd9c1580f }, { BYTES, 0x00886f4e, 0x5cd9c158, (const void *)0xf30c245c },
-    { BYTES, 0x00886f52, 0x0ff30c24, (const void *)0x244c100f }, { BYTES, 0x00886f56, 0x0c244c10, (const void *)0x54280f0c },
-    { BYTES, 0x00886f5a, 0x0254280f, (const void *)0xc60ff002 }, { BYTES, 0x00886f5e, 0xc9c60ff0, (const void *)0x590f00c9 },
-    { BYTES, 0x00886f62, 0xca590f00, (const void *)0xc1580fca }, { BYTES, 0x00886f66, 0x0fc1580f, (const void *)0x0344290f },
-    { BYTES, 0x00886f6a, 0xf0034429, (const void *)0x104d3bf0 },
+    { COMPARE, 0x00886f22, 3, (const void *)0x00886f6e },
+    // Four more loops of that shape, with a sine, a cosine or an arctangent between the compare and the jump. None of them is known to
+    // have failed; the same change makes sure of it.
+    { COMPARE, 0x00802542, 5, (const void *)0x00802594 },    // the edge of a wipe over the screen (WipePrimitive)
+    { COMPARE, 0x0080503b, 3, (const void *)0x00805064 },    // the dome of the sky (Sky)
+    { COMPARE, 0x00d425ca, 3, (const void *)0x00d425e2 },    // 64 sines and cosines for the ground (ChunkCache)
+    { COMPARE, 0x0115caa7, 2, (const void *)0x0115cab7 },    // the points where two boxes touch (physics)
 };
