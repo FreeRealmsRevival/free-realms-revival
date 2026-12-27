@@ -78,20 +78,21 @@ def main() -> int:
         players.stdout.readline()
         say("all in")
         before = knock("before", 0)
+        early = len(events("server_busy"))
         subprocess.run(["/usr/sbin/taskpolicy", "-b", "-p", str(gateway.pid)], check=True)
         say("squeezed")
-        closed = until("server_busy", 1, args.squeeze)
+        closed = until("server_busy", early + 1, args.squeeze)
         say("door closed" if closed else "door did not close")
         during = knock("during", 1)
         time.sleep(max(0, args.squeeze - 15))
         subprocess.run(["/usr/sbin/taskpolicy", "-B", "-p", str(gateway.pid)], check=True)
         say("released")
-        opened = until("server_busy_over", 1, 90)
+        opened = until("server_busy_over", early + 1, 90)
         say("door open" if opened else "door still closed")
         after = knock("after", 2)
         end = json.loads(players.stdout.readlines()[-1])
         ticks = [(row["tick_p50_us"] // 1000, row["tick_p99_us"] // 1000) for row in events("tick_stats")]
-        good = (closed and opened and end["in_at_end"] == args.players and not end["lost"]
+        good = (not early and closed and opened and end["in_at_end"] == args.players and not end["lost"]
                 and before["in_at_end"] == after["in_at_end"] == KNOCKERS and during["in_at_end"] == 0)
         say("end", still_in=end["in_at_end"], lost=end["lost"], ping_ms=end["ping_ms"],
             closed=len(events("server_busy")), opened=len(events("server_busy_over")), ticks_ms=ticks, good=good)

@@ -12,9 +12,12 @@ const KEPT: Duration = Duration::from_secs(3 * 60);
 /// (R) Below this many players a slow computer turns nobody away.
 const FEW: usize = 8;
 /// (R) A loop that rests less than this share of its time is nearly full. At 5 % datagrams queue up already, and those
-/// who came in meanwhile stay: on a slow computer 44 bots then waited two seconds for each answer. But a hundred players
-/// who come back at once after a restart keep the loop busy for some seconds, too, and are welcome.
+/// who came in meanwhile stay: on a slow computer 44 bots then waited two seconds for each answer.
 const FULL_LOAD: f64 = 0.1;
+/// (R) A login costs the loop about a tenth of a second. When this many arrive in a second, as after a restart, the
+/// logins are the load and pass: only a loop without any rest closes the door then.
+const WAVE: usize = 6;
+const FULL_IN_WAVE: f64 = 0.02;
 const ROOM_AGAIN: f64 = 0.25;
 /// (R) Seconds in a row before the door closes, and opens again.
 const CLOSES_AFTER: u32 = 5;
@@ -25,6 +28,7 @@ pub(super) struct Load {
     busy: bool,
     /// Seconds in a row that speak against the present state.
     against: u32,
+    players: usize,
     /// The share of the last second in which the loop worked.
     pub(super) worked: f64,
 }
@@ -33,7 +37,9 @@ impl Load {
     /// One second of the loop, `rested` of it waiting for datagrams. True when the state has changed.
     fn note(&mut self, rested: f64, players: usize) -> bool {
         self.worked = (1.0 - rested).clamp(0.0, 1.0);
-        let other = if self.busy { rested >= ROOM_AGAIN || players < FEW } else { rested < FULL_LOAD && players >= FEW };
+        let arrived = players.saturating_sub(std::mem::replace(&mut self.players, players));
+        let full = if arrived >= WAVE { FULL_IN_WAVE } else { FULL_LOAD };
+        let other = if self.busy { rested >= ROOM_AGAIN || players < FEW } else { rested < full && players >= FEW };
         self.against = if other { self.against + 1 } else { 0 };
         let changes = self.against >= if self.busy { OPENS_AFTER } else { CLOSES_AFTER };
         if changes {
@@ -123,6 +129,7 @@ mod tests {
         for _ in 0..60 {
             assert!(!load.note(0.0, FEW - 1), "a slow computer with few players stays open");
         }
+        assert!((1..12).all(|second| !load.note(0.05, 8 * second)), "everybody comes back after a restart");
         for _ in 0..4 {
             assert!(!load.note(0.0, 100));
         }
