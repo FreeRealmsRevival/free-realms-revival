@@ -198,6 +198,10 @@ fn a_zip_adds_one_mod_and_nothing_outside_it() {
     }
     assert!(add(&[("client/bell.mp3", b"ID3xx")]).unwrap_err().contains("no mod.json"));
     assert_eq!(fs::read_dir(scratch.mods()).unwrap().count(), 1, "nothing half added");
+    // As the Finder packs a folder that was open in it.
+    let mac = manifest("mac");
+    add(&[("mac/.DS_Store", b"x"), ("mac/mod.json", &mac), ("mac/client/.DS_Store", b"x"), ("mac/client/bell.mp3", b"ID3xx"), ("__MACOSX/mac/._mod.json", b"x")]).unwrap();
+    assert!(!scratch.mods().join("mac/.DS_Store").exists() && !scratch.mods().join("mac/client/.DS_Store").exists());
     assert!(!scratch.0.join("evil.mp3").exists());
 }
 

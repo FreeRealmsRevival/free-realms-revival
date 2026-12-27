@@ -248,6 +248,11 @@ fn folders(mods: &Path, wanted: impl Fn(&Found) -> bool) -> Vec<PathBuf> {
         .collect()
 }
 
+/// What Windows and macOS leave in folders by themselves, and so in the zip of one: it is passed over.
+fn left_by_the_system(name: &str) -> bool {
+    matches!(name, "Thumbs.db" | "desktop.ini" | ".DS_Store")
+}
+
 /// The files under a mod's `client` folder. No links, no odd names.
 fn files(root: &Path) -> Result<Vec<PathBuf>> {
     fn walk(at: &Path, depth: usize, out: &mut Vec<PathBuf>, total: &mut u64) -> Result<()> {
@@ -255,8 +260,7 @@ fn files(root: &Path) -> Result<Vec<PathBuf>> {
             let entry = entry.map_err(io_error)?;
             let (kind, path) = (entry.file_type().map_err(io_error)?, entry.path());
             let name = entry.file_name();
-            // What Windows and macOS leave in folders by themselves.
-            if matches!(name.to_str(), Some("Thumbs.db" | "desktop.ini" | ".DS_Store")) {
+            if name.to_str().is_some_and(left_by_the_system) {
                 continue;
             }
             no_link(&path)?;
@@ -983,7 +987,8 @@ fn add(zip: &[u8], mods: &Path, old: Option<&Found>) -> Result<Manifest> {
     let _ = fs::remove_dir_all(&half);
     let written = (|| {
         fs::create_dir_all(&half).map_err(io_error)?;
-        for (name, bytes) in files.iter().filter(|(name, _)| !name.starts_with(SOURCE)) {
+        let ours = |name: &str| !name.starts_with(SOURCE) && !left_by_the_system(name.rsplit('/').next().unwrap_or(name));
+        for (name, bytes) in files.iter().filter(|(name, _)| ours(name)) {
             let world = name.starts_with("server/") && name.to_ascii_lowercase().ends_with(".json");
             let kind = Kind::of(Path::new(name)).filter(|_| name.starts_with("client/"));
             let look = kind.map(|kind| manifest.check(kind, name, bytes)).transpose().map_err(|error| format!("{error} Nothing was added."))?.is_some();
