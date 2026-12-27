@@ -47,9 +47,14 @@ const FILES: [&str; 16] = [
     "redeem-codes.json",
     "shop-stock.json",
 ];
-/// Folders with a file for each account or character, by number.
-const NUMBERED: [(&str, &[&str]); 3] =
-    [("characters", &["json", "social.json", "chat.json"]), ("gifts", &["json"]), ("mail", &["json"])];
+/// Folders with a file for each account or character, by number. No server writes `house-a` to `house-c`
+/// yet: they are for the pieces of a house that don't fit in the save, and a device that meets them first
+/// must not stop.
+const NUMBERED: [(&str, &[&str]); 3] = [
+    ("characters", &["json", "social.json", "chat.json", "house-a.json", "house-b.json", "house-c.json"]),
+    ("gifts", &["json"]),
+    ("mail", &["json"]),
+];
 /// Of the accounts file. `login_name_hash` and `public_keys` are those of the other players of a world that a
 /// PC hosted: without them nobody but the owner could log in there again. Neither is a secret.
 const DOCUMENT: [&str; 2] = ["schema_version", "store"];
@@ -322,6 +327,19 @@ mod tests {
     }
 
     /// A save file that the list lacks would end the sealing of every world that has it.
+    /// The save names the one of the three that counts, so all of them go along or none.
+    #[test]
+    fn the_rest_of_a_large_house_goes_with_its_save() {
+        for name in ["house-a", "house-b", "house-c"] {
+            let path = format!("characters/12.{name}.json");
+            assert!(listed(&path), "{path}");
+            assert_eq!(crate::snapshot::kind(&path), crate::snapshot::Kind::Progress, "{path}");
+        }
+        for path in ["characters/12.house-d.json", "characters/house-a.json", "gifts/12.house-a.json"] {
+            assert!(!listed(path), "{path}");
+        }
+    }
+
     #[test]
     fn every_file_that_the_server_names_is_sealed_or_known_to_be_no_save() {
         let server = Path::new(env!("CARGO_MANIFEST_DIR")).join("../prototype/osfr-tools");
