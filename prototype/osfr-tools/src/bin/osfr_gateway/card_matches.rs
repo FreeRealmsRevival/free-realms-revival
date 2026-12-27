@@ -194,7 +194,8 @@ fn rules(folder: Option<&Path>) -> Option<Arc<dyn Rules>> {
 impl Server {
     /// Once a minute, whether or not this server has a card game now.
     pub(super) fn poll_card_people(&mut self, now_ms: u64) {
-        if self.card_people.at_ms.is_some_and(|at| now_ms.saturating_sub(at) < PEOPLE_EVERY_MS) {
+        // Another copy of the world has the book in its memory.
+        if !osfr_tools::playing::is_first() || self.card_people.at_ms.is_some_and(|at| now_ms.saturating_sub(at) < PEOPLE_EVERY_MS) {
             return;
         }
         self.card_people.at_ms = Some(now_ms);

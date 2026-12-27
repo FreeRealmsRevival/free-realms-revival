@@ -100,7 +100,12 @@ impl Server {
         card.people.looked_ms = Some(now_ms);
         // Accounts that can't be read now leave the last look as it was.
         let Some(index) = self.world.friend_store.as_mut().and_then(|store| store.index()) else { return };
-        if let Err(error) = card.boards.settle(osfr_tools::moderation::unix_now(), |guid| index.owner(guid)) {
+        let settled = if osfr_tools::playing::is_first() {
+            card.boards.settle(osfr_tools::moderation::unix_now(), |guid| index.owner(guid))
+        } else {
+            card.boards.follow()
+        };
+        if let Err(error) = settled {
             event(json!({"event":"leaderboard_not_saved","reason":error.to_string()}));
         }
         card.people.index = Some(index);

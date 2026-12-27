@@ -251,6 +251,8 @@ There were three runs, each with one minute of measuring after all 100 were in. 
   while people play.
   A file without this line means 40 players, and one without `max_accounts` means 1000 accounts (up to 0.7.4 it was 16 and 64). Numbers you have
   set yourself stay as they are.
+- **More than one world on the same computer:** possible, but only useful on a large one. See
+  [Several worlds](../Host-from-the-command-line.md#several-worlds). **On a computer from the table above it gains nothing.**
 - **Traffic to the players:** about 12 MB per player for each hour in the same test with 100 simulated players. An older test, on 23 December with ten
   who walked and chatted, used 20 to 40 MB, so plan on 40. Ten players for three hours a day then use about 40 GB per month. Most
   providers include that much. Google Cloud charges for all of it. AWS and Azure charge when it's a lot.

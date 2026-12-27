@@ -137,6 +137,10 @@ impl OfflineStore {
         self.clone().index()?.identities.get(&guid).cloned()
     }
 
+    pub(super) fn accounts(&self) -> &Path {
+        &self.accounts
+    }
+
     fn social_path(&self, guid: u64) -> PathBuf {
         social_path(&character_state_path(&self.state, guid))
     }
@@ -200,12 +204,14 @@ pub(super) fn route(
     let me = session.character_guid;
     let messages = match request {
         Request::Add(display) => match resolve(world, &display) {
+            Some(target) if copies::is_elsewhere(world, &target) => return Some(copies::elsewhere(world, session, &target)),
             Some(target) => world.social.request_friend(me, &target.name, &Found(&target)),
             // (R) No friend message exists for an unknown name; the client's family-22 text
             // "%s is not online." is the nearest of its own.
             None => return Some(vec![not_online(session.id, &display)]),
         },
         Request::Remove(name) => match resolve(world, &name.display()) {
+            Some(target) if copies::is_elsewhere(world, &target) => return Some(copies::elsewhere(world, session, &target)),
             Some(target) => world.social.remove_friend(me, &target.name, &Found(&target)),
             None => return Some(Vec::new()),
         },
@@ -213,12 +219,14 @@ pub(super) fn route(
             // The requester may be away (or last seen before a restart): load their list so
             // the answer lands in it. A requester whose character is gone leaves a stale entry
             // that would reopen the pop-up at every login: drop it (the profile diff saves it).
-            if world.social.profile(requester).is_none()
-                && load_offline(world, |index| {
-                    index.identities.contains_key(&requester).then_some(requester)
-                })
-                .is_none()
+            let known = world.social.profile(requester).is_some();
+            let loaded = if known { None } else { load_offline(world, requester) };
+            if let Some(target) = &loaded
+                && copies::is_elsewhere(world, target)
             {
+                return Some(copies::elsewhere(world, session, target));
+            }
+            if !known && loaded.is_none() {
                 if let Some(mine) = world.social.profile_mut(me) {
                     mine.pending_from.remove(&requester);
                 }
@@ -432,25 +440,31 @@ fn resolve(world: &mut SharedWorld, display: &str) -> Option<SocialIdentity> {
         .values()
         .find(|identity| identity.name.display().eq_ignore_ascii_case(&wanted))
     {
-        return Some(identity.clone());
+        let identity = identity.clone();
+        // Copies of a world forget the lists of whoever left (`playing`).
+        return if world.social.profile(identity.character_guid).is_some() {
+            Some(identity)
+        } else {
+            load_offline(world, identity.character_guid)
+        };
     }
-    let key = wanted.to_lowercase();
-    load_offline(world, |index| {
-        index.by_name.get(&key).copied().filter(|guid| *guid != 0)
-    })
+    let index = world.friend_store.as_mut()?.index()?;
+    let guid = index.by_name.get(&wanted.to_lowercase()).copied().filter(|guid| *guid != 0)?;
+    load_offline(world, guid)
 }
 
-/// Register the social list of a character who is not logged in, the one `pick` names in the
-/// account store's index, so the service can hold a request, an answer or a removal for them.
-fn load_offline(
-    world: &mut SharedWorld,
-    pick: impl FnOnce(&OfflineIndex) -> Option<u64>,
-) -> Option<SocialIdentity> {
+/// Register the social list of a character who is not logged in, as the account store's
+/// index names them, so the service can hold a request, an answer or a removal for them.
+///
+/// Whoever is in another copy of this world comes back without a list: see `copies::is_elsewhere`.
+fn load_offline(world: &mut SharedWorld, guid: u64) -> Option<SocialIdentity> {
     let offline = world.friend_store.as_mut()?;
     let index = offline.index()?;
-    let guid = pick(&index)?;
     let identity = index.identities.get(&guid)?.clone();
     let path = offline.social_path(guid);
+    if osfr_tools::playing::lend(guid).is_err() {
+        return Some(identity);
+    }
     world.social_profile(&identity, &path).ok()?;
     Some(identity)
 }

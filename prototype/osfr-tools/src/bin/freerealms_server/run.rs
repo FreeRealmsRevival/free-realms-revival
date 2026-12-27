@@ -13,6 +13,7 @@ use super::mods;
 use super::terms;
 use super::system::{self, FINISHED, STOP, clean, write_private};
 use osfr_tools::older_world::{Kept, keep};
+use osfr_tools::places::Report;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::fs::{self, File};
@@ -29,11 +30,19 @@ const START_LIMIT: Duration = Duration::from_secs(10 * 60);
 const STILL_STARTING: Duration = Duration::from_secs(2 * 60);
 /// Saving takes well under a second; a disk that is slow for this long is broken.
 const STOP_LIMIT: Duration = Duration::from_secs(30);
+/// (R) For a server that is not ready yet: nobody has played there, so nothing waits to be saved.
+const STOP_LIMIT_STARTING: Duration = Duration::from_secs(5);
 /// More crashes than this within the window end the run: something is really wrong.
 const CRASHES: usize = 5;
 const CRASH_WINDOW: Duration = Duration::from_secs(600);
+/// (R) For a start that failed: six that take all their time, and the waits between them, have to fit.
+const START_WINDOW: Duration = Duration::from_secs(7 * START_LIMIT.as_secs());
 /// A log moves to `<name>.log.1` once it is this large.
 const LOG_LIMIT: u64 = 32 * 1024 * 1024;
+/// (R) See `end_silent`.
+const SILENCE: Duration = Duration::from_secs(30);
+/// (R) For a world that says that it waits for another one: that one is ended long before.
+const WAITING_SILENCE: Duration = Duration::from_secs(150);
 const PLAYERS_EVERY: Duration = Duration::from_secs(5);
 /// (R) Meanwhile nobody hears a stop request or sees a crash, so a game server that hangs gets no more than this.
 const PLAYERS_LIMIT: Duration = Duration::from_secs(2);
@@ -49,12 +58,23 @@ struct Server {
     read: u64,
     ready: bool,
     crashes: Vec<Instant>,
+    /// It has crashed: when `watch` starts it again.
+    again: Option<Instant>,
+    /// It was started again and is not ready yet: since when.
+    starting: Option<Instant>,
+    /// When it was started, or when the host last read that it still starts.
+    told: Instant,
+    /// With several worlds: since when its report of who plays is old.
+    silent: Option<Instant>,
+    /// Not when it cannot write the report, as on a full disk.
+    silence_counts: bool,
 }
 
 struct Supervisor<'a> {
     world: &'a World,
     config: &'a Config,
-    servers: [Server; 2],
+    /// The game server, the login server, and the game servers of world 2, 3... if there are any.
+    servers: Vec<Server>,
     admin: Option<SocketAddr>,
     started: u64,
     restarts: usize,
@@ -100,14 +120,19 @@ pub fn run(world: &World) -> Result<u8, String> {
     let mut supervisor = Supervisor {
         world,
         config: &config,
-        servers: SERVERS.map(|name| Server {
+        servers: SERVERS.into_iter().chain((1..config.worlds).map(|_| SERVERS[GAME])).enumerate().map(|(which, name)| Server {
             name,
-            log: world.logs().join(format!("{name}.log")),
+            log: world.logs().join(if which <= LOGIN { format!("{name}.log") } else { format!("{name}-{which}.log") }),
             child: None,
             read: 0,
             ready: false,
             crashes: Vec::new(),
-        }),
+            again: None,
+            starting: None,
+            told: Instant::now(),
+            silent: None,
+            silence_counts: true,
+        }).collect(),
         admin: None,
         started: admin::now(),
         restarts: 0,
@@ -138,7 +163,8 @@ pub fn keep_older_world(world: &World) -> Result<(), String> {
 
 impl Supervisor<'_> {
     fn serve(&mut self, identity: &[u8; 32]) -> Result<(), String> {
-        for which in [GAME, LOGIN] {
+        // The first world alone brings an older world up to date; the login server comes last.
+        for which in [GAME].into_iter().chain(LOGIN + 1..self.servers.len()).chain([LOGIN]) {
             self.start(which)?;
             if !self.wait_ready(which)? {
                 return Ok(());
@@ -161,13 +187,17 @@ impl Supervisor<'_> {
         let mut listed = self.whitelist_changed();
         while !self.asked_to_stop() {
             std::thread::sleep(Duration::from_millis(200));
-            for which in [GAME, LOGIN] {
+            for which in 0..self.servers.len() {
                 self.show(which);
+                self.start_again(which)?;
+                self.end_silent(which);
                 let Some(child) = &mut self.servers[which].child else { continue };
                 let Ok(Some(status)) = child.try_wait() else { continue };
                 self.world.clear_locks_of(child.id());
                 self.servers[which].child = None;
-                self.crashed(which, &status.to_string())?;
+                self.show(which); // Its last words, before the next start passes them over.
+                let how = if self.servers[which].starting.is_some() { "did not start" } else { "stopped by itself" };
+                self.crashed(which, &format!("{how} ({status})"))?;
             }
             // osfr-login reads the list of invited names when it starts.
             if self.config.invited_only {
@@ -175,18 +205,46 @@ impl Supervisor<'_> {
                 if now != listed {
                     listed = now;
                     say("The list of invited players changed.");
-                    self.end(LOGIN)?;
-                    self.start(LOGIN)?;
-                    self.wait_ready(LOGIN)?;
-                    self.note()?;
+                    self.servers[LOGIN].ready = false; // One that hangs gets the short wait: nobody plays there.
+                    if let Err(error) = self.end(LOGIN) {
+                        say(&error);
+                    }
+                    // At the next turn, like one that has crashed, so that nobody else waits for it.
+                    (self.servers[LOGIN].again, self.servers[LOGIN].starting) = (Some(Instant::now()), None);
                 }
             }
-            if let Some(address) = self.admin {
+            // Not one that hangs: each question would wait half a minute, and nobody would look after the other worlds.
+            if let Some(address) = self.admin.filter(|_| self.servers[GAME].silent.is_none()) {
                 players.look(self.world, address);
             }
         }
         say("Stopping. Saving every character ...");
         Ok(())
+    }
+
+    /// One of several worlds that hangs would keep its characters for ever: the others cannot let them in. (R) Its report
+    /// is old after half a minute; after half a minute more it is ended, and started again like one that crashed. The
+    /// others may only have waited for a lock that it had, so their half minute starts again.
+    fn end_silent(&mut self, which: usize) {
+        if self.servers.len() <= SERVERS.len() || which == LOGIN {
+            return;
+        }
+        let report = Report::read_of(&self.world.accounts(), copy_number(which), admin::now());
+        let waits = osfr_tools::playing::waits(&self.world.state(), copy_number(which));
+        let limit = if waits { WAITING_SILENCE } else { SILENCE };
+        let server = &mut self.servers[which];
+        if report.is_some() || !server.ready || !server.silence_counts || server.child.is_none() {
+            server.silent = None;
+        } else if server.silent.get_or_insert_with(Instant::now).elapsed() > limit {
+            say(&format!("The {} server does not answer any more and is ended.", plain(which)));
+            if let Some(child) = &mut server.child {
+                let _ = child.kill();
+                let _ = child.wait();
+            }
+            // `watch` starts it again.
+            server.ready = false;
+            self.servers.iter_mut().for_each(|server| server.silent = None);
+        }
     }
 
     fn asked_to_stop(&self) -> bool {
@@ -207,39 +265,77 @@ impl Supervisor<'_> {
         })
     }
 
-    /// Start a crashed server again, a little later each time, up to the limit.
-    fn crashed(&mut self, which: usize, status: &str) -> Result<(), String> {
+    /// Plan the next start of a crashed server, a little later each time, up to the limit. The others are looked after
+    /// meanwhile, and one of them that crashes too does not wait for this one.
+    fn crashed(&mut self, which: usize, how: &str) -> Result<(), String> {
         let name = plain(which);
-        say(&format!("The {name} server stopped by itself ({status})."));
-        loop {
-            let crashes = &mut self.servers[which].crashes;
-            crashes.retain(|at| at.elapsed() < CRASH_WINDOW);
-            crashes.push(Instant::now());
-            let count = crashes.len();
-            if count > CRASHES {
-                return Err(format!(
-                    "The {name} server keeps stopping, so everything was stopped. What it said last is in {}. \
-                     Try: freerealms-server doctor",
-                    self.servers[which].log.display()
-                ));
+        say(&format!("The {name} server {how}."));
+        if which != LOGIN {
+            // Or the login server sends players there for half a minute more.
+            Report::remove(&self.world.accounts(), copy_number(which));
+        }
+        if which == GAME {
+            // Nobody answers there now, and `status` can say why.
+            self.admin = None;
+            if let Err(error) = self.note() {
+                say(&error);
             }
-            let wait = Duration::from_secs(1 << (count - 1));
-            say(&format!("Starting it again in {} s ({count} of {CRASHES}).", wait.as_secs()));
-            let until = Instant::now() + wait;
-            while Instant::now() < until {
-                if self.asked_to_stop() {
-                    return Ok(());
+        }
+        let server = &mut self.servers[which];
+        let window = if server.starting.take().is_some() { START_WINDOW } else { CRASH_WINDOW };
+        let count = count_crash(&mut server.crashes, Instant::now(), window);
+        if count > CRASHES && which > LOGIN {
+            say(&format!("It keeps stopping and stays off now. The other worlds go on. What it said last is in {}.", server.log.display()));
+            return Ok(());
+        }
+        if count > CRASHES {
+            return Err(format!(
+                "The {name} server keeps stopping, so everything was stopped. What it said last is in {}. \
+                 Try: freerealms-server doctor",
+                server.log.display()
+            ));
+        }
+        let wait = Duration::from_secs(1 << (count - 1));
+        say(&format!("Starting it again in {} s ({count} of {CRASHES}).", wait.as_secs()));
+        server.again = Some(Instant::now() + wait);
+        self.restarts += 1;
+        Ok(())
+    }
+
+    /// A crashed or ended server whose time has come, or one that was started again and is ready or takes too long.
+    fn start_again(&mut self, which: usize) -> Result<(), String> {
+        let server = &mut self.servers[which];
+        if server.again.is_some_and(|at| at <= Instant::now()) {
+            server.again = None;
+            return match self.start(which) {
+                Ok(()) => {
+                    self.servers[which].starting = Some(Instant::now());
+                    Ok(())
                 }
-                std::thread::sleep(Duration::from_millis(100));
-            }
-            self.restarts += 1;
-            match self.start(which).and_then(|()| self.wait_ready(which)) {
-                Ok(_) => return self.note(),
-                Err(error) => {
-                    say(&error);
-                    self.end(which)?;
-                }
-            }
+                Err(error) => self.crashed(which, &format!("did not start: {error}")),
+            };
+        }
+        let Some(since) = server.starting else { return Ok(()) };
+        if server.ready {
+            server.starting = None;
+            return self.note();
+        }
+        if since.elapsed() > START_LIMIT
+            && let Some(mut child) = server.child.take()
+        {
+            // Nobody plays there yet, and to ask it to stop could take half a minute more.
+            self.kill(&mut child);
+            return self.crashed(which, "took too long to start and was ended");
+        }
+        self.still_starting(which);
+        Ok(())
+    }
+
+    fn still_starting(&mut self, which: usize) {
+        let server = &mut self.servers[which];
+        if server.told.elapsed() >= STILL_STARTING {
+            server.told = Instant::now();
+            say(&format!("The {} server is still starting. This can take a few minutes on a slow or busy computer.", plain(which)));
         }
     }
 
@@ -251,9 +347,11 @@ impl Supervisor<'_> {
         let log = File::options().create(true).append(true).open(&server.log).map_err(failed)?;
         server.read = log.metadata().map_err(failed)?.len();
         server.ready = false;
+        server.told = Instant::now();
+        server.silence_counts = true;
         let arguments = match which {
-            GAME => gateway_arguments(self.world, self.config, &self.mods.0),
-            _ => login_arguments(self.world, self.config, &self.mods.0, self.mods.1.clone()),
+            LOGIN => login_arguments(self.world, self.config, &self.mods.0, self.mods.1.clone()),
+            _ => gateway_arguments(self.world, self.config, &self.mods.0, copy_number(which)),
         };
         let mut command = Command::new(doctor::program(self.config, server.name)?);
         command
@@ -273,7 +371,6 @@ impl Supervisor<'_> {
     /// `Ok(false)`: a stop was asked for meanwhile.
     fn wait_ready(&mut self, which: usize) -> Result<bool, String> {
         let begun = Instant::now();
-        let mut told = begun;
         loop {
             self.show(which);
             if self.servers[which].ready {
@@ -282,6 +379,8 @@ impl Supervisor<'_> {
             if self.asked_to_stop() {
                 return Ok(false);
             }
+            // This one may be waiting for a lock that another world has and does not give back.
+            (0..self.servers.len()).for_each(|other| self.end_silent(other));
             let ended = match &mut self.servers[which].child {
                 Some(child) => child.try_wait().ok().flatten(),
                 None => return Err(format!("The {} server is not running.", plain(which))),
@@ -298,10 +397,7 @@ impl Supervisor<'_> {
             if begun.elapsed() > START_LIMIT {
                 return Err(format!("The {} server took too long to start.", plain(which)));
             }
-            if told.elapsed() >= STILL_STARTING {
-                told = Instant::now();
-                say(&format!("The {} server is still starting. This can take a few minutes on a slow or busy computer.", plain(which)));
-            }
+            self.still_starting(which);
             std::thread::sleep(Duration::from_millis(100));
         }
     }
@@ -331,7 +427,10 @@ impl Supervisor<'_> {
                         .and_then(|text| text.parse::<SocketAddr>().ok())
                         .filter(|address| address.ip().is_loopback() && address.port() != 0);
                 }
-                (GAME, Some("listening")) | (LOGIN, Some("auth_listening")) => server.ready = true,
+                (LOGIN, Some("auth_listening")) => server.ready = true,
+                (LOGIN, _) => {}
+                (_, Some("listening")) => server.ready = true,
+                (_, Some("places_file_failed")) => server.silence_counts = false,
                 _ => {}
             }
             if let Some(text) = readable(line, &event) {
@@ -341,6 +440,19 @@ impl Supervisor<'_> {
         if size.is_ok_and(|size| size > LOG_LIMIT && size == server.read) && roll(&server.log).is_ok() {
             server.read = 0;
         }
+    }
+
+    /// As of now, not of the last look at its log.
+    fn is_ready(&mut self, which: usize) -> bool {
+        self.show(which);
+        self.servers[which].ready
+    }
+
+    /// The locks that it held would keep the next one out for a minute.
+    fn kill(&self, child: &mut Child) {
+        let _ = child.kill();
+        let _ = child.wait();
+        self.world.clear_locks_of(child.id());
     }
 
     /// Close a server's input and wait until it has saved and gone.
@@ -358,9 +470,15 @@ impl Supervisor<'_> {
                         self.servers[which].log.display()
                     ));
                 }
+                _ if begun.elapsed() > STOP_LIMIT_STARTING && !self.is_ready(which) => {
+                    self.kill(&mut child);
+                    if !self.asked_to_stop() {
+                        say(&format!("The {} server did not answer and was ended.", plain(which)));
+                    }
+                    break Ok(());
+                }
                 _ if begun.elapsed() > STOP_LIMIT => {
-                    let _ = child.kill();
-                    let _ = child.wait();
+                    self.kill(&mut child);
                     break Err(format!("The {} server did not stop in time and was ended.", plain(which)));
                 }
                 _ => std::thread::sleep(Duration::from_millis(50)),
@@ -372,8 +490,15 @@ impl Supervisor<'_> {
 
     /// Login first, so nobody enters while the game server saves.
     fn stop(&mut self) -> Result<(), String> {
-        let login = self.end(LOGIN);
-        self.end(GAME).and(login)
+        let mut ended = self.end(LOGIN);
+        // All at once: each saves its own players.
+        for server in &mut self.servers {
+            drop(server.child.as_mut().and_then(|child| child.stdin.take()));
+        }
+        for which in [GAME].into_iter().chain(LOGIN + 1..self.servers.len()) {
+            ended = self.end(which).and(ended);
+        }
+        ended
     }
 }
 
@@ -383,8 +508,24 @@ impl Drop for Supervisor<'_> {
     }
 }
 
-fn plain(which: usize) -> &'static str {
-    if which == GAME { "game" } else { "login" }
+/// This one included.
+fn count_crash(crashes: &mut Vec<Instant>, now: Instant, window: Duration) -> usize {
+    crashes.retain(|at| now.duration_since(*at) < window);
+    crashes.push(now);
+    crashes.len()
+}
+
+fn plain(which: usize) -> String {
+    match which {
+        GAME => "game".into(),
+        LOGIN => "login".into(),
+        _ => format!("world {}", copy_number(which)),
+    }
+}
+
+/// Which copy of the world (`osfr_tools::playing`) a game server is.
+fn copy_number(which: usize) -> u32 {
+    if which == GAME { 1 } else { which as u32 }
 }
 
 /// Keep one older log. The servers hold the file open in append mode, so it is emptied in place.
@@ -396,10 +537,10 @@ fn roll(log: &std::path::Path) -> std::io::Result<()> {
     Ok(())
 }
 
-fn gateway_arguments(world: &World, config: &Config, mods: &[PathBuf]) -> Vec<String> {
+fn gateway_arguments(world: &World, config: &Config, mods: &[PathBuf], copy: u32) -> Vec<String> {
     let path = |path: PathBuf| path.display().to_string();
     let mut arguments = vec![
-        config.listen(0).to_string(),
+        config.further_ports().nth(copy.wrapping_sub(2) as usize).map_or(config.listen(0), |port| SocketAddr::new(config.bind(), port)).to_string(),
         "--state".into(),
         path(world.state().join("character.json")),
         "--identity".into(),
@@ -415,18 +556,22 @@ fn gateway_arguments(world: &World, config: &Config, mods: &[PathBuf]) -> Vec<St
         "--handoff-key-file".into(),
         path(world.key("handoff.key")),
         "--security-log".into(),
-        path(world.logs().join("security.jsonl")),
+        path(world.logs().join(if copy == 1 { "security.jsonl".into() } else { format!("security-{copy}.jsonl") })),
         "--player-reports".into(),
         path(world.reports()),
         "--max-sessions".into(),
         config.max_players.to_string(),
         "--seconds".into(),
         "0".into(),
-        // Any free port, on 127.0.0.1 only, whoever may join the game.
-        "--admin-port".into(),
-        "0".into(),
         "--stop-with-stdin".into(),
     ];
+    if copy == 1 {
+        // Any free port, on 127.0.0.1 only, whoever may join the game.
+        arguments.extend(["--admin-port".into(), "0".into()]);
+    }
+    if config.worlds > 1 {
+        arguments.extend(["--copy".into(), copy.to_string()]);
+    }
     for folder in mods {
         arguments.extend(["--mod".into(), path(folder.clone())]);
     }
@@ -473,6 +618,9 @@ fn login_arguments(world: &World, config: &Config, mods: &[PathBuf], look_packs:
         "0".into(),
         "--stop-with-stdin".into(),
     ];
+    for port in config.further_ports() {
+        arguments.extend(["--copy-port".into(), port.to_string()]);
+    }
     // An older osfr-login, in a folder of the host's own, does not know the option.
     if config.new_accounts_per_address != super::config::NEW_ACCOUNTS {
         arguments.extend(["--new-accounts-per-address".into(), config.new_accounts_per_address.to_string()]);
@@ -551,6 +699,10 @@ fn readable(line: &str, event: &Value) -> Option<String> {
         "card_listening" => Some("card games are on".into()),
         "player_reports_numbers_unchecked" => Some(format!(
             "the account numbers in the player reports could not be checked{reason}: after an old backup, look at the characters before you ban by number"
+        )),
+        "claim_journal_unreadable" => Some(format!(
+            "nobody can join: a gift, letter or code that was cut short cannot be finished, because its file cannot be used{reason}. \
+             Stop the server, move this file to another place and start again. At worst, what was being handed out at that moment is lost"
         )),
         "trade_recovery_pending" => Some("a trade that was cut short waits to be repaired".into()),
         "trade_journal_recovered" => Some("a trade that was cut short was repaired".into()),
@@ -633,6 +785,16 @@ mod tests {
     use serde_json::json;
 
     #[test]
+    fn a_server_that_hangs_at_every_start_is_given_up() {
+        let (mut now, mut hangs, mut runs) = (Instant::now(), Vec::new(), Vec::new());
+        for count in 1..=CRASHES + 1 {
+            assert_eq!(count_crash(&mut hangs, now, START_WINDOW), count);
+            assert_eq!(count_crash(&mut runs, now, CRASH_WINDOW), 1, "one that ran so long between its crashes goes on");
+            now += START_LIMIT + Duration::from_secs(1 << (count - 1));
+        }
+    }
+
+    #[test]
     fn dates() {
         assert_eq!(stamp(0), "1970-01-01 00:00:00");
         assert_eq!(stamp(951_782_400), "2000-02-29 00:00:00");
@@ -649,7 +811,7 @@ mod tests {
             ("access = public\naddress = 8.8.4.4", "0.0.0.0", Some("--allow-public")),
         ] {
             let config = Config::parse(text).unwrap();
-            for arguments in [gateway_arguments(&world, &config, &[]), login_arguments(&world, &config, &[], None)] {
+            for arguments in [gateway_arguments(&world, &config, &[], 1), login_arguments(&world, &config, &[], None)] {
                 assert!(arguments.iter().any(|a| a.starts_with(listen)), "{arguments:?}");
                 let flags: Vec<_> = arguments.iter().filter(|a| a.starts_with("--allow")).map(String::as_str).collect();
                 assert_eq!(flags, flag.into_iter().collect::<Vec<_>>());
@@ -670,10 +832,10 @@ mod tests {
         for quiet in ["access = public\naddress = 8.8.4.4", "listed = yes"] {
             assert!(!accounts(quiet).contains("--listed"), "{quiet}");
         }
-        let usual = gateway_arguments(&world, &Config::default(), &[]);
+        let usual = gateway_arguments(&world, &Config::default(), &[], 1);
         assert!(!usual.iter().any(|a| osfr_tools::server_rules::FLAGS.contains(&a.as_str())));
         let config = Config::parse("cheats = on\nstarting_coins = 500\nxp_rate = 200").unwrap();
-        let text = gateway_arguments(&world, &config, &[]).join(" ");
+        let text = gateway_arguments(&world, &config, &[], 1).join(" ");
         assert!(text.contains("--cheats on --starting-coins 500 --xp-rate 200"), "{text}");
     }
 

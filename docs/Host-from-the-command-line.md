@@ -239,6 +239,72 @@ import a world. A character that used a cheat is marked too, including admins: s
 plain files on your computer. They help an honest host tell players the truth. They aren't proof, because anyone
 can change their own server and its files.
 
+## Several worlds
+
+**Most servers don't need this.** Know three things before you turn it on:
+
+1. **What it does.** One game server uses one processor core. With `worlds = 2`, your computer runs two of them side by side, each with room for
+   `max_players`. Everyone keeps the same account, characters, items and friends list. A character can only be in one world at a time.
+2. **What doesn't cross worlds.** Players in different worlds can't see each other. They can't chat, send private messages, join a group, trade, fight
+   together or send friend requests. To meet, one of them leaves the game and presses PLAY again.
+3. **When it gains nothing.** On a small computer, and as long as one world isn't full. Each world needs a processor core of its own and about 830 MB of
+   memory, plus 6 MB for each player, and one more core has to stay free. With 2 processors and 2 GB, you would only split up your players
+   and slow the server down. `setup` and `doctor` refuse more worlds than your processor cores allow. They check the memory only on Linux: on
+   Windows and on a Mac, please check it yourself.
+
+> **New, and only tested with simulated players on one Mac.** Nobody has played on a server with several worlds yet, and it has never run on a rented
+> computer.
+
+**Turn it on.** Check `freerealms-server status` first: is your one world really full? Then stop the server and type:
+
+```sh
+freerealms-server setup --yes --worlds 2
+```
+
+This adds two lines to `server.conf`:
+
+```
+worlds = 2
+worlds_port = 20051
+```
+
+**Keep the server folder on a disk inside this computer**, not on a network drive. The worlds use locks on files to make sure that nobody plays
+one character twice, and such locks don't work reliably on network drives.
+
+Open more ports in your firewall and at your provider: **UDP 20051** for world 2, 20052 for world 3, and so on. The card game also needs **TCP 17783**
+for world 2, 17784 for world 3, and so on.
+
+**Which world a player gets** is decided when they press PLAY. After a lost connection, they go back to the world they were in. Otherwise they go to the
+world with most of their friends and club members, and if none are playing, to the fullest world that still has plenty of room. When every world is
+full, the launcher says so.
+
+**The login server chooses the world. Players can't**, and neither can you for them. This matters for everything in the right column below: whoever wants
+to found a club has to be in world 1. The best way there is to leave the game and press PLAY again while more of their friends play in world 1 than in any
+other world. If your players found clubs often, run one world for a while.
+
+| Works in every world | Only in world 1 |
+|---|---|
+| characters, items, coins, houses and mail | creating or changing a club (every world shows it) |
+| friends list, with friends in other worlds shown as online | community goals and events |
+| shops, the marketplace and gift codes | the admin panel's list of who is online, its announcements, its warnings and its jail (whoever is in jail is free in another world) |
+| bans, mutes and kicks | card tournaments and their prizes; a prize waits until its winner is in world 1 |
+| the High Scores pages, where a result from another world shows up within a minute | building with `realm place`, `realm mark`, `realm coin` and `realm text` (the other worlds follow a moment later) |
+
+**Gifts and letters reach a player in any world, but the message about them doesn't.** It appears at once only if the player is in the world that sent
+them. That is world 1 for everything from the admin panel. Otherwise they see it the next time they press PLAY. A new letter is in their mailbox at once, but a new gift
+may show up in the Claim window only then, too. Letters to everyone online go to the players of every world; who is online in another world can be up to 30 seconds old. Letters to everyone in one area go only to the sender's world.
+
+If one world crashes, the others keep running, and its players can press PLAY to join one of them right away. They lose no more than in a crash with one world.
+The crashed world starts again by itself, up to five times in ten minutes. After the sixth crash in ten minutes, world 2 or higher stays off and the
+others go on. **If it is world 1, the whole server stops**, just like a server with one world.
+
+If a world hangs instead of crashing, it is ended after about a minute and starts again. Until then its players can't join another world. If it
+hangs at the very moment it hands out a gift, a letter or a code, the other worlds stop too until it is ended.
+
+**Going back to one world:** stop the server and type `freerealms-server setup --yes --worlds 1`. Your players and their things stay as they are. **Do this before you
+go back to version 0.8.0 or older.** Those versions don't know the two lines and won't start with them. If you
+have already installed the older version, delete `worlds` and `worlds_port` from `server.conf` by hand. That does the same.
+
 ## Rude words
 
 New characters and guilds can't have rude names. In chat, letters, guild messages and the texts of listed houses, rude

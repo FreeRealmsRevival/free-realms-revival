@@ -555,6 +555,10 @@ impl Gameplay {
             ));
         };
         let path = self.events_path();
+        let _copies = match crate::playing::alone("events") {
+            Ok(copies) => copies,
+            Err(error) => return Ok(format!("Could not save {EVENTS_FILE}: {error}. Nothing changed.")),
+        };
         let mut open = match read_events(&path) {
             Ok(open) => open,
             Err(error) if error.kind() == io::ErrorKind::NotFound => BTreeSet::new(),

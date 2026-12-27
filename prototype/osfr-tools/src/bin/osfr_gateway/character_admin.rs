@@ -184,6 +184,8 @@ fn read<T>(
             .map(view)
             .ok_or_else(|| AdminError::Conflict("that player is still loading".into()));
     }
+    // Loading can write a position that still waits, so a character in another copy is not even read.
+    let _ours = copies::borrow(host.options, host.world, target).map_err(|_| AdminError::Conflict(copies::ELSEWHERE.into()))?;
     let gateway = load_offline(host.options, target)?;
     gateway
         .gameplay()
@@ -292,7 +294,7 @@ fn commit(
         host.sessions.insert(key, other);
         result?;
     } else {
-        return Ok((false, Some(commit_offline(host.options, target, staging)?)));
+        return Ok((false, Some(commit_offline(host.options, host.world, target, staging)?)));
     }
     Ok((true, None))
 }
@@ -327,9 +329,11 @@ fn commit_online(
 /// file is still the one loaded) keep a timestamped copy and write the result atomically.
 fn commit_offline(
     options: &Options,
+    world: &SharedWorld,
     target: u64,
     staging: &mut Staging<'_>,
 ) -> Result<PathBuf, AdminError> {
+    let _ours = copies::borrow(options, world, target).map_err(|_| AdminError::Conflict(copies::ELSEWHERE.into()))?;
     let mut gateway = load_offline(options, target)?;
     let path = character_state_path(&options.state, target);
     let loaded = fs::read(&path).map_err(|_| failed("the save could not be read"))?;

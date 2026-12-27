@@ -203,6 +203,7 @@ impl TextPool {
     }
 
     fn save(&self) -> io::Result<()> {
+        crate::playing::may_build()?;
         let file = TextFile {
             schema_version: 1,
             next_id: self.next_id,

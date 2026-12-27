@@ -151,6 +151,8 @@ pub struct LoginService {
     account_store: Option<AccountStore>,
     account_id: Option<u64>,
     authenticated_session: Option<AuthenticatedSession>,
+    /// When several game servers share this world.
+    copies: Option<std::sync::Arc<crate::places::Copies>>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CharacterBinding {
@@ -198,8 +200,15 @@ impl LoginService {
             account_store: None,
             account_id: None,
             authenticated_session: None,
+            copies: None,
         })
     }
+
+    pub fn with_copies(mut self, copies: Option<std::sync::Arc<crate::places::Copies>>) -> Self {
+        self.copies = copies;
+        self
+    }
+
     /// T818: the client has completed its login (opcode 1 accepted); the transport keeps a
     /// logged-in session (character select) alive past the pre-login lifetime.
     pub fn logged_in(&self) -> bool {
@@ -486,13 +495,21 @@ impl LoginService {
                     .authenticated_session
                     .clone()
                     .ok_or_else(|| invalid("authenticated session is unavailable"))?;
-                let reply = if matches!(server, 0 | 1) {
+                // Not for a character of somebody else, which is refused below.
+                let own = store.character(guid).is_some_and(|record| record.owner_account_id == account_id);
+                let copy = match &self.copies {
+                    Some(copies) if own => copies.choose(store, account_id, guid, &self.config.gateway_address),
+                    _ => Some((1, self.config.gateway_address.clone())),
+                };
+                let full = copy.is_none();
+                let (copy, address) = copy.unwrap_or_else(|| (1, self.config.gateway_address.clone()));
+                let reply = if matches!(server, 0 | 1) && !full {
                     account::select_and_bind_session(
                         store,
                         &mut authenticated,
                         guid,
                         server,
-                        &self.config.gateway_address,
+                        &address,
                         &self.config.gateway_ticket,
                     )
                 } else {
@@ -513,7 +530,8 @@ impl LoginService {
                         .ok_or_else(|| invalid("authenticated account is unavailable"))?;
                     // L023: every account, the host's 1/1 included, gets an HMAC binding ticket;
                     // the public fixed ticket would let anyone who reaches the gateway in as 1/1.
-                    let ticket = gateway_binding_ticket(&self.config.handoff_key, account, guid);
+                    let key = crate::playing::ticket_key(self.config.handoff_key.clone(), copy);
+                    let ticket = gateway_binding_ticket(&key, account, guid);
                     self.authenticated_session = Some(authenticated);
                     outcome.selected = true;
                     outcome.selected_binding = Some(CharacterBinding {
@@ -524,7 +542,7 @@ impl LoginService {
                         guid,
                         server,
                         reply.status.client_code(),
-                        &self.config.gateway_address,
+                        &address,
                         &ticket,
                     ));
                 } else {

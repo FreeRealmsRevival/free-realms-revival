@@ -53,6 +53,10 @@ fn lock(realm: &Mutex<Realm>) -> MutexGuard<'_, Realm> {
 }
 
 pub(super) fn load(directory: &Path, options: &Options) -> Shared {
+    // One count and one purse for the whole world: only its first copy has them.
+    if !osfr_tools::playing::is_first() {
+        return None;
+    }
     let refuse = |reason: String| {
         event(json!({"event": "realm_events_refused", "reason": reason}));
         None

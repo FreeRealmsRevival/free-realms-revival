@@ -223,6 +223,11 @@ fn choose(config: &mut Config, args: &Arguments, input: &mut Input) -> Result<()
         let dir = std::path::absolute(dir).map_err(|error| format!("--programs: {error}"))?;
         config.programs = Some(dir);
     }
+    if let Some(text) = args.get("--worlds") {
+        let most = osfr_tools::playing::MOST_COPIES as u16;
+        config.worlds = text.parse().ok().filter(|n| (1..=most).contains(n)).ok_or(format!("--worlds takes a number from 1 to {most}."))?;
+        super::doctor::room_for_worlds(config)?;
+    }
     for (port, flag) in config.ports.iter_mut().zip(["--game-port", "--login-port", "--account-port"]) {
         if let Some(text) = args.get(flag) {
             *port = text.parse().map_err(|_| format!("{flag} takes a port number."))?;
