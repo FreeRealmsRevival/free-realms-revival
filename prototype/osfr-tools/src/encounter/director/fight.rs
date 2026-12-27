@@ -1362,6 +1362,11 @@ impl Fight {
         0x4647_0000_0000_0000 | (u64::from(self.id) << 8) | index.map_or(0, |i| i as u64 + 1)
     }
 
+    /// One of this fight's own: its exit door or somebody on its roster.
+    pub fn is_actor(&self, guid: u64) -> bool {
+        guid.checked_sub(self.guid(None)).is_some_and(|i| i <= self.roster.len() as u64)
+    }
+
     pub fn exit_spot(&self) -> [f32; 3] {
         self.place.exit_door.unwrap_or(self.place.arrive)
     }

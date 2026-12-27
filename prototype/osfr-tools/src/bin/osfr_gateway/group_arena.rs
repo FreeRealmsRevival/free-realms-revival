@@ -43,7 +43,11 @@ impl Held {
         self.public = outcome
             .replies
             .iter()
-            .filter(|reply| combat && reply.get(7..).is_some_and(public_reply))
+            .filter(|reply| combat && reply.get(7..).is_some_and(|inner| {
+                public_reply(inner) || actor_look(inner).is_some_and(|actor| {
+                    arena.run().is_some_and(|run| run.definition().is_actor(actor))
+                })
+            }))
             .cloned()
             .collect();
     }
@@ -100,6 +104,18 @@ fn public_reply(inner: &[u8]) -> bool {
             .map(u64::from_le_bytes)
             .is_some_and(|actor| actor != 1 && !is_pickup_guid(actor)
                 && !osfr_tools::gameplay::Gameplay::personal_quest_actor(actor))
+}
+
+/// Whose look a packet changes: map dot (35/10), state bits (20), speed (23), attached effect
+/// (41, 42). A member's hit that wakes a ring or stuns a guard changes it for the group; the same
+/// packets about a player or their own pickup do not, so the run must own the actor.
+fn actor_look(inner: &[u8]) -> Option<u64> {
+    let at = match inner.get(..4)? {
+        [35, 0, 10, 0] => 8, // after the i32 count
+        [35, 0, 20 | 23 | 41 | 42, 0] => 4,
+        _ => return None,
+    };
+    Some(u64::from_le_bytes(inner.get(at..at + 8)?.try_into().ok()?))
 }
 
 /// A member's own hit feedback is private. A wolf biting a shared NPC is not.
@@ -515,6 +531,16 @@ mod public_reply_tests {
             assert!(public_reply(&packet(head, pad, enemy)), "enemy {head:?}");
             assert!(!public_reply(&packet(head, pad, 1)), "the acting player {head:?}");
         }
+    }
+
+    #[test]
+    fn a_look_names_its_actor_and_other_packets_none() {
+        let ring = 0x4647_0000_0000_0007;
+        for (sub, pad) in [(10, 4), (20, 0), (23, 0), (41, 0), (42, 0)] {
+            assert_eq!(actor_look(&packet([35, 0, sub, 0], pad, ring)), Some(ring), "35/{sub}");
+        }
+        assert_eq!(actor_look(&packet([32, 0, 7, 0], 0, ring)), None);
+        assert_eq!(actor_look(&[35, 0, 41, 0, 1]), None, "too short");
     }
 
     #[test]
