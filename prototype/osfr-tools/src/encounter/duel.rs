@@ -19,8 +19,11 @@ pub struct DuelArena {
     pub zone: ZoneTransition,
     /// Where the challenger and the challenged player start; they face each other.
     pub spots: [[f32; 3]; 2],
-    /// (R) Share of a hit that counts, after both players' health is evened out.
+    /// (R) Share of a hit that counts.
     pub damage_percent: u32,
+    /// The host's rule, not the file's: see `duel_damage`.
+    #[serde(skip)]
+    pub even_health: bool,
     /// (R) A stun, a root or a silence lasts this long at most, and after one the player can't
     /// be held again for the pause: nobody is held until they are down.
     pub hold_ms: u32,
@@ -57,6 +60,7 @@ pub struct Duelist {
 pub(super) struct Duel {
     foe: Duelist,
     damage_percent: u32,
+    even_health: bool,
     hold_ms: u32,
     hold_pause_ms: u64,
     /// This player can't be held again before then.
@@ -150,6 +154,7 @@ impl EncounterEngine {
             duel: Some(Duel {
                 foe,
                 damage_percent: arena.damage_percent,
+                even_health: arena.even_health,
                 hold_ms: arena.hold_ms,
                 hold_pause_ms: arena.hold_pause_ms,
                 held_until: 0,
@@ -196,13 +201,14 @@ impl EncounterEngine {
         Some(self.state.active.as_ref()?.enemies.first()?.health)
     }
 
-    /// What a hit on `guid` does. (R) In a duel each player's strength is measured by their own
-    /// health, so a level 5 and a level 20 meet as equals; then the other's guards count.
+    /// What a hit on `guid` does once the other player's guards count. No sign of level matching
+    /// was seen in the original; (R) on a host's `even` each player's strength is measured by
+    /// their own health, so a level 5 and a level 20 meet as equals.
     pub(super) fn duel_damage(&self, guid: u64, damage: u32) -> u32 {
         let Some(duel) = self.duel().filter(|duel| duel.foe.guid == guid && damage > 0) else { return damage };
-        let evened = f64::from(damage) * f64::from(duel.foe.max_health) / f64::from(self.max_health.max(1));
+        let even = if duel.even_health { f64::from(duel.foe.max_health) / f64::from(self.max_health.max(1)) } else { 1.0 };
         let share = f64::from(duel.damage_percent) / 100.0 * f64::from(duel.foe.mitigation.clamp(0.0, 4.0));
-        (evened * share).round() as u32
+        (f64::from(damage) * even * share).round() as u32
     }
 
     fn duel_mut(&mut self) -> Option<&mut Duel> {

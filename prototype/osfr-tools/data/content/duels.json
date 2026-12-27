@@ -7,7 +7,7 @@
     "load_ms": "(R)",
     "countdown_ms": "(R) The client text 439978 says that both were held still until both were ready; the length is not known.",
     "limit_ms": "(R) No limit is known.",
-    "damage_percent": "(R) No sign of level matching is known; see encounter/duel.rs.",
+    "damage_percent": "(R) Share of every hit in a duel. Level matching was not seen in the original; the host's rule 'even' adds it.",
     "hold_ms": "(R) Stuns worked in the filmed duels; the cap and the pause are ours."
   },
   "question_ms": 45000,

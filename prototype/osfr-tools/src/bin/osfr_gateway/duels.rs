@@ -9,6 +9,7 @@ use super::*;
 use osfr_tools::duel::{self, Duels, Tuning, text};
 use osfr_tools::encounter::EncounterPhase;
 use osfr_tools::gameplay::NoDuel;
+use osfr_tools::server_rules::DuelRule;
 
 #[derive(Clone, Debug, Default)]
 pub(super) struct World {
@@ -43,10 +44,11 @@ enum Stage {
 
 /// No content or a host who turned duels off: no entry on the wheel, and nothing to ask.
 pub(super) fn load(options: &Options) -> io::Result<World> {
-    let Some(dir) = options.content.as_deref().filter(|_| options.rules.duels) else {
+    let Some(dir) = options.content.as_deref().filter(|_| options.rules.duels != DuelRule::Off) else {
         return Ok(World::default());
     };
-    let tuning = Tuning::load(&osfr_tools::content::npc_content(dir))?;
+    let mut tuning = Tuning::load(&osfr_tools::content::npc_content(dir))?;
+    tuning.arena.even_health = options.rules.duels == DuelRule::Even;
     Ok(World { questions: Duels::new(tuning), ..World::default() })
 }
 

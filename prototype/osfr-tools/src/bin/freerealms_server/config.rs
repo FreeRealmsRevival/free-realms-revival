@@ -187,7 +187,8 @@ impl Config {
              # Coins and XP earned, in percent of the usual game: 100 to 1000 (200 is double).\n\
              coin_rate = {coin_rate}\n\
              xp_rate = {xp_rate}\n\
-             # Whether players may challenge each other to a duel (both have to agree): on or off.\n\
+             # Whether players may challenge each other to a duel (both have to agree): on, off or even.\n\
+             # With even, a low level has the same chance as a high one.\n\
              duels = {duels}\n\
              \n\
              # Leave the ports alone unless you must: other launchers expect these.\n\
@@ -303,7 +304,7 @@ mod tests {
             new_accounts_per_address: 50,
             ports: [21041, 21042, 21043],
             programs: Some(std::env::temp_dir()),
-            rules: ServerRules { cheats: true, starting_coins: Some(0), starting_station_cash: Some(1_000_000), coin_rate: 250, xp_rate: 1000, duels: false },
+            rules: ServerRules { cheats: true, starting_coins: Some(0), starting_station_cash: Some(1_000_000), coin_rate: 250, xp_rate: 1000, duels: osfr_tools::server_rules::DuelRule::Off },
             ..Config::default()
         };
         assert_eq!(Config::parse(&public.text()).unwrap(), public);

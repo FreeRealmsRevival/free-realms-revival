@@ -75,7 +75,8 @@ Flags for setup:
   --starting-coins N | --starting-station-cash N
                         what a new character starts with, 0 to 1000000 (or: game)
   --coin-rate N | --xp-rate N         percent of the usual game, 100 to 1000
-  --duels on|off        whether players may challenge each other to a duel
+  --duels on|off|even   whether players may challenge each other to a duel;
+                        with even, a low level has the same chance as a high one
   --game DIR            your game folder, the one with FreeRealms.exe (it is only read),
                         or the file that export-game made
   --content DIR         the server's world content, if it is not found by itself
