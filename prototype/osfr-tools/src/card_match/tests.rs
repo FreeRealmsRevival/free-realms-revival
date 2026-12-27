@@ -594,7 +594,9 @@ fn who_brings_no_deck_to_an_events_match_has_lost_it() {
         let (said, finished) = matches.drain();
         assert_eq!((finished.len(), finished[0].winner), (1, Some(BEN)), "{way}");
         assert_eq!(matches.absent(), [ANNA], "{way}");
-        assert!(classes(&said, BEN).contains(&events::DONT_PLAY), "{way}");
+        // Each window takes the account in it for the winner's.
+        assert!(said.iter().any(|said| said.to == BEN && said.body == events::does_not_play(BEN)), "{way}");
+        assert!(!classes(&said, ANNA).contains(&events::DONT_PLAY), "{way}");
         assert!(matches.is_free(BEN) && matches.tables.is_empty(), "{way}");
     }
     // Neither has one: nobody wins.

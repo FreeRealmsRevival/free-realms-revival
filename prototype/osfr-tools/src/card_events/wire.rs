@@ -17,7 +17,7 @@ const BOARD: i32 = 518;
 const SESSION: i32 = 519;
 const TOTAL_PLAYERS: i32 = 520;
 const REQUEST_DECK: i32 = 521;
-/// "Cancel" instead of a deck; from the server it names the player who did.
+/// "Cancel" instead of a deck; from the server, that the opponent did.
 pub const DONT_PLAY: i32 = 522;
 const REQUEST_DUELIST: i32 = 527;
 const DUELIST: i32 = 528;
@@ -149,9 +149,10 @@ pub fn request_deck(account: i32, seconds: i32, match_id: i32, opponent: &str) -
     body
 }
 
-/// 522: `quitter` did not play. The other window says that its opponent has lost (`1031abe0`).
-pub fn does_not_play(quitter: i32) -> Vec<u8> {
-    event_command(DONT_PLAY, 1, [quitter])
+/// 522: the opponent of `winner` did not play. The window says so, and stops waiting, only if the
+/// account is its own (`1031abe0`).
+pub fn does_not_play(winner: i32) -> Vec<u8> {
+    event_command(DONT_PLAY, 1, [winner])
 }
 
 /// 528 v1 (handler `1031bfb0`): the second number is the screen's "Games Remaining". (R) The others

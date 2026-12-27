@@ -613,8 +613,8 @@ impl Matches {
         let players = table.accounts();
         self.absent.extend(missing);
         for to in &players {
-            for quitter in missing {
-                self.say(*to, events::does_not_play(*quitter));
+            if !missing.contains(to) {
+                self.say(*to, events::does_not_play(*to));
             }
             for account in &players {
                 self.say(*to, wire::left(*account, id));
