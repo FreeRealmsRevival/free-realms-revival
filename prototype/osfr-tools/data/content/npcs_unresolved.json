@@ -11,8 +11,8 @@
       ],
       "kind": "ambiguous",
       "resolution": {
-        "npc_id": null,
-        "basis": "guide lists Anna Mudskipper (9000000010) or Muggup (9000000157) as variants of one quest; quest-lines q3070005 (not final) leans Anna; choosing one would invent the variant rule"
+        "npc_id": 9000000010,
+        "basis": "Anna Mudskipper: Global.Text 408610 'Anna Mudskipper needs some help finding a good spot', and every goal text of the quest (408615, 408617, 417435) names her; no text of it names Muggup."
       },
       "zone": "Sacred Grove",
       "zone_reason": null,

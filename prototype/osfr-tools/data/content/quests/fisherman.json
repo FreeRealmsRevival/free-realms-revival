@@ -373,12 +373,109 @@
     {
       "id": 3070005,
       "title_string_id": 408609,
-      "giver_npc_id": 9000000000,
+      "giver_npc_id": 9000000010,
       "prerequisite_quest_ids": [
         3070004
       ],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "visit_position",
+          "id": 1,
+          "text_string_id": 408614,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 408614 'Scout by the falls'; sg_fishing_streamAreas.xml area 3929 'WaterFall' at (437, 281)."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The bank below that waterfall, on the scene's terrain and a level walk from the arrival spot."
+            }
+          ],
+          "zone_id": 562,
+          "position": [
+            436.0,
+            -66.0,
+            304.0
+          ],
+          "radius": 14.0
+        },
+        {
+          "kind": "visit_position",
+          "id": 2,
+          "text_string_id": 408616,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 408616 'Scout near the pond'; sg_fishing_streamAreas.xml area 3917 'Water' at (449, 556), the widest still water of the scene."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Its north-west bank, on the scene's terrain and a level walk from the arrival spot."
+            }
+          ],
+          "zone_id": 562,
+          "position": [
+            428.0,
+            -65.0,
+            537.0
+          ],
+          "radius": 16.0
+        },
+        {
+          "kind": "any_of",
+          "id": 3,
+          "text_string_id": 417424,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417424 'Reel in some slugmud skipper'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Three fish; no source gives the number (Itty Bitty Bait asks for four)."
+            }
+          ],
+          "count": 3,
+          "alternatives": [
+            {
+              "kind": "collect_item",
+              "item_id": 68048
+            },
+            {
+              "kind": "collect_item",
+              "item_id": 68049
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 417435,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 417435 'Report your fishing success to Anna Mudskipper in Sacred Grove Shallows.'."
+            }
+          ],
+          "npc_id": 9000000010
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 4,
+          "items": [],
+          "job_xp": {
+            "137": 25
+          },
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 4 coins and 25 Fisherman experience, between its neighbours 3070004 and 3070009."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -394,10 +491,6 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
@@ -410,17 +503,18 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Anna Mudskipper gives it: 408610 opens 'Anna Mudskipper needs some help' and every goal text of the block names her."
         }
       ],
       "description_string_id": 408610,
       "intro_text_string_id": 408608,
       "end_text_string_id": 408611,
-      "enabled": false
+      "enabled": true,
+      "job": 137
     },
     {
       "id": 3070006,
