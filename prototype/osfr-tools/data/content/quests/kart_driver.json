@@ -5906,7 +5906,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "Checked for 1.0 on 2026-12-27: stays off. (R) Global.Text 3526 'Kart Driver: Sacred Grove Gup: Frost Ridge' is most likely the old title of the live 3080046 'Kart Driver: SG Tour 400: Frost Ridge' (395343): the same tour and the same track."
+          "evidence": "(R) Checked for 1.0 on 2026-12-27: stays off. Global.Text 3526 'Kart Driver: Sacred Grove Gup: Frost Ridge' is most likely the old title of the live 3080046 'Kart Driver: SG Tour 400: Frost Ridge' (395343): the same tour and the same track."
         }
       ],
       "enabled": false

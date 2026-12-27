@@ -47,7 +47,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "Checked for 1.0 on 2026-12-27: stays off. (R) Title 42130 'Brawling 101'. A quest of the old Sacred Glade tutorial, which the opening at the Farnum farm replaced. Its giver has no row in npcs/, and the wiki marks that tutorial as no longer in the game."
+          "evidence": "(R) Checked for 1.0 on 2026-12-27: stays off. Title 42130 'Brawling 101'. A quest of the old Sacred Glade tutorial, which the opening at the Farnum farm replaced. Its giver has no row in npcs/, and the wiki marks that tutorial as no longer in the game."
         }
       ],
       "description_string_id": 42131,
@@ -102,7 +102,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "Checked for 1.0 on 2026-12-27: stays off. (R) Title 45307 'The \"Hands On\" Method'. A quest of the old Sacred Glade tutorial, which the opening at the Farnum farm replaced. Its giver has no row in npcs/, and the wiki marks that tutorial as no longer in the game."
+          "evidence": "(R) Checked for 1.0 on 2026-12-27: stays off. Title 45307 'The \"Hands On\" Method'. A quest of the old Sacred Glade tutorial, which the opening at the Farnum farm replaced. Its giver has no row in npcs/, and the wiki marks that tutorial as no longer in the game."
         }
       ],
       "description_string_id": 45308,
@@ -159,7 +159,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "Checked for 1.0 on 2026-12-27: stays off. (R) Title 139686 'Art of Brawling' asks the player to find a brawling trainer. Every new character here already is a Brawler (release/opening.json starts with profiles 1 and 43), so there is nothing to find. Nobody is stuck without it: an entrance puts a player on their highest combat job (src/gameplay/field_battle.rs, entry_combat_job), and if that is refused the player reads 'Switch to a combat job before you start a battle.'."
+          "evidence": "(R) Checked for 1.0 on 2026-12-27: stays off. Title 139686 'Art of Brawling' asks the player to find a brawling trainer. Every new character here already is a Brawler (release/opening.json starts with profiles 1 and 43), so there is nothing to find. Nobody is stuck without it: an entrance puts a player on their highest combat job (src/gameplay/field_battle.rs, entry_combat_job), and if that is refused the player reads 'Switch to a combat job before you start a battle.'."
         }
       ],
       "description_string_id": 139687,

@@ -2095,7 +2095,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "Checked for 1.0 on 2026-12-27: stays off. (R) A quest of the old Sacred Glade tutorial, which the opening at the Farnum farm replaced. Its giver has no row in npcs/, and the wiki marks that tutorial as no longer in the game."
+          "evidence": "(R) Checked for 1.0 on 2026-12-27: stays off. A quest of the old Sacred Glade tutorial, which the opening at the Farnum farm replaced. Its giver has no row in npcs/, and the wiki marks that tutorial as no longer in the game."
         }
       ],
       "description_string_id": 45852,

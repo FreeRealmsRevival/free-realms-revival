@@ -47,7 +47,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "Checked for 1.0 on 2026-12-27: stays off. (R) Title 42125 'Chef Express'. A quest of the old Sacred Glade tutorial, which the opening at the Farnum farm replaced. Its giver has no row in npcs/, and the wiki marks that tutorial as no longer in the game."
+          "evidence": "(R) Checked for 1.0 on 2026-12-27: stays off. Title 42125 'Chef Express'. A quest of the old Sacred Glade tutorial, which the opening at the Farnum farm replaced. Its giver has no row in npcs/, and the wiki marks that tutorial as no longer in the game."
         }
       ],
       "description_string_id": 42126,
@@ -102,7 +102,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "Checked for 1.0 on 2026-12-27: stays off. (R) Title 42173 'Stewing to Success'. A quest of the old Sacred Glade tutorial, which the opening at the Farnum farm replaced. Its giver has no row in npcs/, and the wiki marks that tutorial as no longer in the game."
+          "evidence": "(R) Checked for 1.0 on 2026-12-27: stays off. Title 42173 'Stewing to Success'. A quest of the old Sacred Glade tutorial, which the opening at the Farnum farm replaced. Its giver has no row in npcs/, and the wiki marks that tutorial as no longer in the game."
         }
       ],
       "description_string_id": 42174,
@@ -157,7 +157,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "Checked for 1.0 on 2026-12-27: stays off. (R) Title 42120 'Party Payback'. A quest of the old Sacred Glade tutorial, which the opening at the Farnum farm replaced. Its giver has no row in npcs/, and the wiki marks that tutorial as no longer in the game. Its offer text 42119 reads '[Placeholder]'."
+          "evidence": "(R) Checked for 1.0 on 2026-12-27: stays off. Title 42120 'Party Payback'. A quest of the old Sacred Glade tutorial, which the opening at the Farnum farm replaced. Its giver has no row in npcs/, and the wiki marks that tutorial as no longer in the game. Its offer text 42119 reads '[Placeholder]'."
         }
       ],
       "description_string_id": 42121,
