@@ -1247,36 +1247,100 @@
     -116
    ]
   },
-  "clock_1": {
+  "clock_11": {
    "definition": "clock",
    "at": [
     -162,
     20.24,
     -205
+   ],
+   "dormant": true,
+   "tags": [
+    "marks_1"
    ]
   },
-  "clock_2": {
+  "clock_12": {
    "definition": "clock",
    "at": [
     -138,
     22.57,
     -204
+   ],
+   "dormant": true,
+   "tags": [
+    "marks_1"
    ]
   },
-  "clock_3": {
+  "clock_13": {
    "definition": "clock",
    "at": [
     -163,
     24.3,
     -230
+   ],
+   "dormant": true,
+   "tags": [
+    "marks_1"
    ]
   },
-  "clock_4": {
+  "clock_14": {
    "definition": "clock",
    "at": [
     -143,
     19.45,
     -231
+   ],
+   "dormant": true,
+   "tags": [
+    "marks_1"
+   ]
+  },
+  "clock_21": {
+   "definition": "clock",
+   "at": [
+    -162,
+    20.24,
+    -205
+   ],
+   "dormant": true,
+   "tags": [
+    "marks_2"
+   ]
+  },
+  "clock_22": {
+   "definition": "clock",
+   "at": [
+    -138,
+    22.57,
+    -204
+   ],
+   "dormant": true,
+   "tags": [
+    "marks_2"
+   ]
+  },
+  "clock_23": {
+   "definition": "clock",
+   "at": [
+    -163,
+    24.3,
+    -230
+   ],
+   "dormant": true,
+   "tags": [
+    "marks_2"
+   ]
+  },
+  "clock_24": {
+   "definition": "clock",
+   "at": [
+    -143,
+    19.45,
+    -231
+   ],
+   "dormant": true,
+   "tags": [
+    "marks_2"
    ]
   }
  },
@@ -2760,6 +2824,11 @@
      }
     },
     {
+     "wake": {
+      "tag": "marks_1"
+     }
+    },
+    {
      "spawn_wave": {
       "id": "copies"
      },
@@ -2786,6 +2855,11 @@
     {
      "phase": {
       "n": 12
+     }
+    },
+    {
+     "wake": {
+      "tag": "marks_2"
      }
     },
     {
@@ -2821,6 +2895,10 @@
      "phase": {
       "n": 8
      }
+    },
+    {
+     "leave": {},
+     "on": "marks_1"
     },
     {
      "signal": {
@@ -2861,6 +2939,10 @@
      "phase": {
       "n": 9
      }
+    },
+    {
+     "leave": {},
+     "on": "marks_2"
     },
     {
      "signal": {

@@ -181,19 +181,30 @@ fn phase(rig: &TeamRig) -> u64 {
     rig.run().map_or(0, |run| serde_json::to_value(run.save()).unwrap()["phase"].as_u64().unwrap())
 }
 
+/// Whether the places called `marks` are drawn.
+fn drawn(rig: &TeamRig, marks: &str) -> bool {
+    let run = rig.run().unwrap();
+    let saved = serde_json::to_value(run.save()).unwrap();
+    let mut lives = run.definition().roster.iter().zip(saved["lives"].as_array().unwrap());
+    lives.any(|(slot, life)| slot.key.starts_with(marks) && life == 1)
+}
+
 /// While the boss can't be hurt the way on is a task. A team that doesn't do it falls, and one player who is
-/// left alone in that very moment can still do it.
-fn a_shielded_boss_waits_for_nobody(pack: &str, id: u32, lowest: u32, shielded: [u64; 2]) {
+/// left alone in that very moment can still do it. The marks to stand on are drawn only in the parts in which
+/// they count, or they would call players away from what they have to do.
+fn a_shielded_boss_waits_for_nobody(pack: &str, id: u32, lowest: u32, shielded: [(u64, bool); 2], marks: &str) {
     let world = world(pack);
     for players in [1, 3, 5] {
         let jobs = jobs(&world, players, lowest);
         let bars: Vec<_> = jobs.iter().map(|job| bar(&world.abilities, *job)).collect();
         let mut rig = TeamRig::enter(&world.engine, id, &home(), &jobs).unwrap();
-        for part in shielded {
+        for (part, count) in shielded {
             while phase(&rig) != part {
+                assert!(!drawn(&rig, marks), "{marks} are drawn before part {part}");
                 rig.play(&bars, &Skill::GOOD, 3_000).unwrap();
                 assert!(rig.now < 3_600_000 && rig.run().is_some(), "part {part} never begins");
             }
+            assert_eq!(drawn(&rig, marks), count, "{marks} in part {part}");
             let (mut idle, before) = (rig.clone(), rig.run().unwrap().team_restarts());
             while idle.run().is_some_and(|run| run.team_restarts() == before) {
                 idle.wait(1_000).unwrap();
@@ -211,12 +222,12 @@ fn a_shielded_boss_waits_for_nobody(pack: &str, id: u32, lowest: u32, shielded: 
 
 #[test]
 fn latchwick_waits_for_nobody() {
-    a_shielded_boss_waits_for_nobody("plus-dungeon-remembers", 3_540_001, 18, [11, 12]);
+    a_shielded_boss_waits_for_nobody("plus-dungeon-remembers", 3_540_001, 18, [(11, true), (12, true)], "clock_");
 }
 
 #[test]
 fn lukov_waits_for_nobody() {
-    a_shielded_boss_waits_for_nobody("plus-dungeon-tears", 3_540_021, 13, [7, 11]);
+    a_shielded_boss_waits_for_nobody("plus-dungeon-tears", 3_540_021, 13, [(7, false), (11, true)], "ring_");
 }
 
 /// In every room four of five players leave for good. Whoever is left can still win, or falls and may try

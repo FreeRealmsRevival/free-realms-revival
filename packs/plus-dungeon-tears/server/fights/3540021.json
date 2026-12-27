@@ -1056,7 +1056,8 @@
     222,
     20.02,
     123
-   ]
+   ],
+   "dormant": true
   },
   "ring_2": {
    "definition": "ring",
@@ -1064,7 +1065,8 @@
     224,
     20.98,
     134
-   ]
+   ],
+   "dormant": true
   },
   "ring_3": {
    "definition": "ring",
@@ -1072,7 +1074,8 @@
     235,
     20.7,
     122
-   ]
+   ],
+   "dormant": true
   },
   "ring_4": {
    "definition": "ring",
@@ -1080,7 +1083,8 @@
     232,
     20.73,
     132
-   ]
+   ],
+   "dormant": true
   }
  },
  "points": {
@@ -2532,6 +2536,11 @@
      }
     },
     {
+     "wake": {
+      "tag": "kind:ring"
+     }
+    },
+    {
      "spawn_wave": {
       "id": "grip"
      },
@@ -2564,6 +2573,10 @@
      "phase": {
       "n": 12
      }
+    },
+    {
+     "leave": {},
+     "on": "kind:ring"
     },
     {
      "signal": {

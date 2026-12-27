@@ -267,26 +267,27 @@ script = [
         tell("Eight! It's gone back to sleep. Lukov is in the round chamber.", wait=1500)]},
     {"id": "way_clear", "when": {"objective_done": {"id": "way"}}, "once": True, "do": [
         rest("rest_cross"),
-        tell("When the thing grips him, stand in the rings with the crystal, all together.", wait=7000),
+        tell("He's in there. When wraiths come to feed him, don't let them!", wait=7000),
         {"phase": {"n": 4}}]},
     {"id": "lukov_in", "when": {"player_within": {"point": "heart", "m": 20}}, "if": [{"phase": 4}], "once": True, "do": [
         {"wake": {"tag": "actor:boss"}, "wait_ms": 1500}]},
     {"id": "feeding", "when": {"signal": {"name": "feeding"}}, "once": True, "do": [
         {"phase": {"n": 7}}, {"spawn_wave": {"id": "drain"}, "wait_ms": 1500},
-        tell("They're feeding him! Stop every wraith that goes to him!", wait=1000)]},
+        tell("He can't be hurt while they feed him. Beat every wraith that goes to him!", wait=1000)]},
     # Said again until it is done: he can't be hurt before that.
     {"id": "feeding_still", "when": {"every": {"ms": 25000}}, "if": [{"phase": 7}], "do": [
-        tell("They're feeding him! Stop every wraith that goes to him!")]},
+        tell("He can't be hurt while they feed him. Beat every wraith that goes to him!")]},
     {"id": "gripping_still", "when": {"every": {"ms": 25000}}, "if": [{"phase": 11}], "do": [
         tell("The rings! Stand in them with the crystal, all together!")]},
     {"id": "starved", "when": {"tag_dead": {"tag": "wave:drain", "left": 0}}, "if": [{"phase": 7}], "once": True, "do": [
         {"phase": {"n": 8}}, {"signal": {"name": "starved"}, "on": "actor:boss"}, rest("rest_rings"),
         tell("That's all of them. Now, while he's dizzy!", wait=500)]},
     {"id": "gripping", "when": {"signal": {"name": "gripping"}}, "once": True, "do": [
-        {"phase": {"n": 11}}, {"spawn_wave": {"id": "grip"}, "wait_ms": 1500},
+        # The rings appear only now: before, nobody has to stand in them.
+        {"phase": {"n": 11}}, {"wake": {"tag": "kind:ring"}}, {"spawn_wave": {"id": "grip"}, "wait_ms": 1500},
         tell("The rings! Stand in them with the crystal, all together!", wait=1000)]},
     {"id": "cracked", "when": {"signal": {"name": "held:rings"}}, "if": [{"phase": 11}], "do": [
-        {"phase": {"n": 12}}, {"signal": {"name": "cracked"}, "on": "actor:boss"}, rest("rest_rings"),
+        {"phase": {"n": 12}}, {"leave": {}, "on": "kind:ring"}, {"signal": {"name": "cracked"}, "on": "actor:boss"}, rest("rest_rings"),
         tell("It cracked! He heard me. Once more!", wait=500)]},
     {"id": "last", "when": {"every": {"ms": 16000, "first_ms": 8000}}, "if": [{"phase": 12}, {"players": {"min": 2, "max": 10}}], "max": 4,
      "do": [{"spawn_wave": {"id": "last"}}]},
@@ -345,7 +346,7 @@ fight = {
         **{f"stone_{i + 1}": {"definition": "stone", "at": at} for i, at in enumerate(stones)},
         **{f"lamp_{i + 1}": {"definition": "lamp", "at": at} for i, at in enumerate(lamps)},
         **{f"piece_{i + 1}": {"definition": "piece", "at": at, "dormant": True} for i, at in enumerate(pieces)},
-        **{f"ring_{i + 1}": {"definition": "ring", "at": at} for i, at in enumerate(rings)},
+        **{f"ring_{i + 1}": {"definition": "ring", "at": at, "dormant": True} for i, at in enumerate(rings)},
     },
     "points": points,
     "holds": {"stones": {"points": "stones", "radius": 4, "needs": needs, "ms": 5000},
