@@ -25,6 +25,8 @@
 //!
 //! Everything the pool document, the commit ordering and the numeric bounds do is RECONSTRUCTED.
 
+#[allow(unused_imports)]
+use osfr_tools::farm;
 #[path = "../src/restoration/piece_026.rs"]
 #[allow(dead_code)]
 mod piece_026;
