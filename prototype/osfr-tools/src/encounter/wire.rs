@@ -864,6 +864,16 @@ pub fn say(guid: u64, line: &Line) -> Vec<u8> {
     }
 }
 
+/// Whether `packet` is a line this actor says: 15/4 by string id, or its own chat (15/1).
+pub(super) fn is_line_of(packet: &[u8], guid: u64) -> bool {
+    let speaker = match packet {
+        [15, 0, 4, 0, ..] => packet.get(4..12),
+        [15, 0, 1, 0, ..] => packet.get(6..14),
+        _ => None,
+    };
+    speaker == Some(&guid.to_le_bytes()[..])
+}
+
 /// 35/28 SetDisposition, 16 bytes (reader `0x008e6070`). Live: 1 on the battle's Exit door.
 pub fn disposition(guid: u64, value: i32) -> Vec<u8> {
     let mut b = header(35, 28);
