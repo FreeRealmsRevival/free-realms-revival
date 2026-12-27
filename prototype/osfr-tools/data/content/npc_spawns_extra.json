@@ -26218,8 +26218,8 @@
       "legacy_npc_id": 2913,
       "model_id": 4472,
       "model_file_name": "bixie_f_bugawugqueen.adr",
-      "name": null,
-      "name_string_id": null,
+      "name": "Bugawug Queen",
+      "name_string_id": 442884,
       "position": [
         -635.7705,
         2.445744,
@@ -26231,9 +26231,18 @@
         {
           "kind": "legacy-data",
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1656; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2913 (ModelId=4472, ModelFileName=bixie_f_bugawugqueen.adr, NameId=None)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442884."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The name belongs to this model; its story line meets it here."
         }
       ],
-      "position_w": null
+      "position_w": null,
+      "content_key": 100000002913
     },
     {
       "spawn_guid": 100000002937,
@@ -40533,8 +40542,8 @@
       "legacy_npc_id": 3839,
       "model_id": 4429,
       "model_file_name": "nekark_m.adr",
-      "name": null,
-      "name_string_id": null,
+      "name": "Nekark",
+      "name_string_id": 5101589,
       "position": [
         -513.6173,
         -47.70499,
@@ -40546,9 +40555,18 @@
         {
           "kind": "legacy-data",
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2506; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3839 (ModelId=4429, ModelFileName=nekark_m.adr, NameId=None)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5101589."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The name belongs to this model; its story line meets it here."
         }
       ],
-      "position_w": null
+      "position_w": null,
+      "content_key": 100000003839
     },
     {
       "spawn_guid": 100000003843,
@@ -47147,7 +47165,8 @@
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2863; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4197 (ModelId=4446, ModelFileName=cray_king_lowtide.adr, NameId=5101484)."
         }
       ],
-      "position_w": null
+      "position_w": null,
+      "content_key": 100000004197
     },
     {
       "spawn_guid": 100000004198,

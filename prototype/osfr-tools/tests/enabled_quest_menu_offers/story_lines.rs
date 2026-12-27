@@ -169,6 +169,22 @@ fn the_seaside_line_runs_from_the_first_errand_to_the_report() {
     }
 }
 
+/// Three foes of these lines stand in the world for everybody; only their battles wait for a quest.
+#[test]
+fn foes_who_open_a_battle_stand_there_without_the_quest() {
+    let fixture = world(battles::battle_fixture());
+    let mut client = hero(&fixture, *SEASIDE.start(), 1);
+    for id in ["seaside_king", "seaside_kraken", "wugachug_raven"] {
+        let door = DOORS.entrances.iter().find(|row| row.id == id).unwrap();
+        client.at = character_at_for(CHARACTER, 0, door.at);
+        client.game.update_npc_visibility(&client.at).unwrap();
+        assert_eq!(client.game.npc_model(door.guid), Some(door.model_id as u32), "{id}");
+        client.now += 100;
+        let out = client.game.handle_in_world(&npc_interact(door.guid), &client.at, client.now).unwrap();
+        assert!(!out.changed, "{id} answered without its quest");
+    }
+}
+
 /// Give the Brawler `xp`; what it held before.
 fn set_xp(fixture: &Fixture, client: &mut Client, xp: u32) -> u32 {
     let mut state = client.game.state();

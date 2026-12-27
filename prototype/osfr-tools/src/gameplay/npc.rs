@@ -273,8 +273,12 @@ impl Gameplay {
             && let Some(actor) = crate::le::u64(inner, 4)
             && let Some(encounter) = self.encounter.as_ref()
             && encounter.is_field_actor(actor)
-            // A quest giver can also start a lesson at one particular journal step.
-            && encounter.entrance(actor).is_none_or(|(battle, _)| !self.quest_battle_locked(battle))
+            // A quest giver can also start a lesson at one particular journal step. A foe with nothing
+            // to say is told off below while its own step is not open.
+            && encounter.entrance(actor).is_none_or(|(battle, _)| !self.quest_battle_locked(battle)
+                || self.npc_interaction.as_ref().is_some_and(|menu| {
+                    !self.content_npc_key(actor).is_some_and(|key| menu.knows(key))
+                }))
         {
             // An old or guessed 26/8 must not open another quest's card.
             if inner.starts_with(&[26, 0, 8, 0])
