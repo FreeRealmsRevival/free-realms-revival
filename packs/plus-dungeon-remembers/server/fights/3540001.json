@@ -2,14 +2,14 @@
  "schema_version": 1,
  "id": 3540001,
  "kind": "dungeon",
- "title_id": 7500043,
- "description_id": 7500044,
+ "title_id": 7500056,
+ "description_id": 7500057,
  "icon_id": 674,
- "difficulty": 3,
+ "difficulty": 5,
  "entry": {
-  "min_combat_level": 8,
+  "min_combat_level": 18,
   "starter": {
-   "definition": "wicket",
+   "definition": "door",
    "at": [
     -38,
     -2.4,
@@ -19,25 +19,27 @@
   }
  },
  "place": {
-  "zone": 1213,
-  "arena": "sg_changeling_caverns",
+  "zone": 1215,
+  "arena": "bw_briarheart_caverns",
   "arrive": [
-   444,
-   21.89,
-   436
+   -24.54,
+   25.02,
+   -78.74
   ],
   "heading": [
-   -0.3,
+   0.64,
    0,
-   -0.95
+   -0.77
   ],
+  "fall_below": 0,
   "exit_door": [
-   278,
-   20.26,
-   422
+   -214,
+   18.82,
+   -160
   ]
  },
  "rules": {
+  "grow_with_level": true,
   "group_max": 10,
   "time_limit_s": 0,
   "retry": true,
@@ -63,10 +65,11 @@
  "kinds": {
   "wheel": {
    "definition_id": 3540101,
-   "name": "Small Wheel",
-   "name_id": 7500000,
-   "model_id": 3885,
+   "name": "Lesser Gloam Construct",
+   "name_id": 438411,
+   "model_id": 3933,
    "rank": "minion",
+   "scale": 0.6,
    "behaviour": {
     "use": "melee",
     "stance": {
@@ -82,10 +85,11 @@
   },
   "imp": {
    "definition_id": 3540102,
-   "name": "Wound-up Gloamling",
-   "name_id": 7500001,
+   "name": "Gloamling",
+   "name_id": 441457,
    "model_id": 4201,
    "rank": "normal",
+   "scale": 0.7,
    "behaviour": {
     "use": "melee",
     "stance": {
@@ -114,9 +118,9 @@
        {
         "say": {
          "text_ids": [
-          7500010,
-          7500011,
-          7500012
+          7500007,
+          7500008,
+          7500009
          ],
          "how": "bubble"
         }
@@ -128,12 +132,12 @@
   },
   "clerk": {
    "definition_id": 3540103,
-   "name": "The Head Wheel",
-   "name_id": 7500002,
-   "model_id": 3885,
+   "name": "Elite Gloam Construct",
+   "name_id": 437171,
+   "model_id": 3933,
    "rank": "boss",
    "boss": true,
-   "scale": 2.4,
+   "scale": 1.5,
    "behaviour": {
     "use": "melee",
     "stance": {
@@ -156,7 +160,7 @@
       "do": [
        {
         "say": {
-         "text_id": 7500013,
+         "text_id": 7500010,
          "how": "bubble"
         }
        }
@@ -184,7 +188,7 @@
        {
         "telegraph": {
          "say": {
-          "text_id": 7500014,
+          "text_id": 7500011,
           "how": "red"
          },
          "ms": 400,
@@ -205,9 +209,9 @@
   },
   "copy": {
    "definition_id": 3540104,
-   "name": "Copy, Just to Be Sure",
-   "name_id": 7500003,
-   "model_id": 3970,
+   "name": "Gloam Construct",
+   "name_id": 437672,
+   "model_id": 3933,
    "rank": "normal",
    "behaviour": {
     "use": "melee",
@@ -224,13 +228,13 @@
   },
   "boss": {
    "definition_id": 3540110,
-   "name": "The Last Councillor",
-   "name_id": 7500004,
-   "model_id": 3933,
+   "name": "Latchwick, the Gloam Locksmith",
+   "name_id": 7500000,
+   "model_id": 3953,
    "rank": "dungeon_boss",
    "boss": true,
-   "scale": 2.0,
-   "max_health": 95000,
+   "scale": 1.7,
+   "max_health": 150000,
    "behaviour": {
     "use": "melee",
     "stance": {
@@ -253,13 +257,13 @@
       "do": [
        {
         "say": {
-         "text_id": 7500015,
+         "text_id": 7500012,
          "how": "bubble"
         }
        },
        {
         "say": {
-         "text_id": 7500016,
+         "text_id": 7500013,
          "how": "red",
          "wait_ms": 5000
         }
@@ -292,8 +296,8 @@
         "telegraph": {
          "say": {
           "text_ids": [
-           7500017,
-           7500018
+           7500014,
+           7500015
           ],
           "how": "bubble"
          },
@@ -307,8 +311,8 @@
       "id": "zero",
       "when": {
        "every": {
-        "ms": 15000,
-        "first_ms": 11000
+        "ms": 16000,
+        "first_ms": 12000
        }
       },
       "if": [
@@ -328,7 +332,7 @@
        {
         "telegraph": {
          "say": {
-          "text_id": 7500019,
+          "text_id": 7500016,
           "how": "red"
          },
          "ms": 400,
@@ -345,10 +349,166 @@
       ]
      },
      {
-      "id": "count_75",
+      "id": "number_back",
+      "when": {
+       "every": {
+        "ms": 5000,
+        "first_ms": 3000
+       }
+      },
+      "if": [
+       {
+        "phase": 2
+       },
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "target": {
+         "rule": "nearest"
+        }
+       },
+       {
+        "telegraph": {
+         "say": {
+          "text_ids": [
+           7500014,
+           7500015
+          ],
+          "how": "bubble"
+         },
+         "ms": 600,
+         "attack": "trr_number"
+        }
+       }
+      ]
+     },
+     {
+      "id": "zero_back",
+      "when": {
+       "every": {
+        "ms": 19000,
+        "first_ms": 15000
+       }
+      },
+      "if": [
+       {
+        "phase": 2
+       },
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "stance": {
+         "move": "hold"
+        }
+       },
+       {
+        "telegraph": {
+         "say": {
+          "text_id": 7500016,
+          "how": "red"
+         },
+         "ms": 400,
+         "attack": "trr_zero"
+        }
+       },
+       {
+        "stance": {
+         "move": "chase",
+         "attack": "trr_swipe",
+         "wait_ms": 4000
+        }
+       }
+      ]
+     },
+     {
+      "id": "number_last",
+      "when": {
+       "every": {
+        "ms": 6000,
+        "first_ms": 4000
+       }
+      },
+      "if": [
+       {
+        "phase": 4
+       },
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "target": {
+         "rule": "nearest"
+        }
+       },
+       {
+        "telegraph": {
+         "say": {
+          "text_ids": [
+           7500014,
+           7500015
+          ],
+          "how": "bubble"
+         },
+         "ms": 600,
+         "attack": "trr_number"
+        }
+       }
+      ]
+     },
+     {
+      "id": "zero_last",
+      "when": {
+       "every": {
+        "ms": 11000,
+        "first_ms": 7000
+       }
+      },
+      "if": [
+       {
+        "phase": 4
+       },
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "stance": {
+         "move": "hold"
+        }
+       },
+       {
+        "telegraph": {
+         "say": {
+          "text_id": 7500016,
+          "how": "red"
+         },
+         "ms": 400,
+         "attack": "trr_zero"
+        }
+       },
+       {
+        "stance": {
+         "move": "chase",
+         "attack": "trr_swipe",
+         "wait_ms": 4000
+        }
+       }
+      ]
+     },
+     {
+      "id": "count_1",
       "when": {
        "health_below": {
-        "pct": 75
+        "pct": 66
        }
       },
       "once": true,
@@ -375,22 +535,22 @@
        },
        {
         "say": {
-         "text_id": 7500020,
+         "text_id": 7500017,
          "how": "red"
         }
        },
        {
         "signal": {
-         "name": "counting"
+         "name": "counting_1"
         }
        }
       ]
      },
      {
-      "id": "count_50",
+      "id": "count_2",
       "when": {
        "health_below": {
-        "pct": 50
+        "pct": 33
        }
       },
       "once": true,
@@ -407,7 +567,7 @@
        },
        {
         "phase": {
-         "n": 1
+         "n": 3
         }
        },
        {
@@ -417,61 +577,19 @@
        },
        {
         "say": {
-         "text_id": 7500020,
+         "text_id": 7500017,
          "how": "red"
         }
        },
        {
         "signal": {
-         "name": "counting"
+         "name": "counting_2"
         }
        }
       ]
      },
      {
-      "id": "count_25",
-      "when": {
-       "health_below": {
-        "pct": 25
-       }
-      },
-      "once": true,
-      "if": [
-       {
-        "health_above": 0
-       }
-      ],
-      "do": [
-       {
-        "set": {
-         "invulnerable": true
-        }
-       },
-       {
-        "phase": {
-         "n": 1
-        }
-       },
-       {
-        "stance": {
-         "move": "hold"
-        }
-       },
-       {
-        "say": {
-         "text_id": 7500020,
-         "how": "red"
-        }
-       },
-       {
-        "signal": {
-         "name": "counting"
-        }
-       }
-      ]
-     },
-     {
-      "id": "again",
+      "id": "again_1",
       "when": {
        "every": {
         "ms": 9000,
@@ -487,8 +605,8 @@
        {
         "say": {
          "text_ids": [
-          7500021,
-          7500022
+          7500018,
+          7500019
          ],
          "how": "bubble"
         }
@@ -496,7 +614,32 @@
       ]
      },
      {
-      "id": "lost",
+      "id": "again_2",
+      "when": {
+       "every": {
+        "ms": 9000,
+        "first_ms": 4000
+       }
+      },
+      "if": [
+       {
+        "phase": 3
+       }
+      ],
+      "do": [
+       {
+        "say": {
+         "text_ids": [
+          7500018,
+          7500019
+         ],
+         "how": "bubble"
+        }
+       }
+      ]
+     },
+     {
+      "id": "lost_1",
       "when": {
        "signal": {
         "name": "lost_count"
@@ -510,7 +653,7 @@
       "do": [
        {
         "phase": {
-         "n": 0
+         "n": 2
         }
        },
        {
@@ -520,7 +663,7 @@
        },
        {
         "say": {
-         "text_id": 7500023,
+         "text_id": 7500020,
          "how": "red"
         }
        },
@@ -539,8 +682,59 @@
        },
        {
         "say": {
-         "text_id": 7500024,
-         "how": "bubble",
+         "text_id": 7500021,
+         "how": "red",
+         "wait_ms": 6000
+        }
+       }
+      ]
+     },
+     {
+      "id": "lost_2",
+      "when": {
+       "signal": {
+        "name": "lost_count"
+       }
+      },
+      "if": [
+       {
+        "phase": 3
+       }
+      ],
+      "do": [
+       {
+        "phase": {
+         "n": 4
+        }
+       },
+       {
+        "set": {
+         "invulnerable": false
+        }
+       },
+       {
+        "say": {
+         "text_id": 7500020,
+         "how": "red"
+        }
+       },
+       {
+        "status": {
+         "id": "stun",
+         "to": "self",
+         "ms": 6000
+        }
+       },
+       {
+        "stance": {
+         "move": "chase",
+         "attack": "trr_swipe"
+        }
+       },
+       {
+        "say": {
+         "text_id": 7500022,
+         "how": "red",
          "wait_ms": 6000
         }
        }
@@ -555,7 +749,7 @@
       "do": [
        {
         "say": {
-         "text_id": 7500025,
+         "text_id": 7500023,
          "how": "bubble"
         }
        }
@@ -564,11 +758,194 @@
     ]
    }
   },
+  "hand": {
+   "definition_id": 3540105,
+   "name": "The Empowered Construct",
+   "name_id": 438533,
+   "model_id": 3933,
+   "rank": "boss",
+   "boss": true,
+   "scale": 1.9,
+   "behaviour": {
+    "use": "melee",
+    "stance": {
+     "move": "chase",
+     "attack": "trr_swipe"
+    },
+    "reach": 4.5,
+    "move_speed": 3.2,
+    "notice": 40,
+    "chase_limit": 90,
+    "rules": [
+     {
+      "id": "hello",
+      "when": {
+       "spawned": {
+        "after_ms": 300
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "set": {
+         "invulnerable": true
+        }
+       },
+       {
+        "say": {
+         "text_id": 7500024,
+         "how": "red"
+        }
+       }
+      ]
+     },
+     {
+      "id": "sweep",
+      "when": {
+       "every": {
+        "ms": 10000,
+        "first_ms": 8000
+       }
+      },
+      "if": [
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "stance": {
+         "move": "hold"
+        }
+       },
+       {
+        "telegraph": {
+         "say": {
+          "text_id": 7500025,
+          "how": "red"
+         },
+         "ms": 400,
+         "attack": "trr_sweep"
+        }
+       },
+       {
+        "stance": {
+         "move": "chase",
+         "attack": "trr_swipe",
+         "wait_ms": 3400
+        }
+       }
+      ]
+     },
+     {
+      "id": "stopped",
+      "when": {
+       "signal": {
+        "name": "minutes_back"
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "set": {
+         "invulnerable": false
+        }
+       },
+       {
+        "say": {
+         "text_id": 7500026,
+         "how": "red"
+        }
+       },
+       {
+        "status": {
+         "id": "stun",
+         "to": "self",
+         "ms": 5000
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "nibbler": {
+   "definition_id": 3540106,
+   "name": "Gloam Hound",
+   "name_id": 437671,
+   "model_id": 177,
+   "rank": "minion",
+   "behaviour": {
+    "use": "melee",
+    "stance": {
+     "move": {
+      "route": {
+       "id": "to_seed"
+      }
+     }
+    },
+    "reach": 2.5,
+    "move_speed": 3.4,
+    "notice": 60,
+    "chase_limit": 200,
+    "rules": []
+   }
+  },
+  "minute": {
+   "definition_id": 3540124,
+   "name": "Splinter of the Seal",
+   "name_id": 7500004,
+   "model_id": 3935,
+   "side": "ally",
+   "rank": "object",
+   "nameplate": "normal",
+   "scale": 0.3,
+   "overhead_effect_id": 5486,
+   "interact": {
+    "goal": "minutes",
+    "cursor": 17,
+    "single_use": true
+   }
+  },
+  "sprout": {
+   "definition_id": 3540125,
+   "name": "Darkthorne",
+   "name_id": 91522,
+   "model_id": 353,
+   "side": "ally",
+   "nameplate": "normal",
+   "max_health": 100
+  },
+  "shoot": {
+   "definition_id": 3540127,
+   "name": "A Small Green Shoot",
+   "name_id": 7500006,
+   "model_id": 256,
+   "side": "ally",
+   "rank": "object",
+   "nameplate": "normal",
+   "scale": 0.3
+  },
+  "chest": {
+   "definition_id": 3540126,
+   "name": "What the Seal Kept",
+   "name_id": 7500005,
+   "model_id": 151,
+   "side": "ally",
+   "rank": "object",
+   "nameplate": "normal",
+   "scale": 1.6,
+   "interact": {
+    "goal": "treasure",
+    "cursor": 17,
+    "single_use": true
+   }
+  },
   "pim": {
    "definition_id": 3540120,
-   "name": "Pim",
-   "name_id": 7500005,
-   "model_id": 458,
+   "name": "Guard Reli",
+   "name_id": 116888,
+   "model_id": 65,
    "side": "ally",
    "nameplate": "normal",
    "interact": {
@@ -578,9 +955,9 @@
   },
   "lever": {
    "definition_id": 3540121,
-   "name": "Winding Post",
-   "name_id": 7500006,
-   "model_id": 3935,
+   "name": "Seal Stone",
+   "name_id": 7500001,
+   "model_id": 3934,
    "side": "ally",
    "rank": "object",
    "nameplate": "normal",
@@ -589,9 +966,9 @@
   },
   "clock": {
    "definition_id": 3540122,
-   "name": "Clock of the Room",
-   "name_id": 7500007,
-   "model_id": 3935,
+   "name": "Mark of the Seal",
+   "name_id": 7500002,
+   "model_id": 3934,
    "side": "ally",
    "rank": "object",
    "nameplate": "normal",
@@ -600,45 +977,45 @@
   },
   "corner": {
    "definition_id": 3540123,
-   "name": "The Quiet Corner",
-   "name_id": 7500009,
+   "name": "The Way Down",
+   "name_id": 7500003,
    "model_id": 256,
    "side": "ally",
    "rank": "object",
    "nameplate": "normal"
   },
-  "wicket": {
+  "door": {
    "definition_id": 3540130,
-   "name": "Wicket",
-   "name_id": 7500008,
-   "model_id": 454,
-   "rank": "normal"
+   "name": "The Seal Under Briarheart",
+   "name_id": 7500056,
+   "model_id": 251,
+   "rank": "object"
   }
  },
  "actors": {
   "pim": {
    "definition": "pim",
    "at": [
-    402,
-    20.27,
-    313
+    14,
+    17.15,
+    -122
    ],
-   "heading": 1.5
+   "heading": 0
   },
   "corner": {
    "definition": "corner",
    "at": [
-    300,
-    20.05,
-    372
+    -16,
+    9.93,
+    -244
    ]
   },
   "clerk": {
    "definition": "clerk",
    "at": [
-    430,
-    19.65,
-    340
+    -20,
+    20.84,
+    -125
    ],
    "heading": 0.4,
    "boss": true,
@@ -647,277 +1024,538 @@
   "boss": {
    "definition": "boss",
    "at": [
-    275,
-    19.4,
-    386
+    -150,
+    19.59,
+    -213
    ],
    "heading": 1.6,
    "boss": true,
    "dormant": true
   },
+  "hand": {
+   "definition": "hand",
+   "at": [
+    -38,
+    7.38,
+    -212
+   ],
+   "heading": 1.6,
+   "boss": true,
+   "dormant": true
+  },
+  "sprout": {
+   "definition": "sprout",
+   "at": [
+    -88,
+    15.67,
+    -198
+   ]
+  },
+  "shoot": {
+   "definition": "shoot",
+   "at": [
+    -226,
+    18.16,
+    -154
+   ]
+  },
+  "treasure": {
+   "definition": "chest",
+   "at": [
+    -223,
+    18.16,
+    -152
+   ],
+   "heading": 0.8,
+   "guarded_by": "actor:boss",
+   "guarded_text_id": 7500058
+  },
+  "minute_1": {
+   "definition": "minute",
+   "at": [
+    -38,
+    7.35,
+    -238
+   ],
+   "guarded_by": "actor:clerk"
+  },
+  "minute_2": {
+   "definition": "minute",
+   "at": [
+    -52,
+    8.87,
+    -240
+   ],
+   "guarded_by": "actor:clerk"
+  },
+  "minute_3": {
+   "definition": "minute",
+   "at": [
+    -27,
+    8.46,
+    -212
+   ],
+   "guarded_by": "actor:clerk"
+  },
+  "minute_4": {
+   "definition": "minute",
+   "at": [
+    -48,
+    8.44,
+    -204
+   ],
+   "guarded_by": "actor:clerk"
+  },
+  "minute_5": {
+   "definition": "minute",
+   "at": [
+    -38,
+    8.4,
+    -190
+   ],
+   "guarded_by": "actor:clerk"
+  },
+  "minute_6": {
+   "definition": "minute",
+   "at": [
+    -28,
+    7.81,
+    -232
+   ],
+   "guarded_by": "actor:clerk"
+  },
   "lever_1": {
    "definition": "lever",
    "at": [
-    414,
-    21.23,
-    371
+    -31,
+    19.74,
+    -135
    ]
   },
   "lever_2": {
    "definition": "lever",
    "at": [
-    445,
-    20.31,
-    370
+    -15,
+    21.06,
+    -133
    ]
   },
   "lever_3": {
    "definition": "lever",
    "at": [
-    415,
-    20.24,
-    320
+    -30,
+    22.12,
+    -112
    ]
   },
   "lever_4": {
    "definition": "lever",
    "at": [
-    446,
-    21.61,
-    320
+    -12,
+    19.19,
+    -116
    ]
   },
   "clock_1": {
    "definition": "clock",
    "at": [
-    260,
-    20.05,
-    370
+    -162,
+    20.24,
+    -205
    ]
   },
   "clock_2": {
    "definition": "clock",
    "at": [
-    294,
-    20.03,
-    374
+    -138,
+    22.57,
+    -204
    ]
   },
   "clock_3": {
    "definition": "clock",
    "at": [
-    260,
-    20.6,
-    402
+    -163,
+    24.3,
+    -230
    ]
   },
   "clock_4": {
    "definition": "clock",
    "at": [
-    290,
-    19.96,
-    402
+    -143,
+    19.45,
+    -231
    ]
   }
  },
  "points": {
-  "hall": [
-   [
-    430,
-    20.13,
-    368
-   ]
-  ],
-  "north": [
-   [
-    418,
-    20.45,
-    330
-   ],
-   [
-    434,
-    20.15,
-    318
-   ],
-   [
-    444,
-    20.27,
-    328
-   ]
-  ],
-  "south": [
-   [
-    416,
-    20.43,
-    362
-   ],
-   [
-    432,
-    20.26,
-    376
-   ],
-   [
-    446,
-    20.04,
-    362
-   ]
-  ],
-  "sides": [
-   [
-    450,
-    20.06,
-    340
-   ],
-   [
-    420,
-    20.23,
-    320
-   ],
-   [
-    412,
-    20.18,
-    350
-   ],
-   [
-    448,
-    19.93,
-    352
-   ]
-  ],
-  "walk_1": [
-   [
-    392,
-    20.69,
-    312
-   ],
-   [
-    390,
-    20.3,
-    320
-   ]
-  ],
-  "walk_2": [
-   [
-    372,
-    22.1,
-    312
-   ],
-   [
-    360,
-    21.23,
-    328
-   ],
-   [
-    374,
-    21.02,
-    326
-   ]
-  ],
-  "walk_3": [
-   [
-    350,
-    21.26,
-    342
-   ],
-   [
-    340,
-    22.04,
-    330
-   ],
-   [
-    336,
-    20.06,
-    346
-   ]
-  ],
-  "walk_4": [
-   [
-    320,
-    20.18,
-    350
-   ],
-   [
-    325,
-    20.71,
-    360
-   ],
-   [
-    315,
-    20.49,
-    365
-   ]
-  ],
-  "heart": [
-   [
-    275,
-    19.4,
-    386
-   ]
-  ],
-  "copies": [
-   [
-    266,
-    20.05,
-    378
-   ],
-   [
-    286,
-    19.83,
-    378
-   ],
-   [
-    266,
-    19.6,
-    396
-   ],
-   [
-    284,
-    20.32,
-    396
-   ]
-  ],
   "levers": [
    [
-    414,
-    21.23,
-    371
+    -31,
+    19.74,
+    -135
    ],
    [
-    445,
-    20.31,
-    370
+    -15,
+    21.06,
+    -133
    ],
    [
-    415,
-    20.24,
-    320
+    -30,
+    22.12,
+    -112
    ],
    [
-    446,
-    21.61,
-    320
+    -12,
+    19.19,
+    -116
    ]
   ],
   "clocks": [
    [
-    260,
+    -162,
+    20.24,
+    -205
+   ],
+   [
+    -138,
+    22.57,
+    -204
+   ],
+   [
+    -163,
+    24.3,
+    -230
+   ],
+   [
+    -143,
+    19.45,
+    -231
+   ]
+  ],
+  "hall": [
+   [
+    -20,
+    20.84,
+    -125
+   ]
+  ],
+  "north": [
+   [
+    -31,
+    19.74,
+    -135
+   ],
+   [
+    -15,
+    21.06,
+    -133
+   ],
+   [
+    -20,
+    20.84,
+    -125
+   ]
+  ],
+  "south": [
+   [
+    -30,
+    22.12,
+    -112
+   ],
+   [
+    -12,
+    19.19,
+    -116
+   ],
+   [
+    -20,
+    20.84,
+    -125
+   ]
+  ],
+  "sides": [
+   [
+    -43,
+    16.94,
+    -122
+   ],
+   [
+    -15,
+    21.06,
+    -133
+   ],
+   [
+    -12,
+    19.19,
+    -116
+   ],
+   [
+    -30,
+    22.12,
+    -112
+   ]
+  ],
+  "rest_hall": [
+   [
+    -8,
+    14.62,
+    -104
+   ],
+   [
+    2,
+    14.18,
+    -100
+   ],
+   [
+    5,
+    14.6,
+    -103
+   ],
+   [
+    -8,
+    14.41,
+    -100
+   ]
+  ],
+  "walk_1": [
+   [
+    8,
+    22.16,
+    -140
+   ],
+   [
+    -3,
+    23.13,
+    -152
+   ]
+  ],
+  "walk_2": [
+   [
+    -7,
+    23.15,
+    -165
+   ],
+   [
+    -3,
+    23.13,
+    -152
+   ],
+   [
+    -8,
+    11.65,
+    -190
+   ]
+  ],
+  "walk_3": [
+   [
+    -8,
+    11.65,
+    -190
+   ],
+   [
+    -5,
+    12.22,
+    -215
+   ]
+  ],
+  "walk_4": [
+   [
+    2,
+    13.91,
+    -228
+   ],
+   [
+    -5,
+    13.94,
+    -243
+   ],
+   [
+    -5,
+    12.22,
+    -215
+   ]
+  ],
+  "rest_corner": [
+   [
+    -5,
+    13.94,
+    -243
+   ],
+   [
+    -14,
+    10.6,
+    -243
+   ],
+   [
+    -16,
+    9.93,
+    -244
+   ],
+   [
+    2,
+    13.91,
+    -228
+   ]
+  ],
+  "heights": [
+   [
+    -38,
+    7.38,
+    -218
+   ]
+  ],
+  "heights_in": [
+   [
+    -28,
+    7.52,
+    -240
+   ],
+   [
+    -38,
+    7.35,
+    -238
+   ]
+  ],
+  "heights_out": [
+   [
+    -34,
+    8.25,
+    -204
+   ],
+   [
+    -48,
+    8.44,
+    -204
+   ]
+  ],
+  "rest_cave": [
+   [
+    -54,
+    8.41,
+    -198
+   ],
+   [
+    -48,
+    8.44,
+    -204
+   ],
+   [
+    -57,
+    18.79,
+    -195
+   ],
+   [
+    -62,
+    18.61,
+    -197
+   ]
+  ],
+  "bay": [
+   [
+    -88,
+    15.67,
+    -198
+   ]
+  ],
+  "from_south": [
+   [
+    -62,
+    18.61,
+    -197
+   ],
+   [
+    -66,
+    18.6,
+    -200
+   ]
+  ],
+  "from_west": [
+   [
+    -108,
+    16.58,
+    -224
+   ],
+   [
+    -112,
+    16.91,
+    -222
+   ]
+  ],
+  "from_north": [
+   [
+    -86,
+    16.42,
+    -180
+   ]
+  ],
+  "to_seed": [
+   [
+    -86.5,
+    15.67,
+    -198
+   ],
+   [
+    -89,
+    15.67,
+    -196.5
+   ],
+   [
+    -89,
+    15.67,
+    -199.5
+   ]
+  ],
+  "rest_bay": [
+   [
+    -118,
+    16.88,
+    -223
+   ],
+   [
+    -121,
+    16.81,
+    -226
+   ],
+   [
+    -112,
+    16.91,
+    -222
+   ],
+   [
+    -108,
+    16.58,
+    -224
+   ]
+  ],
+  "heart": [
+   [
+    -150,
+    19.59,
+    -213
+   ]
+  ],
+  "copies": [
+   [
+    -158,
+    19.63,
+    -196
+   ],
+   [
+    -144,
     20.05,
-    370
+    -196
    ],
    [
-    294,
-    20.03,
-    374
+    -156,
+    19.57,
+    -235
    ],
    [
-    260,
-    20.6,
-    402
-   ],
-   [
-    290,
-    19.96,
-    402
+    -146,
+    19.24,
+    -240
    ]
   ]
  },
@@ -1098,7 +1736,7 @@
    "id": "copies",
    "when": "manual",
    "repeat": {
-    "times": 3,
+    "times": 2,
     "every_ms": 600000
    },
    "spawn": [
@@ -1106,6 +1744,141 @@
      "definition": "copy",
      "count": 4,
      "at": "copies"
+    }
+   ]
+  },
+  {
+   "id": "heights",
+   "when": "manual",
+   "repeat": {
+    "times": 4,
+    "every_ms": 600000
+   },
+   "spawn": [
+    {
+     "definition": "wheel",
+     "count": 3,
+     "at": "heights_in"
+    },
+    {
+     "definition": "imp",
+     "count": 1,
+     "at": "heights_out"
+    }
+   ]
+  },
+  {
+   "id": "seed_south",
+   "when": "manual",
+   "repeat": {
+    "times": 4,
+    "every_ms": 600000
+   },
+   "spawn": [
+    {
+     "definition": "nibbler",
+     "count": 3,
+     "at": "from_south"
+    },
+    {
+     "definition": "imp",
+     "count": 1,
+     "at": "from_south"
+    }
+   ]
+  },
+  {
+   "id": "seed_west",
+   "when": "manual",
+   "repeat": {
+    "times": 4,
+    "every_ms": 600000
+   },
+   "spawn": [
+    {
+     "definition": "nibbler",
+     "count": 3,
+     "at": "from_west"
+    },
+    {
+     "definition": "copy",
+     "count": 1,
+     "at": "from_west"
+    }
+   ]
+  },
+  {
+   "id": "backwards",
+   "when": "manual",
+   "repeat": {
+    "times": 5,
+    "every_ms": 600000
+   },
+   "spawn": [
+    {
+     "definition": "wheel",
+     "count": 3,
+     "at": "copies"
+    }
+   ]
+  },
+  {
+   "id": "heights_4",
+   "when": "manual",
+   "repeat": {
+    "times": 3,
+    "every_ms": 600000
+   },
+   "spawn": [
+    {
+     "definition": "copy",
+     "count": 2,
+     "at": "heights_out"
+    },
+    {
+     "definition": "imp",
+     "count": 1,
+     "at": "heights_in"
+    }
+   ]
+  },
+  {
+   "id": "seed_4",
+   "when": "manual",
+   "repeat": {
+    "times": 4,
+    "every_ms": 600000
+   },
+   "spawn": [
+    {
+     "definition": "nibbler",
+     "count": 2,
+     "at": "from_north"
+    },
+    {
+     "definition": "wheel",
+     "count": 2,
+     "at": "from_south"
+    }
+   ]
+  },
+  {
+   "id": "seed_7",
+   "when": "manual",
+   "repeat": {
+    "times": 4,
+    "every_ms": 600000
+   },
+   "spawn": [
+    {
+     "definition": "nibbler",
+     "count": 3,
+     "at": "from_west"
+    },
+    {
+     "definition": "copy",
+     "count": 1,
+     "at": "from_north"
     }
    ]
   },
@@ -1177,7 +1950,7 @@
    "id": "copies_4",
    "when": "manual",
    "repeat": {
-    "times": 3,
+    "times": 2,
     "every_ms": 600000
    },
    "spawn": [
@@ -1192,7 +1965,7 @@
    "id": "copies_7",
    "when": "manual",
    "repeat": {
-    "times": 3,
+    "times": 2,
     "every_ms": 600000
    },
    "spawn": [
@@ -1208,7 +1981,7 @@
   {
    "id": "wheels",
    "kind": "defeat",
-   "text_id": 7500026,
+   "text_id": 7500027,
    "target": {
     "waves": [
      "hall_1",
@@ -1220,7 +1993,7 @@
   {
    "id": "posts",
    "kind": "hold",
-   "text_id": 7500027,
+   "text_id": 7500028,
    "target": {
     "point": "posts"
    },
@@ -1229,16 +2002,42 @@
   {
    "id": "clerk",
    "kind": "defeat",
-   "text_id": 7500028,
+   "text_id": 7500029,
    "target": {
     "actor": "clerk"
    },
    "primary": true,
    "checkpoint": {
     "at": [
-     408,
-     20.24,
-     314
+     2,
+     14.18,
+     -100
+    ],
+    "heading": [
+     0.7,
+     0,
+     -0.7
+    ]
+   }
+  },
+  {
+   "id": "pim",
+   "kind": "escort",
+   "text_id": 7500030,
+   "target": {
+    "actor": "pim"
+   },
+   "to": "corner",
+   "speed": 6.0,
+   "radius": 6.0,
+   "primary": true,
+   "follow_text_id": 7500031,
+   "delivered_text_id": 7500032,
+   "checkpoint": {
+    "at": [
+     -14,
+     10.6,
+     -243
     ],
     "heading": [
      -1,
@@ -1248,23 +2047,86 @@
    }
   },
   {
-   "id": "pim",
-   "kind": "escort",
-   "text_id": 7500029,
+   "id": "minutes",
+   "kind": "destroy",
+   "text_id": 7500033,
    "target": {
-    "actor": "pim"
+    "definition": "minute"
    },
-   "to": "corner",
-   "speed": 6.0,
-   "radius": 6.0,
+   "count": 6,
+   "primary": true
+  },
+  {
+   "id": "hand",
+   "kind": "defeat",
+   "text_id": 7500034,
+   "target": {
+    "actor": "hand"
+   },
    "primary": true,
-   "follow_text_id": 7500030,
-   "delivered_text_id": 7500031,
    "checkpoint": {
     "at": [
-     302,
-     20.09,
-     368
+     -62,
+     18.61,
+     -197
+    ],
+    "heading": [
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "reach_bay",
+   "kind": "reach",
+   "text_id": 7500035,
+   "target": {
+    "point": "bay"
+   },
+   "primary": true
+  },
+  {
+   "id": "seed",
+   "kind": "defend",
+   "text_id": 7500036,
+   "target": {
+    "actor": "sprout"
+   },
+   "ms": 100000,
+   "pressure": {
+    "within": 4,
+    "damage": 1,
+    "every_ms": 1000
+   },
+   "primary": true,
+   "checkpoint": {
+    "at": [
+     -112,
+     16.91,
+     -222
+    ],
+    "heading": [
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "council",
+   "kind": "defeat",
+   "text_id": 7500037,
+   "target": {
+    "actor": "boss"
+   },
+   "primary": true,
+   "delay_ms": 2500,
+   "checkpoint": {
+    "at": [
+     -162,
+     20.24,
+     -205
     ],
     "heading": [
      -0.8,
@@ -1274,14 +2136,13 @@
    }
   },
   {
-   "id": "council",
-   "kind": "defeat",
-   "text_id": 7500032,
+   "id": "treasure",
+   "kind": "free",
+   "text_id": 7500038,
    "target": {
-    "actor": "boss"
+    "actor": "treasure"
    },
-   "primary": true,
-   "delay_ms": 2500
+   "primary": true
   }
  ],
  "script": [
@@ -1297,7 +2158,7 @@
    "do": [
     {
      "say": {
-      "text_id": 7500033,
+      "text_id": 7500039,
       "how": "green"
      },
      "on": "actor:pim",
@@ -1305,7 +2166,7 @@
     },
     {
      "say": {
-      "text_id": 7500034,
+      "text_id": 7500040,
       "how": "green"
      },
      "on": "actor:pim",
@@ -1329,7 +2190,7 @@
     },
     {
      "say": {
-      "text_id": 7500035,
+      "text_id": 7500041,
       "how": "green"
      },
      "on": "actor:pim",
@@ -1337,7 +2198,7 @@
     },
     {
      "say": {
-      "text_id": 7500036,
+      "text_id": 7500042,
       "how": "green"
      },
      "on": "actor:pim",
@@ -1383,7 +2244,7 @@
     },
     {
      "say": {
-      "text_id": 7500037,
+      "text_id": 7500043,
       "how": "green"
      },
      "on": "actor:pim",
@@ -1407,12 +2268,31 @@
    "once": true,
    "do": [
     {
+     "drop_power_ups": {
+      "table": "healing",
+      "at": "rest_hall"
+     }
+    },
+    {
+     "phase": {
+      "n": 1
+     }
+    },
+    {
      "say": {
-      "text_id": 7500038,
+      "text_id": 7500044,
       "how": "green"
      },
      "on": "actor:pim",
      "wait_ms": 1500
+    },
+    {
+     "say": {
+      "text_id": 7500045,
+      "how": "green"
+     },
+     "on": "actor:pim",
+     "wait_ms": 6500
     }
    ]
   },
@@ -1421,7 +2301,7 @@
    "when": {
     "player_within": {
      "point": "walk_1",
-     "m": 14
+     "m": 22
     }
    },
    "if": [
@@ -1439,18 +2319,226 @@
    ]
   },
   {
-   "id": "phase_1",
+   "id": "down",
    "when": {
     "objective_done": {
-     "id": "clerk"
+     "id": "pim"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "drop_power_ups": {
+      "table": "healing",
+      "at": "rest_corner"
+     }
+    },
+    {
+     "say": {
+      "text_id": 7500046,
+      "how": "green"
+     },
+     "on": "actor:pim",
+     "wait_ms": 1500
+    },
+    {
+     "say": {
+      "text_id": 7500047,
+      "how": "green"
+     },
+     "on": "actor:pim",
+     "wait_ms": 6500
+    },
+    {
+     "phase": {
+      "n": 6
+     }
+    }
+   ]
+  },
+  {
+   "id": "hand_in",
+   "when": {
+    "player_within": {
+     "point": "heights",
+     "m": 24
+    }
+   },
+   "if": [
+    {
+     "phase": 6
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "wake": {
+      "tag": "actor:hand"
+     },
+     "wait_ms": 1500
+    }
+   ]
+  },
+  {
+   "id": "heights",
+   "when": {
+    "every": {
+     "ms": 18000,
+     "first_ms": 1000
+    }
+   },
+   "if": [
+    {
+     "phase": 6
+    },
+    {
+     "tag_alive": {
+      "tag": "actor:hand",
+      "min": 1
+     }
+    }
+   ],
+   "max": 4,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "heights"
+     },
+     "wait_ms": 4000
+    }
+   ]
+  },
+  {
+   "id": "heights_4",
+   "when": {
+    "every": {
+     "ms": 24000,
+     "first_ms": 9000
+    }
+   },
+   "if": [
+    {
+     "phase": 6
+    },
+    {
+     "tag_alive": {
+      "tag": "actor:hand",
+      "min": 1
+     }
+    },
+    {
+     "players": {
+      "min": 4,
+      "max": 10
+     }
+    }
+   ],
+   "max": 3,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "heights_4"
+     }
+    }
+   ]
+  },
+  {
+   "id": "minutes_back",
+   "when": {
+    "objective_done": {
+     "id": "minutes"
     }
    },
    "once": true,
    "do": [
     {
      "phase": {
-      "n": 1
+      "n": 0
      }
+    },
+    {
+     "signal": {
+      "name": "minutes_back"
+     },
+     "on": "actor:hand"
+    },
+    {
+     "say": {
+      "text_id": 7500048,
+      "how": "green"
+     },
+     "on": "actor:sprout",
+     "wait_ms": 1000
+    }
+   ]
+  },
+  {
+   "id": "hand_out",
+   "when": {
+    "objective_done": {
+     "id": "hand"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "drop_power_ups": {
+      "table": "healing",
+      "at": "rest_cave"
+     }
+    }
+   ]
+  },
+  {
+   "id": "plant",
+   "when": {
+    "objective_done": {
+     "id": "reach_bay"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "say": {
+      "text_id": 7500049,
+      "how": "green"
+     },
+     "on": "actor:sprout",
+     "wait_ms": 1000
+    },
+    {
+     "phase": {
+      "n": 4
+     },
+     "wait_ms": 7000
+    }
+   ]
+  },
+  {
+   "id": "seed_south",
+   "when": {
+    "every": {
+     "ms": 21000,
+     "first_ms": 500
+    }
+   },
+   "if": [
+    {
+     "phase": 4
+    }
+   ],
+   "max": 4,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "seed_south"
+     }
+    },
+    {
+     "spawn_wave": {
+      "id": "seed_west"
+     },
+     "wait_ms": 6000
     }
    ]
   },
@@ -1458,7 +2546,7 @@
    "id": "phase_2",
    "when": {
     "objective_done": {
-     "id": "pim"
+     "id": "seed"
     }
    },
    "once": true,
@@ -1469,20 +2557,26 @@
      }
     },
     {
-     "say": {
-      "text_id": 7500039,
-      "how": "green"
-     },
-     "on": "actor:pim",
-     "wait_ms": 2000
+     "drop_power_ups": {
+      "table": "healing",
+      "at": "rest_bay"
+     }
     },
     {
      "say": {
-      "text_id": 7500040,
+      "text_id": 7500050,
       "how": "green"
      },
-     "on": "actor:pim",
-     "wait_ms": 5000
+     "on": "actor:sprout",
+     "wait_ms": 1500
+    },
+    {
+     "say": {
+      "text_id": 7500051,
+      "how": "green"
+     },
+     "on": "actor:sprout",
+     "wait_ms": 8000
     }
    ]
   },
@@ -1491,7 +2585,7 @@
    "when": {
     "player_within": {
      "point": "heart",
-     "m": 26
+     "m": 22
     }
    },
    "if": [
@@ -1505,21 +2599,21 @@
      "wake": {
       "tag": "actor:boss"
      },
-     "wait_ms": 2500
+     "wait_ms": 1500
     }
    ]
   },
   {
-   "id": "counting",
+   "id": "counting_1",
    "when": {
     "signal": {
-     "name": "counting"
+     "name": "counting_1"
     }
    },
    "do": [
     {
      "phase": {
-      "n": 3
+      "n": 11
      }
     },
     {
@@ -1530,16 +2624,45 @@
     },
     {
      "say": {
-      "text_id": 7500041,
+      "text_id": 7500052,
       "how": "green"
      },
-     "on": "actor:pim",
+     "on": "actor:sprout",
      "wait_ms": 1000
     }
    ]
   },
   {
-   "id": "clocks_held",
+   "id": "counting_2",
+   "when": {
+    "signal": {
+     "name": "counting_2"
+    }
+   },
+   "do": [
+    {
+     "phase": {
+      "n": 12
+     }
+    },
+    {
+     "spawn_wave": {
+      "id": "copies"
+     },
+     "wait_ms": 1500
+    },
+    {
+     "say": {
+      "text_id": 7500052,
+      "how": "green"
+     },
+     "on": "actor:sprout",
+     "wait_ms": 1000
+    }
+   ]
+  },
+  {
+   "id": "clocks_held_1",
    "when": {
     "signal": {
      "name": "held:clocks"
@@ -1547,13 +2670,13 @@
    },
    "if": [
     {
-     "phase": 3
+     "phase": 11
     }
    ],
    "do": [
     {
      "phase": {
-      "n": 2
+      "n": 8
      }
     },
     {
@@ -1564,11 +2687,110 @@
     },
     {
      "say": {
-      "text_id": 7500042,
+      "text_id": 7500053,
       "how": "green"
      },
-     "on": "actor:pim",
+     "on": "actor:sprout",
      "wait_ms": 500
+    }
+   ]
+  },
+  {
+   "id": "clocks_held_2",
+   "when": {
+    "signal": {
+     "name": "held:clocks"
+    }
+   },
+   "if": [
+    {
+     "phase": 12
+    }
+   ],
+   "do": [
+    {
+     "phase": {
+      "n": 9
+     }
+    },
+    {
+     "signal": {
+      "name": "lost_count"
+     },
+     "on": "actor:boss"
+    },
+    {
+     "say": {
+      "text_id": 7500053,
+      "how": "green"
+     },
+     "on": "actor:sprout",
+     "wait_ms": 500
+    }
+   ]
+  },
+  {
+   "id": "backwards",
+   "when": {
+    "every": {
+     "ms": 16000,
+     "first_ms": 8000
+    }
+   },
+   "if": [
+    {
+     "phase": 8
+    }
+   ],
+   "max": 5,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "backwards"
+     }
+    }
+   ]
+  },
+  {
+   "id": "won",
+   "when": {
+    "objective_done": {
+     "id": "council"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "phase": {
+      "n": 0
+     }
+    },
+    {
+     "say": {
+      "text_id": 7500054,
+      "how": "green"
+     },
+     "on": "actor:sprout",
+     "wait_ms": 2000
+    }
+   ]
+  },
+  {
+   "id": "opened",
+   "when": {
+    "objective_done": {
+     "id": "treasure"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "say": {
+      "text_id": 7500055,
+      "how": "green"
+     },
+     "on": "actor:sprout",
+     "wait_ms": 0
     }
    ]
   },
@@ -1677,6 +2899,79 @@
    ]
   },
   {
+   "id": "rest_hand",
+   "when": {
+    "objective_done": {
+     "id": "hand"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "leave": {},
+     "on": "wave:heights"
+    },
+    {
+     "leave": {},
+     "on": "wave:heights_4"
+    }
+   ]
+  },
+  {
+   "id": "rest_seed",
+   "when": {
+    "objective_done": {
+     "id": "seed"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "leave": {},
+     "on": "wave:seed_south"
+    },
+    {
+     "leave": {},
+     "on": "wave:seed_west"
+    },
+    {
+     "leave": {},
+     "on": "wave:seed_4"
+    },
+    {
+     "leave": {},
+     "on": "wave:seed_7"
+    }
+   ]
+  },
+  {
+   "id": "rest_council",
+   "when": {
+    "objective_done": {
+     "id": "council"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "leave": {},
+     "on": "wave:copies"
+    },
+    {
+     "leave": {},
+     "on": "wave:copies_4"
+    },
+    {
+     "leave": {},
+     "on": "wave:copies_7"
+    },
+    {
+     "leave": {},
+     "on": "wave:backwards"
+    }
+   ]
+  },
+  {
    "id": "rest_posts",
    "when": {
     "objective_done": {
@@ -1735,10 +3030,10 @@
    ]
   },
   {
-   "id": "more_copies_4",
+   "id": "more_copies_4_1",
    "when": {
     "signal": {
-     "name": "counting"
+     "name": "counting_1"
     }
    },
    "if": [
@@ -1759,10 +3054,62 @@
    ]
   },
   {
-   "id": "more_copies_7",
+   "id": "more_copies_4_2",
    "when": {
     "signal": {
-     "name": "counting"
+     "name": "counting_2"
+    }
+   },
+   "if": [
+    {
+     "players": {
+      "min": 4,
+      "max": 10
+     }
+    }
+   ],
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "copies_4"
+     },
+     "wait_ms": 3000
+    }
+   ]
+  },
+  {
+   "id": "more_seed_4",
+   "when": {
+    "every": {
+     "ms": 23000,
+     "first_ms": 9000
+    }
+   },
+   "if": [
+    {
+     "phase": 4
+    },
+    {
+     "players": {
+      "min": 4,
+      "max": 10
+     }
+    }
+   ],
+   "max": 4,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "seed_4"
+     }
+    }
+   ]
+  },
+  {
+   "id": "more_copies_7_1",
+   "when": {
+    "signal": {
+     "name": "counting_1"
     }
    },
    "if": [
@@ -1781,16 +3128,251 @@
      "wait_ms": 6000
     }
    ]
+  },
+  {
+   "id": "more_copies_7_2",
+   "when": {
+    "signal": {
+     "name": "counting_2"
+    }
+   },
+   "if": [
+    {
+     "players": {
+      "min": 7,
+      "max": 10
+     }
+    }
+   ],
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "copies_7"
+     },
+     "wait_ms": 6000
+    }
+   ]
+  },
+  {
+   "id": "more_seed_7",
+   "when": {
+    "every": {
+     "ms": 23000,
+     "first_ms": 9000
+    }
+   },
+   "if": [
+    {
+     "phase": 4
+    },
+    {
+     "players": {
+      "min": 7,
+      "max": 10
+     }
+    }
+   ],
+   "max": 4,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "seed_7"
+     }
+    }
+   ]
   }
  ],
  "rewards": {
-  "coins": 300,
-  "job_xp": 250
+  "coins": 30,
+  "job_xp": 311,
+  "wheel": [
+   {
+    "item_id": 76264,
+    "name_id": 133272,
+    "icon_id": 5380,
+    "job": 2
+   },
+   {
+    "item_id": 76257,
+    "name_id": 133265,
+    "icon_id": 5374,
+    "job": 2
+   },
+   {
+    "item_id": 75412,
+    "name_id": 131156,
+    "icon_id": 3717,
+    "job": 2
+   },
+   {
+    "item_id": 75394,
+    "name_id": 131138,
+    "icon_id": 556,
+    "job": 2
+   },
+   {
+    "item_id": 75115,
+    "name_id": 131999,
+    "icon_id": 3152,
+    "job": 2
+   },
+   {
+    "item_id": 76134,
+    "name_id": 133142,
+    "icon_id": 5733,
+    "job": 11
+   },
+   {
+    "item_id": 76127,
+    "name_id": 133135,
+    "icon_id": 5334,
+    "job": 11
+   },
+   {
+    "item_id": 75347,
+    "name_id": 131091,
+    "icon_id": 3717,
+    "job": 11
+   },
+   {
+    "item_id": 75329,
+    "name_id": 131073,
+    "icon_id": 556,
+    "job": 11
+   },
+   {
+    "item_id": 75085,
+    "name_id": 131969,
+    "icon_id": 3122,
+    "job": 11
+   },
+   {
+    "item_id": 76460,
+    "name_id": 133468,
+    "icon_id": 5741,
+    "job": 12
+   },
+   {
+    "item_id": 76451,
+    "name_id": 133459,
+    "icon_id": 5075,
+    "job": 12
+   },
+   {
+    "item_id": 75542,
+    "name_id": 131286,
+    "icon_id": 3717,
+    "job": 12
+   },
+   {
+    "item_id": 75524,
+    "name_id": 131268,
+    "icon_id": 556,
+    "job": 12
+   },
+   {
+    "item_id": 75175,
+    "name_id": 132059,
+    "icon_id": 3160,
+    "job": 12
+   },
+   {
+    "item_id": 76374,
+    "name_id": 133382,
+    "icon_id": 5796,
+    "job": 32
+   },
+   {
+    "item_id": 76367,
+    "name_id": 133375,
+    "icon_id": 5423,
+    "job": 32
+   },
+   {
+    "item_id": 75477,
+    "name_id": 131221,
+    "icon_id": 3717,
+    "job": 32
+   },
+   {
+    "item_id": 75459,
+    "name_id": 131203,
+    "icon_id": 556,
+    "job": 32
+   },
+   {
+    "item_id": 75145,
+    "name_id": 132029,
+    "icon_id": 3219,
+    "job": 32
+   },
+   {
+    "item_id": 75788,
+    "name_id": 132796,
+    "icon_id": 4941,
+    "job": 35
+   },
+   {
+    "item_id": 75781,
+    "name_id": 132789,
+    "icon_id": 4936,
+    "job": 35
+   },
+   {
+    "item_id": 75217,
+    "name_id": 130961,
+    "icon_id": 3717,
+    "job": 35
+   },
+   {
+    "item_id": 75199,
+    "name_id": 130943,
+    "icon_id": 556,
+    "job": 35
+   },
+   {
+    "item_id": 75025,
+    "name_id": 131909,
+    "icon_id": 3106,
+    "job": 35
+   },
+   {
+    "item_id": 75909,
+    "name_id": 132917,
+    "icon_id": 5631,
+    "job": 43
+   },
+   {
+    "item_id": 75902,
+    "name_id": 132910,
+    "icon_id": 4976,
+    "job": 43
+   },
+   {
+    "item_id": 75282,
+    "name_id": 131026,
+    "icon_id": 3717,
+    "job": 43
+   },
+   {
+    "item_id": 75264,
+    "name_id": 131008,
+    "icon_id": 556,
+    "job": 43
+   },
+   {
+    "item_id": 75055,
+    "name_id": 131939,
+    "icon_id": 3126,
+    "job": 43
+   }
+  ],
+  "wheel_coins": 1115
  },
  "source": [
   {
    "kind": "reconstructed",
-   "evidence": "(R) The Room That Remembers: new content by this project, not part of the original game."
+   "evidence": "(R) The Seal Under Briarheart: new content by this project, not part of the original game."
   }
  ]
 }

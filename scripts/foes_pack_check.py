@@ -20,7 +20,8 @@ TEAM = {"text": (7500000, 7599999), "small": (3540000, 3549999), "quest": (41300
 story.MAX_ENEMY_LEVEL = 8  # (R) a quest may ask for the middle foes; it must then say the level
 story.GOALS["complete_dungeon"] = {"encounter_id"}
 MAX_SAY = 80  # (R) letters in a speech bubble or a notice that must be read during a fight
-EMPTY = {"quest_nodes.json": {"node_types": [], "pools": [], "spawns": []}}
+EMPTY = {"quest_nodes.json": {"node_types": [], "pools": [], "spawns": []},
+         "jobs.json": {"records": [{"quest_ids": {"$append": []}}]}}
 
 MOST_STEPS = 8  # steps of one behaviour rule (brain/program.rs)
 NO_PICTURE = 189  # "Undefined Image Set" in the client's ImageSets.txt

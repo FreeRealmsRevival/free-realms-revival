@@ -7,7 +7,7 @@
    "interval_ms": 2300,
    "animation": 1001,
    "effect": 5409,
-   "note": "(R) The Room That Remembers: numbers and timing chosen by us; the animation and the effect are the client's."
+   "note": "(R) The Seal Under Briarheart: numbers and timing chosen by us; the animation and the effect are the client's."
   },
   "trr_dust": {
    "kind": "lob",
@@ -18,7 +18,7 @@
    "travel_ms": 800,
    "animation": 1101,
    "land_effect": 5707,
-   "note": "(R) The Room That Remembers: numbers and timing chosen by us; the animation and the effect are the client's."
+   "note": "(R) The Seal Under Briarheart: numbers and timing chosen by us; the animation and the effect are the client's."
   },
   "trr_stamp": {
    "kind": "burst",
@@ -34,7 +34,7 @@
      "ms": 1000
     }
    ],
-   "note": "(R) The Room That Remembers: numbers and timing chosen by us; the animation and the effect are the client's."
+   "note": "(R) The Seal Under Briarheart: numbers and timing chosen by us; the animation and the effect are the client's."
   },
   "trr_swipe": {
    "kind": "melee",
@@ -44,7 +44,7 @@
    "windup_ms": 500,
    "animation": 1001,
    "effect": 5409,
-   "note": "(R) The Room That Remembers: numbers and timing chosen by us; the animation and the effect are the client's."
+   "note": "(R) The Seal Under Briarheart: numbers and timing chosen by us; the animation and the effect are the client's."
   },
   "trr_number": {
    "kind": "lob",
@@ -54,7 +54,7 @@
    "travel_ms": 1500,
    "animation": 1111,
    "land_effect": 15194,
-   "note": "(R) The Room That Remembers: numbers and timing chosen by us; the animation and the effect are the client's."
+   "note": "(R) The Seal Under Briarheart: numbers and timing chosen by us; the animation and the effect are the client's."
   },
   "trr_zero": {
    "kind": "burst",
@@ -71,7 +71,24 @@
      "knockback": 5
     }
    ],
-   "note": "(R) The Room That Remembers: numbers and timing chosen by us; the animation and the effect are the client's."
+   "note": "(R) The Seal Under Briarheart: numbers and timing chosen by us; the animation and the effect are the client's."
+  },
+  "trr_sweep": {
+   "kind": "burst",
+   "at": "self",
+   "radius": 6,
+   "hit": 2.6,
+   "windup_ms": 2200,
+   "animation": 1012,
+   "land_effect": 5707,
+   "riders": [
+    {
+     "status": "knock_down",
+     "ms": 1000,
+     "knockback": 4
+    }
+   ],
+   "note": "(R) The Seal Under Briarheart: numbers and timing chosen by us; the animation and the effect are the client's."
   }
  }
 }

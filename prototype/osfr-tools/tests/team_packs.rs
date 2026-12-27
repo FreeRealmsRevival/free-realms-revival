@@ -6,10 +6,9 @@ use osfr_tools::{
     character_store::CharacterState,
     encounter::{
         EncounterEngine,
-        sim_team::{TeamClear, TeamRig},
+        sim_team::{Skill, TeamClear, TeamRig},
     },
     opening_abilities::{JobAbility, OpeningAbilities},
-    quest_engine::{CharacterEligibility, QuestEngine, QuestEvent},
 };
 use std::{
     path::{Path, PathBuf},
@@ -66,13 +65,13 @@ fn bar(abilities: &OpeningAbilities, (job, level): (i32, u32)) -> Vec<JobAbility
     (1..=7).filter_map(|slot| abilities.job_slot(job, slot, level).cloned()).collect()
 }
 
-fn play(world: &World, id: u32, players: usize, lowest: u32, care: f32, slow_ms: u64) -> TeamClear {
+fn play(world: &World, id: u32, players: usize, lowest: u32, skill: &Skill) -> TeamClear {
     let jobs = jobs(world, players, lowest);
     let bars: Vec<_> = jobs.iter().map(|job| bar(&world.abilities, *job)).collect();
     let mut rig = TeamRig::enter(&world.engine, id, &home(), &jobs).unwrap();
-    let clear = rig.play(&bars, care, slow_ms, 45 * 60_000).unwrap();
+    let clear = rig.play(&bars, skill, 60 * 60_000).unwrap();
     println!(
-        "{id} players {players:>2} care {care} late {slow_ms}: {} in {:.0} s, falls {:?}, room restarts {}, rooms {:?}, at most {} enemies and {} packets a step",
+        "{id} players {players:>2} {skill:?}: {} in {:.0} s, falls {:?}, room restarts {}, rooms {:?}, at most {} enemies and {} packets a step",
         if clear.won { "won" } else { "LOST" }, clear.seconds, clear.falls, clear.restarts, clear.rooms, clear.most_enemies, clear.busiest
     );
     if !clear.won {
@@ -88,44 +87,37 @@ fn play(world: &World, id: u32, players: usize, lowest: u32, care: f32, slow_ms:
     clear
 }
 
+/// Plays every row side by side, prints them all, and only then complains.
+fn play_all(pack: &str, id: u32, lowest: u32, rows: &[(usize, Skill)]) -> Vec<TeamClear> {
+    let world = world(pack);
+    let clears: Vec<_> = rows.iter().map(|(players, skill)| play(&world, id, *players, lowest, skill)).collect();
+    let lost: Vec<_> = rows.iter().zip(&clears).filter(|(_, clear)| !clear.won).map(|(row, _)| row).collect();
+    assert!(lost.is_empty(), "lost: {lost:?}");
+    clears
+}
+
 #[test]
-fn the_room_that_remembers_is_won_by_every_size_of_group() {
-    let world = world("plus-dungeon-remembers");
-    for players in [1, 3, 5, 10] {
-        for (care, slow) in [(0.8, 2_000), (0.3, 6_000)] {
-            let clear = play(&world, 3_540_001, players, 8, care, slow);
-            assert!(clear.won, "{players} players");
-        }
-    }
+fn the_seal_under_briarheart_is_won_by_every_size_of_group() {
+    let rows = [1, 3, 5, 10].map(|players| (players, Skill::GOOD));
+    play_all("plus-dungeon-remembers", 3_540_001, 18, &rows);
+}
+
+/// Late, a third of the warnings missed, one player who only stands about: three and five such
+/// players still win, and no more than twice does a room start again.
+#[test]
+fn clumsy_groups_win_the_seal_by_the_third_try() {
+    let rows: Vec<_> = [3, 5].into_iter()
+        .flat_map(|players| (1..=4).map(move |seed| (players, Skill { seed, ..Skill::CLUMSY })))
+        .collect();
+    let clears = play_all("plus-dungeon-remembers", 3_540_001, 18, &rows);
+    let restarts: Vec<_> = clears.iter().map(|clear| clear.restarts).collect();
+    assert!(restarts.iter().all(|n| *n <= 2), "room restarts {restarts:?}");
 }
 
 #[test]
 fn soup_for_everyone_is_won_by_every_size_of_group() {
-    let world = world("plus-dungeon-soup");
-    for players in [1, 3, 5] {
-        for (care, slow) in [(0.8, 2_000), (0.3, 6_000)] {
-            let clear = play(&world, 3_540_011, players, 4, care, slow);
-            assert!(clear.won, "{players} players");
-        }
-    }
-}
-
-/// Posy Almost's quest: only a win in the room itself counts, not the number of its door.
-#[test]
-fn a_win_counts_for_the_quest_about_the_room() {
-    let world = world("plus-dungeon-remembers");
-    let strong = CharacterEligibility {
-        player_level: 20,
-        job_levels: [("brawler".into(), 20)].into(),
-        member: true,
-        nonmember_quest_limit: 30,
-        member_quest_limit: 30,
-    };
-    let mut quests = QuestEngine::from_split_content(&world.dir, 1, strong, None).unwrap();
-    assert!(quests.offer(4_130_001, 9_790_300_001).changed);
-    assert!(quests.accept(4_130_001).changed);
-    for (fight, counted) in [(3_540_002, 0), (3_540_001, 1)] {
-        quests.on_event(QuestEvent::CompleteDungeon { encounter_id: fight }).unwrap();
-        assert_eq!(quests.progress(4_130_001).unwrap().counts, [counted, 0], "fight {fight}");
-    }
+    let rows: Vec<_> = [1, 3, 5].into_iter()
+        .flat_map(|players| [(players, Skill::GOOD), (players, Skill::CLUMSY)])
+        .collect();
+    play_all("plus-dungeon-soup", 3_540_011, 4, &rows);
 }

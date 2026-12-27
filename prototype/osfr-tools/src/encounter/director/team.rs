@@ -184,12 +184,24 @@ pub(in crate::encounter) struct TeamRun {
     /// What was paid besides the win, and in which try each scripted drop first came.
     paid: BTreeSet<Paid>,
     dropped: BTreeMap<(u64, String), u32>,
+    /// What the script laid on the ground so far. Each member's own step picks up from here, so
+    /// that everybody has their own hearts.
+    gifts: Arc<Vec<Gift>>,
     parts: BTreeMap<u64, Part>,
     fought_ms: u64,
     pub holding: BTreeMap<String, Holding>,
     /// The members' combat levels, and the level the enemies are made for now (`rules.grow_with_level`).
     pub levels: BTreeMap<u64, u32>,
     level: u32,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+struct Gift {
+    table: String,
+    at: [f32; 3],
+    now_ms: u64,
+    /// With coins and bags, for those whom the dungeon pays.
+    pays: bool,
 }
 
 /// Something that a run pays once, however often its room starts again.
@@ -415,6 +427,7 @@ impl EncounterEngine {
     /// again when it is time, and bring this member's client along.
     pub(super) fn team_step(&mut self, run: &mut Run, now_ms: u64, out: &mut EncounterOutcome) {
         let Some(team) = run.team().cloned() else { return };
+        self.take_gifts(run, now_ms, out);
         if run.ended.is_some() || run.exit_open {
             return;
         }
@@ -783,6 +796,28 @@ impl EncounterEngine {
             share
         } else {
             Pay::Nothing
+        }
+    }
+
+    /// The script lays `table` on the ground at `at`: for everybody in a team dungeon. `false`: no such dungeon.
+    pub(super) fn gift(&self, run: &mut Run, table: &str, place: &str, at: [f32; 3], now_ms: u64) -> bool {
+        if run.team().is_none() {
+            return false;
+        }
+        let pays = run.pays_drop(run.def.guid(None), format!("{table}@{place}"));
+        Arc::make_mut(&mut run.bind.team.gifts).push(Gift { table: table.into(), at, now_ms, pays });
+        true
+    }
+
+    /// This member's own share of what lies there since they last looked.
+    fn take_gifts(&mut self, run: &Run, now_ms: u64, out: &mut EncounterOutcome) {
+        let gifts = run.bind.team.gifts.clone();
+        let seen = std::mem::replace(&mut self.fight_state.seen.gifts, gifts.len());
+        // Who comes in later finds only what is still fresh.
+        for gift in gifts.iter().skip(seen).filter(|gift| now_ms.saturating_sub(gift.now_ms) < FIGHT_MS) {
+            let pays = gift.pays && self.team_share(run) == Pay::Full;
+            let kill = (run.def.guid(None), gift.now_ms);
+            self.drop_power_ups(&gift.table, kill, gift.at, now_ms, 1, pays, out);
         }
     }
 

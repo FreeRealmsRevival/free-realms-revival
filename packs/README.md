@@ -20,7 +20,7 @@ programs in `packs/tools`, never made from the game's own files. How packs work:
 | `plus-mounts-garage` | 3 | Two new rides for Station Cash in the Marketplace: Nana Gasket's kart and the Express Snail |
 | `plus-porters-wardrobe` | 3 | The Night Porter's cap and long cape, sold for coins by Crofti in Sanctuary. Every job can wear the cap. The cape does not fit Postmen, Miners, Blacksmiths, Chefs, Fishermen, Kart Drivers and Demo Derby Drivers, who have no place for one |
 | `plus-events-lively-days` | 3 | Five events that come round or that a player starts, and a board of small tasks and goals. Text and pictures of its own: none, so everyone can take part |
-| `plus-dungeon-remembers` | 4 | The Room That Remembers: a team dungeon for one to ten players, with tasks that need several at once, and a quest |
+| `plus-dungeon-remembers` | 4 | The Seal Under Briarheart: a long team dungeon for one to ten players from level 18, with tasks that need several at once |
 | `plus-dungeon-soup` | 4 | Soup for Everyone: a short team dungeon for one to five players. Keep three soup kettles safe from ducks, goats and The Appetite |
 
 Format 1 packs work with today's launcher: drop the pack's `.zip` on the Mods page, or copy its folder

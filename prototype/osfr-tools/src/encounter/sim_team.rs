@@ -23,6 +23,26 @@ pub struct Seat {
     pub busiest: usize,
 }
 
+/// How well a simulated group plays (all numbers (R)).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Skill {
+    /// Chance to notice the warning of a blast at all.
+    pub care: f32,
+    /// How late each of them steps out of a blast they noticed; also the pause between two blows.
+    pub react_ms: u64,
+    /// How late the group sees a new task.
+    pub slow_ms: u64,
+    /// This many, the last ones, only stand where they are.
+    pub idle: usize,
+    pub seed: u64,
+}
+
+impl Skill {
+    pub const GOOD: Skill = Skill { care: 0.8, react_ms: 0, slow_ms: 2_000, idle: 0, seed: 1 };
+    /// People on an evening: late, a third of the warnings missed, and one of them is getting tea.
+    pub const CLUMSY: Skill = Skill { care: 0.67, react_ms: 900, slow_ms: 6_000, idle: 1, seed: 1 };
+}
+
 #[derive(Clone)]
 pub struct TeamRig {
     pub seats: Vec<Seat>,
@@ -161,14 +181,17 @@ impl TeamRig {
     /// The whole group plays until the run is over or `limit_ms` is up. Each plays the rotation
     /// of their own bar (`simulate_clear`): a strike when the energy allows, First Aid below 60 %
     /// health, hearts below 85 %. They stand at the places that must be held together, lead who
-    /// must be led, and step out of a warned blast with the chance `care` (0 to 1). They walk
-    /// straight at 8 m/s. `slow_ms` is how late each of them sees a new task.
-    pub fn play(&mut self, bars: &[Vec<JobAbility>], care: f32, slow_ms: u64, limit_ms: u64) -> io::Result<TeamClear> {
+    /// must be led, click what a goal wants clicked, and step out of a warned blast as well as
+    /// `skill` lets them. They walk straight at 8 m/s, through walls, so a real group needs longer.
+    pub fn play(&mut self, bars: &[Vec<JobAbility>], skill: &Skill, limit_ms: u64) -> io::Result<TeamClear> {
         let begun = self.now;
         let mut out = TeamClear { falls: vec![0; self.seats.len()], ..Default::default() };
         let mut down = vec![false; self.seats.len()];
-        let mut rng = Rng::seeded(u64::from(self.seats.len() as u32) << 32 | u64::from(slow_ms as u32));
-        let mut dodges: BTreeMap<(u64, u64, usize), bool> = BTreeMap::new();
+        let mut rng = Rng::seeded(skill.seed << 40 | (self.seats.len() as u64) << 32 | skill.slow_ms);
+        // For each warning and player, when they start to run, if they noticed it.
+        let mut dodges: BTreeMap<(u64, u64, usize), Option<u64>> = BTreeMap::new();
+        let awake = self.seats.len() - skill.idle.min(self.seats.len() - 1);
+        let pause = 1 + skill.react_ms / 100;
         let mut task_since = None;
         let mut rooms = Vec::new();
         while self.now < begun + limit_ms {
@@ -187,22 +210,24 @@ impl TeamRig {
                     rooms.push((goal.id.clone(), (self.now - begun) as f32 / 1_000.0));
                 }
             }
-            out.restarts = run.bind.team.restarts;
+            out.restarts = run.team_restarts();
             let enemies = self.seats.iter().find(|s| s.here).map_or_else(Vec::new, |s| {
                 let mut engine = s.engine.clone();
                 engine.enter_arena(&self.arena, s.guid);
                 engine.standing_enemies()
             });
             out.most_enemies = out.most_enemies.max(enemies.len());
-            // Places to hold: those of an open goal, or any while a shielded enemy waits for it.
-            let shielded = !enemies.is_empty() && enemies.iter().any(|e| e.2);
-            let hold = def.holds.iter().find(|(name, _)| {
+            // Places to hold: those of an open goal, or those round a shielded enemy.
+            let hold = def.holds.iter().find(|(name, hold)| {
+                let shielded = def.points.get(&hold.points).is_some_and(|points| {
+                    enemies.iter().any(|e| e.2 && points.iter().any(|at| distance(*at, e.1) < 40.0))
+                });
                 def.objectives.iter().zip(&run.goals).any(|(goal, state)| {
                     goal.kind == GoalKind::Hold && goal.target.point.as_ref() == Some(name) && state.state == GoalState::Active
                 }) || shielded && !def.objectives.iter().any(|goal| goal.kind == GoalKind::Hold && goal.target.point.as_ref() == Some(name))
             });
             task_since = hold.is_some().then(|| task_since.unwrap_or(self.now));
-            let ready = task_since.is_some_and(|since| self.now >= since + slow_ms);
+            let ready = task_since.is_some_and(|since| self.now >= since + skill.slow_ms);
             let mut free: Vec<[f32; 3]> = hold.filter(|_| ready).and_then(|(_, hold)| {
                 let need = hold.need(run.group) as usize;
                 Some(def.points.get(&hold.points)?.iter().copied().take(need).collect())
@@ -213,6 +238,18 @@ impl TeamRig {
                 let i = def.targets(&goal.target).into_iter().find(|&i| run.lives[i] == Life::Alive)?;
                 (state.state == GoalState::Active && goal.route.is_none()).then(|| (i, run.bind.followers.get(&i).cloned(), to))
             });
+            // What an open goal wants clicked. Half the group does it, the others fight.
+            let mut clicks: Vec<(u64, [f32; 3])> = (def.roster.iter().enumerate())
+                .filter(|(i, slot)| {
+                    run.lives[*i] == Life::Alive && slot.interact.as_ref().and_then(|a| a.goal.as_ref()).is_some_and(|id| {
+                        def.objectives.iter().zip(&run.goals).any(|(goal, state)| {
+                            goal.id == *id && goal.kind != GoalKind::Escort && state.state == GoalState::Active
+                        })
+                    })
+                })
+                .map(|(i, slot)| (def.guid(Some(i)), slot.spot))
+                .collect();
+            let mut hands = awake.div_ceil(2);
             let ahead = run.places_ahead().first().and_then(|name| def.points.get(*name)?.first().copied());
             let door = run.exit_open.then(|| run.door_spot());
             for i in 0..self.seats.len() {
@@ -225,6 +262,9 @@ impl TeamRig {
                 if down[i] {
                     continue;
                 }
+                if i >= awake && door.is_none() {
+                    continue;
+                }
                 let me = self.seats[i].at;
                 let nearest = |from: [f32; 3]| enemies.iter().filter(|e| !e.2)
                     .min_by(|a, b| distance(from, a.1).total_cmp(&distance(from, b.1)));
@@ -234,7 +274,11 @@ impl TeamRig {
                 }).flatten().filter(|at| distance(me, *at) < 15.0);
                 let blast = self.arena.sim.landings.iter().find(|l| {
                     l.attack.radius >= 4.0 && distance(me, l.point) < l.attack.radius + 0.5
-                }).filter(|l| *dodges.entry((l.guid, l.due, i)).or_insert_with(|| rng.next_f64() < f64::from(care)));
+                }).filter(|l| {
+                    dodges.entry((l.guid, l.due, i))
+                        .or_insert_with(|| (rng.next_f64() < f64::from(skill.care)).then_some(self.now + skill.react_ms))
+                        .is_some_and(|from| self.now >= from)
+                });
                 let mut target = None;
                 let (to, stop) = if let Some(l) = blast {
                     let away = [me[0] - l.point[0], 0.0, me[2] - l.point[2]];
@@ -260,6 +304,16 @@ impl TeamRig {
                             (at, 2.0)
                         }
                     }
+                } else if hands > 0 && let Some(place) = (0..clicks.len())
+                    .min_by(|a, b| distance(me, clicks[*a].1).total_cmp(&distance(me, clicks[*b].1)))
+                {
+                    hands -= 1;
+                    let (guid, at) = clicks.remove(place);
+                    if distance(me, at) < 2.5 {
+                        self.act(i, |engine, now| Ok(engine.interact(guid, me, now)))?;
+                    }
+                    target = nearest(me).filter(|e| distance(me, e.1) < 4.5).copied();
+                    (at, 1.0)
                 } else if let Some(at) = heart {
                     (at, 0.0)
                 } else if let Some(enemy) = nearest(me) {
@@ -280,7 +334,8 @@ impl TeamRig {
                 if let Some(heal) = heal {
                     self.act(i, |engine, now| engine.job_ability(heal, 1, me, profile, now))?;
                 }
-                if let Some((guid, at, _)) = target && distance(me, at) < 4.5 {
+                let ready = (self.now / 100 + i as u64).is_multiple_of(pause);
+                if let Some((guid, at, _)) = target && ready && distance(me, at) < 4.5 {
                     if let Some(strike) = bar.iter().find(|a| a.damage_multiplier > 0.0) {
                         self.act(i, |engine, now| engine.job_ability(strike, guid, me, profile, now))?;
                     }

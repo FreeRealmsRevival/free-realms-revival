@@ -181,6 +181,8 @@ pub(super) struct Seen {
     pub(super) restarts: u32,
     /// Where this player stood and looked at the last step.
     pub(super) stands: Option<([f32; 3], [f32; 3])>,
+    /// How many of the team's gifts this member has seen.
+    pub(super) gifts: usize,
 }
 
 /// The engine's own slot for the run in progress (session only, like the arena clocks). A

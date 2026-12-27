@@ -1462,8 +1462,10 @@ impl EncounterEngine {
                 DirectorAct::DropPowerUps { table, at } => {
                     let kill = (def.guid(None), now_ms);
                     for &point in &def.points[&at] {
-                        let pays = self.drop_pays(run, kill.0, format!("{table}@{at}"));
-                        self.drop_power_ups(&table, kill, point, now_ms, 1, pays, out);
+                        if self.gift(run, &table, &at, point, now_ms) {
+                            continue;
+                        }
+                        self.drop_power_ups(&table, kill, point, now_ms, 1, true, out);
                     }
                 }
                 // A speaker that is leaving speaks at once, and so does a run that has just ended.
