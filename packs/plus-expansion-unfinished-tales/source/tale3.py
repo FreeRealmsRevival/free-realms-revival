@@ -19,7 +19,8 @@ pickup("splinter", "Black Splinter", 4735, 60, [
     [336, 27.0, 446], [328, 25.95, 449], [352, 27.7, 444], [341.3, 27.5, 451.3], [402.3, 42.1, 422.3], [411.5, 42.95, 431.5]], scale=1.5)
 pickup("letter", "Note in the Ice", 584, 70, [[631.4, 39.76, 438.4]])
 
-hat = item(90, "Hat from the Other Side", "It fits you perfectly. Nobody ever asked how big your head is. The label says: \"Thank you for the cake.\"", 76592)
+hat = item(90, "Hat from the Other Side", "It fits you perfectly. Nobody ever asked how big your head is. The label says: \"Thank you for the cake.\"", 76592,
+           model="freestyle_<race>_<gender>_head_knitcap.adr", texture="freestyle-snowflake-M", icon=8140, gender=0)  # 76592 is for girls only
 
 quest(1, "Drip", CRYSTALLINE,
       "Snowhill has started to drip. Find out what's melting the snow.",
