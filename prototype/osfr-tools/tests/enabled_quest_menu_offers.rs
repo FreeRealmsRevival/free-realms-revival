@@ -151,6 +151,9 @@ struct Shipped {
     /// Content NPC key -> the runtime actor the client clicks, from every zone's
     /// draw set (regional rows are all drawn in the open world, zone 0).
     actors: BTreeMap<u64, u64>,
+    /// Where a person on a player's lot stands (Farmer Chug); `NpcInteraction::location` knows
+    /// places on the continent only.
+    on_lots: BTreeMap<u64, (u32, [f32; 3])>,
 }
 
 fn shipped() -> &'static Shipped {
@@ -159,13 +162,19 @@ fn shipped() -> &'static Shipped {
         let root = content_dir();
         let visibility = NpcVisibility::load(&root).expect("the NPC draw set loads");
         let zones: BTreeSet<u32> = visibility.model_actors().map(|(zone, ..)| zone).collect();
+        let npcs = NpcInteraction::load(&root.join("npcs"), &root.join("stores.json"))
+            .expect("NPC content loads");
         let mut actors = BTreeMap::new();
+        let mut on_lots = BTreeMap::new();
         for target in zones
             .into_iter()
             .flat_map(|zone| visibility.teleport_targets(zone))
         {
             if let Some(key) = visibility.content_key(target.guid) {
                 actors.entry(key).or_insert(target.guid);
+                if target.zone_id != 0 && npcs.location(key).is_none() {
+                    on_lots.insert(key, (target.zone_id, target.position));
+                }
             }
         }
         Shipped {
@@ -180,9 +189,9 @@ fn shipped() -> &'static Shipped {
                 .into_iter()
                 .map(|quest| (quest.id, quest))
                 .collect(),
-            npcs: NpcInteraction::load(&root.join("npcs"), &root.join("stores.json"))
-                .expect("NPC content loads"),
+            npcs,
             actors,
+            on_lots,
         }
     })
 }
@@ -216,7 +225,7 @@ impl Shipped {
     /// Where `character_id` stands to click `npc` (its content row), and the
     /// runtime actor it clicks.
     fn giver(&self, character_id: u64, npc: u64) -> Option<(CharacterState, u64)> {
-        let (zone, position) = self.npcs.location(npc)?;
+        let (zone, position) = self.npcs.location(npc).or_else(|| self.on_lots.get(&npc).copied())?;
         Some((
             character_at_for(character_id, zone, position),
             *self.actors.get(&npc)?,
