@@ -571,6 +571,7 @@ fn a_short_break_of_all_connections_is_no_news() {
 #[test]
 fn a_slow_line_that_breaks_often_brings_a_chunk() {
     let (game, mut fetcher) = Game::listed("slow");
+    let began = Instant::now();
     let chunk = game.host.files.lock().unwrap().iter().filter(|(path, _)| path.starts_with("/chunks")).map(|(_, body)| body.len()).max();
     game.host.set(Mood::Cuts);
     fetcher.start(false, false);
@@ -582,7 +583,9 @@ fn a_slow_line_that_breaks_often_brings_a_chunk() {
     assert!(seen.iter().all(|status| status.phase == Phase::Downloading));
     let asked = game.host.asked();
     let small = asked.iter().filter(|line| line.starts_with("/releases")).count();
-    assert!(asked.len() - small >= 10 && small <= 5, "{asked:?}");
+    // Not each second: on a busy computer all of this takes longer, and a question more is right.
+    let most = 1 + began.elapsed().as_secs() as usize / 5;
+    assert!(asked.len() - small >= 10 && small <= most, "{small} of {most}: {asked:?}");
     game.host.set(Mood::Honest);
     until(&fetcher, 20, |status| status.phase == Phase::Ready);
 }
