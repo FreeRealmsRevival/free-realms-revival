@@ -725,6 +725,12 @@ A battle file (`server/fights/<id>.json`) can be a dungeon for a group of up to 
 - **By level.** `"grow_with_level": true` in `rules` works in every battle, not only here. Players above the battle's own
   level (`min_combat_level`, or that of its difficulty when it is higher) meet enemies with more health, by the highest
   level in the run. Each hit grows with the level of the player it meets, so a beginner can come along with strong friends.
+- **Words on the card.** The client's start card has its own words for `difficulty` 3, 4 and 5: "level 5", "level 9" and
+  "level 13". A battle for another level takes 2, which has none, and names its level in its own text. The difficulty also
+  sets the least XP and the size of coin piles and power-ups. Write your own number in `rewards.job_xp`, and `"loot_tier"`
+  (1 to 5, beside `difficulty`) to keep the piles and power-ups of a harder battle. Without it they follow the difficulty.
+- **Lights.** `overhead_effect_id` in a kind puts a light over its actors. Over a mark on a place of a `hold` goal it goes
+  out when the goal is done.
 - A full dungeon tells the next player so. Who lost the connection is asked back in, and who left comes back with Go.
 - The server's owner can turn team dungeons off, or make their groups smaller.
 

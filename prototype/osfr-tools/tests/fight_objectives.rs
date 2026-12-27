@@ -1070,3 +1070,26 @@ fn a_saved_run_resumes_where_it_stopped() {
     assert!(Run::restore(&other, &saved, 0).is_none());
     assert!(Run::restore(&battle, &Saved::default(), 0).is_none());
 }
+
+/// An enemy's delay is the arena's; a friend's waits in the script, and then it is gone for good.
+#[test]
+fn a_friend_that_leaves_with_a_delay_goes_when_it_is_over() {
+    let mut kinds = kinds();
+    kinds["friend"] = json!({"definition_id": 7011, "name": "Friend", "name_id": 1, "model_id": 3, "side": "ally", "rank": "object"});
+    let story = parse(&fight(637, json!({
+        "kinds": kinds,
+        "actors": {"foe": {"definition": "grunt", "at": [9, 0, 0]}, "friend": {"definition": "friend", "at": [3, 0, 0]}},
+        "objectives": [{"id": "foes", "kind": "defeat", "target": {"actor": "foe"}, "primary": true}],
+        "script": [{"id": "bye", "when": {"fight_started": {"after_ms": 1000}}, "once": true, "do": [
+            {"on": "actor:friend", "leave": {"ms": 600}}, {"on": "actor:foe", "leave": {"ms": 600}}]}]
+    })));
+    let mut run = Replay::start(&story, 1);
+    let left = |guid, ms| DirectorAct::Actor { guid, act: Act::Leave(ms) };
+    let (foe, friend) = (run.guid("foe"), run.guid("friend"));
+    let acts = run.step(1_000);
+    assert!(acts.contains(&left(foe, 600)) && !acts.iter().any(|act| matches!(act, DirectorAct::Actor { guid, .. } if *guid == friend)), "{acts:?}");
+    assert!(run.living("actor:friend").contains(&friend), "it still stands there");
+    assert!(run.step(500).is_empty());
+    assert_eq!(run.step(100), [left(friend, 0)]);
+    assert!(run.living("actor:friend").is_empty());
+}
