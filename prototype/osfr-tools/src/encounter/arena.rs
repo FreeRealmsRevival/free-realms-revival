@@ -192,6 +192,7 @@ impl EncounterEngine {
         self.run.clone_from(&arena.run);
         if let Some(run) = &mut self.run.run {
             run.bind.team.down.retain(|guid| arena.members.contains(guid));
+            run.bind.team.levels.retain(|guid, _| arena.members.contains(guid));
         }
         true
     }
@@ -436,6 +437,7 @@ impl EncounterEngine {
             let share = u64::from(run.def.rules.alone_damage_percent);
             total_damage = (u64::from(total_damage) * share).div_ceil(100) as u32;
         }
+        total_damage = self.grown_damage(total_damage);
         // Owner 2026-11-13: a few seconds of invincibility after standing up from a knockout.
         if total_damage > 0 && now_ms < self.fight_state.guarded_until {
             total_damage = 0;

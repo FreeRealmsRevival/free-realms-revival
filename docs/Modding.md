@@ -310,7 +310,8 @@ works for more players.
 These need version 0.8.0 or newer of the launcher and the server, and `"format": 4`:
 
 - a battle for more than four players (`rules.group_max` above 4);
-- a team dungeon (`rules.team`), places held together (`holds`), or a `players` condition.
+- a team dungeon (`rules.team`), places held together (`holds`), or a `players` condition;
+- a battle that grows with the level (`rules.grow_with_level`).
 
 ### Numbers
 
@@ -614,6 +615,9 @@ A battle file (`server/fights/<id>.json`) can be a dungeon for a group of up to 
 - **Nobody left to fight.** When a team has no lives left and whoever still stands does nothing for about 40 seconds, the
   room starts again.
 - A player alone in the dungeon gets the same wait (`keep_s`) after a lost connection as a team.
+- **By level.** `"grow_with_level": true` in `rules` works in every battle, not only here. Players above the battle's own
+  level (`min_combat_level`, or that of its difficulty when it is higher) meet enemies with more health, by the highest
+  level in the run. Each hit grows with the level of the player it meets, so a beginner can come along with strong friends.
 - A full dungeon tells the next player so. Who lost the connection is asked back in, and who left comes back with Go.
 - The server's owner can turn team dungeons off, or make their groups smaller.
 

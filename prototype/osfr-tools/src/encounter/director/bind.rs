@@ -588,6 +588,7 @@ impl EncounterEngine {
             return;
         }
         let saved = run.save();
+        let grown = self.grown_percent(run);
         if self.fight_state.saved.as_ref() == Some(&saved) {
             return;
         }
@@ -596,6 +597,7 @@ impl EncounterEngine {
         {
             active.run_save = Some(Box::new(RunSave {
                 run: value,
+                grown,
                 paid: self.fight_state.seen.paid,
             }));
             out.changed = true;
@@ -633,6 +635,7 @@ impl EncounterEngine {
             }
             self.drive(&mut run, players, now_ms, out);
         }
+        self.tell_level(&mut run);
         self.team_step(&mut run, now_ms, out);
         let recover = u64::from(run.def.rules.recover_s) * 1000;
         let ended = self.tell(&mut run, out);

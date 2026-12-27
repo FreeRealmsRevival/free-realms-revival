@@ -258,6 +258,9 @@ pub struct Rules {
     /// (R) Percent of enemy damage that lands while the player is alone in the run; a shared
     /// run always takes all of it.
     pub alone_damage_percent: u32,
+    /// The battle grows with its players above its own level (`Fight::level`): the enemies' health with
+    /// the damage of the highest level in the run, and each hit with the health of the player it meets.
+    pub grow_with_level: bool,
     pub wire: WireSwitches,
     /// A team dungeon: a group's own instance. A member who finds it full is told so and gets no
     /// second run, and the host may turn such dungeons off or make their groups smaller.
@@ -278,6 +281,7 @@ impl Default for Rules {
             power_up: None,
             recover_s: 10,
             alone_damage_percent: 100,
+            grow_with_level: false,
             wire: WireSwitches::default(),
             team: None,
         }

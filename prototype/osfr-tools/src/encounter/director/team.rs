@@ -187,6 +187,9 @@ pub(in crate::encounter) struct TeamRun {
     parts: BTreeMap<u64, Part>,
     fought_ms: u64,
     pub holding: BTreeMap<String, Holding>,
+    /// The members' combat levels, and the level the enemies are made for now (`rules.grow_with_level`).
+    pub levels: BTreeMap<u64, u32>,
+    level: u32,
 }
 
 /// Something that a run pays once, however often its room starts again.
@@ -343,6 +346,12 @@ impl Run {
 }
 
 impl EncounterEngine {
+    /// How much more health than its file says this run's enemies have for the level, in percent.
+    pub(super) fn grown_percent(&self, run: &Run) -> u32 {
+        let own = run.def.level();
+        (100.0 * self.scale.tier_factor(run.bind.team.level.max(own)) / self.scale.tier_factor(own)).round() as u32
+    }
+
     fn my_guid(&self) -> u64 {
         self.arena.acting.unwrap_or_else(|| self.solo_guid())
     }
@@ -570,13 +579,16 @@ impl EncounterEngine {
         out: &mut EncounterOutcome,
     ) -> bool {
         if run.team().is_none() {
+            if run.def.rules.grow_with_level && !players.is_empty() {
+                self.strength(run, out);
+            }
             return false;
         }
         if run.bind.team.paused(now_ms) {
             return true;
         }
         if !players.is_empty() {
-            self.team_strength(run, out);
+            self.strength(run, out);
             let leaders: Vec<u64> = run.bind.followers.values().filter_map(|f| f.leader).collect();
             for guid in leaders {
                 run.bind.team.acted(guid, now_ms);
@@ -586,19 +598,48 @@ impl EncounterEngine {
         false
     }
 
+    /// Whether this battle grows with its players' levels, and how much harder it hits `self`.
+    pub(in crate::encounter) fn grown_damage(&self, damage: u32) -> u32 {
+        let Some(run) = self.fight_run().filter(|run| run.def.rules.grow_with_level) else { return damage };
+        let more = self.scale.health_factor(self.job_level) / self.scale.health_factor(run.def.level());
+        (damage as f32 * more.max(1.0)).round() as u32
+    }
+
+    /// This member's level counts from now on; the next step of the run fits the enemies to it.
+    pub(super) fn tell_level(&self, run: &mut Run) {
+        if run.def.rules.grow_with_level {
+            run.bind.team.levels.insert(self.my_guid(), self.job_level);
+        }
+    }
+
     /// Enemy health and damage for the players in the run now. What an enemy has lost so far
     /// stays lost in proportion, so nobody gains by leaving or joining in the middle.
-    fn team_strength(&mut self, run: &mut Run, out: &mut EncounterOutcome) {
-        let size = self.arena.party.clamp(1, MAX_MEMBERS) as u8;
-        let fits = self.run.row.is_some() || size == 1;
-        if fits && size == run.group {
+    fn strength(&mut self, run: &mut Run, out: &mut EncounterOutcome) {
+        if self.in_rehearsal() {
             return;
         }
-        let (Some(team), Some(id)) = (run.team().cloned(), self.state.active.as_ref().map(|a| a.encounter_id))
-        else {
-            return;
+        let size = self.arena.party.clamp(1, MAX_MEMBERS) as u8;
+        let own = run.def.level();
+        let level = if run.def.rules.grow_with_level {
+            run.bind.team.levels.values().copied().max().unwrap_or(own).max(own)
+        } else {
+            own
         };
-        run.group = size;
+        let fits = self.run.row.is_some() || size == 1 && level == own;
+        if fits && (size == run.group || run.team().is_none()) && run.bind.team.level.max(own) == level {
+            return;
+        }
+        let Some(id) = self.state.active.as_ref().map(|a| a.encounter_id) else { return };
+        run.bind.team.level = level;
+        let grown = self.scale.tier_factor(level) / self.scale.tier_factor(own);
+        // A battle that is no team dungeon keeps its own rule for the number of players.
+        let (health, damage) = match run.team().cloned() {
+            Some(team) => {
+                run.group = size;
+                (team.health_per_player, team.damage_per_player)
+            }
+            None => (0, 0),
+        };
         let old: Vec<u32> = self.dungeon().map_or_else(Vec::new, |d| d.enemies.iter().map(|a| a.max_health).collect());
         let Some(base) = self.content.dungeons.iter().find(|d| d.id == id) else { return };
         let mut row = base.clone();
@@ -607,8 +648,8 @@ impl EncounterEngine {
             more.min(i32::MAX as u64) as u32 // the client reads a signed number
         };
         for actor in &mut row.enemies {
-            actor.max_health = more(actor.max_health, team.health_per_player);
-            actor.damage = more(actor.damage, team.damage_per_player);
+            actor.max_health = more((actor.max_health as f32 * grown).round() as u32, health);
+            actor.damage = more(actor.damage, damage);
         }
         if let Some(active) = self.state.active.as_mut() {
             for ((state, actor), old) in active.enemies.iter_mut().zip(&row.enemies).zip(old) {
@@ -623,6 +664,8 @@ impl EncounterEngine {
             }
         }
         self.run.row = Some(Arc::new(row));
+        // Saved wounds are in this strength, so the save has to name it.
+        self.fight_state.saved = None;
         out.changed = true;
     }
 

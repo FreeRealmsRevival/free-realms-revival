@@ -565,3 +565,75 @@ fn a_broken_team_file_is_refused_in_words() {
                               "do": [{"wake": {"tag": "actor:chief"}}]}]);
     }, "need a team dungeon");
 }
+
+/// The first room's battle without a team, growing with the level.
+fn growing() -> Value {
+    let mut fight = dungeon(json!({}));
+    let rules = fight["rules"].as_object_mut().unwrap();
+    rules.remove("team");
+    rules.insert("grow_with_level".into(), json!(true));
+    fight
+}
+
+#[test]
+fn a_battle_grows_with_the_highest_level_and_hits_each_player_by_their_own() {
+    let (dir, engine) = engine_with(&[growing()]);
+    let enter = |levels: &[u32]| {
+        let jobs: Vec<_> = levels.iter().map(|level| (BRAWLER, *level)).collect();
+        let mut rig = TeamRig::enter(&engine, ID, &home(), &jobs).unwrap();
+        rig.wait(300).unwrap();
+        rig
+    };
+    let own = health(&enter(&[1]), "g1");
+    let strong = health(&enter(&[20]), "g1");
+    assert_eq!(own, 100, "at its own level the battle is what its file says");
+    assert!(strong > 3 * own, "{strong}");
+    let mut last = 0;
+    for level in [1, 4, 8, 12, 16] {
+        let now = health(&enter(&[level]), "g1");
+        assert!(now > last, "level {level}");
+        last = now;
+    }
+
+    let mut mixed = enter(&[1, 20]);
+    assert_eq!(health(&mixed, "g1"), strong);
+    let lost = [0, 1].map(|i| {
+        let before = mixed.seats[i].engine.player_health().0;
+        mixed.act(i, |engine, now| Ok(engine.receive_arena_damage(20, now))).unwrap();
+        before - mixed.seats[i].engine.player_health().0
+    });
+    assert_eq!(lost[0], 20, "a beginner is hit as in a group of beginners");
+    assert!(lost[1] > 3 * lost[0], "{lost:?}");
+    mixed.drop_member(1);
+    mixed.wait(300).unwrap();
+    assert_eq!(health(&mixed, "g1"), own, "and the battle fits who stays");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_grown_battle_comes_back_from_its_save_with_the_same_wounds() {
+    let (dir, mut engine) = engine_with(&[growing()]);
+    let at = [9., 0., 0.];
+    let first = |engine: &EncounterEngine| engine.state().active.as_ref().unwrap().enemies[0].clone();
+    engine.set_player_job(BRAWLER, 20);
+    engine.begin(ID, home(), BRAWLER).unwrap();
+    engine.on_zone_ready(BRAWLER, 1_000).unwrap();
+    for now in [1_100, 1_200, 1_300] {
+        engine.tick(at, BRAWLER, now).unwrap();
+    }
+    let full = first(&engine).health;
+    engine.attack(first(&engine).guid, at, BRAWLER, 0, 1_400).unwrap();
+    engine.tick(at, BRAWLER, 1_500).unwrap();
+    let hurt = first(&engine).health;
+    assert!(full > 300 && 0 < hurt && hurt < full, "{hurt} of {full}");
+
+    let saved = serde_json::to_value(engine.state()).unwrap();
+    let mut back = EncounterEngine::load(&dir, Some(serde_json::from_value(saved).unwrap())).unwrap();
+    back.set_player_job(BRAWLER, 20);
+    back.on_zone_ready(BRAWLER, 5_000).unwrap();
+    for now in [5_100, 5_200, 5_300] {
+        back.tick([0., 0., -80.], BRAWLER, now).unwrap();
+    }
+    assert!(first(&back).health.abs_diff(hurt) <= 4, "{} after {hurt}", first(&back).health);
+    let _ = std::fs::remove_dir_all(dir);
+}
