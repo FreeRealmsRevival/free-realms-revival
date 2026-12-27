@@ -979,7 +979,7 @@ fn the_cave_opens_with_its_lines_and_counts_without_the_boss() {
         let hit = e.attack(guid, [0.0; 3], 43, 0, now).unwrap();
         let state = e.state().active.as_ref().unwrap();
         if state.enemies.iter().any(|enemy| enemy.guid == guid && enemy.health == 0) {
-            return (counted(&hit), state.phase);
+            return (counted(&hit), state.phase.clone());
         }
         assert!(now < 60_000, "enemy {guid} did not die");
     };
