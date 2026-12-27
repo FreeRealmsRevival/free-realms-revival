@@ -3892,7 +3892,7 @@
           "text_string_id": 416937,
           "model_id": 1300219,
           "count": 1,
-          "in_fight": 13002,
+          "in_fight": 12360,
           "source": [
             {
               "kind": "client",
@@ -4602,7 +4602,7 @@
           "kind": "complete_dungeon",
           "id": 1,
           "text_string_id": 417254,
-          "encounter_id": 13003,
+          "encounter_id": 12370,
           "source": [
             {
               "kind": "client",
@@ -4660,7 +4660,7 @@
           "kind": "complete_dungeon",
           "id": 1,
           "text_string_id": 417266,
-          "encounter_id": 13041,
+          "encounter_id": 12350,
           "source": [
             {
               "kind": "client",
