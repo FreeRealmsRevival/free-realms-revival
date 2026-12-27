@@ -859,6 +859,8 @@ pub struct Boomboxes {
     pet_dancers: BTreeMap<SessionId, u64>,
     /// The catalogue's row for dance floors. Without it nobody dances on them.
     floor_row: Option<Arc<Boombox>>,
+    /// Who decorates a house now. They don't dance.
+    decorating: BTreeSet<SessionId>,
 }
 
 impl Default for Boomboxes {
@@ -872,6 +874,7 @@ impl Default for Boomboxes {
             pet_dance: None,
             pet_dancers: BTreeMap::new(),
             floor_row: None,
+            decorating: BTreeSet::new(),
         }
     }
 }
@@ -937,6 +940,11 @@ impl Boomboxes {
                 self.live.push(fixed.clone());
             }
         }
+    }
+
+    /// Who decorates a house now: the next tick lets them go.
+    pub fn follow_decorators(&mut self, decorating: BTreeSet<SessionId>) {
+        self.decorating = decorating;
     }
 
     /// The dance floors that run in the houses now. The dancers of one that stopped are released,
@@ -1176,7 +1184,9 @@ impl Boomboxes {
                 }
                 let model = player.presentation.display_model();
                 if let Some(dance) = &placed.dance
-                    && (players.is_mounted(*session) || !dance.allows(model))
+                    && (players.is_mounted(*session)
+                        || self.decorating.contains(session)
+                        || !dance.allows(model))
                 {
                     continue;
                 }
@@ -1750,6 +1760,11 @@ mod tests {
         live.follow_floors(&[Floor { scale: 1.5, ..floor }]);
         let wide = live.tick(10_200, &mut players);
         assert!(started(&wide, 1, 1) && started(&wide, 1, 2), "a big floor holds both");
+        live.follow_decorators(BTreeSet::from([SessionId(2)]));
+        assert_eq!(idles(&live.tick(10_300, &mut players), 1), [602], "who decorates stands still");
+        live.follow_decorators(BTreeSet::new());
+        let back = live.tick(10_400, &mut players);
+        assert!(started(&back, 1, 2) && !started(&back, 1, 1), "and dances again afterwards");
     }
 
     #[test]

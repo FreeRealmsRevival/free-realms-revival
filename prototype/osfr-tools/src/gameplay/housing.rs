@@ -481,6 +481,11 @@ impl Gameplay {
         self.housing.as_ref().filter(|s| s.in_house())?.house
     }
 
+    /// In a house, in edit mode.
+    pub fn decorating(&self) -> bool {
+        self.housing.as_ref().is_some_and(HousingSession::editing)
+    }
+
     /// T872: this character's own lots (never a visit's copy), for another player's 127/14 or
     /// 127/19.
     pub fn own_house_lots(&self) -> Vec<crate::housing::LotSnapshot> {
