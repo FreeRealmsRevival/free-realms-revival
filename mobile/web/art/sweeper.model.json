@@ -1,0 +1,11 @@
+{
+  "name": "sweeper",
+  "gltf": "sweeper.gltf",
+  "materials": { "paint": { "definition": "SimpleSkin", "diffuse": "sweeper.dds" } },
+  "clips": {
+    "loc_stand": "stand", "loc_walk": "walk", "loc_run": "run", "loc_jump": "jump", "loc_fall": "fall", "loc_land": "land",
+    "com_stand": "com_stand", "com_h2h_attack_01": "sweep", "com_h2h_attack_02": "back", "com_h2h_attack_03": "whirl",
+    "com_h2h_special_01": "breath", "com_recoil_01": "recoil", "com_death_01": "down",
+    "emo_talk_basic": "talk", "emo_salute": "cheer", "emo_dance_freestyle_01": "dance"
+  }
+}

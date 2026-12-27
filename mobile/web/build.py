@@ -1,0 +1,82 @@
+"""Make the browser demo: python build.py [--art-only | --page-only] [--dev]
+
+Needs Python 3.9, cargo with the target wasm32-unknown-unknown, `wasm-bindgen` of the version in Cargo.lock, and
+`wasm-opt` (Binaryen; without it the download is larger). What comes out is `site/play`, plain files for any static host."""
+import gzip, os, re, shutil, struct, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+root = here.parents[1]
+out = root / "site/play"
+target = Path(os.environ.get("CARGO_TARGET_DIR", here / "target"))
+attic = root / "packs/plus-creatures-attic/client"
+run = lambda *words, **more: subprocess.run([str(w) for w in words], check=True, **more)
+# The clips of the attic's creatures that the demo plays.
+CLIPS = dict(bunny="stand run com_stand bump recoil_01 death spawn", hush="stand talk hush count bow", jar="drift")
+SOUNDS = "eep poof".split()
+
+
+def packed(path, data):
+    """The same bytes give the same file."""
+    path.write_bytes(gzip.compress(data, 9, mtime=0))
+    print(f"{path.name}: {len(data):,} bytes, {path.stat().st_size:,} packed")
+
+
+def art():
+    tool = target / "debug/fr-models"
+    if not tool.exists():
+        run("cargo", "build", "--manifest-path", root / "tools/fr-models/Cargo.toml", "--target-dir", target)
+    files = {}
+    with tempfile.TemporaryDirectory() as made:
+        made = Path(made)
+        with ThreadPoolExecutor() as pool:
+            list(pool.map(lambda source: run(sys.executable, "-B", source, made, stdout=subprocess.DEVNULL), sorted((here / "art").glob("*.py"))))
+        for recipe in sorted((here / "art").glob("*.model.json")):
+            shutil.copy(recipe, made)
+            (made / "client").mkdir(exist_ok=True)
+            run(tool, "build", made / recipe.name, made / "client", stdout=subprocess.DEVNULL)
+        for path in [*(made / "client").iterdir(), *made.glob("*.png"), *made.glob("*.wav")]:
+            files[path.name] = path.read_bytes()
+    for name, clips in CLIPS.items():
+        for file in [f"{name}.{kind}" for kind in ("adr", "dma", "dme", "dsk")] + [f"{name}_{clip}.gr2" for clip in clips.split()]:
+            files[f"plus_creatures_attic_{file}"] = (attic / f"plus_creatures_attic_{file}").read_bytes()
+    for name in ("bunny.png", "hush.png", "jar.png", "jar_amber.png", *(f"{sound}.wav" for sound in SOUNDS)):
+        files[f"plus_creatures_attic_{name}"] = (attic / f"plus_creatures_attic_{name}").read_bytes()
+    pack = b"".join(struct.pack("<I", len(part)) + part for name, data in sorted(files.items()) for part in (name.encode(), data))
+    packed(out / "files/demo.pack.gz", pack)
+
+
+def code():
+    profile = [] if "--dev" in sys.argv else ["--release"]
+    # No folder of the machine that builds may be in what it builds.
+    home = [f"--remap-path-prefix={path}={name}" for path, name in ((Path.home(), "home"), (os.environ.get("CARGO_HOME", Path.home() / ".cargo"), "cargo"), (os.environ.get("RUSTUP_HOME", Path.home() / ".rustup"), "rust"), (root, "src"))]
+    run("cargo", "build", "--lib", "--locked", "--target", "wasm32-unknown-unknown", *profile, cwd=here, env={**os.environ, "CARGO_TARGET_DIR": str(target), "RUSTFLAGS": " ".join(home)})
+    wasm = target / "wasm32-unknown-unknown" / ("release" if profile else "debug") / "fr_web.wasm"
+    with tempfile.TemporaryDirectory() as made:
+        made = Path(made)
+        run("wasm-bindgen", wasm, "--target", "web", "--no-typescript", "--out-dir", made, "--out-name", "demo_wasm")
+        small = made / "demo_wasm_bg.wasm"
+        if profile and shutil.which("wasm-opt"):
+            # What browsers of 2023 know, and nothing newer.
+            known = "bulk-memory bulk-memory-opt mutable-globals nontrapping-float-to-int sign-ext reference-types multivalue".split()
+            run("wasm-opt", "-Os", "--mvp-features", *(f"--enable-{one}" for one in known), "--strip-debug", "--strip-producers", small, "-o", small)
+        packed(out / "files/demo.wasm.gz", small.read_bytes())
+        shutil.copy(made / "demo_wasm.js", out / "files")
+
+
+def page():
+    for name in ("index.html", "main.js", "demo.css", "SOURCE.md"):
+        shutil.copy(here / "page" / name, out)
+    weight = sum(path.stat().st_size for path in (out / "files").glob("*.gz"))
+    text = (here / "page/demo.js").read_text(encoding="utf-8")
+    (out / "demo.js").write_text(re.sub(r"const WEIGHT = \d+;", f"const WEIGHT = {weight};", text), encoding="utf-8")
+    print(f"download before the first step: {sum(path.stat().st_size for path in out.rglob('*') if path.is_file()):,} bytes")
+
+
+(out / "files").mkdir(parents=True, exist_ok=True)
+if "--page-only" not in sys.argv:
+    art()
+    if "--art-only" not in sys.argv:
+        code()
+page()

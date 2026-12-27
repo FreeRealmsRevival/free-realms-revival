@@ -220,6 +220,13 @@ pub(crate) fn decode(message: Vec<u8>, own: &mut Option<Actor>, out: &mut Vec<Ev
     }
 }
 
+/// One message as events, for whoever has the server's messages without a connection (`mobile/web`).
+pub fn events(message: Vec<u8>) -> Vec<Event> {
+    let mut out = Vec::new();
+    decode(message, &mut None, &mut out);
+    out
+}
+
 /// The messages that make up the player's own body. The interface needs the rest of each, so they
 /// are handed on raw as well.
 fn dress(message: &[u8], own: &mut Option<Actor>, out: &mut Vec<Event>) -> Option<()> {

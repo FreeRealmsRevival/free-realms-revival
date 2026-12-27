@@ -1,0 +1,1 @@
+{ "name": "lamp_lit", "gltf": "lamp_lit.gltf", "materials": { "paint": { "definition": "SimpleRigid", "diffuse": "island.dds" } } }

@@ -17,6 +17,8 @@ use fr_assets::{
 use glam::{Mat4, Vec2, Vec3, Vec4};
 use std::{borrow::Cow, f32::consts::PI, ops::Range, sync::Arc};
 
+// The path is for `mobile/web`, which takes this file by its path.
+#[path = "scene/shade.rs"]
 mod shade;
 use shade::Shade;
 
@@ -487,6 +489,21 @@ impl Layouts {
     }
 }
 
+fn shader() -> wgpu::ShaderModuleDescriptor<'static> {
+    let shader = wgpu::include_wgsl!("shader.wgsl");
+    // WebGL 2 cannot count bits. The number of a single bit is its logarithm.
+    #[cfg(target_family = "wasm")]
+    let shader = wgpu::ShaderModuleDescriptor {
+        source: wgpu::ShaderSource::Wgsl(
+            include_str!("shader.wgsl")
+                .replace("countTrailingZeros(rest)", "u32(log2(f32(rest & (~rest + 1u))) + 0.5)")
+                .into(),
+        ),
+        ..shader
+    };
+    shader
+}
+
 struct Pipelines {
     sky: wgpu::RenderPipeline,
     terrain: wgpu::RenderPipeline,
@@ -503,7 +520,7 @@ struct Pipelines {
 
 impl Pipelines {
     fn new(device: &wgpu::Device, layouts: &Layouts, format: wgpu::TextureFormat) -> Self {
-        let shader = device.create_shader_module(wgpu::include_wgsl!("shader.wgsl"));
+        let shader = device.create_shader_module(shader());
         let build = |name: &str,
                      [vs, fs]: [&str; 2],
                      groups: &[&wgpu::BindGroupLayout],

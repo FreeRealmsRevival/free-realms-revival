@@ -1,0 +1,1 @@
+{ "name": "pine", "gltf": "pine.gltf", "materials": { "paint": { "definition": "SimpleRigid", "diffuse": "island.dds" } } }
