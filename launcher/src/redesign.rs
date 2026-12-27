@@ -1132,7 +1132,7 @@ impl Launcher {
                         // Name and address, then the host's words, then what the server itself says when asked.
                         let base = if listing.rules.is_some() { 84.0 } else { 64.0 };
                         let (row, _) =
-                            ui.allocate_exact_size(Vec2::new(ui.available_width(), if listed { base + 34.0 } else { base }), egui::Sense::hover());
+                            ui.allocate_exact_size(Vec2::new(ui.available_width(), if listed { base + 40.0 } else { base }), egui::Sense::hover());
                         let middle = row.top() + base / 2.0;
                         self.art.piece(ui.painter(), Piece::Card, row);
                         let dot = egui::Rect::from_center_size(
@@ -1203,7 +1203,7 @@ impl Launcher {
                             let words = match self.numbers.said(&listing.broker) {
                                 None => "Asks this server how many play. It sees your internet address.".to_owned(),
                                 Some(Said::Asking) => "Asking...".to_owned(),
-                                Some(Said::Nothing) => "It gave no numbers.".to_owned(),
+                                Some(Said::Nothing) => "No numbers: it is off or runs an older version.".to_owned(),
                                 Some(Said::Numbers(numbers)) => {
                                     ui.ctx().request_repaint_after(std::time::Duration::from_secs(60)); // The age goes on.
                                     match numbers.notes(env!("CARGO_PKG_VERSION")) {
@@ -1212,10 +1212,12 @@ impl Launcher {
                                     }
                                 }
                             };
-                            let words = line(&words, small(), INK, right - left - 98.0);
-                            ui.painter().galley(at + Vec2::new(98.0, (30.0 - words.size().y) / 2.0), words, INK);
-                            let check = ui.put(egui::Rect::from_min_size(at, Vec2::new(88.0, 30.0)), |ui: &mut egui::Ui| {
-                                theme::button(ui, &self.art, "Check", Vec2::new(88.0, 30.0), true, theme::ButtonSkin::Standard)
+                            let words = line(&words, small(), INK, row.right() - 16.0 - left - 98.0);
+                            // As high as the button's words need, else it grows out of its place.
+                            let size = Vec2::new(88.0, 38.0);
+                            ui.painter().galley(at + Vec2::new(98.0, (size.y - words.size().y) / 2.0), words, INK);
+                            let check = ui.put(egui::Rect::from_min_size(at, size), |ui: &mut egui::Ui| {
+                                theme::button(ui, &self.art, "Check", size, true, theme::ButtonSkin::Standard)
                             });
                             if check.clicked() {
                                 self.numbers.want(&listing.broker);
@@ -1246,6 +1248,8 @@ impl Launcher {
                                 .then(|| (listing.identity.clone(), listing.listing_key.clone()));
                             self.open_join();
                         }
+                        // `put` leaves the cursor under the button it placed, not under the row.
+                        ui.advance_cursor_after_rect(row);
                         ui.add_space(6.0);
                     }
                 });
@@ -3198,6 +3202,29 @@ pub(super) mod update_popup_tests {
             }
         }
         assert!(bad.is_empty(), "\n{}", bad.join("\n"));
+    }
+
+    #[test]
+    fn a_row_ends_before_the_next_one_begins() {
+        let ctx = egui::Context::default();
+        let cc = eframe::CreationContext::_new_kittest(ctx.clone());
+        let mut app = Launcher::new(&cc, Some("preview.png".into()), false, Rc::new(Cell::new(false)), false, Some(1.0)).unwrap();
+        app.age.answer = Some(osfr_launcher::age::Answer { allowed: true, day: (2026, 12, 23) });
+        app.servers_page = true;
+        for rules in [None, Some(osfr_launcher::rules::Rules::usual(false))] {
+            app.browser = [("Kart Night", "ab"), ("Older Realm", "cd")]
+                .map(|(name, identity)| osfr_launcher::directory::Listing {
+                    name: name.into(),
+                    address: "203.0.113.7:20042".into(),
+                    identity: identity.repeat(32),
+                    rules,
+                    ..Default::default()
+                })
+                .into();
+            let view = frame_at(&ctx, &mut app, vec![], Vec2::new(940.0, 822.0));
+            let [first, check, second] = ["Kart Night", "Check", "Older Realm"].map(|text| caption(&view, text).unwrap());
+            assert!(first.bottom() < check.top() && check.bottom() + 12.0 < second.top(), "{first} {check} {second}");
+        }
     }
 
     #[test]

@@ -53,13 +53,13 @@ impl Numbers {
     pub fn notes(&self, launcher: &str) -> String {
         let mut notes = Vec::new();
         if self.packs {
-            notes.push("Has mod packs".to_owned());
+            notes.push("Mod packs".to_owned());
         }
         if let (Some(server), Ok(own)) = (&self.version, Version::parse(launcher)) {
             let (theirs, ours) = ((server.major, server.minor), (own.major, own.minor));
             if theirs != ours {
-                let than = if theirs > ours { "newer" } else { "older" };
-                notes.push(format!("Runs {}.{}.{}, {than} than this launcher", server.major, server.minor, server.patch));
+                let age = if theirs > ours { "Newer" } else { "Older" };
+                notes.push(format!("{age} version: {}.{}.{}", server.major, server.minor, server.patch));
             }
         }
         notes.join(" \u{b7} ")
@@ -166,8 +166,8 @@ mod tests {
         };
         let row = |players: &str, notes: &str| Some((players.to_owned(), notes.to_owned()));
         assert_eq!(said(0, 3, 16, "0.8.0"), row("3 of 16 players", ""));
-        assert_eq!(said(3, 16, 16, "0.9.0"), row("Full (16 of 16)", "Has mod packs \u{b7} Runs 0.9.0, newer than this launcher"));
-        assert_eq!(said(1, 3, 16, "0.7.4"), row("Too busy for new players", "Runs 0.7.4, older than this launcher"));
+        assert_eq!(said(3, 16, 16, "0.9.0"), row("Full (16 of 16)", "Mod packs \u{b7} Newer version: 0.9.0"));
+        assert_eq!(said(1, 3, 16, "0.7.4"), row("Too busy for new players", "Older version: 0.7.4"));
         assert_eq!(said(0, 1, u32::MAX, ""), row("1 player", ""));
         assert_eq!(said(0, 1, 2, "<b>\u{7}"), row("1 of 2 players", ""), "a version is a version or nothing");
         for (players, places) in [(17, 16), (0, 0), (5, 2_000_000), (3_000_000, u32::MAX)] {
