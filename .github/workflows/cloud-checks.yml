@@ -49,11 +49,17 @@ jobs:
         with:
           name: cloud-checks-server
           path: dist
+      - name: The real 0.7.4, which many hosts update from
+        run: |
+          git fetch --depth 1 origin tag v0.7.4
+          mkdir old
+          git archive v0.7.4 prototype/osfr-tools/data/content | tar -x -C old
+          curl -fLo old/server.tar.gz --retry 3 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/v0.7.4/free-realms-server-linux-x86_64.tar.gz"
       - name: Install, update, break, undo, back up
         if: runner.environment == 'github-hosted' # never on somebody's own computer
         run: |
           sudo cp /etc/machine-id /etc/free-realms-throwaway
-          sudo bash packaging/cloud/test-linux.sh dist/free-realms-server-linux-x86_64.tar.gz
+          sudo bash packaging/cloud/test-linux.sh dist/free-realms-server-linux-x86_64.tar.gz old
 
   container:
     needs: archive

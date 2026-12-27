@@ -15,7 +15,7 @@ pub const FILE: &str = "operator-terms.txt";
 pub const SUMMARY: [&str; 4] = [
     "This is an unofficial fan project. Daybreak Game Company has not approved it.",
     "You decide to run this server. You pay for it, and you are responsible for it and for following the law where you live. \
-     The project runs no servers and pays for none.",
+     The project runs no game servers and pays for none.",
     "You sell nothing. Donations may only go towards what the server really costs, and they never bring a benefit in the game.",
     "You shut the server down when a rights holder asks.",
 ];

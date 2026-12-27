@@ -80,7 +80,7 @@ example, not a real server:
 - The server proves its identity: it signs a fresh random number with its listing key.
 - At most three servers per person.
 - `terms`: the version of the [server operator terms](../docs/Server-operator-terms.md) that you accept. Every
-  new or changed entry needs it; an older entry without it stays listed until its next change.
+  new or changed entry needs the newest one; an older entry, with an earlier version or none, stays listed until its next change.
   Every host accepts them once before other people can join the server; being on this list needs them again in
   the entry, where everyone can see it. They add nothing to the software's licence, which is the AGPL.
 - `rules` (you may leave it out): what players should know before they join. `cheats`: every player may cheat on

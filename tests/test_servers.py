@@ -138,7 +138,11 @@ class Rules(Folder):
             refused(self, servers.check_entry, entry(terms=bad))
 
     def test_an_entry_from_before_the_terms_stays_until_it_changes(self):
-        old = {k: v for k, v in entry().items() if k != "terms"}
+        for old in ({k: v for k, v in entry().items() if k != "terms"}, entry(terms="2026-12-23")):
+            with self.subTest(old.get("terms")):
+                self.stays_until_it_changes(old)
+
+    def stays_until_it_changes(self, old):
         self.put("old", old)
         out = self.folder.parent / f"{self.folder.name}.json"
         self.addCleanup(out.unlink, missing_ok=True)

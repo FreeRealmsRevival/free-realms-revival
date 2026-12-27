@@ -1,8 +1,8 @@
 # Server operator terms
 
-> **Draft, version 2026-12-27. A lawyer still has to review this text.** It says in plain words what this
-> project asks of people who run a server. It is not legal advice, and it does not claim to state what the
-> law requires anywhere.
+Version 2026-12-27
+
+> The project wrote these terms itself, without a lawyer. They are not legal advice.
 
 Free Realms Revival is an unofficial fan project. It is not made, approved or endorsed by Daybreak Game Company or
 anybody else behind the original game.
@@ -11,7 +11,7 @@ anybody else behind the original game.
 
 - **This is an unofficial fan project.** Daybreak Game Company has not approved it.
 - **You decide to run your server.** You pay for it, and you are responsible for it and for following the law where you
-  live. The project runs no servers and pays for none.
+  live. The project runs no game servers and pays for none.
 - **You sell nothing.** Donations may only go towards what the server really costs, and they never bring a benefit in the
   game.
 - **You shut the server down when a rights holder asks.**
@@ -114,15 +114,3 @@ and the owner of a listing accepts the new one before their next change to the e
 - 2026-12-27: for everyone who runs a server for other people, not only for listed ones; costs and responsibility;
   shutting down when a rights holder asks; the file `operator-terms.txt`.
 - 2026-12-23: the first version, for the project's services only.
-
-## For the lawyer who reviews this draft
-
-Open questions, not answers:
-
-- Is accepting by a line in a file or a tick box enough, and can a minor accept?
-- Do sections 2 to 4 hold for hosts who use none of the services, in the countries where most of them live?
-- How do these terms sit beside sections 7 and 10 of the AGPL, which do not let anyone add restrictions to the
-  software licence? The program we publish asks for them before it opens a server to others, and the licence allows
-  everyone to take that out. The intention is to ask for a promise, not to limit the licence.
-- What may the project say about its name and logo, given that the original game's names belong to others?
-- What does collecting donations mean for a host's taxes and consumer rules? This text gives no advice on it.

@@ -146,18 +146,19 @@ All other commands are in [Host a server from the command line](../Host-from-the
 settings. If the new version does not start, or the update is cut off by a lost connection or a restart, the old one comes back with your players.
 One case needs you: if the power fails in the first minutes after a new version was started, and that version never runs, it stays. Your players are safe
 in the backup, and the next release repairs it.
-**The first update from 0.7.4 or older to 0.8.0 needs two tries.** The new version does not start before you have accepted the
-[terms](../Server-operator-terms.md), and your old update command does not know that yet. So the first `sudo free-realms-install` stops
-your server for some minutes, shows the terms, says that the server did not start, and brings the old version back with your players. When
-you have read the terms and accept them, type:
+**The first update from 0.7.4 or older to 0.8.0 needs the new installer,** because the new version asks you to accept the
+[terms for running a server](../Server-operator-terms.md) and your old update command does not know that. Type this once:
 
 ```sh
-sudo sed -i 's/^accepted = false/accepted = true/' /var/lib/free-realms-server/operator-terms.txt
-sudo free-realms-install
+curl -fLO https://raw.githubusercontent.com/Thomasc33/free-realms-revival/main/packaging/cloud/install.sh
+sudo bash install.sh
 ```
 
-Later updates ask before they stop anything. Until you accept, the old version runs on. Without a window to type in, add
-`--accept-terms` and the date that it names, after you have read them.
+It shows the terms and asks before it stops anything. If you do not accept, the old version runs on. After that,
+`sudo free-realms-install` does the same at every update. Did you use the old command first? Then your server was off for some minutes and
+the old version came back with your players. Nothing is lost: type the two lines above. In a script, without a window to type in, add
+`--accept-terms` and the date of the terms, after you have read them.
+
 The first start of 0.8.0 keeps one more copy of your world as the older version left it: `backups/freerealms-from-0.7-or-older-...`. It is
 never deleted by itself. If you ever go back to 0.7.4 or older by hand, bring back that whole folder as described below, never single
 files. A server with more than about 150 accounts can only go back with this copy: the older versions cannot read a larger list of accounts.
