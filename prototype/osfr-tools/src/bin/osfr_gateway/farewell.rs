@@ -65,7 +65,7 @@ impl Server {
         let ours = self.world.active_sessions.get(&guid).is_none_or(|owner| *owner == session.id);
         let session = self.end_session(key, session, "server_shutdown");
         let saved = ours && session.fault.is_none() && !self.world.trade_recovery.contains_key(&guid);
-        self.part(session, closed(saved));
+        self.part(session, closed(saved), u64::MAX); // Its second starts in `finish_parting`, after everybody's save.
     }
 
     /// End a visit because of a kick or a ban. The account store already holds the ban.
@@ -77,15 +77,15 @@ impl Server {
             .filter(|sanctions| sanctions.banned(now))
             .and_then(|sanctions| sanctions.banned_until);
         let session = self.end_session(key, session, "moderation");
-        self.part(session, &removed(until, now));
+        let resent = self.start.elapsed().as_millis() as u64 + PARTING_MS;
+        self.part(session, &removed(until, now), resent);
     }
 
-    fn part(&mut self, mut session: Session, text: &str) {
+    fn part(&mut self, mut session: Session, text: &str, until: u64) {
         if session.selected_character
             && session.queue_shared_message(&wrap_application(&kicked_from_server(text))).is_ok()
         {
-            let now_ms = self.start.elapsed().as_millis() as u64;
-            self.parting.push((now_ms + PARTING_MS, session));
+            self.parting.push((until, session));
             self.flush_parting();
         }
     }
@@ -114,6 +114,8 @@ impl Server {
     /// The server stops after this: finish the farewells first.
     pub(super) fn finish_parting(&mut self) {
         let mut buffer = [0; 65_535];
+        let resent = self.start.elapsed().as_millis() as u64 + PARTING_MS;
+        self.parting.iter_mut().for_each(|(until, _)| *until = resent);
         while !self.parting.is_empty() {
             std::thread::sleep(Duration::from_millis(20));
             for _ in 0..tick_stats::INPUT_BATCH {

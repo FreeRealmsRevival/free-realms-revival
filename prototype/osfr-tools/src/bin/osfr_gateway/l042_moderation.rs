@@ -694,6 +694,28 @@ fn a_parting_client_can_still_acknowledge() {
     assert!(rig.server.parting.is_empty(), "heard, so not said again");
 }
 
+/// The saves of a full server take longer than one goodbye is resent, and only then it reads answers.
+#[test]
+fn a_goodbye_outlasts_the_other_players_saves() {
+    if !super::super::tests::test_support::bin_test_target("l042") {
+        return;
+    }
+    let files = Files::new("slow-saves");
+    let mut rig = Rig::new(&files);
+    let keys = [MO, PIP].map(|index| rig.join(index).unwrap());
+    for key in keys {
+        let session = rig.server.sessions.remove(&key).unwrap();
+        rig.server.end_closed(key, session);
+        std::thread::sleep(Duration::from_millis(1_100));
+    }
+    rig.server.flush_parting();
+    assert_eq!(rig.server.parting.len(), 2, "both wait for the end of the saves");
+    let began = Instant::now();
+    rig.server.finish_parting();
+    assert!(began.elapsed() >= Duration::from_millis(900), "a full second for everybody");
+    assert!(began.elapsed() < Duration::from_secs(10), "and no more, though nobody answers");
+}
+
 /// A player whose spare slot holds a look-alike of their own name ("Quill Zed" "Vox" and
 /// "Quill" "Zed Vox") is still one target: sanctions are per account.
 #[test]
