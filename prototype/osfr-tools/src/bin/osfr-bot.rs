@@ -8,6 +8,8 @@
 //!   move <x> <y> <z> [dx dy dz] 125 position update (direction defaults to 0 0 1)
 //!   attack                      36/10 basic ability: bar 1, slot 0, target 0, guid 1
 //!   ability <slot> [guid]       36/10 on bar 1 with target type 0 (guid defaults to 1)
+//!   group-invite <guid>        40/1 ask a player into the group
+//!   group-join [ms]             wait for such an invitation and accept it (40/4)
 //!   raw <hex>                   send an arbitrary tunnelled (outer 5) inner message
 //!   expect <family> [sub] [ms]  wait for a server message; fails after the timeout
 //!   expect-text <text>          wait for a server message whose bytes contain <text>
@@ -46,6 +48,8 @@ pub enum Step {
         slot: i32,
         guid: u64,
     },
+    GroupInvite(u64),
+    GroupJoin(Option<u64>),
     Raw(Vec<u8>),
     Expect {
         family: u16,
@@ -93,6 +97,14 @@ pub fn parse_step(line: &str) -> Result<Option<Step>, String> {
                 .map_err(|_| format!("`{line}`: bad guid"))?
                 .unwrap_or(1),
         },
+        "group-invite" if args.len() == 1 => Step::GroupInvite(
+            args[0]
+                .parse()
+                .map_err(|_| format!("`{line}`: bad guid"))?,
+        ),
+        "group-join" if args.len() <= 1 => {
+            Step::GroupJoin(args.first().map(|a| num(a).map(|v| v as u64)).transpose()?)
+        }
         "raw" if !rest.is_empty() => {
             let hex: String = rest.chars().filter(|c| !c.is_whitespace()).collect();
             Step::Raw(
@@ -162,6 +174,29 @@ pub fn ability_request(slot: i32, guid: u64) -> Vec<u8> {
     out.extend(0i32.to_le_bytes()); // target type: entity
     out.extend(guid.to_le_bytes());
     out
+}
+
+/// The client's 40/1: two people with empty names (the server goes by the guids), then six dwords.
+pub fn group_invite(from: u64, to: u64) -> Vec<u8> {
+    let mut out = vec![40, 0, 1, 0];
+    for guid in [from, to] {
+        out.extend(guid.to_le_bytes());
+        out.extend([0; 20]);
+    }
+    out.extend([0; 24]);
+    out
+}
+
+/// The client's 40/4 to a delivered 40/1: the same record, then the answer before the last five dwords.
+pub fn group_accept(invite: &[u8]) -> Option<Vec<u8>> {
+    let tail = invite.len().checked_sub(20)?;
+    if !invite.starts_with(&[40, 0, 1, 0]) {
+        return None;
+    }
+    let mut out = invite.to_vec();
+    out[2] = 4;
+    out.insert(tail, 1);
+    Some(out)
 }
 
 pub fn move_request(guid: u64, position: [f32; 3], direction: [f32; 3]) -> Vec<u8> {
@@ -769,6 +804,19 @@ impl Bot {
                     &format!("ability 36/10 slot={slot} guid={guid}"),
                 )?;
             }
+            Step::GroupInvite(guid) => self.send_message(
+                &wrap(&group_invite(self.config.guid, *guid)),
+                &format!("group invite {guid}"),
+            )?,
+            Step::GroupJoin(timeout_ms) => {
+                let timeout =
+                    Duration::from_millis(timeout_ms.unwrap_or(self.config.expect_timeout_ms));
+                let invite = self
+                    .wait_for(timeout, |m| m.starts_with(&[40, 0, 1, 0]))
+                    .map_err(|e| format!("group-join: {e}"))?;
+                let answer = group_accept(&invite).ok_or("group-join: a short invitation")?;
+                self.send_message(&wrap(&answer), "group accept")?;
+            }
             Step::Raw(inner) => self.send_message(&wrap(inner), "raw")?,
             Step::Expect {
                 family,
@@ -1195,12 +1243,18 @@ impl NativeLogin {
     }
 }
 
+/// (R) What a character of `--create` looks like and wears, by the numbers of the client's creator.
+const BOT_LOOK: [i32; 21] = [
+    1, 2, 3, 3, 3, 4, 0, 29017, 189, 76487, 0, 0, 1, 233, 253, 241, 1, 1, 44, 81, 1,
+];
+
 /// The command line's login: everything from one profile file.
 fn broker_handoff(
     path: &Path,
     selected: Option<u64>,
     connection_id: u32,
     allow_lan: bool,
+    create: Option<&str>,
 ) -> Result<(SocketAddr, u64, String), String> {
     let profile: BrokerProfile =
         serde_json::from_slice(&read_bounded(path, 4096)?).map_err(|_| "invalid broker profile")?;
@@ -1244,8 +1298,19 @@ fn broker_handoff(
     println!("broker authenticated");
     // No native UDP socket exists until the proof and identity have passed.
     let mut client = NativeLogin::open(profile.login, &transport_key, token, connection_id, false)?;
-    let choice = client
-        .characters()?
+    let mut characters = client.characters()?;
+    if let (true, Some(name)) = (characters.is_empty(), create) {
+        let (first, last) = name.split_once(' ').ok_or("--create needs a first and a last name")?;
+        client.create(&osfr_tools::identity::NativeCreation {
+            first_name: first.into(),
+            last_name: last.into(),
+            temporary_first_name: first.into(),
+            temporary_last_name: last.into(),
+            choices: BOT_LOOK,
+        })?;
+        characters = client.characters()?;
+    }
+    let choice = characters
         .into_iter()
         .find(|row| row.status == 1 && selected.is_none_or(|id| id == row.guid))
         .ok_or("selected character unavailable")?;
@@ -1261,6 +1326,7 @@ const USAGE: &str = "usage: osfr-bot --gateway 127.0.0.1:PORT [--script FILE] [-
   [--guid N] [--ticket T] [--version V] [--reference DIR]
   [--account-store FILE --handoff-key-file FILE [--account N | --guid N]]
   [--broker-profile FILE] (instead of direct gateway credentials; --guid selects a listed character)
+  [--create \"First Last\"] (with --broker-profile: makes a character if the account has none)
   [--allow-lan] (the broker profile and its gateway may use a private-network or VPN address)
   [--name NAME] [--connection-id N] [--expect-timeout MS] [--quiet]";
 
@@ -1274,6 +1340,7 @@ fn config_from_args() -> Result<(BotConfig, Vec<Step>), String> {
     let mut steps = Vec::new();
     let mut broker_profile = None::<PathBuf>;
     let mut allow_lan = false;
+    let mut create = None::<String>;
     while let Some(key) = args.next() {
         if key == "--quiet" {
             quiet = true;
@@ -1301,6 +1368,7 @@ fn config_from_args() -> Result<(BotConfig, Vec<Step>), String> {
                         .map_err(|e| format!("--gateway: {e}"))?,
                 )
             }
+            "--create" => create = Some(value),
             "--broker-profile" => broker_profile = Some(value.into()),
             "--script" => {
                 let text = fs::read_to_string(&value).map_err(|e| format!("{value}: {e}"))?;
@@ -1337,6 +1405,7 @@ fn config_from_args() -> Result<(BotConfig, Vec<Step>), String> {
             guid,
             connection_id.unwrap_or(std::process::id()),
             allow_lan,
+            create.as_deref(),
         )?;
         gateway = Some(handoff.0);
         guid = Some(handoff.1);

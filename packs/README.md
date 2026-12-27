@@ -20,12 +20,14 @@ programs in `packs/tools`, never made from the game's own files. How packs work:
 | `plus-mounts-garage` | 3 | Two new rides for Station Cash in the Marketplace: Nana Gasket's kart and the Express Snail |
 | `plus-porters-wardrobe` | 3 | The Night Porter's cap and long cape, sold for coins by Crofti in Sanctuary. Every job can wear the cap. The cape does not fit Postmen, Miners, Blacksmiths, Chefs, Fishermen, Kart Drivers and Demo Derby Drivers, who have no place for one |
 | `plus-events-lively-days` | 3 | Five events that come round or that a player starts, and a board of small tasks and goals. Text and pictures of its own: none, so everyone can take part |
+| `plus-dungeon-remembers` | 4 | The Room That Remembers: a team dungeon for one to ten players, with tasks that need several at once, and a quest |
 
 Format 1 packs work with today's launcher: drop the pack's `.zip` on the Mods page, or copy its folder
 into the launcher's `mods` folder, and switch it on. Use one of the three `plus-looks` packs or
 `plus-town-sanctuary` at a time, because they replace the same pictures.
 
 Format 3 packs need a server of version 0.7.0 or newer, which knows places (`server/areas/`); an older one says so.
+Format 4 packs need 0.8.0 or newer, which knows team dungeons.
 The events pack is format 3: a server that only knows format 2 has no realm events, and refuses the lines its enemies say.
 
 Format 2 packs need a launcher and a server with format 2. The outfit pack's clothes have the game's own class "All
