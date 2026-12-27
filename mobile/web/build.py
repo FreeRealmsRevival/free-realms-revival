@@ -47,11 +47,30 @@ def art():
     packed(out / "files/demo.pack.gz", pack)
 
 
+def stage():
+    """This crate as the root of a folder with links to the rest. Cargo names a crate after its whole path unless it
+    lies below the root, and the names decide the order in the program: so, every checkout gives the same bytes."""
+    made = target / "demo-src"
+    made.mkdir(parents=True, exist_ok=True)
+    for name in ("mobile", "prototype", "savesync"):
+        link = made / name
+        if link.is_symlink():
+            link.unlink()
+        link.symlink_to(root / name)
+    text = (here / "Cargo.toml").read_text(encoding="utf-8")
+    for old, new in (("[workspace]", '[workspace]\nexclude = ["mobile", "prototype", "savesync"]'), ("[lib]", '[lib]\npath = "mobile/web/src/lib.rs"'), ('"../../', '"'), ('"../', '"mobile/')):
+        assert old in text, old
+        text = text.replace(old, new)
+    (made / "Cargo.toml").write_text(text, encoding="utf-8")
+    shutil.copy(here / "Cargo.lock", made)
+    return made
+
+
 def code():
     profile = [] if "--dev" in sys.argv else ["--release"]
     # No folder of the machine that builds may be in what it builds.
-    home = [f"--remap-path-prefix={path}={name}" for path, name in ((Path.home(), "home"), (os.environ.get("CARGO_HOME", Path.home() / ".cargo"), "cargo"), (os.environ.get("RUSTUP_HOME", Path.home() / ".rustup"), "rust"), (root, "src"))]
-    run("cargo", "build", "--lib", "--locked", "--target", "wasm32-unknown-unknown", *profile, cwd=here, env={**os.environ, "CARGO_TARGET_DIR": str(target), "RUSTFLAGS": " ".join(home)})
+    home = [f"--remap-path-prefix={path}={name}" for path, name in ((Path.home(), "home"), (os.environ.get("CARGO_HOME", Path.home() / ".cargo"), "cargo"), (os.environ.get("RUSTUP_HOME", Path.home() / ".rustup"), "rust"), (target / "demo-src", "src"), (target, "target"), (root, "src"))]
+    run("cargo", "build", "--lib", "--locked", "--target", "wasm32-unknown-unknown", *profile, cwd=stage(), env={**os.environ, "CARGO_TARGET_DIR": str(target), "RUSTFLAGS": " ".join(home)})
     wasm = target / "wasm32-unknown-unknown" / ("release" if profile else "debug") / "fr_web.wasm"
     with tempfile.TemporaryDirectory() as made:
         made = Path(made)

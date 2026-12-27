@@ -21,7 +21,7 @@ Needed: Python 3.11 or later, Node 18 or later, Rust with the target `wasm32-unk
     python build.py --art-only   # models and sounds, and the page
     cargo test --lib             # the whole quest, played without a picture
 
-`python licences.py FILE` writes the list of the libraries inside with their licence texts; `build.py` puts it beside the page. The same sources and tools give the same bytes.
+`python licences.py FILE` writes the list of the libraries inside with their licence texts; `build.py` puts it beside the page. The same sources and tools give the same bytes, in any folder: `build.py` compiles through links in the target folder, below one root, for cargo names crates after their paths.
 
 To look at it, serve `site` with any static server and open `/play/`. With `?test` in the address the page has `frDemo` for scripts.
 
