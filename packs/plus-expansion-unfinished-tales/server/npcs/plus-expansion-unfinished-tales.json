@@ -102,8 +102,123 @@
     {
      "label_string_id": 7480018,
      "body_string_id": 7480019
+    },
+    {
+     "label_string_id": 7480020,
+     "body_string_id": 7480021
     }
    ]
+  },
+  {
+   "npc_id": 9790200101,
+   "name": "Moggalug",
+   "name_string_id": 7480400,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 221,
+   "position": [
+    -1296.0,
+    -14.95,
+    335.0
+   ],
+   "heading": 5.4,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480401,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120105
+   }
+  },
+  {
+   "npc_id": 9790200102,
+   "name": "Pipperwug",
+   "name_string_id": 7480402,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 222,
+   "position": [
+    -1295.0,
+    -15.0,
+    338.5
+   ],
+   "heading": 4.9,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480403,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120105
+   }
+  },
+  {
+   "npc_id": 9790200103,
+   "name": "Old Barrumbug",
+   "name_string_id": 7480404,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 338,
+   "position": [
+    -1305.0,
+    -14.8,
+    334.0
+   ],
+   "heading": 0.8,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480405,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120105
+   }
   },
   {
    "npc_id": 9790200401,

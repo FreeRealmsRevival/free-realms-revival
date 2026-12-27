@@ -1,6 +1,38 @@
 {
  "entrances": [
   {
+   "id": "plus_expansion_unfinished_tales_101",
+   "kind": "starter",
+   "title": "Overdue Paperwork",
+   "guid": 9790200120,
+   "encounter_id": 3530151,
+   "name": "Geoffrey's Clerk",
+   "name_id": 7480408,
+   "model_id": 877,
+   "scale": 1.0,
+   "at": [
+    100.3,
+    32.26,
+    -465.0
+   ],
+   "heading": 1.571,
+   "roam": 0,
+   "fight": 3530101,
+   "scene": "ss_random_encounter_01",
+   "quest_gate": {
+    "quest": 4120103,
+    "objectives": [
+     2
+    ]
+   },
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. The person who opens the battle, in a place chosen by us."
+    }
+   ]
+  },
+  {
    "id": "plus_expansion_unfinished_tales_401",
    "kind": "starter",
    "title": "Bring Iliya",

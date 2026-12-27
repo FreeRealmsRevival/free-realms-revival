@@ -2,9 +2,9 @@
 
 What the original left open: the Gloam Overlord is sealed away, but he has Darkthorne's half of the Heartseed (4420116,
 5100071, 5100598). Darkthorne is Princess Lavender, exiled on Geoffrey's word (91604), and the Queen says that she let
-him destroy her family (3000050); the sisters never meet. Nobody knows who the heroes of the Unbinding were, but a few
-members of the Gloam Council sent coded messages to warn the others (37885, 37889). Feldman wants a story (3000310).
-Lorna whittles in the quiet below the caverns, and Spinnerette has lost a sister to corruption (3957335).
+him destroy her family (3000050); the sisters never meet. They are twins (93596).
+Nobody knows who the heroes of the Unbinding were, but a few members of the Gloam Council sent coded messages to warn the
+others (37885, 37889). Feldman wants a story (3000310). Lorna whittles in the quiet below the caverns, and Spinnerette has lost a sister to corruption (3957335).
 
 Ours (R): the heroes were those same council members, and they asked not to be named. The seal stays shut at the end:
 the dungeon under Briarheart (another pack) plays behind it, before or after this tale. The chugawugs' exile is not
@@ -88,7 +88,7 @@ quest(4, "Letter Number Ten", VALERIAN,
           ("To Briarheart? I don't have a stamp for Briarheart! I only have \"Return to sender\".", "Who wanted that?"),
           ("Geoffrey. Every letter from the Queen's sister had to go back. There were a lot of them. I thought the Queen knew!",
            [("She didn't know.", [("Oh no. Oh no! Then she thinks that her sister never wrote.", "Stamp this one, please.")]),
-            ("How many letters?", [("One every birthday. Two when it snowed. Oh, I feel terrible.", "Stamp this one, please.")])]),
+            ("How many letters?", [("One every birthday. They're twins, so it's the same day! I always thought that was sweet. Oh, I feel terrible.", "Stamp this one, please.")])]),
           ("Look, I've cut the stamp in half. Now it only says \"To sender\". No, wait. Now it's a heart. That'll do!", "That'll do!")]),
        talk(SPINNERETTE, "Stop at Spinnerette's in Briarwood, far north-east", [
            ("Walk softly, please. The ground has been pulling at my threads for days. Something is growing under Briarwood.", "What is it?"),

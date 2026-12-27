@@ -1,5 +1,15 @@
 {
  "attacks": {
+  "tales_ink": {
+   "kind": "burst",
+   "at": "target",
+   "range": 18,
+   "radius": 3,
+   "hit": 1.2,
+   "windup_ms": 400,
+   "land_effect": 15194,
+   "note": "(R) The Unfinished Tales: the clerk's inkwell lands where the player stood. Timing and size chosen by us; the effect is the client's."
+  },
   "tales_grave": {
    "kind": "burst",
    "at": "target",

@@ -1,0 +1,255 @@
+{
+ "schema_version": 1,
+ "id": 3530101,
+ "kind": "battle",
+ "title_id": 7485805,
+ "description_id": 7485806,
+ "icon_id": 39979,
+ "difficulty": 3,
+ "entry": {
+  "min_combat_level": 5,
+  "quest_ids": [
+   4120103
+  ],
+  "starter": {
+   "definition": "clerk",
+   "at": [
+    100.3,
+    32.26,
+    -465.0
+   ],
+   "roam": 0
+  }
+ },
+ "place": {
+  "zone": 1248,
+  "arena": "ss_random_encounter_01",
+  "arrive": [
+   139.16,
+   0.29,
+   143.9
+  ],
+  "exit_door": [
+   141.35,
+   1.6,
+   152.88
+  ]
+ },
+ "rules": {
+  "knockouts": 10,
+  "group_max": 4,
+  "time_limit_s": 0,
+  "retry": true,
+  "score": {
+   "per_enemy": 300,
+   "per_knockout_left": 25000,
+   "knockout_penalty": 5000,
+   "quick_value": 100000,
+   "quick_loss_per_s": 500
+  },
+  "alone_damage_percent": 60
+ },
+ "kinds": {
+  "clerk": {
+   "definition_id": 3530120,
+   "name": "Geoffrey's Clerk",
+   "name_id": 7480408,
+   "model_id": 877,
+   "rank": "boss",
+   "boss": true,
+   "max_health": 22000,
+   "behaviour": {
+    "notice": 60,
+    "chase_limit": 90,
+    "move_speed": 4.5,
+    "stance": {
+     "move": "chase",
+     "attack": "melee"
+    },
+    "rules": [
+     {
+      "id": "hello",
+      "when": {
+       "spawned": {
+        "after_ms": 900
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7485800,
+         "how": "bubble"
+        }
+       }
+      ]
+     },
+     {
+      "id": "ink",
+      "when": {
+       "every": {
+        "ms": 11000,
+        "first_ms": 7000
+       }
+      },
+      "if": [
+       {
+        "target_within": 18
+       }
+      ],
+      "do": [
+       {
+        "telegraph": {
+         "say": {
+          "text_id": 7485801,
+          "how": "red"
+         },
+         "ms": 2000,
+         "attack": "tales_ink"
+        }
+       }
+      ]
+     },
+     {
+      "id": "help",
+      "when": {
+       "health_below": {
+        "pct": 50
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7485802,
+         "how": "bubble"
+        }
+       },
+       {
+        "signal": {
+         "name": "help"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "assistant": {
+   "definition_id": 3530121,
+   "name": "Clerk's Assistant",
+   "name_id": 7480409,
+   "model_id": 199,
+   "rank": "minion",
+   "behaviour": {
+    "notice": 40,
+    "chase_limit": 90,
+    "move_speed": 5.0,
+    "stance": {
+     "move": "chase",
+     "attack": "melee"
+    }
+   }
+  }
+ },
+ "actors": {
+  "boss": {
+   "definition": "clerk",
+   "at": [
+    121.11,
+    -0.71,
+    177.05
+   ],
+   "heading": 2.6,
+   "boss": true
+  }
+ },
+ "points": {
+  "path": [
+   [
+    142.0,
+    -0.6,
+    169.6
+   ],
+   [
+    140.0,
+    -0.9,
+    178.3
+   ]
+  ]
+ },
+ "waves": [
+  {
+   "id": "first",
+   "when": {
+    "fight_started": {
+     "after_ms": 2500
+    }
+   },
+   "spawn": [
+    {
+     "definition": "assistant",
+     "count": 2,
+     "at": "path"
+    }
+   ]
+  },
+  {
+   "id": "more",
+   "when": {
+    "signal": {
+     "name": "help"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "assistant",
+     "count": 2,
+     "at": "path"
+    }
+   ]
+  }
+ ],
+ "objectives": [
+  {
+   "id": "boss",
+   "kind": "defeat",
+   "text_id": 7485803,
+   "target": {
+    "actor": "boss"
+   },
+   "primary": true
+  }
+ ],
+ "script": [
+  {
+   "id": "over",
+   "when": {
+    "objective_done": {
+     "id": "boss"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "say": {
+      "text_id": 7485804,
+      "how": "notice_green"
+     }
+    }
+   ]
+  }
+ ],
+ "rewards": {
+  "coins": 25,
+  "job_xp": 50,
+  "wheel": [],
+  "drops": []
+ },
+ "source": [
+  {
+   "kind": "reconstructed",
+   "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. Waves, boss, texts and rewards are ours; coins and experience stay within the shipped battles' own range."
+  }
+ ]
+}
