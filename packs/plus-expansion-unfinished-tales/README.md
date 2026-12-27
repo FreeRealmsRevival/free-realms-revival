@@ -7,9 +7,10 @@ is off until somebody turns it on, and nothing in the original changes. Every qu
 | --- | --- | --- | --- | --- | --- |
 | 0 The Story So Far | nothing | Sanctuary | any | none: a book and Nana Yarnwell retell the original | none |
 | 4 Come Back Later | "Dead Ends" (Iliya, Blackspore) | Blackspore, the Isle of Tears, Stillwater | 13 and up | 4120401 to 4120405 | Bring Iliya |
+| 5 Wake Up, Dorn | "Saving a Friend" (Dorn) and "Feel Better Flowers" (Edvard) | Sunstone Valley, Shrouded Glade | 14 and up | 4120501 to 4120505 | The Dream That Won't End |
 
-Each tale stands alone and can be finished alone. Answers change words, never the way. `source/tale4.py` says which
-lines of the original each tale starts from; everything after them is ours (R).
+Each tale stands alone and can be finished alone. Answers change words, never the way. The head of each `source/tale*.py` says
+which lines of the original it starts from; everything after them is ours (R).
 
 The JSON is written by `source/make.py`; edit `source/tale*.py`, then:
 

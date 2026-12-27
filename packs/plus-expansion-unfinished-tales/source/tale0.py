@@ -30,4 +30,5 @@ person(2, "Nana Yarnwell", 24, [-1390, -26.2, 366], 3.6, "Sit down, dear! The bo
      "Some of them wait until you have finished other quests. Your map shows the way."),
     ("What's an unfinished tale?", "Some stories just stopped, dear, right in the middle. That's no way to treat a story! So here's how they "
      "go on. Their quests all begin with the word <b>Tales</b>.<br><br><b>Come Back Later:</b> Iliya in Blackspore has a plan at last. "
-     "Finish her quest Dead Ends first.")])
+     "Finish her quest Dead Ends first.<br><br><b>Wake Up, Dorn:</b> Headmaster Merk in Sunstone Valley found something. "
+     "Finish Saving a Friend and Feel Better Flowers first.")])

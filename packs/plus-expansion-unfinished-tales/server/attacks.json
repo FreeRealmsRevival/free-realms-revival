@@ -10,6 +10,17 @@
    "animation": 1111,
    "land_effect": 15194,
    "note": "(R) The Unfinished Tales: the thing in the ground reaches for the spot where the player stood. Timing and size chosen by us; the animation and the effect are the client's."
+  },
+  "tales_crack": {
+   "kind": "burst",
+   "at": "self",
+   "radius": 6,
+   "hit": 1.6,
+   "windup_ms": 500,
+   "animation": 1133,
+   "effect": 5622,
+   "land_effect": 15626,
+   "note": "(R) The Unfinished Tales: the dream cracks around the General. Timing and size chosen by us; the animation and the effects are the client's, as geoffrey_dark_burst has them."
   }
  }
 }

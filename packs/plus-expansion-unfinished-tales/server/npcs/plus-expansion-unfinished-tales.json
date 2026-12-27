@@ -336,6 +336,85 @@
    "quest_gate": {
     "after_completed": 4120405
    }
+  },
+  {
+   "npc_id": 9790200501,
+   "name": "Dorn Geargrinder",
+   "name_string_id": 7482001,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 1640,
+   "position": [
+    476,
+    65.3,
+    1748
+   ],
+   "heading": -1.136,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7482002,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "quest": 4120505,
+    "objectives": [
+     2,
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "npc_id": 9790200502,
+   "name": "Dorn Geargrinder",
+   "name_string_id": 7482001,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 1640,
+   "position": [
+    476,
+    65.3,
+    1748
+   ],
+   "heading": -1.136,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7482002,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120505
+   }
   }
  ]
 }

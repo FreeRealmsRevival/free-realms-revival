@@ -4,8 +4,9 @@
 use super::*;
 use std::{path::{Path, PathBuf}, process::Command};
 
-/// The packs whose every goal has a driver here, and the level each of the three players has.
-const PACKS: &[(&str, [&str; 3])] = &[("plus-story-other-half", ["1", "20", "20"]), ("plus-expansion-unfinished-tales", ["13", "16", "20"])];
+/// The packs whose every goal has a driver here, and the level each of the three players has. The first is the
+/// level that opens every battle of the pack; the battle test below begins at each battle's own.
+const PACKS: &[(&str, [&str; 3])] = &[("plus-story-other-half", ["1", "20", "20"]), ("plus-expansion-unfinished-tales", ["14", "16", "20"])];
 const PLAY: &str = "packs::play_the_pack_of_this_world";
 const PACK: &str = "OSFR_TEST_PACK";
 /// Quests of mods (docs/Modding.md, Numbers).
