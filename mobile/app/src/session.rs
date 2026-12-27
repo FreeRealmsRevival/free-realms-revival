@@ -126,11 +126,37 @@ struct Saves {
     pending: usize,
     /// Why the last one failed.
     fault: Option<String>,
+    /// Why one failed, and the seconds that this is still to be read.
+    lost: (String, f32),
     /// How often there was a line for the player about the backup, and the last one.
     unsealed: (u32, String),
 }
 
+/// (R) Long enough to read what was lost.
+const LOST_S: f32 = 20.0;
+
 impl Saves {
+    /// The server tells once of a save that failed, perhaps while the app was in the background. So the next good
+    /// one does not take the news away.
+    fn saved(&mut self, result: Result<(), String>) {
+        let fault = result.err();
+        if let (Some(fault), None) = (&fault, &self.fault) {
+            self.lost = (fault.clone(), LOST_S);
+        }
+        self.fault = fault;
+    }
+
+    /// What the player reads for the next `dt` seconds, and whether saving still fails.
+    fn read(&mut self, dt: f32) -> Option<(String, bool)> {
+        let words = match &self.fault {
+            Some(fault) => (fault.clone(), true),
+            None if self.lost.1 > 0.0 => (self.lost.0.clone(), false),
+            None => return None,
+        };
+        self.lost.1 -= dt;
+        Some(words)
+    }
+
     fn sealed(&mut self, done: Result<(), String>) {
         if let Err(line) = done {
             self.unsealed = (self.unsealed.0 + 1, line);
@@ -475,6 +501,12 @@ impl Session {
         self.saves.lock().unwrap_or_else(PoisonError::into_inner).fault.clone()
     }
 
+    /// What the player is to read about failed saves while `dt` seconds go by in front of them, and whether saving
+    /// still fails.
+    pub fn read_fault(&self, dt: f32) -> Option<(String, bool)> {
+        self.saves.lock().unwrap_or_else(PoisonError::into_inner).read(dt)
+    }
+
     /// How often there was a line for the player about the phone's backup, and the last one.
     pub fn unsealed(&self) -> (u32, String) {
         self.saves.lock().unwrap_or_else(PoisonError::into_inner).unsealed.clone()
@@ -545,7 +577,7 @@ fn work(config: &SoloConfig, jobs: &Receiver<Job>, done: &Sender<News>, saves: &
                 // A server that is started again forgets what it could not write.
                 let fault = solo.as_ref().filter(|solo| solo.running()).map(|solo| unsaved(config, solo));
                 if let Some(fault) = &fault {
-                    note(saves, |saves| saves.fault = fault.clone());
+                    note(saves, |saves| saves.saved(fault.clone().map_or(Ok(()), Err)));
                 }
                 if let Some(fault) = fault.flatten() {
                     log::error!("saving: {fault}");
@@ -574,12 +606,12 @@ fn work(config: &SoloConfig, jobs: &Receiver<Job>, done: &Sender<News>, saves: &
             Job::Stop => {
                 if let Some(fault) = solo.as_ref().filter(|solo| solo.running()).and_then(|solo| unsaved(config, solo)) {
                     log::error!("the world goes on, saving: {fault}");
-                    note(saves, |saves| saves.fault = Some(fault.clone()));
+                    note(saves, |saves| saves.saved(Err(fault.clone())));
                     News::Kept(fault)
                 } else {
                     let result = solo.take().map_or(Ok(()), |solo| stop(config, solo));
                     if let Err(error) = &result {
-                        note(saves, |saves| saves.fault = Some(error.clone()));
+                        note(saves, |saves| saves.saved(Err(error.clone())));
                     }
                     News::Stopped(result)
                 }
@@ -597,7 +629,7 @@ fn work(config: &SoloConfig, jobs: &Receiver<Job>, done: &Sender<News>, saves: &
                 note(saves, |saves| {
                     saves.pending -= 1;
                     if let Some(result) = result {
-                        saves.fault = result.err();
+                        saves.saved(result);
                     }
                 });
                 continue;
@@ -667,7 +699,7 @@ fn give_up(config: &SoloConfig, solo: &mut Option<Solo>, saves: &Shared) {
     if let Some(Err(error)) = solo.take().map(|solo| stop(config, solo)) {
         log::warn!("the old server: {error}");
         // Until a save works again.
-        note(saves, |saves| saves.fault = Some(error));
+        note(saves, |saves| saves.saved(Err(error)));
     }
 }
 
@@ -811,6 +843,23 @@ fn enter(config: &SoloConfig, solo: &mut Option<Solo>, who: Who, saves: &Shared)
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_lost_save_is_told_until_it_was_read() {
+        let mut saves = Saves::default();
+        saves.saved(Err("full".into()));
+        // The next one works before the player is back.
+        saves.saved(Ok(()));
+        assert_eq!(saves.read(LOST_S - 1.0), Some(("full".into(), false)));
+        assert_eq!((saves.read(2.0).is_some(), saves.read(1.0)), (true, None));
+        // One that was read while it went on is over when saving works again.
+        for _ in 0..3 {
+            saves.saved(Err("full".into()));
+            assert_eq!(saves.read(LOST_S), Some(("full".into(), true)));
+        }
+        saves.saved(Ok(()));
+        assert_eq!(saves.read(1.0), None);
+    }
 
     #[test]
     fn the_player_reads_the_reason_and_not_the_path() {

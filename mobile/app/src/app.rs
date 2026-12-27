@@ -314,6 +314,7 @@ const WARNING_ROW: f32 = 18.0;
 /// by then, and answers within a second or two.
 const ENTRY_S: f32 = 40.0;
 const UNSAVED: &str = "Your progress isn't being saved.";
+const LOST: &str = "A save failed, so some of your latest progress may be missing.";
 
 /// Why the player cannot play, for a screen of its own.
 struct Failure {
@@ -715,13 +716,20 @@ impl App {
         }
     }
 
-    /// The warning that nothing is saved, for as long as that is so. Another warning stays without it.
-    fn warn_unsaved(&mut self) {
+    /// The warning that nothing is saved, for as long as that is so, or for a while that something was lost.
+    /// Another warning stays without it.
+    fn warn_unsaved(&mut self, dt: f32) {
+        // Only what is in front of the player was read.
+        let there = !self.hidden && self.play.as_ref().is_some_and(|play| play.placed);
         let warning = &mut self.desk.warning;
-        if let Some(fault) = self.play.as_ref().and_then(|play| play.session.fault()) {
-            let room = if fault == SILENT { "" } else { " Is this device out of space?" };
-            *warning = Some(format!("{UNSAVED}{room} ({})", fault.chars().take(90).collect::<String>()));
-        } else if warning.as_ref().is_some_and(|words| words.starts_with(UNSAVED)) {
+        if let Some((fault, still)) = self.play.as_ref().and_then(|play| play.session.read_fault(if there { dt } else { 0.0 })) {
+            let words = match (still, fault == SILENT) {
+                (false, _) => LOST.to_owned(),
+                (true, true) => UNSAVED.to_owned(),
+                (true, false) => format!("{UNSAVED} Is this device out of space?"),
+            };
+            *warning = Some(format!("{words} ({})", fault.chars().take(90).collect::<String>()));
+        } else if warning.as_ref().is_some_and(|words| words.starts_with(UNSAVED) || words.starts_with(LOST)) {
             *warning = None;
         }
     }
@@ -1083,7 +1091,7 @@ impl App {
         self.enter_zone(dt);
         self.wait_for_entry(dt);
         self.save_sometimes(dt);
-        self.warn_unsaved();
+        self.warn_unsaved(dt);
         self.warn_unsealed(dt);
         if self.said_room().is_some() {
             self.desk.lines.retain_mut(|(_, left)| {
