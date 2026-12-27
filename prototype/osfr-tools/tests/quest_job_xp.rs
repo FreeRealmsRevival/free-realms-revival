@@ -1779,7 +1779,8 @@ fn configured_job_xp_and_job_gates_match_the_task_table() {
             let wired = record["source"].as_array().into_iter().flatten().any(|tag| {
                 tag["evidence"].as_str().is_some_and(|text| text.contains("bulk-wired by"))
             });
-            if file == "chef.json" && matches!(id, 3_050_021 | 3_050_022) {
+            // Simone teaches her steak to a Chef only: its table and recipe belong to job 45.
+            if file == "chef.json" && matches!(id, 3_050_006 | 3_050_021 | 3_050_022) {
                 assert_eq!(record["job"], 45, "Chef handoff {id}");
                 continue;
             }
