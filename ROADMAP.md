@@ -57,7 +57,7 @@ Mining, harvesting, cooking, forging, smelting, mail sorting, chess, checkers, s
 
 113 kinds of pets with care and tricks, and 92 rides. Everybody owns a first house, and 30 of 31 lots are open, in the Marketplace. You can decorate, hang pictures on the walls, name your house, lock it, visit others and use the house directory.
 
-**Rough:** 143 pet items cannot be found anywhere yet. One lot stays closed, because its castle models are not in the client.
+**Rough:** 12 pets that the wiki names are not in the client, so nobody can have them. One lot stays closed, because its castle models are not in the client.
 
 ### Shops and money
 
