@@ -86,7 +86,8 @@ class Checker:
         self.base_quests = {q["id"]: q for q in records(CONTENT / "quests")}
         self.base_npcs = {n["npc_id"]: n for n in records(CONTENT / "npcs")}
         self.base_nodes = read(CONTENT / "quest_nodes.json")
-        self.items = {row[0] for row in read(TOOLS / "release" / "item-table.json")["rows"]}
+        self.items = {row[0] for name in ("item-table.json", "item-table-supplement.json")
+                      for row in read(TOOLS / "release" / name)["rows"]}
         enemies = read(CONTENT / "enemies.json")
         self.enemies = {row["id"]: row["actor_kind_id"] for value in enemies.values() if isinstance(value, list)
                         for row in value if isinstance(row, dict) and "actor_kind_id" in row}
