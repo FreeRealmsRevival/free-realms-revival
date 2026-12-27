@@ -385,6 +385,36 @@ fn leaving_and_entering_again_does_not_fill_a_chest_or_the_scripts_pile() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+/// The day would pay a second pile here, but this is the same one in the same run.
+#[test]
+fn coming_back_into_the_same_run_brings_no_second_pile() {
+    let mut fight = rich();
+    fight["rules"]["team"]["full_rewards_per_day"] = json!(5);
+    let (dir, mut engine) = engine_with(&[fight]);
+    engine.load_power_ups(&content().join("power_ups.json")).unwrap();
+    let mut rig = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10), (BRAWLER, 10)]).unwrap();
+    rig.wait(300).unwrap();
+    let crate_ = guid(&rig, "crate");
+    rig.click(0, crate_, [5., 0., 3.]).unwrap();
+    rig.seats[1].at = [5., 0., 40.];
+    rig.wait(1_500).unwrap();
+    let had = rig.seats[1].engine.pile_coins();
+    assert!(had > 0, "each has their own pile");
+
+    rig.drop_member(1);
+    rig.wait(300).unwrap();
+    let mut engine = rig.seats[1].engine.clone();
+    engine.exit().unwrap();
+    let mut again = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10)]).unwrap().seats.remove(0);
+    again.engine.set_player_guid(2);
+    (again.guid, again.at) = (2, [5., 0., 40.]);
+    rig.seats[1] = again;
+    rig.arena.members.insert(2);
+    rig.wait(3_000).unwrap();
+    assert_eq!(rig.seats[1].engine.pile_coins(), had);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 #[test]
 fn a_chest_stays_shut_for_who_did_too_little() {
     let mut fight = rich();
