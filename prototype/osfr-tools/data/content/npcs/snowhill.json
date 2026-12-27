@@ -27699,23 +27699,26 @@
         "8-Bit Month penguin. Limited-time."
       ],
       "roles": [
-        "quest_giver"
+        "quest_giver",
+        "vendor"
       ],
       "enemy_kind": null,
       "location_evidence": [
         "Near Big J's (wiki). Added 10 Sep 2013 (wiki)."
       ],
       "quests_given": [],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3959900
+      ],
       "quests_given_text": [
         "Misplaced Meeps (wiki quest page; find 6 baby Meeps)."
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
-      "vendor_stock": null,
-      "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
+      "vendor_stock": "The Meep pet, after her quest.",
+      "vendor_stock_reason": null,
       "services": [
-        "Meep Pet Pal adoption after the quest (price not recorded here)."
+        "Meep Pet Pal adoption after the quest, 25,000 coins."
       ],
       "services_reason": null,
       "position": [

@@ -39,8 +39,8 @@ const BOG_SHORE_PRICE: u32 = 100;
 /// Seaside Lot: property 14, bundle 4536, wiki rev 49520 regular 300 SC -> 75 SC.
 const SEASIDE_DEED: i32 = 10_384;
 const WILDS_FARM_DEED: i32 = 11_435;
-/// Apartment: property 24 stays disabled (its client scene is a header-only stub), deed 10337.
-const DISABLED_DEED: i32 = 10_337;
+/// Our own deed items start here (the lots without an original deed); the lab catalogue has none.
+const OWN_DEEDS: i32 = 910_300;
 /// Wilds Condo: the starter (property 25), deed 17184. Free through 127/23 with its kit (L040).
 const CONDO: i32 = 25;
 const CONDO_DEED: i32 = 17_184;
@@ -508,7 +508,7 @@ fn only_an_enabled_unowned_lot_answers_its_deed() {
     )
     .unwrap();
     let empty = service.state();
-    for deed in [DISABLED_DEED, CONDO_DEED, WILDS_FARM_DEED, 999_999] {
+    for deed in [CONDO_DEED, WILDS_FARM_DEED, 999_999] {
         assert_eq!(
             service.grant_deed(OWNER, deed).unwrap_err(),
             ServiceError::Housing(HousingError::InvalidProperty),
@@ -605,13 +605,15 @@ fn a_deed_that_names_two_lots_is_refused() {
 
 /// The data gate: every recorded deed is a Type 16 catalogue row whose NameId is the lot's
 /// name_id (no mismatch is recorded), and every deed the Marketplace lists names exactly one
-/// enabled, non-starter lot that an original store bundle sold.
+/// enabled, non-starter lot and opens its scene.
 #[test]
-fn shipped_deeds_name_their_lot_and_only_sold_lots_are_listed() {
+fn shipped_deeds_name_their_lot_and_open_its_scene() {
     let houses = HousingContent::bundled().unwrap();
     let inventory = round70_inventory();
     for lot in &houses.lots {
-        let Some(deed) = &lot.deed else { continue };
+        let Some(deed) = lot.deed.as_ref().filter(|deed| deed.item_id < OWN_DEEDS) else {
+            continue;
+        };
         let presentation = inventory
             .presentation(deed.item_id)
             .unwrap_or_else(|_| panic!("deed {} has no catalogue row", deed.item_id));
@@ -653,20 +655,7 @@ fn shipped_deeds_name_their_lot_and_only_sold_lots_are_listed() {
         let lot = lots[0];
         assert!(lot.enabled, "property {} is disabled", lot.property_id);
         assert_ne!(lot.property_id, houses.starter_property_id);
-        let deed = lot.deed.as_ref().unwrap();
-        assert!(
-            !deed.store_bundle_ids.is_empty(),
-            "property {} was never sold",
-            lot.property_id
-        );
-        // A buyer must get the lot's own scene: the one its deed's source zone file names.
         let scene = &lot.scene.as_ref().expect("an enabled lot has a scene").name;
-        assert!(
-            deed.source
-                .contains(&format!("src/Resources/Zones/{scene}.json ")),
-            "property {} is sold with scene {scene}, which its deed source does not name",
-            lot.property_id
-        );
         service.grant_deed(OWNER, listing.item_id).unwrap();
         let granted = service
             .state()
@@ -686,7 +675,44 @@ fn shipped_deeds_name_their_lot_and_only_sold_lots_are_listed() {
         listed.push(lot.property_id);
     }
     listed.sort_unstable();
-    assert_eq!(listed, vec![3, 4, 5, 6, 10, 14, 16, 19, 20, 21]);
+    assert_eq!(
+        listed,
+        [
+            1, 2, 3, 4, 5, 6, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 31, 32,
+            33
+        ]
+    );
+}
+
+/// An open lot that nobody can get is as good as closed: each one is free with the starter or has
+/// a priced deed, and the deed has a Type 16 item row in the table that players get.
+#[test]
+fn every_open_lot_can_be_had() {
+    let read = |path: &str| -> serde_json::Value {
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data").join(path);
+        serde_json::from_slice(&fs::read(path).unwrap()).unwrap()
+    };
+    let store = read("content/stores.json");
+    let tables = ["release/item-table.json", "release/item-table-supplement.json"].map(read);
+    let houses = HousingContent::bundled().unwrap();
+    for lot in houses.lots.iter().filter(|lot| {
+        lot.enabled && lot.property_id != houses.starter_property_id && !lot.granted_with_starter
+    }) {
+        let deed = lot.deed.as_ref().expect("an open lot has a deed").item_id;
+        let price = store["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["item_id"] == deed)
+            .and_then(|row| row["sc_price"].as_u64());
+        assert!(price.is_some_and(|price| price > 0), "deed {deed} is not sold");
+        let row = tables
+            .iter()
+            .flat_map(|table| table["rows"].as_array().unwrap())
+            .find(|row| row[0] == deed)
+            .unwrap_or_else(|| panic!("deed {deed} has no item row"));
+        assert_eq!(row[1][9], DEED_ITEM_TYPE, "deed {deed}");
+    }
 }
 
 /// 66/1 asks the housing session without committing: an unowned lot previews at its price and

@@ -998,6 +998,20 @@ impl AchievementProgression {
         })
     }
 
+    /// The best of all games so far: a counter only moves when `value` beats it.
+    pub fn best(
+        &mut self,
+        counter_key: &str,
+        value: u32,
+        reward_state: &RewardState,
+    ) -> io::Result<AchievementTransition> {
+        self.advance(counter_key, reward_state, |state, rule| {
+            let best = state.counters.get(&rule.key).copied().unwrap_or(0);
+            let value = value.min(MAX_COUNTER);
+            Ok((value > best && !state.completed.contains(&rule.key)).then_some(value))
+        })
+    }
+
     /// Set a counter to an authoritative absolute value. This is used for
     /// values already stored by gameplay (job rank, completed quest count).
     /// A completed rule keeps its stored counter current but emits nothing.

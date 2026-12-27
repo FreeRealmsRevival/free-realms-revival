@@ -23373,7 +23373,8 @@
       "quest_ids_given": [
         3130006,
         3130007,
-        3130008
+        3130008,
+        2575
       ],
       "quests_given_text": [
         "Birthday Invitation (Birthday Bash daily; client title 1512697018, wiki); Sanctuary Mail Sorting minigame (262167511); tutorial walk of Sunrise and Sunset Boulevards (403291592)"
@@ -52618,7 +52619,8 @@
         3040005,
         3040006,
         3040007,
-        3040002
+        3040002,
+        2574
       ],
       "quests_given_text": [
         "Card Duelist: Practice Makes Perfect (bare title 1645470343); Card Duelist: 52 Card Pick-Up; Card Duelist: So Over Archery; Card Duelist: Cardie 4 Life (Card Duelist); target of Card Duelist: Sam I Am"

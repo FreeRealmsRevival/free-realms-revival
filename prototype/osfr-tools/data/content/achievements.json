@@ -6775,7 +6775,7 @@
       "name": "Banshee Boss",
       "description": "Played 10 Chaos cards in a single game.",
       "threshold": 10,
-      "counter_key": "waiting:tcg_cards_played:chaos",
+      "counter_key": "tcg_cards_played:chaos",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -6799,7 +6799,7 @@
       "name": "Demo Demon",
       "description": "Played 10 Machine cards in a single game.",
       "threshold": 10,
-      "counter_key": "waiting:tcg_cards_played:machine",
+      "counter_key": "tcg_cards_played:machine",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -6823,7 +6823,7 @@
       "name": "Giant Toad",
       "description": "Played 10 Nature cards in a single game.",
       "threshold": 10,
-      "counter_key": "waiting:tcg_cards_played:nature",
+      "counter_key": "tcg_cards_played:nature",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -6847,7 +6847,7 @@
       "name": "Ninja Master",
       "description": "Played 10 Order cards in a single game.",
       "threshold": 10,
-      "counter_key": "waiting:tcg_cards_played:order",
+      "counter_key": "tcg_cards_played:order",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -6895,7 +6895,7 @@
       "name": "Creature Controller",
       "description": "Played 10 creatures in a single game.",
       "threshold": 10,
-      "counter_key": "waiting:tcg_cards_played_type:creature",
+      "counter_key": "tcg_cards_played_type:creature",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -6919,7 +6919,7 @@
       "name": "Resource Wrangler",
       "description": "Played 10 resources in a single game.",
       "threshold": 10,
-      "counter_key": "waiting:tcg_cards_played_type:resource",
+      "counter_key": "tcg_cards_played_type:resource",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -6943,7 +6943,7 @@
       "name": "Hat Trick",
       "description": "Played 10 tricks in a single game.",
       "threshold": 10,
-      "counter_key": "waiting:tcg_cards_played_type:trick",
+      "counter_key": "tcg_cards_played_type:trick",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -6967,7 +6967,7 @@
       "name": "Hero of Heroes",
       "description": "Played 10 heroes in a single game.",
       "threshold": 10,
-      "counter_key": "waiting:tcg_cards_played_type:hero",
+      "counter_key": "tcg_cards_played_type:hero",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -7015,7 +7015,7 @@
       "name": "Crusher",
       "description": "Won a battle by 4.",
       "threshold": 4,
-      "counter_key": "waiting:tcg_battle_margin",
+      "counter_key": "tcg_battle_margin",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -7039,7 +7039,7 @@
       "name": "Destroyer",
       "description": "Won a battle by 8.",
       "threshold": 8,
-      "counter_key": "waiting:tcg_battle_margin",
+      "counter_key": "tcg_battle_margin",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -7063,7 +7063,7 @@
       "name": "Exterminator",
       "description": "Won a battle by 12.",
       "threshold": 12,
-      "counter_key": "waiting:tcg_battle_margin",
+      "counter_key": "tcg_battle_margin",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -7087,7 +7087,7 @@
       "name": "Annihilator",
       "description": "Won a battle by 16.",
       "threshold": 16,
-      "counter_key": "waiting:tcg_battle_margin",
+      "counter_key": "tcg_battle_margin",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -7255,7 +7255,7 @@
       "name": "Make It Last",
       "description": "Played a game that lasted 10 turns.",
       "threshold": 10,
-      "counter_key": "waiting:tcg_game_turns",
+      "counter_key": "tcg_game_turns",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -7279,7 +7279,7 @@
       "name": "Marathon",
       "description": "Played a game that lasted 15 turns.",
       "threshold": 15,
-      "counter_key": "waiting:tcg_game_turns",
+      "counter_key": "tcg_game_turns",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -7303,7 +7303,7 @@
       "name": "Unending Conflict",
       "description": "Played a game that lasted 25 turns.",
       "threshold": 25,
-      "counter_key": "waiting:tcg_game_turns",
+      "counter_key": "tcg_game_turns",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -7327,7 +7327,7 @@
       "name": "Eternal Struggle",
       "description": "Played a game that lasted 30 turns.",
       "threshold": 30,
-      "counter_key": "waiting:tcg_game_turns",
+      "counter_key": "tcg_game_turns",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -7375,7 +7375,7 @@
       "name": "Chaos Crusher",
       "description": "Destroyed 10 Chaos cards in a single game.",
       "threshold": 10,
-      "counter_key": "waiting:tcg_cards_destroyed:chaos",
+      "counter_key": "tcg_cards_destroyed:chaos",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -7399,7 +7399,7 @@
       "name": "Machine Mauler",
       "description": "Destroyed 10 Machine cards in a single game.",
       "threshold": 10,
-      "counter_key": "waiting:tcg_cards_destroyed:machine",
+      "counter_key": "tcg_cards_destroyed:machine",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -7423,7 +7423,7 @@
       "name": "Nature Neutralizer",
       "description": "Destroyed 10 Nature cards in a single game.",
       "threshold": 10,
-      "counter_key": "waiting:tcg_cards_destroyed:nature",
+      "counter_key": "tcg_cards_destroyed:nature",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -7447,7 +7447,7 @@
       "name": "Order Obliterator",
       "description": "Destroyed 10 Order cards in a single game.",
       "threshold": 10,
-      "counter_key": "waiting:tcg_cards_destroyed:order",
+      "counter_key": "tcg_cards_destroyed:order",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -7615,7 +7615,7 @@
       "name": "Victory Lap",
       "description": "Won a game by 1 point.",
       "threshold": 1,
-      "counter_key": "waiting:tcg_point_margin",
+      "counter_key": "tcg_point_margin",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -7639,7 +7639,7 @@
       "name": "Four the Win",
       "description": "Won a game by 4 points.",
       "threshold": 4,
-      "counter_key": "waiting:tcg_point_margin",
+      "counter_key": "tcg_point_margin",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -7663,7 +7663,7 @@
       "name": "Overkill",
       "description": "Won a game by 8 points.",
       "threshold": 8,
-      "counter_key": "waiting:tcg_point_margin",
+      "counter_key": "tcg_point_margin",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -7687,7 +7687,7 @@
       "name": "Maximum",
       "description": "Won a game by 12 points.",
       "threshold": 12,
-      "counter_key": "waiting:tcg_point_margin",
+      "counter_key": "tcg_point_margin",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -8071,7 +8071,7 @@
       "name": "8-Bit Hero",
       "description": "Summon an 8-Bit Meep pet after completing Momma Meepster's quest.",
       "threshold": 1,
-      "counter_key": "waiting:eight_bit_meep_summoned",
+      "counter_key": "pet_out:910310",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -8239,7 +8239,7 @@
       "name": "Sticker Fever I",
       "description": "Complete 10 Sticker Quests.",
       "threshold": 10,
-      "counter_key": "waiting:sticker_quests",
+      "counter_key": "waiting:quest_disabled:3000015",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": null,
@@ -10858,8 +10858,8 @@
     "provenance": "(R) Mapping of wiki text onto the server events and saved state that already exist. Counter keys are data bindings, not recovered original server bindings.",
     "retired_rows": 5,
     "retired_reason": "Pet Trainer was removed 2009-12-14 (fandom Pet_Trainer; fanbyte Obsolete Jobs); its five rank rows have no trigger on purpose (A-V check).",
-    "live_rows": 276,
-    "waiting_rows": 50,
+    "live_rows": 301,
+    "waiting_rows": 25,
     "counter_classes": {
       "coins_rewarded": 3,
       "completed_of": 11,
@@ -10873,6 +10873,7 @@
       "house_customized": 1,
       "house_items_max": 4,
       "house_visited": 1,
+      "pet_out": 1,
       "item_equipped": 1,
       "job_rank": 80,
       "job_rank_max": 1,
@@ -10892,11 +10893,17 @@
       "retired": 5,
       "rocket_launched": 1,
       "style_card_equipped": 1,
+      "tcg_battle_margin": 4,
+      "tcg_cards_destroyed": 4,
+      "tcg_cards_played": 4,
+      "tcg_cards_played_type": 4,
+      "tcg_game_turns": 4,
+      "tcg_point_margin": 4,
       "tcg_win": 4,
       "tcg_win_under": 4,
-      "waiting": 50
+      "waiting": 26
     },
-    "counter_vocabulary": "job_rank:<job>, quest_completed_count, dungeon_clear:<dungeon> (needs a fight in the dungeon record), kill:<region>:<enemy name part> (region 0 = anywhere; names from enemies.json and the fight files), minigame_win:<id>|<id> (a winning settle: MinigameResult, or the id-only win of a song/cooking run), pet_trick, consumable_use, tcg_win, tcg_win_under:<s>, join_dance_team:<team>, quest_done:<id> (an enabled quest), completed_of:<nnn>|<nnn> (a sum of other rows), job_rank_max, opening_complete, pets_owned, mounts_owned, mounts_owned_of:<mount id>|<mount id>, recipes_all:blacksmith:lt100 or :ge100; group_clear:<dungeon> (the same clear by a full group, counted when the last goal falls), coins_rewarded (coins paid by quests, battles, minigames and prizes; a sale or a staff gift is not a reward, and an old save starts at zero), marketplace_visited (the store screen's own opening request 66/38), costume_shop_visited (standing at the Dress Up! sign while Halloween runs), cow_tipped, rocket_launched, event_repeats_each:<live_event> (1 when every repeatable quest of the event was finished once), waiting:<event> is raised by a game or hook that does not exist yet (reason table in tests/progression_extras.rs); retired:<reason> has no trigger on purpose.",
+    "counter_vocabulary": "job_rank:<job>, quest_completed_count, dungeon_clear:<dungeon> (needs a fight in the dungeon record), kill:<region>:<enemy name part> (region 0 = anywhere; names from enemies.json and the fight files), minigame_win:<id>|<id> (a winning settle: MinigameResult, or the id-only win of a song/cooking run), pet_trick, consumable_use, tcg_win, tcg_win_under:<s>, tcg_cards_played:<sphere>, tcg_cards_played_type:<creature|resource|trick|hero>, tcg_cards_destroyed:<sphere>, tcg_battle_margin, tcg_game_turns, tcg_point_margin (the best single match against another player: the card window plays every other game itself and reports only who won), join_dance_team:<team>, quest_done:<id> (an enabled quest), completed_of:<nnn>|<nnn> (a sum of other rows), job_rank_max, opening_complete, pets_owned, mounts_owned, mounts_owned_of:<mount id>|<mount id>, recipes_all:blacksmith:lt100 or :ge100; group_clear:<dungeon> (the same clear by a full group, counted when the last goal falls), coins_rewarded (coins paid by quests, battles, minigames and prizes; a sale or a staff gift is not a reward, and an old save starts at zero), marketplace_visited (the store screen's own opening request 66/38), costume_shop_visited (standing at the Dress Up! sign while Halloween runs), cow_tipped, rocket_launched, event_repeats_each:<live_event> (1 when every repeatable quest of the event was finished once), waiting:<event> is raised by a game or hook that does not exist yet (reason table in tests/progression_extras.rs); retired:<reason> has no trigger on purpose.",
     "observed_counters": "quest_repeat_completions:<id> and event_repeat_completions:<live_event> count completed repeatable turn-ins, not accepts. style_card_equipped needs a committed look; item_equipped:<item id> needs an owned worn instance (Spectral Spectacles: quest 3957541). house_visited needs foreign lot entry; house_customized a saved wall or floor; house_items_max counts fixtures in one owned lot.",
     "event_notes": "Event counters add amounts. Rows that mean a maximum (tcg_battle_margin, tcg_game_turns, tcg_point_margin) must be raised by a later hook as a value to compare, not as increments. Every group member gets +1 for each battle kill, the same as quest credit (R): in a group of four the 500-kill rows fill four times as fast.",
     "item_rewards": {

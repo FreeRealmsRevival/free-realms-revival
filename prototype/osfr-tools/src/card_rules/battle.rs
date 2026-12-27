@@ -153,6 +153,11 @@ impl Run {
             Ordering::Less => (event::DEFENDER_WON, vec![attackers]),
             Ordering::Equal => (event::TIE, vec![attackers, defenders]),
         };
+        match outcome {
+            Ordering::Greater => self.note_battle(seats[0], attack.saturating_sub(defence)),
+            Ordering::Less => self.note_battle(seats[1], defence.saturating_sub(attack)),
+            Ordering::Equal => {}
+        }
         self.happens(id, by(attackers), by(defenders), None)?;
         let scores = defenders.iter().any(|card| self.world.number(*card, prop::SCORES_IN_DEFENCE) == 1);
         for card in lost.into_iter().flatten() {

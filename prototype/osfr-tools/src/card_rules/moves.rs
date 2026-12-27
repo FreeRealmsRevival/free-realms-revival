@@ -128,6 +128,7 @@ impl Run {
         if self.spared(card) {
             return Ok(());
         }
+        self.note_destroyed(card);
         self.happens(event::DESTROYED, card, card, None)?;
         self.discard(card)
     }

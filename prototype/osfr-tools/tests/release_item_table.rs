@@ -68,7 +68,7 @@ fn ids(value: &Value, keys: &[&str], out: &mut BTreeSet<i32>) {
 
 /// (file, keys, captured definitions, maximum unresolved reconstruction-only references).
 const CONSUMERS: [(&str, &[&str], usize, usize); 2] = [
-    ("stores.json", &["item_id"], 883, 622),
+    ("stores.json", &["item_id"], 888, 622),
     ("collection_catalogue.json", &["item_definition_id"], 231, 0),
 ];
 

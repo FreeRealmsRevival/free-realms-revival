@@ -1999,8 +1999,8 @@ const BOUNDS_SOURCES: [&str; 3] = ["legacy (R)", "lxzxrus-whereami (R)", "lxzxru
 fn enabled_bundled_lots_have_scene_bounds_and_source_tags() {
     let content = HousingContent::bundled().unwrap();
     assert_eq!(content.lots.len(), 31);
-    // P-housing: the Wilds Farm (34) joined the 23 houses.
-    assert_eq!(content.lots.iter().filter(|lot| lot.enabled).count(), 24);
+    // Only the developers' castle test lot is closed: its models are not in the client.
+    assert_eq!(content.lots.iter().filter(|lot| lot.enabled).count(), 30);
     for lot in &content.lots {
         assert!(!lot.source_tag.is_empty());
         assert!(!lot.build_areas.is_empty());
@@ -2099,8 +2099,7 @@ fn enabled_lots_have_distinct_scenes_and_shipped_skies() {
             );
         }
     }
-    // P-housing: the Wilds Farm (34, farming_wilds_farmstead_02) joined the 23 houses.
-    assert_eq!(scenes.len(), 24);
+    assert_eq!(scenes.len(), 30);
 }
 
 #[test]
@@ -2157,21 +2156,21 @@ fn bundled_disabled_lots_refuse_entry_with_a_reason() {
     }
 }
 
-/// T516: a lot saved on a now-closed farm row still loads, and entering it is refused without
+/// T516: a lot saved on a closed row still loads, and entering it is refused without
 /// changing the lots or the bag.
 #[test]
-fn a_saved_disabled_farm_lot_loads_and_entry_changes_nothing() {
+fn a_saved_disabled_lot_loads_and_entry_changes_nothing() {
     let content = HousingContent::bundled().unwrap();
-    let farm = content
+    let closed = content
         .lots
         .iter()
-        .find(|lot| lot.property_id == 33)
-        .expect("the Briarwood farm row");
-    assert!(!farm.enabled && farm.scene.is_none() && farm.scene_source.is_none());
+        .find(|lot| lot.property_id == 7)
+        .expect("the castle test lot row");
+    assert!(!closed.enabled && closed.scene.is_none() && closed.scene_source.is_none());
 
     // A save made before the row was closed: the character already owns the lot.
     let mut seeded = content.clone();
-    seeded.starter_property_id = 33;
+    seeded.starter_property_id = 7;
     seeded.starter_kit = None;
     let mut before_close =
         HousingService::with_content(FixtureConfig::capture_defaults(), seeded).unwrap();
@@ -2188,14 +2187,14 @@ fn a_saved_disabled_farm_lot_loads_and_entry_changes_nothing() {
         inventory.state(),
     )
     .unwrap();
-    assert_eq!(service.lot(house_guid).unwrap().property_id, 33);
+    assert_eq!(service.lot(house_guid).unwrap().property_id, 7);
     let before_state = serde_json::to_vec(&service.state()).unwrap();
     let before_inventory = serde_json::to_vec(inventory.state()).unwrap();
     assert_eq!(
         service
             .handle(OWNER, &enter_frame(house_guid), &mut inventory)
             .unwrap_err(),
-        ServiceError::HouseSceneUnavailable { property_id: 33 }
+        ServiceError::HouseSceneUnavailable { property_id: 7 }
     );
     assert_eq!(serde_json::to_vec(&service.state()).unwrap(), before_state);
     assert_eq!(

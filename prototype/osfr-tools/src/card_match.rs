@@ -118,6 +118,9 @@ pub trait Rules: Send + Sync {
     ) -> Box<dyn Game>;
 }
 
+/// What one player did in one match: how often or how much, by its achievement counter.
+pub type Feats = BTreeMap<&'static str, u32>;
+
 pub trait Game: Send {
     /// The first messages, after both windows have made their empty game.
     fn open(&mut self) -> Step;
@@ -131,6 +134,10 @@ pub trait Game: Send {
     /// What `seat` needs to take the game up again after a lost line, or a new [`WATCHER`] to see
     /// it. `None`: this engine cannot.
     fn resume(&mut self, seat: usize) -> Option<Vec<Vec<u8>>>;
+    /// What each seat has done so far.
+    fn feats(&self) -> [Feats; 2] {
+        Default::default()
+    }
 }
 
 /// A player with an open card window, as the server knows them.
@@ -165,6 +172,8 @@ pub struct Finished {
     pub broken: bool,
     /// In a match of an event: the spheres of the two decks.
     pub event: Option<[i32; 2]>,
+    /// What each of `players` did.
+    pub feats: [Feats; 2],
 }
 
 struct Seat {
@@ -618,7 +627,7 @@ impl Matches {
             let loss = Some(Loss::GaveUp);
             // Both had a deck and it still did not start: a fault, not a lost game.
             let broken = missing.is_empty();
-            self.finished.push(Finished { match_id: id, players, winner, loss, broken, event });
+            self.finished.push(Finished { match_id: id, players, winner, loss, broken, event, feats: Default::default() });
         }
         self.drop_table(id);
     }
@@ -1016,7 +1025,7 @@ impl Matches {
         let Ok(players) = <[i32; 2]>::try_from(table.accounts()) else {
             return;
         };
-        table.game = None;
+        let feats = table.game.take().map(|running| running.game.feats()).unwrap_or_default();
         table.over = true;
         if winner.is_none() {
             for to in table.everyone() {
@@ -1030,7 +1039,7 @@ impl Matches {
         table.seats.retain(|seat| self.here.contains_key(&seat.account));
         let empty = table.seats.is_empty() && table.watchers.is_empty();
         let winner = winner.and_then(|seat| players.get(seat).copied());
-        self.finished.push(Finished { match_id: id, players, winner, loss, broken: false, event });
+        self.finished.push(Finished { match_id: id, players, winner, loss, broken: false, event, feats });
         if empty {
             self.drop_table(id);
         }

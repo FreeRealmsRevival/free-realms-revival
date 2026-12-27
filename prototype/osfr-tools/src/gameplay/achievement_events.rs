@@ -46,6 +46,18 @@ impl Gameplay {
         }
     }
 
+    /// A card match against another player is over. A win by the other one's giving up or running
+    /// out of time is none here: two friends could trade those.
+    pub fn card_match_over(&mut self, feats: &crate::card_match::Feats, won: bool) -> Outcome {
+        let mut out = Outcome::default();
+        let mut events: Vec<_> = feats.iter().map(|(key, value)| ((*key).to_owned(), *value)).collect();
+        if won {
+            events.push(("tcg_win".to_owned(), 1));
+        }
+        self.apply_achievement_events(events, &mut out);
+        out
+    }
+
     fn at_dress_up(&self, character: &CharacterState) -> bool {
         character.zone_id == 0
             && (self.npc_visibility.as_ref())
@@ -137,6 +149,20 @@ mod tests {
         assert!(tip(5, 1_000));
         assert!(!tip(6, 1_100) && !tip(5, 1_200) && !tip(6, 999 + ONE_SHOT_REST_MS));
         assert!(tip(6, 1_000 + ONE_SHOT_REST_MS));
+    }
+
+    /// "10 Chaos cards in a single game" is not five in each of two games.
+    #[test]
+    fn a_card_match_counts_by_the_best_single_game() {
+        let mut game = game();
+        let mut play = |chaos, margin, won| {
+            let feats = [("tcg_cards_played:chaos", chaos), ("tcg_battle_margin", margin)].into();
+            let out = game.card_match_over(&feats, won);
+            (out.changed, ["260", "270", "271", "275"].map(|number| counted(&game, number)))
+        };
+        assert_eq!(play(6, 2, false), (true, [6, 2, 2, 0]));
+        assert_eq!(play(5, 2, false), (false, [6, 2, 2, 0]));
+        assert_eq!(play(10, 5, true), (true, [10, 5, 5, 1]));
     }
 
     #[test]

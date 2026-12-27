@@ -10,7 +10,7 @@
 //!
 //! The Talk path (`NpcInteraction::offerable_quest_for_talk`) consults the row
 //! list first and then the loader's giver union (`QuestEngine::quest_ids_for_giver`),
-//! so an unlisted quest is still offerable today. That union is why three ids are
+//! so an unlisted quest is still offerable today. That union is why four ids are
 //! deliberately left unbound: `tests/scavenger_hunt_quest.rs` pins Jacque's and
 //! Ricky Danger's rows empty to prove the union and the hunt host's clean first
 //! Talk. They are named in `UNBOUND_UNION_CONTROLS`; any other enabled quest
@@ -46,8 +46,9 @@ const CHARACTER: u64 = 7;
 /// (not a row) is what makes them reachable. `tests/scavenger_hunt_quest.rs`
 /// pins these rows empty: `3000200` is the Scavenger Hunt host Jacque
 /// (9500000497, a clean first Talk) and `3000059`/`3000060` are Ricky Danger's
-/// original Cobblestone chain (9500000254). A new unbound quest is a failure.
-const UNBOUND_UNION_CONTROLS: [u32; 3] = [3_000_059, 3_000_060, 3_000_200];
+/// original Cobblestone chain (9500000254). `2571`, Jacque's sticker quest, stays out of his
+/// row too, so that the hunt keeps its place. A new unbound quest is a failure.
+const UNBOUND_UNION_CONTROLS: [u32; 4] = [2_571, 3_000_059, 3_000_060, 3_000_200];
 
 fn eligibility() -> CharacterEligibility {
     CharacterEligibility {
