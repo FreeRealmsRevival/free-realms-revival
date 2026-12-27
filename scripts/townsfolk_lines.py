@@ -56,6 +56,8 @@ def problems_in(lines):
     found = []
     used = collections.defaultdict(set)  # who says it; one person may stand in two places
     for person in lines["people"]:
+        if len(set(person["string_ids"])) != len(person["string_ids"]):
+            found.append(f"{person['name']}: says a line twice")
         for text_id in person["string_ids"]:
             used[text_id].add(person["name"])
             if text_id not in texts and text_id not in recovered:

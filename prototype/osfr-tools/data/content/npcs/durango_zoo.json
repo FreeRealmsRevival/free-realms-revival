@@ -257,7 +257,7 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "Global.Text 116078 'Glenn should be somewhere around the zoo.' and 116073, his love of frogs: the place, not the spot."
+            "evidence": "Global.Text 116078 'Glenn should be somewhere around the zoo.': the place, not the spot."
           },
           {
             "kind": "reconstructed",

@@ -58693,7 +58693,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Behind Baron von Darkcheat in Snowhill, 4.4 m from him and from the collection spot (579.3, 49.1, 486.6), at the height between the two. She faces where he stands. Spot, facing and the span of quests are inferred; look owed."
+          "evidence": "(R) Snowhill, because our Baron stands there. Behind Baron von Darkcheat, 4.4 m from him and from the collection spot (579.3, 49.1, 486.6), at the height between the two. She faces where he stands. Spot, facing and the span of quests are inferred; look owed."
         }
       ],
       "heading": -2.525102,
@@ -58864,7 +58864,7 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "Global.Text 439670 'No! I'm too late... we have to find the Baron...': she stands where Baron von Darkcheat was, in Snowhill. The place, not the spot."
+            "evidence": "Global.Text 439670 'No! I'm too late... we have to find the Baron... If you're in, meet me in Blackspore.': she comes after the Baron has gone, and not in Blackspore. It names no place."
           },
           {
             "kind": "reconstructed",
