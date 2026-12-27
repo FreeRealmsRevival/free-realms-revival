@@ -180,8 +180,9 @@ Use **Pause** and **Resume Download** to take a break. When the button changes t
 gives them the share of the picture they have at 1080 lines, or Windows' own scaling when that is more, and never makes
 them so large that the shop no longer fits. The fixed steps work in any window with room. The text is drawn at the new
 size, not enlarged, and the world keeps the full resolution. It changes `FreeRealms.exe`, only when that is the known
-original, and keeps the original beside it; *Original* puts it back (`src/interface_size.rs`,
-`../tools/client-fixes/interface_scale.c`). If it cannot be changed, the game starts all the same and the launcher says why.
+original, and keeps the original beside it (`src/interface_size.rs`, `../tools/client-fixes/interface_scale.c`).
+*Original* is the size and look of 2014 with our repairs against crashes; **Use the original game files** in the
+advanced settings puts the untouched program back, without the repairs. If it cannot be changed, the game starts all the same and the launcher says why.
 
 The same change widens the view in windows wider than 16:9: the original keeps the angle from side to side and loses
 height, so people lose their heads and legs. The view now keeps the height of 16:9 and shows more at the sides. *Original*
@@ -192,7 +193,17 @@ It also moves one compare in the code that lets an effect's particles circle. Th
 of positions and crash. In tests on a Mac with 200 effects a second the program without this change crashed in all four
 runs, after 14 to 38 seconds; with only this change it kept running in both runs of 201 seconds. That the compare's result is lost
 on the way is a guess; it was not seen directly.
-*Original* is the untouched program and has neither this nor any other repair of the program.
+It also lets only one thread at a time load letters. The loading screen draws from a thread of its own while windows already
+open, both read `FreeRealms.ttf` through the same font, and the original has nothing that keeps them apart. The game was seen to
+end there once (`GFxWrap.dll+0x23b0a8`) while a world loaded; a test program that loads letters from two threads crashed in the
+same font code in all ten runs, and in none of ten with the lock. The lock (`../tools/client-fixes/font_lock.h`) is put in only when every
+place in the library is the expected one.
+
+It also puts the same kind of compare right before its jump in four more loops of that shape, which were never seen to fail, and it stops the
+game from writing into a minigame that it has already freed, which could close it when a world challenge ended.
+
+*Original* has these repairs too, without the larger interface and the wider view. Only **Use the original game files** starts
+the untouched program, which has none of them.
 
 **Fill the screen**, under Window size, opens the game maximised: all but the taskbar, or the Mac's menu bar and Dock. It is
 the first choice of a new install on a screen of more than 1920 x 1080 pixels. A size that was chosen before stays. The

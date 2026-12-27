@@ -2252,13 +2252,7 @@ impl Launcher {
                 ui.small(trouble);
                 return;
             }
-            ui.small(if self.original_files {
-                "You're using the original game files, so this stays at Original."
-            } else if self.interface_size == InterfaceSize::AUTOMATIC {
-                "Buttons and text stay the same size in large game windows."
-            } else {
-                "Applies the next time you play. It'll be smaller if the window doesn't have room."
-            });
+            ui.small(self.interface_size_hint());
         });
         ui.horizontal_wrapped(|ui| {
             for (size, label) in InterfaceSize::STEPS {
@@ -2273,12 +2267,26 @@ impl Launcher {
         });
     }
 
+    /// What the chosen size means, in one sentence.
+    fn interface_size_hint(&self) -> &'static str {
+        if self.original_files {
+            "You're using the original game files: the 2014 program, without our crash repairs."
+        } else if self.interface_size == InterfaceSize::ORIGINAL {
+            "The original 2014 size and look, with our crash repairs."
+        } else if self.interface_size == InterfaceSize::AUTOMATIC {
+            "Buttons and text stay the same size in large game windows."
+        } else {
+            "Applies the next time you play. It'll be smaller if the window doesn't have room."
+        }
+    }
+
     /// The same setting in a small window, where the row above has no room: one button that goes to the next step.
     fn interface_size_button(&mut self, ui: &mut egui::Ui) {
         let steps = InterfaceSize::STEPS;
         let at = steps.iter().position(|(size, _)| *size == self.interface_size).unwrap_or(0);
         let label = format!("Interface size: {}", self.interface_size.label());
-        let step = theme::button(ui, &self.art, &label, Vec2::new(250.0, 38.0), !self.original_files, theme::ButtonSkin::Standard);
+        let step = theme::button(ui, &self.art, &label, Vec2::new(250.0, 38.0), !self.original_files, theme::ButtonSkin::Standard)
+            .on_hover_text(self.interface_size_hint());
         self.record_focus(FocusTarget::InterfaceSize(0), &step);
         if step.clicked() {
             self.interface_size = steps[(at + 1) % steps.len()].0;
@@ -2506,7 +2514,7 @@ impl Launcher {
         let original = ui
             .checkbox(&mut self.original_files, "Use the original game files")
             .on_hover_text(
-                "Turns off the launcher's fixes to the shop and chat the next time you play.",
+                "Turns off all of the launcher's fixes, including the crash repairs, the next time you play.",
             );
         self.record_focus(FocusTarget::OriginalFiles, &original);
         theme::focus_outline(ui, &original);

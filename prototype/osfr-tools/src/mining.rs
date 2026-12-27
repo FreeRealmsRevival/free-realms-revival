@@ -1315,6 +1315,8 @@ impl Type8Engine {
                                 // GameLevel.OnVerifyMsg calls StopGame on a mismatched grid.
                                 // A desync is not a timed loss and cannot settle any progress.
                                 message(&mut out, id, self.game_id, "OnGameStoppedMsg")?;
+                                // The client did not quit, so 39/19 opens the results page.
+                                out.replies.push(score_packet(run, self.game_id));
                                 out.replies.extend(self.cancel().replies);
                                 out.changed = true;
                                 return Ok(out);
@@ -3222,7 +3224,8 @@ fn game_over(id: i32, game_id: i32, won: bool, elapsed: u32, score: u32) -> Vec<
     b
 }
 
-fn results(run: &Type8Run, won: bool, elapsed: u32, game_id: i32) -> Vec<Vec<u8>> {
+/// 39/47: the row of the results page. Without one the page is empty.
+fn score_packet(run: &Type8Run, game_id: i32) -> Vec<u8> {
     let mut scores = header(47, run.instance_id, game_id);
     scores.extend(1_i32.to_le_bytes());
     let name = b"scoreTotalScore";
@@ -3231,9 +3234,13 @@ fn results(run: &Type8Run, won: bool, elapsed: u32, game_id: i32) -> Vec<Vec<u8>
     for n in [-1_i32, 4, -1, -1, run.score as i32] {
         scores.extend(n.to_le_bytes());
     }
+    scores
+}
+
+fn results(run: &Type8Run, won: bool, elapsed: u32, game_id: i32) -> Vec<Vec<u8>> {
     vec![
         game_over(run.instance_id, game_id, won, elapsed, run.score),
-        scores,
+        score_packet(run, game_id),
         header(19, run.instance_id, game_id),
     ]
 }

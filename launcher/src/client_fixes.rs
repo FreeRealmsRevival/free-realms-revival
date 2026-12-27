@@ -114,9 +114,8 @@ impl Choice {
 /// program, whose size the player chooses, the answer is what to tell them.
 pub fn apply(client: &Path, choice: Choice) -> Option<&'static str> {
     let original = choice.original;
-    let interface = if original { InterfaceSize::ORIGINAL } else { choice.interface };
     let done = if original { "restored" } else { "fixed" };
-    let size = interface_size::apply(client, interface);
+    let size = interface_size::apply(client, choice.interface, original);
     let trouble = size.as_ref().err().map(|error| size_trouble(error));
     for (what, result) in [
         (
@@ -145,7 +144,7 @@ const UNKNOWN: &str = "this is not a version the fixes know";
 const NO_BACKUP: &str = "the backup of the original is missing or damaged; repair the client";
 
 pub const UNKNOWN_PROGRAM: &str =
-    "Can't change the interface size. This FreeRealms.exe isn't a version the launcher knows.";
+    "Can't change the interface size or add the crash repairs. This FreeRealms.exe isn't a version the launcher knows.";
 
 /// Why the interface has not the size the player chose, for them to read.
 fn size_trouble(error: &str) -> &'static str {
