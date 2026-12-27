@@ -771,3 +771,20 @@ fn pb3_party_requests_inside_a_bundle_are_answered_and_the_others_go_on() {
     assert!(zoned(&accepted) && said(&accepted, "Welcome to"), "{accepted:?}");
     assert_eq!(instance(&table, GUEST), Some(venue));
 }
+
+#[test]
+fn a_declined_house_invitation_is_told_to_the_owner_once() {
+    let Some(mut table) = table("house-decline") else {
+        return;
+    };
+    const HOUSE: u64 = 77;
+    let told = |table: &mut Table, who, now| {
+        table.send(who, &housing(16, HOUSE), now);
+        said(&table.drain(HOST, now), "Beta Tester declined the invitation to your house.")
+    };
+    assert!(!told(&mut table, GUEST, 1_500), "nobody invited them");
+    let session = table.server.sessions.get_mut(&table.keys[GUEST]).unwrap();
+    session.house_invites.insert(HOUSE, guid(HOST));
+    assert!(told(&mut table, GUEST, 1_600));
+    assert!(!told(&mut table, GUEST, 1_700), "said once");
+}

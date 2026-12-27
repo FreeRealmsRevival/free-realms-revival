@@ -541,7 +541,9 @@ pub enum Request {
     Invite {
         guest_guid: u64,
     },
-    DeclineInvite,
+    DeclineInvite {
+        house_guid: u64,
+    },
     /// 127/17: the owner's name for the house.
     SetName(String),
     /// 127/23: the client asks once per session whether it has a house to receive.
@@ -606,7 +608,7 @@ pub fn decode_request(inner: &[u8]) -> Result<Request, RequestError> {
         let guest_guid = crate::le::u64(body, 0).ok_or(RequestError::Truncated)?;
         return match count {
             0 if opcode == OP_INVITE => Ok(Request::Invite { guest_guid }),
-            0 => Ok(Request::DeclineInvite),
+            0 => Ok(Request::DeclineInvite { house_guid: guest_guid }),
             count => Err(RequestError::TrailingBytes { count }),
         };
     }
@@ -2021,7 +2023,7 @@ impl HousingService {
                 self.set_permission(actor_guid, house_guid, guest_guid, level)?;
                 Ok(ServiceOutcome { changed: true, ..ServiceOutcome::default() })
             }
-            Request::DeclineInvite => Ok(ServiceOutcome::default()),
+            Request::DeclineInvite { .. } => Ok(ServiceOutcome::default()),
             Request::SetName(name) => {
                 let house_guid = self.house_of(actor_guid)?;
                 // An empty name goes back to the property's own. Visitors' clients would read

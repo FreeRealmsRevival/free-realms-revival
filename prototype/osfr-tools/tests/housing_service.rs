@@ -1293,7 +1293,7 @@ fn locking_the_house_keeps_out_an_invited_player() {
     let longer = [invite.as_slice(), &[0]].concat();
     assert_eq!(decode_request(&longer), Err(RequestError::TrailingBytes { count: 1 }));
     let decline = [&[127, 0, 16, 0], &HOUSE.to_le_bytes()[..]].concat();
-    assert_eq!(decode_request(&decline), Ok(Request::DeclineInvite));
+    assert_eq!(decode_request(&decline), Ok(Request::DeclineInvite { house_guid: HOUSE }));
     service.handle(OWNER, &invite, &mut stock).unwrap();
     assert!(!refused(&mut service, &mut stock), "invited");
     service.handle(GUEST, &[127, 0, 10, 0], &mut stock).unwrap();

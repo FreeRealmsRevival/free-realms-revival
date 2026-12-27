@@ -473,6 +473,8 @@ struct Session {
     selected_character: bool,
     spam_gate: SpamGate,
     last_housing_search_ms: Option<u64>,
+    /// Houses this player was invited to and has not answered, with their owners.
+    house_invites: BTreeMap<u64, u64>,
     session_start: Instant,
     /// (R) Movement-only changes are saved at most every `POSITION_SAVE_MS`:
     /// time of this session's last save (None: none yet, so the next is written
@@ -1181,6 +1183,7 @@ impl Session {
             selected_character,
             spam_gate: SpamGate::default(),
             last_housing_search_ms: None,
+            house_invites: BTreeMap::new(),
             session_start: Instant::now(),
             position_saved_ms: None,
             position_dirty: false,
@@ -1751,6 +1754,7 @@ impl Session {
             });
             drop(security);
             children.retain(|child| !house_visits::invite(self, child, world, sessions));
+            children.iter().for_each(|child| house_visits::decline(self, child, world, sessions));
             // The client bundles its directory requests with telemetry sent in the same frame.
             let mut others = Vec::with_capacity(children.len());
             for child in children {
