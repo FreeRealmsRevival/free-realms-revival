@@ -410,6 +410,32 @@ impl Gameplay {
         out
     }
 
+    /// `kinds_beaten:<name>|<name>`: one step for each of these enemies at its first defeat, which
+    /// stays in the save as the note `beaten:<name>`.
+    pub(super) fn first_defeats(&mut self, event: &crate::quest_engine::QuestEvent) -> Vec<(String, u32)> {
+        let crate::quest_engine::QuestEvent::Kill { fact } = event else { return Vec::new() };
+        let Some(name) = self.achievement_bindings.kind_name(fact.kind) else { return Vec::new() };
+        let state = self.progression_extras.achievement_state_ref();
+        let note = format!("beaten:{name}");
+        if state.counters.contains_key(&note) {
+            return Vec::new();
+        }
+        let steps: Vec<_> = (self.achievement_bindings.rules().iter())
+            .filter(|rule| !state.completed.contains(&rule.key))
+            .filter(|rule| {
+                let kinds = rule.counter_key.strip_prefix("kinds_beaten:");
+                kinds.is_some_and(|kinds| kinds.split('|').any(|kind| kind == name))
+            })
+            .map(|rule| (rule.counter_key.clone(), 1))
+            .collect();
+        if !steps.is_empty() {
+            let mut state = state.clone();
+            state.counters.insert(note, 1);
+            self.progression_extras.set_achievement_state(state);
+        }
+        steps
+    }
+
     /// Add event increments to every bound rule. Bad amounts are logged and
     /// never fail the transaction that raised the event.
     pub(super) fn apply_achievement_events(
@@ -865,6 +891,31 @@ mod tests {
         let mut again = Outcome::default();
         game.sync_achievement_at_login(&mut again).unwrap();
         assert!(!again.replies.iter().any(|p| p.starts_with(&[150, 0, 3, 0])));
+    }
+
+    /// One Down needs any of the Three, Three Less all of them: the same one twice is one step, and
+    /// a reload forgets none.
+    #[test]
+    fn the_three_count_once_each() {
+        const THREE: [u32; 3] = [930_041, 930_042, 930_085];
+        let mut game = game();
+        let beat = |game: &mut Gameplay, kind| {
+            game.npc_quest_event(kill(kind), &mut Outcome::default()).unwrap();
+        };
+        assert!(!done(&game, 300));
+        beat(&mut game, THREE[0]);
+        assert!(done(&game, 300), "One Down");
+        beat(&mut game, THREE[0]);
+        beat(&mut game, THREE[1]);
+        beat(&mut game, THREE[1]);
+        assert!(!done(&game, 301), "two of the three");
+        let saved = game.progression_extras.state();
+        game.progression_extras =
+            crate::progression_extras::ProgressionExtras::load(Some(saved)).unwrap();
+        beat(&mut game, THREE[0]);
+        assert!(!done(&game, 301), "still two of the three after a reload");
+        beat(&mut game, THREE[2]);
+        assert!(done(&game, 301), "Three Less");
     }
 
     /// Sticker Fever I and A True Hero opened after their quests: nine stickers or three books are

@@ -7735,7 +7735,7 @@
       "name": "One Down",
       "description": "Defeat One, Two or Three of Three",
       "threshold": 1,
-      "counter_key": "waiting:spooktacular_three_of_three",
+      "counter_key": "kill:0:of three",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Silver Trophy - 10 Points",
@@ -7759,7 +7759,7 @@
       "name": "Three Less",
       "description": "Defeat One, Two and Three of Three",
       "threshold": 3,
-      "counter_key": "waiting:spooktacular_three_of_three",
+      "counter_key": "kinds_beaten:one of three|two of three|three of three",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Platinum Trophy - 25 Points; Pumpkin Carver",
@@ -10857,8 +10857,8 @@
   "counter_binding_report": {
     "provenance": "(R) Mapping of wiki text onto the server events and saved state that already exist. Counter keys are data bindings, not recovered original server bindings.",
     "retired_rows": 0,
-    "live_rows": 323,
-    "waiting_rows": 8,
+    "live_rows": 325,
+    "waiting_rows": 6,
     "counter_classes": {
       "coins_rewarded": 3,
       "completed_of": 12,
@@ -10878,7 +10878,8 @@
       "job_rank_max": 1,
       "pvp_duel_won": 1,
       "join_dance_team": 2,
-      "kill": 39,
+      "kill": 40,
+      "kinds_beaten": 1,
       "marketplace_visited": 1,
       "minigame_win": 7,
       "mounts_owned": 1,
@@ -10901,9 +10902,9 @@
       "tcg_point_margin": 4,
       "tcg_win": 4,
       "tcg_win_under": 4,
-      "waiting": 8
+      "waiting": 6
     },
-    "counter_vocabulary": "job_rank:<job>, quest_completed_count, dungeon_clear:<dungeon> (needs a fight in the dungeon record), kill:<region>:<enemy name part> (region 0 = anywhere; names from enemies.json and the fight files), minigame_win:<id>|<id> (a winning settle: MinigameResult, or the id-only win of a song/cooking run), pet_trick, consumable_use, tcg_win, tcg_win_under:<s>, tcg_cards_played:<sphere>, tcg_cards_played_type:<creature|resource|trick|hero>, tcg_cards_destroyed:<sphere>, tcg_battle_margin, tcg_game_turns, tcg_point_margin (the best single match against another player: the card window plays every other game itself and reports only who won), join_dance_team:<team>, quest_done:<id> (an enabled quest), quests_done_of:<id>|<id> (how many of these quests are done; the two quest books hold the quests of their region in the client's own journal, startup/snapshot.json journal_definitions: 24 under Southern Wilds, 11 under Seaside; Sticker Fever I counts the journal's own sticker quests, two of them closed today), completed_of:<nnn>|<nnn> (a sum of other rows; (R) A True Hero: the client does not say which quests are the Heroes Questline, and the wiki calls the story books \"Heroes Journal\", so it is the four books of the journal: the tutorial 243, Southside Survivor 1005, Beach Bum 1042 and Last Call for Justice 1021, whose quest is the last of the Wugachug book), job_rank_max, opening_complete, pets_owned, mounts_owned, mounts_owned_of:<mount id>|<mount id>, recipes_all:blacksmith:lt100 or :ge100; group_clear:<dungeon> (the same clear by a full group, counted when the last goal falls), coins_rewarded (coins paid by quests, battles, minigames and prizes; a sale or a staff gift is not a reward, and an old save starts at zero), marketplace_visited (the store screen's own opening request 66/38), costume_shop_visited (standing at the Dress Up! sign while Halloween runs), cow_tipped, rocket_launched, event_repeats_each:<live_event> (1 when every repeatable quest of the event was finished once), waiting:<event> is raised by a game or hook that does not exist yet (reason table in tests/progression_extras.rs); retired:<reason> has no trigger on purpose.",
+    "counter_vocabulary": "job_rank:<job>, quest_completed_count, dungeon_clear:<dungeon> (needs a fight in the dungeon record), kill:<region>:<enemy name part> (region 0 = anywhere; names from enemies.json and the fight files), kinds_beaten:<name>|<name> (how many of these enemies were beaten at least once; each first time is kept as the note beaten:<name>), minigame_win:<id>|<id> (a winning settle: MinigameResult, or the id-only win of a song/cooking run), pet_trick, consumable_use, tcg_win, tcg_win_under:<s>, tcg_cards_played:<sphere>, tcg_cards_played_type:<creature|resource|trick|hero>, tcg_cards_destroyed:<sphere>, tcg_battle_margin, tcg_game_turns, tcg_point_margin (the best single match against another player: the card window plays every other game itself and reports only who won), join_dance_team:<team>, quest_done:<id> (an enabled quest), quests_done_of:<id>|<id> (how many of these quests are done; the two quest books hold the quests of their region in the client's own journal, startup/snapshot.json journal_definitions: 24 under Southern Wilds, 11 under Seaside; Sticker Fever I counts the journal's own sticker quests, two of them closed today), completed_of:<nnn>|<nnn> (a sum of other rows; (R) A True Hero: the client does not say which quests are the Heroes Questline, and the wiki calls the story books \"Heroes Journal\", so it is the four books of the journal: the tutorial 243, Southside Survivor 1005, Beach Bum 1042 and Last Call for Justice 1021, whose quest is the last of the Wugachug book), job_rank_max, opening_complete, pets_owned, mounts_owned, mounts_owned_of:<mount id>|<mount id>, recipes_all:blacksmith:lt100 or :ge100; group_clear:<dungeon> (the same clear by a full group, counted when the last goal falls), coins_rewarded (coins paid by quests, battles, minigames and prizes; a sale or a staff gift is not a reward, and an old save starts at zero), marketplace_visited (the store screen's own opening request 66/38), costume_shop_visited (standing at the Dress Up! sign while Halloween runs), cow_tipped, rocket_launched, event_repeats_each:<live_event> (1 when every repeatable quest of the event was finished once), waiting:<event> is raised by a game or hook that does not exist yet (reason table in tests/progression_extras.rs); retired:<reason> has no trigger on purpose.",
     "observed_counters": "quest_repeat_completions:<id> and event_repeat_completions:<live_event> count completed repeatable turn-ins, not accepts. style_card_equipped needs a committed look; item_equipped:<item id> needs an owned worn instance (Spectral Spectacles: quest 3957541). house_visited needs foreign lot entry; house_customized a saved wall or floor; house_items_max counts fixtures in one owned lot.",
     "event_notes": "Event counters add amounts. Rows that mean a maximum (tcg_battle_margin, tcg_game_turns, tcg_point_margin) must be raised by a later hook as a value to compare, not as increments. Every group member gets +1 for each battle kill, the same as quest credit (R): in a group of four the 500-kill rows fill four times as fast.",
     "item_rewards": {

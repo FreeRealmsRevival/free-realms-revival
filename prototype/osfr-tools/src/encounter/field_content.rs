@@ -99,12 +99,15 @@ impl EncounterEngine {
                 }
             }
         }
+        let double = |f: &FieldActor| Some((f.reference_spawn_guid?, f.actor.live_event.clone()?));
+        let event_doubles = enemies.iter().filter_map(double).collect();
         let mut guids = self.claimed_guids();
         let mut field = Vec::with_capacity(enemies.len());
         let mut areas = BTreeSet::new();
         for f in enemies {
             field.push(self.build_field_enemy(f, &mut guids, &mut areas, combat_marker)?);
         }
+        Arc::make_mut(&mut self.content).event_doubles = event_doubles;
         Arc::make_mut(&mut self.content).field_sites = field
             .iter()
             .map(|f| (f.actor.definition_id, f.actor.guid, f.actor.position, f.instance))

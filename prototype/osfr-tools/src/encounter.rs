@@ -321,6 +321,10 @@ struct Content {
     /// outlive `take_shared_fields` moving the live rows into the shared field.
     #[serde(skip)]
     field_sites: Vec<(i32, u64, [f32; 3], Option<u64>)>,
+    /// (placed figure, event) per field enemy row that names both: the figure is away while its
+    /// fighting double stands in its place.
+    #[serde(skip)]
+    event_doubles: Vec<(u64, String)>,
     #[serde(skip)]
     opening_starters: BTreeMap<u64, u32>,
     /// Owner 2026-11-12: an `interactable` world object's guid -> (its position, the starter or
@@ -361,6 +365,9 @@ struct FieldActor {
     /// T879: this enemy's combat marker; absent follows the file's shared row.
     #[serde(default)]
     combat_marker: MarkerSetting,
+    /// The placed figure this row was taken from; with a `live_event` it is that figure's double.
+    #[serde(default)]
+    reference_spawn_guid: Option<u64>,
     #[serde(default)]
     #[allow(dead_code)]
     source: serde_json::Value,

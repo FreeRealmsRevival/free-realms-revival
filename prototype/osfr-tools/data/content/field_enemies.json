@@ -7310,6 +7310,156 @@
           "evidence": "(R) Beside Tom Hammer, with the body of the Practice Dummies; its values are chosen so low that anybody can win. no_fall: sg_practicedummy_nodes_01.adr has no clips. Seen only by the player on this quest; leaves a player alone who walks past."
         }
       ]
+    },
+    {
+      "guid": 131000102037,
+      "definition_id": 930041,
+      "model_id": 4564,
+      "name_id": 5102446,
+      "name": "One of Three",
+      "texture_alias": "",
+      "position": [
+        -2020.201,
+        -33.10506,
+        550.6256
+      ],
+      "max_health": 180,
+      "damage": 15,
+      "boss": false,
+      "power_up_table": "standard",
+      "respawn_seconds": 60,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "quest_ids": [],
+      "level": 7,
+      "live_event": "halloween",
+      "spawn_area": {
+        "id": "EV-3A",
+        "centre": [
+          -2020.201,
+          -33.10506,
+          550.6256
+        ],
+        "radius": 6.0,
+        "count": 1
+      },
+      "reference_spawn_guid": 9500000510,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5102446 'One of Three'; the achievements One Down and Three Less, 5102457 and 5102464."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "npcs/sanctuary.json 9500000510 (Queensfields). Free Realms wiki, One of Three: near a bumbleberry patch in Queensfields, west of the Greenwood Forest warpstone and south of a cave in Cobblestone Village."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The fighter stands where the friendly figure of the same name stands for the rest of the year; that one is away while Super Spooktacular runs (reference_spawn_guid). Level 7, health, damage, respawn, walk and leash are local policy."
+        }
+      ],
+      "attacks_in_overworld": false
+    },
+    {
+      "guid": 131000102038,
+      "definition_id": 930042,
+      "model_id": 4565,
+      "name_id": 5102447,
+      "name": "Two of Three",
+      "texture_alias": "",
+      "position": [
+        -245.2278,
+        3.118001,
+        578.0795
+      ],
+      "max_health": 180,
+      "damage": 15,
+      "boss": false,
+      "power_up_table": "standard",
+      "respawn_seconds": 60,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "quest_ids": [],
+      "level": 7,
+      "live_event": "halloween",
+      "spawn_area": {
+        "id": "EV-3B",
+        "centre": [
+          -245.2278,
+          3.118001,
+          578.0795
+        ],
+        "radius": 6.0,
+        "count": 1
+      },
+      "reference_spawn_guid": 9500000338,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5102447 'Two of Three'; the achievements One Down and Three Less, 5102457 and 5102464."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "npcs/highroad_junction.json 9500000338. Free Realms wiki, Two of Three: north of the spiralmint patch in Highroad Junction and north of the Cursed Graveyard in Stillwater Crossing."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The fighter stands where the friendly figure of the same name stands for the rest of the year; that one is away while Super Spooktacular runs (reference_spawn_guid). Level 7, health, damage, respawn, walk and leash are local policy."
+        }
+      ],
+      "attacks_in_overworld": false
+    },
+    {
+      "guid": 131000102039,
+      "definition_id": 930085,
+      "model_id": 4563,
+      "name_id": 5102448,
+      "name": "Three of Three",
+      "texture_alias": "",
+      "position": [
+        861.7443,
+        3.662737,
+        2273.059
+      ],
+      "max_health": 180,
+      "damage": 15,
+      "boss": false,
+      "power_up_table": "standard",
+      "respawn_seconds": 60,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "quest_ids": [],
+      "level": 7,
+      "live_event": "halloween",
+      "spawn_area": {
+        "id": "EV-3C",
+        "centre": [
+          861.7443,
+          3.662737,
+          2273.059
+        ],
+        "radius": 6.0,
+        "count": 1
+      },
+      "reference_spawn_guid": 100000004169,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5102448 'Three of Three'; the achievements One Down and Three Less, 5102457 and 5102464."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "npc_spawns_extra.json 100000004169 (Sunstone Valley), the Legacy placement. No wiki place was found."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The fighter stands where the friendly figure of the same name stands for the rest of the year; that one is away while Super Spooktacular runs (reference_spawn_guid). Level 7, health, damage, respawn, walk and leash are local policy."
+        }
+      ],
+      "attacks_in_overworld": false
     }
   ]
 }

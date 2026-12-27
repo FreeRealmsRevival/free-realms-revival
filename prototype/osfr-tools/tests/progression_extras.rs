@@ -807,7 +807,6 @@ const WAITING: &[(&str, &str)] = &[
     ("pvp_duel_won_with_gleam", "the Gleam Strength buff is not in the game"),
     ("pvp_duel_won_with_gloam", "the Gloam Power buff is not in the game"),
     ("pvp_duel_won_with_buff", "neither the Gleam Strength nor the Gloam Power buff is in the game"),
-    ("spooktacular_three_of_three", "the One/Two/Three of Three fight is not built"),
     ("spooktacular_great_scare", "The Great Scare quest is not built"),
     ("love_arrows_hit_stone_heart", "the Stone Heart arrow game is not built"),
     // A68: live 2014 rows with no counter yet.
@@ -988,6 +987,14 @@ fn every_achievement_has_a_trigger_or_a_stated_reason() {
                     || !enemy_names.iter().any(|n| n.contains(pattern))
                 {
                     problems.push(format!("{name}: kill key {key} matches no enemy"));
+                }
+            }
+            "kinds_beaten" => {
+                let kinds: BTreeSet<&str> = arg.split('|').collect();
+                if threshold != Some(kinds.len() as u64)
+                    || !kinds.iter().all(|kind| enemy_names.iter().any(|n| n == kind))
+                {
+                    problems.push(format!("{name}: {key} does not name that many enemies"));
                 }
             }
             "completed_of" => {

@@ -412,7 +412,8 @@ impl Gameplay {
         }
         self.pet_earn_quest_event(&event);
         self.note_deed(&event);
-        let achievement_events = self.achievement_events_for(&event);
+        let mut achievement_events = self.achievement_events_for(&event);
+        achievement_events.extend(self.first_defeats(&event));
         if let Some(engine) = &mut self.npc_quests {
             // PB2: the one place credit is granted; a shared event also waits for the group.
             let result =

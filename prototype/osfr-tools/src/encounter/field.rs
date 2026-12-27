@@ -324,6 +324,11 @@ impl EncounterEngine {
         Some((row.spawner.name.as_str(), key))
     }
 
+    /// Placed figures that are away while the event named beside them runs.
+    pub(crate) fn event_doubles(&self) -> &[(u64, String)] {
+        &self.content.event_doubles
+    }
+
     /// Every production `begin` route asks this before the encounter changes.
     pub(super) fn admit_battle(&self, battle: u32) -> io::Result<()> {
         match self.battle_level_refusal(battle, self.job_level) {

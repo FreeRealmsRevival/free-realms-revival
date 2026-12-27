@@ -144,6 +144,7 @@ impl EncounterEngine {
                     zone_id: self.content.world.zone_id,
                     quest_ids: Vec::new(),
                     combat_marker: MarkerSetting::default(),
+                    reference_spawn_guid: None,
                     source: serde_json::Value::Null,
                     instance_enemy: false,
                     attacks_in_overworld: true,

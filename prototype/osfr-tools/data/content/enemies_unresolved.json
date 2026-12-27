@@ -76,8 +76,8 @@
     "existing_model_id_gaps": 0,
     "known_ability_evidence_strings": 28,
     "w58b_definitions_added": 24,
-    "client_model_table_pairs_checked": 189,
-    "catalog_pairs_present": 187,
+    "client_model_table_pairs_checked": 190,
+    "catalog_pairs_present": 188,
     "catalog_pairs_missing": 2,
     "world_rows_resolved": 36,
     "world_rows_partial": 3,
@@ -8983,6 +8983,174 @@
         }
       }
     },
+    "930085": {
+      "definition_id": 930085,
+      "id": "w58b_three_of_three",
+      "fields": {
+        "id": {
+          "status": "reconstructed",
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Local w58b_three_of_three id/actor_kind_id/definition_id=930085; not recovered retail identifiers."
+            }
+          ]
+        },
+        "actor_kind_id": {
+          "status": "reconstructed",
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Local w58b_three_of_three id/actor_kind_id/definition_id=930085; not recovered retail identifiers."
+            }
+          ]
+        },
+        "definition_id": {
+          "status": "reconstructed",
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Local w58b_three_of_three id/actor_kind_id/definition_id=930085; not recovered retail identifiers."
+            }
+          ]
+        },
+        "kind": {
+          "status": "client_locale",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "lab/reports/locale-id-to-text.json id=5102448 resolves to 'Three of Three'."
+            }
+          ]
+        },
+        "model_id": {
+          "status": "client_model_index_R_candidate",
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "Legacy exact NameId 5102448 selects model 4563; client table/catalog map the AGR. lab/working/OSFR.Client/OSFR Client/Resources/Models.txt:3545 maps model id to ADR human_m_wraith.agr."
+            }
+          ]
+        },
+        "name_string_id": {
+          "status": "client_locale_candidate",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Locale id 5102448 resolves exactly to 'Three of Three'."
+            }
+          ]
+        },
+        "texture_alias": {
+          "status": "reconstructed_empty",
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No matching AddNpc alias capture; empty is a prototype default."
+            }
+          ]
+        },
+        "level": {
+          "status": "reconstructed_unknown",
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No native enemy level was recovered; null retains uncertainty."
+            }
+          ]
+        },
+        "max_health": {
+          "status": "reconstructed",
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Prototype default 180; not original health."
+            }
+          ]
+        },
+        "damage": {
+          "status": "reconstructed",
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Prototype default 15; not original damage."
+            }
+          ]
+        },
+        "move_speed": {
+          "status": "reconstructed",
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Reuses W36 local speed 3.0; no original enemy speed recovered."
+            }
+          ]
+        },
+        "aggro_radius": {
+          "status": "reconstructed",
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Reuses W36 local aggro radius 40.0; no original AI threshold recovered."
+            }
+          ]
+        },
+        "leash_radius": {
+          "status": "reconstructed",
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Reuses W36 local leash radius 40.0; no original AI threshold recovered."
+            }
+          ]
+        },
+        "attack_range": {
+          "status": "reconstructed",
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Reuses W36 local melee range 2.5; no original attack distance recovered."
+            }
+          ]
+        },
+        "attack_cooldown_ms": {
+          "status": "reconstructed",
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Reuses W36 local 1000 ms cooldown; no original timing recovered."
+            }
+          ]
+        },
+        "respawn_ms": {
+          "status": "reconstructed",
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Reuses W36 local 30000 ms respawn; no original timing recovered."
+            }
+          ]
+        },
+        "boss": {
+          "status": "reconstructed_guide_role",
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Boss flag follows the Build Guide/wiki encounter role; no original server-side boss flag or combat behavior was recovered."
+            }
+          ]
+        },
+        "reward": {
+          "status": "reconstructed",
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No original numeric reward or loot table was recovered."
+            }
+          ]
+        }
+      }
+    },
     "930043": {
       "definition_id": 930043,
       "id": "w58b_stompenmugg",
@@ -16571,6 +16739,17 @@
       "evidence": "Legacy exact NameId 5102447 selects model 4565; client table/catalog map the AGR."
     },
     {
+      "definition_id": 930085,
+      "id": "w58b_three_of_three",
+      "kind": "Three of Three",
+      "model_id": 4563,
+      "name_string_id": 5102448,
+      "selection_status": "R",
+      "match_method": "legacy_name_id",
+      "matched_tokens": [],
+      "evidence": "Legacy exact NameId 5102448 selects model 4563; client table/catalog map the AGR."
+    },
+    {
       "definition_id": 930043,
       "id": "w58b_stompenmugg",
       "kind": "Stompenmugg",
@@ -18950,6 +19129,41 @@
       "match_method": "legacy_name_id",
       "matched_tokens": [],
       "binding_evidence": "Legacy exact NameId 5102447 selects model 4565; client table/catalog map the AGR.",
+      "adr_closure": {
+        "reader": "not_applicable",
+        "reason": "AGR resource, not ADR; no ADR reader applied."
+      },
+      "runtime_scale": null,
+      "texture_alias": "",
+      "capture": null
+    },
+    {
+      "definition_id": 930085,
+      "enemy_id": "w58b_three_of_three",
+      "kind": "Three of Three",
+      "model_id": 4563,
+      "adr": "human_m_wraith.agr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 3545,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 4563,
+        "filename": "human_m_wraith.agr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 88504,
+        "extracted_path": "pack_19/000632.agr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": null
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "legacy_name_id",
+      "matched_tokens": [],
+      "binding_evidence": "Legacy exact NameId 5102448 selects model 4563; client table/catalog map the AGR.",
       "adr_closure": {
         "reader": "not_applicable",
         "reason": "AGR resource, not ADR; no ADR reader applied."
