@@ -13,8 +13,8 @@ from pathlib import Path
 import story_pack_check as story
 
 CONTENT = story.CONTENT
-story.RANGES = {"text": (7070000, 7079999), "small": (3515000, 3517999), "quest": (4105000, 4105999),
-                "npc": (9790060000, 9790069999)}
+story.STRETCHES["plus-foes-big-nap"] = {"text": (7070000, 7079999), "small": (3515000, 3517999), "quest": (4105000, 4105999),
+                                        "npc": (9790060000, 9790069999)}
 story.MAX_ENEMY_LEVEL = 8  # (R) a quest may ask for the middle foes; it must then say the level
 story.GOALS["complete_dungeon"] = {"encounter_id"}
 MAX_SAY = 80  # (R) letters in a speech bubble or a notice that must be read during a fight
@@ -56,11 +56,11 @@ class Checker(story.Checker):
         super().__init__(pack, client)
         self.foes = rows(server / "enemies.json", "definitions")
         self.camps = rows(server / "field_camps.json", "camps")
-        self.bodies = {row["spawn_guid"]: row for row in rows(server / "npc_spawns_extra.json", "records")["$append"]}
+        self.bodies = {row["spawn_guid"]: row for row in dict(rows(server / "npc_spawns_extra.json", "records")).get("$append", [])}
         self.fights = [plain(path) for path in sorted((server / "fights").glob("*.json"))]
         self.doors = rows(server / "entrances.json", "entrances")
         self.new_items = rows(server / "items.json", "items")
-        self.presets = plain(server / "behaviours.json")["presets"]
+        self.presets = rows(server / "behaviours.json", "presets")
         kinds = {foe["id"]: foe["actor_kind_id"] for foe in self.foes}
         for camp in self.camps:
             kind = kinds.get(camp["definition"])
@@ -93,9 +93,9 @@ class Checker(story.Checker):
             self.in_range(f"body {guid}", "npc", guid)
             if guid in base:
                 self.fail(f"body {guid}", "is already in the world")
-        if sorted(homes) != sorted(self.bodies):
+        if self.foes and sorted(homes) != sorted(self.bodies):
             self.fail("camps", "must use every body exactly once")
-        if len(bands) != 3:
+        if self.foes and len(bands) != 3:
             self.fail("camps", "need foes for beginners (to 5), the middle (to 9) and the strong")
 
     def battles(self):
@@ -103,6 +103,10 @@ class Checker(story.Checker):
         most = {key: max(fight["rewards"].get(key) or 0 for fight in shipped if fight["kind"] == "battle")
                 for key in ("coins", "job_xp", "wheel_coins")}
         doors = {door["fight"]: door for door in self.doors}
+        taken = {*self.npc_ids, *self.bodies}
+        for door in self.doors:
+            if door["guid"] in taken:
+                self.fail(f"door {door['guid']}", "has the number of somebody who stands in the world")
         for fight in self.fights:
             where = f"fight {fight['id']}"
             self.in_range(where, "small", fight["id"])

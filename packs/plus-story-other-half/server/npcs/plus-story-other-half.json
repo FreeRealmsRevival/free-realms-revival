@@ -1,0 +1,1372 @@
+{
+ "schema_version": 1,
+ "records": [
+  {
+   "npc_id": 9790200001,
+   "name": "Penny Inkwell",
+   "name_string_id": 7480002,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 1292,
+   "position": [
+    -1403,
+    -27.75,
+    358
+   ],
+   "heading": 0.6,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480003,
+   "quest_ids_given": [
+    4120001,
+    4120002
+   ],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "until_completed": 4120002
+   }
+  },
+  {
+   "npc_id": 9790200002,
+   "name": "Penny Inkwell",
+   "name_string_id": 7480002,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 1292,
+   "position": [
+    -1304,
+    -14.9,
+    340
+   ],
+   "heading": 1.6,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480004,
+   "quest_ids_given": [
+    4120004,
+    4120005,
+    4120007,
+    4120019,
+    4120021,
+    4120022,
+    4120023,
+    4120030
+   ],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120002
+   }
+  },
+  {
+   "npc_id": 9790200003,
+   "name": "Nobody",
+   "name_string_id": 7480005,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 490,
+   "position": [
+    -1300,
+    -14.9,
+    343
+   ],
+   "heading": 3.1,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480006,
+   "quest_ids_given": [
+    4120003,
+    4120006,
+    4120020,
+    4120024,
+    4120025
+   ],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ]
+  },
+  {
+   "npc_id": 9790200004,
+   "name": "Tally",
+   "name_string_id": 7480007,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 4201,
+   "position": [
+    -1190,
+    4.5,
+    400
+   ],
+   "heading": 0,
+   "scale": 0.7,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480008,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "quest": 4120003,
+    "objectives": [
+     3
+    ]
+   }
+  },
+  {
+   "npc_id": 9790200005,
+   "name": "Tally",
+   "name_string_id": 7480007,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 4201,
+   "position": [
+    -1094,
+    5.5,
+    419
+   ],
+   "heading": 0,
+   "scale": 0.7,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480009,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "quest": 4120004,
+    "objectives": [
+     1
+    ]
+   }
+  },
+  {
+   "npc_id": 9790200006,
+   "name": "Tally",
+   "name_string_id": 7480007,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 4201,
+   "position": [
+    -1115,
+    4.12,
+    299
+   ],
+   "heading": 0,
+   "scale": 0.7,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480009,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "quest": 4120004,
+    "objectives": [
+     2
+    ]
+   }
+  },
+  {
+   "npc_id": 9790200007,
+   "name": "Tally",
+   "name_string_id": 7480007,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 4201,
+   "position": [
+    -1209,
+    -14.6,
+    445
+   ],
+   "heading": 0,
+   "scale": 0.7,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480009,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "quest": 4120004,
+    "objectives": [
+     3
+    ]
+   }
+  },
+  {
+   "npc_id": 9790200008,
+   "name": "Tally",
+   "name_string_id": 7480007,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 4201,
+   "position": [
+    -1298,
+    -15.0,
+    336.5
+   ],
+   "heading": 0,
+   "scale": 0.7,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480009,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "quest": 4120004,
+    "objectives": [
+     4
+    ]
+   }
+  },
+  {
+   "npc_id": 9790200009,
+   "name": "Corporal Mumble",
+   "name_string_id": 7480010,
+   "zone": "Briarwood",
+   "zone_id": 2,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 65,
+   "position": [
+    42,
+    -31.3,
+    2808
+   ],
+   "heading": 2.5,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480011,
+   "quest_ids_given": [
+    4120008,
+    4120009,
+    4120010,
+    4120011,
+    4120012,
+    4120013,
+    4120026,
+    4120027,
+    4120028,
+    4120029
+   ],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ]
+  },
+  {
+   "npc_id": 9790200010,
+   "name": "Voice Behind the Seal",
+   "name_string_id": 7480015,
+   "zone": "Briarwood",
+   "zone_id": 2,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 3965,
+   "position": [
+    -30,
+    -3.3,
+    2892
+   ],
+   "heading": 0.8,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480016,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120009
+   }
+  },
+  {
+   "npc_id": 9790200011,
+   "name": "Grandma Ladle",
+   "name_string_id": 7480022,
+   "zone": "Snowhill",
+   "zone_id": 13,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 24,
+   "position": [
+    59,
+    24.0,
+    350
+   ],
+   "heading": 1.2,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480023,
+   "quest_ids_given": [
+    4120014
+   ],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "until_completed": 4120025
+   }
+  },
+  {
+   "npc_id": 9790200012,
+   "name": "Peck Quickstamp",
+   "name_string_id": 7480024,
+   "zone": "Merry Vale",
+   "zone_id": 9,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 442,
+   "position": [
+    -1120,
+    -39.9,
+    -420
+   ],
+   "heading": 0.6,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480025,
+   "quest_ids_given": [
+    4120015
+   ],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "until_completed": 4120025
+   }
+  },
+  {
+   "npc_id": 9790200013,
+   "name": "Hedda Hayward",
+   "name_string_id": 7480026,
+   "zone": "Snowhill",
+   "zone_id": 13,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 826,
+   "position": [
+    -70,
+    11.0,
+    225
+   ],
+   "heading": 2.4,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480027,
+   "quest_ids_given": [
+    4120016
+   ],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "until_completed": 4120025
+   }
+  },
+  {
+   "npc_id": 9790200014,
+   "name": "Captain Barnacle Bess",
+   "name_string_id": 7480028,
+   "zone": "Seaside",
+   "zone_id": 11,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 2116,
+   "position": [
+    -560,
+    5.4,
+    -1130
+   ],
+   "heading": 1.0,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480029,
+   "quest_ids_given": [
+    4120017
+   ],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "until_completed": 4120025
+   }
+  },
+  {
+   "npc_id": 9790200015,
+   "name": "Dumdum Drubbawug",
+   "name_string_id": 7480030,
+   "zone": "Wugachug",
+   "zone_id": 15,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 221,
+   "position": [
+    54,
+    24.8,
+    -414
+   ],
+   "heading": 0.4,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480031,
+   "quest_ids_given": [
+    4120018
+   ],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "until_completed": 4120025
+   }
+  },
+  {
+   "npc_id": 9790200016,
+   "name": "Mister Nap",
+   "name_string_id": 7480033,
+   "zone": "Merry Vale",
+   "zone_id": 9,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 32,
+   "position": [
+    -1133,
+    -40.0,
+    -409
+   ],
+   "heading": 0,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480034,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "quest": 4120015,
+    "objectives": [
+     1
+    ]
+   }
+  },
+  {
+   "npc_id": 9790200017,
+   "name": "Miss Fidget",
+   "name_string_id": 7480035,
+   "zone": "Merry Vale",
+   "zone_id": 9,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 41,
+   "position": [
+    -1150,
+    -37.5,
+    -430
+   ],
+   "heading": 0,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480036,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "quest": 4120015,
+    "objectives": [
+     2
+    ]
+   }
+  },
+  {
+   "npc_id": 9790200018,
+   "name": "The Angry Parcel's Owner",
+   "name_string_id": 7480037,
+   "zone": "Merry Vale",
+   "zone_id": 9,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 443,
+   "position": [
+    -1179,
+    -34.95,
+    -434
+   ],
+   "heading": 0,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480038,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "quest": 4120015,
+    "objectives": [
+     3
+    ]
+   }
+  },
+  {
+   "npc_id": 9790200025,
+   "name": "Tally",
+   "name_string_id": 7480007,
+   "zone": "Wilds",
+   "zone_id": 16,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 4201,
+   "position": [
+    -921,
+    4.4,
+    400
+   ],
+   "heading": 4.7,
+   "scale": 0.7,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480041,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "quest": 4120021,
+    "objectives": [
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "npc_id": 9790200026,
+   "name": "Tally",
+   "name_string_id": 7480007,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 4201,
+   "position": [
+    -1306,
+    -14.9,
+    342
+   ],
+   "heading": 1.6,
+   "scale": 0.7,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480042,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120021,
+    "until_completed": 4120023
+   }
+  },
+  {
+   "npc_id": 9790200027,
+   "name": "Polite Door",
+   "name_string_id": 7480043,
+   "zone": "Blackspore",
+   "zone_id": 1,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 3934,
+   "position": [
+    -2160,
+    -33.65,
+    1003
+   ],
+   "heading": 2.0,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480044,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120022
+   }
+  },
+  {
+   "npc_id": 9790200030,
+   "name": "Grandma Ladle",
+   "name_string_id": 7480022,
+   "zone": "Briarwood",
+   "zone_id": 2,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 24,
+   "position": [
+    62,
+    -30.2,
+    2812
+   ],
+   "heading": 0.6,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480046,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120025,
+    "until_completed": 4120029
+   }
+  },
+  {
+   "npc_id": 9790200031,
+   "name": "Peck Quickstamp",
+   "name_string_id": 7480024,
+   "zone": "Briarwood",
+   "zone_id": 2,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 442,
+   "position": [
+    60,
+    -30.3,
+    2816
+   ],
+   "heading": 0.6,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480047,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120025,
+    "until_completed": 4120029
+   }
+  },
+  {
+   "npc_id": 9790200032,
+   "name": "Hedda Hayward",
+   "name_string_id": 7480026,
+   "zone": "Briarwood",
+   "zone_id": 2,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 826,
+   "position": [
+    44,
+    -30.4,
+    2829
+   ],
+   "heading": 2.0,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480048,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120025,
+    "until_completed": 4120029
+   }
+  },
+  {
+   "npc_id": 9790200033,
+   "name": "Captain Barnacle Bess",
+   "name_string_id": 7480028,
+   "zone": "Briarwood",
+   "zone_id": 2,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 2116,
+   "position": [
+    45,
+    -30.0,
+    2832
+   ],
+   "heading": 2.0,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480049,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120025,
+    "until_completed": 4120029
+   }
+  },
+  {
+   "npc_id": 9790200034,
+   "name": "Dumdum Drubbawug",
+   "name_string_id": 7480030,
+   "zone": "Briarwood",
+   "zone_id": 2,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 221,
+   "position": [
+    64,
+    -30.0,
+    2820
+   ],
+   "heading": 1.0,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480050,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120025,
+    "until_completed": 4120029
+   }
+  },
+  {
+   "npc_id": 9790200035,
+   "name": "Tally",
+   "name_string_id": 7480007,
+   "zone": "Briarwood",
+   "zone_id": 2,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 4201,
+   "position": [
+    50,
+    -30.15,
+    2829
+   ],
+   "heading": 1.0,
+   "scale": 0.7,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480051,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120025,
+    "until_completed": 4120029
+   }
+  },
+  {
+   "npc_id": 9790200036,
+   "name": "Queen Valerian",
+   "name_string_id": 7480052,
+   "zone": "Briarwood",
+   "zone_id": 2,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 400,
+   "position": [
+    56,
+    -30.4,
+    2822
+   ],
+   "heading": 4.0,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480053,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "quest": 4120029,
+    "objectives": [
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "npc_id": 9790200037,
+   "name": "Tally",
+   "name_string_id": 7480007,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 4201,
+   "position": [
+    -1306,
+    -14.9,
+    342
+   ],
+   "heading": 1.6,
+   "scale": 0.7,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480054,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120029
+   }
+  },
+  {
+   "npc_id": 9790200038,
+   "name": "First Birthday Cake",
+   "name_string_id": 7480055,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 2090,
+   "position": [
+    -1300,
+    -14.88,
+    335.5
+   ],
+   "heading": 0,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480056,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120029
+   }
+  },
+  {
+   "npc_id": 9790200040,
+   "name": "Grandma Ladle",
+   "name_string_id": 7480022,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 24,
+   "position": [
+    -1296,
+    -14.95,
+    335
+   ],
+   "heading": 5.4,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480057,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120029
+   }
+  },
+  {
+   "npc_id": 9790200041,
+   "name": "Peck Quickstamp",
+   "name_string_id": 7480024,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 442,
+   "position": [
+    -1295,
+    -15.0,
+    338.5
+   ],
+   "heading": 4.9,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480058,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120029
+   }
+  },
+  {
+   "npc_id": 9790200042,
+   "name": "Hedda Hayward",
+   "name_string_id": 7480026,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 826,
+   "position": [
+    -1295,
+    -14.95,
+    332
+   ],
+   "heading": 5.6,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480059,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120029
+   }
+  },
+  {
+   "npc_id": 9790200043,
+   "name": "Captain Barnacle Bess",
+   "name_string_id": 7480028,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 2116,
+   "position": [
+    -1305,
+    -14.8,
+    334
+   ],
+   "heading": 0.8,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480060,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120029
+   }
+  },
+  {
+   "npc_id": 9790200044,
+   "name": "Dumdum Drubbawug",
+   "name_string_id": 7480030,
+   "zone": "Sanctuary",
+   "zone_id": 10,
+   "roles": [
+    "quest_giver"
+   ],
+   "model_id": 221,
+   "position": [
+    -1310,
+    -14.9,
+    340
+   ],
+   "heading": 1.6,
+   "scale": 1.0,
+   "placement": "reference_data",
+   "placement_source": "plus-story",
+   "placement_confidence": "low",
+   "position_reason": "(R) Chosen by us; on the ground, clear of walls and other people by the server's own terrain files.",
+   "greeting_string_id": 7480061,
+   "quest_ids_given": [],
+   "quests_given": [],
+   "quests_accepted": [],
+   "vendor_stock": null,
+   "services": [],
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Other Half: a new story by this project, not part of the original game."
+    }
+   ],
+   "quest_gate": {
+    "after_completed": 4120029
+   }
+  }
+ ]
+}

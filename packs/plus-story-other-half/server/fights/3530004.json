@@ -1,0 +1,548 @@
+{
+ "schema_version": 1,
+ "id": 3530004,
+ "kind": "battle",
+ "title_id": 7485033,
+ "description_id": 7485034,
+ "icon_id": 39242,
+ "difficulty": 2,
+ "entry": {
+  "min_combat_level": 0,
+  "quest_ids": [
+   4120024
+  ],
+  "starter": {
+   "definition": "eleven",
+   "at": [
+    -2149,
+    -33.5,
+    992
+   ],
+   "roam": 0
+  }
+ },
+ "place": {
+  "zone": 1249,
+  "arena": "bs_random_encounter_01",
+  "arrive": [
+   161,
+   4.1,
+   131
+  ],
+  "heading": [
+   -0.64,
+   0,
+   0.77
+  ],
+  "exit_door": [
+   140,
+   3.62,
+   153
+  ]
+ },
+ "rules": {
+  "knockouts": 10,
+  "group_max": 4,
+  "time_limit_s": 0,
+  "retry": true,
+  "score": {
+   "per_enemy": 300,
+   "per_knockout_left": 25000,
+   "knockout_penalty": 5000,
+   "quick_value": 100000,
+   "quick_loss_per_s": 500
+  },
+  "alone_damage_percent": 48
+ },
+ "kinds": {
+  "eleven": {
+   "definition_id": 3530401,
+   "name": "Number Eleven",
+   "name_id": 7480045,
+   "model_id": 3933,
+   "rank": "boss",
+   "boss": true,
+   "max_health": 12000,
+   "scale": 1.2,
+   "behaviour": {
+    "notice": 60,
+    "chase_limit": 60,
+    "move_speed": 4.0,
+    "stance": {
+     "move": "chase",
+     "attack": "melee"
+    },
+    "rules": [
+     {
+      "id": "hello",
+      "when": {
+       "spawned": {
+        "after_ms": 600
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7485026,
+         "how": "bubble"
+        }
+       }
+      ]
+     },
+     {
+      "id": "slam",
+      "when": {
+       "every": {
+        "ms": 12000,
+        "first_ms": 6000
+       }
+      },
+      "if": [
+       {
+        "target_within": 9
+       }
+      ],
+      "do": [
+       {
+        "telegraph": {
+         "say": {
+          "text_id": 7485027,
+          "how": "red"
+         },
+         "ms": 1900,
+         "attack": "half_stamp"
+        }
+       }
+      ]
+     },
+     {
+      "id": "copies",
+      "when": {
+       "health_below": {
+        "pct": 70
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7485028,
+         "how": "bubble"
+        }
+       },
+       {
+        "signal": {
+         "name": "copies"
+        }
+       }
+      ]
+     },
+     {
+      "id": "copies_again",
+      "when": {
+       "health_below": {
+        "pct": 35
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7485029,
+         "how": "bubble"
+        }
+       },
+       {
+        "signal": {
+         "name": "copies_again"
+        }
+       }
+      ]
+     },
+     {
+      "id": "over",
+      "when": {
+       "died": {}
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7485030,
+         "how": "bubble"
+        }
+       },
+       {
+        "yield": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "copy": {
+   "definition_id": 3530402,
+   "name": "Number Eleven",
+   "name_id": 7480045,
+   "model_id": 3970,
+   "rank": "minion",
+   "tags": [
+    "copies"
+   ],
+   "behaviour": {
+    "notice": 60,
+    "chase_limit": 60,
+    "move_speed": 3.8,
+    "stance": {
+     "move": "chase",
+     "attack": "melee"
+    }
+   }
+  }
+ },
+ "actors": {
+  "boss": {
+   "definition": "eleven",
+   "at": [
+    118,
+    3.2,
+    160
+   ],
+   "heading": 2.2,
+   "boss": true,
+   "protection": {
+    "tag": "copies",
+    "damage_percent": 0,
+    "effect": 15523
+   }
+  }
+ },
+ "points": {
+  "round": [
+   [
+    122,
+    3.0,
+    165
+   ],
+   [
+    113,
+    2.9,
+    157
+   ],
+   [
+    124,
+    3.2,
+    156
+   ]
+  ]
+ },
+ "waves": [
+  {
+   "id": "one",
+   "when": {
+    "signal": {
+     "name": "copies"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "copy",
+     "count": 2,
+     "at": "round"
+    }
+   ]
+  },
+  {
+   "id": "two",
+   "when": {
+    "signal": {
+     "name": "copies_again"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "copy",
+     "count": 3,
+     "at": "round"
+    }
+   ]
+  }
+ ],
+ "objectives": [
+  {
+   "id": "boss",
+   "kind": "defeat",
+   "text_id": 7485031,
+   "target": {
+    "actor": "boss"
+   },
+   "primary": true
+  }
+ ],
+ "script": [
+  {
+   "id": "which",
+   "when": {
+    "signal": {
+     "name": "copies"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "say": {
+      "text_id": 7485032,
+      "how": "notice_yellow"
+     }
+    }
+   ]
+  }
+ ],
+ "rewards": {
+  "coins": 25,
+  "job_xp": 50,
+  "wheel": [
+   {
+    "item_id": 75104,
+    "name_id": 131988,
+    "icon_id": 3100,
+    "job": 2
+   },
+   {
+    "item_id": 76240,
+    "name_id": 133248,
+    "icon_id": 2492,
+    "job": 2
+   },
+   {
+    "item_id": 75388,
+    "name_id": 131132,
+    "icon_id": 1201,
+    "job": 2
+   },
+   {
+    "item_id": 75411,
+    "name_id": 131155,
+    "icon_id": 3717,
+    "job": 2
+   },
+   {
+    "item_id": 378,
+    "name_id": 2404,
+    "icon_id": 2131,
+    "quantity": 37,
+    "job": 2
+   },
+   {
+    "item_id": 2173,
+    "name_id": 422909,
+    "icon_id": 730,
+    "job": 2
+   },
+   {
+    "item_id": 75074,
+    "name_id": 131958,
+    "icon_id": 3149,
+    "job": 11
+   },
+   {
+    "item_id": 76110,
+    "name_id": 133118,
+    "icon_id": 2357,
+    "job": 11
+   },
+   {
+    "item_id": 75323,
+    "name_id": 131067,
+    "icon_id": 1201,
+    "job": 11
+   },
+   {
+    "item_id": 75346,
+    "name_id": 131090,
+    "icon_id": 3717,
+    "job": 11
+   },
+   {
+    "item_id": 378,
+    "name_id": 2404,
+    "icon_id": 2131,
+    "quantity": 37,
+    "job": 11
+   },
+   {
+    "item_id": 2173,
+    "name_id": 422909,
+    "icon_id": 730,
+    "job": 11
+   },
+   {
+    "item_id": 75164,
+    "name_id": 132048,
+    "icon_id": 3162,
+    "job": 12
+   },
+   {
+    "item_id": 76429,
+    "name_id": 133437,
+    "icon_id": 5041,
+    "job": 12
+   },
+   {
+    "item_id": 75518,
+    "name_id": 131262,
+    "icon_id": 1201,
+    "job": 12
+   },
+   {
+    "item_id": 75541,
+    "name_id": 131285,
+    "icon_id": 3717,
+    "job": 12
+   },
+   {
+    "item_id": 378,
+    "name_id": 2404,
+    "icon_id": 2131,
+    "quantity": 37,
+    "job": 12
+   },
+   {
+    "item_id": 2173,
+    "name_id": 422909,
+    "icon_id": 730,
+    "job": 12
+   },
+   {
+    "item_id": 75134,
+    "name_id": 132018,
+    "icon_id": 3127,
+    "job": 32
+   },
+   {
+    "item_id": 76350,
+    "name_id": 133358,
+    "icon_id": 2520,
+    "job": 32
+   },
+   {
+    "item_id": 75453,
+    "name_id": 131197,
+    "icon_id": 1201,
+    "job": 32
+   },
+   {
+    "item_id": 75476,
+    "name_id": 131220,
+    "icon_id": 3717,
+    "job": 32
+   },
+   {
+    "item_id": 378,
+    "name_id": 2404,
+    "icon_id": 2131,
+    "quantity": 37,
+    "job": 32
+   },
+   {
+    "item_id": 2173,
+    "name_id": 422909,
+    "icon_id": 730,
+    "job": 32
+   },
+   {
+    "item_id": 75014,
+    "name_id": 131898,
+    "icon_id": 3105,
+    "job": 35
+   },
+   {
+    "item_id": 75764,
+    "name_id": 132772,
+    "icon_id": 2389,
+    "job": 35
+   },
+   {
+    "item_id": 75193,
+    "name_id": 130937,
+    "icon_id": 1201,
+    "job": 35
+   },
+   {
+    "item_id": 75216,
+    "name_id": 130960,
+    "icon_id": 3717,
+    "job": 35
+   },
+   {
+    "item_id": 378,
+    "name_id": 2404,
+    "icon_id": 2131,
+    "quantity": 37,
+    "job": 35
+   },
+   {
+    "item_id": 2173,
+    "name_id": 422909,
+    "icon_id": 730,
+    "job": 35
+   },
+   {
+    "item_id": 75044,
+    "name_id": 131928,
+    "icon_id": 3128,
+    "job": 43
+   },
+   {
+    "item_id": 75885,
+    "name_id": 132893,
+    "icon_id": 4982,
+    "job": 43
+   },
+   {
+    "item_id": 75258,
+    "name_id": 131002,
+    "icon_id": 1201,
+    "job": 43
+   },
+   {
+    "item_id": 75281,
+    "name_id": 131025,
+    "icon_id": 3717,
+    "job": 43
+   },
+   {
+    "item_id": 378,
+    "name_id": 2404,
+    "icon_id": 2131,
+    "quantity": 37,
+    "job": 43
+   },
+   {
+    "item_id": 2173,
+    "name_id": 422909,
+    "icon_id": 730,
+    "job": 43
+   },
+   {
+    "item_id": 378,
+    "name_id": 2404,
+    "icon_id": 2131,
+    "quantity": 37
+   },
+   {
+    "item_id": 2173,
+    "name_id": 422909,
+    "icon_id": 730
+   }
+  ],
+  "drops": []
+ },
+ "source": [
+  {
+   "kind": "reconstructed",
+   "evidence": "(R) The Other Half: a new story by this project, not part of the original game. Waves, boss, texts and rewards are ours; coins and experience stay within the shipped battles' own range."
+  }
+ ]
+}

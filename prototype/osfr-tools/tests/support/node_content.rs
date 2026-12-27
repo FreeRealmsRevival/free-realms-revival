@@ -6,7 +6,9 @@ use osfr_tools::harvest_nodes::{GatheringNodes, NodeActor};
 use std::path::{Path, PathBuf};
 
 pub fn content_dir() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content")
+    // A test of a mod starts itself again on the world with the mod in it.
+    std::env::var_os("OSFR_TEST_CONTENT").map(PathBuf::from)
+        .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content"))
 }
 
 /// The shipped node tables (`data/content`), read through the production loader.

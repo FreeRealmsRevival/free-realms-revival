@@ -21,8 +21,13 @@ from content_check import jenkins_lookup2  # noqa: E402
 
 TOOLS = Path(__file__).resolve().parents[1] / "prototype" / "osfr-tools" / "data"
 CONTENT = TOOLS / "content"
-RANGES = {"text": (7300000, 7499999), "small": (3512000, 3514999), "quest": (4110000, 4119999),
-          "npc": (9790100000, 9790199999)}
+STRETCHES = {  # the numbers each story pack keeps to
+    "plus-story-littlest-seed": {"text": (7300000, 7399999), "small": (3512000, 3514999), "quest": (4110000, 4119999),
+                                 "npc": (9790100000, 9790199999)},
+    "plus-story-other-half": {"text": (7400000, 7499999), "small": (3530000, 3539999), "quest": (4120000, 4129999),
+                              "npc": (9790200000, 9790299999)},
+}
+RANGES = {}
 # Mod format 2 (prototype/osfr-tools/src/mods.rs and mods/basics.rs hold a pack to the same numbers).
 MAX_STORY_BYTES = 4 << 20  # quests, NPCs and jobs.json of one pack, apart from the world's own
 MAX_TEXTS, MAX_LETTERS, MAX_TEXT_BYTES = 5000, 1000, 1 << 20
@@ -36,7 +41,8 @@ MAX_LINES, MAX_CHOICES, MAX_DEPTH = 16, 5, 2  # quest_dialogue.rs
 MAX_ANSWER, MAX_LINE, MAX_BODY, MAX_LABEL, MAX_GOAL = 26, 420, 534, 49, 60
 MAX_SENTENCE = 25  # (R) words; for readers of ten years
 MAX_ENEMY_LEVEL = 5  # (R) a level 1 Brawler has 500 health and needs about three blows
-MAX_LEG = 2600  # (R) metres in a straight line from one step to the next; five and a half minutes on foot
+MAX_LEG = 2600  # (R) metres in a straight line from one step to the next; five and a half minutes on foot. Further needs a word about the map
+IN_SIGHT = 12  # (R) metres; a giver this near is not absent when the next offer opens
 QUEST_FIELDS = {
     "id", "title_string_id", "giver_npc_id", "prerequisite_quest_ids", "prerequisite_any_quest_ids",
     "excludes_quest_ids", "min_level", "job", "members_only", "enabled", "live_event", "repeatable", "repeat_hours",
@@ -70,6 +76,7 @@ def records(folder):
 class Checker:
     def __init__(self, pack, client, show=False):
         self.show = show
+        RANGES.update(STRETCHES.get(read(pack / "mod.json")["id"], {}))
         self.pack, self.client, self.errors, self.used = pack, client, [], set()
         self.text = {int(k): v for k, v in read(pack / "text" / "en_us.json").items()}
         self.quests, self.npcs = records(pack / "server" / "quests"), records(pack / "server" / "npcs")
@@ -88,6 +95,8 @@ class Checker:
             kind = self.enemies.get(camp["definition"])
             self.in_field[kind] = max(self.in_field.get(kind, 0), camp["level"])
             self.camp_places.setdefault(kind, []).extend(bodies[m] for m in camp.get("members", []) if m in bodies)
+        doors = pack / "server" / "entrances.json"
+        self.doors = read(doors)["entrances"] if doors.exists() else []
         self.minigames = self.open_games()
         self.tricks = [(model["adr"].split("_")[0], {trick["id"] for trick in model.get("tricks", [])})
                        for model in read(CONTENT / "pets.json")["models"]]
@@ -246,28 +255,40 @@ class Checker:
             elif can != {species for species, tricks in self.tricks if tricks} and not all(re.search(rf"\b{species}\b", text) for species in can):
                 self.fail(where, f"only some pets have this trick, and the goal does not say so: {sorted(can)}")
 
-    def compass(self, where, text_id, giver):
-        """A direction in a text must fit the map: 'south of X' is seen from X, any other from the place named first or from the giver."""
+    def compass(self, where, text_id, giver, legs=()):
+        """A direction in a text must fit the map: 'south of X' is seen from X, any other from the place named first or from the giver.
+        Without a place of the map it must fit one of the `legs`, the walks from step to step that the text can mean."""
         for sentence in re.split(r"(?<=[.!?])\s", self.text.get(text_id, "")):
             for word in re.findall(rf"\b({'|'.join(sorted(WINDS, key=len, reverse=True))})\b", sentence.lower()):
                 named = [name for name in MAP if name in sentence]
                 start = next((name for name in named if f"{word} of {name}" in sentence), None)
                 target = next((name for name in named if name != start), None)
+                if not target and any(self.off(word, *leg) <= 45 for leg in legs):
+                    continue
                 if not target:
                     self.fail(where, f"says {word}, but names no place that is on the checker's map: {sentence[:70]!r}")
                     continue
                 here = MAP[start] if start else giver
                 north, east = MAP[target][0] - here[0], MAP[target][1] - here[1]
-                off = abs((math.degrees(math.atan2(east, north)) - 45 * WINDS.index(word) + 180) % 360 - 180)
-                if off > 30:
+                if self.off(word, here, MAP[target]) > 30:
                     real = WINDS[round(math.degrees(math.atan2(east, north)) / 45) % 8]
                     self.fail(where, f"says {word}, but {target} is {real}")
+
+    @staticmethod
+    def off(word, here, there):
+        """Degrees between a compass word and the way from here to there."""
+        way = math.degrees(math.atan2(there[1] - here[1], there[0] - here[0]))
+        return abs((way - 45 * WINDS.index(word) + 180) % 360 - 180)
 
     def together(self, first, second, done_before):
         """Whether two people with these gates can stand in the world at the same time."""
         for one, other in ((first, second), (second, first)):
             end, start = one.get("until_completed"), other.get("after_completed", other.get("quest"))
             if end and start and (start == end or end in done_before(start)):
+                return False
+            if one.get("quest") and one.get("quest") == other.get("quest") and not {*one["objectives"]} & {*other["objectives"]}:
+                return False
+            if one.get("quest") and other.get("quest") and one["quest"] in done_before(other["quest"]):
                 return False
             if "quest" in one and other.get("after_completed") and (
                     other["after_completed"] == one["quest"] or one["quest"] in done_before(other["after_completed"])):
@@ -382,7 +403,7 @@ class Checker:
                     self.fail(f"quest {quest['id']}", f"npc {npc} is not there for it")
                 if "after_completed" in gate and gate["after_completed"] not in done_before(quest["id"]):
                     self.fail(f"quest {quest['id']}", f"npc {npc} may not have come yet")
-                if "until_completed" in gate and (quest.get("repeatable") or quest["id"] not in done_before(gate["until_completed"])):
+                if "until_completed" in gate and (quest.get("repeatable") or quest["id"] not in {gate["until_completed"], *done_before(gate["until_completed"])}):
                     self.fail(f"quest {quest['id']}", f"npc {npc} may already have left")
         self.two_places(done_before)
         self.next_offer(done_before)
@@ -394,6 +415,9 @@ class Checker:
             last = quest["objectives"][-1].get("npc_id") if quest["objectives"] else None
             for other in self.quests if last != quest["giver_npc_id"] else []:
                 if other["giver_npc_id"] != quest["giver_npc_id"] or other is quest or other["id"] in done_before(quest["id"]):
+                    continue
+                ends = [self.npc_ids.get(npc, {}).get("position") for npc in (last, quest["giver_npc_id"])]
+                if all(ends) and math.dist(*ends) < IN_SIGHT:
                     continue
                 if not any(quest["id"] in done_before(need) for need in done_before(other["id"])):
                     self.fail(f"quest {quest['id']}", f"ends at npc {last}, but quest {other['id']} of its absent giver may open there")
@@ -419,6 +443,8 @@ class Checker:
                 spots.append(self.npc_ids.get(goal["npc_id"], {}).get("position"))
             elif "position" in goal:
                 spots.append(goal["position"])
+            elif goal["kind"] == "complete_dungeon":
+                spots += [door["at"] for door in self.doors if door["fight"] == goal["encounter_id"]]
             elif goal["kind"] == "collect_node":
                 spots += [s["position"] for s in self.nodes["spawns"] if pools.get(s["pool_key"]) == goal["node_type"]][:1]
             elif goal["kind"] == "defeat":
@@ -431,10 +457,13 @@ class Checker:
         for quest in self.quests:
             where = f"quest {quest['id']}"
             if spots := [(spot[0], spot[2]) for spot in self.places(quest)]:
-                self.compass(where, quest["intro_text_string_id"], spots[0])
-                self.compass(where, quest["end_text_string_id"], spots[-1])
+                walks = list(zip(spots, spots[1:])) + [(spots[0], spot) for spot in spots[1:]]
+                self.compass(where, quest["intro_text_string_id"], spots[0], walks)
+                self.compass(where, quest["end_text_string_id"], spots[-1], [
+                    (spots[-1], (place[0], place[2])) for other in self.quests if quest["id"] in other["prerequisite_quest_ids"]
+                    for place in self.places(other)[:1]])
                 for goal in quest["objectives"]:
-                    self.compass(where, goal["text_string_id"], spots[0])
+                    self.compass(where, goal["text_string_id"], spots[0], walks)
                     here = self.npc_ids.get(goal.get("npc_id"), {}).get("position")
                     for text_id in re.findall(r'"text_id": (\d+)', json.dumps(goal.get("lines", []))):
                         self.compass(where, int(text_id), (here[0], here[2]) if here else spots[0])
@@ -462,12 +491,12 @@ class Checker:
                     self.leg(where, self.npc_ids[last]["position"], self.npc_ids[quest["giver_npc_id"]]["position"])
             spots = self.places(quest)
             for start, stop in zip(spots, spots[1:]):
-                self.leg(where, start, stop)
+                self.leg(where, start, stop, re.search(r"\bmap\b", self.text.get(quest["intro_text_string_id"], "")))
 
-    def leg(self, where, start, stop):
+    def leg(self, where, start, stop, told=False):
         metres = round(math.dist(start[::2], stop[::2]))
         self.legs.append((metres, where))
-        if metres > MAX_LEG:
+        if metres > MAX_LEG and not told:
             self.fail(where, f"{metres} metres from one step to the next")
 
     def run(self):
