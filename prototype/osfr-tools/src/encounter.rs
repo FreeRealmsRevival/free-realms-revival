@@ -198,8 +198,9 @@ pub struct EncounterState {
     pub player_health: u32,
     pub rewarded: BTreeSet<u32>,
     pub next_instance_id: i32,
-    /// Team dungeons cleared, with the day of the last one (`director::team`).
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    /// Team dungeons cleared, with the day of the last one. Releases up to 0.7.4 refuse a save
+    /// with a field they do not know here, so it is saved as a note (`director::team::stow`).
+    #[serde(default, skip_serializing)]
     pub team_clears: BTreeMap<u32, director::team::Clears>,
 }
 

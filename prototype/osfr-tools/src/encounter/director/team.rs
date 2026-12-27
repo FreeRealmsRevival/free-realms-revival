@@ -10,6 +10,7 @@
 //! a room and to load the same actors again.
 use super::fight::*;
 use super::*;
+use crate::gameplay::GameplayState;
 
 /// From the fall of the last player to the room's new start: time to read what happened.
 const WIPE_MS: u64 = 4_000;
@@ -334,6 +335,30 @@ pub struct Clears {
 
 /// (R) So many different ones a day pay in full; a save stays small.
 const MOST_TAKEN: usize = 200;
+
+/// The note among the achievement counters that holds a character's clears in the save.
+const NOTE: &str = "team_clears:";
+
+/// Before a save: today's clears become one note (`ProgressionExtrasState::notes`). The counter
+/// has no room for them, so all of it is in the key.
+pub(crate) fn stow(game: &mut GameplayState) {
+    let Some(encounter) = &game.encounter else { return };
+    let clears: BTreeMap<_, _> = encounter.team_clears.iter().filter(|(_, clears)| clears.day == today()).collect();
+    if !clears.is_empty() && let Ok(clears) = serde_json::to_string(&clears) {
+        game.progression_extras.get_or_insert_default().notes().insert(NOTE.to_string() + &clears, 1);
+    }
+}
+
+/// After a load: the note goes back into the state. One that cannot be read stays where it is.
+pub(crate) fn unstow(game: &mut GameplayState) {
+    let (Some(encounter), Some(extras)) = (&mut game.encounter, &mut game.progression_extras) else { return };
+    extras.notes().retain(|key, _| {
+        let clears = key.strip_prefix(NOTE).and_then(|note| serde_json::from_str::<BTreeMap<u32, Clears>>(note).ok());
+        let read = clears.is_some();
+        encounter.team_clears.extend(clears.into_iter().flatten());
+        !read
+    });
+}
 
 fn today() -> u64 {
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);

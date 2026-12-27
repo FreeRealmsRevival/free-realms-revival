@@ -358,3 +358,53 @@ fn save_over_a_damaged_file_recovers_from_the_last_good_backup_first() {
         .any(|entry| fs::read(entry.path()).unwrap() == damaged));
     fs::remove_dir_all(dir).unwrap();
 }
+
+/// Releases up to 0.7.4 refuse a save with a field they do not know in the battle state, and
+/// keep a counter they do not know. So the clears of team dungeons are saved as one such counter.
+#[test]
+fn team_clears_keep_no_character_out_of_an_older_release() {
+    let dir = std::env::temp_dir().join(format!("osfr-store-clears-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let path = dir.join("state.json");
+    let read = || serde_json::from_slice::<serde_json::Value>(&fs::read(&path).unwrap()).unwrap();
+    let notes = |file: &serde_json::Value| {
+        let counters = file["gameplay"]["progression_extras"]["achievements"]["counters"].as_object().cloned();
+        counters.unwrap_or_default().into_iter().filter(|(key, _)| key.starts_with("team_clears:")).collect::<Vec<_>>()
+    };
+    let mut file: serde_json::Value =
+        serde_json::from_str(include_str!("fixtures/save_schema/current-v2.json")).unwrap();
+    let known: Vec<String> = file["gameplay"]["encounter"].as_object().unwrap().keys().cloned().collect();
+    let today = std::time::UNIX_EPOCH.elapsed().unwrap().as_secs() / 86_400;
+    // As a test build before this change wrote them: one of today, one of last week.
+    file["gameplay"]["encounter"]["team_clears"] = serde_json::json!({
+        "3540001": {"day": today, "count": 2}, "3540011": {"day": today - 7, "count": 1}});
+    fs::write(&path, serde_json::to_vec(&file).unwrap()).unwrap();
+
+    let mut held = load_or_create(&path, initial()).unwrap();
+    for _ in 0..2 {
+        save(&path, &held).unwrap();
+        let file = read();
+        let mut keys: Vec<_> = file["gameplay"]["encounter"].as_object().unwrap().keys().cloned().collect();
+        keys.retain(|key| !known.contains(key));
+        assert!(keys.is_empty(), "an older release does not know {keys:?}");
+        let notes = notes(&file);
+        assert_eq!(notes.len(), 1, "one note, also after the second save");
+        assert!(notes[0].0.contains("3540001") && !notes[0].0.contains("3540011"), "only today's count");
+        assert!(notes[0].1.as_u64().unwrap() <= 10_000_000, "0.7.4 refuses a larger counter");
+        held = load_or_create(&path, initial()).unwrap();
+        let state = held.gameplay.as_ref().unwrap();
+        let clears = &state.encounter.as_ref().unwrap().team_clears;
+        assert_eq!(serde_json::to_value(clears).unwrap(), serde_json::json!({"3540001": {"day": today, "count": 2}}));
+        let extras = serde_json::to_string(&state.progression_extras).unwrap();
+        assert!(!extras.contains("team_clears:"), "the note is taken out when it is read");
+    }
+
+    // A note this server cannot read is not lost.
+    let mut file = read();
+    file["gameplay"]["progression_extras"]["achievements"]["counters"] = serde_json::json!({"team_clears:later": 1});
+    fs::write(&path, serde_json::to_vec(&file).unwrap()).unwrap();
+    let held = load_or_create(&path, initial()).unwrap();
+    save(&path, &held).unwrap();
+    assert_eq!(notes(&read()).len(), 1);
+    fs::remove_dir_all(dir).unwrap();
+}

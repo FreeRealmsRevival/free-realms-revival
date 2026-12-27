@@ -1767,6 +1767,14 @@ pub struct ProgressionExtrasState {
     pub collections: CollectionLedger,
 }
 
+impl ProgressionExtrasState {
+    /// The achievement counters. Every release since 0.7.0 passes a key that it does not know
+    /// through its save, so newer state that must survive an older release is written here.
+    pub(crate) fn notes(&mut self) -> &mut BTreeMap<String, u32> {
+        &mut self.achievements.counters
+    }
+}
+
 #[derive(Clone, Default)]
 pub struct ProgressionOutcome {
     /// False when another gameplay route owns the request.

@@ -296,10 +296,8 @@ Do not go back to an older version while a restore is unfinished: its `restore` 
 
 **Going back from 0.8.0 to 0.7.3 or older:**
 
-- A server older than 0.8.0 can't load a character who has won a team dungeon. To go back, use the copy of the world
-  from before the update.
-- Before you start an older `freerealms-server`, delete the lines `team_dungeons` and `team_size` from `server.conf`.
-  An older version refuses to start with them.
+Before you start an older `freerealms-server`, delete the lines `team_dungeons` and `team_size` from `server.conf`.
+An older version refuses to start with them.
 
 ## Bring your launcher world along (Windows)
 
