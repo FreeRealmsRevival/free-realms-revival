@@ -5917,7 +5917,7 @@
       ],
       "heading": 1.46,
       "max_health": 100,
-      "damage": 7,
+      "damage": 4,
       "boss": false,
       "level": 1,
       "quest_ids": [
@@ -5956,7 +5956,7 @@
       ],
       "heading": 0.9,
       "max_health": 100,
-      "damage": 7,
+      "damage": 4,
       "boss": false,
       "level": 1,
       "quest_ids": [
@@ -5995,7 +5995,7 @@
       ],
       "heading": -0.1,
       "max_health": 100,
-      "damage": 7,
+      "damage": 4,
       "boss": false,
       "level": 1,
       "quest_ids": [
@@ -6034,7 +6034,7 @@
       ],
       "heading": 0.23,
       "max_health": 100,
-      "damage": 7,
+      "damage": 4,
       "boss": false,
       "level": 1,
       "quest_ids": [
@@ -6073,7 +6073,7 @@
       ],
       "heading": -0.05,
       "max_health": 100,
-      "damage": 7,
+      "damage": 4,
       "boss": false,
       "level": 1,
       "quest_ids": [
@@ -6112,7 +6112,7 @@
       ],
       "heading": -0.82,
       "max_health": 100,
-      "damage": 7,
+      "damage": 4,
       "boss": false,
       "level": 1,
       "quest_ids": [
@@ -6151,7 +6151,7 @@
       ],
       "heading": 0.4,
       "max_health": 130,
-      "damage": 8,
+      "damage": 3,
       "boss": false,
       "level": 2,
       "quest_ids": [
@@ -6186,7 +6186,7 @@
       ],
       "heading": 1.0,
       "max_health": 130,
-      "damage": 8,
+      "damage": 3,
       "boss": false,
       "level": 2,
       "quest_ids": [
@@ -6221,7 +6221,7 @@
       ],
       "heading": 1.9,
       "max_health": 130,
-      "damage": 8,
+      "damage": 3,
       "boss": false,
       "level": 2,
       "quest_ids": [
@@ -6256,7 +6256,7 @@
       ],
       "heading": -0.8,
       "max_health": 130,
-      "damage": 8,
+      "damage": 3,
       "boss": false,
       "level": 2,
       "quest_ids": [
@@ -6291,7 +6291,7 @@
       ],
       "heading": -1.4,
       "max_health": 130,
-      "damage": 8,
+      "damage": 3,
       "boss": false,
       "level": 2,
       "quest_ids": [
@@ -6326,7 +6326,7 @@
       ],
       "heading": -2.0,
       "max_health": 130,
-      "damage": 8,
+      "damage": 3,
       "boss": false,
       "level": 2,
       "quest_ids": [
@@ -6361,7 +6361,7 @@
       ],
       "heading": 0.2,
       "max_health": 420,
-      "damage": 10,
+      "damage": 8,
       "boss": false,
       "level": 3,
       "quest_ids": [
