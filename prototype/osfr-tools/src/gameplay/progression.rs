@@ -833,4 +833,37 @@ mod tests {
         assert_eq!(game.progression_extras.state(), saved);
         assert!(!login.replies.iter().any(|p| p.starts_with(&[150, 0, 3, 0])));
     }
+
+    /// The Southern Wilds and Seaside rows opened after the quests: who finished them before gets
+    /// the rows at the next login, once.
+    #[test]
+    fn quests_finished_before_their_achievement_opened_count_at_login() {
+        use crate::quest_engine::{CharacterEligibility, QuestEngine, QuestProgress, QuestStatus};
+
+        let mut game = game();
+        let content = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        let load = |saved| {
+            QuestEngine::from_split_content(&content, 1, CharacterEligibility::default(), saved).unwrap()
+        };
+        let mut saved = load(None).state().clone();
+        let books = [(1005, 3_958_791..=3_958_814), (1042, 3_958_727..=3_958_737)];
+        for id in books.iter().flat_map(|(_, quests)| quests.clone().skip(1)) {
+            saved.quests.insert(id, QuestProgress { status: QuestStatus::Completed, counts: Vec::new() });
+        }
+        game.npc_quests = Some(load(Some(saved.clone())));
+        game.sync_achievement_at_login(&mut Outcome::default()).unwrap();
+        for number in [244, 245, 246, 247, 1004, 1041] {
+            assert!(done(&game, number), "row {number}");
+        }
+        for (book, quests) in books {
+            assert!(!done(&game, book), "book {book} misses one quest");
+            saved.quests.insert(*quests.start(), QuestProgress { status: QuestStatus::Completed, counts: Vec::new() });
+            game.npc_quests = Some(load(Some(saved.clone())));
+            game.sync_achievement_at_login(&mut Outcome::default()).unwrap();
+            assert!(done(&game, book), "book {book}");
+        }
+        let mut again = Outcome::default();
+        game.sync_achievement_at_login(&mut again).unwrap();
+        assert!(!again.replies.iter().any(|p| p.starts_with(&[150, 0, 3, 0])));
+    }
 }
