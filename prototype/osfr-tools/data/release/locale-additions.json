@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "locale": "en_US",
- "notice": "Text our server shows that the stock client locale lacks (opening objective labels; the town mailbox's Read mail, text id 6100101). The launcher adds these rows to the player's own locale; row hash = Jenkins lookup2 of \"Global.Text.<id>\"; rc-0136 quest offer lines the stock locale lacks, from the wiki (R), text ids 6200001 and up); the words of the admin's wheel, text ids 7900000 to 7900015 (player_gm_menu.rs); the story so far, told by a book and by Nana Yarnwell in Sanctuary, text ids 6310000 and up (R).",
+ "notice": "Text our server shows that the stock client locale lacks (opening objective labels; the town mailbox's Read mail, text id 6100101). The launcher adds these rows to the player's own locale; row hash = Jenkins lookup2 of \"Global.Text.<id>\"; rc-0136 quest offer lines the stock locale lacks, from the wiki (R), text ids 6200001 and up); the words of the admin's wheel, text ids 7900000 to 7900015 (player_gm_menu.rs).",
  "rows": [
   {
    "hash": 1639127,
@@ -62,11 +62,6 @@
    "hash": 27463137,
    "tag": "ucdt",
    "text": "Bandage first, brave face second. That's what Dad always told me."
-  },
-  {
-   "hash": 27549825,
-   "tag": "ucdt",
-   "text": "The old King and Queen had two daughters. Valerian is our Queen, here in Sanctuary. Lavender was sent away. She took half of the Heartseed with her to Briarwood, and there she calls herself Darkthorne.<br><br>Everybody says that Darkthorne is the bad one. But who told them so?"
   },
   {
    "hash": 29378454,
@@ -412,11 +407,6 @@
    "hash": 183125927,
    "tag": "ucdt",
    "text": "Coach says I kick too hard. The moon had it coming."
-  },
-  {
-   "hash": 186808558,
-   "tag": "ucdt",
-   "text": "Where can I play this?"
   },
   {
    "hash": 192996683,
@@ -869,11 +859,6 @@
    "text": "I'll race you to that rock. I'll even give you a head start. No, two!"
   },
   {
-   "hash": 418891767,
-   "tag": "ucdt",
-   "text": "The Gloam came back! Their Overlord attacked Darkthorne in the caverns of Briarwood. She threw her pupil to safety, all the way to Farnum's Farm. Then she locked the Overlord away.<br><br>But he called out that he had the Heartseed. And it is true, dear: Darkthorne's half is gone."
-  },
-  {
    "hash": 419055609,
    "tag": "ucdt",
    "text": "This is no way to treat a guest. You wouldn't have a sandwich, would you?"
@@ -957,11 +942,6 @@
    "hash": 459611293,
    "tag": "ucdt",
    "text": "Grrr... pardon me. Hungry stomach, hungry wolf. Same noise."
-  },
-  {
-   "hash": 459928380,
-   "tag": "ucdt",
-   "text": "The sick Queen (this tells the end!)"
   },
   {
    "hash": 460746407,
@@ -1122,11 +1102,6 @@
    "hash": 515043345,
    "tag": "ucdt",
    "text": "There's a tavern under my feet and a sky over my head. A wizard needs little more."
-  },
-  {
-   "hash": 515384876,
-   "tag": "ucdt",
-   "text": "Long ago, a secret club in Sacred Grove wanted to tell everybody how to live. It was called the Gloam Council. It built a machine that bound all magic, and all joy with it. People went on working, with empty eyes.<br><br>A few heroes broke the machine. They knew that they would not come back, and nobody wrote down their names. The blast wiped the whole land clean. We call that day the Unbinding."
   },
   {
    "hash": 522926462,
@@ -2164,11 +2139,6 @@
    "text": "I used to hit cars for a living. Now I pass them. It's cheaper on the paint."
   },
   {
-   "hash": 986172703,
-   "tag": "ucdt",
-   "text": "A necromancer in the Wilds. A kraken and ghost ninjas at Seaside. And in Wugachug, a harpy who dressed up as a queen and put a spell into the soda!<br><br>They looked like many small troubles. But behind every one of them stood the Gloam."
-  },
-  {
    "hash": 996175167,
    "tag": "ucdt",
    "text": "I bit my tongue. Twice! These things don't come with instructions."
@@ -2382,11 +2352,6 @@
    "hash": 1088059438,
    "tag": "ucdt",
    "text": "This stage has heard every song there is and creaks along with half of them."
-  },
-  {
-   "hash": 1089579025,
-   "tag": "ucdt",
-   "text": "The glade and the bikers"
   },
   {
    "hash": 1090122780,
@@ -3999,11 +3964,6 @@
    "text": "I can't stand the thought of the <font color='#D9781A'>Gloam</font> having control over a Freewheeler! Go back to our <font color='#D9781A'>base camp</font> and talk to Gus. He always knows what to do in a bind."
   },
   {
-   "hash": 1791330898,
-   "tag": "ucdt",
-   "text": "Nana Yarnwell"
-  },
-  {
    "hash": 1791401808,
    "tag": "ucdt",
    "text": "Wumpig delivers! Maybe not today, but Wumpig delivers."
@@ -4784,11 +4744,6 @@
    "text": "Even a changeling can grow tired of masks."
   },
   {
-   "hash": 2078533254,
-   "tag": "ucdt",
-   "text": "Trouble everywhere"
-  },
-  {
    "hash": 2078610132,
    "tag": "ucdt",
    "text": "Boss want supper, crew want supper, stage want sweeping. Bizzie is BUSY!"
@@ -5197,11 +5152,6 @@
    "hash": 2259337105,
    "tag": "ucdt",
    "text": "Stand on the warpstone, hold your breath, and mind your ears popping."
-  },
-  {
-   "hash": 2263202408,
-   "tag": "ucdt",
-   "text": "How does it go on?"
   },
   {
    "hash": 2264318074,
@@ -5627,11 +5577,6 @@
    "hash": 2493032297,
    "tag": "ucdt",
    "text": "First race is all nerves. Second race is all grins."
-  },
-  {
-   "hash": 2494667816,
-   "tag": "ucdt",
-   "text": "The Story So Far"
   },
   {
    "hash": 2497776968,
@@ -6424,11 +6369,6 @@
    "text": "I've had many apprentices. Only one broke my heart."
   },
   {
-   "hash": 2881189176,
-   "tag": "ucdt",
-   "text": "Queen Valerian fell ill. Her adviser Geoffrey blamed Darkthorne, and sent a young hero to find the proof.<br><br>The hero found something else. Geoffrey had poisoned the old King and Queen, and now he was poisoning Valerian! Darkthorne gave the hero the cure. There was a fight in the throne room, and Geoffrey lost it. Both sisters are alive."
-  },
-  {
    "hash": 2881198246,
    "tag": "ucdt",
    "text": "Yum in name, yum in pot! Yumtumlot not fancy, but plate always come back empty."
@@ -6557,11 +6497,6 @@
    "hash": 2929654167,
    "tag": "ucdt",
    "text": "I'm not scared of the dark. I'm scared of what my brothers do in it."
-  },
-  {
-   "hash": 2929943373,
-   "tag": "ucdt",
-   "text": "Much later, the pixie queen Ayani came up from her cave. She saw an empty land, and she cried. Where her tears fell, plants began to grow.<br><br>She was buried at the Lake of Tears. From her grave grew the World Tree, and below the tree lay a glowing seed: the Heartseed."
   },
   {
    "hash": 2929974535,
@@ -7119,16 +7054,6 @@
    "text": "A camp without a plan is just people eating outdoors."
   },
   {
-   "hash": 3191417922,
-   "tag": "ucdt",
-   "text": "<b>The sick Queen:</b> talk to Geoffrey, up the hill north of here. All those quests are called Chapter 1.<br><br><b>The glade:</b> look for Captain Sunspark in Shrouded Glade.<br><br><b>The bikers:</b> find Dorn Geargrinder there, when the glade is free.<br><br>Some of them wait until you have finished other quests. Your map shows the way."
-  },
-  {
-   "hash": 3193317931,
-   "tag": "ucdt",
-   "text": "A thick book with short pages. Which one would you like to read?"
-  },
-  {
    "hash": 3196129397,
    "tag": "ucdt",
    "text": "Mugwopp says Smoggo's too bold. Smoggo says Mugwopp's too comfy."
@@ -7432,11 +7357,6 @@
    "hash": 3345939167,
    "tag": "ucdt",
    "text": "I came for the race and stayed for the pie. Don't tell the drivers."
-  },
-  {
-   "hash": 3347214218,
-   "tag": "ucdt",
-   "text": "The tree and the seed"
   },
   {
    "hash": 3347334136,
@@ -7997,11 +7917,6 @@
    "hash": 3564791430,
    "tag": "ucdt",
    "text": "Top o' the everything to ye! Chance's hat is green, Chance's gold is hid."
-  },
-  {
-   "hash": 3565744895,
-   "tag": "ucdt",
-   "text": "Sit down, dear! The book tells you how it began. I tell you how it goes on."
   },
   {
    "hash": 3568218693,
@@ -8699,11 +8614,6 @@
    "text": "Everybody shouts and nobody listens. Welcome to Freewheeler politics."
   },
   {
-   "hash": 3880076723,
-   "tag": "ucdt",
-   "text": "The Gloam took Shrouded Glade. Druids and biker dwarves won it back together, and Gus Geargrinder gave his life for it.<br><br>While the good bikers were away, a gang called the Skullz stole their home in Sunstone Valley. So they had to win that back, too. It was very loud."
-  },
-  {
    "hash": 3882092479,
    "tag": "ucdt",
    "text": "That's a steep climb with no wheels under you. My boots want a word with me."
@@ -9159,11 +9069,6 @@
    "text": "Why did the traveler cross the desert? He didn't bring water. Not a joke. Bring water."
   },
   {
-   "hash": 4011535038,
-   "tag": "ucdt",
-   "text": "Two sisters"
-  },
-  {
    "hash": 4012184316,
    "tag": "ucdt",
    "text": "If it isn't a pirate ship, then what goes \"clonk\" when you hit it?"
@@ -9422,11 +9327,6 @@
    "hash": 4116952964,
    "tag": "ucdt",
    "text": "You did not hear squeaking from that crate."
-  },
-  {
-   "hash": 4117639071,
-   "tag": "ucdt",
-   "text": "How it all began"
   },
   {
    "hash": 4117823450,

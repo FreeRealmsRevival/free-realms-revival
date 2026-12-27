@@ -517,6 +517,9 @@ class Checker:
                 self.fail(where, "is already in the world")
             self.say(where, npc["name_string_id"], MAX_LABEL)
             self.say(where, npc["greeting_string_id"])
+            for topic in npc.get("explainer_topics", []):
+                self.say(where, topic["label_string_id"], MAX_LABEL)
+                self.say(where, topic["body_string_id"])
             if self.text.get(npc["name_string_id"]) != npc["name"]:
                 self.fail(where, "name and name text differ")
             given = {q["id"] for q in self.quests if q["giver_npc_id"] == npc["npc_id"]}

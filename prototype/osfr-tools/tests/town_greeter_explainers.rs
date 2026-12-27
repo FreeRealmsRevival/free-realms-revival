@@ -542,30 +542,3 @@ fn an_npc_without_explainer_rows_keeps_the_plain_dialogue() {
         blank.npc_id
     );
 }
-
-/// (R) The Story So Far: a book and a storyteller in Sanctuary retell the original story. The
-/// words are ours, so each one needs its row in the launcher's locale additions.
-#[test]
-fn the_story_so_far_has_four_pages_at_the_book_and_at_the_storyteller() {
-    let additions: serde_json::Value = serde_json::from_slice(
-        &std::fs::read(content_dir().join("../release/locale-additions.json")).unwrap()).unwrap();
-    let ours: BTreeSet<u64> = additions["rows"].as_array().unwrap().iter()
-        .map(|row| row["hash"].as_u64().unwrap()).collect();
-    for npc_id in [9_600_001_000, 9_600_001_001] {
-        let file = "sanctuary_story_recap.json";
-        let record = npc_record(file, npc_id);
-        let id = |value: &serde_json::Value| u32::try_from(value.as_u64().unwrap()).unwrap();
-        let topics: Vec<(u32, u32)> = record["explainer_topics"].as_array().unwrap().iter()
-            .map(|topic| (id(&topic["label_string_id"]), id(&topic["body_string_id"]))).collect();
-        assert_eq!(topics.len(), 4, "NPC {npc_id}");
-        let teller = Greeter { file, npc_id, name: "The Story So Far", greeting: id(&record["greeting_string_id"]),
-            offer: None, topics: Box::leak(topics.into_boxed_slice()) };
-        for text in teller.topics.iter().flat_map(|topic| [topic.0, topic.1]).chain([teller.greeting, id(&record["name_string_id"])]) {
-            assert!(ours.contains(&u64::from(locale_hash(text as i32))), "text {text} has no row");
-        }
-        let mut game = new_game();
-        let dialogue = talk(&mut game, &teller);
-        assert_eq!(dialogue.initial_dwords[0], teller.greeting);
-        assert_eq!(dialogue.choices, expected_rows(&teller), "NPC {npc_id}: the pages, then Goodbye");
-    }
-}

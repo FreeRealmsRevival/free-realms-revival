@@ -76,7 +76,8 @@ def line(t, said, answer=None):
     return row
 
 
-def person(number, name, model, at, heading, greeting, zone=("Sanctuary", 10), gate=None, scale=1.0):
+def person(number, name, model, at, heading, greeting, zone=("Sanctuary", 10), gate=None, scale=1.0, pages=()):
+    """`pages`: (button, text) of what this person explains to everybody."""
     row = {
         "npc_id": PERSON + base + number, "name": name, "name_string_id": label(name), "zone": zone[0], "zone_id": zone[1],
         "roles": ["quest_giver"], "model_id": model, "position": at, "heading": heading, "scale": scale,
@@ -87,6 +88,8 @@ def person(number, name, model, at, heading, greeting, zone=("Sanctuary", 10), g
     }
     if gate:
         row["quest_gate"] = {key: QUEST + base + value if key != "objectives" else value for key, value in gate.items()}
+    if pages:
+        row["explainer_topics"] = [{"label_string_id": names(button), "body_string_id": names(page)} for button, page in pages]
     people.append(row)
     return row["npc_id"]
 

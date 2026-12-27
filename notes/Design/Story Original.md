@@ -74,10 +74,9 @@ Checked in the data on 24 December 2026 (base `b0b6122c`), and again for the fir
 
 ## Told in the game
 
-A book, "The Story So Far", and Nana Yarnwell beside it, on the way to the palace in Sanctuary, tell this page in eight short
-ones (`data/content/npcs/sanctuary_story_recap.json`, texts 6310000 and up in `data/release/locale-additions.json`). (R)
-
-What happens next is our own story: [[Story The Other Half]].
+With the optional expansion The Unfinished Tales, a book, "The Story So Far", and Nana Yarnwell beside it, on the way to the
+palace in Sanctuary, tell this page in eight short ones (`packs/plus-expansion-unfinished-tales/source/tale0.py`). (R)
+The expansion also carries on what the original left open.
 
 ## Sources
 

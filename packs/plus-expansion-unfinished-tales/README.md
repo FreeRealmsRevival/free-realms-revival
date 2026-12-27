@@ -5,6 +5,7 @@ is off until somebody turns it on, and nothing in the original changes. Every qu
 
 | Tale | Begins after | Where | Level | Quests | Battle |
 | --- | --- | --- | --- | --- | --- |
+| 0 The Story So Far | nothing | Sanctuary | any | none: a book and Nana Yarnwell retell the original | none |
 | 4 Come Back Later | "Dead Ends" (Iliya, Blackspore) | Blackspore, the Isle of Tears, Stillwater | 13 and up | 4120401 to 4120405 | Bring Iliya |
 
 Each tale stands alone and can be finished alone. Answers change words, never the way. `source/tale4.py` says which
