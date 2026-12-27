@@ -44971,6 +44971,10 @@
         ],
         "position": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 103915, 391655: Captain Stalwart in the Royal Palace."
+          },
+          {
             "kind": "reconstructed",
             "evidence": "(R) The place in the hall and the pixie guard body are chosen."
           }
@@ -45280,6 +45284,10 @@
         ],
         "position": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          },
+          {
             "kind": "reconstructed",
             "evidence": "(R) The place in the hall and the pixie guard body are chosen."
           }
@@ -45588,6 +45596,10 @@
           }
         ],
         "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391562: the oath as a loyal guard says it; 391430: guards around the Royal Palace."
+          },
           {
             "kind": "reconstructed",
             "evidence": "(R) The place in the hall and the pixie guard body are chosen."
@@ -45900,6 +45912,10 @@
           }
         ],
         "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391567, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          },
           {
             "kind": "reconstructed",
             "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
@@ -46219,6 +46235,10 @@
         ],
         "position": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 391569, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          },
+          {
             "kind": "reconstructed",
             "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
           }
@@ -46536,6 +46556,10 @@
           }
         ],
         "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391572, 391603, 391605, 391607: three disloyal guards, him, her and him, are relieved from their posts."
+          },
           {
             "kind": "reconstructed",
             "evidence": "(R) The place in the hall and the pixie guard body are chosen. Stands there until the player has dismissed the guards."
@@ -46858,6 +46882,10 @@
         ],
         "position": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 391620: around a bridge to the southeast of Sanctuary."
+          },
+          {
             "kind": "reconstructed",
             "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
           }
@@ -47178,6 +47206,10 @@
           }
         ],
         "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391622: around the road near Queensfields."
+          },
           {
             "kind": "reconstructed",
             "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
@@ -47500,6 +47532,10 @@
         ],
         "position": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 391627: on the road southwest of Sanctuary."
+          },
+          {
             "kind": "reconstructed",
             "evidence": "(R) The spot in that area is chosen; drawn only while the player is to find this recruit."
           }
@@ -47817,6 +47853,10 @@
           }
         ],
         "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          },
           {
             "kind": "reconstructed",
             "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
@@ -48136,6 +48176,10 @@
         ],
         "position": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          },
+          {
             "kind": "reconstructed",
             "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
           }
@@ -48454,6 +48498,10 @@
         ],
         "position": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 391615: they are all standing at attention."
+          },
+          {
             "kind": "reconstructed",
             "evidence": "(R) Takes the post of a dismissed guard once the player has brought the recruits."
           }
@@ -48769,6 +48817,10 @@
         ],
         "position": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 10084, 391649: the human ambassador near the Town Hall."
+          },
+          {
             "kind": "reconstructed",
             "evidence": "(R) The body of spawn 100000002439 in npc_spawns_extra.json, which stood there before."
           }
@@ -49077,6 +49129,10 @@
           }
         ],
         "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 15427, 391653: the fairy ambassador near the Town Hall."
+          },
           {
             "kind": "reconstructed",
             "evidence": "(R) The body of spawn 100000002438 in npc_spawns_extra.json, which stood there before."
@@ -49389,6 +49445,10 @@
           }
         ],
         "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391107, 391116, 391130: he moves to the palace as the royal food tester."
+          },
           {
             "kind": "reconstructed",
             "evidence": "(R) The place in the hall is chosen; there only once he is hired."
