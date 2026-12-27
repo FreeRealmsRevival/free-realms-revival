@@ -5,8 +5,8 @@ use super::*;
 use osfr_tools::account_store::AccountStore;
 use osfr_tools::moderation::unix_now;
 
-/// How long a farewell is resent after the session has ended (R). The client no longer
-/// acknowledges anything then, and one lost datagram must not leave it in a frozen world.
+/// How long a farewell is resent after the session has ended (R): one lost datagram must not leave the
+/// client in a frozen world. A client that was behind has to acknowledge the earlier packets first.
 const PARTING_MS: u64 = 1_000;
 
 /// How long a kick waits for a client that is still loading (R). Its box needs the world (00904560 returns
@@ -93,13 +93,33 @@ impl Server {
     pub(super) fn flush_parting(&mut self) {
         let now_ms = self.start.elapsed().as_millis() as u64;
         let socket = &self.socket;
-        self.parting.retain_mut(|(until, session)| now_ms < *until && session.flush(socket, now_ms).is_ok());
+        self.parting.retain_mut(|(until, session)| {
+            now_ms < *until && !session.sender.is_idle() && session.flush(socket, now_ms).is_ok()
+        });
+    }
+
+    /// Takes the acknowledgements of a client that is being told goodbye; nothing else it sends counts any more.
+    pub(super) fn parting_answers(&mut self, peer: SocketAddr, wire: &[u8]) -> bool {
+        let Some((_, session)) = self.parting.iter_mut().find(|(_, session)| session.peer == peer) else {
+            return false;
+        };
+        for packet in decode_controls(&session.codec, wire).unwrap_or_default() {
+            if matches!(packet.opcode, CUMULATIVE_ACK | SELECTIVE_ACK) {
+                let _ = session.sender.acknowledge(&packet); // An old or a damaged one changes nothing.
+            }
+        }
+        true
     }
 
     /// The server stops after this: finish the farewells first.
     pub(super) fn finish_parting(&mut self) {
+        let mut buffer = [0; 65_535];
         while !self.parting.is_empty() {
             std::thread::sleep(Duration::from_millis(20));
+            for _ in 0..tick_stats::INPUT_BATCH {
+                let Ok(Some((length, peer))) = tick_stats::recv_datagram(&self.socket, &mut buffer, false) else { break };
+                self.parting_answers(peer, &buffer[..length]);
+            }
             self.flush_parting();
         }
     }

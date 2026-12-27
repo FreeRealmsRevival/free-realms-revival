@@ -3255,7 +3255,7 @@ impl Server {
                                 }
                             }
                         }
-                    } else {
+                    } else if !self.parting_answers(peer, wire) {
                         self.pace.strays += 1;
                     }
                 }
@@ -4058,6 +4058,8 @@ impl Server {
             });
             if saved.is_err() {
                 fault("save");
+                // Also when the save broke off inside: `end_closed` asks this before it calls anything saved.
+                session.fault.get_or_insert_with(|| save_failure::marked(io::Error::other("the save broke off")));
                 // A broken disk must not grow a retry queue without bound or
                 // strand other owners in the world. Report any overflow at shutdown.
                 if let Some(pose) = failed_pose

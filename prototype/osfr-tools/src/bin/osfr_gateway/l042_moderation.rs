@@ -627,8 +627,6 @@ fn ban_kicks_only_the_target() {
     assert_eq!(files.audit().len(), rows + 1);
 }
 
-/// A player whose spare slot holds a look-alike of their own name ("Quill Zed" "Vox" and
-/// "Quill" "Zed Vox") is still one target: sanctions are per account.
 /// "Your progress is saved" is said only to a player whose character is on disk.
 #[test]
 fn a_closing_host_says_whether_the_save_worked() {
@@ -655,6 +653,49 @@ fn a_closing_host_says_whether_the_save_worked() {
     assert!(rig.server.parting.is_empty());
 }
 
+/// A client that was behind first has to say what it got; the farewell waits behind that.
+#[test]
+fn a_parting_client_can_still_acknowledge() {
+    if !super::super::tests::test_support::bin_test_target("l042") {
+        return;
+    }
+    let files = Files::new("behind");
+    let mut rig = Rig::new(&files);
+    let [mo, pip] = [MO, PIP].map(|index| rig.join(index).unwrap());
+    // More than the sender lets out before it hears of the first ones.
+    for _ in 0..60 {
+        let session = rig.server.sessions.get_mut(&pip).unwrap();
+        session.queue_shared_message(&wrap_application(&[0; 400])).unwrap();
+    }
+    rig.server.sessions.get_mut(&pip).unwrap().kicked = true;
+    test_support::step(&mut rig.server).unwrap();
+    assert!(!rig.server.parting_answers(mo.peer, &[0, 21, 1]), "still playing");
+    assert!(rig.server.parting_answers(pip.peer, &[0, 21, 1]), "damaged, and ignored");
+    let deadline = Instant::now() + Duration::from_secs(20);
+    let mut told = Vec::new();
+    while !rig.server.parting[0].1.sender.is_idle() {
+        assert!(Instant::now() < deadline, "the farewell never came");
+        std::thread::sleep(Duration::from_millis(5));
+        let now = rig.now();
+        let session = &mut rig.server.parting[0].1;
+        let receiver = rig.receivers.get_mut(&pip).unwrap();
+        for wire in session.sender.poll(now).unwrap() {
+            let packet = session.codec.decode(&wire).unwrap();
+            if matches!(packet.opcode, RELIABLE_DATA | RELIABLE_FRAGMENT) {
+                told.extend(receiver.receive(&packet).unwrap().messages);
+            }
+        }
+        let last = receiver.next_sequence().wrapping_sub(1).to_be_bytes();
+        let ack = session.codec.encode(CUMULATIVE_ACK, &last).unwrap();
+        assert!(rig.server.parting_answers(pip.peer, &ack));
+    }
+    assert!(told.last().unwrap().ends_with(b"The host removed you."));
+    rig.server.flush_parting();
+    assert!(rig.server.parting.is_empty(), "heard, so not said again");
+}
+
+/// A player whose spare slot holds a look-alike of their own name ("Quill Zed" "Vox" and
+/// "Quill" "Zed Vox") is still one target: sanctions are per account.
 #[test]
 fn one_accounts_look_alike_names_stay_mutable_kickable_and_bannable() {
     if !super::super::tests::test_support::bin_test_target("l042") {
