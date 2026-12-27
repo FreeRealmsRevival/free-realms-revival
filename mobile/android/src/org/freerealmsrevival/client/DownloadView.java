@@ -206,8 +206,8 @@ final class DownloadView extends Panel {
     private void copy() {
         copying = true;
         show("I have the files", "Connect this " + device() + " to your computer with a cable and choose file transfer. Copy the client "
-                + "and server folders of your own installed game here:\n\nAndroid/data/" + getContext().getPackageName() + "/files",
-                List.of(), null, 400, button("Back", false, this::back), button("Look for them", true, () -> {
+                + "and server folders from your installed game here:\n\nAndroid/data/" + getContext().getPackageName() + "/files",
+                List.of(), null, 400, button("Back", false, this::back), button("Check again", true, () -> {
                     if (brought(own)) {
                         reason();
                         if (why == Words.Why.LACKS || why == Words.Why.FOREIGN) {
@@ -217,7 +217,7 @@ final class DownloadView extends Panel {
                             done.brought();
                         }
                     }
-                    else words("I have the files", "The client and server folders are not there yet. Copy both into\n\nAndroid/data/"
+                    else words("I have the files", "We can't find the client and server folders yet. Copy both into\n\nAndroid/data/"
                             + getContext().getPackageName() + "/files");
                 }));
     }

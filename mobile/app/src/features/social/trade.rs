@@ -42,7 +42,7 @@ impl Side {
     fn title(&self, who: &str) -> String {
         match self.items.len() + usize::from(self.coins > 0) {
             0 | 1 => format!("{who}:"),
-            many => format!("{who} these {many} things:"),
+            many => format!("{who} these {many} items:"),
         }
     }
 }
@@ -190,7 +190,7 @@ impl Trade {
         for request in social::ask_trade(game.me(), guid) {
             game.send(&request);
         }
-        let what = if gift { "They have to say yes before you can give them something." } else { "They have to say yes first." };
+        let what = if gift { "They need to say yes before you can give them something." } else { "They need to say yes first." };
         game.say(format!("You asked {} to trade. {what}", star(name)));
     }
 
@@ -219,12 +219,12 @@ impl Trade {
     pub fn status(&mut self, code: u8) -> &'static str {
         self.gift_for = None;
         match code {
-            1 => "The other player stopped the trade. Nothing was traded.",
-            2 => "The other player has left. Nothing was traded.",
-            3 | 4 => "Something on the table was no longer there. Nothing was traded.",
-            6 => "The trade is done.",
-            9 | 10 => "There is no room for so many of one thing. Nothing was traded.",
-            _ => "The trade has ended. Nothing was traded.",
+            1 => "The other player canceled the trade. Nothing was traded.",
+            2 => "The other player left. Nothing was traded.",
+            3 | 4 => "An item in the trade is no longer there. Nothing was traded.",
+            6 => "Trade complete!",
+            9 | 10 => "There isn't room for that many of one item. Nothing was traded.",
+            _ => "The trade ended. Nothing was traded.",
         }
     }
 
@@ -243,9 +243,9 @@ impl Trade {
             game.send(&social::cancel_trade(deal.session));
             game.say(if deal.said_yes {
                 // The yes and this cross on the way; the server's next line says which came first.
-                "You left the trade after your yes. If the other player said yes too, it is done."
+                "You left after saying yes. If the other player said yes too, the trade went through."
             } else {
-                "You stopped the trade. Nothing was traded."
+                "You canceled the trade. Nothing was traded."
             });
         }
         *self = Self::default();
@@ -263,16 +263,16 @@ impl Trade {
             // The time to look begins when there is something to see.
             deal.changed = 0.0;
         }
-        const UNCLEAR: &str = "The server has not said yet what everything here is. You cannot agree before it does.";
+        const UNCLEAR: &str = "Some items are still loading. You can agree once they're all here.";
         // Both are ready: nothing but the last question, about exactly these offers.
         if let Some(wait) = deal.wait() {
             let mut foot = body.bottom(ROW);
             body.bottom(GAP);
             let last = match (deal.said_yes, wait > 0.0) {
-                (true, _) => format!("Waiting for {name} to say yes too."),
+                (true, _) => format!("Waiting for {name} to say yes."),
                 _ if !clear => UNCLEAR.into(),
-                (_, true) => format!("Read it once more. You can say yes in {:.0} s.", wait.ceil()),
-                _ => "Is this right? After your yes it cannot be undone.".into(),
+                (_, true) => format!("Take one more look. You can say yes in {:.0} s.", wait.ceil()),
+                _ => "Is this right? You can't undo it after you say yes.".into(),
             };
             let line = body.bottom(ui.measure(body.size().x, &last));
             ui.paragraph(line, if clear { FAINT } else { GOLD }, &last);
@@ -288,7 +288,7 @@ impl Trade {
             }
             ui.line(body.top(22.0), Face::Bold, TEXT, GOLD, &deal.theirs.title("You get"), 0.0);
             if deal.theirs.is_empty() {
-                let nothing = if deal.gift { "Nothing. A gift cannot be taken back." } else { "NOTHING. This cannot be taken back." };
+                let nothing = if deal.gift { "Nothing. You can't take back a gift." } else { "NOTHING. You can't undo this." };
                 ui.paragraph(body, GOLD, nothing);
             } else {
                 side(ui, "social.last.theirs", body, &deal.theirs, items, |_| {});
@@ -311,7 +311,7 @@ impl Trade {
             let done = ui.entry("social.amount", row.left(140.0), text, "Number", 9, (Entry::Number, TEXT));
             row.left(GAP);
             let count = text.trim().parse().ok().filter(|count| (1..=most).contains(count));
-            let put = ui.main_if(count.is_some(), row.left(150.0), "Put on the table") || done;
+            let put = ui.main_if(count.is_some(), row.left(150.0), "Add to trade") || done;
             row.left(GAP);
             let back = ui.button(row.left(110.0), "Go back");
             if let (Some(count), true) = (count, put) {
@@ -325,7 +325,7 @@ impl Trade {
         let mut foot = body.bottom(ROW);
         body.bottom(GAP);
         if self.adding {
-            ui.text(body.top(24.0), WHITE, "What do you want to put on the table?");
+            ui.text(body.top(24.0), WHITE, "What do you want to trade?");
             // The server takes nothing that is worn, rented or bound to its owner.
             let worn = |id: i32| items.jobs.values().any(|job| job.worn.values().any(|one| *one == id));
             let free = items.stacks.values().filter(|stack| {
@@ -335,7 +335,7 @@ impl Trade {
             let mut free: Vec<_> = free.map(|stack| (items.name(stack.item), stack)).collect();
             free.sort_by(|a, b| (&a.0, a.1.id).cmp(&(&b.0, b.1.id)));
             if free.is_empty() {
-                ui.paragraph(body, FAINT, "You have nothing in your bag that can be traded.");
+                ui.paragraph(body, FAINT, "You don't have anything to trade.");
             }
             ui.list("social.bag", body, free.len(), ROW + 2.0, |ui, i, row| {
                 let (name, stack) = &free[i];
@@ -357,11 +357,11 @@ impl Trade {
         let ready = deal.ready;
         let words = match (ready, deal.they_are_ready, deal.undone) {
             _ if !clear => UNCLEAR.into(),
-            (_, _, true) => format!("Look again: the offers have changed, so {name} and you have to agree anew."),
-            (true, false, _) => format!("You are ready. Waiting for {name}."),
-            (false, true, _) => format!("{name} is ready. Look at both sides, then press Ready."),
-            _ if deal.gift => format!("Put your gift on your side and press Ready. {name} has to press Ready too."),
-            _ => "Put what you give on your side. Nothing changes hands before you both said yes twice.".into(),
+            (_, _, true) => format!("The offers changed. Take another look. You and {name} both need to agree again."),
+            (true, false, _) => format!("You're ready. Waiting for {name}."),
+            (false, true, _) => format!("{name} is ready. Check both sides, then tap Ready."),
+            _ if deal.gift => format!("Add your gift to your side and tap Ready. {name} needs to tap Ready too."),
+            _ => "Add what you're giving to your side. Nothing is traded until you've both said yes twice.".into(),
         };
         let high = ui.paragraph(body, if deal.undone || !clear { GOLD } else { FAINT }, &words);
         body.top(high + GAP);
@@ -410,7 +410,7 @@ fn side(ui: &mut Ui, key: &str, rect: Rect, side: &Side, items: &Items, mut tapp
         } else {
             let offer = offers[i - coins];
             let count = if offer.count > 1 { offer.count.to_string() } else { String::new() };
-            let name = known(items, offer.definition).unwrap_or_else(|| "Not known yet".into());
+            let name = known(items, offer.definition).unwrap_or_else(|| "Still loading".into());
             // Two things that differ only in their colour must not look the same.
             if ui.item(row, Some(&bag::icon(items, offer.definition, offer.tint)), &name, &count) {
                 tapped(offer);

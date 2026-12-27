@@ -412,7 +412,7 @@ fn an_older_world_that_came_back_does_not_push_the_sealed_one_out() {
     for file in ["1.json", "1.json.last-good"] {
         fs::remove_file(solo.join("state/characters").join(file)).unwrap();
     }
-    assert!(before_start(&config).unwrap_err().starts_with("The save of Ari Vale is missing."));
+    assert!(before_start(&config).unwrap_err().starts_with("Ari Vale's save is missing."));
     assert!(earlier(&phone).contains(&now));
     fs::write(save_path(&solo), save).unwrap();
 
@@ -427,7 +427,7 @@ fn an_older_world_that_came_back_does_not_push_the_sealed_one_out() {
         wait(transfer, &[Phase::Ask]);
         transfer.answer(Answer::Theirs);
         let asked = wait(transfer, &[Phase::AskPeople]);
-        assert!(asked.people.contains(&"Bo Reed has no save in it and would start anew.".into()), "{asked:?}");
+        assert!(asked.people.contains(&"Bo Reed doesn't have a save there and would start over.".into()), "{asked:?}");
         transfer.answer(Answer::People);
         wait(transfer, &[Phase::Done]);
     });
@@ -453,7 +453,7 @@ fn a_world_that_the_server_refuses_does_not_push_the_sealed_one_out() {
     save.gameplay.as_mut().unwrap().inventory.next_instance_id = Some(0);
     game_store::save(&save_path(&solo), &save).unwrap();
     for _ in 0..2 {
-        assert!(before_start(&config).unwrap_err().contains("The game cannot load it"));
+        assert!(before_start(&config).unwrap_err().contains("The game can't load it"));
         after_stop(&config);
         assert!(files() == sealed && broken_but_sealed(&config));
     }
@@ -659,7 +659,7 @@ fn whoever_would_start_anew_is_named_and_no_changes_nothing() {
     let asks = |transfer: &mut Transfer, yes: bool| {
         let asked = wait(transfer, &[Phase::AskPeople, Phase::Done, Phase::Failed]);
         assert!(asked.phase == Phase::AskPeople && asked.anew, "{asked:?}");
-        assert_eq!(asked.people, ["Bo Reed has no save in it and would start anew."]);
+        assert_eq!(asked.people, ["Bo Reed doesn't have a save there and would start over."]);
         if yes {
             transfer.answer(Answer::People);
             wait(transfer, &[Phase::Done]);
@@ -697,7 +697,7 @@ fn whoever_would_start_anew_is_named_and_no_changes_nothing() {
     play(&solo, 0);
     let with_bo = || fs::read_dir(phone.join("backup/earlier")).unwrap().filter(|kept| kept.as_ref().unwrap().path().join("characters/2.json").exists()).count();
     let had = with_bo();
-    assert!(before_start(&config).unwrap_err().starts_with("The save of Bo Reed is missing."));
+    assert!(before_start(&config).unwrap_err().starts_with("Bo Reed's save is missing."));
     assert_eq!((with_bo(), before_start(&config)), (had + 1, Ok(())));
 
     // The sealed one.

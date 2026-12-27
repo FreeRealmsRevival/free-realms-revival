@@ -50,7 +50,7 @@ final class Words {
                             "Try again", second);
                     case Fetch.NOT_ALLOWED -> new Page("Waiting for Wi-Fi", "The download will pick up when you're back on Wi-Fi." + needed,
                             "Use cellular data", second);
-                    default -> new Page("Can't reach the download server", "Retrying… Your progress is saved." + needed,
+                    default -> new Page("Can't reach the download server", "Retrying…" + (status.done() > 0 ? " Your progress is saved." : "") + needed,
                             "Try again", second);
                 };
             }
@@ -93,7 +93,8 @@ final class Words {
                     + "changed. Check for an app update, or try again later.", "Try again", other);
             case Fetch.DISK -> new Page("Couldn't save the files", "This " + device + " couldn't read or save a file. Restart it, "
                     + "then try again.", "Check and try again", other);
-            default -> new Page("Couldn't finish the download", "Your progress is saved. Try again in a few minutes.", "Try again", other);
+            default -> new Page("Couldn't finish the download", (status.done() > 0 ? "Your progress is saved. " : "")
+                    + "Try again in a few minutes.", "Try again", other);
         };
     }
 

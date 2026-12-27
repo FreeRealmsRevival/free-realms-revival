@@ -309,7 +309,7 @@ impl Lobby {
                 self.busy = None;
                 self.note = Some(match why {
                     // Characters are deleted only at home.
-                    Verdict::Full if self.abroad => "That server has no room for another character of yours.".into(),
+                    Verdict::Full if self.abroad => "You can't have any more characters on that server.".into(),
                     why => why.words().into(),
                 });
             }
@@ -321,9 +321,9 @@ impl Lobby {
                 self.note = Some(if self.abroad {
                     worlds::plain_inside(&why)
                 } else if backup::is_full(&why) {
-                    format!("{NO_SPACE} Make some room, then try again.")
+                    format!("{NO_SPACE} Free up some space, then try again.")
                 } else {
-                    "Your world did not answer. Please try again.".into()
+                    "Your world didn't respond. Try again.".into()
                 });
             }
         }
@@ -486,7 +486,7 @@ impl Lobby {
             return false;
         }
         if let Some(note) = self.note.clone() {
-            if notice(ui, open, "That did not work", &note, &[("OK", Plate::Main)]).is_some() {
+            if notice(ui, open, "That didn't work", &note, &[("OK", Plate::Main)]).is_some() {
                 self.note = None;
             }
             return false;
@@ -566,8 +566,8 @@ impl Lobby {
         self.stage(ui, stage);
         if let Some(guid) = self.doomed {
             let warning = format!(
-                "{name} will be gone for ever, with everything they own: clothes, coins, pets, houses and levels. \
-                 Nobody can bring them back."
+                "{name} will be gone forever, along with their clothes, coins, pets, houses and levels. \
+                 This can't be undone."
             );
             let keep = format!("Keep {}", name.split(' ').next().unwrap_or(&name));
             let picked = notice(ui, panel, "Delete this character?", &warning, &[(&keep, Plate::Main), ("Delete", Plate::Quiet)]);
@@ -817,7 +817,7 @@ impl Lobby {
         let mut body = panel.shrink(mix(14.0, 8.0));
         body.min.x = panel.min.x + 14.0;
         body.max.x = panel.max.x - 14.0;
-        ui.line(body.top(mix(28.0, 22.0)), Face::Title, mix(23.0, 19.0), GOLD, "What is your name?", 0.5);
+        ui.line(body.top(mix(28.0, 22.0)), Face::Title, mix(23.0, 19.0), GOLD, "What's your name?", 0.5);
         body.top(mix(8.0, 3.0));
         let before = self.name();
         let mut fields = body.top(mix(46.0, 40.0));
@@ -849,12 +849,12 @@ impl Lobby {
         let (color, words) = match verdict {
             Some(Verdict::Good) => ([0.72, 1.0, 0.45, 1.0], format!("{} {} is free. It suits you!", now.0, now.1)),
             Some(bad) => ([1.0, 0.84, 0.45, 1.0], bad.words().into()),
-            None if now.0.is_empty() && now.1.is_empty() => (CALM, "Make one up. Do not use your real name.".into()),
-            None if now.1.is_empty() => (CALM, "And a last name?".into()),
-            None if now.0.is_empty() => (CALM, "And a first name?".into()),
-            None if self.abroad && ready => (CALM, "Everybody there sees this name. Do not use your real one.".into()),
+            None if now.0.is_empty() && now.1.is_empty() => (CALM, "Make one up. Don't use your real name.".into()),
+            None if now.1.is_empty() => (CALM, "How about a last name?".into()),
+            None if now.0.is_empty() => (CALM, "How about a first name?".into()),
+            None if self.abroad && ready => (CALM, "Everyone there will see this name. Don't use your real one.".into()),
             None if self.abroad => ([1.0, 0.84, 0.45, 1.0], Verdict::Letters.words().into()),
-            None => (CALM, "Let me see...".into()),
+            None => (CALM, "Checking...".into()),
         };
         let mut line = body;
         let good = verdict == Some(Verdict::Good);
@@ -872,7 +872,7 @@ impl Lobby {
         if look::button_with(ui, buttons, Plate::Main, ready, "Enter the world", None)
             && let Some(new) = offer.creation(&self.draft, &now.0, &now.1)
         {
-            self.busy = Some("Making your character...");
+            self.busy = Some("Creating your character...");
             session.create(new);
         }
     }

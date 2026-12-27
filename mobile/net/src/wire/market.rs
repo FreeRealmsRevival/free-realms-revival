@@ -146,10 +146,10 @@ pub fn ordered(message: &[u8]) -> Option<Ordered> {
     r.skip(4)?;
     let refusal = match result {
         ORDER_SUCCESS => None,
-        ORDER_INSUFFICIENT_SC => Some("You do not have enough Station Cash.".into()),
+        ORDER_INSUFFICIENT_SC => Some("You don't have enough Station Cash.".into()),
         // The server's reason, or only the order's number.
         _ if words.contains(' ') => Some(words),
-        _ => Some("The shop could not do that.".into()),
+        _ => Some("The shop couldn't do that.".into()),
     };
     Some(Ordered { order, paid: r.u32()?, refusal })
 }

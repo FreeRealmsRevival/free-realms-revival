@@ -145,8 +145,8 @@ fn a_running_an_unfinished_and_a_hosted_world_are_left_alone() {
     }
     fs::create_dir_all(state.join("gifts")).unwrap();
     for (name, says) in [
-        ("characters/trade-1-1-2.trade-journal", "cut off"),
-        ("gifts/claim-undo.json", "cut off"),
+        ("characters/trade-1-1-2.trade-journal", "closed while it was saving"),
+        ("gifts/claim-undo.json", "closed while it was saving"),
         ("new.bin", "new.bin"),
     ] {
         fs::write(state.join(name), b"{}").unwrap();

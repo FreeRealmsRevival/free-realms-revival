@@ -22,7 +22,7 @@ const AGAIN_S: f32 = 1.2;
 /// The channels of the server that work, in the order of the tabs. `Area` is missing: no area of the
 /// server has a channel. So is `MembersOnly`: nobody is told whether they are one.
 const TABS: [(Channel, &str); 7] = [
-    (Channel::Say, "Near"),
+    (Channel::Say, "Nearby"),
     (Channel::Yell, "Zone"),
     (Channel::Trade, "Trade"),
     (Channel::LookingForGroup, "Find group"),
@@ -95,15 +95,15 @@ impl Chat {
         let mut write = body.bottom(ROW);
         body.bottom(GAP);
         let missing = match channel {
-            Channel::Group if !grouped => Some("You are not in a group. Invite somebody under Friends."),
-            Channel::Guild if guild == 0 => Some("You are not in a guild."),
+            Channel::Group if !grouped => Some("You're not in a group. Invite someone under Friends."),
+            Channel::Guild if guild == 0 => Some("You're not in a guild."),
             _ => None,
         };
         let send = write.right(90.0);
         write.right(GAP);
         if !writing && matches!(channel, Channel::Trade | Channel::LookingForGroup) {
             let hears = !self.off.contains(&channel);
-            if ui.button(write.left(110.0), if hears { "Switch off" } else { "Switch on" }) {
+            if ui.button(write.left(110.0), if hears { "Turn off" } else { "Turn on" }) {
                 if hears {
                     self.off.push(channel);
                 } else {
@@ -117,7 +117,7 @@ impl Chat {
             ui.entry("social.to", write.left(190.0), &mut self.to, "To: first and last name", 70, (Entry::Word, TEXT));
             write.left(GAP);
         }
-        let done = ui.field("social.line", write, &mut self.text, "Write here", 200);
+        let done = ui.field("social.line", write, &mut self.text, "Type here", 200);
         let ready = missing.is_none()
             && !self.text.trim().is_empty()
             && (channel != Channel::Tell || !self.to.trim().is_empty());
@@ -138,12 +138,12 @@ impl Chat {
         let wide = body.size().x - 8.0;
         let shown: Vec<&Line> = self.lines.iter().rev().filter(|line| Self::shows(channel, line)).collect();
         if shown.is_empty() {
-            ui.empty(body, &Icon::file(super::PEOPLE), "Nothing was said here yet. Never write your real name, your address or a password.");
+            ui.empty(body, &Icon::file(super::PEOPLE), "No messages yet. Never share your real name, address or password.");
         }
         let words: Vec<String> = shown.iter().map(|line| line.words(game.me())).collect();
         let highs: Vec<f32> = words.iter().map(|text| ui.measure(wide - 16.0, text).max(TEXT) + 14.0).collect();
         // Beside a few lines there is room for what counts everywhere.
-        const CARE: &str = "Never write your real name, your address or a password. Tap a line to mute or report who said it.";
+        const CARE: &str = "Never share your real name, address or password. Tap a message to mute or report the player.";
         if !shown.is_empty() && !writing {
             super::below(ui, body, highs.iter().sum(), CARE);
         }

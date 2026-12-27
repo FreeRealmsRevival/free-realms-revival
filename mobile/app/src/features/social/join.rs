@@ -25,10 +25,10 @@ const MONTHS: [&str; 12] = [
     "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December",
 ];
 const STRANGER: [&str; 4] = [
-    "Unless you know the owner yourself, a stranger runs this server. The people who made this app did not check it.",
-    "What the game sends is not encrypted. The person who runs the server, and others on the network, can see your chat and everything you do.",
-    "Never write a real password, your real name, your address or anything else that is private.",
-    "Not an adult? Ask a parent or guardian before you go on.",
+    "Unless you know the owner, this server is run by a stranger. The people who made this app haven't checked it.",
+    "The game's connection isn't encrypted. The server's owner and others on the network can see your chat and everything you do.",
+    "Never share a real password, your real name, your address or anything else private.",
+    "Not an adult? Ask a parent or guardian before you continue.",
 ];
 /// (R) Longer than any join details.
 const PASTED: usize = 1000;
@@ -136,11 +136,11 @@ impl Join {
             Step::Ask => self.ask(ui),
             Step::Check(year) => self.check(year, ui),
             Step::Closed => {
-                let mut body = ui.window("Your own world is open to you", Vec2::new(560.0, 300.0));
+                let mut body = ui.window("Your own world is ready to play", Vec2::new(560.0, 300.0));
                 let ok = body.bottom(ROW);
                 for text in [
-                    "You can play your own world on this device, with everything in it. Your characters and all they have stay as they are.",
-                    "Playing with others is not open here for now. To play, choose your own world and press Play.",
+                    "You can play everything in your own world on this device. Your characters and all their things are safe.",
+                    "Playing with others isn't available here right now. To play, pick your own world and tap Play.",
                 ] {
                     let high = ui.paragraph(body, WHITE, text);
                     body.top(high + GAP);
@@ -159,7 +159,7 @@ impl Join {
                     Ok(Ok(Found::Server(details, identity))) => self.found(details, identity),
                     Ok(Ok(Found::Characters(realm, rows))) => Step::Characters(realm, rows),
                     Ok(Err(error)) => Step::Failed(worlds::plain(&error), None),
-                    Err(TryRecvError::Disconnected) => Step::Failed("This did not work. Try again.".into(), None),
+                    Err(TryRecvError::Disconnected) => Step::Failed("That didn't work. Try again.".into(), None),
                     Err(TryRecvError::Empty) => Step::Busy(doing, answer, stop),
                 };
                 (next, false)
@@ -174,7 +174,7 @@ impl Join {
             }
             Step::Going => {
                 let body = ui.window("Play with others", Vec2::new(560.0, 200.0));
-                ui.line(body, Face::Body, TEXT, WHITE, "Going there. Your own world is saved and waits for you.", 0.5);
+                ui.line(body, Face::Body, TEXT, WHITE, "On your way! Your own world is saved for when you come back.", 0.5);
                 (Step::Going, false)
             }
         }
@@ -183,7 +183,7 @@ impl Join {
     // --- the question ---
 
     fn ask(&mut self, ui: &mut Ui) -> (Step, bool) {
-        let (mut body, writing) = ui.form("One question first", Vec2::new(560.0, 400.0));
+        let (mut body, writing) = ui.form("One quick question", Vec2::new(560.0, 400.0));
         let mut buttons = body.bottom(ROW);
         body.bottom(GAP);
         if writing {
@@ -192,14 +192,14 @@ impl Join {
             let done = ui.entry("social.year", buttons, &mut self.year, "Year", 4, (Entry::Number, TEXT));
             let year = age::birth_year(self.month, &self.year, age::today());
             let month = self.month.checked_sub(1).and_then(|month| MONTHS.get(month as usize));
-            let words = month.map_or("Choose the month after this.".into(), |month| format!("{month}, and which year?"));
-            ui.paragraph(body, WHITE, &format!("{words} The month and year are not saved and not sent to anyone."));
+            let words = month.map_or("You'll pick the month next.".into(), |month| format!("{month}, and which year?"));
+            ui.paragraph(body, WHITE, &format!("{words} We don't save the month and year or send them to anyone."));
             return match year.filter(|_| ui.main_if(year.is_some(), next, "Next") || done) {
                 Some(year) => (Step::Check(year), false),
                 None => (Step::Ask, false),
             };
         }
-        ui.line(body.top(22.0), Face::Bold, 16.0, WHITE, "Which month and year were you born?", 0.0);
+        ui.line(body.top(22.0), Face::Bold, 16.0, WHITE, "What month and year were you born?", 0.0);
         body.top(4.0);
         let across = if body.size().x > 540.0 { 6 } else { 4 };
         for row in 0..12 / across {
@@ -216,7 +216,7 @@ impl Join {
         }
         ui.entry("social.year", body.top(ROW).left(200.0), &mut self.year, "Year", 4, (Entry::Number, TEXT));
         body.top(4.0);
-        ui.paragraph(body, FAINT, "The month and year are not saved and not sent to anyone.");
+        ui.paragraph(body, FAINT, "We don't save the month and year or send them to anyone.");
         let year = age::birth_year(self.month, &self.year, age::today());
         let next = ui.main_if(year.is_some(), buttons.right(160.0), "Next");
         buttons.right(GAP);
@@ -231,7 +231,7 @@ impl Join {
     }
 
     fn check(&mut self, year: i32, ui: &mut Ui) -> (Step, bool) {
-        let mut body = ui.window("Please check", Vec2::new(560.0, 220.0));
+        let mut body = ui.window("Is this right?", Vec2::new(560.0, 220.0));
         let mut buttons = body.bottom(ROW);
         let month = MONTHS.get(self.month as usize - 1).copied().unwrap_or_default();
         ui.paragraph(body, WHITE, &format!("You entered {month} {year}. Is that right?"));
@@ -250,7 +250,7 @@ impl Join {
         let Some(folder) = worlds::folder() else { return (Step::Start, true) };
         if let Err(error) = Answer::new(self.month, year, age::today()).give(&folder) {
             log::error!("the settings: {error}");
-            self.error = "This could not be saved on your device. Make some room and press Yes again.".into();
+            self.error = "Couldn't save this on your device. Free up some space and tap Yes again.".into();
             return (Step::Check(year), false);
         }
         self.forget_birthday();
@@ -269,7 +269,7 @@ impl Join {
         body.bottom(GAP);
         let mut next = Step::List;
         if worlds.is_empty() {
-            let text = "Do you know somebody who runs a Free Realms world? Ask them for its join details, then press Add a world. You get your own characters there. Your own world stays as it is.";
+            let text = "Know someone who runs a Free Realms world? Ask them for the join details, then tap Add a world. You'll have separate characters there, and your own world won't change.";
             ui.empty(body, &Icon::file(super::PEOPLE), text);
         }
         ui.list("social.worlds", body, worlds.len(), ROW + 4.0, |ui, i, row| {
@@ -290,7 +290,7 @@ impl Join {
         let mut buttons = body.bottom(ROW);
         // Four of one width, also on the narrowest phone.
         let wide = (buttons.size().x - 3.0 * GAP) / 4.0;
-        ui.text(body.top(26.0), WHITE, &format!("You play {} there.", world.name));
+        ui.text(body.top(26.0), WHITE, &format!("You play as {} there.", world.name));
         ui.text(body.top(26.0), FAINT, &format!("Server: {}", worlds::fingerprint(&world.identity)));
         if ui.main(buttons.right(wide), "Play") {
             return self.realm(world.login, world.broker, world.identity, None).map_or_else(
@@ -302,13 +302,13 @@ impl Join {
             );
         }
         buttons.right(GAP);
-        if ui.button(buttons.right(wide), "Other character") {
+        if ui.button(buttons.right(wide), "Switch character") {
             let known = Details { login: world.login, broker: world.broker, identity: Some(world.identity) };
             self.handle = book().ok().and_then(|book| book.handle(&world.identity).map(Into::into)).unwrap_or_default();
             return Step::Server(known, world.identity);
         }
         buttons.right(GAP);
-        if ui.button(buttons.right(wide), "Take off the list") {
+        if ui.button(buttons.right(wide), "Remove from list") {
             // The key stays, so that adding it again leads to the same characters.
             return match book().and_then(|mut book| book.forget(world.login)) {
                 Ok(()) => Step::List,
@@ -320,7 +320,7 @@ impl Join {
     }
 
     fn add(&mut self, ui: &mut Ui) -> Step {
-        const WHAT: &str = "Paste the join details that the owner of the world sent you: its address and its server identity.";
+        const WHAT: &str = "Paste the join details the world's owner sent you. They include its address and server identity.";
         let (mut body, writing) = ui.form("Add a world", Vec2::new(620.0, 280.0));
         let mut buttons = body.bottom(ROW);
         let next = buttons.right(160.0);
@@ -372,7 +372,7 @@ impl Join {
         if ui.button(buttons.left(160.0), "Go back") {
             return Step::Add;
         }
-        if ui.button(buttons.right(300.0), "I have read this, connect") { contact(details) } else { Step::Stranger(details) }
+        if ui.button(buttons.right(300.0), "I've read this. Connect") { contact(details) } else { Step::Stranger(details) }
     }
 
     /// The server said who it is.
@@ -383,12 +383,12 @@ impl Join {
         };
         // Neither the join details nor an earlier visit may name another server.
         if details.identity.is_some_and(|told| told != identity) {
-            let text = "Stopped: this is not the server that the join details name. Ask the owner for new ones.";
+            let text = "Not connected: this server doesn't match your join details. Ask the owner for new ones.";
             return Step::Failed(text.into(), None);
         }
         if let Some(world) = book.worlds.iter().find(|world| world.login == details.login && world.identity != identity) {
             let text = format!(
-                "Stopped: this is not the server you knew. Before it was {}, now it is {}. Ask the owner whether they set it up anew. If not, somebody may be pretending to be them.",
+                "Not connected: this isn't the same server as before. It was {}, and now it's {}. Ask the owner if they set it up again. If they didn't, someone may be pretending to be them.",
                 worlds::fingerprint(&world.identity),
                 worlds::fingerprint(&identity),
             );
@@ -399,8 +399,8 @@ impl Join {
     }
 
     fn server(&mut self, details: Details, identity: [u8; 32], ui: &mut Ui) -> Step {
-        const RULE: &str = "3 to 32 letters from a to z, digits, - or _. Do not use your real name.";
-        let (mut body, writing) = ui.form("Your account there", Vec2::new(620.0, 330.0));
+        const RULE: &str = "Use 3 to 32 letters (a to z), numbers, - or _. Don't use your real name.";
+        let (mut body, writing) = ui.form("Your account on this server", Vec2::new(620.0, 330.0));
         let mut buttons = body.bottom(ROW);
         let next = buttons.right(160.0);
         buttons.right(GAP);
@@ -412,15 +412,15 @@ impl Join {
         let who = worlds::fingerprint(&identity);
         ui.line(body.top(24.0), Face::Bold, TEXT, GOLD, &format!("Server: {who}"), 0.0);
         let sure = if details.identity.is_some() {
-            "This is the server that your join details name."
+            "This server matches your join details."
         } else {
-            "Your join details do not say which server it is. Ask the owner whether theirs has these letters and numbers."
+            "Your join details don't say which server this is. Ask the owner if theirs shows these letters and numbers."
         };
         let high = ui.paragraph(body, WHITE, sure);
         body.top(high + GAP);
         let done = ui.entry("social.handle", body.top(ROW), &mut self.handle, "Account name for this world", 32, (Entry::Word, TEXT));
         body.top(GAP);
-        ui.paragraph(body, FAINT, &format!("{RULE} There is no password: this device has a key for this server alone."));
+        ui.paragraph(body, FAINT, &format!("{RULE} You don't need a password. This device has its own key for this server."));
         if ui.button(buttons.left(140.0), "Go back") {
             return Step::List;
         }
@@ -434,7 +434,7 @@ impl Join {
             return Step::Server(details, identity);
         }
         match self.realm(details.login, details.broker, identity, Some(&self.handle)) {
-            Ok(realm) => busy("Asking for your characters", move |folder, _| {
+            Ok(realm) => busy("Getting your characters", move |folder, _| {
                 age::characters(&realm, folder).map(|rows| Found::Characters(realm, rows))
             }),
             Err(error) => Step::Failed(error, None),
@@ -443,7 +443,7 @@ impl Join {
 
     fn realm(&self, login: std::net::SocketAddr, broker: std::net::SocketAddr, identity: [u8; 32], handle: Option<&str>) -> Result<Realm, String> {
         let mut book = book()?;
-        let handle = handle.or(book.handle(&identity)).ok_or("You have no account on this server yet. Add the world again.")?.to_owned();
+        let handle = handle.or(book.handle(&identity)).ok_or("You don't have an account on this server yet. Add the world again.")?.to_owned();
         book.realm(login, broker, identity, &handle)
     }
 
@@ -451,7 +451,7 @@ impl Join {
         if rows.is_empty() {
             return new_one(realm);
         }
-        let mut body = ui.window("Who do you want to be there?", GRID);
+        let mut body = ui.window("Who do you want to play as?", GRID);
         let mut buttons = body.bottom(ROW);
         body.bottom(GAP);
         let mut chosen = None;
@@ -490,7 +490,7 @@ impl Join {
 }
 
 fn book() -> Result<Book, String> {
-    Book::open(&worlds::config().ok_or("There is no world here.")?.device)
+    Book::open(&worlds::config().ok_or("There's no world here.")?.device)
 }
 
 /// The creator makes somebody new for that world.
@@ -506,11 +506,11 @@ fn go(realm: Realm, who: Option<u64>, name: String) {
 /// Ask the server who it is. It has to say so itself even when the join details name it.
 fn contact(details: Details) -> Step {
     let config = worlds::config();
-    busy("Looking for the server. The first time takes longer.", move |folder, stop| {
+    busy("Looking for the server. This takes longer the first time.", move |folder, stop| {
         // Nobody has named an account yet, so a refusal is about too many connections.
         let busy = |error: String| if error == "broker refused" { "The server is busy. Wait a minute and try again.".into() } else { error };
         let identity = age::server_identity(details.broker, folder).map_err(busy)?;
-        worlds::need_key(&config.ok_or("There is no world here.")?, stop)?;
+        worlds::need_key(&config.ok_or("There's no world here.")?, stop)?;
         Ok(Found::Server(details, identity))
     })
 }

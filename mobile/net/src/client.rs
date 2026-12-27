@@ -32,9 +32,9 @@ const MAX_EVENTS: usize = 32_768;
 const MAX_EVENT_BYTES: usize = 64 << 20;
 /// The solo server ends the session of a character that it cannot load without a word to the client, and says why only
 /// in its log.
-pub const NOT_LET_IN: &str = "It was started, but your character did not get in. Either the save or a game file is damaged, or they do not fit together.";
+pub const NOT_LET_IN: &str = "Your world started, but your character couldn't get in. Your save or a game file may be damaged, or they may be from different versions.";
 /// The same without a refusal: the server is slow, or put the character nowhere. That says nothing about the save.
-pub const NOT_IN_YET: &str = "It was started, but your character did not get in: it took too long. This device may be busy.";
+pub const NOT_IN_YET: &str = "Your world started, but your character took too long to get in. This device may be busy.";
 const TICK: Duration = Duration::from_millis(10);
 /// The server ends a session it has not heard from for this long (`idle_timeout`), without a word.
 const SILENCE: Duration = Duration::from_secs(60);

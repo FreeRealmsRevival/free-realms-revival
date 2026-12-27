@@ -312,7 +312,7 @@ const WARNING_ROW: f32 = 18.0;
 /// (R) Seconds until a server that let the player in and put them nowhere is not waited for any longer. It has started
 /// by then, and answers within a second or two.
 const ENTRY_S: f32 = 40.0;
-const UNSAVED: &str = "Your progress is not being saved.";
+const UNSAVED: &str = "Your progress isn't being saved.";
 
 /// Why the player cannot play, for a screen of its own.
 struct Failure {
@@ -605,9 +605,9 @@ impl App {
                 } else {
                     self.config.assets.display().to_string()
                 };
-                let hint = "Copy the client and server folders of your own installed game here:".into();
+                let hint = "Copy the client and server folders from your installed game here:".into();
                 return Some(Failure {
-                    title: "Free Realms files not found",
+                    title: "Can't find the game files",
                     hints: vec![hint, folder],
                     error: error.clone(),
                 });
@@ -616,37 +616,37 @@ impl App {
         let play = self.play.as_ref()?;
         if matches!(play.session.state(), State::Unsaved(error) if error == SILENT) {
             return Some(Failure {
-                title: "Your world does not answer",
+                title: "Your world isn't responding",
                 hints: vec![
-                    "It may only be slow. The game goes on by itself as soon as it answers.".into(),
-                    "If it takes longer than a minute, close Free Realms completely and open it again.".into(),
+                    "It might just be slow. The game will continue as soon as it responds.".into(),
+                    "If it takes more than a minute, close Free Realms and open it again.".into(),
                 ],
-                error: "You may lose the last two minutes.".into(),
+                error: "You might lose the last two minutes.".into(),
             });
         }
         if let State::Unsaved(error) = play.session.state() {
             return Some(Failure {
-                title: "Your game cannot be saved",
+                title: "Can't save your game",
                 hints: vec![
-                    "It stands still so that you do not lose more than your last step.".into(),
-                    "Make room on this device. It goes on by itself once it can be saved.".into(),
+                    "The game is paused so you don't lose any more progress.".into(),
+                    "Free up some space on this device. The game will continue once it can save.".into(),
                 ],
                 error: plain(error, self.config.save.as_deref(), &self.config.assets).0,
             });
         }
         let (title, error) = if let State::Failed(error) = play.session.state() {
-            ("Your world could not be started", error)
+            ("Couldn't start your world", error)
         } else {
-            ("This place could not be loaded", play.trouble.as_ref().or(cast.fault.as_ref())?)
+            ("Couldn't load this area", play.trouble.as_ref().or(cast.fault.as_ref())?)
         };
         let (error, own) = plain(error, self.config.save.as_deref(), &self.config.assets);
         let mut hints = Vec::new();
         if !own && ![NOT_LET_IN, NOT_IN_YET].contains(&error.as_str()) {
-            hints.push("Check that the client and server folders were copied completely.".into());
+            hints.push("Make sure you copied all of the client and server folders.".into());
         }
         if cfg!(any(target_os = "ios", target_os = "android")) && matches!(play.session.state(), State::Failed(_)) {
-            hints.push("\"Your world\" leads to your earlier ones, the backup's among them, and to the one on your PC.".into());
-            hints.push("The button beside it puts the game's files right. Your world is not touched by that.".into());
+            hints.push("Tap \"Your world\" to go back to an earlier world, use your backup, or continue from your PC.".into());
+            hints.push("The button next to it repairs the game files. It won't change your world.".into());
         }
         Some(Failure { title, hints, error })
     }
@@ -713,7 +713,7 @@ impl App {
     fn warn_unsaved(&mut self) {
         let warning = &mut self.desk.warning;
         if let Some(fault) = self.play.as_ref().and_then(|play| play.session.fault()) {
-            let room = if fault == SILENT { "" } else { " Is there free space on this device?" };
+            let room = if fault == SILENT { "" } else { " Is this device out of space?" };
             *warning = Some(format!("{UNSAVED}{room} ({})", fault.chars().take(90).collect::<String>()));
         } else if warning.as_ref().is_some_and(|words| words.starts_with(UNSAVED)) {
             *warning = None;
@@ -840,7 +840,7 @@ impl App {
                 log::error!("{} stopped with a panic and is left out", game.owner);
                 game.forget();
                 self.way_out.lost(game.owner);
-                game.say("Something went wrong, and a part of the game is missing now. It is back when you start the game again.");
+                game.say("Something went wrong, and part of the game stopped working. Restart the game to fix it.");
             }
             whole
         });
@@ -1259,7 +1259,7 @@ impl App {
                 log::warn!("no ground at {}: asking for a safe place", self.player.feet);
                 client.send(&REQUEST);
             }
-            Step::GiveUp => play.trouble = Some("There is no ground where you are.".into()),
+            Step::GiveUp => play.trouble = Some("There's no ground here.".into()),
             Step::Ask | Step::Wait => {}
         }
     }
@@ -1630,8 +1630,8 @@ impl App {
             }
             if !shown {
                 let doing = match (play.placed, play.session.abroad()) {
-                    (true, _) => "Loading the land around you",
-                    (false, true) => "Entering the other world",
+                    (true, _) => "Loading the world around you",
+                    (false, true) => "Joining the other world",
                     (false, false) => "Starting your world",
                 };
                 return hud.message(screen, &["Free Realms".into(), doing.into(), ".".repeat(self.time as usize % 4)]);
@@ -1707,7 +1707,7 @@ impl App {
         }
         if !play.placed {
             // Also when a lost connection is made again.
-            let doing = if play.session.abroad() { "Entering the other world..." } else { "Returning to your world..." };
+            let doing = if play.session.abroad() { "Joining the other world..." } else { "Returning to your world..." };
             hud.centered(Vec2::new(screen.size.x * 0.5, screen.size.y * 0.3), 12.0, WHITE, doing);
         }
     }

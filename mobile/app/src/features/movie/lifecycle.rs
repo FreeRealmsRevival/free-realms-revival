@@ -267,7 +267,7 @@ impl Lifecycle {
             Stage::Asked(waited) => {
                 *waited += game.dt;
                 if *waited > START_S {
-                    game.say("The game did not start.");
+                    game.say("The game didn't start.");
                     if run.offer.hidden || run.offer.micro {
                         minigame::close(&run.offer).iter().for_each(|request| game.send(request));
                         self.run = None;
@@ -284,7 +284,7 @@ impl Lifecycle {
                     if left && run.over.is_none() && run.offer.battle.is_some() {
                         // Still in the battle's place: the player needs the button again.
                         run.stage = Stage::Playing;
-                        game.say("The server did not answer. Press Quit again.");
+                        game.say("The server didn't respond. Tap Quit again.");
                     } else {
                         run.unanswered().iter().for_each(|request| game.send(request));
                         self.ended(game);
@@ -367,12 +367,12 @@ impl Lifecycle {
             START => run.start(game, ui),
             RESULT => run.result(game, ui),
             _ => {
-                let mut body = ui.window("Quit the game?", Vec2::new(420.0, 220.0));
+                let mut body = ui.window("Quit this game?", Vec2::new(420.0, 220.0));
                 let mut row = body.bottom(ROW);
                 // The server gives each fish as it is caught; elsewhere the reward comes with the end.
                 let words = match run.offer.kind {
-                    kind::FISHING => "The fish you have caught are yours to keep.",
-                    _ => "If this round is not over yet, what you have done in it will be lost.",
+                    kind::FISHING => "You'll keep the fish you've caught.",
+                    _ => "If this round isn't over, you'll lose your progress in it.",
                 };
                 ui.paragraph(body, WHITE, words);
                 let half = (row.size().x - GAP) * 0.5;
@@ -530,7 +530,7 @@ impl Run {
                 ui.line(content.top(20.0), Face::Body, TEXT, WHITE, &format!("Reward: {reward}"), 0.0);
             }
             if prizes.any() {
-                head(ui, &mut content, "One of these for a win");
+                head(ui, &mut content, "Win one of these");
                 prizes.draw(ui, content, None);
             }
         });

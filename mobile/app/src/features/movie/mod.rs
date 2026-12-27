@@ -126,7 +126,7 @@ impl Movie {
     /// The movie cannot go on: tell the player, and leave the game as its Quit button does.
     fn fail(&mut self, game: &mut Game, why: &str) {
         log::warn!("{}: {why}", self.life.title());
-        game.say("Sorry, this game cannot go on. You are back in the world.");
+        game.say("Sorry, this game ran into a problem. You're back in the world.");
         self.life.give_up(game);
         self.close_board(game);
     }

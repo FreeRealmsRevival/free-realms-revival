@@ -288,7 +288,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private static final class Opening extends Panel {
         Opening(GameActivity activity) {
             super(activity);
-            show("Looking for the files…", "This takes a few seconds.", List.of(), null, 0);
+            show("Looking for the game files…", "This takes a few seconds.", List.of(), null, 0);
         }
 
         @Override

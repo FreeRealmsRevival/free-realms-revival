@@ -497,12 +497,12 @@ impl Soccer {
         ui.line(place.left(wide), Face::Bold, 13.0, OURS, &name(0, "Home"), 1.0);
         let [home, away] = on.state.score;
         ui.line(place.left(64.0), Face::Title, 20.0, GOLD, &format!("{home} : {away}"), 0.5);
-        ui.line(place, Face::Bold, 13.0, THEIRS, &name(1, "Guests"), 0.0);
+        ui.line(place, Face::Bold, 13.0, THEIRS, &name(1, "Away"), 0.0);
         for (kind, left) in &on.boosts {
             let what = match kind {
                 1 => "Faster",
                 2 => "Tougher",
-                _ => "Quicker charge",
+                _ => "Faster charge",
             };
             let place = ui.slot(Edge::Top, Vec2::new(150.0, 18.0));
             ui.bar(place, left / 20.0, [0.3, 0.7, 0.3, 1.0], what);

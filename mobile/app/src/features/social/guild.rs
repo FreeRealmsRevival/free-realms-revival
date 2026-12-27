@@ -30,18 +30,18 @@ fn title(rank: Rank) -> &'static str {
 /// The server's word for a problem, for the player.
 fn problem(key: &str) -> String {
     match key {
-        "GuildNameNotValid" => "A guild's name has 3 to 32 letters, digits, spaces, - or '.",
-        "GuildNameAlreadyExists" => "There is a guild with this name already.",
+        "GuildNameNotValid" => "A guild name needs 3 to 32 letters, numbers, spaces, - or '.",
+        "GuildNameAlreadyExists" => "A guild already has this name.",
         "GuildMotdTooLong" => "This motto is too long.",
         "GuildMemberCountExceeded" => "The guild is full.",
-        "GuildInMaxGuilds" => "You are in a guild already.",
-        "GuildInviteeInMaxGuilds" => "This player is in a guild already.",
-        "GuildInvitePlayerNotFound" => "There is nobody of this name here now.",
-        "GuildCreateRequirementsNotMet" => "To start a guild you need one job at level 15.",
-        "GuildPromoteAtMaxRank" => "This member cannot rise any higher.",
-        "GuildPromoteAtMinRank" => "This member has the lowest rank already.",
-        key if key.contains("NotHighRank") || key.contains("Cant") => "Your rank in the guild does not allow this.",
-        _ => "The guild did not do this.",
+        "GuildInMaxGuilds" => "You're already in a guild.",
+        "GuildInviteeInMaxGuilds" => "This player is already in a guild.",
+        "GuildInvitePlayerNotFound" => "No one by that name is online.",
+        "GuildCreateRequirementsNotMet" => "You need a level 15 job to start a guild.",
+        "GuildPromoteAtMaxRank" => "This member already has the highest rank.",
+        "GuildPromoteAtMinRank" => "This member already has the lowest rank.",
+        key if key.contains("NotHighRank") || key.contains("Cant") => "Your guild rank can't do this.",
+        _ => "That didn't work.",
     }
     .into()
 }
@@ -81,7 +81,7 @@ impl Hall {
                 let gone = matches!(news, MemberNews::Removed | MemberNews::Left);
                 if gone && member.guid == me {
                     self.guild = None;
-                    return Some("You are no longer in the guild.".into());
+                    return Some("You're no longer in the guild.".into());
                 }
                 let members = &mut self.guild.as_mut()?.members;
                 let before = members.iter().position(|one| one.guid == member.guid);
@@ -94,19 +94,19 @@ impl Hall {
                 let rank = title(member.rank).to_lowercase();
                 return Some(match news {
                     MemberNews::Joined => format!("{name} joined the guild."),
-                    MemberNews::Removed => format!("{name} was taken out of the guild."),
+                    MemberNews::Removed => format!("{name} was removed from the guild."),
                     MemberNews::Left => format!("{name} left the guild."),
                     MemberNews::Promoted | MemberNews::Demoted => format!("{name} is now {rank} in the guild."),
                     MemberNews::Presence => return None,
                 });
             }
-            GuildNews::Accepted(name) => return Some(format!("{} joins your guild.", name.shown())),
-            GuildNews::Declined(name) => return Some(format!("{} does not join your guild.", name.shown())),
+            GuildNews::Accepted(name) => return Some(format!("{} joined your guild!", name.shown())),
+            GuildNews::Declined(name) => return Some(format!("{} didn't join your guild.", name.shown())),
             GuildNews::Motto { guild, text } if *guild == own => self.guild.as_mut()?.motto.clone_from(text),
             GuildNews::Renamed { guild, name } if *guild == own => self.guild.as_mut()?.name.clone_from(name),
             GuildNews::Disbanded { guild, name } if *guild == own => {
                 self.guild = None;
-                return Some(format!("The guild {name} is no more."));
+                return Some(format!("The guild {name} has ended."));
             }
             GuildNews::Belongs { player, guild: None } if *player == me => self.guild = None,
             GuildNews::Refused(key) => return Some(problem(key)),
@@ -121,9 +121,9 @@ impl Hall {
             let (mut body, _) = ui.form("Guild", super::GRID);
             let mut foot = body.bottom(ROW);
             let words = if self.may_create == Some(false) {
-                "You are not in a guild. To start one you need one job at level 15. You can also wait for an invitation."
+                "You're not in a guild. You need a level 15 job to start one, or you can wait for an invitation."
             } else {
-                "You are not in a guild. Start one with a name of 3 to 32 letters, or wait for an invitation."
+                "You're not in a guild. Start one with a name of 3 to 32 letters, or wait for an invitation."
             };
             body.bottom(GAP);
             ui.empty(body, &Icon::file(super::PEOPLE), words);
@@ -131,7 +131,7 @@ impl Hall {
             // try; it refuses the others in words.
             let create = foot.right(150.0);
             foot.right(GAP);
-            let done = ui.entry("social.guild", foot, &mut self.name, "Name of the guild", 32, (Entry::Word, TEXT));
+            let done = ui.entry("social.guild", foot, &mut self.name, "Guild name", 32, (Entry::Word, TEXT));
             let ready = self.name.trim().chars().count() >= 3;
             if ui.main_if(ready, create, "Start a guild") || done && ready {
                 ui.stop_writing();
@@ -148,7 +148,7 @@ impl Hall {
             let mut line = if writing { foot } else { body.top(ROW) };
             let save = line.right(100.0);
             line.right(GAP);
-            let done = ui.field("social.motto", line, motto, "Motto of the guild", 200);
+            let done = ui.field("social.motto", line, motto, "Guild motto", 200);
             if ui.main(save, "Save") || done {
                 game.send(&social::set_motto(guild.guid, motto.trim()));
                 self.motto = None;
@@ -180,9 +180,9 @@ impl Hall {
         let alone = guild.members.len() == 1;
         if ui.button(foot.left(90.0), "Leave") {
             let detail = match (leads, alone) {
-                (true, true) => "Without you the guild ends.",
-                (true, false) => "The next in rank leads it then. Only an invitation brings you back.",
-                _ => "Only an invitation brings you back.",
+                (true, true) => "The guild will end without you.",
+                (true, false) => "The next in rank will become the leader. You'll need an invitation to come back.",
+                _ => "You'll need an invitation to come back.",
             };
             *tell = Tell::Sure(Sure::new("Leave the guild?", detail, "Leave", social::leave_guild(guild.guid)));
         }
@@ -190,12 +190,12 @@ impl Hall {
             foot.left(GAP);
             if ui.button(foot.left(130.0), "End the guild") {
                 let request = social::disband_guild(guild.guid);
-                *tell = Tell::Sure(Sure::new("End the guild for everybody?", "It cannot be brought back.", "End it", request));
+                *tell = Tell::Sure(Sure::new("End the guild for everyone?", "This can't be undone.", "End it", request));
             }
         }
         foot.left(GAP);
         if !invites {
-            ui.text(foot, FAINT, "Leaders and officers can invite.");
+            ui.text(foot, FAINT, "Leaders and officers can invite players.");
             return;
         }
         let ask = foot.right(110.0);
@@ -226,7 +226,7 @@ impl Hall {
             out.push(("Demote", Sure::new(&format!("Demote {name}?"), "", "Demote", social::promote(guild.guid, guid, false))));
         }
         let remove = social::remove_from_guild(guild.guid, guid);
-        out.push(("Out of guild", Sure::new(&format!("Take {name} out of the guild?"), "Only an invitation brings them back.", "Take out", remove)));
+        out.push(("Remove", Sure::new(&format!("Remove {name} from the guild?"), "They'll need an invitation to come back.", "Remove", remove)));
         out
     }
 }

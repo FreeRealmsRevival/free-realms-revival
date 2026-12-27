@@ -441,7 +441,7 @@ final class DownloadController: UIViewController {
         case FRFetchWaiting:
             speed = Speed()
             let trying = tried.map { CACurrentMediaTime() - $0 < 1.5 } ?? false
-            (heading.text, detail.text) = Self.waiting(status.problem)
+            (heading.text, detail.text) = Self.waiting(status)
             detail.text! += needed
             button = status.problem == FRFetchNotAllowed ? "Use cellular data" : trying ? "Trying…" : "Try again"
             if other == own { other = "Pause" }
@@ -517,11 +517,11 @@ final class DownloadController: UIViewController {
         if button.configuration?.title != title { button.configuration?.title = title }
     }
 
-    private static func waiting(_ problem: FRFetchProblem) -> (String, String) {
-        switch problem {
+    private static func waiting(_ status: FRFetchStatus) -> (String, String) {
+        switch status.problem {
         case FRFetchOffline: return ("You're offline", "The download will pick up when you're back online.")
         case FRFetchNotAllowed: return ("Waiting for Wi-Fi", "The download will pick up when you're back on Wi-Fi.")
-        default: return ("Can't reach the download server", "Retrying… Your progress is saved.")
+        default: return ("Can't reach the download server", "Retrying…" + (status.done > 0 ? " Your progress is saved." : ""))
         }
     }
 
@@ -536,7 +536,7 @@ final class DownloadController: UIViewController {
         case FRFetchDisk:
             return ("Couldn't save the files", "This \(device) couldn't read or save a file. Restart it, then try again.")
         default:
-            return ("Couldn't finish the download", "Your progress is saved. Try again in a few minutes.")
+            return ("Couldn't finish the download", (status.done > 0 ? "Your progress is saved. " : "") + "Try again in a few minutes.")
         }
     }
 

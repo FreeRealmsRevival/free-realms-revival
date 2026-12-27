@@ -13,9 +13,9 @@ use std::path::PathBuf;
 /// Beside the save while the hints have been read.
 const FILE: &str = "hints.seen";
 const HINTS: [(&str, &str); 3] = [
-    ("Walk", "left thumb on the round stick"),
+    ("Walk", "left thumb on the stick"),
     ("Look around", "drag anywhere else"),
-    ("Zoom", "two fingers apart or together"),
+    ("Zoom", "pinch with two fingers"),
 ];
 const PADS: [(&str, &str); 3] = [
     ("Walk", "left stick"),

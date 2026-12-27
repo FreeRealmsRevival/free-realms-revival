@@ -68,7 +68,7 @@ impl Feature for Sound {
         }
         ui.text(row, WHITE, "Always show the stick");
         let Some(mut volumes) = game.cast.sound.volumes() else {
-            ui.paragraph(body, crate::ui::FAINT, "There is no sound here.");
+            ui.paragraph(body, crate::ui::FAINT, "Sound isn't available here.");
             return;
         };
         if game.cast.sound.is_pulled() {
@@ -77,7 +77,7 @@ impl Feature for Sound {
             if ui.button(row.right(130.0), "Turn on") {
                 game.cast.sound.aloud();
             }
-            ui.text(row, WHITE, "Silent since the headphones are out.");
+            ui.text(row, WHITE, "Muted because your headphones were unplugged.");
         }
         let before = volumes;
         for (label, volume) in [("Music", &mut volumes.music), ("Sounds", &mut volumes.effects)] {

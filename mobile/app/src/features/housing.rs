@@ -41,9 +41,9 @@ const TURNS: [f32; 4] = [5.0, 15.0, 45.0, 90.0];
 const AHEAD_M: f32 = 2.5;
 /// (R) New pieces keep this far from the middle of others.
 const APART_M: f32 = 1.0;
-const LATER: &str = "Visiting other players, ratings, locking a house and naming it come later.";
-const UNSEEN: &str = "Your house keeps what you choose, but the phone cannot draw it yet.";
-const NO_ANSWER: &str = "The server did not answer. Everything is back where it was.";
+const LATER: &str = "Visiting other players and rating, locking or naming houses isn't available yet.";
+const UNSEEN: &str = "Your house will save this, but it won't show on the phone yet.";
+const NO_ANSWER: &str = "The server didn't respond. Everything is back where it was.";
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Standing {
@@ -328,7 +328,7 @@ impl Housing {
     fn put_ahead(&mut self, game: &mut Game, stack: i32) {
         let Some(home) = &self.home else { return };
         if home.count.max(0) as u32 >= home.most {
-            return game.say(format!("This house is full: {} pieces.", home.most));
+            return game.say(format!("This house is full: {} items.", home.most));
         }
         let (sin, cos) = game.player.yaw.sin_cos();
         let (feet, ahead) = (game.player.feet, Vec3::new(cos, 0.0, sin));
@@ -345,7 +345,7 @@ impl Housing {
         }
         at = settle(game, inside(&home.areas, at), feet.y, 0.0);
         if at.distance(feet) > AHEAD_M * 2.0 {
-            return game.say("You cannot decorate here. Go inside the yellow lines.");
+            return game.say("You can't decorate here. Stay inside the yellow lines.");
         }
         // Its front to the player.
         let turn = snap((-ahead.x).atan2(-ahead.z), TURNS[self.turn].to_radians());
@@ -361,7 +361,7 @@ impl Housing {
     fn take(&mut self, game: &mut Game, id: u64, undo: bool) {
         let piece = self.home.as_ref().and_then(|home| home.pieces.get(&id));
         if piece.is_none_or(|one| self.fixed(&one.piece)) {
-            return game.say("This came with the house and cannot go into your bag.");
+            return game.say("This came with the house, so you can't put it in your bag.");
         }
         self.taking.insert(id, undo);
         self.waited = 0.0;
@@ -382,7 +382,7 @@ impl Housing {
     }
 
     fn undo(&mut self, game: &mut Game) {
-        let gone = "That is not in your bag any more.";
+        let gone = "That's not in your bag anymore.";
         match self.steps.pop() {
             Some(Step::Placed(id)) => self.take(game, id, false),
             Some(Step::Moved(id, place)) => self.shift(game, id, place, false),
@@ -410,9 +410,9 @@ impl Housing {
             News::Refused(why) => {
                 self.entering = None;
                 let why = match why {
-                    1 => "That house does not exist any more.",
-                    3 => "That house cannot be opened: a part of the game is missing.",
-                    _ => "You may not go into that house.",
+                    1 => "That house no longer exists.",
+                    3 => "Can't open that house. Part of the game is missing.",
+                    _ => "You can't enter that house.",
                 };
                 self.tell(game, why);
             }
@@ -587,9 +587,9 @@ impl Housing {
         ui.list("housing.list", body, houses.len(), 64.0, |ui, i, row| {
             let house = &houses[i];
             let right = if here == Some(house.id) {
-                "You are here".into()
+                "You're here".into()
             } else if entering == Some(house.id) {
-                "Going in...".into()
+                "Entering...".into()
             } else {
                 format!("{} pieces", house.pieces.max(0))
             };
@@ -610,7 +610,7 @@ impl Housing {
 
     fn tray(&mut self, game: &mut Game, ui: &mut Ui) {
         const CELL: Vec2 = Vec2::new(96.0, 104.0);
-        const EMPTY: &str = "There is no furniture in your bag. What you buy, win or take back from a house is here.";
+        const EMPTY: &str = "You don't have any furniture. Furniture you buy, win or pick up shows up here.";
         self.sort();
         let mut body = ui.window("Decorate", Vec2::new(640.0, 460.0));
         ui.tabs(body.top(ROW), &["Furniture", "Walls", "Floors"], &mut self.tab);
@@ -651,18 +651,18 @@ impl Housing {
     fn options(&mut self, game: &mut Game, ui: &mut Ui) {
         let mut body = ui.window("House options", Vec2::new(480.0, 380.0));
         let Some(home) = &self.home else { return };
-        let words = format!("{}: {} of {} pieces", label(home.name), home.count, home.most);
+        let words = format!("{}: {} of {} items", label(home.name), home.count, home.most);
         ui.text(body.top(28.0), GOLD, &words);
         body.top(GAP);
-        if ui.button(body.top(ROW), if self.grid { "Stick to a grid: on" } else { "Stick to a grid: off" }) {
+        if ui.button(body.top(ROW), if self.grid { "Snap to grid: on" } else { "Snap to grid: off" }) {
             self.grid = !self.grid;
         }
         body.top(GAP);
-        if ui.button(body.top(ROW), &format!("One turn: {} degrees", TURNS[self.turn])) {
+        if ui.button(body.top(ROW), &format!("Rotate by: {} degrees", TURNS[self.turn])) {
             self.turn = (self.turn + 1) % TURNS.len();
         }
         body.top(GAP);
-        let words = if self.sure { "Yes, take everything (no undo)" } else { "Take everything back" };
+        let words = if self.sure { "Yes, pick up everything (can't undo)" } else { "Pick up everything" };
         let loose = |(id, one): (&u64, &Standing)| (!self.fixed(&one.piece)).then_some(*id);
         let pieces: Vec<u64> = home.pieces.iter().filter_map(loose).collect();
         if ui.button_if(!pieces.is_empty(), body.top(ROW), words) && std::mem::replace(&mut self.sure, true) {
@@ -837,7 +837,7 @@ impl Feature for Housing {
             *waited += game.dt;
             if *waited > ENTER_S {
                 self.entering = None;
-                self.tell(game, "The house did not open. Try again.");
+                self.tell(game, "The house didn't open. Try again.");
             }
         }
         let mut late = false;

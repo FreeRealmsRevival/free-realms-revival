@@ -61,7 +61,7 @@ impl Feature for Jobs {
             game.close(MAIN);
         }
         let tab = self.tab;
-        ui.tabs(body.top(ROW), &["My jobs", "To learn"], &mut self.tab);
+        ui.tabs(body.top(ROW), &["My jobs", "Not learned"], &mut self.tab);
         if tab != self.tab {
             self.chosen = None;
         }
@@ -71,7 +71,7 @@ impl Feature for Jobs {
             let new = self.teachable.iter().filter(|job| !self.items.jobs.contains_key(&job.job));
             let rows: Vec<&Teachable> = new.collect();
             if rows.is_empty() {
-                return ui.empty(body, &Icon::Image(399), "You have learned every job.");
+                return ui.empty(body, &Icon::Image(399), "You've learned every job!");
             }
             if let Some(job) = rows.iter().find(|job| Some(job.job) == self.chosen) {
                 let mut side = body.right(body.size().x * 0.5);
@@ -98,7 +98,7 @@ impl Feature for Jobs {
             side.top(GAP);
             ui.bar(side.top(20.0), job.percent as f32 / 100.0, [0.9, 0.7, 0.2, 1.0], &format!("{}% to the next rank", job.percent));
             side.top(GAP);
-            let label = if chosen == present { "Your job now" } else { "Change to this job" };
+            let label = if chosen == present { "Your current job" } else { "Switch to this job" };
             if ui.main_if(chosen != present, side.bottom(ROW), label) {
                 game.send(&items::change_job(chosen));
             }

@@ -70,7 +70,7 @@ impl Feature for Encounter {
         let Some((invite, until)) = &self.invite else { return game.close(INVITE) };
         let battle = text(invite.title_id).unwrap_or_else(|| "a battle".into());
         let who = game.person(invite.inviter).map_or_else(|| "Your group".into(), |person| person.actor.shown());
-        let said = format!("{who} asks you to join: {battle}");
+        let said = format!("{who} wants you to join: {battle}");
         let title = format!("Join the battle? ({:.0})", (until - game.time).max(0.0));
         let safe = ui.safe();
         let frame = Rect::around(safe.center(), Vec2::new(safe.size().x.min(420.0), 150.0));

@@ -86,7 +86,7 @@ final class WorldView extends Panel {
     /** The world has stopped, or could not be saved. */
     void held(boolean saved) {
         if (saved) menu();
-        else page("Your world could not be saved", "Go back to the game and try again. Nothing was moved.", this::leave, List.of(),
+        else page("Couldn't save your world", "Go back to the game and try again. Nothing was changed.", this::leave, List.of(),
                 button("Back to the game", true, this::leave));
     }
 
@@ -112,25 +112,25 @@ final class WorldView extends Panel {
             all.add(button("New world", true, this::newWorld));
             all.add(pc);
             if (activity.hasEarlierWorlds()) all.add(earlier);
-            page("Free Realms", "Play alone in a world of your own. It is saved on this " + device() + " and in its backups.", null,
+            page("Free Realms", "Play solo in your own world. It's saved on this " + device() + " and in its backups.", null,
                     List.of(), all.toArray(new Button[0]));
             return;
         }
         if (broken) {
             all.add(button("Try again", true, this::leave));
-            all.add(button("Continue the backup's", false, this::fromBackup));
+            all.add(button("Use the backup", false, this::fromBackup));
             all.add(earlier);
             all.add(pc);
-            page("Your character did not get in",
-                    "If trying again does not help, the backup has your world as it was before. You can also go on with an earlier world or your PC's.", this::leave, List.of(),
+            page("Your character couldn't get in",
+                    "If trying again doesn't work, you can use your backup, an earlier world or the one on your PC.", this::leave, List.of(),
                     all.toArray(new Button[0]));
             return;
         }
         all.add(button("Back to the game", false, this::leave));
-        if (activity.canCheckFiles()) all.add(button("Check the files", false, activity::checkFiles));
+        if (activity.canCheckFiles()) all.add(button("Check game files", false, activity::checkFiles));
         all.add(earlier);
         all.add(pc);
-        page("Your world", "Continue on the device you like. Whichever has the newer progress brings it to the other.", this::leave,
+        page("Your world", "Play on your PC or this " + device() + ". Your newest progress moves to the other one.", this::leave,
                 List.of(), all.toArray(new Button[0]));
     }
 
@@ -152,16 +152,16 @@ final class WorldView extends Panel {
         end();
         List<Button> all = new ArrayList<>();
         all.add(button("Back", false, this::menu));
-        all.add(button("Enter the code", false, this::enter));
+        all.add(button("Enter code", false, this::enter));
         if (activity.hasCamera()) all.add(button("Use the camera", true, () -> activity.askForCamera(this::camera)));
         page("Continue from my PC", "On your PC, open the launcher and choose Continue on your phone. Then point your " + device()
                 + " at the code, or enter it.", this::menu, List.of(), all.toArray(new Button[0]));
     }
 
     private void camera(boolean allowed) {
-        Button code = button("Enter the code", true, this::enter), back = button("Back", false, this::scan);
+        Button code = button("Enter code", true, this::enter), back = button("Back", false, this::scan);
         if (!allowed) {
-            page("Continue from my PC", "Free Realms may not use the camera. Allow it in Settings, or enter the code.", this::scan,
+            page("Continue from my PC", "Free Realms can't use the camera. Allow it in Settings, or enter the code.", this::scan,
                     List.of(), back, button("Settings", false, () -> activity.startActivity(new Intent(
                             Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + activity.getPackageName())))), code);
             return;
@@ -176,18 +176,18 @@ final class WorldView extends Panel {
             @Override
             public void other() {
                 if (scanner == own[0]) words("Continue from my PC",
-                        "That is not a Free Realms code. On your PC, open the launcher and choose Continue on your phone.");
+                        "That's not a Free Realms code. On your PC, open the launcher and choose Continue on your phone.");
             }
 
             @Override
             public void noCamera() {
                 if (scanner != own[0]) return;
-                page("Continue from my PC", "The camera cannot be used. Enter the code that your PC shows.", WorldView.this::scan,
-                        List.of(), button("Back", false, WorldView.this::scan), button("Enter the code", true, WorldView.this::enter));
+                page("Continue from my PC", "The camera isn't available. Enter the code shown on your PC.", WorldView.this::scan,
+                        List.of(), button("Back", false, WorldView.this::scan), button("Enter code", true, WorldView.this::enter));
             }
         });
         eyes.setLayoutParams(new LinearLayout.LayoutParams(px(320), px(240)));
-        page("Continue from my PC", "Point your " + device() + " at the code that your PC shows.", this::scan, List.of(), eyes, back, code);
+        page("Continue from my PC", "Point your " + device() + " at the code shown on your PC.", this::scan, List.of(), eyes, back, code);
         scanner = eyes;
     }
 
@@ -209,7 +209,7 @@ final class WorldView extends Panel {
             if (action == EditorInfo.IME_ACTION_GO) join(field.getText().toString());
             return true;
         });
-        page("Enter the code", "Copy it from your PC. It works once, for 3 minutes. Don't share it.", this::scan, List.of(field),
+        page("Enter code", "Use the code shown on your PC. It works once and expires after 3 minutes. Don't share it.", this::scan, List.of(field),
                 button("Back", false, this::scan), button("Continue", true, () -> join(field.getText().toString())));
         keyboard(true, field);
     }
@@ -265,7 +265,7 @@ final class WorldView extends Panel {
         if (!running || number != this.number) return;
         if (json == null) {
             end();
-            page("That did not work", "The game's files are missing.", this::menu, List.of(), button("Back", true, this::menu));
+            page("That didn't work", "The game files are missing.", this::menu, List.of(), button("Back", true, this::menu));
             return;
         }
         try {
@@ -289,12 +289,12 @@ final class WorldView extends Panel {
                             this::cancel, busy(), cancel);
             case "ask" -> ask(pc);
             // The yes is not where the button was that led here.
-            case "askPeople" -> page(status.optBoolean("anew") ? "Before you continue" : "Who can do what there", status.optString("warning"),
-                    this::cancel, lines("people").isEmpty() ? List.of() : List.of(text(lines("people"), 15, 0xFFFFFFFF)), button("Use it", false, () -> game.answer(PEOPLE)), cancel);
-            case "copying" -> page("Copying your world", "Keep the app open.", this::cancel, busy(), cancel);
-            case "waiting" -> page("Look at your PC", status.optString("way").equals("receive")
-                    ? "Your " + device() + " has the world. Your PC asks once more, so that it knows."
-                    : "Your PC asks whether to use this world.", this::cancel, busy(), button("Stop waiting", false, this::cancel));
+            case "askPeople" -> page(status.optBoolean("anew") ? "Before you continue" : "Who has access", status.optString("warning"),
+                    this::cancel, lines("people").isEmpty() ? List.of() : List.of(text(lines("people"), 15, 0xFFFFFFFF)), button("Use this world", false, () -> game.answer(PEOPLE)), cancel);
+            case "copying" -> page("Moving your world", "Keep the app open.", this::cancel, busy(), cancel);
+            case "waiting" -> page("Check your PC", status.optString("way").equals("receive")
+                    ? "Your world is on this " + device() + ". Confirm on your PC to finish."
+                    : "Your PC is asking if you want to use this world.", this::cancel, busy(), button("Stop waiting", false, this::cancel));
             case "worlds" -> list();
             default -> finish(pc);
         }
@@ -313,28 +313,28 @@ final class WorldView extends Panel {
     private void ask(String pc) {
         String mine = lines("mine"), theirs = lines("theirs"), device = device();
         String newer = status.optBoolean("update")
-                ? "\nYour PC has an older version of the game. Once you have played here, update it before you go back." : "";
+                ? "\nYour PC has an older version of the game. If you play here, update your PC before you switch back." : "";
         Button cancel = button("Cancel", false, this::cancel);
         String way = status.optString("way");
         if (way.equals("kept")) {
             askKept(mine, theirs);
         } else if (way.equals("send")) {
-            page("Send to my PC", "Your " + device + " has newer progress.\n" + mine, this::cancel, List.of(), cancel,
+            page("Send to my PC", "This " + device + " has your newest progress.\n" + mine, this::cancel, List.of(), cancel,
                     button("Send to my PC", true, () -> game.answer(YES)));
         } else if (way.equals("choose") && mine.isEmpty()) {
-            page("The world on this " + device + " cannot be read", status.optString("why") + "\nYour PC has this one:\n" + theirs
-                    + "\nIf you continue it here, the other is kept under Earlier worlds." + newer, this::cancel, List.of(), cancel,
-                    button("Continue the PC's", true, () -> game.answer(THEIRS)));
+            page("Can't read the world on this " + device, status.optString("why") + "\nYour PC has this one:\n" + theirs
+                    + "\nIf you use it here, the other one is saved under Earlier worlds." + newer, this::cancel, List.of(), cancel,
+                    button("Use the PC's", true, () -> game.answer(THEIRS)));
         } else if (way.equals("choose")) {
             // No side is recommended, and the PC's date is its own word.
             View sides = sides("On this " + device, mine + played(0, false), "On " + pc, theirs + played(1, false));
-            page("You played on both. Which one do you want to continue?",
-                    "The two can't be combined. The other one is kept, and you can go back to it." + newer, this::cancel, List.of(sides),
-                    button("Continue the " + device + "'s", false, () -> game.answer(MINE)),
-                    button("Continue the PC's", false, () -> game.answer(THEIRS)), button("Not now", false, this::cancel));
+            page("You played on both devices. Which world do you want to keep playing?",
+                    "They can't be combined. We'll save the other one so you can go back to it." + newer, this::cancel, List.of(sides),
+                    button("Use the " + device + "'s", false, () -> game.answer(MINE)),
+                    button("Use the PC's", false, () -> game.answer(THEIRS)), button("Not now", false, this::cancel));
         } else {
             String older = status.optBoolean("older")
-                    ? "\nThe copy on this " + device + " is older. It is kept under Earlier worlds." : "";
+                    ? "\nThe world on this " + device + " is older. It'll be saved under Earlier worlds." : "";
             page("Continue this world?", theirs + "\nFrom " + pc + "." + older + newer, this::cancel, List.of(), cancel,
                     button("Continue", true, () -> game.answer(YES)));
         }
@@ -343,27 +343,27 @@ final class WorldView extends Panel {
     /** Go on with the world of the backup; `mine` is another one that is here too. */
     private void askKept(String mine, String theirs) {
         String device = device();
-        String lost = status.optBoolean("lost") ? "\nThe backup's newest copy cannot be read. This is the one before it." : "";
+        String lost = status.optBoolean("lost") ? "\nThe newest backup can't be read, so this is the one before it." : "";
         boolean older = status.optBoolean("older");
         if (!mine.isEmpty()) {
             JSONArray at = status.optJSONArray("played");
             boolean dated = status.optBoolean("dated") && at != null && !at.isNull(0) && !at.isNull(1);
             long here = dated ? at.optLong(0) : 0, there = dated ? at.optLong(1) : 0;
-            page("There are two worlds. Which one do you want to continue?",
-                    "They can't be combined. The other one is kept, and you can go back to it." + lost, null,
+            page("You have two worlds. Which one do you want to play?",
+                    "They can't be combined. We'll save the other one so you can go back to it." + lost, null,
                     List.of(sides("On this " + device, mine + played(0, there < here), "In the backup", theirs + played(1, here < there))),
-                    button("Continue the " + device + "'s", false, () -> game.answer(MINE)),
-                    button("Continue the backup's", false, () -> game.answer(THEIRS)));
+                    button("Use the " + device + "'s", false, () -> game.answer(MINE)),
+                    button("Use the backup", false, () -> game.answer(THEIRS)));
             return;
         }
-        String broken = older ? "\nThe one that was on this " + device + " cannot be read. It is kept under Earlier worlds." : "";
+        String broken = older ? "\nThe world on this " + device + " can't be read. It's saved under Earlier worlds." : "";
         List<Button> all = new ArrayList<>();
         // With another world here, that one is settled first.
         if (!first) all.add(button("Back", false, this::menu));
         else if (!older) all.add(button("Continue from my PC", false, this::scan));
         all.add(button("Continue", true, () -> game.answer(YES)));
-        page("Your world from the backup", theirs + "\nAs it was on " + date(status.optLong("saved"))
-                + ". What you played after that is not in it." + lost + broken, first ? null : this::menu, List.of(), all.toArray(new Button[0]));
+        page("Your backed-up world", theirs + "\nBacked up " + date(status.optLong("saved"))
+                + ". Anything you did after that isn't included." + lost + broken, first ? null : this::menu, List.of(), all.toArray(new Button[0]));
     }
 
     private View sides(String left, String below, String right, String under) {
@@ -397,37 +397,37 @@ final class WorldView extends Panel {
         Button play = button("Play", true, this::leave), game = button("Back to the game", true, this::leave);
         Button menu = button("Back", true, this::menu);
         if (failed && full) {
-            page("There is no room for the other world", why, this::menu, List.of(), button("Back", false, this::menu),
+            page("Not enough room for the other world", why, this::menu, List.of(), button("Back", false, this::menu),
                     button("Earlier worlds", true, () -> earlier(null, false)));
             return;
         }
         if (failed && first && way.equals("kept")) {
-            page("The world from the backup did not open",
-                    why + " Whatever you choose, it is kept. Once this app can read it, it is under Earlier worlds.", null, List.of(),
-                    button("New world", false, () -> confirm("Begin a new world?", "The one from the backup does not come back by itself.",
+            page("Couldn't open your backed-up world",
+                    why + " It's saved no matter what you choose. Once the app can read it, you'll find it under Earlier worlds.", null, List.of(),
+                    button("New world", false, () -> confirm("Start a new world?", "Your backed-up world won't open on its own. Once the app can read it, you'll find it under Earlier worlds.",
                             "New world", this::newWorld)),
                     button("Continue from my PC", false, this::scan), button("Try again", true, this::menu));
             return;
         }
         if (failed) {
-            page("That did not work", why + (unreached ? "\nCheck that both are on the same Wi-Fi." : ""), this::menu, List.of(), menu);
+            page("That didn't work", why + (unreached ? "\nMake sure both devices are on the same Wi-Fi." : ""), this::menu, List.of(), menu);
             return;
         }
-        String untold = why.isEmpty() ? "" : "\nYour PC does not know yet. Tell it with a new code the next time you change.";
+        String untold = why.isEmpty() ? "" : "\nYour PC doesn't know about this yet. Scan a new code the next time you switch devices.";
         switch (way) {
             case "send" ->
-                    page("Sent to " + pc, "Your PC now has this world. You can go on there.", this::leave, List.of(), game);
-            case "receive" -> page("Your world is here", "Go on where you were on " + pc + "." + untold, this::leave, List.of(), play);
+                    page("Sent to " + pc, "Your world is on your PC now. You can keep playing there.", this::leave, List.of(), game);
+            case "receive" -> page("Your world is here", "Pick up where you left off on " + pc + "." + untold, this::leave, List.of(), play);
             case "kept" -> {
                 if (why.isEmpty()) leave();
-                else page("Your world on this " + device() + " goes on", "The one in the backup cannot be used now. " + why
-                        + " It is kept. Once this app can read it, it is under Earlier worlds.", this::leave, List.of(), play);
+                else page("Keep playing your world on this " + device(), "Can't use your backed-up world right now. " + why
+                        + " It's still saved. Once the app can read it, you'll find it under Earlier worlds.", this::leave, List.of(), play);
             }
             case "restored" ->
-                    page("Your earlier world is back", "The one you had is kept under Earlier worlds.", this::leave, List.of(), play);
+                    page("Your earlier world is back", "The world you were playing is saved under Earlier worlds.", this::leave, List.of(), play);
             case "nothing" ->
-                    page("There is no world yet", "Neither your PC nor this " + device() + " has one.", this::menu, List.of(), menu);
-            default -> page("Up to date", "Your PC and your " + device() + " are up to date.", this::leave, List.of(), game);
+                    page("No world yet", "There's no world on your PC or this " + device() + " yet.", this::menu, List.of(), menu);
+            default -> page("You're all set", "Your PC and this " + device() + " both have your newest progress.", this::leave, List.of(), game);
         }
     }
 
@@ -438,7 +438,7 @@ final class WorldView extends Panel {
         game.cancel(stopped -> post(() -> {
             if (!running || task != number) return;
             if (!stopped) {
-                words("Copying your world", "It is too late to cancel: your world is just being put in place. That takes a moment.");
+                words("Moving your world", "It's too late to cancel. Your world is almost ready.");
             } else if (here) {
                 untold();
             } else {
@@ -449,7 +449,7 @@ final class WorldView extends Panel {
 
     private void untold() {
         end();
-        page("Your world is here", "Your PC does not know yet. Tell it with a new code the next time you change.", this::leave, List.of(),
+        page("Your world is here", "Your PC doesn't know about this yet. Scan a new code the next time you switch devices.", this::leave, List.of(),
                 button("Play", true, this::leave));
     }
 
@@ -463,25 +463,25 @@ final class WorldView extends Panel {
             JSONObject world = worlds.optJSONObject(i);
             if (world != null) rows.add(row(world));
         }
-        String text = rows.isEmpty() ? "There are none yet. A world that another one replaces is kept here."
-                : first ? "" : "Your present world is kept here too.";
-        if (!rows.isEmpty()) text = (text + "\nEarlier worlds are only on this " + device() + ". Its online backup has just the world you play.").trim();
+        String text = rows.isEmpty() ? "No earlier worlds yet. When you switch worlds, the old one is saved here."
+                : first ? "" : "Your current world will be saved here too.";
+        if (!rows.isEmpty()) text = (text + "\nEarlier worlds are only on this " + device() + ". Its online backup only has the world you're playing.").trim();
         page("Earlier worlds", text, this::menu, rows, button("Back", true, this::menu));
     }
 
     private View row(JSONObject world) {
         String characters = lines(world.optJSONArray("characters")), device = world.optString("device"), name = world.optString("name");
         String date = date(world.optLong("kept"));
-        TextView words = text((characters.isEmpty() ? "A world that cannot be read" : characters) + "\n" + date + ", "
+        TextView words = text((characters.isEmpty() ? "A world that can't be read" : characters) + "\n" + date + ", "
                 + (device.isEmpty() ? Words.bytes(world.optLong("size")) : device), 15, 0xFFFFFFFF);
         LinearLayout row = new LinearLayout(getContext());
         row.setPadding(px(10), px(6), px(8), px(6));
         row.setBackground(Look.row(getContext()));
         row.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
-        row.addView(button("Go back to this", false, () -> confirm("Go back to this world?",
-                "Your present world is kept under Earlier worlds.", "Go back to it", () -> earlier(name, true))));
+        row.addView(button("Use this world", false, () -> confirm("Switch to this world?",
+                "Your current world will be saved under Earlier worlds.", "Switch", () -> earlier(name, true))));
         row.addView(button("Delete", false,
-                () -> confirm("Delete this world?", "It cannot be brought back.", "Delete", () -> earlier(name, false))));
+                () -> confirm("Delete this world?", "This can't be undone.", "Delete", () -> earlier(name, false))));
         return row;
     }
 

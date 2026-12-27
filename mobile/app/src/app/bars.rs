@@ -41,7 +41,7 @@ impl App {
         let (fold, masks) = (ui.corner(0), ui.corner(2));
         ui.hold(Rect { min: fold.min, max: masks.max });
         let file = FOLD[usize::from(self.quiet)];
-        if ui.touch(fold, if self.quiet { "Show what is said" } else { "Hide what is said" }, |ui, _| ui.icon(fold.shrink(4.0), &Icon::file(file))) {
+        if ui.touch(fold, if self.quiet { "Show chat bubbles" } else { "Hide chat bubbles" }, |ui, _| ui.icon(fold.shrink(4.0), &Icon::file(file))) {
             self.quiet = !self.quiet;
         }
         if ui.touch(masks, "Dance", |ui, _| ui.icon(masks.shrink(2.0), &Icon::file(MASKS))) {

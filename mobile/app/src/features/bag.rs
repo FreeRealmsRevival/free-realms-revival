@@ -38,7 +38,7 @@ const STYLE_CARD: i32 = 12;
 const VEHICLES: std::ops::RangeInclusive<i32> = 9..=11;
 /// Colours of `ItemRarityDefinitions.txt`, common to the rarest. (R) Brightened for a dark panel.
 const RARITY: [Color; 4] = [WHITE, [0.45, 0.9, 0.45, 1.0], [0.45, 0.7, 1.0, 1.0], [0.85, 0.55, 1.0, 1.0]];
-const FILTERS: [&str; 6] = ["Wearing", "All", "Clothes", "Weapons", "Extras", "To use"];
+const FILTERS: [&str; 6] = ["Wearing", "All", "Clothes", "Weapons", "Extras", "Usable"];
 
 const WANTS: [Op; Items::WANTS.len() + 3] = with([items::MAY_USE, reward::PAID, fishing::FISHING]);
 
@@ -123,7 +123,7 @@ fn into_the_bag(finds: &[String]) -> Option<String> {
         [first, second] => format!("{first} and {second}"),
         [first, second, more @ ..] => format!("{first}, {second} and {} more", more.len()),
     };
-    Some(format!("Into your bag: {all}"))
+    Some(format!("Added to your bag: {all}"))
 }
 
 /// The one of [`FILTERS`] for what is worn or belongs to a car; 0 for other things.
@@ -267,7 +267,7 @@ pub(super) fn describe(ui: &mut Ui, body: &mut Rect, items: &Items, what: &Defin
         facts.push(format!("power {}", what.power));
     }
     if what.members_only {
-        facts.push("members only".into());
+        facts.push("Members only".into());
     }
     ui.text(head, FAINT, &facts.join(", "));
     body.top(GAP);
@@ -408,6 +408,6 @@ mod tests {
         finds.came(6, 1);
         assert_eq!((finds.tell(0.3), finds.tell(0.3)), (vec![], vec![(5, 1), (6, 1)]));
         let names = ["Hat", "2 x Boots", "Belt", "Ring"].map(String::from);
-        assert_eq!(into_the_bag(&names).unwrap(), "Into your bag: Hat, 2 x Boots and 2 more");
+        assert_eq!(into_the_bag(&names).unwrap(), "Added to your bag: Hat, 2 x Boots and 2 more");
     }
 }

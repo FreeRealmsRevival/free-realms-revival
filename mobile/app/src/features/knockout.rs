@@ -145,11 +145,11 @@ impl Feature for Knockout {
         let frame = Rect::around(rest.center(), Vec2::new(safe.size().x.min(430.0), 150.0));
         ui.panel(frame);
         let mut body = frame.shrink(14.0);
-        ui.line(body.top(28.0), Face::Title, 22.0, GOLD, "You are knocked out", 0.5);
-        let line = format!("You get up in {} s.", left.max(0.0).ceil());
+        ui.line(body.top(28.0), Face::Title, 22.0, GOLD, "You're knocked out", 0.5);
+        let line = format!("You'll get up in {} s.", left.max(0.0).ceil());
         ui.line(body.top(22.0), Face::Body, 15.0, WHITE, &line, 0.5);
         if let Some((used, allowed)) = self.lives.filter(|_| !world) {
-            let line = format!("Knocked out {used} of {allowed} times.");
+            let line = format!("Knockouts: {used} of {allowed}");
             ui.line(body.top(20.0), Face::Body, 13.0, FAINT, &line, 0.5);
         }
         let mut buttons = body.bottom(ROW);
@@ -158,7 +158,7 @@ impl Feature for Knockout {
         }
         if world {
             let half = (buttons.size().x - GAP) * 0.5;
-            if ui.button(buttons.left(half), "Safe place") {
+            if ui.button(buttons.left(half), "Go somewhere safe") {
                 self.ask(game, false);
             }
             buttons.left(GAP);

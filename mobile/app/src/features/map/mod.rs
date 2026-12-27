@@ -240,7 +240,7 @@ impl Map {
         let feet = Vec2::new(game.player.feet.x, game.player.feet.z);
         if self.tiles.is_empty() {
             let foot = body.bottom(ROW);
-            ui.line(body, Face::Body, TEXT, FAINT, "There is no map of this place.", 0.5);
+            ui.line(body, Face::Body, TEXT, FAINT, "There's no map of this area.", 0.5);
             return self.unstuck(game, ui, Rect::around(foot.center(), Vec2::new(foot.size().x.min(260.0), ROW)));
         }
         let mut side = body.right(if ui.compact() { 220.0 } else { 260.0 });
@@ -317,7 +317,7 @@ impl Map {
         };
         let mut foot = side.bottom(ROW);
         side.bottom(GAP);
-        if ui.button(foot.left((foot.size().x - GAP) * 0.5), "All places") {
+        if ui.button(foot.left((foot.size().x - GAP) * 0.5), "All areas") {
             self.chosen = None;
             return;
         }
@@ -327,9 +327,9 @@ impl Map {
         let mut about = text(place.about).unwrap_or_default();
         if place.kind == Kind::Warpstone {
             // The server's words are for the button of the original's map.
-            about = "You found this warpstone, so you can travel here.".into();
+            about = "You've found this warpstone, so you can travel here.".into();
         } else if place.kind == Kind::Unfound {
-            about = "You have not found this warpstone yet. Walk up to it once, and you can travel here.".into();
+            about = "You haven't found this warpstone yet. Walk up to it once to travel here anytime.".into();
         }
         ui.text(side.top(20.0), FAINT, &format!("{away:.0} m away"));
         ui.paragraph(side, WHITE, &about);
@@ -343,7 +343,7 @@ impl Map {
     fn stones(&mut self, ui: &mut Ui, mut side: Rect) {
         let mut stones: Vec<_> = self.places.iter().filter(|place| matches!(place.kind, Kind::Warpstone | Kind::Unfound)).collect();
         if stones.is_empty() {
-            ui.paragraph(side, FAINT, "You can travel from the open world only.");
+            ui.paragraph(side, FAINT, "You can only travel from the open world.");
             return;
         }
         stones.sort_by_key(|place| (place.kind == Kind::Unfound, name(place)));
@@ -367,7 +367,7 @@ impl Map {
         if let Some(race) = ways::race(&self.zone) {
             return ui.line(place, Face::Body, TEXT, FAINT, &format!("Leave the {race} first."), 0.5);
         }
-        let label = if self.unsure { "Yes, bring me to safety" } else { "I am stuck" };
+        let label = if self.unsure { "Yes, take me somewhere safe" } else { "I'm stuck" };
         if ui.button(place, label) {
             if std::mem::replace(&mut self.unsure, true) {
                 self.unsure = false;

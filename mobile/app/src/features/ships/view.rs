@@ -178,13 +178,13 @@ impl Battle {
         }
         let Some(ship) = self.ships.get(&me) else { return };
         let words = if ship.flags & flag::SINKING != 0 {
-            "You are sunk! A new ship waits at your dock.".into()
+            "You were sunk! A new ship is waiting at your dock.".into()
         } else if let Some(goal) = self.goal(me) {
             let way = goal - ship.at;
             let what = if ship.hold > 0 { "Your dock" } else { "Treasure" };
             format!("{what}: {:.0} m {}", way.length(), side(way, game.desk.follow.yaw))
         } else {
-            "All the gold is taken. Sink a rich captain!".into()
+            "The gold is all gone. Sink a rich captain!".into()
         };
         ui.line(top.shrink(1.0), Face::Body, 12.0, WHITE, &words, 0.5);
     }
@@ -228,7 +228,7 @@ impl Battle {
             let name = format!("{}. {}", i + 1, captain.name);
             cells(ui, row.shrink(3.0), if guid == me { GOLD } else { WHITE }, [&name, &gold, &kills, &score]);
         }
-        if ui.main(foot, "Go on") {
+        if ui.main(foot, "Continue") {
             game.close(BOARD);
         }
     }
@@ -244,7 +244,7 @@ impl Battle {
         if ui.button(head.right(100.0), "Keep mine") {
             game.close(CAVE);
         }
-        ui.line(head, Face::Title, 20.0, GOLD, "Choose a flag, then a ship", 0.0);
+        ui.line(head, Face::Title, 20.0, GOLD, "Pick a flag, then a ship", 0.0);
         body.top(GAP);
         let (models, flags) = &self.choice;
         let mut left = body.left(body.size().x * 0.62);

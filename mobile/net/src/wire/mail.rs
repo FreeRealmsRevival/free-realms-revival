@@ -39,7 +39,7 @@ pub fn letter(said: &Dialogue) -> Option<Letter> {
 /// which one types `realm mail claim 1` and in which items have only numbers.
 pub fn plain(line: &str) -> String {
     if line == READ_HINT {
-        return "Read it under Rewards, Mail, or at a postbox.".into();
+        return "Read it under Rewards, Mail, or at a mailbox.".into();
     }
     /// What the server says of the original's windows and of typed commands.
     const HERE: [(&str, &str); 7] = [
@@ -49,7 +49,7 @@ pub fn plain(line: &str) -> String {
         ("in your Claim window (Marketplace)", "under Rewards, Gifts"),
         (" Open your Pets window to meet it.", ""),
         (", or type realm help in chat", ""),
-        ("You are the host: realm party end ends the party.", "You are the host."),
+        ("You are the host: realm party end ends the party.", "You're the host."),
     ];
     if let Some((from, to)) = HERE.iter().find(|(from, _)| line.contains(from)) {
         return line.replace(from, to);
@@ -58,8 +58,8 @@ pub fn plain(line: &str) -> String {
         return line.strip_prefix("You claimed ").map_or_else(|| line.into(), |got| format!("You claimed {}", things(got)));
     };
     match inside.rsplit_once(" (") {
-        Some((inside, "claimed).")) => format!("There was in it: {}. You took it.", things(inside)),
-        Some((inside, _)) => format!("In it: {}.", things(inside)),
+        Some((inside, "claimed).")) => format!("You took: {}.", things(inside)),
+        Some((inside, _)) => format!("Inside: {}.", things(inside)),
         None => line.into(),
     }
 }
@@ -72,8 +72,8 @@ pub fn gifts_wait(line: &str) -> bool {
 /// "50 coins, 5 x item 2173" without the numbers of items.
 fn things(list: &str) -> String {
     let one = |part: &str| match part.split_once(" x item ") {
-        Some(("1", item)) => format!("one thing{}", item.trim_start_matches(|c: char| c.is_ascii_digit())),
-        Some((count, item)) => format!("{count} things{}", item.trim_start_matches(|c: char| c.is_ascii_digit())),
+        Some(("1", item)) => format!("1 item{}", item.trim_start_matches(|c: char| c.is_ascii_digit())),
+        Some((count, item)) => format!("{count} items{}", item.trim_start_matches(|c: char| c.is_ascii_digit())),
         None => part.into(),
     };
     list.split(", ").map(one).collect::<Vec<_>>().join(", ")
@@ -106,9 +106,9 @@ mod tests {
         assert_eq!(letter(&Dialogue { text: 1, ..said }), None);
 
         let inside = Attachments { coins: 50, items: vec![(2173, 5), (9, 1)] }.describe();
-        let told = "50 coins, 5 things, one thing";
-        assert_eq!(plain(&format!("Attached: {inside} (claim it with realm mail claim 1).")), format!("In it: {told}."));
-        assert_eq!(plain(&format!("Attached: {inside} (claimed).")), format!("There was in it: {told}. You took it."));
+        let told = "50 coins, 5 items, 1 item";
+        assert_eq!(plain(&format!("Attached: {inside} (claim it with realm mail claim 1).")), format!("Inside: {told}."));
+        assert_eq!(plain(&format!("Attached: {inside} (claimed).")), format!("You took: {told}."));
         assert_eq!(plain(&format!("You claimed {inside}.")), format!("You claimed {told}."));
         assert!(!plain(READ_HINT).contains("realm"));
         assert_eq!(plain("Hello (you)."), "Hello (you).");

@@ -268,7 +268,7 @@ mod tests {
         }
         // It all came up, and was agreed to.
         let all = [
-            "play it?", "Put Card", "goes beneath it", "From which pile", "Who is scored", "top of your deck",
+            "want to play it?", "Put Card", "goes beneath it", "move a scored card from", "Who gets scored", "top of your deck",
             "card beneath it", "face down for", "opponent's hand",
         ];
         for what in all {

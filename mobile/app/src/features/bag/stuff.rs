@@ -74,7 +74,7 @@ impl Bag {
         let card = old::card(ui, card);
         match chosen {
             Some(stack) => self.details(game, ui, card, stack),
-            None => ui.empty(card, &kind(self.filter), "Choose something to see more of it."),
+            None => ui.empty(card, &kind(self.filter), "Pick an item to see more."),
         }
         ui.soft = old::DEEP;
         if worn {
@@ -84,7 +84,7 @@ impl Bag {
         let room = old::sheet(ui, body, "Name", "#");
         let shown = self.list().to_vec();
         if shown.is_empty() {
-            return ui.empty(room, &kind(self.filter), "There is nothing of this kind in your bag.");
+            return ui.empty(room, &kind(self.filter), "You don't have any of these in your bag.");
         }
         ui.list(&format!("bag.{}", self.filter), room, shown.len(), ROW, |ui, i, row| {
             let Some(stack) = self.items.stacks.get(&shown[i]).copied() else { return };
@@ -133,7 +133,7 @@ impl Bag {
     /// One item in full, with what can be done with it.
     fn details(&mut self, game: &mut Game, ui: &mut Ui, mut body: Rect, stack: Stack) {
         let Some(what) = self.items.definitions.get(&stack.item).cloned() else {
-            return ui.text(body.top(ROW), FAINT, "Nothing is known about this item yet.");
+            return ui.text(body.top(ROW), FAINT, "There are no details about this item yet.");
         };
         let picture = body.top(if ui.compact() { 58.0 } else { 90.0 });
         old::slot(ui, Rect::around(picture.center(), Vec2::splat(picture.size().y)), &Icon::item(what.icon, stack.tint, what.icon_tint));
@@ -142,7 +142,7 @@ impl Bag {
         self.deeds(game, ui, &mut body, stack, &what);
         let rank = (what.min_rank > 1).then(|| what.min_rank.to_string());
         let power = (what.power > 0).then(|| what.power.to_string());
-        let facts = [("Goes on", text(slot::name(what.slot))), ("Rank Required", rank), ("Power", power)];
+        let facts = [("Slot", text(slot::name(what.slot))), ("Rank Required", rank), ("Power", power)];
         for (name, value) in facts {
             let Some(value) = value.filter(|_| body.size().y > 18.0) else { continue };
             let mut line = body.top(17.0);
@@ -182,7 +182,7 @@ impl Bag {
                     self.placed[place] = (!here).then_some(what.id);
                 }
             }
-            ui.line(body.bottom(17.0), Face::Bold, 12.5, GOLD, "Tap a place in the item bar", 0.0);
+            ui.line(body.bottom(17.0), Face::Bold, 12.5, GOLD, "Tap a slot in the item bar", 0.0);
         }
         let button = Rect { min: Vec2::new(row.max.x - 96.0, row.min.y), ..row };
         if what.slot != 0 && !VEHICLES.contains(&what.kind) {
@@ -200,7 +200,7 @@ impl Bag {
                 }
             } else {
                 old::green(ui, button, "Wearing", false);
-                note(ui, body, FAINT, "Wear another one to change this.");
+                note(ui, body, FAINT, "Wear a different one to change this.");
             }
         } else if (what.kind == STYLE_CARD || what.usable()) && old::green(ui, button, "Use", true) {
             let card = what.kind == STYLE_CARD;

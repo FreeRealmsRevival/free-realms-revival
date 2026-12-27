@@ -133,13 +133,13 @@ impl Market {
     fn goods(&mut self, ui: &mut Ui, body: Rect) {
         if self.shown.is_empty() {
             let waits = self.bundles.is_empty();
-            let why = if waits { "The shop has not shown its goods yet." } else { "There is nothing here now." };
+            let why = if waits { "The shop is still loading." } else { "There's nothing here right now." };
             return ui.empty(body, &Icon::Image(797), why);
         }
         let key = format!("market.{}", self.aisles.get(self.aisle).map_or(0, |(id, ..)| *id));
         ui.list(&key, body, self.shown.len(), ROW, |ui, i, place| {
             let bundle = &self.bundles[self.shown[i]];
-            let price = if self.owned.contains(&bundle.id) { "Yours".into() } else { thousands(bundle.price) };
+            let price = if self.owned.contains(&bundle.id) { "Owned".into() } else { thousands(bundle.price) };
             if ui.choice(place, Some(&Icon::Set(bundle.icon)), &Self::name(bundle), &price, self.chosen == Some(bundle.id)) {
                 (self.chosen, self.news) = (Some(bundle.id), None);
             }
@@ -189,7 +189,7 @@ impl Market {
         }
         body.bottom(GAP);
         let why = if mine {
-            Some("You have this already.".into())
+            Some("You already own this.".into())
         } else if self.balance.is_some() && lacks > 0 {
             Some(format!("You need {} more Station Cash.", thousands(lacks)))
         } else {
@@ -233,7 +233,7 @@ impl Feature for Market {
             self.balance = Some(balance);
             if std::mem::take(&mut self.checking) {
                 (self.waiting, self.rest) = (None, REST_S);
-                let news = "The shop did not answer. Your balance and bag are up to date now: look at them first.";
+                let news = "The shop didn't respond. Check your balance and bag before you try again.";
                 self.news = Some((news.into(), false));
             }
         } else if let Some(bundles) = market::store(packet) {
@@ -275,7 +275,7 @@ impl Feature for Market {
             if *left <= 0.0 {
                 *left = 6.0;
                 self.checking = true;
-                self.news = Some(("The shop does not answer. Checking your balance and bag...".into(), false));
+                self.news = Some(("The shop isn't responding. Checking your balance and bag...".into(), false));
                 game.send(&market::ask());
             }
         }
@@ -311,7 +311,7 @@ impl Feature for Market {
             note(ui, &mut body, if *good { [0.6, 1.0, 0.6, 1.0] } else { GOLD }, news);
         }
         // (R) What earns it is the server's to tune (`sc_rewards.json`); these are its kinds.
-        note(ui, &mut body, FAINT, "Station Cash is play money. You earn it by playing: races, games, dungeons and quests. Nothing here costs real money.");
+        note(ui, &mut body, FAINT, "Station Cash isn't real money. You earn it from races, games, dungeons and quests. Nothing here costs real money.");
         let bundle = self.chosen.and_then(|id| self.bundles.iter().find(|bundle| bundle.id == id)).cloned();
         let only = bundle.as_ref().and_then(|bundle| bundle.items.first().filter(|_| bundle.items.len() == 1));
         let worn = only.and_then(|(item, _)| self.items.definitions.get(item));

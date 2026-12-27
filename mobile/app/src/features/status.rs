@@ -102,7 +102,7 @@ impl Status {
         let at = known.iter().position(|id| *id == self.items.job).unwrap_or(0);
         let mut next = None;
         if calm && known.len() > 1 {
-            for (place, right, label) in [(row.left(38.0 * big), false, "Job before"), (row.right(38.0 * big), true, "Next job")] {
+            for (place, right, label) in [(row.left(38.0 * big), false, "Previous job"), (row.right(38.0 * big), true, "Next job")] {
                 if ui.touch(place, label, |ui, down| classic::arrow(ui, place, right, down)) && self.wait == 0.0 {
                     let step = if right { 1 } else { known.len() - 1 };
                     next = Some(known[(at + step) % known.len()]);

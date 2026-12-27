@@ -43,7 +43,7 @@ impl Journal {
             let names: Vec<_> = book.finished_names().collect();
             let rows = names.len();
             ui.list("quests.finished", list, rows, ROW, |ui, i, row| _ = ui.item(row, None, &title(names[i]), ""));
-            let text = if rows == 0 { "You have not finished a quest yet." } else { "Well done!" };
+            let text = if rows == 0 { "You haven't finished any quests yet." } else { "Well done!" };
             ui.empty(body, &Icon::file("icon_ui_gamedock_quests.dds"), text);
             return None;
         }
@@ -55,8 +55,8 @@ impl Journal {
         let Some(quest) = shown else {
             let next = book.next_stage().and_then(|stage| opening::person(stage.from));
             let line = match next {
-                Some((name, _)) => format!("You have no quest now. {name} has something for you."),
-                None => "You have no quest now. Look for people with a sign over their head.".into(),
+                Some((name, _)) => format!("You don't have any quests. {name} has something for you."),
+                None => "You don't have any quests. Look for people with a symbol over their heads.".into(),
             };
             ui.paragraph(body, FAINT, &line);
             return None;
@@ -99,7 +99,7 @@ impl Journal {
                 self.leaving = None;
             }
             foot.left(GAP);
-            if ui.button(foot, "Really give up") {
+            if ui.button(foot, "Yes, give up") {
                 (self.leaving, self.chosen) = (None, None);
                 return Some(Wish::Drop(quest.id));
             }

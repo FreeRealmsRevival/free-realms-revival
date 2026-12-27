@@ -107,32 +107,32 @@ impl Duel {
                 self.first(if self.sides[side].field.contains(&None) { does } else { other }, job);
             }
             Do::Swap(one, other) => match job.done.first() {
-                None => self.pick(self.swappers(one, other, job.source), "Who changes places?", false, job),
+                None => self.pick(self.swappers(one, other, job.source), "Who trades places?", false, job),
                 Some(first) => {
                     let mut others = self.all_meant(other, job.source);
                     others.retain(|id| id != first && self.things[*id].owner == self.things[*first].owner);
-                    self.pick(others, format!("With whom does {} change places?", self.known(*first).card.title), false, job);
+                    self.pick(others, format!("Who does {} trade places with?", self.known(*first).card.title), false, job);
                 }
             },
             Do::PlayFree(free) => {
                 let from = self.players(free, side);
-                let what = "Which creature do you play for free?";
+                let what = "Which creature do you want to play for free?";
                 if free.may && !from.is_empty() {
                     self.ask = Some(Ask { side, from, what: what.into(), optional: true, job: job.clone() });
                 } else {
                     self.pick(from, what, false, job);
                 }
             }
-            Do::Enter(id, free) => self.pick(self.doors(*id, free.space), "Where do you play it?", false, job),
-            Do::Repile(own) => self.pick(self.filled(side, *own), "From which pile do you move a scored card?", false, job),
+            Do::Enter(id, free) => self.pick(self.doors(*id, free.space), "Where do you want to play it?", false, job),
+            Do::Repile(own) => self.pick(self.filled(side, *own), "Which pile do you want to move a scored card from?", false, job),
             Do::PileFrom(from) => {
                 let others = (0..COLUMNS).map(|at| pile(from / COLUMNS, at)).filter(|at| at != from).collect();
-                self.pick(others, "To which pile does it go?", false, job);
+                self.pick(others, "Which pile should it go to?", false, job);
             }
             Do::RepileThat => {
                 let Some(from) = self.about.and_then(|id| self.piled(side, id)) else { return true };
                 let others = (0..COLUMNS).filter(|at| *at != from).map(|at| pile(side, at)).collect();
-                let what = "To which other pile does the scored card go?";
+                let what = "Which other pile should the scored card go to?";
                 self.ask = Some(Ask { side, from: others, what: what.into(), optional: true, job: job.clone() });
             }
             Do::Weigh | Do::Seen(_) => {
@@ -148,7 +148,7 @@ impl Duel {
                 let top = deck.len().saturating_sub(*count as usize);
                 let from: Vec<Id> = deck[top..].iter().rev().copied().filter(|id| !job.done.contains(id)).collect();
                 if from.len() > 1 {
-                    let what = if job.done.is_empty() { "Which card is on top?" } else { "Which card comes next?" };
+                    let what = if job.done.is_empty() { "Which card goes on top?" } else { "Which card goes next?" };
                     self.ask = Some(Ask { side, from, what: what.into(), optional: false, job: job.clone() });
                 } else {
                     deck.truncate(top);
@@ -157,7 +157,7 @@ impl Duel {
             }
             Do::Peek => {
                 let from = [side, 1 - side].into_iter().filter(|side| !self.sides[*side].deck.is_empty()).collect();
-                self.pick(from, "Which deck do you look at?", false, job);
+                self.pick(from, "Which deck do you want to look at?", false, job);
             }
             Do::OnDeck(cards, count, fewer) if *count > 0 => {
                 let from: Vec<Id> = self.sides[side].hand.iter().copied().filter(|id| cards.holds(&self.known(*id).card)).collect();
@@ -175,7 +175,7 @@ impl Duel {
             Do::Meddle => {
                 let from = self.sides[1 - side].hand.clone();
                 if !from.is_empty() {
-                    let what = "Your opponent's hand: which card goes on top of the deck?";
+                    let what = "Your opponent's hand: which card goes on top of their deck?";
                     self.ask = Some(Ask { side, from, what: what.into(), optional: false, job: job.clone() });
                 }
             }
@@ -194,7 +194,7 @@ impl Duel {
                     self.ask = Some(Ask { side, from, what: what.into(), optional: false, job: job.clone() });
                 }
             }
-            Do::ReadyOne(from) => self.pick(from.clone(), "Only one gets ready: who?", false, job),
+            Do::ReadyOne(from) => self.pick(from.clone(), "Only one gets ready. Which one?", false, job),
             Do::Law(Law::Even(who)) if self.battle.is_some() => {
                 let safe = self.all_meant(who, job.source);
                 if let Some(battle) = &mut self.battle {
@@ -210,7 +210,7 @@ impl Duel {
             }
             Do::PlayResource => {
                 let from = self.sides[side].hand.iter().copied().filter(|id| self.known(*id).card.kind == Kind::Resource).collect();
-                self.pick(from, "Which resource do you play?", false, job);
+                self.pick(from, "Which resource do you want to play?", false, job);
             }
             does => {
                 let Some(battle) = &mut self.battle else { return false };
