@@ -54,8 +54,8 @@ impl Gameplay {
         Some(first.then(|| chat::broadcast(&visit.area.name)).into_iter().collect())
     }
 
-    /// Where an accepted step puts the player instead: a pad in a house, or the arrival point of
-    /// an area the player fell out of.
+    /// Where an accepted step puts the player instead: a pad in a house, the entrance
+    /// of a lot whose edge they passed, or the arrival point of an area they fell out of.
     pub(crate) fn scene_teleport(&mut self, c: &CharacterState) -> Option<dev_teleport::Relocation> {
         if let Some(visit) = &self.area_visit {
             let area = &visit.area;
@@ -65,7 +65,7 @@ impl Gameplay {
                 rotation: visit.scene.rotation[..3].try_into().unwrap_or(c.rotation),
             });
         }
-        self.house_teleport(c, None)
+        self.house_edge(c).or_else(|| self.house_teleport(c, None))
     }
 
     fn enter_area(&mut self, key: &str, c: &CharacterState, out: &mut Outcome) -> bool {

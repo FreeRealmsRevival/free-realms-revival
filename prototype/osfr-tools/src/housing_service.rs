@@ -1534,6 +1534,7 @@ pub struct HousingService {
     click_animations: Staged<BTreeMap<i32, u8>>,
     click_loops: Staged<BTreeMap<i32, Vec<i32>>>,
     launch_pads: Staged<BTreeMap<i32, creative::LaunchPad>>,
+    edges: Staged<BTreeMap<i32, creative::Edge>>,
     /// `creative::piece_limit`; content too.
     piece_limit: usize,
     /// The farm table; content too. `None` without `farm.json`.
@@ -1557,6 +1558,7 @@ impl HousingService {
             click_animations: Staged::default(),
             click_loops: Staged::default(),
             launch_pads: Staged::default(),
+            edges: Staged::default(),
             piece_limit: creative::PIECE_LIMIT,
             farm: None,
         }
@@ -1605,6 +1607,21 @@ impl HousingService {
     pub fn with_launch_pads(mut self, pads: BTreeMap<i32, creative::LaunchPad>) -> Self {
         self.launch_pads = pads.into();
         self
+    }
+
+    pub fn with_edges(mut self, edges: BTreeMap<i32, creative::Edge>) -> Self {
+        self.edges = edges.into();
+        self
+    }
+
+    /// Where somebody in this lot goes back to who has gone past its edge.
+    pub(crate) fn past_edge(&self, actor: u64, house: u64, at: [f32; 3]) -> Option<[f32; 3]> {
+        if self.edges.is_empty() {
+            return None;
+        }
+        let (_, property) = self.housing.visit_fixtures(actor, house)?;
+        let edge = self.edges.get(&property.property_id)?;
+        (!edge.holds(at)).then_some(edge.to)
     }
 
     /// The checkpoints that make one course with the piece behind `target`, in their order. `None`

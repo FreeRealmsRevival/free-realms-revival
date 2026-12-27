@@ -83,6 +83,22 @@ pub struct LaunchPad {
     pub height: f32,
 }
 
+/// (R) Where a lot's scene ends for a player: some farm scenes lack ground that the client can't get.
+/// Who goes west of `min_x` or south of `max_z` stands at `to` again.
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Edge {
+    pub min_x: f32,
+    pub max_z: f32,
+    pub to: [f32; 3],
+}
+
+impl Edge {
+    pub fn holds(&self, [x, _, z]: [f32; 3]) -> bool {
+        x >= self.min_x && z <= self.max_z
+    }
+}
+
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Settings {
@@ -101,6 +117,9 @@ struct Settings {
     /// Model -> pad. The radius is the model's, a little inside its edge; the heights are ours (R).
     #[serde(default)]
     launch_pads: BTreeMap<i32, LaunchPad>,
+    /// Lot (property id) -> its edge.
+    #[serde(default)]
+    edges: BTreeMap<i32, Edge>,
     piece_limit: Option<usize>,
 }
 
@@ -148,6 +167,19 @@ pub fn launch_pads(directory: &Path) -> Result<BTreeMap<i32, LaunchPad>, Service
         return Err(ServiceError::HousingContentInvalid("invalid launch pad"));
     }
     Ok(pads)
+}
+
+/// `edges` from the same file; empty without it.
+pub fn edges(directory: &Path) -> Result<BTreeMap<i32, Edge>, ServiceError> {
+    let edges = settings(directory)?.edges;
+    let sound = |edge: &Edge| {
+        edge.to.iter().chain([&edge.min_x, &edge.max_z]).all(|value| value.abs() <= 1_000_000.0)
+            && edge.holds(edge.to)
+    };
+    if !edges.values().all(sound) {
+        return Err(ServiceError::HousingContentInvalid("invalid lot edge"));
+    }
+    Ok(edges)
 }
 
 /// (R) The pieces one character's lots may hold together. All of a character is one save of at most

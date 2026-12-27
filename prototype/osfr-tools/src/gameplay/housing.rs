@@ -29,6 +29,8 @@ pub(super) struct HousingSession {
     /// actually listed, never the lot or its permissions, for the subsequent enter.
     listed_owner: Option<u64>,
     teleporters: Teleporters,
+    /// The player was brought back from the lot's edge and isn't told yet.
+    turned_back: bool,
 }
 
 impl HousingSession {
@@ -43,7 +45,7 @@ impl HousingSession {
         if !path.is_file() {
             return Ok(None);
         }
-        let (content, config, creative, upright, clicks, loops, pads, pieces, farm) = cloned(directory, "housing", || {
+        let (content, config, creative, upright, clicks, loops, pads, edges, pieces, farm) = cloned(directory, "housing", || {
             let content = HousingContent::load(&path).map_err(|e| invalid(format!("{e:?}")))?;
             // The generated table (T518) when the content directory ships it; the historical captured
             // rows stay the fallback for content packages without one.
@@ -63,10 +65,12 @@ impl HousingSession {
                 .map_err(|e| invalid(format!("{e:?}")))?;
             let pads = crate::housing_service::creative::launch_pads(directory)
                 .map_err(|e| invalid(format!("{e:?}")))?;
+            let edges = crate::housing_service::creative::edges(directory)
+                .map_err(|e| invalid(format!("{e:?}")))?;
             let pieces = crate::housing_service::creative::piece_limit(directory)
                 .map_err(|e| invalid(format!("{e:?}")))?;
             let farm = crate::farm::FarmContent::load(directory)?;
-            Ok((content, config, creative, upright, clicks, loops, pads, pieces, farm))
+            Ok((content, config, creative, upright, clicks, loops, pads, edges, pieces, farm))
         })?;
         let service = match saved {
             Some(state) => {
@@ -85,12 +89,14 @@ impl HousingSession {
                 .with_upright_models(upright)
                 .with_click_animations(clicks)
                 .with_click_loops(loops)
-                .with_launch_pads(pads),
+                .with_launch_pads(pads)
+                .with_edges(edges),
             return_to: None,
             pending: Vec::new(),
             scene: None,
             house: None,
             listed_owner: None,
+            turned_back: false,
         }))
     }
 
@@ -388,6 +394,28 @@ impl Gameplay {
         Ok(Some(out))
     }
 
+    /// Past the edge of the lot: back to its entrance, with everything the player has and rides.
+    pub(super) fn house_edge(&mut self, c: &CharacterState) -> Option<dev_teleport::Relocation> {
+        let session = self.housing.as_mut()?;
+        if !session.pending.is_empty()
+            || session.scene.as_ref()?.id != i32::try_from(c.zone_id).ok()?
+        {
+            return None;
+        }
+        let position = session.service.past_edge(c.guid, session.house?, c.position)?;
+        session.turned_back = true;
+        Some(dev_teleport::Relocation { position, rotation: c.rotation })
+    }
+
+    /// The line for that, once, with the next accepted step.
+    pub(super) fn tell_turned_back(&mut self, out: &mut Outcome) {
+        if let Some(session) = &mut self.housing
+            && std::mem::take(&mut session.turned_back)
+        {
+            out.replies.push(chat::broadcast("That's the end of this lot, so you're back where you came in."));
+        }
+    }
+
     /// The launch pad this player stands on in the house they are in.
     pub(super) fn house_launch_pad(
         &self,
@@ -583,5 +611,38 @@ impl Gameplay {
             unknown: 1,
             ..Default::default()
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The Wilds Farm lacks ground in the southwest. The field and the way to it stay free.
+    #[test]
+    fn who_goes_past_the_edge_of_a_farm_is_back_at_its_entrance_and_told_once() {
+        let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        let mut game = Gameplay::load(&content, None).unwrap();
+        let home = CharacterState { guid: 1, zone_id: 0, position: [1.0; 3], rotation: [0.0, 0.0, 1.0] };
+        game.handle_in_world(&[127, 0, 23, 0], &home, 1_000).unwrap();
+        let farm = game.own_house_lots().into_iter().find(|lot| lot.property_id == 34).unwrap();
+        let enter = [&[127, 0, 19, 0][..], &farm.lot_guid.to_le_bytes(), &[0; 5]].concat();
+        game.handle_in_world(&enter, &home, 2_000).unwrap();
+        game.initialize_world(&home, 3_000).unwrap();
+        let zone_id = game.current_zone().unwrap().zone_id;
+        let at = |x, z| CharacterState { zone_id, position: [x, 0.1, z], ..home.clone() };
+        let lines = |game: &mut Gameplay, now| {
+            let replies = game.on_location(&at(1409.0, 750.8), now).unwrap().replies;
+            replies.iter().filter(|packet| chat::broadcast_text(packet).is_some()).count()
+        };
+        for (x, z) in [(1380.0, 750.0), (1121.0, 1119.0), (2000.0, 100.0)] {
+            assert_eq!(game.scene_teleport(&at(x, z)), None, "{x} {z}");
+        }
+        assert_eq!(lines(&mut game, 4_000), 0);
+        for (x, z) in [(1119.0, 750.0), (1400.0, 1121.0)] {
+            let back = game.scene_teleport(&at(x, z)).expect("past the edge");
+            assert_eq!(back.position, [1409.0, 0.1, 750.8]);
+            assert_eq!([lines(&mut game, 5_000), lines(&mut game, 6_000)], [1, 0]);
+        }
     }
 }

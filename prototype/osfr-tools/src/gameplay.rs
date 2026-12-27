@@ -2014,6 +2014,7 @@ impl Gameplay {
             if self.visiting_house().is_some() {
                 self.step_on_pad(character, now_ms, &mut out);
                 self.run_house_race(character, now_ms, &mut out);
+                self.tell_turned_back(&mut out);
             }
             return Ok(out);
         }
