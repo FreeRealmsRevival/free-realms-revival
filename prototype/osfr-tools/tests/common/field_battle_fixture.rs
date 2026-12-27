@@ -70,6 +70,16 @@ static RUNTIME_INVENTORY: OnceLock<Inventory> = OnceLock::new();
 // Production-shaped session fixture.
 // ---------------------------------------------------------------------------
 
+/// A world folder in `root` whose events are switched by hand: `toggles` is its
+/// `event_overrides.json`. The content folder's own is not read here.
+#[allow(dead_code)]
+pub fn world_with_toggles(root: &Path, toggles: &str) -> PathBuf {
+    let world = root.join("world");
+    fs::create_dir_all(&world).unwrap();
+    fs::write(world.join("event_overrides.json"), toggles).unwrap();
+    world
+}
+
 pub struct Fixture {
     pub root: PathBuf,
     pub reference: PathBuf,

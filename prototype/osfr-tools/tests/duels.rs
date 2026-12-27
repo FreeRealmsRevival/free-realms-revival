@@ -260,9 +260,7 @@ fn side_today() -> usize {
 }
 
 /// HeroRealms Month, switched on by hand.
-fn hero_month() -> [(String, String); 1] {
-    [("event_overrides.json".to_owned(), r#"{"schema_version":1,"modes":{"herorealms":"on"}}"#.to_owned())]
-}
+const HERO_MONTH: &str = r#"{"schema_version":1,"modes":{"herorealms":"on"}}"#;
 
 fn has_quest(saved: &mut Snapshot, quest: u32, duels: u32) {
     let quests = saved.gameplay.as_mut().unwrap().npc_quests.as_mut().unwrap();
@@ -270,7 +268,7 @@ fn has_quest(saved: &mut Snapshot, quest: u32, duels: u32) {
 }
 
 /// What A's save says: wins as Duelist, Gleam Hero and Epic Dueler, the duel of the quest, and
-/// whether there is a note of the day.
+/// whether there is a note of the day. Duelist needs one win and stops there.
 fn credit(rig: &Rig, quest: u32) -> ([u32; 3], u32, bool) {
     let game = rig.host(|s| s.test_gateway(A).unwrap().snapshot()).gameplay.unwrap();
     let extras = serde_json::to_value(game.progression_extras.unwrap()).unwrap();
@@ -300,7 +298,7 @@ fn a_wins(rig: &mut Rig) {
 #[test]
 fn a_win_in_a_hero_chest_counts_for_the_side_once_a_day() {
     let (_, quest, at) = SIDES[side_today()];
-    let mut rig = Rig::duelists(at, &hero_month(), &|guid, seat| {
+    let mut rig = Rig::duelists(at, HERO_MONTH, &|guid, seat| {
         if guid == A {
             send(seat, &osfr_tools::chat::local_request(&format!("realm give {GLEAM_CHEST}")), 400);
         }
@@ -322,17 +320,17 @@ fn a_win_in_a_hero_chest_counts_for_the_side_once_a_day() {
         worn.iter().any(|slot| (slot.profile_id, slot.slot, slot.item_id) == (BRAWLER, CHEST, chest))
     });
     a_wins(&mut rig);
-    assert_eq!(credit(&rig, quest), ([2, 1, 1], 1, true), "with the chest");
+    assert_eq!(credit(&rig, quest), ([1, 1, 1], 1, true), "with the chest");
     a_wins(&mut rig);
-    assert_eq!(credit(&rig, quest), ([3, 1, 1], 1, true), "the same opponent on the same day");
+    assert_eq!(credit(&rig, quest), ([1, 1, 1], 1, true), "the same opponent on the same day");
     let loser = owns(&rig, B).to_string();
     assert!(!loser.contains("hero_day") && !loser.contains("315:gleam-hero"), "nothing for B");
 }
 
 #[test]
 fn a_duel_won_yesterday_is_told_when_the_region_has_moved_on() {
-    let mut fixture = Fixture::new();
-    fixture.lay_over(&hero_month());
+    let fixture = Fixture::new();
+    let world = field_battle_fixture::world_with_toggles(&fixture.root, HERO_MONTH);
     let (_, quest, at) = SIDES[(side_today() + 5) % 6];
     let line = "The duel you won still counts for your side.".as_bytes();
     for (duels, told) in [(1, true), (0, false)] {
@@ -341,6 +339,7 @@ fn a_duel_won_yesterday_is_told_when_the_region_has_moved_on() {
         has_quest(&mut saved, quest, duels);
         let mut gateway =
             Gateway::load_gameplay(&fixture.reference, seat.state().clone(), &fixture.content, saved.gameplay).unwrap();
+        gateway.set_world_dir(Some(world.clone())).unwrap();
         let mut replies = fixture.login(&mut gateway).replies;
         replies.extend(send(&mut gateway, &13_u16.to_le_bytes(), 400).replies);
         replies.extend(send(&mut gateway, &10_u16.to_le_bytes(), 500).replies);

@@ -107,10 +107,10 @@ impl Rig {
         rig
     }
 
-    /// Two Brawlers without a party who stand at `at`. `files` are laid over the content for this
-    /// rig alone, and `prepare` turns each player's seed session into their save.
-    pub fn duelists(at: [f32; 3], files: &[(String, String)], prepare: &dyn Fn(u64, &mut Gateway) -> Snapshot) -> Self {
-        Self::build_with(2, false, BATTLE, BRAWLER, 0, files, Some(at), prepare)
+    /// Two Brawlers without a party who stand at `at`, in a world whose events are switched by
+    /// hand as `toggles` say. `prepare` turns each player's seed session into their save.
+    pub fn duelists(at: [f32; 3], toggles: &str, prepare: &dyn Fn(u64, &mut Gateway) -> Snapshot) -> Self {
+        Self::build_with(2, false, BATTLE, BRAWLER, 0, &[], Some((at, toggles)), prepare)
     }
 
     fn build(count: usize, grouped: bool, battle: u32, job: i32, level: u32) -> Self {
@@ -125,7 +125,7 @@ impl Rig {
         job: i32,
         level: u32,
         files: &[(String, String)],
-        at: Option<[f32; 3]>,
+        duel: Option<([f32; 3], &str)>,
         prepare: &dyn Fn(u64, &mut Gateway) -> Snapshot,
     ) -> Self {
         let mut seed = field_battle_fixture::Fixture::new();
@@ -133,7 +133,8 @@ impl Rig {
         let root = seed.root.join("server");
         fs::create_dir_all(root.join("characters")).unwrap();
         let battles = field_battle_fixture::battles();
-        let marker = at.unwrap_or_else(|| {
+        let world = duel.map(|(_, toggles)| field_battle_fixture::world_with_toggles(&root, toggles));
+        let marker = duel.map(|(at, _)| at).unwrap_or_else(|| {
             field_battle_fixture::position(&field_battle_fixture::battle(&battles, battle)["spawner"]["position"])
         });
         for guid in PLAYERS[..count].iter().copied() {
@@ -164,7 +165,7 @@ impl Rig {
             studio_port: 0,
             client_logs: None,
             terrain: None,
-            world: None,
+            world,
             resources: None,
             stock_text: None,
             allow_lan: false,
