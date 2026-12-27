@@ -307,7 +307,7 @@ script = [
     {"id": "phase_2", "when": {"objective_done": {"id": "seed"}}, "once": True, "do": [
         {"phase": {"n": 2}}, rest("rest_bay"),
         tell("It's holding. Pick up the hearts, then go to the great hall. Someone's there!", "actor:sprout", wait=1500),
-        tell("When he picks a lock, marks light up. Stand on them together to stop him!", "actor:sprout", wait=8000)]},
+        tell("When he picks a lock, marks appear. Stand on them together to stop him!", "actor:sprout", wait=8000)]},
     {"id": "council_in", "when": {"player_within": {"point": "heart", "m": 22}}, "if": [{"phase": 2}], "once": True, "do": [
         {"wake": {"tag": "actor:boss"}, "wait_ms": 1500}]},
     # While the boss picks a lock, the script stands at 11 or 12; between and after, at 8 and 9.
