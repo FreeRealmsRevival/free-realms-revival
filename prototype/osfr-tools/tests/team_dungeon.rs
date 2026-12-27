@@ -707,3 +707,35 @@ fn a_grown_battle_comes_back_from_its_save_with_the_same_wounds() {
     assert!(first(&back).health.abs_diff(hurt) <= 4, "{} after {hurt}", first(&back).health);
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// A signal is raised once. An enemy that is stunned at that moment still answers it, once.
+#[test]
+fn a_stunned_enemy_hears_a_signal_when_it_can_act_again() {
+    let mut fight = dungeon(json!({}));
+    fight["actors"]["g1"]["behaviour"] = json!({"rules": [
+        {"id": "answer", "when": {"signal": {"name": "go"}}, "do": [{"signal": {"name": "answer"}}]}
+    ]});
+    fight["script"] = json!([
+        {"id": "ask", "when": {"fight_started": {"after_ms": 3000}}, "once": true,
+         "do": [{"signal": {"name": "go"}, "on": "actor:g1"}]},
+        {"id": "in", "when": {"signal": {"name": "answer"}}, "do": [{"wake": {"tag": "actor:chief"}}]}
+    ]);
+    let (dir, engine) = engine_with(&[fight]);
+    let mut rig = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10); 2]).unwrap();
+    rig.wait(1_500).unwrap();
+    let g1 = guid(&rig, "g1");
+    rig.act(0, |engine, now| {
+        let mut out = Default::default();
+        assert!(engine.apply_status(g1, "stun", 6_000, now, &mut out));
+        Ok(out)
+    }).unwrap();
+    let asleep = |rig: &TeamRig| {
+        let chief = guid(rig, "chief");
+        rig.arena.enemies().iter().find(|e| e.guid == chief).unwrap().dormant
+    };
+    rig.wait(4_000).unwrap();
+    assert!(asleep(&rig), "asked, but stunned");
+    rig.wait(4_000).unwrap();
+    assert!(!asleep(&rig), "answered after the stun");
+    let _ = std::fs::remove_dir_all(dir);
+}

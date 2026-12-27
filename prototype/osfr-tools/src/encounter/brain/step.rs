@@ -67,6 +67,8 @@ pub struct Memory {
     /// It came in mid-fight (a wave, a woken sleeper) or was hit, so it goes for the player
     /// anywhere inside its chase limit, not only inside its notice radius.
     pub alert: bool,
+    /// Signals raised while it could not decide anything.
+    pub(in crate::encounter) unheard: Vec<String>,
 }
 
 impl Memory {
