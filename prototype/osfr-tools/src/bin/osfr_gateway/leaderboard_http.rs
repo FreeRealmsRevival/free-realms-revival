@@ -64,7 +64,7 @@ impl Server {
             }
             let Some(identity) = self.world.identities.get(&session.character_guid) else { continue };
             keep(&mut card.boards, open, session.character_guid, &identity.name.display(), results);
-            news = true;
+            news |= open;
         }
         if news {
             // A new row learns at once whose it is.

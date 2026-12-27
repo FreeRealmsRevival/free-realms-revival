@@ -183,6 +183,10 @@ freerealms-server setup --yes --cheats on --starting-coins 500 --starting-statio
 | `coin_rate`, `xp_rate` | `--coin-rate N`, `--xp-rate N` | Coins and XP earned by playing, in percent: 100 is the usual game, 200 is double, 1000 is the most. Trades, sales, refunds and codes stay as they are. |
 | `leaderboards` | `--leaderboards on` or `off` | `on` (the start): the High Scores page of a minigame shows the best scores and times of your players. The server shows them to any device that shares an internet address with somebody who is playing on it at that moment, and to nobody else. `off`: the pages are closed and no new runs are kept. What was saved stays in the `leaderboards` folder beside the character saves until you delete it. |
 
+To clear old leaderboards, stop the server and delete the files in the `leaderboards` folder that end in `.other-world`
+(boards of a world that was here before this one) or `.damaged` (boards the server couldn't read). Deleting a character
+takes it off the boards in use, but not out of those files.
+
 A character gets its start once, when it first enters the world. That includes a character made before you set the
 numbers that never entered. A character that already played never gets it, also when its old save holds only pets or
 houses, and changing the numbers later changes nothing for it. A player who deletes a
