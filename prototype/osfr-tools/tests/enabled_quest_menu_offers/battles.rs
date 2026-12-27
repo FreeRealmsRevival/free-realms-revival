@@ -2114,6 +2114,17 @@ impl Client {
             let mut briar_path = ["vortex", "bridge"].into_iter();
             let mut opened = false;
             let mut qualifying = 0;
+            // The Curse of Undeath: most Wraiths of Bone Bog get up once, and only the second fall
+            // is a defeat.
+            let mut cursed: BTreeSet<u64> = if battle == 13072 {
+                let file = read_json(&content_dir().join("fights/13072.json"));
+                fight.roster.iter().enumerate().filter(|(_, actor)| {
+                    let preset = &file["actors"][&actor.key]["behaviour"]["preset"];
+                    ["crypt_wraith", "mausoleum_guard", "paralysis_guard"].iter().any(|name| preset == name)
+                }).map(|(slot, _)| fight.guid(Some(slot))).collect()
+            } else {
+                BTreeSet::new()
+            };
             let mut target = None;
             let chest = (battle == 14091).then(|| fight.roster.iter().position(|a| a.key == "treasure").unwrap());
             // Pixie Hunters ends by releasing four dancers, not killing Macannis.
@@ -2247,7 +2258,7 @@ impl Client {
                     let deaths = run.enemies.iter().filter(|enemy| {
                         enemy.health > 0 && !enemy.dormant && targets.contains(&enemy.guid)
                             && shot.iter().chain([&tick]).any(|out| enemy_hp(&out.replies, enemy.guid) == Some(0))
-                    }).count() as u32;
+                    }).filter(|enemy| !cursed.remove(&enemy.guid)).count() as u32;
                     qualifying += deaths;
                     if !wrong_room {
                         earned = (earned + deaths).min(needed);
