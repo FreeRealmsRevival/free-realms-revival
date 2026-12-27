@@ -159,13 +159,18 @@ impl Launcher {
         self.approved = self.launcher_dir.as_deref().and_then(|root| LocalSettings::packaged(root).approved());
     }
 
+    /// A game or a server of this window runs, starts or still saves.
+    pub(crate) fn playing(&self) -> bool {
+        let game = self.child.is_some() || self.pending.is_some();
+        game || self.local.is_some() || self.pending_local.is_some() || self.stopping.is_some()
+    }
+
     /// Under the cards of the Host page, while the world is only the player's own.
     pub(crate) fn moving_buttons(&mut self, ui: &mut egui::Ui) {
         if !SHOWN_TO_PLAYERS {
             return;
         }
-        let playing = self.child.is_some() || self.pending.is_some();
-        let playing = playing || self.local.is_some() || self.pending_local.is_some() || self.stopping.is_some();
+        let playing = self.playing();
         let ready = !playing && self.server_job.is_none() && !self.moving.busy() && !self.update_installing() && self.launcher_dir.is_some();
         for (label, width, task) in [(TITLE, 260.0, Task::Phone), (EARLIER, 170.0, Task::Earlier)] {
             if theme::button(ui, &self.art, label, Vec2::new(width, 44.0), ready, theme::ButtonSkin::Standard).clicked() {

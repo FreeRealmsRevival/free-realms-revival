@@ -49,7 +49,11 @@ and whether it changes your own world too. Press **Get** to download one. It is 
 launcher brings a newer one, the button says **Update**, and the pack stays on or off as it was.
 
 **To add a mod somebody sent you** as a `.zip`, drop the file on the launcher window while the Mods page is open. To
-replace a mod you already have, delete its old folder first.
+replace a mod you already have, remove the old one first.
+
+**To remove a mod**, close the game and press **Remove** beside its name. The launcher asks first, because the mod's whole
+folder is deleted. Your worlds keep what they have of the mod, as when it is off: its items and running quests are hidden, and
+come back with the mod. A pack of this project can be got again on the same page. Of a mod you made yourself, keep a copy.
 
 ## What is in a mod
 
@@ -734,7 +738,7 @@ and the Mods page says why.
 | *is damaged, or not what its name says* | Changing the end of a name does not change the kind of file. Save it again from your drawing program |
 | *is one of the few files a mod cannot change* | This project uses that file itself. Choose another |
 | *Mods need the game's own file list* | `Assets_manifest.txt` is missing from your game folder. Download the game again with the launcher |
-| *You already have ...* | Delete the old folder in the mods folder, then drop the new `.zip` again |
+| *You already have ...* | Press **Remove** beside the old one, then drop the new `.zip` again |
 | *does not belong in a mod, so nothing was added* | A `.zip` for the launcher may hold only pictures and sounds in `client`, `.json` files in `server`, and `.json`, `.txt` and `.md` files beside `mod.json` |
 | World changes do nothing | Your server may be older than 0.5.0. Update it. On someone else's server they never count |
 | *was left out* | The mod has a mistake, and the rest of the line names it. Your world starts without it, and what it has of the mod waits, as if the mod were off |

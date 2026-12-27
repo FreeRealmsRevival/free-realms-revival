@@ -23,12 +23,14 @@ pub mod basics;
 mod looks;
 mod ours;
 mod pictures;
+mod remove;
 #[path = "../../prototype/osfr-tools/src/scene_files.rs"]
 mod scene_files;
 mod tables;
 mod turn;
 mod zip;
 pub use ours::{Ours, Trouble, missing, ours};
+pub use remove::{removable, remove};
 pub use pictures::{MOST as MOST_PICTURES, take_out};
 pub use tables::undress;
 pub use turn::Turn;
@@ -981,7 +983,7 @@ fn add(zip: &[u8], mods: &Path, old: Option<&Found>) -> Result<Manifest> {
     let manifest = Manifest::parse(&manifest.1)?;
     let folder = mods.join(&manifest.id);
     if old.is_none() && (folder.exists() || mods.join(format!("{}.off", manifest.id)).exists()) {
-        return Err(format!("You already have {}. Delete its folder first to put this one in.", manifest.name));
+        return Err(format!("You already have {}. Remove it first to put this one in.", manifest.name));
     }
     let half = mods.join(format!(".{}.new", manifest.id));
     let _ = fs::remove_dir_all(&half);

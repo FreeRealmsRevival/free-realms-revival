@@ -28,6 +28,15 @@ impl Default for Packs {
 }
 
 impl Packs {
+    pub(crate) fn busy(&self) -> bool {
+        self.job.is_some()
+    }
+
+    /// Whether `found` is one of ours, which can be got again.
+    pub(crate) fn has(&self, found: &Found) -> bool {
+        self.list.iter().any(|pack| pack.installed(std::slice::from_ref(found)).is_some())
+    }
+
     /// PLAY on a server with these new things in its world.
     pub(crate) fn server_has(&mut self, things: &mods::basics::Things, root: Option<&Path>) {
         let missing = root.filter(|_| !things.is_empty()).map(|root| mods::missing(&self.list, things, &mods::list(&root.join("mods"))));

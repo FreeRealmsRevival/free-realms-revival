@@ -15,6 +15,7 @@ mod own_world;
 mod packs;
 mod problem;
 mod redesign;
+mod remove_mod;
 mod runner;
 mod shared_id;
 mod strangers;
