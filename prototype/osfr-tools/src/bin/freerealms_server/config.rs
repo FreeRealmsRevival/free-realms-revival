@@ -201,7 +201,7 @@ impl Config {
 
     pub fn text(&self) -> String {
         let [game, login, accounts] = self.ports;
-        let [cheats, coins, station_cash, coin_rate, xp_rate, team_dungeons, team_size, duels, leaderboards] = self.rules.values();
+        let [cheats, coins, station_cash, coin_rate, xp_rate, team_dungeons, team_size, duels, leaderboards, solo] = self.rules.values();
         format!(
             "# Free Realms Revival server settings (unofficial fan project).\n\
              # Change a line and start the server again, or run: freerealms-server setup\n\
@@ -244,6 +244,8 @@ impl Config {
              duels = {duels}\n\
              # Whether the High Scores pages keep and show the best runs of your players: on or off.\n\
              leaderboards = {leaderboards}\n\
+             # on: the \"Group:\" achievements of dungeons count without a full group too, also for one player alone.\n\
+             solo_achievements = {solo}\n\
              \n\
              # Leave the ports alone unless you must: other launchers expect these.\n\
              game_port = {game}\n\
@@ -367,6 +369,7 @@ mod tests {
             rules: ServerRules {
                 cheats: true, starting_coins: Some(0), starting_station_cash: Some(1_000_000), coin_rate: 250, xp_rate: 1000,
                 team_dungeons: false, team_size: 5, duels: osfr_tools::server_rules::DuelRule::Off, leaderboards: false,
+                solo_achievements: true,
             },
             ..Config::default()
         };

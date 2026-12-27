@@ -124,6 +124,8 @@ pub struct RulePolicy {
     /// Whether team dungeons open, and the most players one takes.
     pub team_dungeons: bool,
     pub team_size: u32,
+    /// Whether a dungeon cleared without a full group counts for its "Group:" achievement.
+    pub solo_achievements: bool,
 }
 
 impl Default for RulePolicy {
@@ -143,6 +145,7 @@ impl Default for RulePolicy {
             xp_rate: 100,
             team_dungeons: true,
             team_size: crate::social_lists::MAX_PARTY as u32,
+            solo_achievements: false,
         }
     }
 }

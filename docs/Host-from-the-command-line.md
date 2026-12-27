@@ -213,6 +213,7 @@ freerealms-server setup --yes --cheats on --starting-coins 500 --starting-statio
 | `team_size` | `--team-size N` | The most players in one team dungeon, 1 to 10 (the default is 10). A dungeon made for fewer players keeps its own limit. |
 | `duels` | `--duels on`, `off` or `even` | `on` (the default): a player can challenge another one to a duel from the click wheel. Both have to agree, and nothing is won or lost. `off`: nobody can. `even`: they can, and a low level has the same chance as a high one. |
 | `leaderboards` | `--leaderboards on` or `off` | `on` (the default): the High Scores page of a minigame shows the best scores and times of your players. The server shows them to any device that shares an internet address with somebody who is playing on it at that moment, and to nobody else. `off`: the pages are closed and no new runs are kept. What was saved stays in the `leaderboards` folder beside the character saves until you delete it. |
+| `solo_achievements` | `--solo-achievements on` or `off` | `off` (the default): a dungeon's "Group:" achievement needs a full group. `on`: every clear counts, also with fewer players or alone. Achievements that players earn this way stay when you turn it off. |
 
 To clear old leaderboards, stop the server and delete the files in the `leaderboards` folder that end in `.other-world`
 (boards of a world that was here before this one) or `.damaged` (boards the server couldn't read). Deleting a character
@@ -402,7 +403,7 @@ described above. Anything played since then is lost.
 A server with fewer than about 150 accounts can also go back with the world as it is now. Stop the server and make a backup first.
 With more accounts only the copy works, because older versions can't read a longer list of accounts.
 
-Either way, delete the lines `team_dungeons`, `team_size`, `duels`, `leaderboards` and `listed` from `server.conf` before you start
+Either way, delete the lines `team_dungeons`, `team_size`, `duels`, `leaderboards`, `solo_achievements` and `listed` from `server.conf` before you start
 the older `freerealms-server`, if they are there. An older version refuses to start with them.
 
 The older version also needs its own world content. **Unpack its whole download into a new, empty folder, not over the 0.8.0 one.**
@@ -423,6 +424,8 @@ If you keep your present world, this is different for your players until the ser
 - There are no player duels, High Scores, card tournaments or team dungeons.
 
 Ask your players to change to a job other than Pet Trainer before you go back. We haven't tried it with Pet Trainer as the active job.
+
+Before you go back from 0.8.1 to 0.8.0, delete the line `solo_achievements` from `server.conf` if it is there. 0.8.0 refuses to start with it.
 
 Going back from 0.8.1 to 0.8.0 or older also changes this in houses until the server runs 0.8.1 again:
 

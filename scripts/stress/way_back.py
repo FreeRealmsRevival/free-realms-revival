@@ -33,7 +33,7 @@ import scale
 from copies import Hosted, World, text
 
 # The lines that the release notes tell a host to delete from server.conf before going back.
-NOTES_SAY = ("listed", "team_dungeons", "team_size", "duels", "leaderboards")
+NOTES_SAY = ("listed", "team_dungeons", "team_size", "duels", "leaderboards", "solo_achievements")
 PLAYERS, LATER, FIRST = 8, 7, 1001
 ADA, HOME, PET, QUESTS, GUILD, MATE, MAIL, BANNED = range(FIRST, FIRST + PLAYERS)
 THINGS, TALES, DONE, TRAINER, NOBODY, WOKEN, SLEPT = range(FIRST + PLAYERS, FIRST + PLAYERS + LATER)

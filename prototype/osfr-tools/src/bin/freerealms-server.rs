@@ -83,6 +83,7 @@ Flags for setup:
   --duels on|off|even   whether players may challenge each other to a duel;
                         with even, a low level has the same chance as a high one
   --leaderboards on|off               whether the High Scores pages show the best runs of your players
+  --solo-achievements on|off          whether group achievements of dungeons count without a full group
   --game DIR            your game folder, the one with FreeRealms.exe (it is only read),
                         or the file that export-game made
   --content DIR         the server's world content, if it is not found by itself
@@ -124,6 +125,7 @@ const SETUP_FLAGS: &[Flag] = &[
     ("--team-size", true),
     ("--duels", true),
     ("--leaderboards", true),
+    ("--solo-achievements", true),
 ];
 const REGISTRY_FLAGS: &[Flag] =
     &[("--owner", true), ("--region", true), ("--description", true), ("--website", true), ("--accept-terms", false)];

@@ -228,6 +228,10 @@ mod tests {
         ];
         game.credit_combat(vec![], vec![], None, vec![], clear(13041), &mut out).unwrap();
         assert_eq!(counted(&game, "145"), 0, "a plain clear is no group clear");
+        let mut solo = game.clone();
+        solo.game_rules.policy.solo_achievements = true;
+        solo.credit_combat(vec![], vec![], None, vec![], clear(13041), &mut Outcome::default()).unwrap();
+        assert_eq!(counted(&solo, "145"), 1, "but it is where the host's rules say so");
         // What the clear itself paid is not part of the table.
         game.inventory.take_earned_coins();
         for (raise, number, value) in table {

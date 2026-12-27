@@ -262,6 +262,7 @@ fn rules(rules: &mut ServerRules, args: &Arguments, input: &mut Input) -> Result
             "Most players in one team dungeon, 1 to 10",
             "Duels between players who both agree: on, off, or even (a low level has the same chance as a high one)",
             "High Scores pages with the best runs of your players: on or off",
+            "Group achievements of dungeons also without a full group: on or off",
         ];
         for ((key, ask), now) in server_rules::KEYS.iter().zip(asks).zip(rules.values()).filter(|_| change) {
             let now = if now.is_empty() { "game".into() } else { now };
@@ -501,10 +502,11 @@ mod tests {
 
     #[test]
     fn rules_are_asked_only_when_wanted_and_flags_set_single_ones() {
-        let asked = answers("\n\nyes\nmaybe\non\n500\n2000000\n0\n\n300\noff\n6\noff\noff\n", &[]).unwrap().rules;
+        let asked = answers("\n\nyes\nmaybe\non\n500\n2000000\n0\n\n300\noff\n6\noff\noff\non\n", &[]).unwrap().rules;
         let wanted = ServerRules {
             cheats: true, starting_coins: Some(500), starting_station_cash: Some(0), coin_rate: 100, xp_rate: 300,
             team_dungeons: false, team_size: 6, duels: server_rules::DuelRule::Off, leaderboards: false,
+            solo_achievements: true,
         };
         assert_eq!(asked, wanted);
         let one = answers("\n\n", &["--starting-coins", "250"]).unwrap().rules;

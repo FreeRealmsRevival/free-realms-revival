@@ -462,6 +462,10 @@ pub fn gateway_args(settings: &LocalSettings, client: &Path, plan: &RunPlan) -> 
     if settings.takes_reports() && (settings.host.is_some() || reports.exists()) {
         args.extend(["--player-reports".into(), path(&reports)]);
     }
+    // A world played alone can never fill a group. Open to friends it starts again without this.
+    if settings.host.is_none() && settings.server_since((0, 8, 1)) {
+        args.extend(["--solo-achievements".into(), "on".into()]);
+    }
     if settings.public.is_some() {
         args.push("--allow-public".into());
     } else if settings.host.is_some() {
@@ -1464,6 +1468,22 @@ mod tests {
         fs::write(&kept, "").unwrap();
         s.host = None;
         assert_eq!(file(&s), Some(kept));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn group_achievements_count_alone_only_in_a_closed_world_of_a_server_that_knows_the_rule() {
+        let dir = std::env::temp_dir().join(format!("osfr-solo-args-{}", std::process::id()));
+        let mut s = LocalSettings::packaged(&dir);
+        let marker = dir.join("server/.osfr-release.json");
+        fs::create_dir_all(marker.parent().unwrap()).unwrap();
+        let nearby = Some("192.168.1.5".parse().unwrap());
+        for (tag, host, passed) in [("v0.8.0", None, false), ("v0.8.1", None, true), ("v0.8.1", nearby, false)] {
+            fs::write(&marker, format!(r#"{{"tag":"{tag}"}}"#)).unwrap();
+            s.host = host;
+            let args = gateway_args(&s, &dir, &plan());
+            assert_eq!(args.windows(2).any(|p| p == ["--solo-achievements", "on"]), passed, "{tag} {host:?}");
+        }
         fs::remove_dir_all(dir).unwrap();
     }
 
