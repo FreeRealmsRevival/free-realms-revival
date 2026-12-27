@@ -111,6 +111,8 @@ mod player_menu_routing;
 mod startup_source;
 #[path = "osfr_gateway/t006_guilds.rs"]
 mod t006_guilds;
+#[path = "osfr_gateway/voice_lines.rs"]
+mod voice_lines;
 #[path = "osfr_gateway/travel_routing.rs"]
 mod travel_routing;
 #[path = "osfr_gateway/loop_pace.rs"]
@@ -505,6 +507,7 @@ struct Session {
     /// L1177 (security): the CRC-32 this session's client announced in its 115 just before a
     /// portrait upload (`00b4fd60`). `portrait_http` takes an upload only when it matches.
     portrait_crc: Option<u32>,
+    voice: voice_lines::VoiceLine,
 }
 
 #[derive(Clone, Debug)]
@@ -1200,6 +1203,7 @@ impl Session {
             kicked: false,
             fault: None,
             portrait_crc: None,
+            voice: Default::default(),
         })
     }
 
@@ -1750,6 +1754,7 @@ impl Session {
                 })
             });
             drop(security);
+            self.voice_heard(&children)?;
             children.retain(|child| !house_visits::invite(self, child, world, sessions));
             // The client bundles its directory requests with telemetry sent in the same frame.
             let mut others = Vec::with_capacity(children.len());
@@ -2484,6 +2489,7 @@ impl Session {
         committed.then(|| held.publish(self, sessions, world, membership));
         committed.then(|| room_routing::publish(self, sessions, world, table, now_ms));
         gm_powers_routing::tick(self, sessions, world, membership, now_ms)?;
+        self.voice_tick()?;
         self.flush_position(now_ms)
     }
 

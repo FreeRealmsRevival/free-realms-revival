@@ -299,11 +299,11 @@ mod tests {
         // The staff's own folder (`--world`), content and packs.
         "collection_coin_edits.json", "event_overrides.json", "events.json", "marks.json", "text.json", "dungeons.json",
         "item-catalogue.json", "items.json", "look-packs.json", "loot_tables.json", "minigames.json", "mod.json",
-        "mods-names.json", "mods-stand-ins.json", "npc_placements.json", "npcs.json", "original-quest-coverage.json", "piece_022.json",
+        "mods-names.json", "mods-stand-ins.json", "mods-voices.json", "npc_placements.json", "npcs.json", "original-quest-coverage.json", "piece_022.json",
         "pois.json", "realm_events.json", "startup.json",
         "{id}.json", "{kind}.json", "{name}.json", "{}.json",
         // What a mod brings to the players, and a note in the content made from mods.
-        "clothing.json", "de_de.json", "en_us.json", "es_es.json", "fr_fr.json", "images.json", "models.json", "mods-room.json",
+        "clothing.json", "de_de.json", "en_us.json", "es_es.json", "fr_fr.json", "images.json", "models.json", "voices.json", "mods-room.json",
         // Stay behind, or stop a world from being read (`snapshot::kind`).
         "packs.json", "claim-undo.json", "{target}-{stamp}.json",
         // Made by tests.

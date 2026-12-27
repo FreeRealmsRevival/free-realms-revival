@@ -783,3 +783,94 @@ fn a_friend_is_told_which_of_our_packs_a_server_uses() {
     assert_eq!(offer.without_own(&scratch).packs, others, "a changed pack is asked about again");
     fs::remove_dir_all(&scratch).unwrap();
 }
+
+/// A mod with two spoken lines, of which one has its sound.
+#[test]
+fn spoken_lines_go_into_the_lists_of_sounds_and_effects() {
+    let scratch = Scratch::new("voices");
+    let client = scratch.client();
+    let sounds = client.join("custom/ActorSoundEmitterDefinitions.xml");
+    let effects = client.join("Resources/ActorCompositeEffectDefinitions.xml");
+    fs::create_dir_all(client.join("Resources")).unwrap();
+    let own = "<Definitions>\n    <EffectDefinition name=\"Fire\" id=\"2\" loadType=\"0\">\n    </EffectDefinition>\n</Definitions>\r\n";
+    let reset = || [&sounds, &effects].map(|file| fs::write(file, own).unwrap());
+    reset();
+    let read = |file: &Path| fs::read_to_string(file).unwrap();
+    let words = br#"{"7300102": "Hello", "7300103": "Bye"}"#;
+    let list = |mod_id: &str| {
+        let row = |text: u32| format!(r#"{{"text": {text}, "file": "{mod_id}_{text}.mp3", "ms": 900}}"#);
+        format!(r#"{{"voices": [{}, {}]}}"#, row(7300102), row(7300103))
+    };
+    let make = |id: &str| {
+        let sound = format!("client/{id}_7300102.mp3");
+        let folder = scratch.make(id, &[("text/en_us.json", words), ("tables/voices.json", list(id).as_bytes()), (&sound, b"\xff\xfb\x90xx")]);
+        fs::write(folder.join(MANIFEST), String::from_utf8(manifest(id)).unwrap().replace("\"format\":1", "\"format\":4")).unwrap();
+        folder
+    };
+    let (pip, pop) = (make("pip"), make("pop"));
+    let first = std::slice::from_ref(&pip);
+    // Without the text file of a client the words cannot go in, so the lists are looked at by themselves.
+    let voices = |folder: &Path| basics::Things { text: Default::default(), ..tables::things(folder, "pip_").unwrap() };
+    let have: BTreeSet<String> = ["pip_7300102.mp3".to_owned()].into();
+    let mut notes = Vec::new();
+    let add = |things: &basics::Things, notes: &mut Vec<String>| {
+        let turn = Turn::take(&client).unwrap();
+        tables::undress(&client, &turn).unwrap();
+        tables::add(&client, &turn, things, &have, notes).unwrap();
+    };
+    add(&voices(&pip), &mut notes);
+    assert_eq!(notes, [] as [&str; 0]);
+    let made = read(&sounds);
+    assert!(made.contains("id=\"7300102\"") && made.contains("fileName=\"pip_7300102.mp3\"") && made.ends_with("</EffectDefinition>\r\n</Definitions>\r\n"));
+    assert!(!made.contains("7300103"), "a line without its sound is silent");
+    assert!(read(&effects).contains("effectType=\"SOUND\" effectId=\"7300102\""));
+    undress(&client).unwrap();
+    assert_eq!((read(&sounds), read(&effects)), (own.to_owned(), own.to_owned()));
+    // A number of the game, a list that is damaged and one that is not there: silent, and said.
+    fs::write(&effects, own.replace("\"2\"", "\"7300102\"")).unwrap();
+    add(&voices(&pip), &mut notes);
+    assert!(notes[0].contains("1 spoken lines have a number the game already uses"), "{notes:?}");
+    fs::write(&effects, "<Definitions>").unwrap();
+    add(&voices(&pip), &mut notes);
+    fs::remove_file(&effects).unwrap();
+    add(&voices(&pip), &mut notes);
+    assert!(notes.len() == 3 && notes[1..].iter().all(|note| note.contains("stay silent")), "{notes:?}");
+    assert_eq!(read(&sounds), own);
+    reset();
+    // Two voices for one text: the second mod is left out, and both are named.
+    let both = [pip.clone(), pop];
+    let said = dress(&client, &both, Default::default()).unwrap().notes.join(" ");
+    assert!(said.contains("Mod pop was left out: Mod pip has another voice for the text number 7300102"), "{said}");
+    // The server has the same row as the pack.
+    let server = tables::things(&pip, "pip_").unwrap();
+    assert!(!dress(&client, first, server).unwrap().notes.join(" ").contains("left out: "));
+    // What a mod may not say.
+    let problem = || list_of(&scratch).problem.unwrap_or_default();
+    fs::remove_dir_all(&both[1]).unwrap();
+    assert_eq!(problem(), "");
+    let table = pip.join("tables/voices.json");
+    let good = list("pip");
+    for (from, to, wanted) in [
+        ("7300103,", "7300102,", "twice"),
+        ("7300103,", "7300104,", "not in the mod's own"),
+        ("pip_7300103.mp3", "pip_7300102.mp3", "used twice"),
+        ("pip_7300103.mp3", "../pip_7300103.mp3", ".mp3 name"),
+        ("pip_7300103.mp3", "pip_7300103.wav", ".mp3 name"),
+        ("pip_7300103.mp3", "pop_7300103.mp3", "begins with pip_"),
+        ("900", "90001", "\"ms\""),
+        ("900", "0", "\"ms\""),
+        ("\"ms\"", "\"loud\": 1, \"ms\"", "unknown field"),
+    ] {
+        fs::write(&table, good.replace(from, to)).unwrap();
+        assert!(problem().contains(wanted), "{to}: {}", problem());
+    }
+    fs::write(&table, &good).unwrap();
+    fs::write(pip.join("client/pip_7300102.mp3"), vec![0xff; basics::MAX_VOICE_FILE as usize + 1]).unwrap();
+    assert!(problem().contains("at most 2 MB"), "{}", problem());
+    fs::write(pip.join(MANIFEST), format_3("pip")).unwrap();
+    assert!(problem().contains("needs \"format\": 4"), "{}", problem());
+}
+
+fn list_of(scratch: &Scratch) -> Found {
+    list(&scratch.mods()).remove(0)
+}

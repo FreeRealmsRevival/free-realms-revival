@@ -64,7 +64,7 @@ my-first-mod/
   client/        pictures and sounds, and the files of new things
   server/        changes to the world
   text/          names and words of new things
-  tables/        numbers for new models and small pictures
+  tables/        numbers for new models and small pictures, and the list of spoken lines
   source/        what the files were made from: drawings, scripts. The launcher and the server pass over it
 ```
 
@@ -310,6 +310,11 @@ A launcher or server that is too old for your mod then says so in plain words, a
 the 3 your mod is refused with a sentence that names what needs it. Do not write 3 when you need nothing of this: 2
 works for more players.
 
+### What needs format 4
+
+[Spoken lines](#spoken-lines) (`tables/voices.json`) need version 0.8.0 or newer of the launcher and the server, and
+`"format": 4`. The rest of this page works with a lower one.
+
 ### Numbers
 
 The game knows everything by a number, and each new thing needs one that nobody else uses.
@@ -483,6 +488,31 @@ Clothes with a model of their own need `"format": 3`. Your item's `model` is `yo
 ```
 
 `like` is the number of a model of the game. Everything the game wants to know about a model is copied from it.
+
+### Spoken lines
+
+A person can say the words of a quest window aloud. Put the sound in `client/`, and name it in `tables/voices.json`:
+
+```json
+{ "voices": [ { "text": 7612304, "file": "my_mod_voice_7612304.mp3", "ms": 5200, "speaker": "Pip" } ] }
+```
+
+| Field | What it is |
+|---|---|
+| `text` | the number of one of your own texts, from this mod's `text/en_us.json`. Each text has one voice |
+| `file` | an `.mp3` in `client/`, or in a folder in it. Its name begins with the name of your mod, like every new file |
+| `ms` | how long it is, in thousandths of a second: up to 90000 |
+| `speaker` | who says it. Only for people who read the list, and you can leave it out |
+
+- The line plays when a window opens with that text: a quest offer, a page of a talk or the thanks at the end. In an
+  offer that is the text in the speech bubble (`intro_text_string_id`).
+- Only the player who is talking hears it. It stops when they answer, close the window, walk away, go to another place
+  or start a battle.
+- Whoever does not have your mod reads the line and hears nothing. So does everybody if the file is missing.
+- Mono, 24 kHz and 64 kbit/s is plenty for a voice, and keeps your mod small.
+- Two mods cannot both have a voice for one text. The server does not start and names both, and a launcher leaves the
+  second one out.
+- To play without the voices of a mod, a player turns the mod off on the Mods page.
 
 ### People and quests
 
@@ -770,6 +800,7 @@ and the Mods page says why.
 | Quests, people and `jobs.json` | 4 MB in one mod, and 16 MB in all mods together |
 | New items | 2,000 in one mod |
 | New models, small pictures and looks | 2,000 of each in one mod, and 8,000 in all mods together |
+| Spoken lines | 90 seconds and 2 MB each, and 2,000 in one mod |
 | New text | 1,000 letters each, 5,000 texts and 1 MB in one mod, and 512 KB packed for all mods together, with the numbers of new things |
 | Folders inside folders | 6 deep in `client` and `server`, 5 deep in a pack for players |
 | A pack for players | 1,999 files and 256 MB before zipping, and 30 seconds to download |
@@ -791,7 +822,8 @@ New text is checked letter by letter, and cannot hold links or pictures.
   it says, the whole pack is refused. A model or a place gets in only when our own tools could have written it.
 - The launcher puts the files in a folder of their own, `osfr-mods`, in your game folder, and empties it
   before each start. The game's own files stay as they are, but for its lists of texts, models and small pictures
-  (`locale/en_us_data`, `Resources/Models.txt` and three in `Resources/Images`): a new thing needs a place there. The
+  (`locale/en_us_data`, `Resources/Models.txt` and three in `Resources/Images`), and for spoken lines its lists of sounds
+  and effects (`custom/ActorSoundEmitterDefinitions.xml` and `Resources/ActorCompositeEffectDefinitions.xml`): a new thing needs a place there. The
   launcher keeps the originals in `osfr-mods-originals` and puts them back, byte for byte, at the next start.
 - At the login your launcher tells the server which of its packs you have, so that it does not send you to a place your
   game cannot show.

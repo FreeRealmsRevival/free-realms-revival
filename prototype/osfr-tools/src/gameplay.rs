@@ -42,6 +42,7 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
+mod voices;
 mod achievement_events;
 mod admin_move;
 mod areas;
@@ -254,6 +255,7 @@ pub struct Gameplay {
     creation_clothes: Vec<(i32, i32)>,
     /// The packs whose files this player's client has (`crate::mods::named`).
     packs: BTreeSet<String>,
+    voices: voices::Voices,
     opening: Option<OpeningEngine>,
     encounter: Option<EncounterEngine>,
     world: Option<OpeningWorld>,
@@ -1290,6 +1292,7 @@ impl Gameplay {
             gender: 0,
             creation_clothes: Vec::new(),
             packs: BTreeSet::new(),
+            voices: content_cache::cloned(directory, "voices", || voices::load(directory))?,
             opening,
             encounter,
             world,

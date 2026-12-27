@@ -482,6 +482,8 @@ const REPORTS_SINCE: (u32, u32, u32) = (0, 5, 2);
 pub const NEW_THINGS_SINCE: (u32, u32, u32) = (0, 6, 0);
 /// And format 3. 0.6.1 only repairs 0.6.0. A server that does not know the format starts without those mods.
 pub const FORMAT_3_SINCE: (u32, u32, u32) = (0, 7, 0);
+/// The first release that knows the newest format (`mods::FORMAT`), the one with spoken lines.
+pub const VOICES_SINCE: (u32, u32, u32) = (0, 8, 0);
 
 /// The login command line in key-pair mode: the launcher's own profile key is the credential.
 pub fn login_args(settings: &LocalSettings, client: &Path, plan: &RunPlan) -> Vec<String> {
