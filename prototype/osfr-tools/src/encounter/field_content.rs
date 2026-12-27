@@ -28,14 +28,14 @@ impl EncounterEngine {
     /// collide with opening, dungeon or battle-spawner actors.
     pub fn load_field_enemies(&mut self, path: &Path) -> io::Result<()> {
         let bytes = fs::read(path)?;
-        // L1191: 256 KiB as for field_camps.json; the three instance fields on all 52 rows passed 128.
-        if bytes.len() > 256 * 1024 {
+        // Room for 256 rows with their sources.
+        if bytes.len() > 512 * 1024 {
             return Err(invalid("field enemy content too large"));
         }
         let content: FieldContent =
             serde_json::from_slice(&bytes).map_err(|e| invalid(&e.to_string()))?;
         if content.schema_version != 1
-            || content.enemies.len() > 128
+            || content.enemies.len() > 256
             || content.spawn_groups.len() > 64
         {
             return Err(invalid("unsupported field enemy content"));

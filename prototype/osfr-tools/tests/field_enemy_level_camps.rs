@@ -345,8 +345,8 @@ fn every_new_home_is_a_verified_w102_centre() {
 #[test]
 fn the_actor_and_group_counts_stay_inside_the_loader_bounds() {
     let bytes = fs::read(content_path()).unwrap();
-    // L1191 raised the loader's bound to 256 KiB (`load_field_enemies`), as for field_camps.json.
-    assert!(bytes.len() <= 256 * 1024, "whole field file is 256 KiB max");
+    // The same bounds as in `load_field_enemies` (src/encounter/field_content.rs).
+    assert!(bytes.len() <= 512 * 1024, "whole field file is 512 KiB max");
     let field: Value = serde_json::from_slice(&bytes).unwrap();
     let enemies = field["enemies"].as_array().unwrap();
     let groups = field["spawn_groups"].as_array().unwrap();
@@ -357,8 +357,7 @@ fn the_actor_and_group_counts_stay_inside_the_loader_bounds() {
         15,
         "four starter + four mid-level + two high-level + three elite + one T889 tent + one ninjawug groups"
     );
-    // The same number as in `load_field_enemies` (src/encounter/field_content.rs).
-    assert!(enemies.len() <= 128, "128 actors max");
+    assert!(enemies.len() <= 256, "256 actors max");
     assert!(groups.len() <= 64, "64 groups max");
 
     let sources = enemies
