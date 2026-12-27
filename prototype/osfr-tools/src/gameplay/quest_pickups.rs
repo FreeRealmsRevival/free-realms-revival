@@ -574,6 +574,8 @@ impl Gameplay {
         let effect = match node_type {
             "quest-pour-ink-q3070021" => Some(15497),
             "quest-ice-hole-q3070038" => Some(5244),
+            // (R) The spray's red cloud: PFX_fire-smoke_red_explosion.
+            "quest-spray-bixie-soldier" | "quest-spray-bixie-battlemage" => Some(15627),
             _ => None,
         };
         if let Some(effect) = effect

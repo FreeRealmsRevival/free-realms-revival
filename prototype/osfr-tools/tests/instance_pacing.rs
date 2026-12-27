@@ -320,9 +320,9 @@ fn every_overworld_instance_fight_takes_one_to_two_and_a_half_minutes_solo() {
     );
 }
 
-/// Every fight the Seaside and Wugachug lines ask for, at the level a player can meet it, with no
-/// gear at all: each combat job wins it. Escort 14138 is left out as below. A field enemy's private
-/// pack has its battle id from its kind and level.
+/// Every fight the Seaside and Wugachug lines ask for, and the bixies of Queensfields, at the
+/// level a player can meet it, with no gear at all: each combat job wins it. Escort 14138 is left
+/// out as below. A field enemy's private pack has its battle id from its kind and level.
 #[test]
 fn every_combat_job_wins_the_fights_of_the_two_story_lines_at_their_level() {
     let engine = engine();
@@ -332,7 +332,8 @@ fn every_combat_job_wins_the_fights_of_the_two_story_lines_at_their_level() {
     let mut bad = Vec::new();
     for (id, level) in [(pack(930038, 3), 3), (pack(930008, 5), 3), (14137, 3), (pack(1414011, 4), 3), (pack(1414010, 4), 4),
         (14139, 4), (14140, 5), (14029, 10), (14141, 10), (pack(930058, 5), 10), (14037, 10),
-        (pack(1414201, 6), 10), (pack(1414202, 6), 10), (pack(1414203, 6), 10), (14142, 10), (14143, 10)]
+        (pack(1414201, 6), 10), (pack(1414202, 6), 10), (pack(1414203, 6), 10), (14142, 10), (14143, 10),
+        (pack(1415901, 1), 1), (pack(1415902, 2), 2), (pack(1415903, 3), 2)]
     {
         for job in [2, 11, 12, 32, 35, BRAWLER] {
             match engine.simulate_clear(id, level, job, &bar(&abilities, job, level), home()) {

@@ -42071,6 +42071,659 @@
           }
         ]
       }
+    },
+    {
+      "npc_id": 9500006027,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Mysterious Stranger",
+      "name_reason": null,
+      "name_string_id": 18891,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 18891
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "zone_reason": null,
+      "region_pages": [
+        "Sanctuary"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "The stranger by the burning caravan"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -1570,
+        -30.7,
+        54
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.564642,
+        0.0,
+        0.825336
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) A few steps from the wreck, on the rise beside it. Spot and facing are chosen; drawn only while this goal is open.",
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) A few steps from the wreck, on the rise beside it. Spot and facing are chosen; drawn only while this goal is open."
+        }
+      ],
+      "heading": -0.6,
+      "model_id": 4224,
+      "model_file_name": "sprite_necronomicus_m.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "quest": 3958792,
+        "objectives": [
+          2
+        ]
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "name": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "services": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "position": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A few steps from the wreck, on the rise beside it. Spot and facing are chosen; drawn only while this goal is open."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A few steps from the wreck, on the rise beside it. Spot and facing are chosen; drawn only while this goal is open."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A few steps from the wreck, on the rise beside it. Spot and facing are chosen; drawn only while this goal is open."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:09-0:23: a floating fairy in a black robe with a pale skull mask waits a few steps away on a rise, and is gone after the talk. Global.Text 5101117, 18891."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006028,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Broken-down Caravan",
+      "name_reason": null,
+      "name_string_id": 441908,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 441908
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "zone_reason": null,
+      "region_pages": [
+        "Sanctuary"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "The missing caravan"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -1560,
+        -32.6,
+        48
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.644218,
+        0.0,
+        0.764842
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) On the grass by the road to Merry Vale, near a giant tree. Body, flame, spot and facing are chosen; drawn only during this quest.",
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) On the grass by the road to Merry Vale, near a giant tree. Body, flame, spot and facing are chosen; drawn only during this quest."
+        }
+      ],
+      "heading": 0.7,
+      "model_id": 1050,
+      "model_file_name": "bw_cart_ransacked_01.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "quest": 3958792,
+        "objectives": [
+          1,
+          2,
+          3
+        ]
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "name": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "services": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "position": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On the grass by the road to Merry Vale, near a giant tree. Body, flame, spot and facing are chosen; drawn only during this quest."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On the grass by the road to Merry Vale, near a giant tree. Body, flame, spot and facing are chosen; drawn only during this quest."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On the grass by the road to Merry Vale, near a giant tree. Body, flame, spot and facing are chosen; drawn only during this quest."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "video",
+            "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck with a very tall flame. Global.Text 441908 Broken-down Caravan."
+          }
+        ]
+      },
+      "composite_effect_id": 5033
     }
   ]
 }

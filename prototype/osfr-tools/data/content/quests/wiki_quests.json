@@ -52513,6 +52513,416 @@
         }
       ],
       "enabled": true
+    },
+    {
+      "id": 3958791,
+      "title_string_id": 441670,
+      "intro_text_string_id": 441669,
+      "description_string_id": 441671,
+      "end_text_string_id": 441672,
+      "giver_npc_id": 9500000532,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 441759,
+          "kinds": [
+            1415901,
+            940102,
+            930053
+          ],
+          "count": 6,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441759, 4420131: Bixie Soldiers can be found west of here. Defeat several of them."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Six. The soldiers that roam elsewhere for everybody count too."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 441765,
+          "npc_id": 9500000532,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441765."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 42,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 6 x 7 coins, paid once: the defeats open private battles, which pay no coins. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441669 to 441672: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958792,
+      "title_string_id": 441674,
+      "intro_text_string_id": 441673,
+      "description_string_id": 441675,
+      "end_text_string_id": 441676,
+      "giver_npc_id": 9500000532,
+      "prerequisite_quest_ids": [
+        3958791
+      ],
+      "objectives": [
+        {
+          "kind": "visit_position",
+          "id": 1,
+          "text_string_id": 441769,
+          "zone_id": 0,
+          "position": [
+            -1560.0,
+            -32.6,
+            48.0
+          ],
+          "radius": 16.0,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441769; 4420133: along the road west of here that leads to Merry Vale."
+            },
+            {
+              "kind": "video",
+              "evidence": "X0AqlbLtKGw 0:00-0:09: a burning wreck on the grass close to a dirt road and a big old tree; reaching it completes the goal."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The exact spot is chosen by that road."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 5101117,
+          "npc_id": 9500006027,
+          "dialogue_string_id": 5101114,
+          "lines": [
+            {
+              "text_id": 5101114,
+              "response_text_id": 5101116
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101117, spoken 5101114."
+            },
+            {
+              "kind": "video",
+              "evidence": "X0AqlbLtKGw 0:09-0:23."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 3,
+          "text_string_id": 441771,
+          "node_type": "quest-caravan-cargo",
+          "quantity": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441771; 441676: three cases."
+            },
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y (2013-05-10) 5:15-5:40: a counter up to three, wooden crates named Caravan Cargo."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 441773,
+          "npc_id": 9500000532,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441773."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 30,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 30 coins, between an errand and the first hunt; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441673 to 441676: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958793,
+      "title_string_id": 441678,
+      "intro_text_string_id": 441677,
+      "description_string_id": 441679,
+      "end_text_string_id": 441680,
+      "giver_npc_id": 9500000532,
+      "prerequisite_quest_ids": [
+        3958792
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 441777,
+          "node_type": "quest-spray-bixie-soldier",
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441777, 4420135."
+            },
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y (2013-05-10) 6:40-8:05: both counters read x/5."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Touching a bixie sprays it and it flies away. The original's sprayer and its supply are not on record, so it never runs out."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 441779,
+          "node_type": "quest-spray-bixie-battlemage",
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441779, 4420135."
+            },
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y (2013-05-10) 6:40-8:05: both counters read x/5."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 441781,
+          "npc_id": 9500000532,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441781."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 35,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 35 coins, a little more than the caravan; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441677 to 441680: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958794,
+      "title_string_id": 441682,
+      "intro_text_string_id": 441681,
+      "description_string_id": 441683,
+      "end_text_string_id": 441684,
+      "giver_npc_id": 9500000532,
+      "prerequisite_quest_ids": [
+        3958793
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 441785,
+          "kinds": [
+            1415902
+          ],
+          "count": 6,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441785, 4420137: several powerful Bixie Pikemen in the far western field."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Six, as many as the soldiers."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 441787,
+          "kinds": [
+            1415903
+          ],
+          "count": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441787, 441784; name 440714."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 441789,
+          "npc_id": 9500000532,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441789."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 98,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y (2013-05-10) 8:15: the quest window after Spray and Play shows 98 coins."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441681 to 441684: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958795,
+      "title_string_id": 441686,
+      "intro_text_string_id": 441685,
+      "description_string_id": 441687,
+      "end_text_string_id": 441688,
+      "giver_npc_id": 9500000532,
+      "prerequisite_quest_ids": [
+        3958794
+      ],
+      "objectives": [
+        {
+          "kind": "enter_fight",
+          "id": 1,
+          "text_string_id": 441793,
+          "fight_id": 12370,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441793, 441792: enter the Bixie Hive in Queensfields and complete the battle."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 441795,
+          "kinds": [
+            1300319
+          ],
+          "count": 1,
+          "in_fight": 12370,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441795; 441688 names Drone Fauzz."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 441797,
+          "npc_id": 9500000532,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441797."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the turn-in convention; the battle pays its own prizes. No payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441685 to 441688: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
     }
   ]
 }

@@ -54792,8 +54792,75 @@
       "location_evidence": [
         "\"South in Queensfields\" (419445523), \"just outside of Sanctuary\" (2925884091)"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958791,
+          "title": "Bixie Skirmish",
+          "title_string_id": 441670,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441669, 441670: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958792,
+          "title": "Bixie-B-Gone",
+          "title_string_id": 441674,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441673, 441674: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958793,
+          "title": "Spray and Play",
+          "title_string_id": 441678,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441677, 441678: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958794,
+          "title": "Et Tu, Buzzuz?",
+          "title_string_id": 441682,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441681, 441682: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958795,
+          "title": "Into the Hive",
+          "title_string_id": 441686,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441685, 441686: this offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958791,
+        3958792,
+        3958793,
+        3958794,
+        3958795
+      ],
       "quests_given_text": [
         "Bixie-B-Gone (client 3272766846; spray caravan job); further Southern Wilds Heroes Journal quests with unknown titles: delve into the Bixie Hive (2925884091), find the missing caravan (3050504235), defeat Bixie Soldiers (3939074800), disrupt the Bixie Outpost (3940458382)"
       ],

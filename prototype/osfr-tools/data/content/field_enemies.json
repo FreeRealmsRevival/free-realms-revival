@@ -5902,6 +5902,485 @@
           "evidence": "(R) A small group for this quest alone, on the empty beach west of the dojo: the ghosts that haunt it for everybody are level 9 and stay so. Spots, number and fighting values are chosen after the Gloamlings of the next quest."
         }
       ]
+    },
+    {
+      "guid": 100003200066,
+      "definition_id": 1415901,
+      "model_id": 220,
+      "name_id": 440711,
+      "name": "Bixie Soldier",
+      "texture_alias": "",
+      "position": [
+        -1498.52,
+        -33.09,
+        253.08
+      ],
+      "heading": 1.46,
+      "max_health": 100,
+      "damage": 7,
+      "boss": false,
+      "level": 1,
+      "quest_ids": [
+        3958791
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440711, 4420131."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33094."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the other Bixie Soldiers of level 1. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200067,
+      "definition_id": 1415901,
+      "model_id": 220,
+      "name_id": 440711,
+      "name": "Bixie Soldier",
+      "texture_alias": "",
+      "position": [
+        -1495.47,
+        -33.21,
+        245.24
+      ],
+      "heading": 0.9,
+      "max_health": 100,
+      "damage": 7,
+      "boss": false,
+      "level": 1,
+      "quest_ids": [
+        3958791
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440711, 4420131."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33097."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the other Bixie Soldiers of level 1. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200068,
+      "definition_id": 1415901,
+      "model_id": 220,
+      "name_id": 440711,
+      "name": "Bixie Soldier",
+      "texture_alias": "",
+      "position": [
+        -1474.15,
+        -33.41,
+        249.71
+      ],
+      "heading": -0.1,
+      "max_health": 100,
+      "damage": 7,
+      "boss": false,
+      "level": 1,
+      "quest_ids": [
+        3958791
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440711, 4420131."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33098."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the other Bixie Soldiers of level 1. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200069,
+      "definition_id": 1415901,
+      "model_id": 220,
+      "name_id": 440711,
+      "name": "Bixie Soldier",
+      "texture_alias": "",
+      "position": [
+        -1485.99,
+        -33.2,
+        259.68
+      ],
+      "heading": 0.23,
+      "max_health": 100,
+      "damage": 7,
+      "boss": false,
+      "level": 1,
+      "quest_ids": [
+        3958791
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440711, 4420131."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33130."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the other Bixie Soldiers of level 1. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200070,
+      "definition_id": 1415901,
+      "model_id": 220,
+      "name_id": 440711,
+      "name": "Bixie Soldier",
+      "texture_alias": "",
+      "position": [
+        -1478.73,
+        -33.24,
+        270.06
+      ],
+      "heading": -0.05,
+      "max_health": 100,
+      "damage": 7,
+      "boss": false,
+      "level": 1,
+      "quest_ids": [
+        3958791
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440711, 4420131."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33131."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the other Bixie Soldiers of level 1. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200071,
+      "definition_id": 1415901,
+      "model_id": 220,
+      "name_id": 440711,
+      "name": "Bixie Soldier",
+      "texture_alias": "",
+      "position": [
+        -1464.02,
+        -33.78,
+        263.58
+      ],
+      "heading": -0.82,
+      "max_health": 100,
+      "damage": 7,
+      "boss": false,
+      "level": 1,
+      "quest_ids": [
+        3958791
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440711, 4420131."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 33156."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the other Bixie Soldiers of level 1. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200072,
+      "definition_id": 1415902,
+      "model_id": 218,
+      "name_id": 440713,
+      "name": "Bixie Pikeman",
+      "texture_alias": "",
+      "position": [
+        -1475,
+        -36.95,
+        60
+      ],
+      "heading": 0.4,
+      "max_health": 130,
+      "damage": 8,
+      "boss": false,
+      "level": 2,
+      "quest_ids": [
+        3958794
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440713, 441785, 4420137."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The field at the Bixie Hive, the western one (442488, 4420139). Spots, number and values are chosen. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200073,
+      "definition_id": 1415902,
+      "model_id": 218,
+      "name_id": 440713,
+      "name": "Bixie Pikeman",
+      "texture_alias": "",
+      "position": [
+        -1470,
+        -37.0,
+        92
+      ],
+      "heading": 1.0,
+      "max_health": 130,
+      "damage": 8,
+      "boss": false,
+      "level": 2,
+      "quest_ids": [
+        3958794
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440713, 441785, 4420137."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The field at the Bixie Hive, the western one (442488, 4420139). Spots, number and values are chosen. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200074,
+      "definition_id": 1415902,
+      "model_id": 218,
+      "name_id": 440713,
+      "name": "Bixie Pikeman",
+      "texture_alias": "",
+      "position": [
+        -1484,
+        -36.5,
+        92
+      ],
+      "heading": 1.9,
+      "max_health": 130,
+      "damage": 8,
+      "boss": false,
+      "level": 2,
+      "quest_ids": [
+        3958794
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440713, 441785, 4420137."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The field at the Bixie Hive, the western one (442488, 4420139). Spots, number and values are chosen. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200075,
+      "definition_id": 1415902,
+      "model_id": 218,
+      "name_id": 440713,
+      "name": "Bixie Pikeman",
+      "texture_alias": "",
+      "position": [
+        -1445,
+        -36.5,
+        85
+      ],
+      "heading": -0.8,
+      "max_health": 130,
+      "damage": 8,
+      "boss": false,
+      "level": 2,
+      "quest_ids": [
+        3958794
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440713, 441785, 4420137."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The field at the Bixie Hive, the western one (442488, 4420139). Spots, number and values are chosen. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200076,
+      "definition_id": 1415902,
+      "model_id": 218,
+      "name_id": 440713,
+      "name": "Bixie Pikeman",
+      "texture_alias": "",
+      "position": [
+        -1432,
+        -36.7,
+        92
+      ],
+      "heading": -1.4,
+      "max_health": 130,
+      "damage": 8,
+      "boss": false,
+      "level": 2,
+      "quest_ids": [
+        3958794
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440713, 441785, 4420137."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The field at the Bixie Hive, the western one (442488, 4420139). Spots, number and values are chosen. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200077,
+      "definition_id": 1415902,
+      "model_id": 218,
+      "name_id": 440713,
+      "name": "Bixie Pikeman",
+      "texture_alias": "",
+      "position": [
+        -1420,
+        -36.7,
+        100
+      ],
+      "heading": -2.0,
+      "max_health": 130,
+      "damage": 8,
+      "boss": false,
+      "level": 2,
+      "quest_ids": [
+        3958794
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440713, 441785, 4420137."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The field at the Bixie Hive, the western one (442488, 4420139). Spots, number and values are chosen. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200078,
+      "definition_id": 1415903,
+      "model_id": 218,
+      "name_id": 440714,
+      "name": "Buzzuz",
+      "texture_alias": "",
+      "position": [
+        -1455,
+        -36.75,
+        88
+      ],
+      "heading": 0.2,
+      "max_health": 420,
+      "damage": 10,
+      "boss": false,
+      "level": 3,
+      "quest_ids": [
+        3958794
+      ],
+      "respawn_seconds": 60,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440714, 441787, 4420137; 4420139: near the Hive."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The field at the Bixie Hive, the western one (442488, 4420139). Spots, number and values are chosen. Seen only by the player on this quest."
+        }
+      ]
     }
   ]
 }

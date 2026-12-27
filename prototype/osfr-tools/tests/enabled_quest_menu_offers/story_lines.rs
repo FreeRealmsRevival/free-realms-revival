@@ -92,16 +92,21 @@ pub(super) const ROUTES: &[(u32, &[u32])] = &[
     (3_958_789, &[14026]),
     (3_958_790, &[13072]),
     (3_958_574, &[14023]),
+    (3_958_791, &[SOUTH_SOLDIER]),
+    (3_958_794, &[1_415_902, 1_415_903]),
+    (3_958_795, &[13003, 13003]),
 ];
 /// Enemies that open a fight of their own where they stand: the quest-gated ones of the invaded
 /// Glade, the unmasked one of Seaside, the ninjawugs, and the camps two lines hunt.
 pub(super) const PACKS: &[u32] = &[1_414_001, 1_414_002, 1_414_003, 1_414_004, 1_414_005, 1_414_006,
     1_414_007, 1_414_008, 1_414_009, 1_414_010, 1_414_011, 1_414_201, 1_414_202, 1_414_203,
-    CRAY, FLOREN, VINEWOLF];
+    CRAY, FLOREN, VINEWOLF, SOUTH_SOLDIER, 1_415_902, 1_415_903];
 const SEASIDE: std::ops::RangeInclusive<u32> = 3_958_727..=3_958_737;
 const WUGACHUG: std::ops::RangeInclusive<u32> = 3_958_738..=3_958_749;
 const CRAY: u32 = 930_008;
 const FLOREN: u32 = 930_058;
+/// The bixies Sergeant Larkspur's first task is about.
+const SOUTH_SOLDIER: u32 = 1_415_901;
 /// Eddie's wolves of Thistlerow.
 pub(super) const VINEWOLF: u32 = 2872;
 pub(super) const HUNTER: u32 = 930_017;
@@ -584,5 +589,18 @@ impl Client {
             }
         }
         panic!("battle {} never opened its door", fight.id);
+    }
+}
+
+/// Sergeant Larkspur's five tasks. The burning caravan and the stranger beside it are gone again
+/// after the second.
+#[test]
+fn the_southern_wilds_begin_with_the_bixies_of_queensfields() {
+    const STRANGER: u64 = 9_500_006_027;
+    const WRECK: u64 = 9_500_006_028;
+    let fixture = world(battles::battle_fixture());
+    let mut client = hero(&fixture, 3_958_791, 20);
+    for id in 3_958_791..=3_958_795 {
+        assert_eq!(play(&fixture, &mut client, id, &[STRANGER, WRECK]), [false; 2], "after {id}");
     }
 }
