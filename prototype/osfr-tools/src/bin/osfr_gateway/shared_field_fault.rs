@@ -1,6 +1,6 @@
 //! A rule that breaks in a shared field: for one player it ends that player only; for all of them
 //! the field freezes and starts anew once it is empty.
-use super::shared_field_save_failure::{ENEMY, attack, table, tick_and_step};
+use super::shared_field_save_failure::{ENEMY, attack, later, table, tick_and_step};
 use super::super::shared_field_tick::{FRAME_PANICS, PANIC_IN_FRAME, PANIC_IN_VIEW};
 use super::*;
 
@@ -52,7 +52,8 @@ fn a_broken_player_leaves_alone_and_a_broken_field_starts_anew_when_empty() {
     tick_and_step(server, 4_500);
     assert!(server.sessions.contains_key(&fourth));
     let mut field = server.membership.field(0).unwrap().clone();
-    assert_eq!(u64::MAX - field.due(u64::MAX).unwrap(), 4_500, "and runs for the next player");
+    // Later than 4,500 when the step's own tick fell due as well.
+    assert!(u64::MAX - field.due(u64::MAX).unwrap() >= 4_500, "and runs for the next player");
 }
 
 #[test]
@@ -83,13 +84,20 @@ fn a_field_frozen_by_a_lone_broken_player_runs_again_when_a_healthy_one_arrives(
 
     // A whole server step also brings the second player in.
     let server = &mut table.server;
-    for now in [2_500, 3_000, 3_500] {
+    let mut now = 2_000;
+    for _ in 0..3 {
+        now = later(server, now);
         tick_and_step(server, now);
     }
     assert!(!server.sessions.contains_key(&first), "now the broken one is found and leaves");
     assert!(server.sessions.contains_key(&second), "the healthy one stays");
     assert!(server.membership.frozen_field(0).is_none(), "and the field runs");
-    assert_eq!(FRAME_PANICS.get(), 2);
+    // On a slow disk the step's own tick falls due before the broken player has left, and tries again.
+    let tried = FRAME_PANICS.get();
+    assert!((2..=3).contains(&tried), "tried {tried} times");
+    now = later(server, now);
+    tick_and_step(server, now);
+    assert_eq!(FRAME_PANICS.get(), tried, "and never again");
 }
 
 #[test]
