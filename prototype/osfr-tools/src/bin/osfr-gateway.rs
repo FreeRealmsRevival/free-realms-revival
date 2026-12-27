@@ -7,7 +7,7 @@ use osfr_tools::bundle_budget::BundleBudget;
 use osfr_tools::character_store::CharacterState;
 use osfr_tools::fotomat;
 use osfr_tools::game_rules::{GameRuleSet, MembershipState};
-use osfr_tools::game_store::load_or_create;
+use osfr_tools::game_store::{load_or_create, position_saves};
 use osfr_tools::gameplay::Gameplay;
 use osfr_tools::gateway::{Gateway, GatewayOutcome};
 use osfr_tools::mods::named;
@@ -2209,8 +2209,11 @@ impl Session {
             if outcome.state_changed && !deferred && gift.is_none() {
                 // S17: the snapshot carries the pet roster, so an adoption's spent item and its
                 // new pet land in this ONE atomic write or not at all.
-                let kind = if pose_only { "position" } else { "character" };
-                save_as(kind, &self.state_path, &staged_gateway.snapshot())?;
+                if pose_only {
+                    position_saves::save_later(&self.state_path, staged_gateway.snapshot())?;
+                } else {
+                    save(&self.state_path, &staged_gateway.snapshot())?;
+                }
             }
             timed("friends", || persist_social_changes(world, &staged_world))?;
             timed("chat_settings", || staged_world.chat_settings.save_changed(&world.chat_settings))?;
@@ -2487,13 +2490,17 @@ impl Session {
         self.flush_position(now_ms)
     }
 
-    /// Write a deferred pose once `POSITION_SAVE_MS` has passed since the last save.
+    /// Write a deferred pose once `POSITION_SAVE_MS` has passed since the last save, and end the
+    /// session if an earlier one could not be written.
     fn flush_position(&mut self, now_ms: u64) -> Result<(), Box<dyn std::error::Error>> {
+        if let Some(error) = position_saves::take_failure(&self.state_path) {
+            return Err(save_failure::marked(error).into());
+        }
         let due = self
             .position_saved_ms
             .is_none_or(|saved| now_ms >= saved.saturating_add(POSITION_SAVE_MS));
         if self.position_dirty && due {
-            save_as("position", &self.state_path, &self.gateway.snapshot())?;
+            position_saves::save_later(&self.state_path, self.gateway.snapshot())?;
             self.position_dirty = false;
             self.position_saved_ms = Some(now_ms);
         }
@@ -3288,6 +3295,7 @@ impl Server {
         let tick_started = tick_due.then(Instant::now);
         if tick_due {
             self.next_tick_ms = now_ms.saturating_add(50);
+            slow_saves::tell_slow_position();
             self.tick_shared_fields(now_ms);
             group_arena::tick(self, now_ms);
             room_routing::tick(self, now_ms);

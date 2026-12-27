@@ -65,6 +65,15 @@ pub(super) fn timed<T>(kind: &'static str, save: impl FnOnce() -> T) -> T {
     done
 }
 
+/// The same for the positions, which `game_store::position_saves` writes beside the loop: nobody
+/// waits for them, but a slow disk is worth a word. Called once a tick.
+pub(super) fn tell_slow_position() {
+    let took = position_saves::take_slowest();
+    if let Some(line) = SEEN.with_borrow_mut(|seen| seen.note("position", took, Instant::now())) {
+        event(line);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
