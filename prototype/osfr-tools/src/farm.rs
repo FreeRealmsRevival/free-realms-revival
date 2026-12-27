@@ -181,7 +181,7 @@ fn note(lot: u64) -> String {
 }
 
 /// Before a save: write each lot's farm as a note that older releases pass through.
-pub fn stow(game: &mut GameplayState) {
+pub(crate) fn stow(game: &mut GameplayState) {
     let lots = game.housing.iter().flat_map(|housing| &housing.lots);
     let farms = lots.filter_map(|lot| {
         let farm = serde_json::to_string(lot.farm.as_ref()?).ok()?;
@@ -194,7 +194,7 @@ pub fn stow(game: &mut GameplayState) {
 }
 
 /// After a load: give each lot its farm back. A note that can't be read stays where it is.
-pub fn unstow(game: &mut GameplayState) {
+pub(crate) fn unstow(game: &mut GameplayState) {
     let (Some(housing), Some(extras)) = (&mut game.housing, &mut game.progression_extras) else {
         return;
     };

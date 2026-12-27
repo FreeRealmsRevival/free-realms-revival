@@ -15,6 +15,7 @@ mod item_catalogue;
 
 use osfr_tools::{
     character_store::CharacterState,
+    game_store::Snapshot,
     gameplay::Gameplay,
     gateway::Gateway,
     housing::{FixtureTransform, LotPermission, SavedFixture},
@@ -2323,13 +2324,15 @@ fn a_seed_grows_on_the_farm_while_the_world_is_closed() {
     let lots = &mut state.housing.as_mut().unwrap().lots;
     let saved = lots.iter_mut().find(|lot| lot.lot_guid == farm).unwrap();
     saved.farm.as_mut().unwrap().seen -= 3_600;
-    // The file keeps the farm where a release up to 0.7.4, which knows no farms, passes it through.
-    osfr_tools::farm::stow(&mut state);
-    let file = serde_json::to_value(&state).unwrap();
-    assert!(file["housing"]["lots"].as_array().unwrap().iter().all(|lot| lot.get("farm").is_none()));
-    let mut state: osfr_tools::gameplay::GameplayState = serde_json::from_value(file).unwrap();
-    osfr_tools::farm::unstow(&mut state);
-    let mut game = Gameplay::load(&content.0, Some(state)).unwrap();
+    // Saves and the trade journal write a snapshot. It keeps the farm where a release up to 0.7.4,
+    // which knows no farms, passes it through.
+    let snapshot = Snapshot { character: character(), gameplay: Some(state), pets: None };
+    let file = serde_json::to_value(&snapshot).unwrap();
+    assert!(file["gameplay"]["housing"]["lots"].as_array().unwrap().iter().all(|lot| lot.get("farm").is_none()));
+    let read: Snapshot = serde_json::from_value(file).unwrap();
+    let lots = |saved: &Snapshot| saved.gameplay.clone().unwrap().housing;
+    assert_eq!(lots(&read), lots(&snapshot), "the farm came back");
+    let mut game = Gameplay::load(&content.0, read.gameplay).unwrap();
     let ripe = actors(&visit(&mut game));
     let model = |spawns: &[NpcSpawn]| {
         spawns.iter().find(|npc| npc.actor_id == fixture_actor_guid(bed)).map(|npc| npc.model_id)
