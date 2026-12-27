@@ -31,9 +31,9 @@ from copies import Hosted, World
 
 # The lines that the release notes tell a host to delete from server.conf before going back.
 NOTES_SAY = ("listed", "team_dungeons", "team_size", "duels", "leaderboards")
-PLAYERS, LATER, FIRST = 8, 5, 1001
+PLAYERS, LATER, FIRST = 8, 7, 1001
 ADA, HOME, PET, QUESTS, GUILD, MATE, MAIL, BANNED = range(FIRST, FIRST + PLAYERS)
-THINGS, TALES, DONE, TRAINER, NOBODY = range(FIRST + PLAYERS, FIRST + PLAYERS + LATER)
+THINGS, TALES, DONE, TRAINER, NOBODY, WOKEN, SLEPT = range(FIRST + PLAYERS, FIRST + PLAYERS + LATER)
 ALL = range(FIRST, FIRST + PLAYERS + LATER)
 
 
@@ -165,6 +165,8 @@ class Realm:
 
 ASK_HOUSES, EDIT, BUILT = struct.pack("<HH", 127, 23), struct.pack("<HHB", 127, 6, 1), struct.pack("<HHB", 127, 6, 0)
 BLOCK, SOIL, SEED = 32647, 911400, 38715
+# "Eight berries", which both versions have.
+ORDINARY = 3070012
 # `housing_service::fixture_actor_guid`; a battle of the new version.
 ACTOR, BATTLE = 1 << 55, 14141
 
@@ -234,7 +236,7 @@ def first_turn(realm: Realm) -> None:
     for guid in ALL[:PLAYERS]:
         realm.did("coins", realm.ask(f"/players/{guid}/coins", {"op": "give", "amount": guid}))
     realm.did("furniture", realm.ask(f"/players/{HOME}/inventory/add", {"item_id": BLOCK, "count": 6}))
-    for op, quest in (("grant", 3070012), ("grant", 3000361), ("complete", 3000302)):
+    for op, quest in (("grant", ORDINARY), ("grant", 3000361), ("complete", 3000302)):
         realm.did(f"quest {op}", realm.ask(f"/players/{QUESTS}/quests", {"op": op, "quest_id": quest}))
     for job in (52, 4):
         realm.did("a job", realm.ask(f"/players/{QUESTS}/jobs", {"job_id": job, "op": "learn"}))
@@ -263,7 +265,7 @@ def first_turn(realm: Realm) -> None:
     together(guild, pet, lambda: furnish(realm, HOME, BLOCK, {25: [(100, 0, -30), (103, 0, -30)], 34: [(1380, 0, 750)]}))
     realm.end()
     # Planted: five of the eight berries found.
-    realm.change(QUESTS, lambda game: game["npc_quests"]["quests"]["3070012"].update(counts=[5, 0]))
+    realm.change(QUESTS, lambda game: game["npc_quests"]["quests"][str(ORDINARY)].update(counts=[5, 0]))
     realm.begin("1-old-again", realm.old)
     realm.play(QUESTS, "wait 300")
     realm.end()
@@ -318,8 +320,19 @@ def everybody(realm: Realm, guids: list[int], what: str) -> None:
     realm.check(what, not out, out or f"{len(guids)} of {len(guids)}")
 
 
+def seen_quest(realm: Realm, guid: int, quest: int) -> str | None:
+    """As the last save has it."""
+    return seen(realm, guid)["quests"].get(str(quest), [None])[0]
+
+
+def not_as_they_were(realm: Realm) -> list[int]:
+    """Of the quests that the old version has switched off."""
+    return [quest for quest in realm.running if seen_quest(realm, WOKEN, quest) != "active"] + [
+        quest for quest in realm.finished if seen_quest(realm, SLEPT, quest) != "completed"]
+
+
 def new_things(old: Path, new: Path) -> dict[str, list]:
-    """The items and quests that only the new content has."""
+    """The items and quests that only the new content has, and the quests that the old one has switched off."""
     def items(at: Path) -> set[int]:
         return {row[0] for name in ("item-table", "item-table-supplement") for row in json.loads((at / f"content/{name}.json").read_text())["rows"]}
 
@@ -338,8 +351,11 @@ def new_things(old: Path, new: Path) -> dict[str, list]:
             walk(json.loads(path.read_text("utf-8")))
         return found
 
-    fresh = quests(new)
-    return {"items": sorted(items(new) - items(old)), "quests": sorted(set(fresh) - set(quests(old)))}
+    fresh, known = quests(new), quests(old)
+    woken = [quest for quest, row in known.items() if row.get("enabled") is False and fresh.get(quest, row).get("enabled") is not False]
+    # A quest of an event ends by itself while the event is not on.
+    always = [quest for quest in woken if "live_event" not in fresh[quest]]
+    return {"items": sorted(items(new) - items(old)), "quests": sorted(set(fresh) - set(known)), "woken": sorted(woken), "always": sorted(always)}
 
 
 def second_turn(realm: Realm) -> None:
@@ -367,7 +383,7 @@ def second_turn(realm: Realm) -> None:
     realm.check("the new version starts", ready)
     if not ready:
         raise SystemExit(realm.said()[-1500:])
-    everybody(realm, ALL, "everybody gets into the new version, five new characters too")
+    everybody(realm, ALL, "everybody gets into the new version, the new characters too")
     odd = {item: answer["why"] for item in fresh["items"]
            if "refused" in (answer := realm.ask(f"/players/{THINGS}/inventory/add", {"item_id": item, "count": 2}))}
     realm.notes["new items that the admin service did not give"] = odd
@@ -379,6 +395,14 @@ def second_turn(realm: Realm) -> None:
         if "refused" in answer:
             refused[f"{op}: {answer['why'][:90]}"] += 1
     realm.notes["new quests that the admin service did not give"] = dict(refused)
+    # Quests that the old version has switched off: all running for one player, beside an ordinary one, and all finished for another,
+    # since finishing a quest finishes those before it too.
+    realm.running, realm.finished = fresh["always"], fresh["woken"]
+    for quest in (ORDINARY, *realm.running):
+        realm.did(f"quest {quest}", realm.ask(f"/players/{WOKEN}/quests", {"op": "grant", "quest_id": quest}))
+    for quest in realm.finished:
+        if seen_quest(realm, SLEPT, quest) != "completed":
+            realm.did(f"quest {quest}", realm.ask(f"/players/{SLEPT}/quests", {"op": "complete", "quest_id": quest}))
     for job, more in ((121, {"op": "learn", "active": True}), (121, {"level": 4})):
         realm.did("Pet Trainer", realm.ask(f"/players/{TRAINER}/jobs", {"job_id": job, **more}))
     realm.did("furniture and seeds", realm.ask(f"/players/{HOME}/inventory/add", {"item_id": SOIL, "count": 4}))
@@ -447,6 +471,9 @@ def third_turn(realm: Realm) -> None:
     """Back, as the release notes say it. Every try before the last one is a host who follows them word by word."""
     config = realm.data / "server.conf"
     realm.before = {guid: seen(realm, guid) for guid in ALL}
+    out = not_as_they_were(realm)
+    realm.check("quests that the old version has switched off are running for one player and finished for another", bool(realm.running) and not out,
+                out or f"{len(realm.running)} running, {len(realm.finished)} finished")
     realm.accounts = json.loads((realm.data / "state/identity.accounts.json").read_text("utf-8"))["store"]
     realm.turn, realm.now = "3-old", realm.old
 
@@ -494,6 +521,16 @@ def third_turn(realm: Realm) -> None:
     realm.check("a block is put on the farm there", len(after[HOME]["houses"]["34"]) == len(farm) + 1, after[HOME]["houses"]["34"])
     realm.before[HOME]["houses"]["34"], realm.before[HOME]["items"] = after[HOME]["houses"]["34"], after[HOME]["items"]
     realm.check("the farm's other pieces stay", all(piece in after[HOME]["houses"]["34"] for piece in farm))
+    # What was running of the quests that it has switched off is dropped, and only that.
+    then, now = realm.before[WOKEN]["quests"], after[WOKEN]["quests"]
+    running = {str(quest) for quest in realm.running}
+    realm.dropped = sorted(quest for quest in running if now.get(quest, [None])[0] != "active")
+    realm.check("the old version drops the running ones that it has switched off", set(realm.dropped) == running, {
+        "kept": sorted(running - set(realm.dropped)), "are now": dict(collections.Counter(now.get(quest, ["not there"])[0] for quest in running))})
+    for quest in realm.dropped:
+        then.pop(quest, None)
+        if quest in now:
+            then[quest] = now[quest]
     differences(realm, realm.before, after, "the old version keeps in the saves")
 
 
@@ -522,6 +559,14 @@ def fourth_turn(realm: Realm) -> None:
         realm.check("the banned player still stays out", realm.play(BANNED, "wait 100").startswith("FAILED"))
         realm.end()
         differences(realm, realm.before, {guid: seen(realm, guid) for guid in ALL}, "in the new version again")
+        if not realm.begin("4-new-again", realm.new):
+            return realm.check("the new version starts once more", False, realm.said()[-600:])
+        for quest in realm.dropped:
+            realm.did(f"quest {quest} again", realm.ask(f"/players/{WOKEN}/quests", {"op": "grant", "quest_id": int(quest)}))
+        realm.play(WOKEN, "wait 300")
+        realm.end()
+        out = not_as_they_were(realm)
+        realm.check("the dropped quests can be started again, and the finished ones stay finished", not out, out or None)
 
 
 def main() -> int:
