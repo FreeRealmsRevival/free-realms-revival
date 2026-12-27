@@ -871,6 +871,8 @@ impl Gameplay {
                     .with_boost(self.payout_boost())
                     .with_curves(self.reward_curves())
                     .with_gender(self.gender);
+            // Who showed the end screen: often the person a quest sends the player to, not its giver.
+            let speaker = engine.pending_turnin_actor();
             let mut staged_engine = engine.clone();
             let Ok(bow) = self.present_turnin(quest_id) else {
                 return Ok(Some(Outcome::default()));
@@ -938,14 +940,14 @@ impl Gameplay {
                 self.teach_quest_recipes(&mut out)?;
             }
             out.replies.push(END_DIALOG_26_4.to_vec());
-            // The line goes straight on (`-zp-94_-ImE` 223-224); with nothing more to offer,
-            // the HUD comes back.
+            // That person goes straight on (`-zp-94_-ImE` 223-224). (R) Nobody else does: the '!'
+            // shows the way to them, and the HUD comes back.
             if !self.direct_quests {
                 return Ok(Some(out));
             }
             let active = self.active_profile();
             let next = self.npc_quests.as_ref().and_then(|engine| {
-                let giver = engine.turnin_npc_id(quest_id)?;
+                let giver = speaker?;
                 let interaction = self.npc_interaction.as_ref()?;
                 Some((
                     giver,
