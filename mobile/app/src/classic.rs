@@ -98,7 +98,11 @@ fn share((now, most): (i32, i32)) -> f32 {
 }
 
 fn amount(ui: &mut Ui, rect: Rect, (now, most): (i32, i32)) {
-    ui.line(rect, Face::Bold, (rect.size().y * 0.82).min(TEXT), WHITE, &format!("{now}/{most}"), 0.5);
+    let (words, em) = (format!("{now}/{most}"), (rect.size().y * 0.82).min(TEXT));
+    // Thousands of both have to fit as well.
+    let room = rect.size().x - 6.0;
+    let em = em * (room / ui.hud.width(Face::Bold, em, &words)).min(1.0);
+    ui.line(rect, Face::Bold, em, WHITE, &words, 0.5);
 }
 
 /// Over the body of the bar.

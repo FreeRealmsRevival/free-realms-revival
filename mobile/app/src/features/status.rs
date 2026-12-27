@@ -96,13 +96,7 @@ impl Status {
         let name = text(job.name).unwrap_or_default();
         let mut body = side;
         let mut row = body.top(37.0 * big);
-        let pressed = ui.touch(side, "Job", |ui, _| {
-            ui.icon(Rect::around(row.center(), Vec2::splat(36.0 * big)), &Icon::Image(job.icon));
-            let plate = Rect { min: body.min + Vec2::new(17.0, 1.0) * big, max: body.max - Vec2::new(0.0, 1.0) * big };
-            classic::plate(ui, plate, job.percent as f32 / 100.0, &name);
-            let medal = Vec2::splat(26.0 * big);
-            classic::medal(ui, Rect::around(Vec2::new(plate.min.x - 1.0, plate.center().y), medal), job.rank);
-        });
+        // Before the job's own place, which lies under them and would take the tap.
         // A server that is slow to answer is not asked for one job after the other.
         let known: Vec<i32> = self.items.jobs.keys().copied().collect();
         let at = known.iter().position(|id| *id == self.items.job).unwrap_or(0);
@@ -115,6 +109,13 @@ impl Status {
                 }
             }
         }
+        let pressed = ui.touch(side, "Job", |ui, _| {
+            ui.icon(Rect::around(row.center(), Vec2::splat(36.0 * big)), &Icon::Image(job.icon));
+            let plate = Rect { min: body.min + Vec2::new(17.0, 1.0) * big, max: body.max - Vec2::new(0.0, 1.0) * big };
+            classic::plate(ui, plate, job.percent as f32 / 100.0, &name);
+            let medal = Vec2::splat(26.0 * big);
+            classic::medal(ui, Rect::around(Vec2::new(plate.min.x - 1.0, plate.center().y), medal), job.rank);
+        });
         if let Some(job) = next {
             self.wait = CHANGE_S;
             game.send(&items::change_job(job));

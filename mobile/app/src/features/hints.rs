@@ -50,7 +50,9 @@ impl Feature for Hints {
             return;
         }
         let around = |disc: Disc| Rect::around(disc.center, Vec2::splat(2.4 * disc.radius));
-        let controls = [ui.screen.stick_rest(), ui.screen.jump(), ui.screen.act()].map(around);
+        let [stick, jump, act] = [ui.screen.stick_rest(), ui.screen.jump(), ui.screen.act()].map(around);
+        // With the name of who stands near, over the action.
+        let controls = [stick, jump, Rect { min: act.min - Vec2::new(60.0, 44.0), ..act }];
         let size = Vec2::new(330.0f32.min(ui.safe().size().x), HINTS.len() as f32 * LINE + GAP + ROW + 2.0 * PAD);
         let Some(room) = ui.free_room(&controls, size) else { return };
         let frame = Rect::around(room.center(), size);

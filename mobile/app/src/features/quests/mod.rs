@@ -250,7 +250,8 @@ impl Quests {
             ui.line(row, Face::Bold, 13.0, color, words, 0.0);
         };
         match &way {
-            Some(way) if self.folded => go(ui, head, WHITE, way),
+            // Beside the picture in the bump.
+            Some(way) if self.folded => go(ui, Rect { min: head.min + Vec2::new(24.0, 0.0), ..head }, WHITE, way),
             _ => classic::title(ui, head, &name),
         }
         if !self.folded {
