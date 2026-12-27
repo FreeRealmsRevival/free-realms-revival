@@ -344,6 +344,7 @@ pub(super) fn route(id: u32) -> Option<&'static [u32]> {
         3160015 => return Some(&[14037]),
         3160032 => return Some(&[14072]),
         3160033 => return Some(&[14003]),
+        3_958_874 => return Some(&[world_hunts::DUMMY]),
         _ => {}
     }
     [ROUTES, BOSS_ROUTES, CLEARS, CAVE, SAMPLES, HUNTS, FIELD_RUNS, LATER, DROPS, world_hunts::ROUTES, story_lines::ROUTES]
@@ -451,7 +452,7 @@ pub(super) fn fight_step(goal: &serde_json::Value) -> bool {
             | "quest-dewpetal-leaves-q3090020" | "quest-stolen-paddles-q3090025"
             | "quest-vicki-arrows-q3010013" | "quest-vicki-bow-q3010014"
             | "quest-ruthenium-q3010032" | "quest-kazuo-q3958761"
-            | "quest-tanglewood-axes"
+            | "quest-tanglewood-axes" | "quest-rumbledome-bottle"
             | "quest-oasis-razorthorn-cactus" | "quest-oasis-wrecked-bike"
             | "quest-oasis-water" | "quest-oasis-scrap-wood"
             | "quest-temple-precursor-artifact" | "quest-temple-tommy-research" | "quest-temple-boril-greybeard"
@@ -1393,7 +1394,7 @@ impl Client {
             && !story_lines::PACKS.contains(&battle)
         {
             // The clan's tasks lead to dungeons that were there before; four battles are their own.
-            let older = (3_958_754..=3_958_810).contains(&id) && !(14145..=14152).contains(&battle)
+            let older = ((3_958_754..=3_958_810).contains(&id) || id == 3_958_833) && !(14145..=14152).contains(&battle)
                 && quest.objectives[i]["kind"] != "collect_node";
             if !older {
                 return self.story_battle(quest, i, battle);
@@ -1403,7 +1404,7 @@ impl Client {
         if story_lines::PACKS.contains(&battle) {
             return self.fight_pack(quest, i);
         }
-        if world_hunts::ROUTES.iter().chain(story_lines::ROUTES).any(|r| r.0 == id) {
+        if battle == world_hunts::DUMMY || world_hunts::ROUTES.iter().chain(story_lines::ROUTES).any(|r| r.0 == id) {
             return self.hunt_world(quest, i, battle);
         }
         let wrong = match id {

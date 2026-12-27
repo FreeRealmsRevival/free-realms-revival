@@ -26,10 +26,15 @@ fn folder(pack: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packs").join(pack)
 }
 
+thread_local! {
+    /// The answer a story walk of this thread gives where there are several, counted from 0.
+    pub(super) static ANSWER: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 /// Which answer the player gives where there are several: the first, the second, or the last there is.
 pub(super) fn answer(quest: u32, answers: usize) -> usize {
     let wish = std::env::var("OSFR_TEST_ANSWER").ok().filter(|_| OURS.contains(&quest));
-    wish.map_or(0, |wish| wish.parse::<usize>().unwrap().min(answers - 1))
+    wish.map_or(ANSWER.get(), |wish| wish.parse().unwrap()).min(answers - 1)
 }
 
 /// How far the original's first chapter is when the pack's story is played.

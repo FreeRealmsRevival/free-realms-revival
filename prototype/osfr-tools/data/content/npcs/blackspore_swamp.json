@@ -33327,7 +33327,16 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "quest_gate": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390703, 390721: he is the King of Squirrels once the player has chosen that name."
+          }
         ]
+      },
+      "quest_gate": {
+        "after_completed": 3958880
       }
     },
     {

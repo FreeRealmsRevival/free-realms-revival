@@ -14,7 +14,8 @@ const BROTH: i32 = 2899;
 
 pub(super) fn order(q: &RawQuest) -> bool {
     matches!(q.id, STILLWATER | COBBLESTONE | 3050019 | ROAST | 3050025 | 3050027 | 3050030 | 3050032 | 3050033
-        | 3951809 | 3951987 | 3953323 | 3955364 | 3957935)
+        | 3951809 | 3951987 | 3953323 | 3955364 | 3957935
+        | 3958837)
 }
 
 pub(super) fn gumbo_choices() -> [[u32; 5]; 3] {

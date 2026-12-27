@@ -11827,11 +11827,20 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:432; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1666 (ModelId=221, ModelFileName=chugawug_m_02.adr, NameId=116883)."
           }
+        ],
+        "quest_gate": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391116, 391107: He says farewell to Wugachug (391116) and tastes in the palace from then on (391107)."
+          }
         ]
       },
       "heading": 3.11798,
       "model_id": 221,
-      "model_file_name": "chugawug_m_02.adr"
+      "model_file_name": "chugawug_m_02.adr",
+      "quest_gate": {
+        "until_completed": 3958836
+      }
     },
     {
       "npc_id": 9500000993,
@@ -17613,12 +17622,64 @@
               "evidence": "fanbyte-fr-full-20261112/pages/fr/fr_quest_Sasparilla_Thieves_14edf174.html"
             }
           ]
+        },
+        {
+          "quest_id": 3958853,
+          "title": "Buzz Off!",
+          "title_string_id": 389225,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389224, 389225: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958854,
+          "title": "A Buzz-worthy Recipe",
+          "title_string_id": 389372,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389371, 389372: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958855,
+          "title": "Drink This!",
+          "title_string_id": 389451,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389450, 389451: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958856,
+          "title": "Pest Control",
+          "title_string_id": 389551,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389550, 389551: this offer."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
         3958565,
         3958566,
-        3958538
+        3958538,
+        3958853,
+        3958854,
+        3958855,
+        3958856
       ],
       "quests_given_text": [
         "The bixie line: \"Head into Sweetwater Climb and find the rebel bixies' plans. Return them to Tugaboom.\" (540921527; plans text 1433520097); \"Some rebel bixies have been spotted ... fleeing from Sweetwater Climb with stolen sasparilla. Catch them and return the sasparilla to Tugaboom in Wugachug.\" (3324083695); the bear: \"Defeat the dominant bear in Sweetwater Climb and then return to Tugaboom in Wugachug.\" (907537110; 3040363584, 4206464614); the choychoy fix: \"Tugaboom wants you to talk to Greenthumb at the Pixie Nursery\" (1501524061, 3987681489), \"Give the choychoy to Tugaboom\" (2327699372), \"add the new choychoy mixture to some stolen sasparilla\" (3669785893), \"test the new choychoy infused sasparilla on a captured bixie\" (1866823757, 3661949954); \"Return the Half Eaten Honey Lunch to Tugaboom\" (3750904202, fits the Bugawug honey). Quest titles not found. See Sweetwater Climb."

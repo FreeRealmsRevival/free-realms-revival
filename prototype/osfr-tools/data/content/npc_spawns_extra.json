@@ -17909,15 +17909,16 @@
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1181; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2438 (ModelId=330, ModelFileName=sprite_tinklycrown_m.adr, NameId=15427)."
         }
       ],
-      "position_w": null
+      "position_w": null,
+      "content_key": 9500006053
     },
     {
       "spawn_guid": 100000002439,
       "legacy_npc_id": 2439,
       "model_id": 321,
       "model_file_name": "human_f_diana.adr",
-      "name": null,
-      "name_string_id": null,
+      "name": "Diana",
+      "name_string_id": 10084,
       "position": [
         -995.9664,
         5.374141,
@@ -17929,9 +17930,14 @@
         {
           "kind": "legacy-data",
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1182; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2439 (ModelId=321, ModelFileName=human_f_diana.adr, NameId=None)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 10084, 391649: the human ambassador is called Diana; the body is human_f_diana.adr."
         }
       ],
-      "position_w": null
+      "position_w": null,
+      "content_key": 9500006052
     },
     {
       "spawn_guid": 100000002444,
@@ -61233,11 +61239,11 @@
       "name": "Razzle",
       "name_string_id": 413068,
       "position": [
-        908.84,
-        0.381,
-        2251.64
+        932.0,
+        10.8,
+        1368.0
       ],
-      "heading": 0.0,
+      "heading": 3.1416,
       "capture_match": null,
       "source": [
         {
@@ -61255,6 +61261,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 6.5 m east from [908.835926, 1.3992, 2245.136441] to [908.84, 0.381, 2251.64], world editor /api/probe: stand.y 0.381 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Moved from [908.84, 0.381, 2251.64], which was no known place of his: Global.Text 413418, \"You can even get some right here in Pony Vale. A little fellow named Razzle sells it from a kart to the east\". The spot on the open meadow east of Marzipan is chosen; no transform of his was recovered."
         }
       ],
       "position_w": null
@@ -80183,9 +80193,9 @@
       "name": "Long-Haired Cat",
       "name_string_id": 2244,
       "position": [
-        44.0,
-        -31.2,
-        2811.0
+        43.0,
+        -31.25,
+        2810.0
       ],
       "position_w": null,
       "heading": 2.75,
@@ -80197,10 +80207,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) No client name; name is the step's words, name_string_id 2244 is the client's word 'Cat'. Body 540 cat_longhair.adr, seen in model-view (tan, long-haired). Palace interior not modelled, stands 9 m from Sorrowspine at her poi_anchor by the warpstone. Probe: no water, slope 3, open 8/8."
+          "evidence": "(R) No client name; name is the step's words, name_string_id 2244 is the client's word 'Cat'. Body 540 cat_longhair.adr, seen in model-view (tan, long-haired). Palace interior not modelled, stands 9 m from Sorrowspine at her poi_anchor by the warpstone. Probe: no water, slope 3, open 8/8. Moved 1.4 m, clear of the potted mushrooms of quest 3000054."
         }
       ],
-      "spawn_guid": 100000090052
+      "spawn_guid": 100000090052,
+      "content_key": 9500006055
     },
     {
       "legacy_npc_id": null,
@@ -80209,9 +80220,9 @@
       "name": "Hyper Dog",
       "name_string_id": 46376,
       "position": [
-        56.0,
-        -30.3,
-        2796.0
+        55.0,
+        -30.225,
+        2795.0
       ],
       "position_w": null,
       "heading": -0.91,
@@ -80223,10 +80234,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Body 173 dog_small_pointy.adr, seen in model-view (small white dog, pointed ears), chosen for 'hyper'. Near Sorrowspine as for the long-haired cat. Probe: no water, slope 6, open 8/8."
+          "evidence": "(R) Body 173 dog_small_pointy.adr, seen in model-view (small white dog, pointed ears), chosen for 'hyper'. Near Sorrowspine as for the long-haired cat. Probe: no water, slope 6, open 8/8. Moved 1.4 m, clear of the potted mushrooms of quest 3000054."
         }
       ],
-      "spawn_guid": 100000090053
+      "spawn_guid": 100000090053,
+      "content_key": 9500006056
     },
     {
       "legacy_npc_id": null,
@@ -80235,8 +80247,8 @@
       "name": "Lazy Cat",
       "name_string_id": 102127,
       "position": [
-        38.89,
-        -31.621,
+        40.64,
+        -31.304,
         2805.49
       ],
       "position_w": null,
@@ -80249,10 +80261,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Body 3930 cat_shorthair_plain.adr, seen in model-view (grey spotted); 'lazy' says nothing about the coat. Near Sorrowspine. Probe: no water, slope 11, open 8/8."
+          "evidence": "(R) Body 3930 cat_shorthair_plain.adr, seen in model-view (grey spotted); 'lazy' says nothing about the coat. Near Sorrowspine. Probe: no water, slope 11, open 8/8. Moved 1.8 m, clear of the potted mushrooms of quest 3000054."
         }
       ],
-      "spawn_guid": 100000090054
+      "spawn_guid": 100000090054,
+      "content_key": 9500006057
     },
     {
       "legacy_npc_id": null,
@@ -80261,9 +80274,9 @@
       "name": "Dalmation",
       "name_string_id": 2239,
       "position": [
-        49.93,
-        -31.237,
-        2792.49
+        47.93,
+        -31.4363,
+        2792.99
       ],
       "position_w": null,
       "heading": -0.24,
@@ -80275,10 +80288,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Body 514 dog_large_dalmation.adr, file named for it, seen in model-view (large white spotted dog). name_string_id 2239 is the client's word 'Dog'. Probe: no water, slope 20, open 8/8."
+          "evidence": "(R) Body 514 dog_large_dalmation.adr, file named for it, seen in model-view (large white spotted dog). name_string_id 2239 is the client's word 'Dog'. Probe: no water, slope 20, open 8/8. Moved 2.1 m, clear of the potted mushrooms of quest 3000054."
         }
       ],
-      "spawn_guid": 100000090055
+      "spawn_guid": 100000090055,
+      "content_key": 9500006058
     },
     {
       "legacy_npc_id": null,
@@ -80287,8 +80301,8 @@
       "name": "Dark-Haired Cat",
       "name_string_id": 2244,
       "position": [
-        40.0,
-        -31.561,
+        40.5,
+        -31.55,
         2798.0
       ],
       "position_w": null,
@@ -80301,10 +80315,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Body 50 cat_shorthair.adr, the darkest cat seen in model-view (grey spotted). Probe: no water, slope 8, open 5/8 (blocked SW, W, NW)."
+          "evidence": "(R) Body 50 cat_shorthair.adr, the darkest cat seen in model-view (grey spotted). Probe: no water, slope 8, open 5/8 (blocked SW, W, NW). Moved 0.5 m, clear of the potted mushrooms of quest 3000054."
         }
       ],
-      "spawn_guid": 100000090056
+      "spawn_guid": 100000090056,
+      "content_key": 9500006059
     },
     {
       "legacy_npc_id": null,

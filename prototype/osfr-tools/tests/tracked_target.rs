@@ -185,6 +185,13 @@ fn hannah_stays_on_the_same_tracker_row_after_han_is_defeated() {
     let remaining = objective(2, ObjectiveKind::KillActorKind { actor_kind_id: BATTLE_KIND });
     let pin = with_places(|places| locate(3010028, &remaining, places)).unwrap();
     assert_eq!((pin.objective_id, pin.guid), (1, BATTLE_96_GUID));
+    // Show Promoter: the second and the last of the three share the line of the first, goal 2; the
+    // goals before and after keep their own.
+    let line = |id| {
+        let goal = objective(id, ObjectiveKind::KillActorKind { actor_kind_id: BATTLE_KIND });
+        with_places(|places| locate(3_958_110, &goal, places)).unwrap().objective_id
+    };
+    assert_eq!([1, 2, 3, 4, 5].map(line), [1, 2, 2, 2, 5]);
 }
 
 #[test]

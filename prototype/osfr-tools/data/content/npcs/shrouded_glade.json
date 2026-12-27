@@ -15965,8 +15965,49 @@
       "location_evidence": [
         "\"Speak with Embir in Shrouded Glade\" (4233506356). No video."
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958857,
+          "title": "From the Falls",
+          "title_string_id": 70843,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 70842, 70843: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958858,
+          "title": "Don't Drink the Water!",
+          "title_string_id": 91195,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 91194, 91195: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958859,
+          "title": "The Smell's in Snowhill",
+          "title_string_id": 91279,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 91278, 91279: this offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958857,
+        3958858,
+        3958859
+      ],
       "quests_given_text": [
         "Water samples: three falls (2750601948, 3287742629, 4133907604), then a Misty Mountain lake sample (2895189191), a Lakeshore sample (2803973834), and a stink in the water supply traced to Little J's fishing bait (3810670098, 1593063336). Lakeshore side on NPCs - Lakeshore."
       ],
