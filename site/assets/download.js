@@ -1,5 +1,7 @@
-// Home and Download pages: ask GitHub whether a release exists, then point the buttons at its files.
-// Until that answer arrives (or without JavaScript) every button leads to a page that exists.
+// Home and Download pages. The buttons lead to the newest version's files without asking anybody: GitHub knows the address
+// "latest". Its answer about the release only adds the version, and takes away a button whose file a release lacks. GitHub
+// answers 60 questions an hour per internet address, so in a school it often does not. packaging/release_files.py compares
+// the file names here and in the pages with a release's files.
 "use strict";
 
 const REPO = "Thomasc33/free-realms-revival";
@@ -51,6 +53,7 @@ async function latestRelease() {
 function showHome(system, release) {
   const button = document.getElementById("download");
   const note = document.getElementById("download-note");
+  button.href = "download.html";
   if (release.state === "none") {
     button.textContent = "Coming soon";
     button.classList.add("waiting");
@@ -71,35 +74,15 @@ function showHome(system, release) {
   if (!choice) return;
   const [label, file, detail] = choice;
   button.textContent = `Download for ${label}`;
-  note.textContent = detail;
-  if (release.state === "ready" && release.assets.has(file)) {
-    button.href = FILES + file;
-    if (release.version) note.textContent = `${release.version}. ${detail}`;
-  }
+  note.textContent = release.version ? `${release.version}. ${detail}` : detail;
+  if (release.state === "unknown" || release.assets.has(file)) button.href = FILES + file;
 }
 
-function showDownloads(system, release) {
-  const status = document.getElementById("release-status");
-  if (release.state === "none") {
-    status.textContent = "There is no release yet. The first version is still being made, so there is nothing to download today. The buttons will start working on this page when it is ready.";
-  } else if (release.state === "unknown") {
-    status.textContent = "We could not ask GitHub about the newest version just now. The buttons take you to the releases page, where you can look for yourself.";
-  } else {
-    status.textContent = `The newest version${release.version ? ` is ${release.version}` : " is ready"}. Pick your system below.`;
-  }
-  if (system === "phone" && release.state !== "none") status.textContent += " These files are for a computer. They do not run on this device.";
-  for (const link of document.querySelectorAll("a[data-asset]")) {
-    if (release.state === "ready" && release.assets.has(link.dataset.asset)) {
-      link.href = FILES + link.dataset.asset;
-    } else if (release.state !== "unknown") {
-      link.removeAttribute("href");
-      link.setAttribute("role", "link");
-      link.setAttribute("aria-disabled", "true");
-      const why = release.state === "none" ? "Not ready yet" : "Not in this version";
-      if (link.classList.contains("button")) link.textContent = why;
-      else if (link.closest(".second")) link.closest(".second").hidden = true;
-      else link.textContent += ` (${why.toLowerCase()})`;
-    }
+function showSystem(system) {
+  if (system === "phone") {
+    const note = document.createElement("p");
+    note.textContent = "These files are for a computer. They do not run on this device.";
+    document.getElementById("release-status").after(note);
   }
   const mine = document.querySelector(`[data-system="${system}"]`);
   if (mine) {
@@ -108,10 +91,34 @@ function showDownloads(system, release) {
   }
 }
 
-// The right words at once, the file as soon as GitHub has answered.
-if (!document.getElementById("release-status")) showHome(visitorSystem(), { state: "unknown" });
-Promise.all([latestRelease(), isArm()]).then(([release, arm]) => {
-  const system = visitorSystem();
-  if (document.getElementById("release-status")) showDownloads(system, release);
-  else showHome(system === "linux" && arm ? "linuxArm" : system, release);
-});
+function showDownloads(release) {
+  if (release.state === "unknown") return; // the page is right as it is
+  const status = document.getElementById("release-status");
+  if (release.state === "none") {
+    status.textContent = "There is no release yet. The first version is still being made, so there is nothing to download today. The buttons will start working on this page when it is ready.";
+  } else {
+    status.textContent = `The newest version${release.version ? ` is ${release.version}` : " is ready"}. Pick your system below.`;
+  }
+  for (const link of document.querySelectorAll("a[data-asset]")) {
+    if (release.state === "ready" && release.assets.has(link.dataset.asset)) continue;
+    link.removeAttribute("href");
+    link.setAttribute("role", "link");
+    link.setAttribute("aria-disabled", "true");
+    const why = release.state === "none" ? "Not ready yet" : "Not in this version";
+    if (link.classList.contains("button")) link.textContent = why;
+    else if (link.closest(".second")) link.closest(".second").hidden = true;
+    else link.textContent += ` (${why.toLowerCase()})`;
+  }
+}
+
+const answer = latestRelease(), system = visitorSystem();
+if (document.getElementById("release-status")) {
+  showSystem(system);
+  answer.then(showDownloads);
+} else {
+  isArm().then((arm) => {
+    const kind = system === "linux" && arm ? "linuxArm" : system;
+    showHome(kind, { state: "unknown" });
+    answer.then((release) => showHome(kind, release));
+  });
+}
