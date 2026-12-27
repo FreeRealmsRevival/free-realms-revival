@@ -715,6 +715,22 @@ fn every_open_lot_can_be_had() {
     }
 }
 
+/// The original item table has another house on these deeds; the shop shows the lot itself.
+#[test]
+fn a_deed_shows_its_own_lot() {
+    let release = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release");
+    let items = Inventory::load(&release, None).unwrap();
+    let shown = |deed: i32| {
+        let row = items.definition_record(deed).unwrap();
+        [4, 8, 12].map(|at| i32::from_le_bytes(row[at..at + 4].try_into().unwrap()))
+    };
+    assert_eq!(shown(2_215), [435_461, 139_844, 7_406], "Briarwood Farm");
+    assert_eq!(shown(10_338), [69_965, 69_980, 6_881], "Shrouded Stairs Lot");
+    assert_eq!(shown(15_955), [442_333, 442_329, 8_358], "Rumbledome Lot");
+    assert_eq!(shown(17_183), [17_432, 17_433, 7_891], "Shrouded Gloam Lot");
+    assert_eq!(shown(CONDO_DEED), [296, 1_114, 7_733], "Wilds Condo");
+}
+
 /// 66/1 asks the housing session without committing: an unowned lot previews at its price and
 /// nothing changes; a lot the player owns previews as the refusal the order would give.
 #[test]

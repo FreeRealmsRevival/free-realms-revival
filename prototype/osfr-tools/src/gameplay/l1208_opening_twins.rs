@@ -268,3 +268,33 @@ fn the_openings_guide_carries_the_mark_of_its_stage() {
     assert_eq!(packets.len(), 1);
     assert_eq!(packets[0][25..29], images.turnin_image_id.to_le_bytes());
 }
+
+/// The client opens a journal page when a quest of its current chapter is in the finished list
+/// (`00a44100`): the lowest chapter with a quest that is not in it (`00a43f97`).
+#[test]
+fn a_new_player_can_turn_to_three_journal_pages() {
+    let game = game_with(OpeningEngine::load(&release(), None).unwrap(), None);
+    let packet = game.finished_quests_packet().unwrap();
+    let finished: Vec<_> =
+        packet[10..].chunks(8).map(|row| u32::from_le_bytes(row[..4].try_into().unwrap())).collect();
+    let text = std::fs::read_to_string(shipped().join("startup/snapshot.json")).unwrap();
+    let file: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let journal = &file["world"]["journal_definitions"];
+    let rows = |table: &str| -> Vec<Vec<u32>> {
+        let rows = journal[table].as_array().unwrap().iter();
+        rows.map(|row| serde_json::from_value(row["fields"].clone()).unwrap()).collect()
+    };
+    let (pages, chapters, quests) = (rows("regions"), rows("hubs"), rows("hub_quests"));
+    let of = |chapter: u32| quests.iter().filter(move |row| row[0] == chapter).map(|row| row[1]);
+    let is_finished = |id: u32| finished.contains(&id);
+    let open = pages.iter().map(|row| row[0]).filter(|page| {
+        let current = (chapters.iter())
+            .filter(|row| row[1] == *page && !of(row[0]).all(is_finished))
+            .min_by_key(|row| row[2])
+            .unwrap();
+        of(current[0]).any(is_finished)
+    });
+    assert_eq!(open.collect::<Vec<_>>(), [1, 2, 3]);
+    let engine = game.npc_quests.as_ref().unwrap();
+    assert!(finished.iter().all(|id| !engine.is_enabled(*id)), "not a quest of ours");
+}
