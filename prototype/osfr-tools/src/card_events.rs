@@ -160,7 +160,7 @@ impl Kind {
                 sphere_name(sphere)
             ),
         };
-        format!("{points} If you lose the connection and your opponent leaves, you lose that game.")
+        format!("{points} If your connection is lost for a while and your opponent leaves, you lose that game.")
     }
 }
 
@@ -268,8 +268,11 @@ pub struct Events {
     settings: Settings,
     book: Book,
     here: BTreeMap<i32, Guest>,
-    /// The matches that count for the event of the book.
-    playing: BTreeSet<i32>,
+    /// The matches that count for the event of the book, and who plays them: a player whose window
+    /// is closed when the match ends is on the boards too.
+    playing: BTreeMap<i32, [(i32, String); 2]>,
+    /// Banned players: no board names them and no place goes to them while the ban lasts.
+    hidden: BTreeSet<i32>,
     next_pairing: i64,
     /// The boards in the windows are out of date.
     stale: bool,
@@ -294,7 +297,8 @@ impl Events {
             settings,
             book: Book::default(),
             here: BTreeMap::new(),
-            playing: BTreeSet::new(),
+            playing: BTreeMap::new(),
+            hidden: BTreeSet::new(),
             next_pairing: 0,
             stale: false,
             unsaved: false,
@@ -319,6 +323,32 @@ impl Events {
             self.unsaved = false;
         }
         Ok(())
+    }
+
+    /// Brings the book in line with the server's characters, given with the name a board may show, or
+    /// none for a banned player's. Of a deleted character nothing stays, a prize that waits included.
+    pub fn follow(&mut self, people: &BTreeMap<i32, Option<String>>) {
+        let before = self.book.clone();
+        let Book { scores, ratings, owed, .. } = &mut self.book;
+        scores.retain(|account, _| people.contains_key(account));
+        ratings.retain(|account, _| people.contains_key(account));
+        owed.retain(|account, _| people.contains_key(account));
+        for (account, score) in scores.iter_mut() {
+            score.met.retain(|other| people.contains_key(other));
+            score.beaten.retain(|other| people.contains_key(other));
+            if let Some(Some(name)) = people.get(account) {
+                score.name.clone_from(name);
+            }
+        }
+        for (account, rating) in ratings.iter_mut() {
+            if let Some(Some(name)) = people.get(account) {
+                rating.name.clone_from(name);
+            }
+        }
+        let hidden = people.iter().filter(|(_, name)| name.is_none()).map(|(account, _)| *account).collect();
+        self.unsaved |= self.book != before;
+        self.stale |= self.book != before || self.hidden != hidden;
+        self.hidden = hidden;
     }
 
     /// The messages since the last call, with the account each one is for.
@@ -504,7 +534,8 @@ impl Events {
 
     /// The pair sits at this match.
     pub fn started(&mut self, match_id: i32, [one, two]: [i32; 2]) {
-        self.playing.insert(match_id);
+        let named = |account: i32| (account, self.here.get(&account).map(|guest| guest.name.clone()).unwrap_or_default());
+        self.playing.insert(match_id, [named(one), named(two)]);
         self.stale = true;
         for (account, opponent) in [(one, two), (two, one)] {
             if let Some(guest) = self.here.get_mut(&account) {
@@ -513,13 +544,14 @@ impl Events {
         }
     }
 
-    /// Counts a match. One that belongs to an earlier event, or that a fault ended, is not counted.
+    /// Counts a match. One that belongs to an earlier event, or that a fault ended, is not counted,
+    /// and (R) neither is one that nobody won.
     pub fn finished(&mut self, now: i64, over: &Outcome) {
-        if !self.playing.remove(&over.match_id) {
+        let Some(names) = self.playing.remove(&over.match_id) else {
             return;
-        }
+        };
         self.stale = true;
-        if over.broken {
+        if over.broken || over.winner.is_none() {
             return;
         }
         self.unsaved = true;
@@ -528,7 +560,8 @@ impl Events {
         let [one, two] = over.players;
         for (seat, (account, opponent)) in [(one, two), (two, one)].into_iter().enumerate() {
             let won = over.winner == Some(account);
-            let name = self.here.get(&account).map(|guest| guest.name.clone());
+            // By account: the draw for who starts can swap the seats.
+            let name = names.iter().find(|(who, name)| *who == account && !name.is_empty());
             let score = self.book.scores.entry(account).or_default();
             score.games += 1;
             score.met.push(opponent);
@@ -555,8 +588,8 @@ impl Events {
             } else {
                 rating.extra += u32::from(won);
             }
-            if let Some(name) = name {
-                (score.name, rating.name) = (name.clone(), name);
+            if let Some((_, name)) = name {
+                (score.name, rating.name) = (name.clone(), name.clone());
             }
         }
     }
@@ -571,7 +604,8 @@ impl Events {
         };
         let equal = |score: &Score| (score.points, score.wins, score.average());
         let draw = |account: i32| crate::hash::mix64(((self.book.session as u64) << 32) ^ account as u64);
-        let mut order: Vec<(i32, &Score)> = scores.iter().map(|(account, score)| (*account, score)).collect();
+        let shown = scores.iter().filter(|(account, _)| !self.hidden.contains(account));
+        let mut order: Vec<(i32, &Score)> = shown.map(|(account, score)| (*account, score)).collect();
         order.sort_by_key(|(account, score)| Reverse((equal(score), strength(score), draw(*account))));
         // Who beat whom only orders two: among more it can go round in a circle.
         let mut from = 0;
@@ -596,7 +630,8 @@ impl Events {
     }
 
     fn duelists(&self) -> Vec<wire::Row<'_>> {
-        let mut order: Vec<&Rating> = self.book.ratings.values().collect();
+        let shown = self.book.ratings.iter().filter(|(account, _)| !self.hidden.contains(account));
+        let mut order: Vec<&Rating> = shown.map(|(_, rating)| rating).collect();
         order.sort_by_key(|rating| Reverse((rating.points, rating.extra, rating.wins)));
         let row = |rating: &'_ Rating| [rating.points, rating.wins, rating.games];
         order.into_iter().take(MAX_ROWS).map(|rating| wire::Row { name: &rating.name, values: row(rating) }).collect()
@@ -607,9 +642,10 @@ impl Events {
         if !std::mem::take(&mut self.stale) {
             return;
         }
-        let accounts: Vec<i32> = self.here.keys().copied().collect();
-        for account in accounts {
-            let board = wire::board(account, wire::THIS_EVENT, &self.standings());
+        let rows = self.standings();
+        let board = |account: &i32| (*account, wire::board(*account, wire::THIS_EVENT, &rows));
+        let boards: Vec<(i32, Vec<u8>)> = self.here.keys().map(board).collect();
+        for (account, board) in boards {
             self.say(account, board);
             self.tell_state(now, account);
         }

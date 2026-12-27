@@ -192,6 +192,70 @@ fn the_end_of_an_event_owes_its_prizes_once_and_they_outlive_a_restart() {
 }
 
 #[test]
+fn who_closed_the_window_before_the_end_of_the_game_is_named_on_the_boards() {
+    let mut events = lobby(MORNING, &[(ANNA, "Anna"), (BEN, "Ben")]);
+    events.started(1_000, [ANNA, BEN]);
+    events.leave(ANNA);
+    // The draw swapped the seats.
+    let over = Outcome { match_id: 1_000, players: [BEN, ANNA], spheres: [0; 2], winner: Some(BEN), broken: false };
+    events.finished(MORNING + 60, &over);
+    for board in [events.standings(), events.duelists()] {
+        assert_eq!(board.iter().map(|row| row.name).collect::<Vec<_>>(), ["Ben", "Anna"]);
+    }
+}
+
+#[test]
+fn a_game_nobody_won_counts_for_nobody() {
+    let mut events = lobby(MORNING, &[(ANNA, "Anna"), (BEN, "Ben")]);
+    events.started(1_000, [ANNA, BEN]);
+    let over = Outcome { match_id: 1_000, players: [ANNA, BEN], spheres: [0; 2], winner: None, broken: false };
+    events.finished(MORNING + 60, &over);
+    assert!(events.book.scores.is_empty() && events.book.ratings.is_empty() && events.playing.is_empty());
+}
+
+#[test]
+fn a_deleted_character_leaves_nothing_and_a_banned_one_is_hidden_until_the_ban_ends() {
+    let start = start_of(|kind| kind == Kind::Wins);
+    let mut events = lobby(start, &[(ANNA, "Anna"), (BEN, "Ben"), (KIM, "Kim")]);
+    play(&mut events, start, 1_000, [ANNA, BEN], ANNA, [0; 2]);
+    play(&mut events, start, 1_001, [ANNA, KIM], ANNA, [0; 2]);
+    play(&mut events, start, 1_002, [BEN, KIM], BEN, [0; 2]);
+    let old = Prize { session: 1, place: 1, coins: 500, pack: 0 };
+    events.book.owed.insert(KIM, vec![old]);
+    let names = |events: &Events| {
+        let named = |rows: Vec<wire::Row<'_>>| rows.iter().map(|row| row.name.to_owned()).collect::<Vec<_>>();
+        assert_eq!(named(events.standings()), named(events.duelists()));
+        named(events.standings())
+    };
+    let name = |name: &str| Some(name.to_owned());
+    let mut people = BTreeMap::from([(ANNA, None), (BEN, name("Benno")), (KIM, name("Kim"))]);
+    events.follow(&people);
+    assert_eq!(names(&events), ["Benno", "Kim"]);
+    people.insert(ANNA, name("Anna"));
+    events.follow(&people);
+    assert_eq!(names(&events), ["Anna", "Benno", "Kim"]);
+
+    events.unsaved = false;
+    events.follow(&people);
+    assert!(!events.unsaved, "nothing new");
+    people.remove(&KIM);
+    events.follow(&people);
+    assert!(events.unsaved);
+    let saved = serde_json::to_value(&events.book).unwrap();
+    for part in ["scores", "ratings", "owed"] {
+        assert!(saved[part].get(KIM.to_string()).is_none(), "{part}");
+    }
+    assert_eq!((&events.book.scores[&ANNA].met, &events.book.scores[&BEN].beaten), (&vec![BEN], &vec![]));
+
+    // The place of a banned player goes to the next one.
+    people.insert(ANNA, None);
+    events.follow(&people);
+    events.tick(start + 3 * HOUR);
+    assert!(events.owed(ANNA).is_none());
+    assert_eq!(events.owed(BEN).map(|prize| prize.place), Some(1));
+}
+
+#[test]
 fn only_the_first_three_games_of_a_day_are_rated() {
     let start = MORNING;
     let mut events = lobby(start, &[(ANNA, "Anna"), (BEN, "Ben")]);

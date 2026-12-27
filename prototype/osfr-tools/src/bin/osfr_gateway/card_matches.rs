@@ -2,7 +2,9 @@
 //! open and who sits behind them, passes their commands on and sends the answers. Who a player is,
 //! their name, decks, friends and ignores and whether the account is a child's all come from the
 //! server, never from the window.
-use super::{Server, SessionId, card_listener::CardListener, save, wrap_application};
+use super::{
+    Server, SessionId, card_listener::CardListener, friends_routing::OfflineIndex, save, wrap_application,
+};
 use osfr_tools::{
     card_events::{self, Events, wire as events},
     card_game::{Lobby, StarterCard, collection_with},
@@ -25,6 +27,10 @@ const WORK: Duration = Duration::from_millis(10);
 const SHARE_MS: u64 = 50;
 /// (R) Seconds between two looks for players whose prize waits, and tries to write the events' book.
 const PRIZES_EVERY: i64 = 5;
+/// (R) Seconds until a new name, a ban or a deletion reaches the events' boards.
+const PEOPLE_EVERY: i64 = 60;
+/// (R) Prizes paid in one look, each with a character save; the rest follows a second later.
+const PRIZES_AT_ONCE: usize = 3;
 /// The events' book, beside the character save.
 const BOOK: &str = "card_events.json";
 /// (R) A window's line and the player's own word that they closed the game (39/6) take different ways.
@@ -44,6 +50,7 @@ pub(super) struct CardMatches {
     /// The tournaments and where their book is kept; none without a timetable.
     events: Option<(Events, PathBuf)>,
     next_prizes: i64,
+    next_people: i64,
 }
 
 impl CardMatches {
@@ -112,6 +119,11 @@ impl CardMatches {
             events.rest(account);
         }
     }
+}
+
+/// Every character of this server as the events know them, with the name their boards may show.
+pub(super) fn people(index: &OfflineIndex, now: u64) -> BTreeMap<i32, Option<String>> {
+    index.identities.keys().map(|guid| (account_id(*guid), index.name_on_a_board(*guid, "", now))).collect()
 }
 
 fn unix_seconds() -> i64 {
@@ -207,6 +219,15 @@ impl Server {
         }
         card.matches.worked = before + began.elapsed();
         card.matches.matches.tick(now_ms);
+        if now >= card.matches.next_people
+            && let Some((events, _)) = &mut card.matches.events
+        {
+            card.matches.next_people = now + PEOPLE_EVERY;
+            // Accounts that can't be read now leave the boards as they were.
+            if let Some(index) = self.world.friend_store.as_mut().and_then(|store| store.index()) {
+                events.follow(&people(&index, osfr_tools::moderation::unix_now()));
+            }
+        }
         card.matches.run_events(now, now_ms);
         let unwelcome = card.matches.matches.unwelcome();
         let (said, finished) = card.matches.matches.drain();
@@ -243,14 +264,14 @@ impl Server {
         }
         if now >= card.matches.next_prizes {
             card.matches.next_prizes = now + PRIZES_EVERY;
-            self.settle_card_events(&mut card.matches);
+            self.settle_card_events(now, &mut card.matches);
         }
     }
 
-    /// Writes the events' book, then pays one prize it owes to each of those who are here. The
+    /// Writes the events' book, then pays a few of those who are here one prize each. The
     /// character's own save keeps the last event paid, so a crash before the book is written again
     /// never pays twice.
-    fn settle_card_events(&mut self, matches: &mut CardMatches) {
+    fn settle_card_events(&mut self, now: i64, matches: &mut CardMatches) {
         let Some((events, book)) = &mut matches.events else {
             return;
         };
@@ -258,11 +279,17 @@ impl Server {
             println!("{}", json!({"event":"card_events_save_failed","reason":error.to_string()}));
             return;
         }
+        let mut paid = 0;
         for (account, window) in &matches.here {
+            if paid == PRIZES_AT_ONCE {
+                matches.next_prizes = now + 1;
+                break;
+            }
             if let Some(prize) = events.owed(*account).cloned()
                 && self.pay_card_event(*window, &prize)
             {
                 events.paid(*account);
+                paid += 1;
             }
         }
     }

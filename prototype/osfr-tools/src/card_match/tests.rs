@@ -316,20 +316,30 @@ fn a_silent_player_is_warned_then_loses_and_a_lost_line_waits_first() {
 /// "Leave", giving up and a closed window do the same while the other player's line is gone.
 #[test]
 fn who_stops_waiting_for_a_lost_line_has_not_lost() {
-    for event in [false, true] {
-        for leaves in [true, false] {
+    for (event, waited, wins) in [(false, 100, false), (true, 59, false), (true, 60, true)] {
+        for way in ["leave", "give up", "close"] {
             let mut matches = lobby();
             let (id, [first, second], _) = started(&mut matches);
             if event {
                 matches.tables.get_mut(&id).unwrap().event = Some(0);
             }
-            matches.leave(1, first);
+            matches.tick(0);
+            matches.leave(0, first);
+            for passed in 1..=waited {
+                matches.tick(passed * 1_000);
+            }
             assert!(matches.drain().1.is_empty(), "a lost line waits");
-            let body = if leaves { wire::left(0, id) } else { wire::game_command(wire::CONCEDE_GAME, 1, second, id) };
-            matches.command(2, second, &body, SEED);
+            let now = waited * 1_000;
+            match way {
+                "leave" => matches.command(now, second, &wire::left(0, id), SEED),
+                "give up" => {
+                    matches.command(now, second, &wire::game_command(wire::CONCEDE_GAME, 1, second, id), SEED);
+                }
+                _ => matches.left(now, second),
+            }
             let finished = matches.drain().1;
             assert_eq!(finished.len(), 1);
-            assert_eq!(finished[0].winner, event.then_some(second), "event {event}, leaves {leaves}");
+            assert_eq!(finished[0].winner, wins.then_some(second), "event {event}, {waited} s, {way}");
             assert!(!finished[0].broken);
             assert_eq!((finished[0].event.is_some(), matches.table_of(first)), (event, None));
         }

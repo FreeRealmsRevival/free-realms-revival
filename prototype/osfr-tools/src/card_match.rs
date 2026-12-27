@@ -55,19 +55,23 @@ pub struct Limits {
     pub idle_seconds: u32,
     /// (R) How long a player's line may be gone, added up over the match.
     pub lost_line_seconds: u32,
+    /// (R) From when on, of those seconds, an event's game is won by the one who stops waiting. Before
+    /// that nobody wins it.
+    pub event_away_seconds: u32,
     /// (R) How many may watch one match; 0: nobody.
     pub watchers: usize,
 }
 
 impl Default for Limits {
     fn default() -> Self {
-        Self { idle_seconds: 300, lost_line_seconds: 180, watchers: 20 }
+        Self { idle_seconds: 300, lost_line_seconds: 180, event_away_seconds: 60, watchers: 20 }
     }
 }
 
 impl Limits {
     pub fn valid(&self) -> bool {
         (180..=3_600).contains(&self.idle_seconds) && (30..=3_600).contains(&self.lost_line_seconds)
+            && self.event_away_seconds <= 3_600
             && self.watchers <= 200
     }
 }
@@ -1056,12 +1060,13 @@ impl Matches {
             return;
         };
         let other = 1 - seat.min(1);
-        // (R) Who is tired of waiting for a lost line has not lost: nobody wins, but an event goes on
-        // with the one who was there.
-        match (table.seats.get(other).is_some_and(|seat| seat.gone), table.event.is_some()) {
-            (false, _) => self.lose(id, seat, Loss::GaveUp),
-            (true, true) => self.lose(id, other, Loss::OutOfTime),
-            (true, false) => self.finish(id, None, None),
+        // (R) Who is tired of waiting for a lost line has not lost: nobody wins, but an event's game goes
+        // to the one who was there and waited long enough.
+        let long = u64::from(self.limits.event_away_seconds) * 1_000;
+        match table.seats.get(other).filter(|seat| seat.gone) {
+            None => self.lose(id, seat, Loss::GaveUp),
+            Some(away) if table.event.is_some() && away.away_ms >= long => self.lose(id, other, Loss::OutOfTime),
+            Some(_) => self.finish(id, None, None),
         }
     }
 
