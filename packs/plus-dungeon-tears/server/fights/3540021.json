@@ -2,8 +2,8 @@
  "schema_version": 1,
  "id": 3540021,
  "kind": "dungeon",
- "title_id": 7520044,
- "description_id": 7520045,
+ "title_id": 7520045,
+ "description_id": 7520046,
  "icon_id": 11413,
  "difficulty": 5,
  "entry": {
@@ -774,7 +774,7 @@
   "door": {
    "definition_id": 3540330,
    "name": "Under the Isle of Tears",
-   "name_id": 7520044,
+   "name_id": 7520045,
    "model_id": 251,
    "rank": "object"
   }
@@ -820,7 +820,7 @@
    ],
    "heading": 0.2,
    "guarded_by": "actor:boss",
-   "guarded_text_id": 7520046
+   "guarded_text_id": 7520047
   },
   "stone_1": {
    "definition": "stone",
@@ -1419,6 +1419,29 @@
    ]
   },
   {
+   "id": "land_end",
+   "when": {
+    "wave_left": {
+     "wave": "land_3",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "or_after_ms": 35000,
+   "spawn": [
+    {
+     "definition": "spirit",
+     "count": 4,
+     "at": "landing_b"
+    },
+    {
+     "definition": "wraith",
+     "count": 2,
+     "at": "landing_a"
+    }
+   ]
+  },
+  {
    "id": "hall_1",
    "when": {
     "player_within": {
@@ -1518,6 +1541,29 @@
    ]
   },
   {
+   "id": "lamp_c",
+   "when": {
+    "wave_left": {
+     "wave": "lamp_b",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "or_after_ms": 35000,
+   "spawn": [
+    {
+     "definition": "wraith",
+     "count": 2,
+     "at": "gallery_a"
+    },
+    {
+     "definition": "spirit",
+     "count": 4,
+     "at": "gallery_b"
+    }
+   ]
+  },
+  {
    "id": "cross_a",
    "when": "manual",
    "repeat": {
@@ -1533,6 +1579,49 @@
     {
      "definition": "wailer",
      "count": 1,
+     "at": "cross_c"
+    }
+   ]
+  },
+  {
+   "id": "way_1",
+   "when": {
+    "objective_done": {
+     "id": "pieces"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "wraith",
+     "count": 3,
+     "at": "cross_c"
+    },
+    {
+     "definition": "wailer",
+     "count": 2,
+     "at": "rest_cross"
+    }
+   ]
+  },
+  {
+   "id": "way_2",
+   "when": {
+    "wave_left": {
+     "wave": "way_1",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "or_after_ms": 35000,
+   "spawn": [
+    {
+     "definition": "spirit",
+     "count": 4,
+     "at": "rest_cross"
+    },
+    {
+     "definition": "wraith",
+     "count": 2,
      "at": "cross_c"
     }
    ]
@@ -1680,7 +1769,8 @@
     "waves": [
      "land_1",
      "land_2",
-     "land_3"
+     "land_3",
+     "land_end"
     ]
    },
    "checkpoint": {
@@ -1745,7 +1835,8 @@
    "text_id": 7520022,
    "target": {
     "waves": [
-     "lamp_b"
+     "lamp_b",
+     "lamp_c"
     ]
    },
    "primary": true,
@@ -1770,6 +1861,18 @@
     "definition": "piece"
    },
    "count": 8,
+   "primary": true
+  },
+  {
+   "id": "way",
+   "kind": "defeat",
+   "text_id": 7520024,
+   "target": {
+    "waves": [
+     "way_1",
+     "way_2"
+    ]
+   },
    "primary": true,
    "checkpoint": {
     "at": [
@@ -1787,7 +1890,7 @@
   {
    "id": "lukov",
    "kind": "defeat",
-   "text_id": 7520024,
+   "text_id": 7520025,
    "target": {
     "actor": "boss"
    },
@@ -1809,7 +1912,7 @@
   {
    "id": "treasure",
    "kind": "free",
-   "text_id": 7520025,
+   "text_id": 7520026,
    "target": {
     "actor": "treasure"
    },
@@ -1828,7 +1931,7 @@
    "do": [
     {
      "say": {
-      "text_id": 7520026,
+      "text_id": 7520027,
       "how": "green"
      },
      "on": "actor:iliya",
@@ -1836,7 +1939,7 @@
     },
     {
      "say": {
-      "text_id": 7520027,
+      "text_id": 7520028,
       "how": "green"
      },
      "on": "actor:iliya",
@@ -1861,7 +1964,7 @@
     },
     {
      "say": {
-      "text_id": 7520028,
+      "text_id": 7520029,
       "how": "green"
      },
      "on": "actor:iliya",
@@ -1885,7 +1988,7 @@
     },
     {
      "say": {
-      "text_id": 7520029,
+      "text_id": 7520030,
       "how": "green"
      },
      "on": "actor:iliya",
@@ -1937,7 +2040,7 @@
     },
     {
      "say": {
-      "text_id": 7520030,
+      "text_id": 7520031,
       "how": "green"
      },
      "on": "actor:iliya",
@@ -1967,7 +2070,7 @@
     },
     {
      "say": {
-      "text_id": 7520031,
+      "text_id": 7520032,
       "how": "green"
      },
      "on": "actor:iliya",
@@ -2013,7 +2116,7 @@
     },
     {
      "say": {
-      "text_id": 7520032,
+      "text_id": 7520033,
       "how": "green"
      },
      "on": "actor:iliya",
@@ -2043,7 +2146,7 @@
     },
     {
      "say": {
-      "text_id": 7520033,
+      "text_id": 7520034,
       "how": "green"
      },
      "on": "actor:iliya",
@@ -2051,7 +2154,7 @@
     },
     {
      "say": {
-      "text_id": 7520034,
+      "text_id": 7520035,
       "how": "green"
      },
      "on": "actor:iliya",
@@ -2136,6 +2239,25 @@
      "on": "actor:keeper"
     },
     {
+     "say": {
+      "text_id": 7520036,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 1500
+    }
+   ]
+  },
+  {
+   "id": "way_clear",
+   "when": {
+    "objective_done": {
+     "id": "way"
+    }
+   },
+   "once": true,
+   "do": [
+    {
      "drop_power_ups": {
       "table": "healing",
       "at": "rest_cross"
@@ -2143,15 +2265,7 @@
     },
     {
      "say": {
-      "text_id": 7520035,
-      "how": "green"
-     },
-     "on": "actor:iliya",
-     "wait_ms": 1500
-    },
-    {
-     "say": {
-      "text_id": 7520036,
+      "text_id": 7520037,
       "how": "green"
      },
      "on": "actor:iliya",
@@ -2209,7 +2323,7 @@
     },
     {
      "say": {
-      "text_id": 7520037,
+      "text_id": 7520038,
       "how": "green"
      },
      "on": "actor:iliya",
@@ -2251,7 +2365,7 @@
     },
     {
      "say": {
-      "text_id": 7520038,
+      "text_id": 7520039,
       "how": "green"
      },
      "on": "actor:iliya",
@@ -2281,7 +2395,7 @@
     },
     {
      "say": {
-      "text_id": 7520039,
+      "text_id": 7520040,
       "how": "green"
      },
      "on": "actor:iliya",
@@ -2321,7 +2435,7 @@
     },
     {
      "say": {
-      "text_id": 7520040,
+      "text_id": 7520041,
       "how": "green"
      },
      "on": "actor:iliya",
@@ -2367,7 +2481,7 @@
     },
     {
      "say": {
-      "text_id": 7520041,
+      "text_id": 7520042,
       "how": "green"
      },
      "on": "actor:boss",
@@ -2375,7 +2489,7 @@
     },
     {
      "say": {
-      "text_id": 7520042,
+      "text_id": 7520043,
       "how": "green"
      },
      "on": "actor:iliya",
@@ -2394,7 +2508,7 @@
    "do": [
     {
      "say": {
-      "text_id": 7520043,
+      "text_id": 7520044,
       "how": "green"
      },
      "on": "actor:iliya",
