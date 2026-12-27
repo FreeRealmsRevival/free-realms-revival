@@ -384,6 +384,8 @@ pub struct App {
     newest: Option<feature::Open>,
     chose: f32,
     hush: f32,
+    /// The player runs on by themselves until the controller's stick says something else.
+    runs: bool,
     /// What was said is folded away.
     quiet: bool,
     /// The masks were pressed.
@@ -442,6 +444,7 @@ impl App {
             newest: None,
             chose: 0.0,
             hush: 0.0,
+            runs: false,
             dance: false,
             show_controls: cfg!(any(target_os = "ios", target_os = "android")),
             show_hud: true,
@@ -1371,7 +1374,7 @@ impl App {
         ui.touch(place, &words, |ui, _| {
             crate::classic::silver(ui, place);
             if let Some(kind) = ui.pad() {
-                crate::pad::badge(&mut ui.hud, Vec2::new(place.min.x - 6.0, place.center().y), kind, Button::South);
+                crate::pad::badge(&mut ui.hud, Vec2::new(place.min.x - 6.0, place.center().y), kind, Button::East);
             }
             ui.line(place.shrink(5.0), Face::Title, 16.0, hud::WHITE, &words, 0.5);
         })

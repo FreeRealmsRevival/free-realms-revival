@@ -45,6 +45,7 @@ impl App {
                 self.hush = HUSH_S;
             }
             if menus {
+                self.runs = false;
                 self.steer_menu(dt);
             } else {
                 // Such as "Got it" under a hint: what is offered over the world.
@@ -64,101 +65,99 @@ impl App {
                 }
             }
         }
+        // What comes after these was asked for.
+        let asks = [Button::East, Button::Menu, Button::View, Button::Up, Button::Down, Button::Left, Button::Right];
+        if asks.into_iter().any(|button| self.pad.pressed(button)) {
+            self.chose = 0.0;
+        }
         if !self.pad.active {
-            self.ui.focus = None;
+            (self.ui.focus, self.runs) = (None, false);
         }
         self.pad.done();
         self.ui.pad = self.pad.active.then_some(self.pad.kind);
         self.input.padded = self.pad.active;
     }
 
+    /// The keys are those of the launcher's `gamepad.json`, so that a player finds the same on a computer and here.
     fn steer_world(&mut self, fights: bool, dt: f32) {
         let look = self.pad.right();
         // Slow near the middle, for aiming.
         self.input.turn(Vec2::new(look.x, -look.y) * look.length() * LOOK * dt);
+        // A match has the buttons and the cross for itself.
+        let plays = self.round(Button::South).is_some();
+        let pressed = self.press_rounds();
+        let has = |button| pressed.contains(&button);
         let press = |app: &mut Self, key: Key| {
             app.input.key(key, true);
             app.input.key(key, false);
         };
-        // A does what can be done here, and jumps where there is nothing; B the first alone.
-        let deed = !fights && !self.input.idle;
-        if self.pad.pressed(Button::South) {
-            match &self.ui.focus {
-                Some(focus) => self.input.click(focus.rect.center()),
-                None => press(self, if deed { Key::Act } else { Key::Jump }),
-            }
+        if has(Button::South) {
+            press(self, Key::Jump);
         }
-        if self.pad.pressed(Button::East) && deed {
+        if has(Button::East) && !fights && !self.input.idle {
             press(self, Key::Act);
         }
-        let abilities = [(Button::West, 2), (Button::North, 3), (Button::LeftShoulder, 4), (Button::RightShoulder, 5)];
-        for (button, slot) in abilities {
-            if self.pad.pressed(button) {
-                press(self, Key::Number(slot));
-            }
-        }
         self.again -= dt;
-        if let Some(place) = self.labelled(&["SHOOT"]) {
-            // Held, it charges.
-            if self.pad.pressed(Button::RightTrigger) {
-                self.input.point(finger(Button::RightTrigger), Phase::Down, place.center());
-            }
-        } else if self.pad.pressed(Button::RightTrigger) || self.pad.holds(Button::RightTrigger) && self.again <= 0.0 {
+        let held = self.pad.holds(Button::West) && self.again <= 0.0 && self.round(Button::West).is_none();
+        if has(Button::West) || held {
             self.again = AGAIN_S;
             press(self, Key::Number(1));
         }
-        if self.pad.pressed(Button::LeftTrigger) {
-            self.push_label(&["Next"]);
-        }
-        if self.pad.pressed(Button::RightStick) {
-            self.dance = true;
-        }
-        let cross = [Button::Up, Button::Left, Button::Right, Button::Down];
-        for (slot, button) in cross.into_iter().enumerate() {
-            if !self.pad.pressed(button) {
-                continue;
+        for (button, slot) in [(Button::North, 2), (Button::RightShoulder, 3), (Button::RightTrigger, 4), (Button::RightStick, 5)] {
+            if has(button) {
+                press(self, Key::Number(slot));
             }
-            if fights {
-                // The four places for things of the bag.
-                if let Some(place) = self.ui.things[slot] {
-                    self.input.click(place.center());
-                }
-            } else {
-                const SCREENS: [(&str, &str); 4] = [("social", "main"), ("map", "atlas"), ("jobs", "main"), ("bag", "main")];
-                let (owner, name) = SCREENS[slot];
+        }
+        if plays {
+            self.input.pushed = (self.input.pushed + self.pad.cross()).clamp_length_max(1.0);
+        } else {
+            self.runs ^= has(Button::LeftStick);
+            self.runs &= self.input.pushed.y.abs() < 0.5;
+            if self.runs {
+                self.input.pushed.y = 1.0;
+            }
+            const SCREENS: [(Button, &str, &str); 5] = [
+                (Button::Up, "quests", "journal"),
+                (Button::Down, "bag", "things"),
+                (Button::Left, "map", "atlas"),
+                (Button::Right, "bag", "worn"),
+                (Button::View, "jobs", "main"),
+            ];
+            if let Some((_, owner, name)) = SCREENS.into_iter().find(|(button, ..)| has(*button)) {
                 self.desk.screens.open(feature::Open { owner, name, beside: false });
             }
-        }
-        if self.pad.pressed(Button::View) {
-            self.desk.screens.open(feature::Open { owner: "quests", name: "journal", beside: false });
         }
         // Whatever clicked was no finger.
         self.input.touched = false;
     }
 
-    /// A race or a ship: every round button has its own, and the start and the end one main button.
+    /// A race or a ship: every round button has its own.
     fn steer_drive(&mut self) {
-        if self.pad.pressed(Button::South)
-            && let Some(focus) = &self.ui.focus
-        {
-            return self.input.click(focus.rect.center());
-        }
+        self.input.pushed = (self.input.pushed + self.pad.cross()).clamp_length_max(1.0);
+        self.press_rounds();
+    }
+
+    /// The round button on the screen that this one of the controller works.
+    fn round(&self, button: Button) -> Option<Vec2> {
+        let label = self.ui.labels.iter().rev().find(|label| pad::of_round(&label.text).contains(&button))?;
+        Some(label.rect.center())
+    }
+
+    /// Press what is offered and the round buttons, for as long as the controller's are held. What was pressed and
+    /// had none of them.
+    fn press_rounds(&mut self) -> Vec<Button> {
+        let mut rest = Vec::new();
         for (_, button) in Button::NAMES {
-            let round = self.ui.labels.iter().find(|label| pad::of_round(&label.text) == Some(button));
-            if let Some(place) = round.filter(|_| self.pad.pressed(button)).map(|label| label.rect.center()) {
-                self.input.point(finger(button), Phase::Down, place);
+            if !self.pad.pressed(button) {
+                continue;
+            }
+            let offered = self.ui.focus.as_ref().filter(|_| button == Button::South).map(|focus| focus.rect.center());
+            match offered.or_else(|| self.round(button)) {
+                Some(place) => self.input.point(finger(button), Phase::Down, place),
+                None => rest.push(button),
             }
         }
-    }
-
-    fn labelled(&self, labels: &[&str]) -> Option<Rect> {
-        self.ui.labels.iter().rev().find(|label| labels.contains(&label.text.as_str())).map(|label| label.rect)
-    }
-
-    fn push_label(&mut self, labels: &[&str]) {
-        if let Some(place) = self.labelled(labels) {
-            self.input.click(place.center());
-        }
+        rest
     }
 
     fn steer_menu(&mut self, dt: f32) {
@@ -202,6 +201,12 @@ impl App {
                 self.chose = 0.0;
                 self.input.point(finger(Button::South), Phase::Down, at);
             }
+        }
+        // The line of a fishing rod.
+        if self.pad.pressed(Button::West)
+            && let Some(at) = self.round(Button::West)
+        {
+            self.input.point(finger(Button::West), Phase::Down, at);
         }
         if self.pad.pressed(Button::East) {
             self.back();

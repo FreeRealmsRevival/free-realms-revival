@@ -363,10 +363,10 @@ impl Combat {
         let alive = self.health.is_none_or(|(now, _)| now > 0);
         let new = self.strikes < KNOWS || self.idle > IDLE_S;
         if self.fighting && alive && new && game.input.buttons() && self.ability(0).is_some() && !self.near(game, LOOK).is_empty() {
-            let hint = if ui.pad().is_some() { "Hold the right trigger!" } else { "Keep tapping the weapon!" };
-            let place = ui.slot(Edge::Top, Vec2::new(ui.hud.width(Face::Bold, 13.0, hint) + 16.0, 26.0));
+            let hint = ui.pad().map_or("Keep tapping the weapon!".into(), |kind| format!("Hold {} to attack!", kind.name(PADS[0]).0));
+            let place = ui.slot(Edge::Top, Vec2::new(ui.hud.width(Face::Bold, 13.0, &hint) + 16.0, 26.0));
             ui.hud.glass(place, 0.75);
-            ui.line(place.shrink(4.0), Face::Bold, 13.0, GOLD, hint, 0.5);
+            ui.line(place.shrink(4.0), Face::Bold, 13.0, GOLD, &hint, 0.5);
         }
     }
 
@@ -412,7 +412,6 @@ impl Combat {
             if ui.round(disc, None, "Next", 0.0) {
                 self.next(game);
             }
-            ui.hint(disc, Button::LeftTrigger);
         }
         if let Some(slot) = used {
             self.strike(game, slot);
@@ -516,7 +515,7 @@ fn forward(game: &mut Game, on: bool) {
 }
 
 /// What a controller uses the first abilities with.
-const PADS: [Button; 5] = [Button::RightTrigger, Button::West, Button::North, Button::LeftShoulder, Button::RightShoulder];
+const PADS: [Button; 5] = [Button::West, Button::North, Button::RightShoulder, Button::RightTrigger, Button::RightStick];
 
 /// The plain attack in place of the action button, the abilities in an arc over it and the jump. None is
 /// higher than the goals on a phone leave room for.

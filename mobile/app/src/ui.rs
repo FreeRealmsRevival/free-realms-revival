@@ -155,8 +155,6 @@ pub struct Memory {
     dial: [f32; 2],
     /// The buttons of the bars in the last frame that had any, in order, and those of this one.
     spots: [Vec<Spot>; 2],
-    /// Where the things of the bag are in the bar.
-    pub things: [Option<Rect>; 4],
     /// A controller is used: whose names show, the button it stands on, how far it moves a list in this frame,
     /// and the button that a screen offers first.
     pub pad: Option<Kind>,
@@ -201,7 +199,7 @@ impl Memory {
         self.field.take_if(|field| !std::mem::take(&mut field.fresh) && self.was.is_none());
         self.bar = None;
         self.clicked = false;
-        (self.things, self.first) = ([None; 4], None);
+        self.first = None;
         self.labels.clear();
         self.words.clear();
         self.cut.clear();
@@ -631,11 +629,6 @@ impl<'a> Ui<'a> {
         self.memory.keep_to(self.layer, place, spot);
         let radius = (place.size().x * 0.5 - 1.5).min(place.size().y * 0.5);
         let disc = Disc { center: place.center(), radius: if spot.above() { 15.0 } else { radius } };
-        if let Spot::Thing(at) = spot
-            && let Some(thing) = self.memory.things.get_mut(usize::from(at))
-        {
-            *thing = Some(place);
-        }
         let pressed = self.touch(place, label, |ui, down| {
             let disc = Disc { radius: disc.radius * if down { 0.9 } else { 1.0 }, ..disc };
             classic::socket(ui, disc, socket);
@@ -645,9 +638,6 @@ impl<'a> Ui<'a> {
             }
             if wait > 0.0 {
                 ui.hud.disc(Disc { radius: disc.radius * wait.min(1.0), ..disc }, [0.0, 0.0, 0.0, 0.65], 0.0);
-            }
-            if let Some(button) = pad::of_round(label) {
-                ui.hint(disc, button);
             }
         });
         if new > 0 {
@@ -1085,6 +1075,9 @@ impl<'a> Ui<'a> {
             }
             if wait > 0.0 {
                 ui.hud.disc(Disc { radius: disc.radius * wait.min(1.0), ..disc }, [0.0, 0.0, 0.0, 0.65], 0.0);
+            }
+            if let Some(button) = pad::of_round(label).first() {
+                ui.hint(disc, *button);
             }
         })
     }

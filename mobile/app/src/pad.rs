@@ -74,7 +74,7 @@ impl Kind {
     }
 
     /// The name of a button and the colour of its letter.
-    fn name(self, button: Button) -> (&'static str, Color) {
+    pub fn name(self, button: Button) -> (&'static str, Color) {
         const GREY: Color = [0.93, 0.95, 1.0, 1.0];
         const GREEN: Color = [0.45, 0.86, 0.30, 1.0];
         const RED: Color = [1.0, 0.38, 0.32, 1.0];
@@ -112,16 +112,23 @@ impl Kind {
     }
 }
 
-/// What works the round buttons of the games, by the words on them.
-pub fn of_round(label: &str) -> Option<Button> {
-    Some(match label {
-        "GAS" | "SHOOT" | "TACKLE" | "Right" => Button::RightTrigger,
-        "BRAKE" | "Left" => Button::LeftTrigger,
-        "BOOST" | "ROCKET" | "MINE" | "SHIELD" | "CAST" | "TUG" | "REEL" => Button::South,
-        "PASS" => Button::West,
-        "DODGE" => Button::North,
-        _ => return None,
-    })
+/// What works the round buttons of the games, by the words on them, as in the launcher's `gamepad.json`. The first
+/// one's name stands beside the button.
+pub fn of_round(label: &str) -> &'static [Button] {
+    match label {
+        "GAS" => &[Button::RightTrigger, Button::South],
+        "BRAKE" => &[Button::West],
+        // The original has a key for the boost and one for what was picked up; here one place serves both.
+        "BOOST" | "ROCKET" | "MINE" | "SHIELD" => &[Button::East, Button::RightShoulder, Button::North, Button::LeftShoulder],
+        "SHOOT" | "TACKLE" => &[Button::South],
+        "PASS" | "Use" => &[Button::East],
+        "DODGE" | "CAST" | "TUG" | "REEL" => &[Button::West],
+        "Next" => &[Button::LeftShoulder],
+        // The two sides of a ship are its first two abilities.
+        "Left" => &[Button::West],
+        "Right" => &[Button::North],
+        _ => &[],
+    }
 }
 
 /// The button's name in a small dark disc, or a bar for a longer one.
@@ -239,6 +246,12 @@ impl Pad {
 
     pub fn right(&self) -> Vec2 {
         live(self.state.right)
+    }
+
+    /// The cross as a stick: right and up are positive.
+    pub fn cross(&self) -> Vec2 {
+        let held = |button| f32::from(u8::from(self.holds(button)));
+        Vec2::new(held(Button::Right) - held(Button::Left), held(Button::Up) - held(Button::Down)).normalize_or_zero()
     }
 
     /// Whether it is used, or was until this frame.

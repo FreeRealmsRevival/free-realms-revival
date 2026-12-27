@@ -27,6 +27,7 @@ mod figure;
 pub(super) use figure::{Dyes, Figure};
 
 const MAIN: &str = "main";
+const WORN: &str = "worn";
 const POUCH: &str = "img12988969388233905127.dds";
 /// `icon_ui_gamedock_inventory`.
 const ICON: i32 = 397;
@@ -423,6 +424,12 @@ impl Feature for Bag {
                 self.question(game, ui, ask);
             }
             return;
+        }
+        // A controller has a button for what is worn and one for the things, "worn" and "things".
+        if screen != MAIN {
+            self.filter = if screen == WORN { 0 } else { self.filter.max(1) };
+            game.close(screen);
+            game.open(MAIN);
         }
         let (mut body, free, back) = side_window(ui, "Bag", self.items.coins);
         self.figure.show(game, ui, free);

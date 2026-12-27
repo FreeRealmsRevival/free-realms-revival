@@ -587,8 +587,8 @@ fn pedal(ui: &mut Ui, disc: Disc, label: &str, on: bool) -> bool {
     let color = if held || on { [0.95, 0.65, 0.15, 0.7] } else { ROUND };
     ui.hud.knob(disc, color);
     ui.line(rect.shrink(5.0), Face::Title, 15.0, WHITE, label, 0.5);
-    if let Some(button) = pad::of_round(label) {
-        ui.hint(disc, button);
+    if let Some(button) = pad::of_round(label).first() {
+        ui.hint(disc, *button);
     }
     held
 }
