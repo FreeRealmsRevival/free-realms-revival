@@ -2,24 +2,31 @@
 //! open and who sits behind them, passes their commands on and sends the answers. Who a player is,
 //! their name, decks, friends and ignores and whether the account is a child's all come from the
 //! server, never from the window.
-use super::{Server, card_listener::CardListener};
+use super::{Server, card_listener::CardListener, save, wrap_application};
 use osfr_tools::{
+    card_events::{self, Events, wire as events},
     card_game::{Lobby, StarterCard, collection_with},
     card_match::{Duelist, Matches, Rules},
     card_rules::{play::Duels, script::{self, Scripts}},
-    card_service::{CASUAL_GROUP, CardWindow, account_id, random_bytes, starter_deck},
+    card_service::{
+        CASUAL_GROUP, CardWindow, JOIN, account_id, class_id, join_request, random_bytes, starter_deck,
+    },
 };
 use serde_json::json;
 use std::{
     collections::BTreeMap,
     path::{Path, PathBuf},
     sync::Arc,
-    time::{Duration, Instant},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
 /// (R) What all matches together may take of each [`SHARE_MS`]: the world's own tick is that long.
 const WORK: Duration = Duration::from_millis(10);
 const SHARE_MS: u64 = 50;
+/// (R) Seconds between two looks for players whose prize waits, and tries to write the events' book.
+const PRIZES_EVERY: i64 = 5;
+/// The events' book, beside the character save.
+const BOOK: &str = "card_events.json";
 
 #[derive(Default)]
 pub(super) struct CardMatches {
@@ -29,15 +36,82 @@ pub(super) struct CardMatches {
     /// When the running share of work began, and how much of it is used up.
     share_ms: u64,
     worked: Duration,
+    /// The tournaments and where their book is kept; none without a timetable.
+    events: Option<(Events, PathBuf)>,
+    next_prizes: i64,
 }
 
 impl CardMatches {
-    pub(super) fn new(lobby: &Lobby) -> Self {
+    pub(super) fn new(lobby: &Lobby, state: &Path) -> Self {
         // Without rules every attempt to make a match is refused with a sentence that says so.
         let named = std::env::var_os(SCRIPTS).map(PathBuf::from);
         let rules = rules(named.as_deref().or(script::client_folder()));
-        Self { matches: Matches::new(rules, lobby.matches, CASUAL_GROUP), ..Self::default() }
+        let events = lobby.events.clone().and_then(|settings| {
+            let (mut events, book) = (Events::new(settings), state.with_file_name(BOOK));
+            // A book that cannot be read is left as it is: no events, rather than lost prizes.
+            match events.load(&book) {
+                Ok(()) => Some((events, book)),
+                Err(error) => {
+                    println!("{}", json!({"event":"card_events_unavailable","reason":error.to_string()}));
+                    None
+                }
+            }
+        });
+        Self { matches: Matches::new(rules, lobby.matches, CASUAL_GROUP), events, ..Self::default() }
     }
+
+    /// Whether this command was for the events alone. `name` is the player's.
+    fn for_events(&mut self, now: i64, account: i32, name: &str, body: &[u8]) -> bool {
+        let Some((events, _)) = &mut self.events else {
+            return false;
+        };
+        let group = match class_id(body) {
+            Ok(JOIN) => join_request(body).ok().map(|(group, _)| group),
+            _ => None,
+        };
+        if group == Some(events::GROUP) {
+            events.enter(now, account, name);
+            if let Some(reason) = self.matches.keeps_out(account) {
+                events.rest(account);
+                self.matches.refuse(account, reason);
+            }
+            return true;
+        }
+        let leaves = card_events::leaves_lobby(body);
+        // A window may leave the lobby for the match it was paired for.
+        if (leaves || group.is_some_and(|group| group <= CASUAL_GROUP)) && !self.matches.is_seated(account) {
+            events.leave(account);
+        }
+        let asks = class_id(body).is_ok_and(|id| events::is_request(id) && id != events::DONT_PLAY);
+        if asks {
+            events.command(now, account, body);
+        }
+        // The root group is no lobby of matches.
+        leaves || asks || group.is_some_and(|group| group < CASUAL_GROUP)
+    }
+
+    fn run_events(&mut self, now: i64, now_ms: u64) {
+        let Some((events, _)) = &mut self.events else {
+            return;
+        };
+        events.tick(now);
+        let matches = &self.matches;
+        let pairs = events.pairs(now, |one| matches.is_free(one), |one, two| matches.may_meet(one, two));
+        for pair in pairs {
+            if let Some(id) = self.matches.pair(now_ms, pair, events.deck_seconds()) {
+                events.started(id, pair);
+                println!("{}", json!({"event":"card_event_match","match":id,"players":pair}));
+            }
+        }
+        for account in self.matches.absent() {
+            events.rest(account);
+        }
+    }
+}
+
+fn unix_seconds() -> i64 {
+    let since = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default();
+    i64::try_from(since.as_secs()).unwrap_or(0)
 }
 
 /// The host's setting: a client's `tcg/data/archetypes`. The card rules are the client's own scripts,
@@ -76,6 +150,9 @@ impl Server {
                 card.matches.here.insert(account, window);
             } else {
                 card.matches.matches.leave(now_ms, account);
+                if let Some((events, _)) = &mut card.matches.events {
+                    events.leave(account);
+                }
             }
         }
         for (account, window) in open {
@@ -89,6 +166,7 @@ impl Server {
         if now_ms.saturating_sub(card.matches.share_ms) >= SHARE_MS {
             (card.matches.share_ms, card.matches.worked) = (now_ms, Duration::ZERO);
         }
+        let now = unix_seconds();
         let (began, before) = (Instant::now(), card.matches.worked);
         // At least one in each share, however slow this computer is. The rest waits for the next.
         while before + began.elapsed() < WORK
@@ -103,11 +181,15 @@ impl Server {
             else {
                 continue;
             };
+            let name = player.name.clone();
             card.matches.matches.enter(now_ms, player);
-            card.matches.matches.command(now_ms, account, &body, seed);
+            if !card.matches.for_events(now, account, &name, &body) {
+                card.matches.matches.command(now_ms, account, &body, seed);
+            }
         }
         card.matches.worked = before + began.elapsed();
         card.matches.matches.tick(now_ms);
+        card.matches.run_events(now, now_ms);
         let unwelcome = card.matches.matches.unwelcome();
         let (said, finished) = card.matches.matches.drain();
         for said in said {
@@ -121,6 +203,11 @@ impl Server {
             }
         }
         for over in finished {
+            if let (Some(spheres), Some((events, _))) = (over.event, &mut card.matches.events) {
+                let (match_id, players, winner, broken) =
+                    (over.match_id, over.players, over.winner, over.broken);
+                events.finished(now, &card_events::Outcome { match_id, players, spheres, winner, broken });
+            }
             println!(
                 "{}",
                 json!({
@@ -130,6 +217,66 @@ impl Server {
                 })
             );
         }
+        let said = card.matches.events.as_mut().map(|(events, _)| events.drain()).unwrap_or_default();
+        for (to, body) in said {
+            if let Some(window) = card.matches.here.get(&to).copied() {
+                card.send(window, &body);
+            }
+        }
+        if now >= card.matches.next_prizes {
+            card.matches.next_prizes = now + PRIZES_EVERY;
+            self.settle_card_events(&mut card.matches);
+        }
+    }
+
+    /// Writes the events' book, then pays what it owes to those who are here. The character's own
+    /// save keeps the last event paid, so a crash between the two never pays twice.
+    fn settle_card_events(&mut self, matches: &mut CardMatches) {
+        let Some((events, book)) = &mut matches.events else {
+            return;
+        };
+        if let Err(error) = events.save(book) {
+            println!("{}", json!({"event":"card_events_save_failed","reason":error.to_string()}));
+            return;
+        }
+        for (account, window) in &matches.here {
+            while let Some(prize) = events.owed(*account).cloned() {
+                if !self.pay_card_event(*window, &prize) {
+                    break;
+                }
+                events.paid(*account);
+            }
+        }
+    }
+
+    /// Pays one prize, staged like a duel's. False when it could not be saved; it is tried again.
+    fn pay_card_event(&mut self, window: CardWindow, prize: &card_events::Prize) -> bool {
+        let character = window.character;
+        let Some(session) = self.card_session(window) else {
+            return false;
+        };
+        let mut staged = session.gateway.clone();
+        let Some(Ok(out)) = staged.gameplay_mut().map(|game| game.pay_card_event(character, prize)) else {
+            return false;
+        };
+        if out.changed && save(&session.state_path, &staged.snapshot()).is_err() {
+            println!("{}", json!({"event":"card_event_prize_save_failed","character":character}));
+            return false;
+        }
+        session.gateway = staged;
+        for reply in out.replies {
+            if session.queue_shared_message(&wrap_application(&reply)).is_err() {
+                break;
+            }
+        }
+        println!(
+            "{}",
+            json!({
+                "event":"card_event_prize","character":character,"session":prize.session,
+                "place":prize.place,"coins":prize.coins
+            })
+        );
+        true
     }
 
     /// The player behind a window, or `None` while the server does not know their character.

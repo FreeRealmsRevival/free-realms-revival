@@ -37,6 +37,7 @@ pub mod prop {
     /// More keywords a query asks for.
     pub const KEYWORDS_2: i32 = 326;
     pub const KEYWORDS_3: i32 = 327;
+    pub const SPHERE: i32 = 91_309;
     pub const SYMBOLS: [i32; 4] = [91_311, 91_312, 91_313, 91_314];
     pub const ATTACK: i32 = 91_316;
     pub const DEFENCE: i32 = 91_317;

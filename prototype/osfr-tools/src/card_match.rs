@@ -12,6 +12,7 @@
 //! before they lose (`100fdcd0`); giving up loses (`10102ef0`). The client names no prize for a
 //! match outside events, so none is paid.
 use crate::card_game::BuiltDeck;
+use crate::card_events::{self, wire as events};
 use crate::card_service::{ADD_GROUPS, JOIN, class_id, join_request, member_join};
 use serde::Deserialize;
 use std::{
@@ -100,6 +101,10 @@ pub type Seed = [u8; 32];
 pub trait Rules: Send + Sync {
     /// The names of the cards in `deck` that cannot be played yet. A deck with one is refused.
     fn unplayable(&self, deck: &[i32]) -> Vec<String>;
+    /// The sphere more than half of `deck` belongs to, as its cards name it; 0 for none.
+    fn sphere(&self, _deck: &[i32]) -> i32 {
+        0
+    }
     fn deal(
         &self,
         decks: [Vec<i32>; 2],
@@ -154,6 +159,8 @@ pub struct Finished {
     pub loss: Option<Loss>,
     /// The engine failed; the panic itself is in the log.
     pub broken: bool,
+    /// In a match of an event: the spheres of the two decks.
+    pub event: Option<[i32; 2]>,
 }
 
 struct Seat {
@@ -161,6 +168,8 @@ struct Seat {
     name: String,
     /// The chosen deck's id; empty until one is accepted.
     deck: String,
+    /// The sphere of the deck it plays with.
+    sphere: i32,
     ready: bool,
     /// The card window is closed.
     gone: bool,
@@ -179,6 +188,7 @@ impl Seat {
             account: player.account,
             name: player.name.clone(),
             deck: String::new(),
+            sphere: 0,
             ready: false,
             gone: false,
             used_ms: 0,
@@ -204,6 +214,8 @@ struct Table {
     watchable: bool,
     /// Made for one player, who alone sees it.
     invited: Option<i32>,
+    /// A match of an event, which nobody else sees: until when its players may choose a deck.
+    event: Option<u64>,
     /// The maker first. Once the game runs: in playing order.
     seats: Vec<Seat>,
     game: Option<Running>,
@@ -250,6 +262,8 @@ pub struct Matches {
     finished: Vec<Finished>,
     /// Windows to close, once they have been sent what is in `said`.
     closing: Vec<i32>,
+    /// Players who did not take up an event's match.
+    absent: Vec<i32>,
 }
 
 /// Runs a match's engine. `None`: it panicked, and nothing it holds may be used again. That ends
@@ -274,13 +288,19 @@ impl Matches {
         std::mem::take(&mut self.closing)
     }
 
+    /// Who was paired in an event since the last call and did not play.
+    pub fn absent(&mut self) -> Vec<i32> {
+        std::mem::take(&mut self.absent)
+    }
+
     fn say(&mut self, to: i32, body: Vec<u8>) {
         if self.here.contains_key(&to) {
             self.said.push(Said { to, body });
         }
     }
 
-    fn refuse(&mut self, to: i32, text: &str) {
+    /// Tells `to` why something cannot be.
+    pub fn refuse(&mut self, to: i32, text: &str) {
         self.say(to, wire::error(0, text));
     }
 
@@ -383,6 +403,8 @@ impl Matches {
         let read: io::Result<()> = match id {
             JOIN => join_request(body).map(|(group, role)| match role {
                 _ if group == self.container => self.list_again(account),
+                // Another lobby; its lists are not these.
+                _ if group < FIRST_MATCH => {}
                 wire::PLAYER_ROLE => self.join(account, group),
                 wire::WATCHER_ROLE => self.watch(account, group),
                 _ => self.refuse(account, NO_WATCHING),
@@ -391,11 +413,20 @@ impl Matches {
                 wire::group_of(id, body).map(|group| self.walk_out(now_ms, group, account))
             }
             ADD_GROUPS => wire::new_match(body).map(|wanted| self.make(account, &wanted)),
+            events::DONT_PLAY => {
+                if let Some(table) = self.table_of(account) {
+                    self.no_show(table, &[account]);
+                }
+                Ok(())
+            }
             wire::CONCEDE_MATCH => {
                 wire::group_of(id, body).map(|group| self.give_up(now_ms, group, account))
             }
             wire::SELECT_DECK => {
-                wire::select_deck(body).map(|(group, deck)| self.choose(group, account, &deck))
+                wire::select_deck(body).map(|(group, deck)| {
+                    self.choose(group, account, &deck);
+                    self.choose_for_event(now_ms, group, account, seed);
+                })
             }
             wire::SET_READY => wire::ready(body)
                 .map(|(group, ready)| self.ready(now_ms, group, account, ready, seed)),
@@ -449,6 +480,7 @@ impl Matches {
             friends_only: wanted.friends_only,
             watchable: wanted.watchable,
             invited,
+            event: None,
             seats: vec![Seat::new(player)],
             game: None,
             over: false,
@@ -489,6 +521,99 @@ impl Matches {
         }
         self.open(from, &wire::NewMatch { timed: true, ..Default::default() }, Some(to));
         Ok(self.last_id)
+    }
+
+    /// Why `account` cannot be paired in an event, if there is a reason that lasts.
+    pub fn keeps_out(&self, account: i32) -> Option<&'static str> {
+        match self.here.get(&account) {
+            Some(player) if player.underage => Some(NOT_ALLOWED),
+            _ if self.rules.is_none() => Some(NO_RULES),
+            _ => None,
+        }
+    }
+
+    /// Whether `account` can be paired now.
+    pub fn is_free(&self, account: i32) -> bool {
+        self.here.contains_key(&account) && self.keeps_out(account).is_none() && !self.is_seated(account)
+    }
+
+    pub fn is_seated(&self, account: i32) -> bool {
+        self.table_of(account).is_some()
+    }
+
+    pub fn may_meet(&self, one: i32, two: i32) -> bool {
+        matches!((self.here.get(&one), self.here.get(&two)), (Some(one), Some(two)) if get_along(one, two))
+    }
+
+    /// Seats two players of an event and asks each for a deck. It starts once both have one; who has
+    /// none after `seconds` has lost.
+    pub fn pair(&mut self, now_ms: u64, pair: [i32; 2], seconds: u32) -> Option<i32> {
+        if !pair.iter().all(|account| self.is_free(*account)) || !self.may_meet(pair[0], pair[1]) {
+            return None;
+        }
+        let seats: Vec<Seat> = pair.iter().filter_map(|account| self.here.get(account)).map(Seat::new).collect();
+        let names: Vec<String> = seats.iter().map(|seat| seat.name.clone()).collect();
+        let table = Table {
+            minutes: TIMED_MINUTES,
+            friends_only: false,
+            watchable: false,
+            invited: None,
+            event: Some(now_ms + u64::from(seconds) * 1_000),
+            seats,
+            game: None,
+            over: false,
+            shown: BTreeSet::new(),
+            watchers: BTreeSet::new(),
+        };
+        self.last_id = self.last_id.checked_add(1).unwrap_or(FIRST_MATCH);
+        let id = self.last_id;
+        self.tables.insert(id, table);
+        self.publish();
+        for account in pair {
+            self.stop_watching(account);
+            self.welcome(id, account);
+        }
+        for (account, opponent) in pair.into_iter().zip(names.iter().rev()) {
+            self.say(account, events::request_deck(account, seconds as i32, id, opponent));
+        }
+        Some(id)
+    }
+
+    /// Those of an event match's players who chose no deck, or left before the game, have lost it.
+    fn no_show(&mut self, id: i32, missing: &[i32]) {
+        let waits = |table: &Table| table.event.is_some() && !table.started();
+        if !self.tables.get(&id).is_some_and(waits) {
+            return;
+        }
+        let Some(table) = self.tables.get(&id) else {
+            return;
+        };
+        let players = table.accounts();
+        self.absent.extend(missing);
+        for to in &players {
+            for quitter in missing {
+                self.say(*to, events::does_not_play(*quitter));
+            }
+            for account in &players {
+                self.say(*to, wire::left(*account, id));
+            }
+        }
+        if let Ok(players) = <[i32; 2]>::try_from(players) {
+            let mut present = players.into_iter().filter(|account| !missing.contains(account));
+            let winner = present.next().filter(|_| present.next().is_none());
+            let event = self.event_spheres(id);
+            let loss = Some(Loss::GaveUp);
+            // Both had a deck and it still did not start: a fault, not a lost game.
+            let broken = missing.is_empty();
+            self.finished.push(Finished { match_id: id, players, winner, loss, broken, event });
+        }
+        self.drop_table(id);
+    }
+
+    fn event_spheres(&self, id: i32) -> Option<[i32; 2]> {
+        let table = self.tables.get(&id).filter(|table| table.event.is_some())?;
+        let spheres: Vec<i32> = table.seats.iter().map(|seat| seat.sphere).collect();
+        spheres.try_into().ok()
     }
 
     /// The invited player says no: the match goes.
@@ -683,6 +808,22 @@ impl Matches {
         }
     }
 
+    /// In an event the deck is all the match waits for. A refused one can be chosen again.
+    fn choose_for_event(&mut self, now_ms: u64, id: i32, account: i32, seed: Seed) {
+        let Some(table) = self.tables.get(&id).filter(|table| !table.started()) else {
+            return;
+        };
+        let (Some(until), Some(seat)) = (table.event, table.seat(account)) else {
+            return;
+        };
+        if !table.seats[seat].deck.is_empty() {
+            return self.ready(now_ms, id, account, true, seed);
+        }
+        let opponent = table.seats.get(1 - seat).map(|seat| seat.name.clone()).unwrap_or_default();
+        let left = i32::try_from(until.saturating_sub(now_ms) / 1_000).unwrap_or(0);
+        self.say(account, events::request_deck(account, left, id, &opponent));
+    }
+
     fn set_ready(&mut self, id: i32, account: i32, ready: bool) {
         let Some(table) = self.tables.get_mut(&id) else {
             return;
@@ -723,6 +864,12 @@ impl Matches {
             let Some(cards) = self.deck(account, &deck) else {
                 return self.set_ready(id, account, false);
             };
+            let sphere = self.rules.as_ref().map_or(0, |rules| rules.sphere(&cards));
+            if let Some(table) = self.tables.get_mut(&id)
+                && let Some(seat) = table.seat(account)
+            {
+                table.seats[seat].sphere = sphere;
+            }
             decks.push((account, cards));
         }
         // Who goes first is the server's draw.
@@ -849,6 +996,7 @@ impl Matches {
     }
 
     fn finish(&mut self, id: i32, winner: Option<usize>, loss: Option<Loss>) {
+        let event = self.event_spheres(id);
         let Some(table) = self.tables.get_mut(&id) else {
             return;
         };
@@ -869,7 +1017,7 @@ impl Matches {
         table.seats.retain(|seat| self.here.contains_key(&seat.account));
         let empty = table.seats.is_empty() && table.watchers.is_empty();
         let winner = winner.and_then(|seat| players.get(seat).copied());
-        self.finished.push(Finished { match_id: id, players, winner, loss, broken: false });
+        self.finished.push(Finished { match_id: id, players, winner, loss, broken: false, event });
         if empty {
             self.drop_table(id);
         }
@@ -907,6 +1055,8 @@ impl Matches {
     /// Takes a player off a table where no game runs. The maker takes the match along, unless the
     /// other player is still looking at a finished game.
     fn stand_up(&mut self, id: i32, account: i32) {
+        // Leaving before an event's game loses it, and the table is gone.
+        self.no_show(id, &[account]);
         let Some(table) = self.tables.get_mut(&id).filter(|table| table.game.is_none()) else {
             return;
         };
@@ -939,6 +1089,16 @@ impl Matches {
         let ids: Vec<i32> = running.map(|(id, _)| *id).collect();
         for id in ids {
             self.run_clocks(now_ms, id);
+        }
+        let late = |table: &Table| !table.started() && table.event.is_some_and(|until| now_ms >= until);
+        let late: Vec<(i32, Vec<i32>)> = (self.tables.iter().filter(|(_, table)| late(table)))
+            .map(|(id, table)| {
+                let missing = table.seats.iter().filter(|seat| !seat.ready).map(|seat| seat.account);
+                (*id, missing.collect())
+            })
+            .collect();
+        for (id, missing) in late {
+            self.no_show(id, &missing);
         }
         self.publish();
     }
@@ -1058,7 +1218,7 @@ impl Matches {
                         table.seats.iter().map(|seat| (seat.account, seat.name.clone())).collect();
                     let listing = wire::Listing {
                         match_id: *id,
-                        container: self.container,
+                        container: if table.event.is_some() { events::GROUP } else { self.container },
                         players: &players,
                         minutes: table.minutes,
                         watchable: table.watchable,
@@ -1092,12 +1252,13 @@ pub fn is_about_a_match(body: &[u8]) -> bool {
     match class_id(body) {
         Ok(id @ (JOIN | wire::LEAVE)) => {
             wire::group_of(id, body).is_ok_and(|group| group >= FIRST_MATCH)
+                || card_events::leaves_lobby(body)
         }
         Ok(
             ADD_GROUPS | wire::CONCEDE_MATCH | wire::SELECT_DECK | wire::SET_READY
             | wire::SELECT_START_POSITION,
         ) => true,
-        Ok(id) => wire::is_game_command(id),
+        Ok(id) => wire::is_game_command(id) || events::is_request(id),
         Err(_) => false,
     }
 }

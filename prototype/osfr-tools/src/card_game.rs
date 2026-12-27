@@ -382,11 +382,18 @@ pub struct EarnedCards {
     pub beaten: BTreeSet<u32>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub decks: Vec<BuiltDeck>,
+    /// The last event whose prize this character has.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub paid_event: i32,
+}
+
+fn is_zero(value: &i32) -> bool {
+    *value == 0
 }
 
 impl EarnedCards {
     pub fn is_empty(&self) -> bool {
-        self.copies.is_empty() && self.beaten.is_empty() && self.decks.is_empty()
+        self.copies.is_empty() && self.beaten.is_empty() && self.decks.is_empty() && self.paid_event == 0
     }
 
     // A 362 can name either the original id or the displayed name (363 uses it as the
@@ -532,6 +539,9 @@ pub struct Lobby {
     /// How long a match between two players waits for one who does nothing or lost their line.
     #[serde(default)]
     pub matches: crate::card_match::Limits,
+    /// The tournaments; without them the card window has no Events button.
+    #[serde(default)]
+    pub events: Option<crate::card_events::Settings>,
 }
 
 /// T825: one card archetype of the starter collection and how many copies of it the player owns.
@@ -934,10 +944,11 @@ impl Content {
                     || !(1..=5).contains(&lobby.role)
                     || !(0..=255).contains(&lobby.lobby_type)
                     || !lobby.matches.valid()
+                    || lobby.events.as_ref().is_some_and(|events| !events.valid())
             })
         {
             return Err(invalid(
-                "card lobby needs the root group 1, a role 1 to 5, a type 0 to 255 and match waits in bounds",
+                "card lobby needs the root group 1, a role 1 to 5, a type 0 to 255, match waits and an event timetable in bounds",
             ));
         }
         // (R) bounds: distinct positive archetypes (at most 100, so one SendInstances stays

@@ -9,9 +9,9 @@
 use super::{
     known,
     run::{CHOOSING, DRAWING, FIRST_BUTTON, Input, Run, SECOND_BUTTON, Stop, WATCHER, player},
-    script::Scripts,
+    script::{Scripts, Value},
     table::{Dice, Table},
-    world::{NO_EVENT, World},
+    world::{NO_EVENT, World, prop},
 };
 use crate::{
     card_match::{
@@ -60,6 +60,14 @@ impl Rules for Duels {
             deck.iter().filter(|card| !self.known.contains(card)).copied().collect();
         let name = |card| known::name(&self.scripts, card).unwrap_or_else(|| format!("card {card}"));
         unknown.into_iter().map(name).collect()
+    }
+
+    fn sphere(&self, deck: &[i32]) -> i32 {
+        let sphere = |card: &i32| match self.scripts.cards.get(card)?.props.get(&prop::SPHERE)? {
+            Value::Int(sphere) => Some(*sphere),
+            _ => None,
+        };
+        crate::card_events::deck_sphere(deck.iter().map(|card| sphere(card).unwrap_or(0)))
     }
 
     fn deal(&self, decks: [Vec<i32>; 2], _: [i32; 2], game_id: i32, seed: Seed) -> Box<dyn Game> {

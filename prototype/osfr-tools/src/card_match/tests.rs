@@ -478,3 +478,79 @@ fn damaged_commands_change_nothing() {
     // Whatever a damaged byte still meant, each player holds at most one seat.
     assert!(matches.tables.len() <= 2);
 }
+
+fn paired(matches: &mut Matches) -> i32 {
+    matches.enter(0, duelist(KIM, "Kim", 503));
+    matches.pair(0, [ANNA, BEN], 60).unwrap()
+}
+
+#[test]
+fn an_events_match_starts_as_soon_as_both_have_a_deck() {
+    let mut matches = lobby();
+    let id = paired(&mut matches);
+    let (said, _) = matches.drain();
+    for account in [ANNA, BEN] {
+        let classes = classes(&said, account);
+        assert_eq!((classes[0], classes.last()), (94, Some(&521)), "the match, then the question for a deck");
+        assert!(classes.contains(&JOIN));
+    }
+    assert!(classes(&said, KIM).is_empty(), "nobody else sees it");
+    assert!(matches.pair(0, [ANNA, KIM], 60).is_none(), "Anna is taken");
+
+    matches.command(1, ANNA, &choose(id, "Odd"), SEED);
+    assert_eq!(classes(&matches.drain().0, ANNA).last(), Some(&521), "asked again after a bad deck");
+    for account in [ANNA, BEN] {
+        matches.command(2, account, &choose(id, "Good"), SEED);
+    }
+    assert!(classes(&matches.drain().0, KIM).is_empty());
+    let [first, second]: [i32; 2] = matches.tables[&id].accounts().try_into().unwrap();
+    // The time for the deck is over and does not matter any more.
+    matches.tick(61_000);
+    for player in [first, second, first] {
+        matches.command(61_000, player, &wire::game_command(MOVE, 3, player, id), SEED);
+    }
+    let finished = matches.drain().1;
+    assert_eq!((finished[0].winner, finished[0].event), (Some(first), Some([0, 0])));
+    assert!(matches.absent().is_empty());
+    assert!(!matches.is_free(first), "still looking at the end of the game");
+    matches.command(61_001, first, &wire::left(0, id), SEED);
+    assert!(matches.is_free(first));
+}
+
+#[test]
+fn who_brings_no_deck_to_an_events_match_has_lost_it() {
+    // Too late, "Cancel", and a closed window.
+    let ways: [fn(&mut Matches); 3] = [
+        |matches| matches.tick(60_000),
+        |matches| matches.command(1, ANNA, &events::does_not_play(0), SEED),
+        |matches| matches.leave(1, ANNA),
+    ];
+    for (way, quit) in ways.into_iter().enumerate() {
+        let mut matches = lobby();
+        let id = paired(&mut matches);
+        matches.command(1, BEN, &choose(id, "Good"), SEED);
+        matches.tick(59_999);
+        assert!(matches.drain().1.is_empty(), "{way}");
+        quit(&mut matches);
+        let (said, finished) = matches.drain();
+        assert_eq!((finished.len(), finished[0].winner), (1, Some(BEN)), "{way}");
+        assert_eq!(matches.absent(), [ANNA], "{way}");
+        assert!(classes(&said, BEN).contains(&events::DONT_PLAY), "{way}");
+        assert!(matches.is_free(BEN) && matches.tables.is_empty(), "{way}");
+    }
+    // Neither has one: nobody wins.
+    let mut matches = lobby();
+    paired(&mut matches);
+    matches.tick(60_000);
+    assert_eq!((matches.drain().1[0].winner, matches.absent()), (None, vec![ANNA, BEN]));
+}
+
+#[test]
+fn an_event_pairs_only_those_who_may_play_together() {
+    let mut matches = lobby();
+    matches.enter(0, Duelist { underage: true, ..duelist(KIM, "Kim", 503) });
+    matches.enter(0, Duelist { ignores: vec![ANNA], ..duelist(44, "Lee", 504) });
+    assert_eq!((matches.keeps_out(KIM), matches.keeps_out(ANNA)), (Some(NOT_ALLOWED), None));
+    assert!(!matches.is_free(KIM) && !matches.may_meet(ANNA, 44) && matches.may_meet(BEN, 44));
+    assert!(matches.pair(0, [ANNA, 44], 60).is_none());
+}
