@@ -431,6 +431,8 @@ Going back from 0.8.1 to 0.8.0 or older also changes this in houses until the se
 
 - A Jackpot Plant is only an ornament, and can go back into the bag. If it stays, its 30 days go on, and it withers without water.
 - Teleporters pair in the old way, not in the order in which they were put down.
+- A character with very full houses may be logged out again and again, because the older version can't save it.
+  Nothing is lost: it works again with 0.8.1.
 
 ## Bring your launcher world along (Windows)
 
