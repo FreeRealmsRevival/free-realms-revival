@@ -125,6 +125,14 @@ def step(args, count: int) -> dict:
                     pass
         return [row for row in rows if row.get("event") == name]
 
+    shut, joined = [], []
+
+    def watch_door() -> None:
+        """Seconds from the first join at which the door closes, opens, closes..."""
+        while not over.wait(0.2):
+            changes = len(events("server_busy")) + len(events("server_busy_over"))
+            shut.extend([round(time.monotonic() - joined[0], 1)] * (changes - len(shut)))
+
     over = threading.Event()
     try:
         for _ in range(1200):
@@ -136,6 +144,8 @@ def step(args, count: int) -> dict:
         idle_mb = usage(gateway.pid)[1]
         if args.account_writes:
             threading.Thread(target=write_accounts, args=(run / "accounts.json", over), daemon=True).start()
+        joined.append(time.monotonic())
+        threading.Thread(target=watch_door, daemon=True).start()
         limit = count / args.join_per_second + args.seconds + 400
         player = subprocess.Popen(
             [*swarm, "--gateway", address, "--account-store", str(run / "accounts.json"),
@@ -185,7 +195,7 @@ def step(args, count: int) -> dict:
         "mode": args.mode, "players": count, "in_at_end": felt["in_at_end"],
         "login_failed": sum(felt["refused"].values()), "refused": felt["refused"], "lost": felt["lost"],
         "login_ms": felt["login_ms"], "ping_ms": felt["ping_ms"], "chat_ms": felt["chat_ms"],
-        "busy": len(events("server_busy")), "tick_ms": {"p50": middle("tick_p50_us"), "p99": top("tick_p99_us"), "max": top("tick_max_us")},
+        "busy": len(events("server_busy")), "door_shut_and_open_at_s": shut, "tick_ms": {"p50": middle("tick_p50_us"), "p99": top("tick_p99_us"), "max": top("tick_max_us")},
         "ticks_per_s": round(sum(row["ticks"] for row in ticks) / seconds, 1),
         "cores": round(cores, 2), "idle_mb": round(idle_mb), "mb": round(peak),
         "down_kbit_s": round(felt["player_down_bytes_s"] * 8 / 1000, 1),
