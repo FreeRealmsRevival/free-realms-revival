@@ -269,7 +269,13 @@ fn card_games_of_chance_come_to_an_end() {
             step = next.unwrap_or_else(|| panic!("match {match_number}: nothing to do after {made} choices"));
             made += 1;
         }
-        eprintln!("match {match_number}: {made} choices, {} turns, {:?}", duel.start.world.turn + 1, step.result);
+        let feats = duel.feats();
+        for one in &feats {
+            let sum = |start: &str| one.iter().filter(|(key, _)| key.starts_with(start)).map(|(_, times)| times).sum::<u32>();
+            let heroes = sum("tcg_cards_played_type:hero");
+            assert_eq!(sum("tcg_cards_played:") + heroes, sum("tcg_cards_played_type:") - heroes, "{one:?}");
+        }
+        eprintln!("match {match_number}: {made} choices, {} turns, {:?}, {feats:?}", duel.start.world.turn + 1, step.result);
         if let Some(to) = path("FREEREALMS_CARD_HISTORY") {
             for seat in 0..2 {
                 let all = duel.resume(seat).unwrap();

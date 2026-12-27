@@ -15,7 +15,7 @@ use super::{
 };
 use crate::{
     card_match::{
-        Game, Rules, Seed, Step,
+        Feats, Game, Rules, Seed, Step,
         wire::{self, Place},
     },
     card_service::class_id,
@@ -89,6 +89,7 @@ pub(super) struct Duel {
     /// Choices a turn may have; one with more is ended by the server.
     most: usize,
     cut_short: bool,
+    feats: [Feats; 2],
     /// All that each window was sent, and among it that window's own choices with how often it
     /// must be told them. A window that comes back after a lost line plays the match again from this.
     history: [Vec<(Option<usize>, Vec<u8>)>; 2],
@@ -123,6 +124,7 @@ impl Duel {
             now: Now::Opening([false; 2]),
             most: MAX_CHOICES,
             cut_short: false,
+            feats: Default::default(),
             history: Default::default(),
             last: 1,
             repeats: Default::default(),
@@ -212,6 +214,7 @@ impl Duel {
         if !self.chosen.is_empty() {
             self.last = run.repeats;
         }
+        self.feats = run.feats_so_far(if let Err(Stop::Won(winner)) = end { Some(winner) } else { None });
         for (window, body) in run.said.drain(self.sent.min(run.said.len())..) {
             to[window].push(body);
             self.sent += 1;
@@ -323,6 +326,10 @@ impl Game for Duel {
             history.extend(new.iter().map(|body| (None, body.clone())));
         }
         Some(self.step(to))
+    }
+
+    fn feats(&self) -> [Feats; 2] {
+        self.feats.clone()
     }
 
     fn resume(&mut self, seat: usize) -> Option<Vec<Vec<u8>>> {

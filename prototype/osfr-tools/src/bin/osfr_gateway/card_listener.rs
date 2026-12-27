@@ -1016,18 +1016,27 @@ impl Server {
         })
     }
 
-    /// A pack bought inside an app's card game, with the player's coins, staged like a deck.
+    /// A pack bought inside an app's card game, with the player's coins.
     fn buy_card_pack(&mut self, window: CardWindow, item: i32) -> bool {
+        self.settle_card(window, |game| game.buy_listed_card_pack(item))
+    }
+
+    /// Something the card game changes for the player behind `window`, staged like a deck.
+    pub(super) fn settle_card(
+        &mut self,
+        window: CardWindow,
+        change: impl FnOnce(&mut osfr_tools::gameplay::Gameplay) -> io::Result<Outcome>,
+    ) -> bool {
         let Some(session) = self.card_session(window) else {
             return false;
         };
         let mut staged = session.gateway.clone();
-        let Some(Ok(out)) = staged.gameplay_mut().map(|game| game.buy_listed_card_pack(item)) else {
+        let Some(Ok(out)) = staged.gameplay_mut().map(change) else {
             return false;
         };
         if out.changed {
             if save(&session.state_path, &staged.snapshot()).is_err() {
-                println!("{}", json!({"event":"card_pack_save_failed","character":window.character}));
+                println!("{}", json!({"event":"card_save_failed","character":window.character}));
                 return false;
             }
             session.gateway = staged;

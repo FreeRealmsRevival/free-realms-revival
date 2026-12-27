@@ -101,6 +101,9 @@ pub trait Rules: Send + Sync {
     ) -> Box<dyn Game>;
 }
 
+/// What one player did in one match: how often or how much, by its achievement counter.
+pub type Feats = BTreeMap<&'static str, u32>;
+
 pub trait Game: Send {
     /// The first messages, after both windows have made their empty game.
     fn open(&mut self) -> Step;
@@ -113,6 +116,10 @@ pub trait Game: Send {
     fn act(&mut self, seat: usize, body: &[u8]) -> Option<Step>;
     /// What `seat` needs to take the game up again after a lost line. `None`: this engine cannot.
     fn resume(&mut self, seat: usize) -> Option<Vec<Vec<u8>>>;
+    /// What each seat has done so far.
+    fn feats(&self) -> [Feats; 2] {
+        Default::default()
+    }
 }
 
 /// A player with an open card window, as the server knows them.
@@ -145,6 +152,8 @@ pub struct Finished {
     pub loss: Option<Loss>,
     /// The engine failed; the panic itself is in the log.
     pub broken: bool,
+    /// What each of `players` did.
+    pub feats: [Feats; 2],
 }
 
 struct Seat {
@@ -737,7 +746,7 @@ impl Matches {
         let Ok(players) = <[i32; 2]>::try_from(table.accounts()) else {
             return;
         };
-        table.game = None;
+        let feats = table.game.take().map(|running| running.game.feats()).unwrap_or_default();
         table.over = true;
         if winner.is_none() {
             for to in players {
@@ -751,7 +760,7 @@ impl Matches {
         table.seats.retain(|seat| self.here.contains_key(&seat.account));
         let empty = table.seats.is_empty();
         let winner = winner.and_then(|seat| players.get(seat).copied());
-        self.finished.push(Finished { match_id: id, players, winner, loss, broken: false });
+        self.finished.push(Finished { match_id: id, players, winner, loss, broken: false, feats });
         if empty {
             self.drop_table(id);
         }

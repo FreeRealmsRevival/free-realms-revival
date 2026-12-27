@@ -13,7 +13,7 @@ use super::{
     world::{CANNOT_BE_READIED, CANNOT_BE_STUNNED, CHASE_CANCELLED, Env, Event, Grant, Modifier,
         NO_EVENT, READY, STUNNED, World, at, kind, prop, setting},
 };
-use crate::card_match::wire::{self, Place};
+use crate::card_match::{Feats, wire::{self, Place}};
 use std::{collections::{BTreeMap, BTreeSet}, sync::Arc};
 
 /// The states of the client's copy that wait for the server, or for the other player.
@@ -169,6 +169,8 @@ pub struct Run {
     next: usize,
     /// How often a window must be told its own last choice when it plays the match again.
     pub(super) repeats: usize,
+    /// What each player has done in this match, by its counter.
+    pub(super) feats: [Feats; 2],
     /// What was said since the turn began, and to whom.
     pub said: Vec<(usize, Vec<u8>)>,
 }
@@ -199,6 +201,7 @@ impl Run {
             chosen: Vec::new(),
             next: 0,
             repeats: 1,
+            feats: Default::default(),
             said: Vec::new(),
         }
     }
@@ -459,6 +462,9 @@ impl Run {
             let quiet = [prop::POINT, prop::FACE_DOWN, prop::FLIP];
             let quiet = quiet.iter().any(|key| self.world.number(card, *key) != 0);
             let id = if quiet { event::FACE_DOWN_PLAYED } else { event::ANSWER };
+            if !quiet {
+                self.note_played(card);
+            }
             self.happens(id, card, on, None)?;
         }
         Ok(())
