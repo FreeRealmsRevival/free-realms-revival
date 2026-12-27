@@ -42,7 +42,10 @@ impl Deed {
     /// before nine of ten test players. What an actor says to a click stays with who clicked, and
     /// the goals reach each member by their own tick.
     fn shares(self, inner: &[u8], arena: &SharedArena) -> bool {
-        let ours = |actor| arena.run().is_some_and(|run| run.definition().is_actor(actor));
+        self.may_share(inner, |actor| arena.run().is_some_and(|run| run.definition().is_actor(actor)))
+    }
+
+    fn may_share(self, inner: &[u8], ours: impl Fn(u64) -> bool) -> bool {
         match self {
             Self::Hit => public_reply(inner) || actor_look(inner).is_some_and(ours),
             Self::Click => !inner.starts_with(&[15, 0]) && public_actor(inner).or(actor_look(inner)).is_some_and(ours),
@@ -102,7 +105,10 @@ impl Held {
             .collect::<Vec<_>>();
         membership.install_arena(instance, arena);
         for guid in others {
-            if let Some(member) = encounter_invites::session_of(world, sessions, guid) {
+            // As in `tick`: who still loads gets the battle as it is with the scene.
+            if let Some(member) = encounter_invites::session_of(world, sessions, guid)
+                .filter(|member| member.gateway.is_world_loaded())
+            {
                 queue_all(member, &self.public);
             }
         }
@@ -570,6 +576,22 @@ mod public_reply_tests {
         }
         assert_eq!(actor_look(&packet([32, 0, 7, 0], 0, ring)), None);
         assert_eq!(actor_look(&[35, 0, 41, 0, 1]), None, "too short");
+    }
+
+    /// Talk, goals, health, loot, windows and quest rows are the clicker's own, and so is
+    /// everything about somebody who does not belong to the battle.
+    #[test]
+    fn a_click_shares_the_battles_own_actors_and_nothing_personal() {
+        let (ours, theirs) = (0x4647_0000_0000_0007, 9_500_000_546);
+        let shared = |deed: Deed, packet: &[u8]| deed.may_share(packet, |actor| actor == ours);
+        for (sub, pad) in [(2, 0), (3, 2), (5, 0), (8, 0), (10, 4), (12, 4), (16, 0), (28, 0), (41, 0)] {
+            assert!(shared(Deed::Click, &packet([35, 0, sub, 0], pad, ours)), "35/{sub}");
+            assert!(!shared(Deed::Click, &packet([35, 0, sub, 0], pad, theirs)), "35/{sub}, a stranger");
+            assert!(!shared(Deed::Other, &packet([35, 0, sub, 0], pad, ours)), "35/{sub}, a scene load");
+        }
+        for head in [[15, 0, 4, 0], [45, 0, 1, 26], [45, 0, 2, 26], [47, 0, 2, 26], [38, 0, 1, 0], [42, 0, 1, 0], [26, 0, 9, 0], [41, 0, 118, 0]] {
+            assert!(!shared(Deed::Click, &packet(head, 0, ours)), "{head:?}");
+        }
     }
 
     #[test]
