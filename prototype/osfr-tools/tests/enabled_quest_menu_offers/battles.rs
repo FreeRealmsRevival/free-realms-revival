@@ -1699,7 +1699,7 @@ impl Client {
         let clear = !pickup && !drop && !quake && !rescue && !visit && goal["kind"] != "defeat";
         let needed = if clear || visit { 1 } else if drop || pickup { goal["quantity"].as_u64().unwrap() as u32 }
             else { goal["count"].as_u64().unwrap() as u32 };
-        if matches!(battle, 96 | 12301 | 12302) {
+        if matches!(battle, 96 | 12301 | 12302 | 12311) {
             return self.hunt_field(quest, i, battle, needed);
         }
         if matches!(battle, 12303 | 12340 | 12400) {

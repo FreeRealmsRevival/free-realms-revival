@@ -101,7 +101,8 @@ pub(super) const ROUTES: &[(u32, &[u32])] = &[
     (3_958_802, &[APPRENTICE]),
     (3_958_804, &[14001]),
     (3_958_805, &[DECEIVER, 14150]),
-    (3_958_807, &[CULTIST]),
+    // The cultists at the caves open the battle that was theirs before, 12311.
+    (3_958_807, &[12311]),
     (3_958_808, &[14151, 14151, 14151]),
     (3_958_810, &[14152]),
 ];
@@ -110,7 +111,7 @@ pub(super) const ROUTES: &[(u32, &[u32])] = &[
 pub(super) const PACKS: &[u32] = &[1_414_001, 1_414_002, 1_414_003, 1_414_004, 1_414_005, 1_414_006,
     1_414_007, 1_414_008, 1_414_009, 1_414_010, 1_414_011, 1_414_201, 1_414_202, 1_414_203,
     CRAY, FLOREN, VINEWOLF, SOUTH_SOLDIER, 1_415_902, 1_415_903, PATROLMAN,
-    APPRENTICE, DECEIVER, CULTIST];
+    APPRENTICE, DECEIVER];
 const SEASIDE: std::ops::RangeInclusive<u32> = 3_958_727..=3_958_737;
 const SOUTH: std::ops::RangeInclusive<u32> = 3_958_791..=3_958_814;
 const WUGACHUG: std::ops::RangeInclusive<u32> = 3_958_738..=3_958_749;
@@ -121,7 +122,6 @@ const SOUTH_SOLDIER: u32 = 1_415_901;
 const PATROLMAN: u32 = 3460;
 const APPRENTICE: u32 = 3499;
 const DECEIVER: u32 = 4118;
-const CULTIST: u32 = 930_010;
 /// Eddie's wolves of Thistlerow.
 pub(super) const VINEWOLF: u32 = 2872;
 pub(super) const HUNTER: u32 = 930_017;
@@ -134,7 +134,6 @@ pub(super) fn camp_member(kind: u32) -> u64 {
         PATROLMAN => "bandit_patrolman",
         APPRENTICE => "ninja_apprentice",
         DECEIVER => "ninja_deceiver",
-        CULTIST => "w58_fairy_cultist_l3_enemy",
         _ => "floren",
     };
     let camps = read_json(&content_dir().join("field_camps.json"));
