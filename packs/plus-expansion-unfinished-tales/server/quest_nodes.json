@@ -28,8 +28,8 @@
    "key": "plus-expansion-unfinished-tales-splinter",
    "name": "Black Splinter",
    "name_id": 7481200,
-   "model_id": 3934,
-   "scale": 0.1,
+   "model_id": 4735,
+   "scale": 1.5,
    "composite_effect_id": 5386,
    "interact_range": 6,
    "cursor_id": 17,
@@ -148,8 +148,8 @@
    "key": "plus-expansion-unfinished-tales-lantern",
    "name": "Dusty Lantern",
    "name_id": 7482401,
-   "model_id": 3188,
-   "scale": 1.0,
+   "model_id": 1867,
+   "scale": 1.3,
    "composite_effect_id": 5386,
    "interact_range": 6,
    "cursor_id": 17,
@@ -414,9 +414,9 @@
    "pool_key": "plus-expansion-unfinished-tales-splinter",
    "zone_definition_id": 1,
    "position": [
-    338,
-    26.3,
-    440
+    336,
+    27.0,
+    446
    ],
    "heading": 0,
    "source_tag": "reconstructed",
@@ -444,9 +444,9 @@
    "pool_key": "plus-expansion-unfinished-tales-splinter",
    "zone_definition_id": 1,
    "position": [
-    346,
-    26.8,
-    440
+    352,
+    27.7,
+    444
    ],
    "heading": 0,
    "source_tag": "reconstructed",

@@ -19,8 +19,8 @@ AT_THE_POND = [-1048, 16.2, -1180.5]
 
 pickup("sword", "Wooden Practice Sword", 2037, 60, [
     [-1042, 16.65, -1209], [-1034, 16.6, -1188], [-1074, 15.95, -1167], [-1088, 16.7, -1201], [-1050, 16.6, -1202], [-1084, 16.35, -1181]])
-pickup("lantern", "Dusty Lantern", 3188, 70, [
-    [-1050, 16.7, -1209], [-1074, 17.0, -1216], [-1070, 16.05, -1171], [-1061, 16.35, -1183], [-1090, 16.35, -1181]])
+pickup("lantern", "Dusty Lantern", 1867, 70, [
+    [-1050, 16.7, -1209], [-1074, 17.0, -1216], [-1070, 16.05, -1171], [-1061, 16.35, -1183], [-1090, 16.35, -1181]], scale=1.3)
 
 pim = person(1, "Pim Quickbroom", 241, AT_THE_POND, 0.0, "I'm going to be the first student of the Flying Dragon Dojo. I've already got a broom!")
 
