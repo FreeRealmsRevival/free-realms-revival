@@ -32,7 +32,11 @@ const SLOW_START: Duration = Duration::from_secs(20);
 /// (R) How long a server that is to stop may be silent before it is ended. It writes a line for each player it has
 /// saved, so a slow disk or many players take the time they need.
 const STOP_TIMEOUT: Duration = Duration::from_secs(10);
-/// The last servers stop, and then those of a start that was cancelled.
+/// (R) And how long it may take in all, for one that goes on writing but never ends.
+const STOP_AT_MOST: Duration = Duration::from_secs(180);
+/// When a server that is to stop was last heard, so that [`StartWatch::close`] gives it its time.
+static LAST_HEARD: std::sync::Mutex<Option<Instant>> = std::sync::Mutex::new(None);
+/// The last servers stop, and then those of a start that was cancelled. Counted from [`LAST_HEARD`].
 const CLOSE_TIMEOUT: Duration = Duration::from_secs(2 * STOP_TIMEOUT.as_secs() + 5);
 /// SHA-256 of the client's 16-byte login protocol key. Every Free Realms client holds the key in
 /// FreeRealms.exe as a NUL-terminated base64 string; the launcher copies it from the player's own
@@ -857,11 +861,13 @@ impl StartWatch {
         Servers(self.clone())
     }
 
-    /// The launcher ends: no more servers, and those that run get the time to save, but no more than [`CLOSE_TIMEOUT`].
+    /// The launcher ends: no more servers, and those that run get the time to save, but no more than [`CLOSE_TIMEOUT`]
+    /// after the last sign of life.
     pub fn close(&self) {
         self.cancel.store(true, Ordering::SeqCst);
         let since = Instant::now();
-        while self.servers.load(Ordering::SeqCst) && since.elapsed() < CLOSE_TIMEOUT {
+        let last = || LAST_HEARD.lock().ok().and_then(|heard| *heard).map_or(since, |heard| heard.max(since));
+        while self.servers.load(Ordering::SeqCst) && last().elapsed() < CLOSE_TIMEOUT {
             std::thread::sleep(Duration::from_millis(20));
         }
     }
@@ -1161,25 +1167,45 @@ fn udp_taken(address: SocketAddr) -> bool {
 
 impl Drop for LocalRealm {
     fn drop(&mut self) {
+        self.stop();
+    }
+}
+
+impl LocalRealm {
+    /// Stops the servers, and says whether each of them ended by itself and without an error, so with everything saved.
+    pub fn stop(&mut self) -> bool {
         // Only the handles this launcher started; never a process found by name.
         // A server with a pipe stops by itself when that closes, and saves first: the gateway may
         // still hold some seconds of a player's way.
         let asked = self.children.iter_mut().filter_map(|child| child.stdin.take()).count() > 0;
-        let (mut heard, mut said) = (Instant::now(), 0);
+        let started = Instant::now();
+        let (mut heard, mut said) = (started, 0);
         while asked
+            && started.elapsed() < STOP_AT_MOST
             && heard.elapsed() < STOP_TIMEOUT
             && self.children.iter_mut().any(|child| matches!(child.try_wait(), Ok(None)))
         {
             let now = self.log_length();
             if now != said {
                 (heard, said) = (Instant::now(), now);
+                if let Ok(mut last) = LAST_HEARD.lock() {
+                    *last = Some(heard);
+                }
             }
             std::thread::sleep(Duration::from_millis(20));
         }
-        for child in self.children.iter_mut().rev() {
+        let mut saved = true;
+        for mut child in self.children.drain(..).rev() {
+            saved &= matches!(child.try_wait(), Ok(Some(ending)) if ending.success());
             let _ = child.kill();
             let _ = child.wait();
         }
+        saved
+    }
+
+    /// Where the server says what went wrong.
+    pub fn log(&self) -> PathBuf {
+        self.log_dir.join("gateway.log")
     }
 }
 
@@ -1318,12 +1344,13 @@ mod tests {
             let _ = fs::remove_file(dir.join("gateway.log"));
             realm.spawn(&exe, &[], "gateway", true).unwrap();
             let started = Instant::now();
-            drop(realm);
-            started.elapsed()
+            (realm.stop(), started.elapsed())
         };
         let quick = stop(&format!("sleep 1; echo saved >'{}/saved'", dir.display()));
-        assert!(dir.join("saved").is_file() && quick < STOP_TIMEOUT);
-        assert!(stop("exec sleep 60") < STOP_TIMEOUT + Duration::from_secs(5));
+        assert!(dir.join("saved").is_file() && quick.0 && quick.1 < STOP_TIMEOUT);
+        let hung = stop("exec sleep 60");
+        assert!(!hung.0 && hung.1 < STOP_TIMEOUT + Duration::from_secs(5));
+        assert!(!stop("exit 1").0, "a save failed");
         // Longer than the limit, but it goes on saving.
         fs::remove_file(dir.join("saved")).unwrap();
         stop(&format!("for n in 1 2 3; do sleep 4; echo $n; done; echo saved >'{}/saved'", dir.display()));

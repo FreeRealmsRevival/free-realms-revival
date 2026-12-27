@@ -727,7 +727,8 @@ pub(crate) struct Launcher {
     /// The player has heard that it takes longer.
     slow_told: bool,
     /// The last realm's servers, while they save and end.
-    stopping: Option<std::thread::JoinHandle<()>>,
+    /// Says when everything was saved, or else which log tells more.
+    stopping: Option<std::thread::JoinHandle<Result<(), PathBuf>>>,
     /// The folder holding `server/` (the launcher's own), and where its releases come from.
     launcher_dir: Option<PathBuf>,
     release: ReleaseSource,
@@ -1325,11 +1326,12 @@ impl Launcher {
 
     /// Stop the local realm away from the window: its servers save first (`LocalRealm`'s `drop`).
     fn stop_local(&mut self, ctx: &egui::Context) {
-        let Some(realm) = self.local.take() else { return };
+        let Some(mut realm) = self.local.take() else { return };
         let ctx = ctx.clone();
         self.stopping = Some(std::thread::spawn(move || {
-            drop(realm);
+            let saved = if realm.stop() { Ok(()) } else { Err(realm.log()) };
             ctx.request_repaint();
+            saved
         }));
     }
 
@@ -2747,10 +2749,16 @@ impl eframe::App for Launcher {
                 Err(mpsc::TryRecvError::Empty) => (),
             }
         }
-        if self.stopping.as_ref().is_some_and(std::thread::JoinHandle::is_finished) {
-            self.stopping = None;
-            if self.message == SAVING {
-                self.message = "The game has closed. Your world is saved.".into();
+        if let Some(stopping) = self.stopping.take_if(|stopping| stopping.is_finished()) {
+            match stopping.join() {
+                Ok(Ok(())) if self.message == SAVING => self.message = "The game has closed. Your world is saved.".into(),
+                Ok(Err(log)) => {
+                    self.message = format!(
+                        "The game has closed, but the last moments in your world may not be saved. This file says more: {}",
+                        log.display()
+                    );
+                }
+                _ => (),
             }
         }
         if let Some((child, _)) = self.child.as_mut() {
