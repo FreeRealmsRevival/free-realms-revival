@@ -2087,6 +2087,9 @@ impl Launcher {
         ui.add_space(10.0);
         if mode == 0 {
             self.moving_buttons(ui);
+        } else if !self.operator_terms_accepted() {
+            self.operator_terms_text(ui);
+            return;
         }
         if self.host_internet {
             ui.label(RichText::new("Everyone who joins (and everyone, if you list it) sees your home's IP address. For friends, \"Friends nearby\" with Tailscale is safer: nothing is open to the internet.").strong().color(Color32::WHITE));
@@ -2210,6 +2213,10 @@ impl Launcher {
                 ),
             };
         }
+        if self.host {
+            ui.add_space(8.0);
+            self.operator_terms_box(ui);
+        }
     }
 
     fn host_check(&mut self, ui: &mut egui::Ui) {
@@ -2312,12 +2319,16 @@ impl Launcher {
             Some(_) => "DOWNLOADING...",
             None => "HOST & PLAY",
         };
+        let accepted = !self.host || self.operator_terms_accepted();
+        if !accepted {
+            self.operator_terms_box(ui);
+        }
         let go = theme::button(
             ui,
             &self.art,
             host_label,
             Vec2::new(250.0, 70.0),
-            idle && self.host,
+            idle && self.host && accepted,
             theme::ButtonSkin::Play,
         );
         if go.clicked() {
@@ -3086,8 +3097,13 @@ pub(super) mod update_popup_tests {
         let hosting: Page = |app| {
             (app.host_page, app.host, app.host_internet, app.list_realm, app.list_warned) = (true, true, true, true, true);
             app.host_public = "203.0.113.200".into();
+            app.operator_terms = Some(Ok(true));
         };
-        let pages: [(&str, Page); 17] = [
+        let pages: [(&str, Page); 18] = [
+            ("server terms", |app| {
+                (app.host_page, app.host, app.host_internet) = (true, true, true);
+                app.operator_terms = Some(Err("Could not save your answer to the server terms: Permission denied (os error 13)".into()));
+            }),
             ("play", |_| ()),
             ("phone code", |_| ()),
             ("phone question", |_| ()),
@@ -3909,6 +3925,7 @@ pub(super) mod update_popup_tests {
         let root = std::env::temp_dir().join(format!("osfr-host-page-{}", std::process::id()));
         app.launcher_dir = Some(root.clone());
         (app.host_page, app.host, app.host_internet, app.test_realm) = (true, true, true, true);
+        app.operator_terms = Some(Ok(true));
         let shown = (0..2).map(|_| ctx.run(egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, Vec2::new(940.0, 790.0))),
             ..Default::default()

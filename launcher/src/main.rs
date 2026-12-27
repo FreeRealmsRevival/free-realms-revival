@@ -11,6 +11,7 @@ mod download;
 mod hosted_reports;
 mod modding;
 mod moving;
+mod operator_terms;
 mod own_world;
 mod packs;
 mod problem;
@@ -663,6 +664,8 @@ pub(crate) struct Launcher {
     shared_id: shared_id::SharedId,
     /// Who may play with others (`age_gate.rs`): the answer, and the question on screen.
     age: age_gate::Age,
+    /// Whether the host accepted the terms for running a server (`operator_terms.rs`). `None`: not looked yet.
+    operator_terms: Option<Result<bool, String>>,
     counting: counting::Counting,
     /// The host has read that listing shows their home address.
     list_warned: bool,
@@ -837,6 +840,7 @@ impl Launcher {
             problem: problem::Problem::new(cc),
             shared_id: shared_id::SharedId::default(),
             age: age_gate::Age::default(),
+            operator_terms: None,
             counting: counting::Counting::default(),
             browser: Vec::new(),
             browser_rx: None,
@@ -1200,7 +1204,7 @@ impl Launcher {
         {
             return;
         }
-        if self.host && !self.age.allows(age_gate::Next::HostAndPlay) {
+        if self.host && !(self.age.allows(age_gate::Next::HostAndPlay) && self.may_host()) {
             return;
         }
         if self.client_job.is_some() {
