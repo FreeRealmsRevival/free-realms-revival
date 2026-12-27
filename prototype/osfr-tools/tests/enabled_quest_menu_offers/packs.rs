@@ -43,9 +43,16 @@ const CHAPTER_ONE: [u32; 3] = [3_000_029, 3_000_044, 3_000_050];
 fn story_packs_play_from_the_first_offer_to_the_last_payment() {
     for (pack, levels) in PACKS {
         let world = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("world-of-{pack}"));
-        let content = world.join("content");
-        osfr_tools::mods::build(&content_dir(), &[folder(pack)], &content).unwrap();
-        npc_quest_chain::copy_tree(&content_dir().with_file_name("release"), &world.join("release"));
+        let (content, base) = (world.join("content"), world.join("base"));
+        let release = content_dir().with_file_name("release");
+        // A release has its item tables beside the content, and new items are added to them.
+        let _ = std::fs::remove_dir_all(&base);
+        npc_quest_chain::copy_tree(&content_dir(), &base);
+        for table in ITEM_TABLES {
+            std::fs::copy(release.join(table), base.join(table)).unwrap();
+        }
+        osfr_tools::mods::build(&base, &[folder(pack)], &content).unwrap();
+        npc_quest_chain::copy_tree(&release, &world.join("release"));
         let start = |test: &str, modded: bool, more: &[(&str, &str)]| {
             let mut run = Command::new(std::env::current_exe().unwrap());
             run.args(["--exact", test, "--ignored", "--nocapture"]).env(PACK, pack).envs(more.iter().copied())
@@ -69,6 +76,7 @@ fn story_packs_play_from_the_first_offer_to_the_last_payment() {
     }
 }
 
+const ITEM_TABLES: [&str; 2] = ["item-table.json", "item-table-supplement.json"];
 const FIGHTS: &str = "packs::one_player_wins_every_battle_of_this_world";
 /// (R) A battle of a story at level 1: long enough to see the boss's trick, short enough to try again.
 const SECONDS: std::ops::RangeInclusive<f32> = 25.0..=150.0;
@@ -117,6 +125,10 @@ const PART: &str = "packs::a_half_done_quest_waits_while_its_pack_is_away";
 fn world() -> Fixture {
     let fixture = story_lines::world(battles::battle_fixture());
     npc_quest_chain::copy_tree(&content_dir().with_file_name("release"), fixture.path());
+    // With the pack, its own items stand in the table of its content.
+    for table in ITEM_TABLES.iter().filter(|table| content_dir().join(table).is_file()) {
+        std::fs::copy(content_dir().join(table), fixture.path().join(table)).unwrap();
+    }
     fixture.overlay_content(&content_dir());
     fixture
 }
