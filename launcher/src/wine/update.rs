@@ -147,8 +147,10 @@ pub(super) fn put(data: &Path, kind: Kind, new: &Path) -> std::io::Result<()> {
     }
     // The same build again, or one after another that never ran the game: the one that did is kept already.
     if build_in(&at.wine, kind).0 == build_in(new, kind).0 || there(&at.wine_before) {
-        fs::remove_dir_all(&at.wine)?;
-        return fs::rename(new, &at.wine);
+        aside(&at.wine, &at.wine_gone)?;
+        fs::rename(new, &at.wine)?;
+        at.clear();
+        return Ok(());
     }
     if there(&at.prefix) {
         rest(data, kind)?;
@@ -200,14 +202,11 @@ pub(super) fn back(data: &Path, kind: Kind) -> std::io::Result<bool> {
         return Ok(false);
     }
     rest(data, kind)?;
-    // The folder first: a stop between the two leaves the older folder with the newer Wine, which may open it.
-    at.older_prefix()?;
     let tried = build_in(&at.wine, kind).0;
+    // From here on it is a Wine that is lost, and after a stop the next start does the rest.
     aside(&at.wine, &at.wine_gone)?;
-    fs::rename(&at.wine_before, &at.wine)?;
-    not_ready(data);
+    recover(data)?;
     let _ = fs::write(data.join(ASKED), tried);
-    at.clear();
     Ok(true)
 }
 
