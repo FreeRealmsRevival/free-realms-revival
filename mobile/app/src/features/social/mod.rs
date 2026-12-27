@@ -378,7 +378,7 @@ impl Social {
         body.top(GAP);
         ui.line(body.top(22.0), Face::Bold, TEXT, GOLD, "Waiting for your answer", 0.0);
         if self.questions.len() == 0 {
-            ui.empty(body, &Icon::file(PEOPLE), "No requests right now. Friend, group, guild and trade requests show up here.");
+            ui.empty(body, &Icon::file(PEOPLE), "No requests right now. Friend, group, guild, trade and duel requests show up here.");
         }
         self.questions.list(game, ui, body);
         if ui.button(foot.right(200.0), "Leave this world") {
