@@ -2135,6 +2135,14 @@ impl Gameplay {
                 out.replies.push(crate::chat::broadcast(text));
             }
             event["quests"] = self.npc_offer_blocks(key);
+            // (R) A giver whose quest only waits for a level says so; the client has no such line.
+            if let (Some(engine), Some(people)) = (&self.npc_quests, &self.npc_interaction)
+                && let Some(need) = engine.level_wanted(&people.quest_candidates(key, engine), key)
+            {
+                out.replies.push(chat::system(&format!(
+                    "There is a quest here for you from job level {need}."
+                )));
+            }
         }
         npc_event(event);
         Ok(())

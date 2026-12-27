@@ -207,6 +207,20 @@ impl QuestEngine {
         None
     }
 
+    /// The lowest level at which one of `quests` opens, where the level is all it still waits for:
+    /// `offer_block` names a closed event, a missing quest or a turned-off row first, and the job
+    /// and the membership after the level.
+    pub fn level_wanted(&self, quests: &[u32], giver: u64) -> Option<u8> {
+        quests.iter().filter_map(|quest| match self.offer_block(*quest, giver)? {
+            OfferBlock::Level { need, .. } => {
+                let wants = &self.definitions.get(quest)?.requirements;
+                let open = wants.job.is_none() && (!wants.members_only || self.eligibility.member);
+                open.then_some(need)
+            }
+            _ => None,
+        }).min()
+    }
+
     /// The job (profile id) a job quest belongs to, which accepting it switches the player into.
     pub fn required_profile(&self, quest_id: u32) -> Option<i32> {
         let (job, _) = self.definitions.get(&quest_id)?.requirements.job.as_ref()?;
