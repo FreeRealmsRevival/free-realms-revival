@@ -39,6 +39,7 @@ GATES = ({"after_completed"}, {"until_completed"}, {"after_completed", "until_co
 MAX_LINES, MAX_CHOICES, MAX_DEPTH = 16, 5, 2  # quest_dialogue.rs
 # The longest texts the shipped quests and trainers show: an answer has 26 letters, a line 420, an introduction 534.
 MAX_ANSWER, MAX_LINE, MAX_BODY, MAX_LABEL, MAX_GOAL = 26, 420, 534, 49, 60
+MAX_TOPICS = 4  # npc_interaction.rs MAX_EXPLAIN_TOPICS: the dialog has five buttons, one of them says goodbye
 MAX_SENTENCE = 25  # (R) words; for readers of ten years
 MAX_ENEMY_LEVEL = 5  # (R) a level 1 Brawler has 500 health and needs about three blows
 MAX_LEG = 2600  # (R) metres in a straight line from one step to the next; five and a half minutes on foot. Further needs a word about the map
@@ -519,6 +520,8 @@ class Checker:
                 self.fail(where, "is already in the world")
             self.say(where, npc["name_string_id"], MAX_LABEL)
             self.say(where, npc["greeting_string_id"])
+            if len(npc.get("explainer_topics", [])) > MAX_TOPICS:
+                self.fail(where, f"more than {MAX_TOPICS} explainer topics; the server refuses the whole pack")
             for topic in npc.get("explainer_topics", []):
                 self.say(where, topic["label_string_id"], MAX_LABEL)
                 self.say(where, topic["body_string_id"])
@@ -530,6 +533,8 @@ class Checker:
         for quest in self.quests:
             where = f"quest {quest['id']}"
             self.in_range(where, "quest", quest["id"])
+            if "quest_giver" not in self.npc_ids.get(quest["giver_npc_id"], {}).get("roles", ["quest_giver"]):
+                self.fail(where, f"npc {quest['giver_npc_id']} has no role quest_giver; the server never offers this quest")
             if quest["id"] in seen:
                 self.fail(where, "id used twice")
             seen.add(quest["id"])

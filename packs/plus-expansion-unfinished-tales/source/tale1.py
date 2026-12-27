@@ -84,7 +84,7 @@ paper = fight(
      {"id": "more", "when": {"signal": {"name": "help"}}, "spawn": [{"definition": "assistant", "count": 2, "at": "path"}]}],
     [{"id": "boss", "kind": "defeat", "text_id": battle("Get the old order back from the Clerk"), "target": {"actor": "boss"}, "primary": True}],
     [{"id": "over", "when": {"objective_done": {"id": "boss"}}, "once": True, "do": [say("You have the old order!", "notice_green")]}],
-    {"definition": "clerk", "at": BY_THE_TRUNK, "roam": 0}, 3, level=5, difficulty=3, alone=28, prizes=14104)
+    {"definition": "clerk", "at": BY_THE_TRUNK, "roam": 0}, 3, level=5, difficulty=3, alone=22, prizes=14104)
 door(20, "Overdue Paperwork", "Geoffrey's Clerk", 877, BY_THE_TRUNK, 1.571, paper, BEACH, (3, [2]))
 
 quest(3, "Overdue Paperwork", VIRTALOT,

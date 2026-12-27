@@ -46532,7 +46532,8 @@
         "Gear merchant"
       ],
       "roles": [
-        "vendor"
+        "vendor",
+        "quest_giver"
       ],
       "enemy_kind": null,
       "location_evidence": [
@@ -46754,6 +46755,10 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) A giver, so that quests may name this person; the expansion The Unfinished Tales does."
           }
         ],
         "enemy_kind": [

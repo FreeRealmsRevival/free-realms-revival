@@ -19,21 +19,18 @@ person(1, "The Story So Far", 854, [-1394, -25.7, 368], 2.2, "A thick book with 
      "to find the proof.<br><br>The hero found something else. Geoffrey had poisoned the old King and Queen, and now he was poisoning "
      "Valerian! Darkthorne gave the hero the cure. There was a fight in the throne room, and Geoffrey lost it. Both sisters are alive.")])
 person(2, "Nana Yarnwell", 24, [-1390, -26.2, 366], 3.6, "Sit down, dear! The book tells you how it began. I tell you how it goes on.", pages=[
-    ("How does it go on?", "The Gloam came back! Their Overlord attacked Darkthorne in the caverns of Briarwood. She threw her pupil to "
-     "safety, all the way to Farnum's Farm. Then she locked the Overlord away.<br><br>But he called out that he had the Heartseed. "
-     "And it's true, dear: Darkthorne's half is gone."),
-    ("Trouble everywhere", "The Gloam took Shrouded Glade. Druids and biker dwarves won it back, and Gus Geargrinder gave his life for it. "
-     "Meanwhile, a gang called the Skullz stole the bikers' own home!<br><br>Then came a necromancer in the Wilds, and a kraken at Seaside. "
-     "In Wugachug, a harpy dressed up as a queen and put a spell into the soda! Behind every one of them stood the Gloam."),
+    ("How does it go on?", "The Gloam came back! Their Overlord attacked Darkthorne in Briarwood. She locked him away, but her half of the Heartseed "
+     "is gone.<br><br>The Gloam took Shrouded Glade. Druids and biker dwarves won it back, and Gus Geargrinder gave his life for it. "
+     "Then came a necromancer in the Wilds, a kraken at Seaside, and a harpy who dressed up as the queen of Wugachug. "
+     "Behind every one of them stood the Gloam."),
     ("Where can I play this?", "<b>The sick Queen:</b> talk to Geoffrey, up the hill north of here. It's called Chapter 1.<br><br>"
      "<b>The glade:</b> look for Captain Sunspark in Shrouded Glade.<br><br><b>The bikers:</b> find Dorn Geargrinder there, after the glade. "
      "Some of them wait until you have finished other quests. Your map shows the way."),
-    ("What's an unfinished tale?", "Some stories just stopped, dear, right in the middle. That's no way to treat a story! So here's how they "
-     "go on. Their quests all begin with the word <b>Tales</b>.<br><br><b>Come Back Later:</b> Iliya in Blackspore has a plan at last. "
-     "Finish her quest Dead Ends first.<br><br><b>Wake Up, Dorn:</b> Headmaster Merk in Sunstone Valley found something. "
-     "Finish Saving a Friend and Feel Better Flowers first.<br><br><b>The Other Half:</b> talk to Queen Valerian after Chapter 1."),
-    ("Is there another one?", "Oh, yes. I never run out, dear.<br><br><b>The Exiles' Letter:</b> Guard Snapdragon here in Sanctuary got a letter from Snorg. "
-     "Finish Chapter 1, The Search for Snorg and Fond Memories first.<br><br>"
-     "<b>The Snow That Melts:</b> Mayor Crystalline in Snowhill hears something dripping. Finish Key to the City first."),
-    ("And one more?", "The last two, dear. For now.<br><br><b>The Dojo Opens:</b> Kai on the beach at Seaside hears somebody sweeping. Finish Restoring Honor and Defeat the Kraken first.<br><br>"
-     "<b>Me Not Know Why:</b> Laggosh in the troll village has a question for Queen Verda. Finish Hungry Wolves and Flower BAD first.")])
+    ("What's an unfinished tale?", "Some stories just stopped, right in the middle. So here's how they go on! Their quests begin with <b>Tales</b>. "
+     "Each one waits for older quests.<br><br><b>Come Back Later:</b> Iliya, Blackspore. After Dead Ends.<br><br>"
+     "<b>Wake Up, Dorn:</b> Headmaster Merk, Sunstone Valley. After Saving a Friend and Feel Better Flowers.<br><br>"
+     "<b>The Other Half:</b> Queen Valerian. After Chapter 1."),
+    ("Are there more tales?", "Oh, yes! Four more, dear.<br><br><b>The Exiles' Letter:</b> Guard Snapdragon, Sanctuary. After Chapter 1, The Search for Snorg and Fond Memories.<br><br>"
+     "<b>The Snow That Melts:</b> Mayor Crystalline, Snowhill. After Key to the City.<br><br>"
+     "<b>The Dojo Opens:</b> Kai, Seaside. After Restoring Honor and Defeat the Kraken.<br><br>"
+     "<b>Me Not Know Why:</b> Laggosh, the troll village. After Hungry Wolves and Flower BAD.")])
