@@ -5,12 +5,19 @@ use super::{
     opening, title, words,
 };
 use crate::{
+    classic::window as old,
     fonts::Face,
-    hud::{GOLD, WHITE},
+    hud::{GOLD, Rect, WHITE},
     icons::Icon,
     ui::{FAINT, GAP, ROW, TEXT, Ui},
 };
+use freerealms_net::wire::quests::Quest;
 use glam::Vec2;
+
+/// The check of the original's journal, and its lamp, lit and not.
+const DONE: &str = "img7106265726024010849.dds";
+const LIT: &str = "img1030005640727038465.dds";
+const UNLIT: &str = "img10152408431122037513.dds";
 
 #[derive(Default)]
 pub struct Journal {
@@ -31,75 +38,97 @@ impl Journal {
         *self = Self { chosen: quest, ..Self::default() };
     }
 
-    pub fn draw(&mut self, ui: &mut Ui, book: &Book) -> Option<Wish> {
-        let mut body = ui.window("Quests", Vec2::new(760.0, 480.0));
-        let wide = body.size().x * 0.4;
-        let mut list = body.left(wide);
-        body.left(GAP * 2.0);
-        ui.tabs(list.top(ROW), &["Active", "Finished"], &mut self.tab);
-        list.top(GAP);
+    /// The window with the kinds at the left, the list, and the chosen quest on the card. The second value says
+    /// whether the X was pressed.
+    pub fn draw(&mut self, ui: &mut Ui, book: &Book) -> (Option<Wish>, bool) {
+        ui.cover(Rect { min: Vec2::ZERO, max: ui.screen.size });
+        let (frame, _) = old::place(ui, false);
+        let (mut body, closed) = old::window(ui, frame, "Quests", "");
+        let quests = Icon::file("icon_ui_gamedock_quests.dds");
+        let kinds = [(quests.clone(), "Active"), (Icon::file(DONE), "Finished")];
+        old::choose(ui, &mut body, "quests.kinds", &kinds, false, &mut self.tab);
+        let card = old::beside(ui, &mut body);
         if self.tab == 1 {
             // The newest first: those of this visit, and what is done of the story.
             let names: Vec<_> = book.finished_names().collect();
             let rows = names.len();
-            ui.list("quests.finished", list, rows, ROW, |ui, i, row| _ = ui.item(row, None, &title(names[i]), ""));
             let text = if rows == 0 { "You have not finished a quest yet." } else { "Well done!" };
-            ui.empty(body, &Icon::file("icon_ui_gamedock_quests.dds"), text);
-            return None;
+            ui.empty(card, &quests, text);
+            let list = old::sheet(ui, body, "Quest", "");
+            let done = Icon::file(DONE);
+            ui.list("quests.finished", list, rows, ROW, |ui, i, row| _ = ui.item(row, Some(&done), &title(names[i]), ""));
+            return (None, closed);
         }
         let followed = match book.now() {
             Some(Now::Quest(quest)) => Some(quest.id),
             _ => None,
         };
         let shown = self.chosen.and_then(|id| book.get(id)).or_else(|| book.get(followed?)).or(book.quests.first());
-        let Some(quest) = shown else {
-            let next = book.next_stage().and_then(|stage| opening::person(stage.from));
-            let line = match next {
-                Some((name, _)) => format!("You have no quest now. {name} has something for you."),
-                None => "You have no quest now. Look for people with a sign over their head.".into(),
-            };
-            ui.paragraph(body, FAINT, &line);
-            return None;
+        let wish = match shown {
+            Some(quest) => self.details(ui, card, quest, followed == Some(quest.id)),
+            None => {
+                let next = book.next_stage().and_then(|stage| opening::person(stage.from));
+                let line = match next {
+                    Some((name, _)) => format!("You have no quest now. {name} has something for you."),
+                    None => "You have no quest now. Look for people with a sign over their head.".into(),
+                };
+                ui.empty(card, &quests, &line);
+                None
+            }
         };
-        let mut chosen = None;
+        let list = old::sheet(ui, body, "Quest", "Goals");
+        let shown = shown.map(|quest| quest.id);
         ui.list("quests.active", list, book.quests.len(), ROW, |ui, i, row| {
             let one = &book.quests[i];
-            let mark = if followed == Some(one.id) { "following" } else { "" };
-            if ui.choice(row, None, &title(one.name), mark, one.id == quest.id) {
-                chosen = Some(one.id);
+            let done = one.goals.iter().filter(|goal| goal.done()).count();
+            if ui.choice(row, Some(&quests), &title(one.name), &format!("{done}/{}", one.goals.len()), Some(one.id) == shown) {
+                (self.chosen, self.leaving) = (Some(one.id), None);
+            }
+            // The lamp burns at the quest that the way on the ground leads to.
+            if followed == Some(one.id) {
+                ui.icon(Rect::new(row.min + Vec2::new(30.0, 27.0), Vec2::splat(13.0)), &Icon::file(LIT));
             }
         });
-        if chosen.is_some() {
-            (self.chosen, self.leaving) = (chosen, None);
-        }
+        (wish, closed)
+    }
 
+    /// One quest in full, with what can be done with it.
+    fn details(&mut self, ui: &mut Ui, mut body: Rect, quest: &Quest, followed: bool) -> Option<Wish> {
         let mut foot = body.bottom(ROW);
         body.bottom(GAP);
-        ui.line(body.top(26.0), Face::Title, 18.0, GOLD, &title(quest.name), 0.0);
+        let name = title(quest.name);
+        for line in ui.hud.wrap(Face::Title, 17.0, &name, body.size().x).iter().take(2) {
+            ui.line(body.top(21.0), Face::Title, 17.0, GOLD, line, 0.5);
+        }
+        ui.hud.rounded(body.top(5.0).bottom(1.0), 0.0, [0.45, 0.62, 0.86, 0.6]);
+        body.top(4.0);
+        const MARK: f32 = 22.0;
         let about = words(quest.about);
         let room = body.size().x - 8.0;
         let goals: Vec<_> = quest.goals.iter().map(|goal| (goal_line(goal), goal.done())).collect();
-        let high = ui.measure(room, &about) + GAP + goals.iter().map(|(line, _)| ui.measure(room - 50.0, line) + 6.0).sum::<f32>();
+        let high = ui.measure(room, &about) + GAP + goals.iter().map(|(line, _)| ui.measure(room - MARK, line) + 6.0).sum::<f32>();
         ui.scroll("quests.details", body, high, |ui, mut content| {
-            let words = ui.measure(room, &about);
-            ui.paragraph(content.top(words), WHITE, &about);
-            content.top(GAP);
+            // What is to do comes first: on a small phone the story is below it.
             for (line, done) in &goals {
-                let words = ui.measure(room - 50.0, line);
+                let words = ui.measure(room - MARK, line);
                 let mut row = content.top(words + 6.0);
-                let mark = row.left(50.0).top(TEXT * 1.35);
-                ui.text(mark, if *done { GOLD } else { FAINT }, if *done { "done" } else { "to do" });
-                ui.paragraph(row, if *done { FAINT } else { WHITE }, line);
+                let mark = row.left(MARK).top(TEXT * 1.35);
+                let light = if *done { DONE } else { UNLIT };
+                let side = if *done { 19.0 } else { 14.0 };
+                ui.icon(Rect::new(mark.min + Vec2::new(0.0, (mark.size().y - side) * 0.5), Vec2::splat(side)), &Icon::file(light));
+                ui.paragraph(row, if *done { FAINT } else { GOLD }, line);
             }
+            content.top(GAP);
+            ui.paragraph(content, WHITE, &about);
         });
 
         let button = (foot.size().x - GAP) * 0.5;
         if self.leaving == Some(quest.id) {
-            if ui.button(foot.left(button), "Keep it") {
+            if old::green(ui, foot.left(button), "Keep it", true) {
                 self.leaving = None;
             }
             foot.left(GAP);
-            if ui.button(foot, "Really give up") {
+            if old::red(ui, foot, "Really?") {
                 (self.leaving, self.chosen) = (None, None);
                 return Some(Wish::Drop(quest.id));
             }
@@ -108,10 +137,9 @@ impl Journal {
         let follow = foot.left(button);
         foot.left(GAP);
         // The opening story is everybody's: the server has no way out of it.
-        if opening::stage_of(quest.id).is_none() && ui.button(foot, "Give up") {
+        if opening::stage_of(quest.id).is_none() && old::red(ui, foot, "Give up") {
             self.leaving = Some(quest.id);
         }
-        let label = if followed == Some(quest.id) { "Following" } else { "Follow" };
-        ui.button_if(followed != Some(quest.id), follow, label).then_some(Wish::Track(quest.id))
+        old::green(ui, follow, if followed { "Following" } else { "Follow" }, !followed).then_some(Wish::Track(quest.id))
     }
 }

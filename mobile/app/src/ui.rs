@@ -13,7 +13,7 @@
 //! of drawing without its feature noticing.
 use crate::{
     fonts::Face,
-    classic::{self, Glass, Socket},
+    classic::{self, Glass, Socket, window},
     hud::{Color, GOLD, Hud, Layer, Rect, WHITE},
     icons::{Icon, Icons, Picture},
     pad::{self, Button, Kind},
@@ -408,13 +408,15 @@ pub struct Ui<'a> {
     back: bool,
     /// Which screen is being drawn, counted from below; 0 is what stands under all of them.
     pub layer: u32,
+    /// Which row of a list is being drawn.
+    pub row: Option<usize>,
     /// What a list fades into where there is more: the colour of the ground it stands on.
     pub soft: Color,
 }
 
 impl<'a> Ui<'a> {
     pub fn new(screen: Screen, hud: Hud, icons: Option<&'a Icons>, memory: &'a mut Memory, dt: f32) -> Self {
-        Self { screen, hud, icons, memory, dt, edges: Default::default(), top: None, back: false, layer: 0, soft: look::FADE }
+        Self { screen, hud, icons, memory, dt, edges: Default::default(), top: None, back: false, layer: 0, row: None, soft: look::FADE }
     }
 
     pub fn finish(mut self) -> Layer {
@@ -928,13 +930,20 @@ impl<'a> Ui<'a> {
         // On a phone a little more is better than a rim of nothing.
         let size = if self.compact() && size.y >= LIST { size.max(safe.size() * 0.9) } else { size };
         let frame = Rect::around(safe.center(), size.min(safe.size()));
+        if size.y >= LIST {
+            // The picture has no more height than this for its width.
+            let frame = Rect::around(frame.center(), Vec2::new(frame.size().x, frame.size().y.min(frame.size().x * 0.85)));
+            let (body, closed) = window::window(self, frame, title, "");
+            self.back |= closed;
+            return window::sunk(self, body);
+        }
         self.panel(frame);
         let mut body = look::inside(frame);
-        let mut head = body.top(ROW);
+        let mut head = body.top(36.0);
         body.top(GAP);
-        let back = head.left(ROW);
-        self.back |= look::back(self, back);
-        head.right(ROW);
+        let cross = head.right(ROW).center();
+        self.back |= window::cross(self, cross);
+        head.left(ROW);
         self.line(head, Face::Title, TITLE, GOLD, title, 0.5);
         body
     }
@@ -951,9 +960,9 @@ impl<'a> Ui<'a> {
         let open = self.open_room();
         self.panel(open);
         let mut body = Rect { min: open.min + Vec2::new(12.0, 8.0), max: open.max - Vec2::new(12.0, 18.0) };
-        let back = body.left(ROW).top(ROW);
-        self.back |= look::back(self, back);
-        body.left(GAP);
+        let cross = body.right(ROW).top(ROW).center();
+        self.back |= window::cross(self, cross);
+        body.right(GAP);
         self.line(body.top(20.0), Face::Title, 16.0, GOLD, title, 0.0);
         body.top(4.0);
         (body, true)
@@ -1024,8 +1033,8 @@ impl<'a> Ui<'a> {
     /// The same in a list where one is chosen.
     pub fn choice(&mut self, rect: Rect, icon: Option<&Icon>, label: &str, right: &str, chosen: bool) -> bool {
         self.touch(rect, label, |ui, down| {
-            look::row(ui, Rect { max: rect.max - Vec2::new(0.0, 3.0), ..rect }, chosen, down);
-            let mut rest = Rect { min: rect.min + 4.0, max: rect.max - Vec2::new(4.0, 7.0) };
+            look::row(ui, rect, chosen, down);
+            let mut rest = rect.shrink(4.0);
             if let Some(icon) = icon {
                 let side = rest.size().y;
                 let place = rest.left(side);
@@ -1192,8 +1201,10 @@ impl<'a> Ui<'a> {
             let shown = ((rect.size().y / size.y).ceil() as usize + 1) * across;
             for i in first..(first + shown).min(cells) {
                 let at = Vec2::new((i % across) as f32 * wide, (i / across) as f32 * size.y);
+                ui.row = (across == 1).then_some(i);
                 cell(ui, i, Rect::new(content.min + at, Vec2::new(wide, size.y)));
             }
+            ui.row = None;
         });
     }
 

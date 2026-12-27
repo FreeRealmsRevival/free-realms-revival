@@ -1293,7 +1293,7 @@ impl App {
                 pressed = self.offer(&mut ui);
             }
             for (screen, layer) in shown.into_iter().zip(1..) {
-                (ui.layer, ui.hud.clip) = (layer, None);
+                (ui.layer, ui.hud.clip, ui.soft) = (layer, None, crate::look::FADE);
                 if screen == MENU {
                     self.menu(&mut ui);
                 } else {

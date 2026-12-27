@@ -472,7 +472,11 @@ impl Feature for Quests {
 
     fn screen(&mut self, game: &mut Game, screen: &'static str, ui: &mut Ui) {
         if screen == JOURNAL {
-            match self.journal.draw(ui, &self.book) {
+            let (wish, closed) = self.journal.draw(ui, &self.book);
+            if closed {
+                game.close(JOURNAL);
+            }
+            match wish {
                 Some(Wish::Track(quest)) => self.book.track(quest),
                 Some(Wish::Drop(quest)) => game.send(&quests::drop_quest(quest)),
                 None => {}

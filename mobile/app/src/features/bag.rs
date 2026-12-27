@@ -252,10 +252,20 @@ pub(super) fn describe(ui: &mut Ui, body: &mut Rect, items: &Items, what: &Defin
     let mut head = body.top(48.0);
     ui.icon(head.left(48.0), &Icon::item(what.icon, tint, what.icon_tint));
     head.left(GAP);
-    let color = RARITY[usize::try_from(what.rarity).unwrap_or(0).min(3)];
+    let color = rarity(what);
     let name = items.name(what.id);
     let high = if ui.hud.width(Face::Bold, 16.0, &name) > head.size().x { 32.0 } else { 26.0 };
     ui.two_lines(head.top(high), Face::Bold, 16.0, color, &name);
+    ui.text(head, FAINT, &facts(what).unwrap_or_default());
+    body.top(GAP);
+}
+
+pub(super) fn rarity(what: &Definition) -> Color {
+    RARITY[usize::try_from(what.rarity).unwrap_or(0).min(3)]
+}
+
+/// What it is, in one line.
+pub(super) fn facts(what: &Definition) -> Option<String> {
     let mut facts = Vec::new();
     if let Some(place) = text(slot::name(what.slot)) {
         facts.push(place);
@@ -269,8 +279,7 @@ pub(super) fn describe(ui: &mut Ui, body: &mut Rect, items: &Items, what: &Defin
     if what.members_only {
         facts.push("members only".into());
     }
-    ui.text(head, FAINT, &facts.join(", "));
-    body.top(GAP);
+    (!facts.is_empty()).then(|| facts.join(", "))
 }
 
 /// The item's own description.

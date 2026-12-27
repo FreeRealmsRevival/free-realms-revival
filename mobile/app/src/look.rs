@@ -2,6 +2,7 @@
 //! windows, buttons, tabs and rows with it, so a screen has the look without asking for it.
 //! Until a picture is loaded, or where the player's copy has none, plain shapes in its colours stand there.
 use crate::{
+    classic::window,
     fonts::Face,
     hud::{Color, Cut, GOLD, Rect, WHITE},
     icons::{Icon, Picture},
@@ -178,6 +179,10 @@ pub fn whole(lines: &[String], text: &str) -> bool {
 
 /// The ground of a row in a list.
 pub fn row(ui: &mut Ui, rect: Rect, chosen: bool, down: bool) {
+    if let Some(at) = ui.row {
+        return window::shade(ui, rect, at % 2 == 0, chosen, down);
+    }
+    let rect = Rect { max: rect.max - Vec2::new(0.0, 3.0), ..rect };
     if chosen {
         return plate(ui, rect, Plate::Blue, if down { [0.85, 0.85, 0.85, 1.0] } else { WHITE });
     }

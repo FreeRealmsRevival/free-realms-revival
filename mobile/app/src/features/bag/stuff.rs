@@ -7,7 +7,6 @@ use crate::{
     fonts::Face,
     hud::{GOLD, Rect, WHITE},
     icons::Icon,
-    look,
     ui::{FAINT, GAP, ROW, TEXT, Ui},
 };
 use freerealms_net::{
@@ -30,53 +29,25 @@ fn kind(at: usize) -> Icon {
 
 impl Bag {
     pub(super) fn stuff(&mut self, game: &mut Game, ui: &mut Ui) {
-        self.window(game, ui);
-        ui.soft = look::FADE;
-    }
-
-    fn window(&mut self, game: &mut Game, ui: &mut Ui) {
-        let all = Rect { min: Vec2::ZERO, max: ui.screen.size };
-        ui.cover(all);
+        ui.cover(Rect { min: Vec2::ZERO, max: ui.screen.size });
         let worn = self.filter == 0;
-        let (mut free, mut frame) = (all, ui.safe());
+        let (frame, free) = old::place(ui, worn);
         if worn {
-            /// (R) So much of the screen the figure needs.
-            const FIGURE: f32 = 0.25;
-            frame.left(frame.size().x * FIGURE);
-            free.max.x = frame.min.x;
             self.figure.show(game, ui, free);
         }
-        // A tablet held upright: the picture has no more height than this for its width.
-        let spare = (frame.size().y - frame.size().x * 0.85).max(0.0) * 0.5;
-        frame.top(spare);
-        frame.bottom(spare);
         let (mut body, closed) = old::window(ui, frame, if worn { "Character" } else { "Stuff" }, &thousands(self.items.coins));
         if closed {
             game.close(MAIN);
         }
         // Beside the figure only the pictures of the kinds have room.
-        let wide = if worn { ROW + 8.0 } else { (body.size().x * 0.2).clamp(118.0, 190.0) };
-        let kinds = old::kinds(ui, body.left(wide));
-        body.left(5.0);
-        let high = (kinds.size().y / FILTERS.len() as f32).clamp(ROW, 52.0);
-        ui.soft = old::DEEP;
-        ui.list("bag.kinds", kinds, FILTERS.len(), high, |ui, i, row| {
-            if old::kind(ui, row, &kind(i), FILTERS[i], self.filter == i) {
-                self.filter = i;
-            }
-        });
-        ui.soft = look::FADE;
+        let kinds: Vec<_> = FILTERS.iter().enumerate().map(|(i, name)| (kind(i), *name)).collect();
+        old::choose(ui, &mut body, "bag.kinds", &kinds, worn, &mut self.filter);
         let chosen = self.chosen.and_then(|id| self.items.stacks.get(&id)).copied();
-        // Four places of the item bar stand side by side in it.
-        let mut card = body.right((body.size().x * 0.37).clamp(204.0, 300.0));
-        body.right(5.0);
-        card.top(6.0);
-        let card = old::card(ui, card);
+        let card = old::beside(ui, &mut body);
         match chosen {
             Some(stack) => self.details(game, ui, card, stack),
             None => ui.empty(card, &kind(self.filter), "Choose something to see more of it."),
         }
-        ui.soft = old::DEEP;
         if worn {
             let room = old::sheet(ui, body, "Name", "");
             return self.outfit(ui, room);

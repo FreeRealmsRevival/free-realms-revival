@@ -1,14 +1,14 @@
 //! Shops for coins: an NPC's stock, to buy, sell and buy back, and the Coin Shop that is open
 //! everywhere. Coins are the game's own; nothing here costs real money.
-use super::bag::{Dyes, Figure, describe, icon, note, side_window, thousands, with, words};
+use super::bag::{self, Dyes, Figure, icon, note, thousands, with};
 use crate::{
+    classic::window as old,
     feature::{Entry, Feature, Game},
     fonts::Face,
     hud::{GOLD, Rect, WHITE},
     icons::Icon,
     input::Disc,
-    look,
-    ui::{FAINT, GAP, ROW, Ui},
+    ui::{FAINT, ROW, Ui},
 };
 use freerealms_net::{
     Event, text,
@@ -23,6 +23,8 @@ use glam::Vec2;
 use std::collections::{BTreeMap, HashSet};
 
 const MAIN: &str = "main";
+/// `ui_coin_icon_big`.
+const PURSE: i32 = 952;
 const TABS: [&str; 3] = ["Buy", "Sell", "Buy back"];
 /// (R) The server keeps ten sales to buy back.
 const SALES: usize = 10;
@@ -72,9 +74,9 @@ pub struct Shop {
     fixed: Vec<Row>,
     changing: Vec<Row>,
     names: BTreeMap<u32, i32>,
-    /// The Coin Shop's categories that have something, by name, the one shown, and whether the player
+    /// The Coin Shop's categories that have something, by name and with the first thing in them, the one shown, and whether the player
     /// chose it. Until then it is the first.
-    aisles: Vec<(u32, String)>,
+    aisles: Vec<(u32, String, i32)>,
     aisle: usize,
     picked: bool,
     asked: HashSet<i32>,
@@ -129,14 +131,17 @@ impl Shop {
         };
         let all = self.changing.iter().chain(self.fixed.iter().filter(|row| !changing.contains(&row.item)));
         let rows: Vec<&Row> = all.filter(sold).collect();
-        let shown: HashSet<u32> = rows.iter().map(|row| row.category).collect();
+        let mut shown = BTreeMap::new();
+        for row in &rows {
+            shown.entry(row.category).or_insert(row.item);
+        }
         let name = |id: &u32| self.names.get(id).and_then(|name| text(*name)).unwrap_or_else(|| "Other things".into());
-        let mut aisles: Vec<_> = shown.iter().map(|id| (*id, name(id))).collect();
+        let mut aisles: Vec<_> = shown.iter().map(|(id, first)| (*id, name(id), *first)).collect();
         aisles.sort_by(|a, b| (&a.1, a.0).cmp(&(&b.1, b.0)));
         // The same shelf stays chosen while others come in around it.
-        let before = self.aisles.get(self.aisle).filter(|_| self.picked).map(|(id, _)| *id);
-        self.aisle = aisles.iter().position(|(id, _)| Some(*id) == before).unwrap_or(0);
-        let aisle = aisles.get(self.aisle).map(|(id, _)| *id);
+        let before = self.aisles.get(self.aisle).filter(|_| self.picked).map(|(id, ..)| *id);
+        self.aisle = aisles.iter().position(|(id, ..)| Some(*id) == before).unwrap_or(0);
+        let aisle = aisles.get(self.aisle).map(|(id, ..)| *id);
         let mine = rows.iter().filter(|row| Some(row.category) == aisle);
         let stock = mine.map(|row| Goods { item: row.item, can_buy: row.can_buy, palette: row.palette }).collect();
         (self.aisles, self.stock, self.arranged) = (aisles, stock, self.items.version);
@@ -162,8 +167,11 @@ impl Shop {
         self.waiting <= 0.0 && self.rest <= 0.0
     }
 
-    fn goods(&mut self, ui: &mut Ui, mut body: Rect) {
+    fn goods(&mut self, ui: &mut Ui, body: Rect) {
         let key = format!("shop.buy.{}", self.aisle);
+        if self.stock.is_empty() {
+            return ui.empty(body, &Icon::Image(PURSE), "There is nothing to buy here now.");
+        }
         ui.list(&key, body, self.stock.len(), ROW, |ui, i, place| {
             let goods = &self.stock[i];
             let what = self.items.definitions.get(&goods.item);
@@ -172,9 +180,6 @@ impl Shop {
                 (self.chosen, self.count, self.tint, self.news) = (Some(goods.item), 1, 0, None);
             }
         });
-        if self.stock.is_empty() {
-            note(ui, &mut body, FAINT, "There is nothing to buy here now.");
-        }
     }
 
     fn mine(&mut self, ui: &mut Ui, body: Rect) {
@@ -182,7 +187,7 @@ impl Shop {
         let stacks = self.items.stacks.values().rev().filter(|stack| stack.at_hand() > 0);
         let ids: Vec<i32> = stacks.map(|stack| stack.id).filter(sells).collect();
         if ids.is_empty() {
-            return ui.text(body, FAINT, "You have nothing that shops take.");
+            return ui.empty(body, &Icon::Image(PURSE), "You have nothing that shops take.");
         }
         ui.list("shop.sell", body, ids.len(), ROW, |ui, i, place| {
             let Some(stack) = self.items.stacks.get(&ids[i]) else { return };
@@ -198,14 +203,14 @@ impl Shop {
 
     fn sold(&mut self, game: &mut Game, ui: &mut Ui, body: Rect) {
         if self.sales.is_empty() {
-            return ui.text(body, FAINT, "What you sell can be bought back here.");
+            return ui.empty(body, &Icon::Image(PURSE), "What you sell can be bought back here.");
         }
         let mut wanted = None;
         ui.list("shop.back", body, self.sales.len(), ROW, |ui, i, place| {
             let sale = &self.sales[self.sales.len() - 1 - i];
             let name = format!("{} x{}", self.items.name(sale.item), sale.count);
             let cost = thousands(sale.price.saturating_mul(sale.count));
-            if ui.item(place, Some(&icon(&self.items, sale.item, 0)), &name, &format!("Buy back for {cost}")) {
+            if ui.item(place, Some(&icon(&self.items, sale.item, 0)), &name, &cost) {
                 wanted = Some((sale.transaction, sale.price.saturating_mul(sale.count)));
             }
         });
@@ -220,14 +225,14 @@ impl Shop {
     }
 
     /// The chosen thing: what it is, how many, and the button that trades it.
-    fn order(&mut self, game: &mut Game, ui: &mut Ui, mut body: Rect, id: i32) {
+    fn order(&mut self, game: &mut Game, ui: &mut Ui, card: &old::Stall, id: i32) {
         let selling = self.tab == 1;
         let item = if selling { self.items.stacks.get(&id).map(|stack| stack.item) } else { Some(id) };
         let Some(what) = item.and_then(|item| self.items.definitions.get(&item)).cloned() else {
-            return ui.text(body.top(ROW), FAINT, "Asking the shop about this...");
+            return ui.empty(card.upper, &Icon::Image(PURSE), "Asking the shop about this...");
         };
         let tint = if selling { self.items.stacks.get(&id).map_or(0, |stack| stack.tint) } else { self.tint };
-        describe(ui, &mut body, &self.items, &what, tint);
+        ui.icon(card.slot.shrink(card.slot.size().x * 0.08), &Icon::item(what.icon, tint, what.icon_tint));
         let each = if selling { what.worth } else { what.price_for(self.items.member) };
         let most = if selling {
             self.items.stacks.get(&id).map_or(0, |stack| stack.at_hand())
@@ -254,52 +259,64 @@ impl Shop {
         } else {
             None
         };
-        let verb = if selling { "Sell" } else { "Buy" };
-        let many = if self.count > 1 { format!(" {}", self.count) } else { String::new() };
-        // The button itself says what is missing: a line of its own would take the room of the colours.
-        let label = if poor && listed {
-            format!("{} coins short", thousands(total - self.items.coins))
-        } else {
-            format!("{verb}{many} for {} coins", thousands(total))
-        };
+        // The price on the ball at the corner of the card.
+        let (mut coin, side) = (card.ball, card.ball.size().y);
+        let coin = coin.top(side * 0.62);
+        ui.icon(Rect::around(coin.center(), Vec2::splat(side * 0.46)), &Icon::file(old::COIN));
+        let price = Rect { min: Vec2::new(card.ball.min.x, card.ball.max.y - side * 0.48), ..card.ball };
+        old::plainly(ui, |ui| ui.line(price, Face::Bold, 14.0, old::INK, &thousands(each), 0.5));
+        let mut foot = card.lower;
+        let trade = foot.bottom(ROW);
         let on = most > 0 && why.is_none() && !poor && self.free();
-        let trade = body.bottom(ROW);
-        if ui.main_if(on, trade, &label) {
+        let verb = if selling { "Sell" } else { "Buy" };
+        let label = if total == each { verb.into() } else { format!("{verb} for {}", thousands(total)) };
+        if old::green(ui, trade, &label, on) {
             let count = self.count;
             game.send(&if selling { shop::sell(self.at(), id, count) } else { shop::buy(self.at(), id, self.tint, count) });
             (self.waiting, self.news) = (PATIENCE_S, None);
         }
-        body.bottom(GAP);
         if most > 1 {
-            let mut row = body.bottom(ROW);
-            body.bottom(GAP);
-            for (label, step) in [("-", -1), ("+", 1), ("+10", 10), ("All", i64::from(most))] {
-                if label == "All" && !selling {
-                    continue;
-                }
-                if ui.button(row.left(ROW), label) {
+            let mut row = foot.bottom(ROW);
+            let steps = [("-", -1), ("+", 1), ("+10", 10), ("All", i64::from(most))];
+            let steps = &steps[..if selling { 4 } else { 3 }];
+            let wide = ((row.size().x - 32.0) / steps.len() as f32).clamp(34.0, 56.0);
+            for (i, (label, step)) in steps.iter().enumerate() {
+                if ui.button(row.left(wide).shrink(1.0), label) {
                     self.count = (i64::from(self.count) + step).clamp(1, i64::from(most)) as u32;
                 }
-                row.left(4.0);
-            }
-            // On the smallest phones only the button says how many.
-            if row.size().x > 34.0 {
-                ui.line(row, Face::Bold, 16.0, WHITE, &format!("x{}", self.count), 0.5);
+                if i == 0 {
+                    ui.line(row.left(32.0), Face::Bold, 15.0, WHITE, &self.count.to_string(), 0.5);
+                }
             }
         }
-        // It can be bought, but not worn.
-        let warn = || self.items.cannot_wear(what.id).filter(|_| !selling && what.slot != 0);
-        if let Some(why) = why.or_else(warn) {
-            note(ui, &mut body, GOLD, &why);
+        let mut body = card.upper.shrink(5.0);
+        let name = self.items.name(what.id);
+        for line in ui.hud.wrap(Face::Title, 15.5, &name, body.size().x).iter().take(2) {
+            ui.line(body.top(18.0), Face::Title, 15.5, bag::rarity(&what), line, 0.5);
         }
-        let room = body.size().y >= 40.0 + CELL;
-        if self.items.owned(what.id) > 0 && !selling && room {
-            ui.text(body.bottom(20.0), FAINT, &format!("You have {}.", self.items.owned(what.id)));
+        body.top(2.0);
+        // What stops the player comes before what the thing is.
+        let short = (poor && listed).then(|| format!("You need {} more coins.", thousands(total - self.items.coins)));
+        let warn = self.items.cannot_wear(what.id).filter(|_| !selling && what.slot != 0);
+        let mut lines: Vec<_> = why.or(short).or(warn).map(|why| (GOLD, why)).into_iter().collect();
+        lines.extend(bag::facts(&what).map(|facts| (WHITE, facts)));
+        let owned = self.items.owned(what.id);
+        if owned > 0 && !selling {
+            lines.push((WHITE, format!("You have {owned}.")));
         }
         if !selling {
             self.colors(game, ui, &mut body, &what);
         }
-        words(ui, "shop.words", body, &what);
+        lines.extend(text(what.description).map(|words| (FAINT, words)));
+        let wide = body.size().x - 8.0;
+        let high = lines.iter().map(|(_, line)| ui.measure(wide, line) + 3.0).sum();
+        ui.soft = old::DEEP;
+        ui.scroll("shop.words", body, high, |ui, mut content| {
+            for (color, line) in &lines {
+                let high = ui.measure(wide, line) + 3.0;
+                ui.paragraph(content.top(high), *color, line);
+            }
+        });
     }
 
     /// The colours it can be bought in, with its own as the first. They take the place of the
@@ -314,7 +331,7 @@ impl Shop {
         if tints.len() == 1 {
             return;
         }
-        ui.text(body.top(20.0), FAINT, "Choose a colour");
+        ui.text(body.top(18.0), FAINT, "Choose a colour");
         let across = (body.size().x / CELL).floor().max(1.0);
         let high = (tints.len() as f32 / across).ceil() * CELL;
         let both = body.size().y > high + 60.0;
@@ -332,16 +349,6 @@ impl Shop {
         });
     }
 
-    /// The names of the Coin Shop's shelves.
-    fn shelves(&mut self, ui: &mut Ui, body: Rect) -> bool {
-        let before = self.aisle;
-        ui.list("shop.aisles", body, self.aisles.len(), ROW, |ui, i, place| {
-            if ui.choice(place, None, &self.aisles[i].1, "", i == before) {
-                (self.aisle, self.picked) = (i, true);
-            }
-        });
-        self.aisle != before
-    }
 }
 
 impl Feature for Shop {
@@ -439,8 +446,7 @@ impl Feature for Shop {
     }
 
     fn menu(&self) -> Option<Entry> {
-        // `ui_coin_icon_big`.
-        Some(Entry { label: "Coin Shop", icon: Icon::Image(952), screen: "coins" })
+        Some(Entry { label: "Coin Shop", icon: Icon::Image(PURSE), screen: "coins" })
     }
 
     fn screen(&mut self, game: &mut Game, screen: &'static str, ui: &mut Ui) {
@@ -457,8 +463,20 @@ impl Feature for Shop {
         }
         let npc = self.merchant.and_then(|merchant| game.person(merchant.guid)).map(|person| person.actor.name.clone());
         let title = npc.unwrap_or_else(|| if self.merchant.is_some() { "Shop".into() } else { "Coin Shop".into() });
-        let (mut body, free, back) = side_window(ui, &title, self.items.coins);
-        if back {
+        let buys = self.merchant.is_none() || self.tab == 0;
+        let worn = self.chosen.filter(|_| buys).and_then(|id| self.items.definitions.get(&id));
+        let fits = |what: &&Definition| what.fits(self.items.gender) && !self.items.lacks_model(what.id);
+        let worn = worn.filter(fits).filter(|what| what.worn_look(0).is_some()).cloned();
+        self.figure.try_on(game, worn.as_ref().map(|what| (what, self.tint)));
+        ui.cover(Rect { min: Vec2::ZERO, max: ui.screen.size });
+        let (frame, free) = old::place(ui, worn.is_some());
+        if worn.is_some() {
+            self.figure.show(game, ui, free);
+        } else {
+            game.unshoot();
+        }
+        let (mut body, card, closed) = old::stall(ui, frame, &title, &thousands(self.items.coins));
+        if closed {
             game.close(MAIN);
         }
         if self.merchant.is_some() {
@@ -467,40 +485,18 @@ impl Feature for Shop {
             if self.tab != tab {
                 (self.chosen, self.news) = (None, None);
             }
-            body.top(GAP);
+            body.top(4.0);
         } else {
-            // The server takes things back only while a shopkeeper's own shop is open.
-            note(ui, &mut body, FAINT, "To sell your things, visit a shopkeeper in the world.");
+            // Each shelf has the picture of its first thing.
+            let picture = |(_, _, first): &(u32, String, i32)| icon(&self.items, *first, 0);
+            let shelves: Vec<_> = self.aisles.iter().map(|aisle| (picture(aisle), aisle.1.as_str())).collect();
+            if old::choose(ui, &mut body, "shop.aisles", &shelves, worn.is_some(), &mut self.aisle) {
+                (self.picked, self.chosen) = (true, None);
+                self.arrange();
+            }
         }
         if let Some((news, good)) = &self.news {
             note(ui, &mut body, if *good { [0.6, 1.0, 0.6, 1.0] } else { GOLD }, news);
-        }
-        let worn = self.chosen.filter(|_| self.tab == 0).and_then(|id| self.items.definitions.get(&id));
-        let fits = |what: &&Definition| what.fits(self.items.gender) && !self.items.lacks_model(what.id);
-        let worn = worn.filter(fits).filter(|what| what.worn_look(0).is_some()).cloned();
-        self.figure.try_on(game, worn.as_ref().map(|what| (what, self.tint)));
-        let shelves = self.merchant.is_none() && self.tab == 0;
-        if worn.is_some() {
-            let mut free = free;
-            if shelves {
-                let mut foot = free.overlap(&ui.safe());
-                if ui.button(foot.bottom(ROW).left(130.0), "Shelves") {
-                    self.chosen = None;
-                }
-                free.bottom(ui.screen.size.y - foot.max.y);
-            }
-            self.figure.show(game, ui, free);
-        } else {
-            game.unshoot();
-        }
-        if shelves && worn.is_none() {
-            let mut place = free.overlap(&ui.safe());
-            place.max.x -= GAP;
-            ui.panel(place);
-            if self.shelves(ui, look::inside(place)) {
-                self.chosen = None;
-                self.arrange();
-            }
         }
         if self.merchant.is_none() {
             self.ask_ahead(game);
@@ -508,11 +504,15 @@ impl Feature for Shop {
                 self.arrange();
             }
         }
-        if let Some(id) = self.chosen.filter(|_| self.tab < 2) {
-            let side = body.right(body.size().x * 0.5);
-            body.right(GAP);
-            self.order(game, ui, side, id);
+        match self.chosen.filter(|_| self.tab < 2) {
+            Some(id) => self.order(game, ui, &card, id),
+            // The server takes things back only while a shopkeeper's own shop is open.
+            None if self.merchant.is_none() => {
+                ui.empty(card.upper, &Icon::Image(PURSE), "To sell your things, visit a shopkeeper in the world.");
+            }
+            None => ui.empty(card.upper, &Icon::Image(PURSE), "Choose something."),
         }
+        let body = old::sheet(ui, body, "Name", "Price");
         match self.tab {
             0 => self.goods(ui, body),
             1 => self.mine(ui, body),

@@ -1,17 +1,17 @@
 //! Talking to an NPC: the menu a click opens and the dialogue that follows, in a panel that lets the
 //! player walk away.
 use crate::{
-    classic::{self, Glass},
+    classic::{self, Glass, window as old},
     cast::Person,
     feature::{Action, Desk, Feature, Game, Open},
     features::games::ways::Names,
     fonts::Face,
-    hud::{GOLD, Rect, WHITE},
+    hud::{GOLD, Rect},
     icons::Icon,
     pad::Button,
     input::{Disc, Mode},
     stage::{On, Shape},
-    ui::{GAP, ROW, Ui},
+    ui::{ROW, Ui},
     worlds,
 };
 use freerealms_net::{
@@ -448,32 +448,47 @@ impl Feature for Talk {
     }
 
     fn screen(&mut self, game: &mut Game, _: &'static str, ui: &mut Ui) {
-        const PAD: f32 = 14.0;
-        const TITLE: f32 = 28.0;
+        /// A line of the name, and what the bubble's rims take at both sides, above and below.
+        const TITLE: f32 = 24.0;
+        const RIMS: Vec2 = Vec2::new(51.0, 18.0);
+        const OVER: f32 = 8.0;
         let Some((with, panel)) = &self.open else { return };
+        ui.cover(Rect { min: Vec2::ZERO, max: ui.screen.size });
         let safe = ui.safe();
         let wide = safe.size().x.min(560.0);
-        let words = ui.measure(wide - 2.0 * PAD - 8.0, &panel.text);
+        let words = ui.measure(wide - RIMS.x - 8.0, &panel.text);
         let Some(((goodbye, end), others)) = panel.answers.split_last() else { return };
-        let buttons = others.len() as f32 * (ROW + GAP);
-        let high = (words + buttons + TITLE + 2.0 * PAD + GAP + ROW).min(safe.size().y);
-        let frame = Rect::around(safe.center(), Vec2::new(wide, high));
-        ui.panel(frame);
-        let mut body = frame.shrink(PAD);
-        ui.line(body.top(TITLE), Face::Title, 20.0, GOLD, &panel.title, 0.0);
+        let rows = others.len() as f32 * ROW;
+        let lower = rows + ROW + 48.0;
+        let upper = words + TITLE + RIMS.y + OVER;
+        // Where both do not fit, the words keep a few lines and the answers two rows; both can be scrolled.
+        let room = safe.size().y;
+        let least = upper.min(TITLE + RIMS.y + OVER + 60.0);
+        let lower = lower.min((room - least).max(2.0 * ROW + 48.0));
+        let upper = upper.min(room - lower + OVER);
+        let mut frame = Rect::around(safe.center(), Vec2::new(wide, upper + lower - OVER));
+        let said = Rect { max: Vec2::new(frame.max.x, frame.min.y + upper), ..frame };
+        let mut body = old::bubble(ui, said);
+        body.max.y -= OVER;
+        old::plainly(ui, |ui| {
+            ui.line(body.top(TITLE), Face::Title, 19.0, old::INK, &panel.title, 0.0);
+            ui.soft = [0.91, 0.93, 0.92, 1.0];
+            ui.scroll("talk", body, words, |ui, content| _ = ui.paragraph(content, old::INK, &panel.text));
+        });
+        frame.min.y = said.max.y - OVER;
+        // As wide as the longest answer needs, a little to the left as in the original.
+        let most = panel.answers.iter().map(|(label, _)| ui.hud.width(Face::Title, 18.0, label)).fold(0.0, f32::max);
+        let blue = frame.left((most + 74.0).clamp(260.0, wide - 30.0));
+        let mut body = old::answers(ui, blue);
         let mut chosen = None;
-        if ui.button(body.bottom(ROW), goodbye) {
+        if old::answer(ui, body.bottom(ROW), goodbye, true) {
             chosen = Some((*with, end.clone()));
         }
-        body.bottom(GAP);
-        // What does not fit is scrolled, the other answers with it.
-        ui.scroll("talk", body, words + buttons, |ui, mut content| {
-            ui.paragraph(content.top(words), WHITE, &panel.text);
-            for (label, answer) in others {
-                content.top(GAP);
-                if ui.button_if(*answer != Answer::Undrawn, content.top(ROW), label) {
-                    chosen = Some((*with, answer.clone()));
-                }
+        ui.soft = [0.36, 0.52, 0.68, 1.0];
+        ui.list("talk.answers", body, others.len(), ROW, |ui, i, row| {
+            let (label, answer) = &others[i];
+            if old::answer(ui, row, label, *answer != Answer::Undrawn) {
+                chosen = Some((*with, answer.clone()));
             }
         });
         let Some((with, answer)) = chosen else { return };
