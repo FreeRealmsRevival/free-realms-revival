@@ -607,7 +607,8 @@ fn journal_requests_route_through_the_npc_quest_engine() {
     let state = |game: &Gameplay| game.npc_quests.as_ref().unwrap().state().clone();
 
     assert_eq!(state(&game).selected_quest_id, None);
-    assert_eq!(read_journal(&mut game), [fill.clone(), button.clone()], "nothing tracked: the first active quest");
+    // Nothing was chosen, so there is no pin and the button would lead nowhere.
+    assert_eq!(read_journal(&mut game), [fill.clone()], "nothing tracked: the first active quest");
 
     // 47/12 selects the owned active quest and the state is marked for saving.
     let mut select = vec![47, 0, 12];

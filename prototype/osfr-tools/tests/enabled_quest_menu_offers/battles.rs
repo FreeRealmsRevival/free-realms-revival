@@ -946,7 +946,7 @@ fn lost_student_abandon_restores_the_home_student_and_closes_the_search() {
     let details = card.replies.iter().find(|p| p.starts_with(&[41, 0, 114, 0])).unwrap();
     let go = send(&mut other, &fork, &quest_battle::battle::go(details), 1200);
     assert!(go.zoning.is_none());
-    assert!(npc_quest_chain::said(&go, "isn't available"));
+    assert!(npc_quest_chain::said(&go, "can't play this battle"));
     assert_eq!(counts(&other, 3160014), [1, 1, 0, 0, 0, 0, 0]);
     seed_quest(&mut state, 3160015, QuestStatus::Active, &[1, 0, 0, 0]);
     let mut game = fixture.game(Some(state));
