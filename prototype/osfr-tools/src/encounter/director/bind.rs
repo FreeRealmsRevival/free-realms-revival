@@ -588,7 +588,6 @@ impl EncounterEngine {
             return;
         }
         let saved = run.save();
-        let grown = self.grown_percent(run);
         if self.fight_state.saved.as_ref() == Some(&saved) {
             return;
         }
@@ -597,7 +596,6 @@ impl EncounterEngine {
         {
             active.run_save = Some(Box::new(RunSave {
                 run: value,
-                grown,
                 paid: self.fight_state.seen.paid,
             }));
             out.changed = true;

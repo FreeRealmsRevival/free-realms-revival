@@ -689,36 +689,18 @@ fn a_battle_grows_with_the_highest_level_and_hits_each_player_by_their_own() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+/// No battle of its own file outlasts a login, so its grown enemies never have to fit a save.
 #[test]
-fn a_grown_battle_comes_back_from_its_save_with_the_same_wounds() {
-    let mut fight = growing();
-    fight["kinds"]["grunt"]["max_health"] = json!(1000); // one blow must not be enough
-    let (dir, mut engine) = engine_with(&[fight]);
-    let at = [9., 0., 0.];
-    let first = |engine: &EncounterEngine| {
-        // The chief still sleeps.
-        engine.state().active.as_ref().unwrap().enemies.iter().find(|enemy| !enemy.dormant).unwrap().clone()
-    };
+fn a_login_leaves_a_grown_battle_and_goes_back_to_its_beginning() {
+    let (dir, mut engine) = engine_with(&[growing()]);
     engine.set_player_job(BRAWLER, 20);
     engine.begin(ID, home(), BRAWLER).unwrap();
     engine.on_zone_ready(BRAWLER, 1_000).unwrap();
-    for now in [1_100, 1_200, 1_300] {
-        engine.tick(at, BRAWLER, now).unwrap();
-    }
-    let full = first(&engine).health;
-    engine.attack(first(&engine).guid, at, BRAWLER, 0, 1_400).unwrap();
-    engine.tick(at, BRAWLER, 1_500).unwrap();
-    let hurt = first(&engine).health;
-    assert!(full > 300 && 0 < hurt && hurt < full, "{hurt} of {full}");
-
+    engine.tick([9., 0., 0.], BRAWLER, 1_100).unwrap();
     let saved = serde_json::to_value(engine.state()).unwrap();
     let mut back = EncounterEngine::load(&dir, Some(serde_json::from_value(saved).unwrap())).unwrap();
-    back.set_player_job(BRAWLER, 20);
-    back.on_zone_ready(BRAWLER, 5_000).unwrap();
-    for now in [5_100, 5_200, 5_300] {
-        back.tick([0., 0., -80.], BRAWLER, now).unwrap();
-    }
-    assert!(first(&back).health.abs_diff(hurt) <= 4, "{} after {hurt}", first(&back).health);
+    assert!(back.state().active.is_none());
+    assert_eq!(back.take_dropped_return().unwrap().position, home().position);
     let _ = std::fs::remove_dir_all(dir);
 }
 

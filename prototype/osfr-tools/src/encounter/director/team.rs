@@ -420,12 +420,6 @@ impl Run {
 }
 
 impl EncounterEngine {
-    /// How much more health than its file says this run's enemies have for the level, in percent.
-    pub(super) fn grown_percent(&self, run: &Run) -> u32 {
-        let own = run.def.level();
-        (100.0 * self.scale.tier_factor(run.bind.team.level.max(own)) / self.scale.tier_factor(own)).round() as u32
-    }
-
     fn my_guid(&self) -> u64 {
         self.arena.acting.unwrap_or_else(|| self.solo_guid())
     }
@@ -744,8 +738,6 @@ impl EncounterEngine {
             }
         }
         self.run.row = Some(Arc::new(row));
-        // Saved wounds are in this strength, so the save has to name it.
-        self.fight_state.saved = None;
         out.changed = true;
     }
 
