@@ -1,22 +1,30 @@
 //! A copy of the player's own world and its keys before every update, in `server/auto-backup-<date>` (`savesync`
 //! makes, lists and restores it). Where a newer server cannot be undone, it keeps a copy of its own at its first
 //! start: `server/world-from-<version>-<date>`, which nothing here changes.
-use crate::{auth, local, platform};
+use crate::{auth, bring, local, platform};
 use savesync::World;
 use std::{
     fs,
     io::{self, Write},
     path::{Path, PathBuf},
 };
+use zeroize::Zeroizing;
 
 /// (R) A played world is under 1 MB, so these take no room worth speaking of.
 const KEPT: usize = 5;
 const PROFILE: &str = "local-realm";
 /// In the profile of the own world: this computer's login, and what friends and the list know this server by.
-const PROFILE_FILES: [&str; 4] = ["profile.json", "key.ed25519", "realm/server.id", "realm/listing.key"];
+const PROFILE_FILES: [&str; 4] = ["profile.json", KEY, "realm/server.id", "realm/listing.key"];
+const KEY: &str = "key.ed25519";
 
 /// Before an update. The error says in the player's words why there is no copy, and then nothing may be updated.
 pub fn before_update(root: &Path) -> Result<(), String> {
+    // Each copy has them again, so the last good ones never go with an old copy.
+    if bring::has_world(root)
+        && let Ok(profile) = auth::ensure_profile_directory(PROFILE)
+    {
+        bring_lost_keys(root, &profile);
+    }
     keep(root, auth::profile_directory(PROFILE).ok().as_deref())
 }
 
@@ -36,33 +44,70 @@ fn keep(root: &Path, profile: Option<&Path>) -> Result<(), String> {
     Ok(())
 }
 
-/// The key files that are lost come back from the newest copy; none that is here is touched. Without them nobody
-/// could log in to the world that is here, and friends would not know this server again.
+/// Each key file that is lost comes back from the newest copy that has the right one; none that is here is touched.
+/// Without them nobody could log in to the world that is here, and friends would not know this server again. Copies of
+/// an earlier login may be here too. A wrong key is worse than none, as it would keep the right one away.
 pub fn bring_lost_keys(root: &Path, profile: &Path) {
-    for (from, name) in savesync::kept_keys(&root.join("server")) {
-        let Some(name) = name.strip_prefix("profile/").filter(|name| PROFILE_FILES.contains(name)) else { continue };
+    let known = known_keys(root);
+    let has_key = |copy: &Path| {
+        let key = filled(&copy.join(KEY)).and_then(|seed| auth::public_half(&seed));
+        key.is_some_and(|key| known.is_empty() || known.contains(&key))
+    };
+    let copies = savesync::kept_keys(&root.join("server")).into_iter().map(|keys| keys.join("profile"));
+    let copies: Vec<(PathBuf, Vec<u8>)> = copies.filter_map(|copy| server_of(&copy).ok()?.map(|server| (copy, server))).collect();
+    let Ok(here) = server_of(profile) else {
+        return log::warn!("the login here is for another server than the one here, so no key file comes back");
+    };
+    let key_here = filled(&profile.join(KEY)).is_some();
+    let Some(server) = here.or_else(|| copies.iter().find(|(copy, _)| key_here || has_key(copy)).map(|(_, server)| server.clone())) else { return };
+    for name in PROFILE_FILES {
         let to = profile.join(name);
-        if fs::metadata(&to).is_ok_and(|file| file.len() > 0) {
+        if filled(&to).is_some() {
             continue;
         }
-        match bring_back(&from, &to) {
-            Ok(()) => log::info!("{name} came back from the last copy of the world"),
-            Err(error) => log::warn!("{name} could not come back: {error}"),
+        let mut with = copies.iter().filter(|(copy, _)| filled(&copy.join(name)).is_some()).peekable();
+        if with.peek().is_none() {
+            continue;
+        }
+        match with.find(|(copy, its)| *its == server && (name != KEY || has_key(copy))) {
+            Some((copy, _)) => match bring_back(&copy.join(name), &to) {
+                Ok(()) => log::info!("{name} came back from {}", copy.display()),
+                Err(error) => log::warn!("{name} could not come back: {error}"),
+            },
+            None => log::warn!("{name} is lost, and only copies of another login have one"),
         }
     }
 }
 
+/// What is in the file. `None`: it is lost, or empty.
+fn filled(file: &Path) -> Option<Zeroizing<Vec<u8>>> {
+    fs::read(file).ok().filter(|bytes| !bytes.is_empty()).map(Zeroizing::new)
+}
+
+/// The server that the login in this folder is for, which is the one whose id is beside it. An error if it is not.
+fn server_of(profile: &Path) -> Result<Option<Vec<u8>>, ()> {
+    let login = filled(&profile.join("profile.json")).and_then(|bytes| serde_json::from_slice::<auth::Profile>(&bytes).ok());
+    let login = login.map(|login| login.server_identity.to_vec());
+    let id = filled(&profile.join("realm/server.id")).map(|id| id.to_vec());
+    if login.is_some() && id.is_some() && login != id { Err(()) } else { Ok(login.or(id)) }
+}
+
+/// The keys that may log in to the world that is here. None, if it cannot say.
+fn known_keys(root: &Path) -> Vec<[u8; 32]> {
+    let store = fs::read(local::LocalSettings::packaged(root).account_store()).ok();
+    let store: serde_json::Value = store.and_then(|bytes| serde_json::from_slice(&bytes).ok()).unwrap_or_default();
+    let lists = store["store"]["public_keys"].as_object().into_iter().flat_map(|all| all.values());
+    lists.filter_map(|keys| keys.as_array()).flatten().filter_map(|key| serde_json::from_value(key.clone()).ok()).collect()
+}
+
 /// Whole or not at all, and never over a file with something in it.
 fn bring_back(from: &Path, to: &Path) -> io::Result<()> {
-    let bytes = zeroize::Zeroizing::new(fs::read(from)?);
-    if bytes.is_empty() {
-        return Err(io::Error::other("the copy is empty too"));
-    }
+    let bytes = Zeroizing::new(fs::read(from)?);
     if fs::symlink_metadata(to).is_ok_and(|file| file.is_file() && file.len() == 0) {
         fs::remove_file(to)?;
     }
     // A login with the folder's permissions, as a plain copy has on Windows, is refused at every start.
-    if to.ends_with("profile.json") || to.ends_with("key.ed25519") {
+    if to.ends_with("profile.json") || to.ends_with(KEY) {
         return auth::write_private(to, &bytes).map_err(io::Error::other);
     }
     to.parent().map_or(Ok(()), fs::create_dir_all)?;

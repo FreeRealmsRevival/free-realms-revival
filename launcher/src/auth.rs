@@ -347,14 +347,12 @@ fn read_key(id: &str) -> Result<Zeroizing<Vec<u8>>, AuthError> {
 }
 
 pub fn print_public_key(id: &str) -> Result<String, AuthError> {
-    let seed = read_key(id)?;
-    let seed: &[u8; 32] = seed
-        .as_slice()
-        .try_into()
-        .map_err(|_| AuthError::KeyStorage)?;
-    Ok(hex(&SigningKey::from_bytes(seed)
-        .verifying_key()
-        .to_bytes()))
+    public_half(&read_key(id)?).map(|key| hex(&key)).ok_or(AuthError::KeyStorage)
+}
+
+/// Of the 32 bytes in a key file. `None`: it is damaged.
+pub(crate) fn public_half(seed: &[u8]) -> Option<[u8; 32]> {
+    Some(SigningKey::from_bytes(seed.try_into().ok()?).verifying_key().to_bytes())
 }
 
 pub(crate) fn hex(bytes: &[u8]) -> String {

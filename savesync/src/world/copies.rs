@@ -153,14 +153,9 @@ pub fn by_age(one: Vec<Copied>, other: Vec<Copied>) -> Vec<Copied> {
     .collect()
 }
 
-/// The key files of the newest copy made here that has any: each with its name.
-pub fn kept_keys(root: &Path) -> Vec<(PathBuf, String)> {
-    let all = automatic(root).unwrap_or_default().into_iter().map(|(_, folder)| {
-        let mut files = Vec::new();
-        let _ = everything(&folder.join("keys"), "", 0, &mut files);
-        files.into_iter().map(|(from, name)| (from, name.trim_start_matches('/').to_owned())).collect::<Vec<_>>()
-    });
-    all.into_iter().find(|files| !files.is_empty()).unwrap_or_default()
+/// The key files of each copy made here, the newest first: folders with the names that [`World::keep_copy`] was given.
+pub fn kept_keys(root: &Path) -> Vec<PathBuf> {
+    automatic(root).unwrap_or_default().into_iter().map(|(_, folder)| folder.join("keys")).collect()
 }
 
 /// The folders in `root` itself, without links.
@@ -300,7 +295,7 @@ mod tests {
         assert!(!first.join("state/characters/.osfr-gateway.lock").exists());
         #[cfg(unix)]
         assert_eq!(std::os::unix::fs::PermissionsExt::mode(&fs::metadata(&first).unwrap().permissions()) & 0o777, 0o700);
-        assert_eq!(kept_keys(&root), [(first.join("keys/login/key"), "login/key".to_owned())]);
+        assert_eq!(kept_keys(&root), [first.join("keys")]);
         assert_eq!((keep(), names(&root).len()), (first.clone(), 4), "the same world is not copied twice, and the cut off one is gone");
         // The player's copy of a copy has the mark of the other one.
         fs::create_dir_all(root.join("auto-backup-copy/state")).unwrap();

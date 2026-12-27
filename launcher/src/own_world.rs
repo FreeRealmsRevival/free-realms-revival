@@ -540,6 +540,40 @@ mod login_tests {
             fs::remove_file(&id).unwrap();
             same();
             assert_eq!(fs::read(&id).unwrap(), before);
+            // Lost before a backup: it is back before the copy is made, so it never goes with the oldest ones.
+            let backup = |n: u32| {
+                fs::write(home.join("server/state/identity.accounts.json"), n.to_string()).unwrap();
+                osfr_launcher::world_backup::before_update(&home).unwrap();
+            };
+            for n in 0..7 {
+                fs::remove_file(&key).unwrap();
+                backup(n);
+                assert_eq!(fs::metadata(&key).unwrap().len(), 32);
+            }
+            // The newest copy has neither, as one of an older launcher can.
+            let newest = savesync::kept_keys(&home.join("server"))[0].join("profile");
+            for (file, name) in [(&key, "key.ed25519"), (&id, "realm/server.id")] {
+                fs::remove_file(newest.join(name)).unwrap();
+                fs::remove_file(file).unwrap();
+                same();
+            }
+            assert_eq!(fs::read(&id).unwrap(), before);
+            // Copies of an earlier login: this one is for another server, or the world knows another key.
+            let mine = fs::read(&login).unwrap();
+            let other = auth::Profile { server_identity: [9; 32], ..auth::load_profile(LOCAL_PROFILE).unwrap() };
+            let other = serde_json::to_vec(&other).unwrap();
+            let store = home.join("server/state/identity.accounts.json");
+            let knows = |key: [u8; 32]| serde_json::json!({"store": {"public_keys": {"1": [key]}}}).to_string();
+            fs::remove_file(&key).unwrap();
+            for (login_here, id_here, world) in [(&other, &vec![9; 32], knows(own.key)), (&mine, &before, knows([9; 32]))] {
+                fs::write(&login, login_here).unwrap();
+                fs::write(&id, id_here).unwrap();
+                fs::write(&store, world).unwrap();
+                assert!(Own::of(&home).is_err() && !key.exists());
+                assert!(fs::read(&login).unwrap() == *login_here && fs::read(&id).unwrap() == *id_here);
+            }
+            fs::write(&store, knows(own.key)).unwrap();
+            same();
             // What is left beside a file of a start that was ended is no obstacle.
             fs::remove_dir_all(home.join("server/state")).unwrap();
             for file in [&login, &key] {
