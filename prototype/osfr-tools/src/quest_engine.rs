@@ -2110,18 +2110,7 @@ impl QuestEngine {
             return Ok(packet);
         }
 
-        let mut bytes = header49(13);
-        put_end_screen_ids(
-            &mut bytes,
-            quest_id
-                .try_into()
-                .map_err(|_| invalid("quest id exceeds i32"))?,
-            actor_id,
-            self.end_text_string_id(quest_id).unwrap_or(0),
-        );
-        bytes.extend(encode_quest_reward_bundle(&reward)?);
-        bytes.extend(0.0f32.to_le_bytes());
-        Ok(bytes)
+        end_screen_packet(quest_id, actor_id, self.end_text_string_id(quest_id).unwrap_or(0), &reward)
     }
 
     /// Login journal order required by the client: 209/1 definitions, then 209/2 set.
@@ -5027,7 +5016,22 @@ fn denied(reason: QuestDenial) -> QuestOutcome {
     }
 }
 
-fn encode_quest_reward_bundle(reward: &RewardGrant) -> io::Result<Vec<u8>> {
+/// 49/13 with a reward to show.
+pub(crate) fn end_screen_packet(
+    quest_id: u32,
+    actor_id: u64,
+    text_id: u32,
+    reward: &RewardGrant,
+) -> io::Result<Vec<u8>> {
+    let quest_id = quest_id.try_into().map_err(|_| invalid("quest id exceeds i32"))?;
+    let mut bytes = header49(13);
+    put_end_screen_ids(&mut bytes, quest_id, actor_id, text_id);
+    bytes.extend(encode_quest_reward_bundle(reward)?);
+    bytes.extend(0.0f32.to_le_bytes());
+    Ok(bytes)
+}
+
+pub(crate) fn encode_quest_reward_bundle(reward: &RewardGrant) -> io::Result<Vec<u8>> {
     let stars = reward.job_xp.values().try_fold(0u32, |total, amount| {
         total
             .checked_add(*amount)

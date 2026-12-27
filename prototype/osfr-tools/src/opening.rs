@@ -227,6 +227,24 @@ pub struct OpeningEngine {
     selected_profile: Option<i32>,
 }
 
+/// The offer (49/1) or end screen (49/13) a person of the campaign opens when talked to.
+#[derive(Clone, Debug)]
+pub struct OpeningWindow {
+    pub quest_id: u32,
+    pub actor: u64,
+    pub ends: bool,
+    /// What the person says in it.
+    pub text_id: u32,
+    pub title_id: u32,
+    pub description_id: u32,
+    pub reward: OpeningReward,
+}
+
+/// Hero's Journal has only the makers' test lines ("It's time to slay the dragon...") where the
+/// others have an offer and an end line, and Talk to Captain Sunspark has none. So the original
+/// opened no window for them (R).
+const UNSPOKEN_TITLES: [u32; 2] = [4419559, 5100609];
+
 /// One objective for the player. The content's own wording is a worker's note in places, and saves
 /// hold its hash, so it is put right here.
 pub fn goal_line(goal: &OpeningObjective, count: u32) -> String {
@@ -550,6 +568,38 @@ impl OpeningEngine {
         }
         let accepted = self.state.stages[&self.active_stage()?.id].accepted;
         Some(if accepted { QuestMarker::TurnIn } else { QuestMarker::Available })
+    }
+
+    /// The window talking to this person opens now. The client's texts lie together: the offer
+    /// line one below the title, the end line two above it (`scripts/quest_text_backfill.py`).
+    pub fn window(&self, actor: u64) -> Option<OpeningWindow> {
+        let stage = self.active_stage().filter(|s| !UNSPOKEN_TITLES.contains(&s.title_id))?;
+        let progress = self.state.stages.get(&stage.id)?;
+        let ends = progress.accepted;
+        let ready = if ends {
+            let mut open = (stage.objectives.iter().zip(&progress.counts)).filter(|(goal, n)| **n < goal.required);
+            stage.turnin_guid == actor
+                && open.all(|(goal, _)| {
+                    matches!(goal.trigger, OpeningTrigger::Talk { actor_guid } if actor_guid == actor)
+                })
+        } else {
+            stage.giver_guid == actor
+        };
+        (ready && self.near_actor(actor)).then(|| OpeningWindow {
+            quest_id: stage.id,
+            actor,
+            ends,
+            text_id: if ends { stage.title_id + 2 } else { stage.title_id.saturating_sub(1) },
+            title_id: stage.title_id,
+            description_id: stage.description_id,
+            reward: stage.reward.clone(),
+        })
+    }
+
+    /// The same window, found by the quest an answer names.
+    pub fn window_of(&self, quest_id: u32) -> Option<OpeningWindow> {
+        let stage = self.active_stage().filter(|stage| stage.id == quest_id)?;
+        [stage.giver_guid, stage.turnin_guid].into_iter().find_map(|actor| self.window(actor))
     }
 
     /// Grows with every step of the story, so a view that drew markers knows they are old.
