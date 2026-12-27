@@ -8,8 +8,11 @@
 //!   move <x> <y> <z> [dx dy dz] 125 position update (direction defaults to 0 0 1)
 //!   attack                      36/10 basic ability: bar 1, slot 0, target 0, guid 1
 //!   ability <slot> [guid]       36/10 on bar 1 with target type 0 (guid defaults to 1)
-//!   group-invite <guid>        40/1 ask a player into the group
+//!   group-invite <First Last>   40/1 ask a character into the group
 //!   group-join [ms]             wait for such an invitation and accept it (40/4)
+//!   battle <guid>               click a battle's starter or door (26/8), press Go on its card (41/108)
+//!   battle-join [ms]            wait for a battle invitation (41/102) and accept it (41/103)
+//!   loaded                      a new zone is loaded: 13 ready, 10 loaded
 //!   raw <hex>                   send an arbitrary tunnelled (outer 5) inner message
 //!   expect <family> [sub] [ms]  wait for a server message; fails after the timeout
 //!   expect-text <text>          wait for a server message whose bytes contain <text>
@@ -18,7 +21,9 @@
 use ed25519_dalek::{Signer, SigningKey};
 use osfr_tools::{
     account_store::AccountStore,
-    chat, login,
+    chat,
+    encounter_invite::{Reply, encode_reply},
+    login,
     login_auth::{login_handle_hash, signing_message},
     session::decode_controls,
     soe::{
@@ -48,8 +53,11 @@ pub enum Step {
         slot: i32,
         guid: u64,
     },
-    GroupInvite(u64),
+    GroupInvite(String),
     GroupJoin(Option<u64>),
+    Battle(u64),
+    BattleJoin(Option<u64>),
+    Loaded,
     Raw(Vec<u8>),
     Expect {
         family: u16,
@@ -97,11 +105,14 @@ pub fn parse_step(line: &str) -> Result<Option<Step>, String> {
                 .map_err(|_| format!("`{line}`: bad guid"))?
                 .unwrap_or(1),
         },
-        "group-invite" if args.len() == 1 => Step::GroupInvite(
-            args[0]
-                .parse()
-                .map_err(|_| format!("`{line}`: bad guid"))?,
-        ),
+        "group-invite" if args.len() == 2 => Step::GroupInvite(rest.to_owned()),
+        "battle" if args.len() == 1 => {
+            Step::Battle(args[0].parse().map_err(|_| format!("`{line}`: bad guid"))?)
+        }
+        "battle-join" if args.len() <= 1 => {
+            Step::BattleJoin(args.first().map(|a| num(a).map(|v| v as u64)).transpose()?)
+        }
+        "loaded" if args.is_empty() => Step::Loaded,
         "group-join" if args.len() <= 1 => {
             Step::GroupJoin(args.first().map(|a| num(a).map(|v| v as u64)).transpose()?)
         }
@@ -176,15 +187,23 @@ pub fn ability_request(slot: i32, guid: u64) -> Vec<u8> {
     out
 }
 
-/// The client's 40/1: two people with empty names (the server goes by the guids), then six dwords.
-pub fn group_invite(from: u64, to: u64) -> Vec<u8> {
+/// The client's 40/1 from its social window: an empty inviter, the other's first and last name, six dwords.
+pub fn group_invite(name: &str) -> Vec<u8> {
+    let (first, last) = name.split_once(' ').unwrap_or((name, ""));
     let mut out = vec![40, 0, 1, 0];
-    for guid in [from, to] {
-        out.extend(guid.to_le_bytes());
+    for (first, last) in [("", ""), (first, last)] {
         out.extend([0; 20]);
+        put_string(&mut out, first);
+        put_string(&mut out, last);
     }
     out.extend([0; 24]);
     out
+}
+
+/// The client's 41/108 (Go) to a delivered battle card (41/114): the card's two numbers, then zero.
+fn battle_go(card: &[u8]) -> Option<Vec<u8>> {
+    let numbers = card.get(4..12)?;
+    Some([&[41, 0, 108, 0][..], numbers, &[0; 8]].concat())
 }
 
 /// The client's 40/4 to a delivered 40/1: the same record, then the answer before the last five dwords.
@@ -804,9 +823,9 @@ impl Bot {
                     &format!("ability 36/10 slot={slot} guid={guid}"),
                 )?;
             }
-            Step::GroupInvite(guid) => self.send_message(
-                &wrap(&group_invite(self.config.guid, *guid)),
-                &format!("group invite {guid}"),
+            Step::GroupInvite(name) => self.send_message(
+                &wrap(&group_invite(name)),
+                &format!("group invite {name}"),
             )?,
             Step::GroupJoin(timeout_ms) => {
                 let timeout =
@@ -816,6 +835,29 @@ impl Bot {
                     .map_err(|e| format!("group-join: {e}"))?;
                 let answer = group_accept(&invite).ok_or("group-join: a short invitation")?;
                 self.send_message(&wrap(&answer), "group accept")?;
+            }
+            Step::Battle(guid) => {
+                let click = [&[26, 0, 8, 0][..], &guid.to_le_bytes(), &[0]].concat();
+                self.send_message(&wrap(&click), &format!("click {guid}"))?;
+                let timeout = Duration::from_millis(self.config.expect_timeout_ms);
+                let card = self
+                    .wait_for(timeout, |m| matches_family(m, 41, Some(114)))
+                    .map_err(|e| format!("battle: no card: {e}"))?;
+                let go = battle_go(&card).ok_or("battle: a short card")?;
+                self.send_message(&wrap(&go), "go")?;
+            }
+            Step::BattleJoin(timeout_ms) => {
+                let timeout =
+                    Duration::from_millis(timeout_ms.unwrap_or(self.config.expect_timeout_ms));
+                self.wait_for(timeout, |m| matches_family(m, 41, Some(102)))
+                    .map_err(|e| format!("battle-join: {e}"))?;
+                let answer = Reply { encounter: 0, run: 0, character: self.config.guid, accept: true };
+                self.send_message(&wrap(&encode_reply(&answer)), "battle accept")?;
+            }
+            Step::Loaded => {
+                self.send_message(&wrap(&13u16.to_le_bytes()), "ready (13)")?;
+                self.pump(Duration::from_millis(200))?;
+                self.send_message(&wrap(&10u16.to_le_bytes()), "loaded (10)")?;
             }
             Step::Raw(inner) => self.send_message(&wrap(inner), "raw")?,
             Step::Expect {
@@ -1491,6 +1533,17 @@ mod handshake_tests {
     use osfr_tools::session::SessionRequest;
 
     /// A hostile realm's groups: 300 KB of them inside each other once overflowed the stack.
+    #[test]
+    fn group_battle_steps_parse_and_go_carries_the_cards_numbers() {
+        assert_eq!(parse_step("group-invite Bo Tester"), Ok(Some(Step::GroupInvite("Bo Tester".into()))));
+        assert_eq!(parse_step("battle 77"), Ok(Some(Step::Battle(77))));
+        assert_eq!(parse_step("battle-join 500"), Ok(Some(Step::BattleJoin(Some(500)))));
+        assert!(parse_step("group-invite 2").is_err() && parse_step("battle Bo").is_err());
+        let card = [41, 0, 114, 0, 1, 2, 3, 4, 5, 6, 7, 8, 99];
+        assert_eq!(battle_go(&card).unwrap(), [41, 0, 108, 0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 0, 0, 0, 0, 0]);
+        assert!(battle_go(&card[..9]).is_none());
+    }
+
     #[test]
     fn groups_have_a_depth_and_a_count() {
         let group = |children: &[Vec<u8>]| {
