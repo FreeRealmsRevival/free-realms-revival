@@ -427,7 +427,8 @@ impl Feature for Talk {
 
     fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
         let walks = game.desk.mode() == Mode::Walk && !game.desk.goals && game.input.buttons();
-        if !walks || self.held.is_none() || beside(game, None).len() < 2 {
+        // With an enemy near, the attack is in the action button's place.
+        if !walks || game.desk.armed || self.held.is_none() || beside(game, None).len() < 2 {
             return;
         }
         // Beside the name over the action button.

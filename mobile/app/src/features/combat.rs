@@ -432,7 +432,8 @@ impl Combat {
                 used = Some(slot);
             }
         }
-        if near.len() > 1 || self.target(game).is_none() && !near.is_empty() {
+        // Before a fight the bar at the bottom needs the place, and a tap on an enemy chooses them.
+        if self.fighting && (near.len() > 1 || self.target(game).is_none() && !near.is_empty()) {
             let disc = switch(&ui.screen);
             if ui.round(disc, None, "Next", 0.0) {
                 self.next(game);
@@ -447,7 +448,7 @@ impl Combat {
         {
             self.stop(game);
             game.desk.selected = Some(thing);
-            tap(game, Key::Act);
+            game.desk.uses = true;
         }
         true
     }
@@ -522,14 +523,6 @@ impl Combat {
         let fought = self.foe(guid).is_some_and(|foe| foe.fights() || foe.starts());
         !fought && game.person(guid).is_some_and(|person| person.actor.interactable)
     }
-}
-
-/// Press a key, and leave the controls of the screen as they are.
-fn tap(game: &mut Game, key: Key) {
-    let touched = game.input.touched;
-    game.input.key(key, true);
-    game.input.key(key, false);
-    game.input.touched = touched;
 }
 
 /// Hold the key that walks ahead, and leave the controls of the screen as they are.
@@ -810,6 +803,7 @@ impl Feature for Combat {
             }
         }
         let arc = self.buttons(game, ui);
+        game.desk.armed = arc;
         self.tray(game, ui, arc);
         for float in &self.floats {
             let Some(at) = game.view.point(float.at) else { continue };

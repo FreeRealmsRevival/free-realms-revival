@@ -506,6 +506,7 @@ impl Cast {
         let mut person = Person::new(actor, None);
         if let Some(row) = self.tables.models.get(&person.actor.model) {
             person = Person::new(person.actor, Some(row));
+            person.actor.interactable &= !walked_over(&person.actor.name, &row.file);
         }
         // A new look keeps the old body until its files are there.
         if let Some(old) = self.people.remove(&guid) {
@@ -842,6 +843,12 @@ impl Cast {
         let touched = touched.filter_map(|p| touches(p).map(|(away, far)| (p.actor.guid, away, far)));
         meant(touched.filter(|(_, away, _)| *away < FINGER))
     }
+}
+
+/// What an enemy leaves that is the player's once they walk over it: it has no name and answers nothing. Coins and
+/// bags have a name, and can be tapped too.
+fn walked_over(name: &str, file: &str) -> bool {
+    name.is_empty() && file.starts_with("powerup_")
 }
 
 /// Whom a finger means, of those it touches: who, how far from the finger in points (0 is on the body), and

@@ -258,6 +258,8 @@ impl Quests {
         }
         self.said.1 -= game.dt;
         self.folded |= self.said.1 < 0.0;
+        // On a phone the buttons of a fight need the room under the title.
+        let folded = self.folded || game.desk.armed && ui.compact();
         let most = if ui.compact() { 2 } else { 4 };
         let mut rows = ui.hud.wrap(Face::Body, TEXT, &line, wide - 46.0);
         if rows.len() > most {
@@ -272,9 +274,9 @@ impl Quests {
         // or the panel would lie on the name over the action button.
         let act = ui.screen.act();
         let above = act.center.y - act.radius - NAME;
-        let tight = !self.folded && above - ui.next_right() < high(words + far);
+        let tight = !folded && above - ui.next_right() < high(words + far);
         let far = if tight { 0.0 } else { far };
-        let high = high(if self.folded { 0.0 } else { words + far });
+        let high = high(if folded { 0.0 } else { words + far });
         let rect = ui.slot(Edge::Right, Vec2::new(wide, high));
         ui.cover(rect);
         let (head, mut body) = classic::side_panel(ui, rect, &Icon::file("icon_ui_gamedock_quests.dds"));
@@ -285,17 +287,17 @@ impl Quests {
         };
         match &way {
             // Beside the picture in the bump.
-            Some(way) if self.folded || tight => go(ui, Rect { min: head.min + Vec2::new(24.0, 0.0), ..head }, WHITE, way),
+            Some(way) if folded || tight => go(ui, Rect { min: head.min + Vec2::new(24.0, 0.0), ..head }, WHITE, way),
             _ => classic::title(ui, head, &name),
         }
-        if !self.folded {
+        if !folded {
             ui.paragraph(body.top(words + 2.0), WHITE, &line);
             if let Some(way) = way.as_ref().filter(|_| !tight) {
                 go(ui, body, GOLD, way);
             }
         }
         let tapped = ui.tapped(rect);
-        if tapped && self.folded {
+        if tapped && folded && !game.desk.armed {
             (self.folded, self.said.1) = (false, OPEN_S);
         } else if tapped {
             let quest = match now {

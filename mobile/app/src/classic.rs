@@ -92,11 +92,6 @@ fn tube(ui: &mut Ui, rect: Rect, share: f32, file: &str, plain: Color) {
     }
 }
 
-pub fn health(ui: &mut Ui, rect: Rect, value: (i32, i32)) {
-    tube(ui, rect, share(value), "img2642077471089415899.dds", HEALTH);
-    amount(ui, rect, value);
-}
-
 fn share((now, most): (i32, i32)) -> f32 {
     now as f32 / most.max(1) as f32
 }

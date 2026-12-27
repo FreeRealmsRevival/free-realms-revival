@@ -1233,7 +1233,9 @@ impl App {
         if !self.in_world() {
             return complete;
         }
-        act &= self.input.buttons() && !self.calming();
+        // A thumb that was attacking doesn't start a talk. The button for that in a fight is meant.
+        let uses = std::mem::take(&mut self.desk.uses);
+        act = self.input.buttons() && (uses || act && !self.calming());
         if act && self.interact() {
             act = false;
         }

@@ -257,6 +257,10 @@ pub struct Desk {
     pub boss: Option<u64>,
     /// The run that the player left with the Quit button that all games share.
     pub given_up: Option<i32>,
+    /// The buttons of a fight are there, also while an enemy is only near.
+    pub armed: bool,
+    /// The button of a fight for what is no enemy was pressed: it does what the action button does outside of one.
+    pub uses: bool,
     /// How strongly a controller is to shake, 0 to 1.
     pub shake: f32,
     /// A test plays: features may show their test screens.
@@ -292,6 +296,8 @@ impl Desk {
             foes: HashMap::new(),
             boss: None,
             given_up: None,
+            armed: false,
+            uses: false,
             shake: 0.0,
             testing: false,
         }
@@ -312,6 +318,7 @@ impl Desk {
         (self.speaker, self.offers) = (None, None);
         self.foes.clear();
         self.boss = None;
+        (self.armed, self.uses) = (false, false);
         self.screens.clear();
         self.modes = Modes::default();
         self.stage.clear();
