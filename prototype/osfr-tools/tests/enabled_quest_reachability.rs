@@ -863,7 +863,8 @@ fn shipped_minigame_producers_are_pinned() {
         // L930: a kart finish credits the MiniGameData row it ran as, no longer the speedway id 31:
         // 28 (Wildwood Kart Racing) and the Wildwood challenge rows 628-634; P-kart-racing adds the
         // other speedways 37, 38, 567, 578-580 with their rows 635-655 and 1103. L952: the Soccer Tutorial
-        // row 1030 is a soccer row. L961: the Feeling the Beat! songs 201-204, and 205 (Very Hard,
+        // row 1030 is a soccer row. The Racing Tutorial (277, 279, 281) and the Advanced Racing
+        // Tutorial (278, 280, 282) are races the server starts and settles. L961: the Feeling the Beat! songs 201-204, and 205 (Very Hard,
         // offered at a music stand). L962: the Tower Defense
         // games 150-161, 250-261, 350-361 and the basic 450-457. Pirate's Plunder's arenas are
         // 1032-1034.
@@ -888,7 +889,8 @@ fn shipped_minigame_producers_are_pinned() {
             192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 209, 212, 214,
             215, 216, 218, 219, 224, 226, 227, 228, 229, 232, 234, 235, 236, 238, 239, 240, 241,
             242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258,
-            259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 270, 276, 283, 284, 285, 286, 287,
+            259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 270, 276, 277,
+            278, 279, 280, 281, 282, 283, 284, 285, 286, 287,
             288, 289, 290, 301, 302, 305, 306, 310, 311, 313, 314, 315, 322, 323, 324, 325, 326,
             327, 328, 329, 330, 331, 332, 333, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359,
             360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 375, 376, 377, 378, 379, 380, 381, 383, 385, 387,

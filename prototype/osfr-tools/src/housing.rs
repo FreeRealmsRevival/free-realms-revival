@@ -29,6 +29,7 @@
 //! ponytail: one property table, one fixture table and one ledger pass. No trait objects, no packet
 //! writer, no per-frame tick. Add shape-layout or collision only when the native client demands it.
 
+use crate::farm::Farm;
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, BTreeSet},

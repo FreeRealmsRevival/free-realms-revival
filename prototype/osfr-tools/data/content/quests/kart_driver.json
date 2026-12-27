@@ -341,7 +341,7 @@
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) No source records this quest's reward: the Racing Tutorial's own (3080002)."
+              "evidence": "(R) Advanced lesson: no source we have records this quest's reward, so its 5 coins and 30 Kart Driver XP repeat the Racing Tutorial's (3080002)."
             }
           ]
         }
@@ -354,7 +354,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Quest id 3080051 is a stable batch key. Giver Mustang Alli, who sends the player to this tutorial; no source names the giver."
+          "evidence": "(R) Advanced lesson: quest id 3080051 is a stable batch key. Giver Mustang Alli, who sends the player to this tutorial; no source names the giver. The Kart Driver gate is the Racing Tutorial's (3080002)."
         }
       ]
     },
