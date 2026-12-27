@@ -94,6 +94,13 @@ fn fade_range(near: f32, far: f32) -> (f32, f32) {
     if far <= FARTHEST { (near, far) } else { (near.min(FARTHEST * 0.9), FARTHEST) }
 }
 
+/// Between which distances the fog closes, and the land goes over into the sky.
+fn ranges(sky: &[Tag]) -> [Track<2>; 2] {
+    // The client's own names, not words for the player.
+    let read = |element, usual| Track::read(sky, "Fog", element, ["Near", "Far"], usual);
+    [read("Range", [0.0, 500.0]), read("FadeRange", [400.0, 448.0])]
+}
+
 /// The texels of a small picture, at the size asked for.
 fn small(image: &Image, (width, height): (u32, u32)) -> Vec<Vec3> {
     let image = image.to_rgba();
@@ -255,14 +262,15 @@ impl Sky {
         let text = String::from_utf8_lossy(&bytes);
         let sky: Vec<Tag> = xml::tags(&text).collect();
         let (red, white) = (["R", "G", "B", "Brightness"], [255.0, 255.0, 255.0, 1.0]);
+        let [range, fade] = ranges(&sky);
         let mut out = Self {
             name: name.into(),
             sun: Track::read(&sky, "SunLight", "Color", red, white),
             direction: Track::read(&sky, "SunLight", "Direction", ["Heading", "Pitch"], [210.0, 60.0]),
             ambient: Track::read(&sky, "Ambient", "Texture", ["Brightness"], [1.0]),
             fog: Track::read(&sky, "Fog", "Color", ["R", "G", "B"], [255.0; 3]),
-            range: Track::read(&sky, "Fog", "Range", ["Nearby", "Far"], [0.0, 500.0]),
-            fade: Track::read(&sky, "Fog", "FadeRange", ["Nearby", "Far"], [400.0, 448.0]),
+            range,
+            fade,
             dome: Track::read(&sky, "Dome", "Texture", [], []),
             ring: Track::read(
                 &sky,
@@ -495,6 +503,12 @@ mod tests {
         let red = |section, hour| Track::read(&sky, section, "Color", ["R"], [1.0]).at(hour)[0];
         assert_eq!([2.0, 0.0, 23.0, 12.0].map(|hour| red("Fog", hour)), [200.0, 150.0, 125.0, 150.0]);
         assert_eq!(red("Dome", 1.0), 1.0);
+    }
+
+    #[test]
+    fn a_cave_is_seen_before_its_fog_closes() {
+        let sky: Vec<Tag> = xml::tags(r#"<Fog><Range Near="16" Far="265"/><FadeRange Near="25" Far="220"/></Fog>"#).collect();
+        assert_eq!(ranges(&sky).map(|range| range.at(12.0)), [[16.0, 265.0], [25.0, 220.0]]);
     }
 
     #[test]
