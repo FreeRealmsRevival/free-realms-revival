@@ -876,7 +876,7 @@ fn os_error(error: &std::io::Error) -> String {
 }
 
 /// One question to the broker; `what` names it in errors, with the step and the system's code.
-fn auth_exchange(address: SocketAddr, what: &str, body: &[u8]) -> Result<[u8; 69], String> {
+pub fn auth_exchange(address: SocketAddr, what: &str, body: &[u8]) -> Result<[u8; 69], String> {
     let began = Instant::now();
     let failed = |step: &str, why: String| {
         format!("broker {what}: {step} failed after {} ms: {why}", began.elapsed().as_millis())

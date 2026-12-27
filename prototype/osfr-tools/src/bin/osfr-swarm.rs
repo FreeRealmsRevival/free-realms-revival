@@ -9,6 +9,10 @@
 //! --count N --plan PLAN.json [--first 0] [--join-per-second 8] [--seconds 90]` plays them and prints one JSON
 //! line with what they felt. `scripts/stress/scale.py` drives both.
 //!
+//! With `--broker ADDRESS --login ADDRESS --login-key FILE` (after `--make-store ... --keys yes`) each bot comes in as a
+//! launcher and its game do: asks, proves its key, starts the game, picks its character and only then joins. Whoever
+//! is refused tries again after five seconds, as a person would.
+//!
 //! The plan is a list of `{"at":[x,y,z],"radius":m,"target":guid or 0}`; bot n takes row n modulo
 //! its length. A bot walks two thirds of the time and reports its pose ten times a second while it
 //! does (R: the phone's rate), says something about once a minute, and with a `target` it hits that
@@ -17,7 +21,8 @@
 #[path = "osfr-bot.rs"]
 mod bot;
 
-use bot::{Bot, BotConfig, ability_request, move_request, wrap};
+use bot::{Bot, BotConfig, NativeLogin, ability_request, auth_challenge, auth_prove, move_request, wrap};
+use ed25519_dalek::SigningKey;
 use osfr_tools::{
     account::{AccountFlags, SlotPolicy},
     account_store::AccountStore,
@@ -77,6 +82,51 @@ fn letters(mut n: usize) -> String {
 /// (R) Any job with a basic attack would do; new characters start on one without.
 const BRAWLER: i32 = 43;
 
+/// (R) From PLAY to the character screen, and how long a player looks at the characters; up to twice as long each.
+const GAME_STARTS: Duration = Duration::from_secs(8);
+const CHOOSES: Duration = Duration::from_secs(10);
+const TRY_AGAIN: Duration = Duration::from_secs(5);
+
+/// Throwaway: anybody can work it out.
+fn key_of(n: usize) -> SigningKey {
+    SigningKey::from_bytes(&osfr_tools::login_auth::login_handle_hash(&format!("key-{n:05}")).unwrap_or_default())
+}
+
+struct FrontDoor {
+    broker: std::net::SocketAddr,
+    login: std::net::SocketAddr,
+    transport_key: Vec<u8>,
+}
+
+impl FrontDoor {
+    /// The way in through the real login server. The gateway and the ticket, and why it had to try again.
+    fn enter(&self, n: usize, random: &mut Random, refused: &mut BTreeMap<String, usize>) -> Result<bot::Handoff, String> {
+        let handle = format!("swarm{n:05}");
+        let began = Instant::now();
+        loop {
+            let try_once = |random: &mut Random| {
+                // The launcher first asks whether a shared ID is wanted.
+                bot::auth_exchange(self.broker, "question", b"AUTH2\x06\0\0\0\0")?;
+                let challenge = auth_challenge(self.broker, &handle).map_err(|why| format!("challenge: {why}"))?;
+                let token = auth_prove(self.broker, &challenge, &handle, &key_of(n)).map_err(|why| format!("proof: {why}"))?;
+                std::thread::sleep(GAME_STARTS.mul_f32(1.0 + random.next()));
+                let id = 0x4000_0000 + n as u32;
+                let mut game = NativeLogin::open(self.login, &self.transport_key, token, id, true)
+                    .map_err(|why| format!("character screen: {why}"))?;
+                let own = game.characters()?.into_iter().find(|row| row.status == 1).ok_or("no character")?;
+                std::thread::sleep(CHOOSES.mul_f32(1.0 + random.next()));
+                game.select(own.guid, own.server)
+            };
+            match try_once(random) {
+                Ok(handoff) => return Ok(handoff),
+                Err(why) if began.elapsed() > Duration::from_secs(15 * 60) => return Err(why),
+                Err(why) => *refused.entry(why).or_default() += 1,
+            }
+            std::thread::sleep(TRY_AGAIN);
+        }
+    }
+}
+
 /// A save for each bot, as after the first visit. Those that fight are on a job that can.
 fn make_saves(folder: &Path, content: &Path, count: usize, plan: &[Place]) -> Result<(), Box<dyn Error>> {
     std::fs::create_dir_all(folder)?;
@@ -104,11 +154,14 @@ fn make_saves(folder: &Path, content: &Path, count: usize, plan: &[Place]) -> Re
     Ok(())
 }
 
-fn make_store(path: &Path, count: usize, plan: &[Place]) -> Result<(), Box<dyn Error>> {
+fn make_store(path: &Path, count: usize, plan: &[Place], keys: bool) -> Result<(), Box<dyn Error>> {
     let mut store = AccountStore::new();
     for n in 0..count {
         let hash = osfr_tools::login_auth::login_handle_hash(&format!("swarm{n:05}"))?;
-        store.create_account(hash, AccountFlags::default(), SlotPolicy { max_characters: 1 })?;
+        let id = store.create_account(hash, AccountFlags::default(), SlotPolicy { max_characters: 1 })?;
+        if keys {
+            store.add_public_key(id, &key_of(n).verifying_key().to_bytes())?;
+        }
     }
     store.save(path)?;
     // Characters are made by the login server only, so they are added to the file.
@@ -406,7 +459,7 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
         if let Some(folder) = args.get("--saves") {
             make_saves(Path::new(folder), Path::new(get("--content")?), count, &plan)?;
         }
-        return make_store(Path::new(path), count, &plan);
+        return make_store(Path::new(path), count, &plan, args.contains_key("--keys"));
     }
     let gateway: std::net::SocketAddr = get("--gateway")?.parse()?;
     if !gateway.ip().is_loopback() {
@@ -417,6 +470,14 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
     // The bots before this one belong to another swarm.
     let head_start = number("--first", 0.0)? as usize;
     let door = args.get("--door").and(args.get("--account-store")).map(Path::new);
+    let front = args.get("--broker").map(|broker| {
+        Ok::<_, Box<dyn Error>>(FrontDoor {
+            broker: broker.parse()?,
+            login: get("--login")?.parse()?,
+            transport_key: std::fs::read(get("--login-key")?)?,
+        })
+    }).transpose()?;
+    let retries = Mutex::new(BTreeMap::<String, usize>::new());
     let seconds = Duration::from_secs_f32(number("--seconds", 90.0)?);
     let apart = Duration::from_secs_f32(1.0 / number("--join-per-second", 8.0)?.max(0.1));
 
@@ -485,8 +546,9 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
                 (felt, ended, still)
             })
         }).collect();
-        for _ in 0..DOORS {
+        for _ in 0..if front.is_some() { count } else { DOORS } {
             let (senders, store, key, plan) = (senders.clone(), &store, &key, &plan);
+            let (front, retries) = (&front, &retries);
             let (next, inside, joined_us, refused) = (&next, &inside, &joined_us, &refused);
             scope.spawn(move || {
                 loop {
@@ -510,12 +572,24 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
                     let guid = FIRST_GUID + n as u64;
                     let entered = (|| {
                         let owner = store.account(n as u64 + 1).ok_or("no such account")?;
+                        let mut ticket = String::new();
+                        if let Some(front) = front {
+                            let (mut why, mut random) = (BTreeMap::new(), Random(0x9E37_79B9 + n as u64));
+                            (0..8).for_each(|_| { random.next(); });
+                            let handoff = front.enter(n, &mut random, &mut why);
+                            let mut all = retries.lock().unwrap_or_else(PoisonError::into_inner);
+                            why.into_iter().for_each(|(why, times)| *all.entry(why).or_default() += times);
+                            ticket = handoff?.ticket;
+                        }
+                        if ticket.is_empty() {
+                            ticket = login::gateway_binding_ticket(key, owner, guid);
+                        }
                         let mut bot = Bot::connect_silent(BotConfig {
                             gateway,
                             name: letters(n),
                             connection_id: 0x5000_0000 + n as u32,
                             guid,
-                            ticket: login::gateway_binding_ticket(key, owner, guid),
+                            ticket,
                             version: VERSION.into(),
                             expect_timeout_ms: 30_000,
                             quiet: true,
@@ -580,6 +654,7 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
             "event": "swarm", "wanted": count, "in_at_end": still, "seconds": measured,
             "login_ms": spread(std::mem::take(&mut *joined_us.lock().unwrap_or_else(PoisonError::into_inner))),
             "refused": *refused.lock().unwrap_or_else(PoisonError::into_inner), "lost": all.lost,
+            "tried_again": *retries.lock().unwrap_or_else(PoisonError::into_inner),
             "ping_ms": spread(all.ping_us), "chat_ms": spread(all.chat_us), "knockouts": all.knockouts,
             "pings_lost": all.pings_lost, "kinds": kinds,
             // Payload; each datagram also has 28 bytes of IP and UDP.
