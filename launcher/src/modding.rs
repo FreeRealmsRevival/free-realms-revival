@@ -277,6 +277,14 @@ impl Launcher {
     fn mods_rows(&mut self, ui: &mut egui::Ui) {
         let soft = Color32::from_rgb(214, 210, 250);
         let warn = Color32::from_rgb(255, 236, 160);
+        let notes = self.modding.notes.lock().map(|notes| notes.clone()).unwrap_or_default();
+        if !notes.is_empty() {
+            ui.label(RichText::new("When you last pressed Play").strong().color(Color32::WHITE));
+            for note in notes {
+                ui.label(RichText::new(note).size(14.0).color(warn));
+            }
+            ui.add_space(8.0);
+        }
         if self.modding.found.is_empty() {
             ui.label(RichText::new("You have no mods yet.").color(Color32::WHITE));
         }
@@ -322,14 +330,6 @@ impl Launcher {
                 self.message = error;
             }
             self.open_mods();
-        }
-        let notes = self.modding.notes.lock().map(|notes| notes.clone()).unwrap_or_default();
-        if !notes.is_empty() {
-            ui.label(RichText::new("When you last pressed Play").strong().color(Color32::WHITE));
-            for note in notes {
-                ui.label(RichText::new(note).size(14.0).color(warn));
-            }
-            ui.add_space(8.0);
         }
         let found = std::mem::take(&mut self.modding.found);
         self.packs_rows(ui, &found);
