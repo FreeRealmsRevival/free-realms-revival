@@ -498,10 +498,6 @@ impl Run {
             game.send(&minigame::start(offer, game.me()));
             self.stage = Stage::Asked(0.0);
         }
-        if offer.difficulty > 0 {
-            ui.line(foot.left(80.0), Face::Body, TEXT, FAINT, "Difficulty", 0.0);
-            stars(ui, foot.shrink(10.0), offer.difficulty);
-        }
         // A battle has no board, and in the own world nobody else plays.
         if offer.battle.is_none() && worlds::visiting().is_some() {
             foot.right(GAP);
@@ -509,6 +505,14 @@ impl Run {
             if ui.button(foot.right(140.0), label) {
                 self.scores = if self.scores.is_some() { None } else { Scores::ask(offer.game, offer.kind) };
             }
+        }
+        if offer.difficulty > 0 {
+            // On a small phone the buttons leave room for the stars alone.
+            let wide = 5.0 * (foot.size().y - 20.0) + 20.0;
+            if foot.size().x >= 80.0 + wide {
+                ui.line(foot.left(80.0), Face::Body, TEXT, FAINT, "Difficulty", 0.0);
+            }
+            stars(ui, foot.shrink(10.0), offer.difficulty);
         }
         if let Some(scores) = &mut self.scores {
             return scores.draw(ui, body);
