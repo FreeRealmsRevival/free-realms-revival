@@ -10,6 +10,8 @@ pub struct FarmDone {
     pub outcome: ServiceOutcome,
     pub text: String,
     pub deed: Option<Deed>,
+    /// The seeds the opened seed browser lists; the client must know every one of them.
+    pub seeds: Vec<i32>,
 }
 
 fn name_of(content: &FarmContent, crop: u32) -> &str {
@@ -68,13 +70,16 @@ impl HousingService {
         self.housing.farm(house).and_then(|farm| farm.beds.get(&fixture)).is_some_and(|bed| bed.fallow)
     }
 
-    /// Draw the bed again with its present model, and tell the client's farm record.
+    /// Give the beds their present model, and tell the client's farm record. The actor stays: the
+    /// client drops a bed that is removed and spawned again under the same guid.
     fn redraw(&self, lot: &LotSnapshot, beds: &[u64]) -> Result<ServiceOutcome, ServiceError> {
         let mut outcome = ServiceOutcome { changed: true, ..ServiceOutcome::default() };
         for saved in lot.fixtures.iter().filter(|fixture| beds.contains(&fixture.fixture_guid)) {
-            outcome.actors.push(FixtureActor::Remove(fixture_actor_guid(saved.fixture_guid)));
-            let placed = placed_from_saved(saved);
-            outcome.actors.push(self.fixture_actor(&placed, saved.fixture_definition_id)?);
+            let model = match self.crop_model(&placed_from_saved(saved)) {
+                Some(model) => model,
+                None => self.config.row_for_fixture_definition(saved.fixture_definition_id)?.model_id,
+            };
+            outcome.actors.push(FixtureActor::Model(fixture_actor_guid(saved.fixture_guid), model));
         }
         outcome.actors.extend(self.farm_info(lot));
         Ok(outcome)
@@ -172,6 +177,7 @@ impl HousingService {
                 outcome,
                 text: "You clear the used-up topsoil away.".into(),
                 deed: Some(Deed { work: Work::ClearSoil, seed_item: 0 }),
+                ..FarmDone::default()
             });
         }
         let crop = state.crop;
@@ -184,7 +190,7 @@ impl HousingService {
             };
             let browser = FixtureActor::Packet(content.seed_browser(bed, count));
             let outcome = ServiceOutcome { actors: vec![browser], ..ServiceOutcome::default() };
-            return Ok(FarmDone { outcome, ..FarmDone::default() });
+            return Ok(FarmDone { outcome, seeds: content.seeds().collect(), ..FarmDone::default() });
         }
         let (work, text) = if farm.water(bed) {
             (Work::Water, format!("You water the {name}."))
@@ -200,7 +206,7 @@ impl HousingService {
         };
         let seed_item = content.crop(crop).map_or(0, |crop| crop.seed_item);
         let outcome = self.redraw(&self.lot(lot.lot_guid)?, &[bed])?;
-        Ok(FarmDone { outcome, text, deed: Some(Deed { work, seed_item }) })
+        Ok(FarmDone { outcome, text, deed: Some(Deed { work, seed_item }), ..FarmDone::default() })
     }
 
     /// 188/2: plant one seed of the bag.
@@ -226,7 +232,7 @@ impl HousingService {
         stock.consume(seed.instance_id, 1)?;
         let text = format!("You plant a {} seed. Now it needs water.", crop.name);
         let outcome = self.redraw(&self.lot(lot.lot_guid)?, &[bed])?;
-        Ok(FarmDone { outcome, text, deed: Some(Deed { work: Work::Plant, seed_item }) })
+        Ok(FarmDone { outcome, text, deed: Some(Deed { work: Work::Plant, seed_item }), ..FarmDone::default() })
     }
 
     /// The pieces of topsoil on the farm the character stands on.

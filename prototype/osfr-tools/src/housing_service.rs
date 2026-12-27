@@ -1164,6 +1164,8 @@ pub enum FixtureActor {
     Spawn(Box<NpcSpawn>),
     /// 35/3 RemoveNpc of this actor guid.
     Remove(u64),
+    /// 35/49: this actor's new model.
+    Model(u64, i32),
     /// A complete farm packet (family 188).
     Packet(Vec<u8>),
     /// 35/46 or 35/48, targeting only a server-bound house surface.
@@ -1185,6 +1187,9 @@ impl FixtureActor {
                 remove,
                 detail,
             } => detail.actor_packet(*guid, *remove),
+            Self::Model(guid, model) => {
+                Ok(crate::abilities::effect_packets::encode_replace_base_model(*guid, *model))
+            }
             Self::Remove(guid) => Ok(crate::abilities::effect_packets::encode_remove_gracefully(
                 *guid, 0,
             )),

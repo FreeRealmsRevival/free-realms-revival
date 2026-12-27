@@ -822,6 +822,16 @@ pub fn encode_remove_gracefully(guid: u64, composite_effect_id: i32) -> Vec<u8> 
     bytes
 }
 
+/// `PlayerUpdatePacketReplaceBaseModel` (35/49, body reader 008d7c70): give a living actor another
+/// row of Models.txt (0096f800). The last word is stored and not needed for the swap (R).
+pub fn encode_replace_base_model(guid: u64, model_id: i32) -> Vec<u8> {
+    let mut bytes = player_header(49).to_vec();
+    bytes.extend(guid.to_le_bytes());
+    push_i32(&mut bytes, model_id);
+    push_i32(&mut bytes, 0);
+    bytes
+}
+
 /// `PlayerUpdatePacketUpdateCharacterState` (35/20): the flagged status bitmask. The bit values come
 /// from the pinned community research, not from an original table.
 pub fn encode_character_state(guid: u64, flags: i32) -> Vec<u8> {

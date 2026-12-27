@@ -2375,8 +2375,16 @@ fn a_seed_grows_on_the_farm_while_the_world_is_closed() {
     let click = [vec![26, 0, 8, 0], fixture_actor_guid(bed).to_le_bytes().to_vec(), vec![0]].concat();
     let empty = game.handle_in_world(&click, &character(), 8_000).unwrap();
     assert_eq!(farm_packets(&empty.replies, 24), 1, "an empty bed opens the seed browser");
+    let first = &empty.replies[0];
+    assert!(first.starts_with(&[35, 0, 37, 0]), "the client learns the seeds before the browser lists them");
+    let new_model = |outcome: &osfr_tools::gameplay::Outcome| {
+        let actor = fixture_actor_guid(bed).to_le_bytes();
+        assert!(!outcome.replies.contains(&removal(fixture_actor_guid(bed))), "the bed stays");
+        outcome.replies.iter().find(|r| r.starts_with(&[35, 0, 49, 0]) && r[4..12] == actor)
+            .map(|r| u32::from_le_bytes(r[12..16].try_into().unwrap()))
+    };
     let plant = [vec![188, 0, 2, 0], SEED.to_le_bytes().to_vec(), bed.to_le_bytes().to_vec()].concat();
-    assert!(game.handle_in_world(&plant, &character(), 9_000).unwrap().changed);
+    assert_eq!(new_model(&game.handle_in_world(&plant, &character(), 9_000).unwrap()), Some(3_417));
     assert!(owned(&game, SEED).is_empty(), "the seed is in the ground");
     let again = game.handle_in_world(&plant, &character(), 9_500).unwrap();
     assert!(!again.changed && again.replies.len() == 1, "nothing left to plant");
@@ -2403,7 +2411,7 @@ fn a_seed_grows_on_the_farm_while_the_world_is_closed() {
     };
     assert_eq!(model(&ripe), Some(3_445), "a ripe Bumbleberry bush");
     let harvest = game.handle_in_world(&click, &character(), 12_000).unwrap();
-    assert_eq!(model(&actors(&harvest.replies)), Some(3_453), "used-up soil");
+    assert_eq!(new_model(&harvest), Some(3_453), "used-up soil");
     let crops = |game: &Gameplay| owned(game, CROP).iter().map(|item| item.1).sum::<u32>();
     assert_eq!(crops(&game), 5);
     let cleared = game.handle_in_world(&click, &character(), 13_000).unwrap();

@@ -39,7 +39,7 @@ impl Gameplay {
             }
             _ => return Ok(Some(Outcome::default())),
         };
-        let FarmDone { outcome: done, text, deed } = match result {
+        let FarmDone { outcome: done, text, deed, seeds } = match result {
             Ok(done) => done,
             Err(error) => {
                 return Ok(Some(Outcome {
@@ -48,8 +48,11 @@ impl Gameplay {
                 }));
             }
         };
+        // Before the seed browser: it stays empty if the client lacks the definition of one seed.
+        let mut replies: Vec<_> = self.inventory.definitions_of(&seeds).into_iter().collect();
+        replies.extend(encode_replies(&done)?);
         let mut out = Outcome {
-            replies: encode_replies(&done)?,
+            replies,
             house_broadcast: house_broadcast(&session, &done)?,
             changed: done.changed,
             ..Outcome::default()
