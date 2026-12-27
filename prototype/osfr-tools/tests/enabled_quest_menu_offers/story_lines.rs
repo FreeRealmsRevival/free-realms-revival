@@ -14,6 +14,8 @@ const GLADE: std::ops::RangeInclusive<u32> = 3_958_685..=3_958_709;
 const FIRST: u32 = 3_958_670;
 const LAST: u32 = 3_958_684;
 pub(super) const LINE: std::ops::RangeInclusive<u32> = FIRST..=LAST;
+/// High Class Vitamins: five of the palace's creatures get one each.
+pub(super) const VITAMINS: u32 = 3_958_831;
 const DORN: u64 = 9_500_000_668;
 const GOLMIE: u64 = 9_500_000_821;
 

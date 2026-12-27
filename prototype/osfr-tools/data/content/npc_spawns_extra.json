@@ -80206,7 +80206,8 @@
           "evidence": "(R) No client name; name is the step's words, name_string_id 2244 is the client's word 'Cat'. Body 540 cat_longhair.adr, seen in model-view (tan, long-haired). Palace interior not modelled, stands 9 m from Sorrowspine at her poi_anchor by the warpstone. Probe: no water, slope 3, open 8/8."
         }
       ],
-      "spawn_guid": 100000090052
+      "spawn_guid": 100000090052,
+      "content_key": 9500006055
     },
     {
       "legacy_npc_id": null,
@@ -80232,7 +80233,8 @@
           "evidence": "(R) Body 173 dog_small_pointy.adr, seen in model-view (small white dog, pointed ears), chosen for 'hyper'. Near Sorrowspine as for the long-haired cat. Probe: no water, slope 6, open 8/8."
         }
       ],
-      "spawn_guid": 100000090053
+      "spawn_guid": 100000090053,
+      "content_key": 9500006056
     },
     {
       "legacy_npc_id": null,
@@ -80258,7 +80260,8 @@
           "evidence": "(R) Body 3930 cat_shorthair_plain.adr, seen in model-view (grey spotted); 'lazy' says nothing about the coat. Near Sorrowspine. Probe: no water, slope 11, open 8/8."
         }
       ],
-      "spawn_guid": 100000090054
+      "spawn_guid": 100000090054,
+      "content_key": 9500006057
     },
     {
       "legacy_npc_id": null,
@@ -80284,7 +80287,8 @@
           "evidence": "(R) Body 514 dog_large_dalmation.adr, file named for it, seen in model-view (large white spotted dog). name_string_id 2239 is the client's word 'Dog'. Probe: no water, slope 20, open 8/8."
         }
       ],
-      "spawn_guid": 100000090055
+      "spawn_guid": 100000090055,
+      "content_key": 9500006058
     },
     {
       "legacy_npc_id": null,
@@ -80310,7 +80314,8 @@
           "evidence": "(R) Body 50 cat_shorthair.adr, the darkest cat seen in model-view (grey spotted). Probe: no water, slope 8, open 5/8 (blocked SW, W, NW)."
         }
       ],
-      "spawn_guid": 100000090056
+      "spawn_guid": 100000090056,
+      "content_key": 9500006059
     },
     {
       "legacy_npc_id": null,

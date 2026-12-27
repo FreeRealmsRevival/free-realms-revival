@@ -118,7 +118,12 @@
   "409908": {"tie": "likely", "evidence": "(R) the client's own line for somebody in this place or trade; that it was this person's is a guess"},
   "412512": {"tie": "likely", "evidence": "(R) the client's own line for somebody in this place or trade; that it was this person's is a guess"},
   "412839": {"tie": "likely", "evidence": "(R) the client's own line for somebody in this place or trade; that it was this person's is a guess"},
-  "5102521": {"tie": "likely", "evidence": "(R) the client's own line for somebody in this place or trade; that it was this person's is a guess"}
+  "5102521": {"tie": "likely", "evidence": "(R) the client's own line for somebody in this place or trade; that it was this person's is a guess"},
+  "70098": {"tie": "likely", "evidence": "(R) the client's own line for an animal of this kind; that it was this pet's is a guess"},
+  "5125": {"tie": "likely", "evidence": "(R) the client's own line for an animal of this kind; that it was this pet's is a guess"},
+  "70097": {"tie": "likely", "evidence": "(R) the client's own line for an animal of this kind; that it was this pet's is a guess"},
+  "5079": {"tie": "likely", "evidence": "(R) the client's own line for an animal of this kind; that it was this pet's is a guess"},
+  "387386": {"tie": "likely", "evidence": "(R) the client's own line for an animal of this kind; that it was this pet's is a guess"}
  },
  "people": [
   {"npc_id": 9500000436, "name": "Alyssa Eggelyn", "town": "sanctuary", "string_ids": [6300000, 6300001]},
@@ -1265,7 +1270,12 @@
   {"npc_id": 9500006047, "name": "Royal Guard Recruit", "town": "spawned", "string_ids": [6303773]},
   {"npc_id": 9500006048, "name": "Royal Guard Recruit", "town": "spawned", "string_ids": [6303774]},
   {"npc_id": 9500006052, "name": "Diana", "town": "spawned", "string_ids": [15749]},
-  {"npc_id": 9500006054, "name": "Nomnomalug", "town": "spawned", "string_ids": [6303775]}
+  {"npc_id": 9500006054, "name": "Nomnomalug", "town": "spawned", "string_ids": [6303775]},
+  {"npc_id": 9500006055, "name": "Long-Haired Cat", "town": "spawned", "string_ids": [70098]},
+  {"npc_id": 9500006056, "name": "Hyper Dog", "town": "spawned", "string_ids": [5125]},
+  {"npc_id": 9500006057, "name": "Lazy Cat", "town": "spawned", "string_ids": [70097]},
+  {"npc_id": 9500006058, "name": "Dalmation", "town": "spawned", "string_ids": [5079]},
+  {"npc_id": 9500006059, "name": "Dark-Haired Cat", "town": "spawned", "string_ids": [387386]}
  ],
  "texts": {
   "6300000": "I hide the eggs, I count the eggs, and I still find one in my shoe every spring.",

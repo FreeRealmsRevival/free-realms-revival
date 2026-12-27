@@ -49473,6 +49473,1571 @@
           }
         ]
       }
+    },
+    {
+      "npc_id": 9500006055,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Long-Haired Cat",
+      "name_reason": null,
+      "name_string_id": 2244,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 2244
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Briarwood",
+      "zone_id": 2,
+      "zone_reason": null,
+      "region_pages": [
+        "Briarwood"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Pet of Briarheart Palace"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        44.0,
+        -31.2,
+        2811.0
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.980893,
+        0.0,
+        0.194548
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+        }
+      ],
+      "heading": 2.75,
+      "model_id": 540,
+      "model_file_name": "cat_longhair.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390226; spawn 100000090052 in npc_spawns_extra.json draws it."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006056,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Hyper Dog",
+      "name_reason": null,
+      "name_string_id": 46376,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 46376
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Briarwood",
+      "zone_id": 2,
+      "zone_reason": null,
+      "region_pages": [
+        "Briarwood"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Pet of Briarheart Palace"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        56.0,
+        -30.3,
+        2796.0
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.439462,
+        0.0,
+        0.898261
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+        }
+      ],
+      "heading": -0.91,
+      "model_id": 173,
+      "model_file_name": "dog_small_pointy.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390229; spawn 100000090053 in npc_spawns_extra.json draws it."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006057,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Lazy Cat",
+      "name_reason": null,
+      "name_string_id": 102127,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 102127
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Briarwood",
+      "zone_id": 2,
+      "zone_reason": null,
+      "region_pages": [
+        "Briarwood"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Pet of Briarheart Palace"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        38.89,
+        -31.621,
+        2805.49
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.810497,
+        0.0,
+        0.585743
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+        }
+      ],
+      "heading": 1.89,
+      "model_id": 3930,
+      "model_file_name": "cat_shorthair_plain.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390231; spawn 100000090054 in npc_spawns_extra.json draws it."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006058,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Dalmation",
+      "name_reason": null,
+      "name_string_id": 2239,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 2239
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Briarwood",
+      "zone_id": 2,
+      "zone_reason": null,
+      "region_pages": [
+        "Briarwood"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Pet of Briarheart Palace"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        49.93,
+        -31.237,
+        2792.49
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.119712,
+        0.0,
+        0.992809
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+        }
+      ],
+      "heading": -0.24,
+      "model_id": 514,
+      "model_file_name": "dog_large_dalmation.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390233; spawn 100000090055 in npc_spawns_extra.json draws it."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006059,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Dark-Haired Cat",
+      "name_reason": null,
+      "name_string_id": 2244,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 2244
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Briarwood",
+      "zone_id": 2,
+      "zone_reason": null,
+      "region_pages": [
+        "Briarwood"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Pet of Briarheart Palace"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        40.0,
+        -31.561,
+        2798.0
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.479426,
+        0.0,
+        0.877583
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+        }
+      ],
+      "heading": 1.0,
+      "model_id": 50,
+      "model_file_name": "cat_shorthair.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest 3958831 names this actor, so it has a record; a pet without lines."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390235; spawn 100000090056 in npc_spawns_extra.json draws it."
+          }
+        ]
+      }
     }
   ]
 }

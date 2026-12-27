@@ -1421,7 +1421,7 @@ fn play_route(
             }
             continue;
         }
-        if objective["kind"] == "interact_actor" && story_lines::LINE.contains(&id) {
+        if objective["kind"] == "interact_actor" && (story_lines::LINE.contains(&id) || id == story_lines::VITAMINS) {
             let actor = objective["actor_guid"].as_u64().unwrap();
             client.at.position = client.game.npc_table().unwrap().actor_position(actor).unwrap();
             client.now += 10;
