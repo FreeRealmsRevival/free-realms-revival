@@ -9,6 +9,8 @@ mod scores;
 mod solo;
 pub mod wire;
 
+use std::collections::HashMap;
+
 pub use client::{Character, CharacterRow, Client, NO_ANSWER, NOT_IN_YET, NOT_LET_IN, Realm, characters, check_name, create, delete, server_identity};
 pub use creator::{Choice, Draft, Kind, Offer, Part, Verdict};
 pub use looks::{StartingLook, new_character};
@@ -27,6 +29,23 @@ pub use solo::{MAX_CHARACTERS, OLD_SAVE, SILENT, Solo, SoloConfig, StartError, d
 /// player's locale; here the file stays as it was downloaded, and they are added in memory.
 const ADDITIONS: &str = include_str!("../../../prototype/osfr-tools/data/release/locale-additions.json");
 
+/// The words of our own packs, by text id. A PC's launcher puts a pack into the player's game before a server that uses
+/// it is visited; here nobody does, and quests, signs and fights of a pack would say nothing. The ids of two packs
+/// never meet. Mods of other people stay without words.
+const PACKS: [&str; 11] = [
+    include_str!("../../../packs/plus-area-lost-property-room/text/en_us.json"),
+    include_str!("../../../packs/plus-dungeon-remembers/text/en_us.json"),
+    include_str!("../../../packs/plus-dungeon-soup/text/en_us.json"),
+    include_str!("../../../packs/plus-dungeon-tears/text/en_us.json"),
+    include_str!("../../../packs/plus-expansion-unfinished-tales/text/en_us.json"),
+    include_str!("../../../packs/plus-foes-big-nap/text/en_us.json"),
+    include_str!("../../../packs/plus-home-open-door/text/en_us.json"),
+    include_str!("../../../packs/plus-mounts-garage/text/en_us.json"),
+    include_str!("../../../packs/plus-outfits-oddjobs/text/en_us.json"),
+    include_str!("../../../packs/plus-porters-wardrobe/text/en_us.json"),
+    include_str!("../../../packs/plus-story-littlest-seed/text/en_us.json"),
+];
+
 /// Give text ids their words, for actor names and speech: `client` is the folder with the player's
 /// own `locale/en_us_data.dat`. The solo server does this itself. Once per process; later calls
 /// change nothing.
@@ -42,6 +61,13 @@ pub fn load_names(client: &std::path::Path) -> Result<(), String> {
         {
             // A row of the player's own locale always wins, as in the launcher.
             rows.entry(hash).or_insert_with(|| text.into());
+        }
+    }
+    for pack in PACKS {
+        let texts: HashMap<i32, String> =
+            serde_json::from_str(pack).map_err(|error| format!("the packs' text in the app: {error}"))?;
+        for (id, text) in texts {
+            rows.entry(osfr_tools::world_text::locale_hash(id)).or_insert(text);
         }
     }
     osfr_tools::world_text::install_locale(rows);
@@ -74,6 +100,7 @@ mod tests {
 
         assert_eq!(super::text(read_mail).as_deref(), Some("Read mail"));
         assert_eq!(super::text(35_595).as_deref(), Some("Mail Sorting"));
+        assert_eq!(super::text(7_510_002).as_deref(), Some("The Appetite"), "the words of a pack");
         assert_eq!(super::text(taken).as_deref(), Some("The original words"));
         assert_eq!(std::fs::read_to_string(&file).unwrap(), original, "the download stays whole");
         std::fs::remove_dir_all(client).unwrap();
