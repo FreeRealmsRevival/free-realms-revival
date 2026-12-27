@@ -514,9 +514,18 @@ impl ArenaSim {
         (self.rolls >> 40) as f32 / 16_777_216.0
     }
 
-    /// Signals raised since the last tick become the ones every brain hears now.
+    /// Signals raised since the last tick become the ones every brain hears now. An enemy in the
+    /// fight that decides nothing this tick (stunned, in a swing, afraid, without a target) hears
+    /// them at its next decision.
     pub(super) fn turn_signals(&mut self) {
         self.signals = std::mem::take(&mut self.raised);
+        for memory in self.brains.values_mut().filter(|m| m.alert || m.is_engaged()) {
+            for name in &self.signals {
+                if !memory.unheard.contains(name) {
+                    memory.unheard.push(name.clone());
+                }
+            }
+        }
     }
 
     /// Move, chase and swing every standing enemy for one tick; returns the
@@ -693,6 +702,12 @@ impl ArenaSim {
                     .map(|p| distance(p.position, states[i].position))
                     .fold(delta, f32::min)
             };
+            let mut heard = std::mem::take(&mut memory.unheard);
+            for name in &self.signals {
+                if !heard.contains(name) {
+                    heard.push(name.clone());
+                }
+            }
             let view = View {
                 now_ms,
                 health_pct: health_pct(states[i].health, actor.max_health),
@@ -702,7 +717,7 @@ impl ArenaSim {
                 target_distance: Some(delta),
                 nearest_player: Some(nearest),
                 tags_alive: t.tags_alive,
-                signals: &self.signals,
+                signals: &heard,
                 phase: memory.phase(),
                 night: false,
             };
