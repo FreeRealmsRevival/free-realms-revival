@@ -811,6 +811,37 @@ fn a_hit_shows_one_impact_on_its_victim() {
     }
 }
 
+/// The removal of a defeated enemy clears what still waits on its body, so the cast's own
+/// effect comes behind it, once, and the enemy is still counted once.
+#[test]
+fn the_effect_of_a_defeating_cast_follows_the_removal() {
+    let mut own = 0; // what the same cast shows on an enemy that stays up
+    for (health, dead) in [(100_000, false), (1, true)] {
+        let f = Fixture::new(health, 0, false);
+        std::fs::copy(shipped("combat_wire.json"), f.0.join("combat_wire.json")).unwrap();
+        let mut e = f.load(12, 20);
+        let (item_id, _) = item_of("wizard/zap+lightning_blast");
+        e.equip_weapon(12, WeaponFacts { item_id, ..Default::default() });
+        let out = e.cast_slot(0, 101, [0.0; 3], 12, 1000).unwrap();
+        let id = |p: &[u8], at: usize| i32::from_le_bytes(p[at..at + 4].try_into().unwrap());
+        let at = |head: [u8; 4]| out.replies.iter().position(|p| p.starts_with(&head));
+        let hit = &out.replies[at([32, 0, 7, 0]).unwrap()];
+        if !dead {
+            own = id(hit, 36);
+            assert!((16355..=16359).contains(&own), "Zap's own effect, by power");
+        } else {
+            assert_eq!(id(hit, 36), 0);
+        }
+        let shown: Vec<_> = (0..out.replies.len())
+            .filter(|&i| out.replies[i].starts_with(&[35, 0, 16, 0]) && id(&out.replies[i], 20) == own).collect();
+        assert_eq!(shown.len(), usize::from(dead));
+        assert_eq!(out.kills.len(), usize::from(dead));
+        if dead {
+            assert!(shown[0] > at([35, 0, 3, 0]).expect("the removal"));
+        }
+    }
+}
+
 #[test]
 fn wizard_circles_refuse_a_distant_target_without_spending_the_nearby_cast() {
     let f = Fixture::new(100_000, 0, false);
