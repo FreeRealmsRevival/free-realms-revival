@@ -528,6 +528,8 @@ impl OpeningEngine {
                     actor.guid == guid && matches!(actor.action,
                         Some(OpeningTrigger::Gather { resource_id: id }) if id == resource_id)
                 }),
+                // Talking to the giver leads into the cave, again after leaving it too.
+                OpeningTrigger::DungeonCompleted { .. } => stage.giver_guid == guid,
                 _ => false,
             }
         };
@@ -558,9 +560,10 @@ impl OpeningEngine {
         self.state.stages.values().map(steps).sum()
     }
 
-    /// The "Take Me There" pin of a held stage: its open goal, if that has a place. Changing a
-    /// job or dressing has none, as in [`crate::quest_journal::locate`]. `battle` gives the
-    /// marker of a dungeon.
+    /// The "Take Me There" pin of a held stage: its open goal, if that has a place, and whoever
+    /// waits for the player once every goal is done. Changing a job or dressing has none, as in
+    /// [`crate::quest_journal::locate`]. `battle` gives the marker of a dungeon; one without a
+    /// marker is entered through the stage's giver.
     pub fn pin(
         &self,
         quest_id: u32,
@@ -573,6 +576,12 @@ impl OpeningEngine {
             let actor = self.actors().iter().find(|actor| wanted(actor))?;
             Some((actor.guid, actor.zone_id, actor.position))
         };
+        let guide = |guid: u64| actor(&|a| a.guid == guid);
+        if stage.objectives.iter().zip(&progress.counts).all(|(goal, count)| *count >= goal.required) {
+            let (guid, place, position) = guide(stage.turnin_guid)?;
+            let objective_id = stage.objectives.len() as u32;
+            return (place == zone_id).then_some(Pin { quest_id, objective_id, guid, zone_id, position });
+        }
         (1u32..)
             .zip(stage.objectives.iter().zip(&progress.counts))
             .filter(|(_, (goal, count))| **count < goal.required)
@@ -593,7 +602,8 @@ impl OpeningEngine {
                     }
                     OpeningTrigger::Visit { zone_id, position, .. } => Some((0, zone_id, position)),
                     OpeningTrigger::DungeonCompleted { encounter_id } => battle(encounter_id)
-                        .map(|(guid, position)| (guid, crate::world::OPEN_WORLD_ZONE, position)),
+                        .map(|(guid, position)| (guid, crate::world::OPEN_WORLD_ZONE, position))
+                        .or_else(|| guide(stage.giver_guid)),
                     OpeningTrigger::ClassSelected { .. }
                     | OpeningTrigger::CosmeticEquipped { .. }
                     | OpeningTrigger::AbilityUsed { .. } => None,

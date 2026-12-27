@@ -2194,6 +2194,14 @@ impl QuestEngine {
             .collect()
     }
 
+    /// Who waits for the player once every goal of an active quest is done, and the last goal.
+    pub fn returning_to(&self, quest_id: u32) -> Option<(u64, u32)> {
+        let definition = self.definitions.get(&quest_id)?;
+        let progress = self.state.quests.get(&quest_id).filter(|p| p.status == QuestStatus::Active)?;
+        let done = (definition.objectives.iter().zip(&progress.counts)).all(|(goal, n)| *n >= goal.required);
+        done.then_some((definition.turnin_npc_id, definition.objectives.last()?.id))
+    }
+
     /// The last goal of a quest whose reward screen is open: done, but the quest is not yet.
     pub(crate) fn closing_goal(&self, quest_id: u32) -> Option<u32> {
         let open = self.state.pending_turnin == Some(quest_id);
