@@ -241,8 +241,8 @@ pub struct OpeningWindow {
 }
 
 /// Hero's Journal has only the makers' test lines ("It's time to slay the dragon...") where the
-/// others have an offer and an end line, and Talk to Captain Sunspark has none. So the original
-/// opened no window for them (R).
+/// others have an offer and an end line, and the original showed a banner alone (video
+/// 3caQP-As968, 318 to 418 s). Talk to Captain Sunspark has no lines, so it opens none (R).
 const UNSPOKEN_TITLES: [u32; 2] = [4419559, 5100609];
 
 /// One objective for the player. The content's own wording is a worker's note in places, and saves
@@ -572,6 +572,10 @@ impl OpeningEngine {
 
     /// The window talking to this person opens now. The client's texts lie together: the offer
     /// line one below the title, the end line two above it (`scripts/quest_text_backfill.py`).
+    ///
+    /// (R) The Last Best Hope is offered on purpose, though the original started it by itself about
+    /// 5 s after Hero's Journal and closing the book led into its battle (same video). There the
+    /// player stood in the cave already; ours is moved there, so they are asked first.
     pub fn window(&self, actor: u64) -> Option<OpeningWindow> {
         let stage = self.active_stage().filter(|s| !UNSPOKEN_TITLES.contains(&s.title_id))?;
         let progress = self.state.stages.get(&stage.id)?;
