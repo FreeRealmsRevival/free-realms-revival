@@ -5,7 +5,7 @@ import GameController
 final class Pad {
     private weak var shown: GCController?
     private var kind: UInt32 = 1
-    private var engine: CHHapticEngine?
+    private let motor = Motor()
 #if targetEnvironment(simulator)
     /// The simulator has no Bluetooth: with this argument the system draws a controller to try the game with.
     private let drawn: GCVirtualController? = {
@@ -26,7 +26,7 @@ final class Pad {
         // The one used last, when there are two.
         let now = GCController.current ?? GCController.controllers().first { $0.extendedGamepad != nil }
         guard let now, let pad = now.extendedGamepad else {
-            if shown != nil || engine != nil { (shown, engine) = (nil, nil) }
+            shown = nil
             return fr_pad(client, 0, 0, 0, 0, 0, 0, 0, 0)
         }
         if now !== shown { meet(now, pad) }
@@ -45,7 +45,7 @@ final class Pad {
     }
 
     private func meet(_ controller: GCController, _ pad: GCExtendedGamepad) {
-        (shown, engine) = (controller, nil)
+        shown = controller
         // Nintendo's lower button is called B.
         let lower = pad.buttonA.unmappedLocalizedName ?? ""
         kind = pad is GCDualShockGamepad || pad is GCDualSenseGamepad ? 2 : lower.hasPrefix("B") ? 3 : 1
@@ -56,23 +56,37 @@ final class Pad {
 
     /// 0 not at all, 1 strongly, for a moment.
     func shake(_ strength: Float) {
-        guard strength > 0, let shown, let haptics = shown.haptics else { return }
-        do {
-            if engine == nil {
-                engine = haptics.createEngine(withLocality: .default)
-                engine?.isAutoShutdownEnabled = true
+        guard strength > 0, let haptics = shown?.haptics else { return }
+        motor.shake(haptics, strength)
+    }
+}
+
+/// To start it can take a while, so it has its own thread: a hit must not hold up the picture.
+private final class Motor: @unchecked Sendable {
+    private let queue = DispatchQueue(label: "pad.motor", qos: .userInitiated)
+    private var engine: CHHapticEngine?
+    private var turning: GCDeviceHaptics?
+
+    func shake(_ haptics: GCDeviceHaptics, _ strength: Float) {
+        nonisolated(unsafe) let haptics = haptics
+        queue.async { [self] in
+            do {
+                if engine == nil || turning !== haptics {
+                    (engine, turning) = (haptics.createEngine(withLocality: .default), haptics)
+                    engine?.isAutoShutdownEnabled = true
+                }
+                guard let engine else { return }
+                try engine.start()
+                let how = [
+                    CHHapticEventParameter(parameterID: .hapticIntensity, value: strength),
+                    CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.4),
+                ]
+                let event = CHHapticEvent(eventType: .hapticContinuous, parameters: how, relativeTime: 0, duration: 0.15)
+                try engine.makePlayer(with: CHHapticPattern(events: [event], parameters: [])).start(atTime: CHHapticTimeImmediate)
+            } catch {
+                // The game is the same without; the next hit tries a new one.
+                engine = nil
             }
-            guard let engine else { return }
-            try engine.start()
-            let how = [
-                CHHapticEventParameter(parameterID: .hapticIntensity, value: strength),
-                CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.4),
-            ]
-            let event = CHHapticEvent(eventType: .hapticContinuous, parameters: how, relativeTime: 0, duration: 0.15)
-            try engine.makePlayer(with: CHHapticPattern(events: [event], parameters: [])).start(atTime: CHHapticTimeImmediate)
-        } catch {
-            // The game is the same without; the next hit tries a new one.
-            engine = nil
         }
     }
 }
