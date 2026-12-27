@@ -499,7 +499,8 @@ Clothes with a model of their own need `"format": 3`. Your item's `model` is `yo
 
 ### Spoken lines
 
-A person can say the words of a quest window aloud. Put the sound in `client/`, and name it in `tables/voices.json`:
+A person can say the words of a quest window aloud, and a fighter the words of a speech bubble in a battle. Put the
+sound in `client/`, and name it in `tables/voices.json`:
 
 ```json
 { "voices": [ { "text": 7612304, "file": "my_mod_voice_7612304.mp3", "ms": 5200, "speaker": "Pip" } ] }
@@ -516,6 +517,9 @@ A person can say the words of a quest window aloud. Put the sound in `client/`, 
   offer that is the text in the speech bubble (`intro_text_string_id`).
 - Only the player who is talking hears it. It stops when they answer, close the window, walk away, go to another place
   or start a battle.
+- In a battle, the line plays when a speech bubble with that text appears, and everyone in the battle hears it. Each
+  player hears one voice at a time. A new line cuts off the last one, but only a red one cuts off a red one. When the
+  body of the speaker goes, its voice ends too, so keep last words short. Voices in battles need version 0.8.1.
 - Whoever does not have your mod reads the line and hears nothing. So does everybody if the file is missing.
 - Mono, 24 kHz and 64 kbit/s is plenty for a voice, and keeps your mod small.
 - Two mods cannot both have a voice for one text. The server does not start and names both, and a launcher leaves the
