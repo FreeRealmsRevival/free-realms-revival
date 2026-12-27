@@ -797,8 +797,10 @@ The address must:
 
 Keep it small. A player's launcher gives up after 30 seconds, so 20 MB is a good most.
 
-Before you pack, take everything out of `client` that is not a picture or a sound, also hidden files such as
-`Thumbs.db` and `.DS_Store`. One wrong file, and players' launchers refuse the whole pack. Try the mod in your own
+Before you pack, take everything out of `client` that is not a picture or a sound, hidden files too. One wrong file,
+and players' launchers refuse the whole pack. Since 0.8.1, `mods pack` leaves out by itself what Windows and macOS put
+into folders: `Thumbs.db`, `desktop.ini`, `.DS_Store`, and files whose names begin with `._`. If you made a pack with an
+older version and one of these files is inside, pack the mod, upload it and link it again. Try the mod in your own
 launcher first, and look at the Mods page: it names the files that are wrong.
 
 **When you change the mod**, write a new `version` in `mod.json`, then do all four steps again. Until then players are

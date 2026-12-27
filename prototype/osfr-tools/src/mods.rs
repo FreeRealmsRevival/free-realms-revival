@@ -1209,7 +1209,7 @@ mod tests {
         assert_eq!(pack(&folder).unwrap(), zip, "without what the system left");
     }
 
-    const LEFT: [&str; 3] = [".DS_Store", "Thumbs.db", "desktop.ini"];
+    const LEFT: [&str; 4] = [".DS_Store", "Thumbs.db", "desktop.ini", "._en_us.json"];
 
     #[test]
     fn what_the_system_leaves_in_a_folder_is_passed_over() {
