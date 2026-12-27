@@ -149,11 +149,11 @@ pub struct Look {
 
 /// Why somebody is reported: the number on the wire, and how a player says it.
 pub const REASONS: [(u8, &str); 6] = [
-    (1, "Rude words"),
+    (1, "Bad language"),
     (2, "Bullying"),
-    (3, "Asks private things"),
+    (3, "Asking for private info"),
     (4, "Cheating or a scam"),
-    (5, "A rude name"),
+    (5, "Offensive name"),
     (6, "Something else"),
 ];
 /// The longest words with a report, in characters, as in the chat. The server takes 500.
@@ -609,8 +609,9 @@ pub fn disband_guild(guild: u64) -> Vec<u8> {
     Writer::new(129, 2).u64(guild).done()
 }
 
-pub fn invite_to_guild(guild: u64, shown: &str) -> Vec<u8> {
-    Writer::new(129, 3).u64(guild).u64(0).text(shown).done()
+/// The player comes before the guild (client writer `00c0f830`), and is 0 where only the name is known.
+pub fn invite_to_guild(guild: u64, player: u64, shown: &str) -> Vec<u8> {
+    Writer::new(129, 3).u64(player).u64(guild).text(shown).done()
 }
 
 pub fn promote(guild: u64, member: u64, up: bool) -> Vec<u8> {
@@ -714,6 +715,13 @@ mod tests {
             assert_eq!(news(&whole[..whole.len() - 1]), None, "{name}");
             assert_eq!(news(&list(u32::MAX, &both)), None, "{name}");
         }
+    }
+
+    #[test]
+    fn the_server_finds_player_and_guild_of_an_invitation_where_they_belong() {
+        let body = invite_to_guild(7, 9, "Rowan Fern");
+        let wanted = guilds::GuildRequest::Invite { player_guid: 9, guild_guid: 7, player_name: "Rowan Fern".into() };
+        assert_eq!(guilds::decode_request(&body).unwrap(), wanted);
     }
 
     #[test]

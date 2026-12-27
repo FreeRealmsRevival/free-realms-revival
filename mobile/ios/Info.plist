@@ -9,9 +9,9 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>The camera reads the code on your PC, to continue your world here. No picture is kept.</string>
+	<string>Free Realms uses the camera to scan the code on your PC, so you can continue your world here. No pictures are saved.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Free Realms copies your world to and from your own PC on the same Wi-Fi, and visits worlds that others host there.</string>
+	<string>Free Realms uses your local network to move your world to and from your PC, and to join worlds that others host on the same Wi-Fi.</string>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
@@ -31,6 +31,15 @@
 			</array>
 		</dict>
 	</dict>
+	<key>GCSupportedGameControllers</key>
+	<array>
+		<dict>
+			<key>ProfileName</key>
+			<string>ExtendedGamepad</string>
+		</dict>
+	</array>
+	<key>GCSupportsControllerUserInteraction</key>
+	<true/>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

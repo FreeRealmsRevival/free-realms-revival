@@ -51,7 +51,7 @@ impl View {
 
     fn limit(&self, scale: f64) -> f64 {
         let smallest = self.smallest();
-        if scale.is_finite() { scale.clamp(smallest, smallest * MOST_ZOOM) } else { smallest }
+        if scale.is_finite() { scale.min(smallest * MOST_ZOOM).max(smallest) } else { smallest }
     }
 
     /// Never past the movie's edges; a side that fits entirely stays centred.
@@ -59,7 +59,7 @@ impl View {
         self.scale = self.limit(scale);
         let along = |at: f64, movie: f64, picture: f64| {
             let half = picture / self.scale / 2.0;
-            if half * 2.0 >= movie || !at.is_finite() { movie / 2.0 } else { at.clamp(half, movie - half) }
+            if half * 2.0 >= movie || !at.is_finite() { movie / 2.0 } else { at.min(movie - half).max(half) }
         };
         self.middle =
             (along(middle.0, self.movie.0, self.picture.0), along(middle.1, self.movie.1, self.picture.1));

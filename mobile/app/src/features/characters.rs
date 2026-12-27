@@ -29,7 +29,7 @@ impl Feature for Characters {
     fn screen(&mut self, game: &mut Game, screen: &'static str, ui: &mut Ui) {
         let mut body = ui.window("Characters", Vec2::new(420.0, 220.0));
         let mut buttons = body.bottom(ROW);
-        ui.paragraph(body, WHITE, "Leave the world and choose who to play? This character is saved.");
+        ui.paragraph(body, WHITE, "Leave the world and switch characters? Your progress is saved.");
         let half = (buttons.size().x - GAP) * 0.5;
         if ui.button(buttons.left(half), "Stay here") {
             game.close(screen);

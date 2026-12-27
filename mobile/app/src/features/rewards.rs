@@ -1,12 +1,13 @@
 //! What the player has gathered: collections, achievements, titles, gifts to claim and letters.
 use crate::{
+    classic::Socket,
     feature::{Entry, Feature, Game},
     features::note::Note,
     fonts::Face,
     hud::{GOLD, Rect, WHITE},
     icons::Icon,
     library::Library,
-    ui::{FAINT, GAP, ROW, TEXT, Ui},
+    ui::{FAINT, GAP, ROW, Spot, TEXT, Ui},
 };
 use freerealms_net::{
     Event, text,
@@ -23,6 +24,8 @@ use glam::Vec2;
 use std::collections::BTreeMap;
 
 const MAIN: &str = "main";
+/// The letter of the bar at the top.
+const LETTER: &str = "img7940966932167624143.dds";
 const TABS: [&str; 5] = ["Collections", "Achievements", "Titles", "Gifts", "Mail"];
 /// (R) The answer to a mail command comes within a frame or two.
 const MAIL_S: f32 = 2.0;
@@ -63,7 +66,7 @@ pub struct Rewards {
     letter: Option<Letter>,
     /// So many seconds the server's lines still belong to the letters.
     listening: f32,
-    /// "Throw away" was pressed and not yet confirmed.
+    /// "Delete" was pressed and not yet confirmed.
     sure: bool,
     asked: bool,
 }
@@ -131,7 +134,7 @@ impl Rewards {
             Feat::Done(id) => {
                 if let Some(one) = self.achievements.iter_mut().find(|one| one.id == id) {
                     (one.done, one.count) = (true, one.required);
-                    let name = name(one.name, "well done");
+                    let name = name(one.name, "completed");
                     game.say(format!("Achievement: {name}!"));
                 }
             }
@@ -156,13 +159,13 @@ impl Rewards {
         if ui.button(row.right(ROW), ">") {
             self.kind[which] = (at + 1) % shown.len();
         }
-        ui.line(row, Face::Bold, 16.0, GOLD, &shown[at].1, 0.5);
+        ui.line(row, Face::Title, 18.0, GOLD, &shown[at].1, 0.5);
         shown[at].0
     }
 
     fn collections(&mut self, ui: &mut Ui, mut body: Rect) {
         if self.collections.is_empty() {
-            return empty(ui, body, "Nothing collected yet. Look for things that sparkle in the world.");
+            return empty(ui, body, "You haven't collected anything yet. Look for things that sparkle!");
         }
         let mut list = body.left(body.size().x * 0.45);
         body.left(GAP * 2.0);
@@ -180,13 +183,13 @@ impl Rewards {
         });
         let one = self.chosen.and_then(|id| shown.iter().find(|one| one.id == id)).or(shown.first());
         if let Some(one) = one {
-            ui.line(body.top(26.0), Face::Bold, 17.0, GOLD, &name(one.name, "Collection"), 0.0);
+            ui.line(body.top(26.0), Face::Title, 18.0, GOLD, &name(one.name, "Collection"), 0.0);
             let about = name(one.about, "");
             ui.paragraph(body.top(ui.measure(body.size().x, &about)), FAINT, &about);
             body.top(GAP);
             let all = one.reward.words();
             if !all.is_empty() {
-                ui.text(body.bottom(24.0), GOLD, &format!("For all of them: {all}"));
+                ui.text(body.bottom(24.0), GOLD, &format!("Find them all to get: {all}"));
             }
             ui.list("rewards.pieces", body, one.pieces.len(), ROW, |ui, i, row| {
                 let piece = &one.pieces[i];
@@ -198,7 +201,7 @@ impl Rewards {
 
     fn achievements(&mut self, ui: &mut Ui, mut body: Rect) {
         if self.achievements.is_empty() {
-            return empty(ui, body, "This world has no achievements.");
+            return empty(ui, body, "There are no achievements in this world.");
         }
         let used: Vec<_> = self.achievements.iter().map(|one| one.category).collect();
         let kind = self.filter(ui, body.top(ROW), 1, &used);
@@ -229,7 +232,7 @@ impl Rewards {
 
     fn titles(&mut self, game: &Game, ui: &mut Ui, body: Rect) {
         if self.titles.is_empty() {
-            return empty(ui, body, "You have no title yet. Some achievements give one.");
+            return empty(ui, body, "You don't have any titles yet. Some achievements give you one.");
         }
         let none = [Title { id: 0, name: 0 }];
         let all: Vec<_> = none.iter().chain(&self.titles).collect();
@@ -244,7 +247,7 @@ impl Rewards {
 
     fn gifts(&mut self, game: &Game, ui: &mut Ui, body: Rect) {
         if self.gifts.is_empty() {
-            return empty(ui, body, "No gifts are waiting for you.");
+            return empty(ui, body, "You don't have any gifts right now.");
         }
         let mut taken = None;
         ui.list("rewards.gifts", body, self.gifts.len(), ROW + GAP, |ui, i, mut row| {
@@ -254,11 +257,11 @@ impl Rewards {
             let things: i32 = gift.items.iter().map(|(_, count)| (*count).max(1)).fold(0, i32::saturating_add);
             let what = match things {
                 0 => String::new(),
-                1 => "one thing".into(),
+                1 => "1 item".into(),
                 more => format!("{more} things"),
             };
             ui.item(row, (gift.icon > 0).then_some(Icon::Set(gift.icon)).as_ref(), &name(gift.name, "A gift"), &what);
-            if ui.button_if(self.claiming <= 0.0, button, "Take") {
+            if ui.main_if(self.claiming <= 0.0, button, "Take") {
                 taken = Some(i);
             }
         });
@@ -279,8 +282,8 @@ impl Rewards {
         let (free, letter) = (self.listening <= 0.0, self.letter.unwrap_or_default());
         let mut wish = None;
         if self.sure {
-            // "Keep it" stands where "Throw away" was: a second tap there does no harm.
-            if ui.button(row.left(third), "Yes, throw it away") {
+            // "Keep it" stands where "Delete" was: a second tap there does no harm.
+            if ui.button(row.left(third), "Yes, delete it") {
                 (wish, self.sure) = (letter.delete.map(talk::answer), false);
             }
             if ui.button(row.right(third), "Keep it") {
@@ -296,11 +299,11 @@ impl Rewards {
                 wish = Some(request);
             }
             row.left(GAP);
-            if ui.button_if(free && letter.claim.is_some(), row.left(third), "Take what is in it") {
+            if ui.main_if(free && letter.claim.is_some(), row.left(third), "Take the items") {
                 wish = letter.claim.map(talk::answer);
             }
             row.left(GAP);
-            if ui.button_if(free && letter.delete.is_some(), row, "Throw away") {
+            if ui.button_if(free && letter.delete.is_some(), row, "Delete") {
                 self.sure = true;
             }
         }
@@ -310,7 +313,7 @@ impl Rewards {
             game.send(&request);
         }
         let all = if self.letters.is_empty() {
-            "Letters come from the people who run the world.".into()
+            "Letters come from the people who run this world.".into()
         } else {
             self.letters.join("\n")
         };
@@ -320,7 +323,7 @@ impl Rewards {
 }
 
 fn empty(ui: &mut Ui, body: Rect, text: &str) {
-    ui.line(body, Face::Body, TEXT, FAINT, text, 0.5);
+    ui.empty(body, &Icon::file("icon_ui_gamedock_collections.dds"), text);
 }
 
 impl Feature for Rewards {
@@ -356,7 +359,7 @@ impl Feature for Rewards {
             self.feat(game, feat);
         } else if let Some((gifts, refused)) = records::gifts(packet) {
             if gifts.len() > self.told {
-                game.say("Gifts are waiting for you under Rewards.");
+                game.say("You have gifts waiting under Rewards!");
             }
             // After a new connection the list may still be on its way.
             if gifts.len() > self.told || !self.gifts.is_empty() {
@@ -407,7 +410,7 @@ impl Feature for Rewards {
             *left -= game.dt;
         }
         if self.refused.take_if(|left| *left <= 0.0).is_some() {
-            let line = "You cannot take this gift now.";
+            let line = "You can't take this gift right now.";
             game.say(line);
             self.note.tell(line.into());
         }
@@ -437,6 +440,14 @@ impl Feature for Rewards {
 
     fn closed(&mut self, _: &mut Game, _: &'static str) {
         (self.asked, self.sure) = (false, false);
+    }
+
+    fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
+        let gifts = self.gifts.len() as u32;
+        if game.desk.calm() && ui.dock(Spot::Gifts, "Gifts", (Socket::Bare, Some(&Icon::file(LETTER))), (gifts, 0.0)) {
+            self.tab = 3;
+            game.open(MAIN);
+        }
     }
 
     fn menu(&self) -> Option<Entry> {

@@ -22,5 +22,5 @@ pub use mixer::{Mixer, Stats};
 pub use output::{Audio, Out};
 #[cfg(target_os = "android")]
 pub use output::set_focus;
-pub use player::{At, Handle, Listener, Sounds, Volumes};
+pub use player::{At, Handle, Listener, Sounds, TALKING, Volumes};
 pub use recording::Recording;

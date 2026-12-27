@@ -1,11 +1,13 @@
-//! The look of the creator's screens: the original's own frames and buttons, cut to any size, and a die.
+//! The look of every screen: the original's own frames and buttons, cut to any size. `ui.rs` draws its
+//! windows, buttons, tabs and rows with it, so a screen has the look without asking for it.
 //! Until a picture is loaded, or where the player's copy has none, plain shapes in its colours stand there.
 use crate::{
+    classic::window,
     fonts::Face,
     hud::{Color, Cut, GOLD, Rect, WHITE},
     icons::{Icon, Picture},
     input::Disc,
-    ui::Ui,
+    ui::{ROW, Ui},
 };
 use glam::Vec2;
 use std::sync::Arc;
@@ -17,6 +19,8 @@ pub enum Plate {
     Main,
     Surprise,
     Quiet,
+    /// The chosen one of several, and what stands over the world.
+    Blue,
     /// A tab or a row with a place for a picture at the left.
     Tab,
     TabOn,
@@ -24,6 +28,13 @@ pub enum Plate {
 }
 
 pub const DARK: Color = [0.24, 0.15, 0.07, 1.0];
+/// (R) The panel is a little darker than in the original, whose screens nobody read in the sun: gold and
+/// grey words have a contrast of 4.5 to 1 on it.
+const GROUND: Color = [0.72, 0.74, 0.80, 1.0];
+/// What a list fades into at its ends: the panel's own colour.
+pub const FADE: Color = [0.24, 0.33, 0.49, 1.0];
+/// (R) Points of one texel of the panel's rim.
+const PANEL: f32 = 0.36;
 const PALE: Color = [1.0, 1.0, 1.0, 0.75];
 
 impl Plate {
@@ -42,6 +53,10 @@ impl Plate {
             }
             Self::Quiet => {
                 ("img1309640962951281998.dds", cut(small, [2.0, 5.0], [125.0, 52.0], [20.0, 0.0, 20.0, 0.0]), [0.80, 0.68, 0.52, 1.0])
+            }
+            // The right half of the chosen tab, which has no frame there; `plate` mirrors it for the left one.
+            Self::Blue => {
+                ("img16157727897602160534.dds", cut(small, [64.0, 5.0], [126.0, 53.0], [0.0, 0.0, 20.0, 0.0]), [0.05, 0.45, 0.80, 1.0])
             }
             Self::Tab => {
                 ("img2888821905383719743.dds", cut(small, [2.0, 5.0], [125.0, 52.0], [42.0, 0.0, 20.0, 0.0]), [0.80, 0.68, 0.52, 1.0])
@@ -69,13 +84,25 @@ pub fn plate(ui: &mut Ui, rect: Rect, plate: Plate, color: Color) {
         return ui.hud.rounded(rect, 10.0, [plain[0] * r, plain[1] * g, plain[2] * b, a]);
     };
     // A button's height is stretched as a whole, for its shine runs from the top to the bottom.
-    let scale = if plate == Plate::Panel { 0.42 } else { rect.size().y / cut.part.size().y };
+    let scale = if plate == Plate::Panel { PANEL } else { rect.size().y / cut.part.size().y };
+    if plate == Plate::Blue {
+        let (mut right, part) = (rect, cut.part);
+        let left = right.left(rect.size().x * 0.5);
+        let turned = Rect { min: Vec2::new(part.max.x, part.min.y), max: Vec2::new(part.min.x, part.max.y) };
+        ui.hud.frame(left, &picture, Cut { part: turned, edges: [20.0, 0.0, 0.0, 0.0], ..cut }, scale, color);
+        return ui.hud.frame(right, &picture, cut, scale, color);
+    }
     ui.hud.frame(rect, &picture, cut, scale, color);
 }
 
 pub fn panel(ui: &mut Ui, rect: Rect) {
     ui.block(rect);
-    plate(ui, rect, Plate::Panel, WHITE);
+    plate(ui, rect, Plate::Panel, GROUND);
+}
+
+/// The room of a panel for what it shows, clear of its curved lower rim.
+pub fn inside(panel: Rect) -> Rect {
+    Rect { min: panel.min + 12.0, max: panel.max - Vec2::new(12.0, 20.0) }
 }
 
 fn ink(ui: &mut Ui, color: Color, write: impl FnOnce(&mut Ui, Color)) {
@@ -89,12 +116,14 @@ pub fn button_with(ui: &mut Ui, rect: Rect, look: Plate, on: bool, label: &str, 
     let draw = |ui: &mut Ui, down: bool| {
         let rect = if down { Rect { min: rect.min + Vec2::new(0.0, 1.5), max: rect.max + Vec2::new(0.0, 1.5) } } else { rect };
         let color = match (on, down) {
-            (false, _) => [0.62, 0.66, 0.72, 0.85],
+            (false, _) => [0.60, 0.62, 0.68, 0.6],
             (_, true) => [0.82, 0.82, 0.82, 1.0],
             _ => WHITE,
         };
         plate(ui, rect, look, color);
         let em = (rect.size().y * if look == Plate::Main { 0.44 } else { 0.38 }).min(26.0);
+        // A plus or an arrow is a picture rather than a word.
+        let em = if label.chars().count() == 1 { em * 1.4 } else { em };
         let mut words = rect.shrink(rect.size().y * 0.18);
         // The lower rim is thicker than the upper one.
         words.max.y -= rect.size().y * 0.04;
@@ -108,7 +137,7 @@ pub fn button_with(ui: &mut Ui, rect: Rect, look: Plate, on: bool, label: &str, 
             words.left(6.0);
             words.right(spare);
         }
-        ink(ui, if on { look.ink() } else { PALE }, |ui, color| ui.line(words, Face::Title, em, color, label, 0.5));
+        ink(ui, if on { look.ink() } else { PALE }, |ui, color| caption(ui, words, em, color, label));
     };
     if on {
         return ui.touch(rect, label, draw);
@@ -120,6 +149,52 @@ pub fn button_with(ui: &mut Ui, rect: Rect, look: Plate, on: bool, label: &str, 
 
 pub fn button(ui: &mut Ui, rect: Rect, look: Plate, label: &str) -> bool {
     button_with(ui, rect, look, true, label, None)
+}
+
+/// The words of a button: smaller where they are too long, then on two lines.
+fn caption(ui: &mut Ui, room: Rect, em: f32, color: Color, label: &str) {
+    /// (R) Smaller letters are hard to read in the sun.
+    const LEAST: f32 = 12.0;
+    let fit = em * (room.size().x / ui.hud.width(Face::Title, em, label).max(1.0)).min(1.0);
+    if fit < LEAST.min(em) {
+        let lines = ui.hud.wrap(Face::Title, LEAST, label, room.size().x);
+        if let [first, second] = lines.as_slice()
+            && whole(&lines, label)
+            && room.size().y >= 2.0 * LEAST
+        {
+            let (mut upper, one) = (room, room.size().y * 0.5);
+            let upper = upper.top(one);
+            ui.line(upper, Face::Title, LEAST, color, first, 0.5);
+            return ui.line(Rect { min: Vec2::new(room.min.x, upper.max.y), ..room }, Face::Title, LEAST, color, second, 0.5);
+        }
+    }
+    // One long word: small, but all of it.
+    ui.line(room, Face::Title, fit.max(9.5).min(em), color, label, 0.5);
+}
+
+/// Whether a text was broken between its words only.
+pub fn whole(lines: &[String], text: &str) -> bool {
+    lines.iter().flat_map(|line| line.split_whitespace()).eq(text.split_whitespace())
+}
+
+/// The ground of a row in a list.
+pub fn row(ui: &mut Ui, rect: Rect, chosen: bool, down: bool) {
+    if let Some(at) = ui.row {
+        return window::shade(ui, rect, at % 2 == 0, chosen, down);
+    }
+    let rect = Rect { max: rect.max - Vec2::new(0.0, 3.0), ..rect };
+    if chosen {
+        return plate(ui, rect, Plate::Blue, if down { [0.85, 0.85, 0.85, 1.0] } else { WHITE });
+    }
+    ui.hud.rounded(rect, 8.0, [0.52, 0.67, 0.86, 1.0]);
+    ui.hud.rounded(rect.shrink(1.2), 6.8, if down { [0.04, 0.10, 0.20, 1.0] } else { [0.09, 0.19, 0.35, 1.0] });
+}
+
+/// The frame of a picture in a grid.
+pub fn cell(ui: &mut Ui, rect: Rect, chosen: bool, down: bool) {
+    let (rim, wide) = if chosen { (GOLD, 3.0) } else { ([0.62, 0.76, 0.93, 0.85], 1.5) };
+    ui.hud.rounded(rect, 9.0, rim);
+    ui.hud.rounded(rect.shrink(wide), 9.0 - wide, if down { [0.04, 0.10, 0.20, 1.0] } else { [0.12, 0.24, 0.42, 1.0] });
 }
 
 /// A tab with a picture in its frame; `picture` draws that.
@@ -135,6 +210,17 @@ pub fn tab(ui: &mut Ui, rect: Rect, on: bool, label: &str, picture: impl FnOnce(
         words.right(8.0 * one);
         words.max.y -= 3.0 * one;
         ink(ui, look.ink(), |ui, color| ui.line(words, Face::Title, 15.5 * one.clamp(0.95, 1.4), color, label, 0.0));
+    })
+}
+
+/// The round way back.
+pub fn back(ui: &mut Ui, place: Rect) -> bool {
+    let disc = Disc { center: place.center(), radius: 21.0 };
+    ui.touch(Rect::around(disc.center, Vec2::splat(ROW)), "Back", |ui, down| {
+        ui.hud.disc(Disc { center: disc.center + Vec2::new(0.0, 1.5), radius: 22.0 }, [0.10, 0.06, 0.02, 0.6], 0.0);
+        ui.hud.disc(disc, if down { [0.80, 0.68, 0.50, 1.0] } else { [0.96, 0.87, 0.72, 1.0] }, 0.0);
+        ui.hud.disc(disc, [0.45, 0.30, 0.15, 1.0], 2.0);
+        ui.icon(Rect::around(disc.center - Vec2::new(1.0, 0.0), Vec2::splat(28.0)), &Icon::file("ui_dialog_backup.dds"));
     })
 }
 

@@ -4,6 +4,7 @@ use super::{
     battle::{Battle, SPLASH_S},
 };
 use crate::{
+    classic::window::Frame,
     feature::Game,
     features::challenge::side,
     fonts::Face,
@@ -20,7 +21,6 @@ use freerealms_net::{
 };
 use glam::{Mat4, Quat, Vec2, Vec3};
 
-const BACK: [f32; 4] = [0.04, 0.08, 0.15, 0.6];
 const HOLD: [f32; 4] = [0.85, 0.6, 0.15, 0.95];
 const HULL: [f32; 4] = [0.25, 0.7, 0.3, 0.95];
 const LOW: [f32; 4] = [0.8, 0.25, 0.2, 0.95];
@@ -137,7 +137,7 @@ impl Battle {
         let me = game.me();
         let standings = self.standings();
         let mut list = ui.slot(Edge::Right, Vec2::new(190.0, standings.len().min(6) as f32 * 17.0 + 8.0));
-        ui.hud.rounded(list, 8.0, BACK);
+        ui.hud.glass(list, 0.6);
         list = list.shrink(4.0);
         for (guid, captain) in standings.into_iter().take(6) {
             let mut row = list.top(17.0);
@@ -162,7 +162,7 @@ impl Battle {
     fn clock(&self, game: &Game, ui: &mut Ui) {
         let me = game.me();
         let mut top = ui.slot(Edge::Top, Vec2::new(230.0, 46.0));
-        ui.hud.rounded(top, 8.0, BACK);
+        ui.hud.glass(top, 0.6);
         let mut line = top.top(28.0).shrink(2.0);
         if self.state == state::PLAYING {
             let left = (self.arena.lasts - self.since).max(0.0).ceil() as u32;
@@ -179,13 +179,13 @@ impl Battle {
         }
         let Some(ship) = self.ships.get(&me) else { return };
         let words = if ship.flags & flag::SINKING != 0 {
-            "You are sunk! A new ship waits at your dock.".into()
+            "You were sunk! A new ship is waiting at your dock.".into()
         } else if let Some(goal) = self.goal(me) {
             let way = goal - ship.at;
             let what = if ship.hold > 0 { "Your dock" } else { "Treasure" };
             format!("{what}: {:.0} m {}", way.length(), side(way, game.desk.follow.yaw))
         } else {
-            "All the gold is taken. Sink a rich captain!".into()
+            "The gold is all gone. Sink a rich captain!".into()
         };
         ui.line(top.shrink(1.0), Face::Body, 12.0, WHITE, &words, 0.5);
     }
@@ -210,7 +210,7 @@ impl Battle {
 
     pub(super) fn board(&self, game: &mut Game, ui: &mut Ui) {
         let me = game.me();
-        let mut body = ui.window("The battle is over", Vec2::new(560.0, 360.0));
+        let mut body = ui.window_in(&Frame::Stars, "The battle is over", Vec2::new(560.0, 360.0));
         let foot = body.bottom(ROW);
         body.bottom(GAP);
         let cells = |ui: &mut Ui, mut row: Rect, color: [f32; 4], [name, gold, kills, score]: [&str; 4]| {
@@ -229,7 +229,7 @@ impl Battle {
             let name = format!("{}. {}", i + 1, captain.name);
             cells(ui, row.shrink(3.0), if guid == me { GOLD } else { WHITE }, [&name, &gold, &kills, &score]);
         }
-        if ui.button(foot, "Go on") {
+        if ui.main(foot, "Continue") {
             game.close(BOARD);
         }
     }
@@ -245,7 +245,7 @@ impl Battle {
         if ui.button(head.right(100.0), "Keep mine") {
             game.close(CAVE);
         }
-        ui.line(head, Face::Title, 20.0, GOLD, "Choose a flag, then a ship", 0.0);
+        ui.line(head, Face::Title, 20.0, GOLD, "Pick a flag, then a ship", 0.0);
         body.top(GAP);
         let (models, flags) = &self.choice;
         let mut left = body.left(body.size().x * 0.62);

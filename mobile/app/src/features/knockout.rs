@@ -1,8 +1,9 @@
 //! Knocked out: the player lies until they are brought back, and can always do something about it.
 use crate::{
+    classic::window as old,
     feature::{Feature, Game},
     fonts::Face,
-    hud::{GOLD, Rect, WHITE},
+    hud::{Rect, WHITE},
     input::Mode,
     ui::{FAINT, GAP, ROW, Ui},
 };
@@ -141,24 +142,24 @@ impl Feature for Knockout {
         let world = cost > 0;
         let safe = ui.safe();
         let mut rest = safe;
-        rest.top(safe.size().y * 0.42);
-        let frame = Rect::around(rest.center(), Vec2::new(safe.size().x.min(430.0), 150.0));
-        ui.panel(frame);
-        let mut body = frame.shrink(14.0);
-        ui.line(body.top(28.0), Face::Title, 22.0, GOLD, "You are knocked out", 0.5);
-        let line = format!("You get up in {} s.", left.max(0.0).ceil());
-        ui.line(body.top(22.0), Face::Body, 15.0, WHITE, &line, 0.5);
-        if let Some((used, allowed)) = self.lives.filter(|_| !world) {
-            let line = format!("Knocked out {used} of {allowed} times.");
-            ui.line(body.top(20.0), Face::Body, 13.0, FAINT, &line, 0.5);
-        }
-        let mut buttons = body.bottom(ROW);
+        rest.top(safe.size().y * 0.36);
+        let mut buttons = rest.bottom(ROW);
+        rest.bottom(GAP);
+        let high = rest.size().y.min(170.0);
+        let card = Rect::around(rest.center(), Vec2::new((high * 2.1).min(safe.size().x), high));
+        let line = old::knocked(ui, card, left.max(0.0).ceil() as u32);
+        buttons = Rect::around(buttons.center(), Vec2::new(safe.size().x.min(400.0), ROW));
+        let count = match self.lives.filter(|_| !world) {
+            Some((used, allowed)) => format!("Knockouts: {used} of {allowed}"),
+            None => "Seconds".into(),
+        };
+        ui.line(line, Face::Title, 13.0, WHITE, &count, 0.5);
         if self.asked.is_some() {
             return ui.line(buttons, Face::Body, 15.0, FAINT, "Getting up...", 0.5);
         }
         if world {
             let half = (buttons.size().x - GAP) * 0.5;
-            if ui.button(buttons.left(half), "Safe place") {
+            if ui.button(buttons.left(half), "Go somewhere safe") {
                 self.ask(game, false);
             }
             buttons.left(GAP);
@@ -166,7 +167,7 @@ impl Feature for Knockout {
             if ui.button_if(rich, buttons, &format!("Here: {cost} coins")) {
                 self.ask(game, true);
             }
-        } else if ui.button_if(self.down.is_some_and(|down| down > ALONE_S), buttons, "Get up") {
+        } else if ui.main_if(self.down.is_some_and(|down| down > ALONE_S), buttons, "Get up") {
             self.ask(game, false);
         }
     }

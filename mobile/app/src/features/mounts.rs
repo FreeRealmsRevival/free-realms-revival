@@ -6,13 +6,14 @@
 //! actor of this feature alone, sits on the saddle instead. Rides stay upright on slopes, as in
 //! the original client, which turns them only about the vertical (see `mounts.rs` of the server).
 use crate::{
+    classic::Socket,
     actor::{WALK_SPEED, stand},
     feature::{Entry, Feature, Game},
     ground,
-    hud::WHITE,
+    hud::Rect,
     icons::Icon,
     library::Library,
-    ui::{Edge, ROW, Ui},
+    ui::{Spot, Ui},
 };
 use fr_assets::{Error, Result, adr, dme, gr2, xml};
 use freerealms_net::{
@@ -536,7 +537,7 @@ impl Feature for Mounts {
                     *waited += game.dt;
                     if *waited > ANSWER_S {
                         self.called = None;
-                        game.say("The ride did not come.");
+                        game.say("Couldn't call your ride.");
                     }
                 }
             }
@@ -550,14 +551,18 @@ impl Feature for Mounts {
         self.stride(game);
         self.place(game);
         if self.riding.is_some() {
-            let place = ui.slot(Edge::TopRight, Vec2::new(84.0, ROW));
-            if ui.button(place, "Get off") {
+            let ride = self.rides.iter().find(|ride| ride.out).or(self.rides.first());
+            let icon = ride.map_or_else(|| Icon::file("icon_UI_context_use01_64.dds"), |ride| Icon::Set(ride.icon));
+            let pressed = game.desk.bars() && ui.dock(Spot::Ride, "Get off", (Socket::Ring, Some(&icon)), (0, 0.0));
+            let place = ui.last_spot();
+            ui.icon(Rect::new(place.max - 20.0, Vec2::splat(20.0)), &Icon::file("icon_UI_context_friend_unignore01_64.dds"));
+            if pressed {
                 game.send(&mounts::dismount());
             }
-        } else if !self.rides.is_empty() && !game.desk.goals {
+        } else if !self.rides.is_empty() && game.desk.calm() {
             // Not in a battle: the server refuses it there, and the enemy's bar needs the room.
-            let place = ui.slot(Edge::TopRight, Vec2::new(72.0, ROW));
-            if ui.button_if(self.called.is_none(), place, "Ride") {
+            let icon = Icon::Set(self.rides[0].icon);
+            if ui.dock(Spot::Ride, "Ride", (Socket::Ring, Some(&icon)), (0, 0.0)) && self.called.is_none() {
                 self.ride_or_choose(game);
             }
         }
@@ -567,7 +572,7 @@ impl Feature for Mounts {
         const HIGH: f32 = 56.0;
         let body = ui.window("Rides", Vec2::new(520.0, 380.0));
         if self.rides.is_empty() {
-            ui.paragraph(body, WHITE, "You do not have a ride yet. Rides are sold in shops and found in some chests.");
+            ui.empty(body, &Icon::file("icon_category_mounts_128.dds"), "You don't have a ride yet. Look for one in shops and chests.");
             return;
         }
         let mut chosen = None;

@@ -10,6 +10,7 @@ import android.graphics.Color;
 import android.graphics.Insets;
 import android.graphics.Rect;
 import android.graphics.Typeface;
+import android.hardware.input.InputManager;
 import android.media.AudioManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -42,7 +43,8 @@ import java.util.function.Consumer;
  * The whole app: a view for the {@link Game} to draw on, its fingers, a line to write in, and the screens
  * over it that bring the game's files and move the player's world.
  */
-public final class GameActivity extends Activity implements SurfaceHolder.Callback, Game.Shell {
+public final class GameActivity extends Activity implements SurfaceHolder.Callback, Game.Shell,
+        InputManager.InputDeviceListener {
     private static final int LONGEST_LINE = 500;
     private static final int CAMERA = 1;
 
@@ -64,6 +66,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private Fetch fetch;
     /** The screen over the game, if there is one. */
     private Panel panel;
+    private final Pad pad = new Pad();
     /** Next to the client's own "Try again": for files that are damaged, and for a world that does not start. */
     private LinearLayout ways;
     private Button check, world;
@@ -96,6 +99,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         focus = new Focus(getApplicationContext());
         fetch = Fetch.of(this);
         fetch.settle();
+        fetch.letters();
+        Look.read(ownFolder());
         ways = new LinearLayout(this);
         check = way(R.string.check_files, this::checkFiles);
         // The menu is out of reach then, and with it the PC's and the earlier worlds.
@@ -114,8 +119,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private Button way(int text, Runnable action) {
         Button button = new Button(this);
         button.setText(text);
+        Look.style(button, false);
         button.setOnClickListener(v -> action.run());
-        ways.addView(button);
+        var place = new LinearLayout.LayoutParams(-2, -2);
+        place.leftMargin = place.rightMargin = Math.round(6 * getResources().getDisplayMetrics().density);
+        ways.addView(button, place);
         return button;
     }
 
@@ -148,6 +156,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     protected void onStart() {
         super.onStart();
         onScreen = true;
+        getSystemService(InputManager.class).registerInputDeviceListener(this, null);
         // Before the game's own sound begins, or it would hear itself.
         focus.enter();
         game.enter();
@@ -158,6 +167,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     protected void onStop() {
         onScreen = false;
         endLine();
+        getSystemService(InputManager.class).unregisterInputDeviceListener(this);
+        told(pad.gone());
         if (panel != null) panel.onScreen(false);
         focus.leave();
         game.leave();
@@ -175,7 +186,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     public void onWindowFocusChanged(boolean focused) {
         super.onWindowFocusChanged(focused);
         if (focused) fullScreen();
-        else game.release();
+        else {
+            // Nobody tells when its buttons are let go of now.
+            told(pad.gone());
+            game.release();
+        }
     }
 
     /** Only while the game is on the screen. One in the background just goes when it must; it is saved. */
@@ -200,6 +215,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     private void open(Panel next) {
         endLine();
+        // What it does from now on is not told to the game.
+        told(pad.gone());
         game.cover();
         if (panel != null) root.removeView(panel);
         panel = next;
@@ -273,7 +290,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private static final class Opening extends Panel {
         Opening(GameActivity activity) {
             super(activity);
-            show("Looking for the files…", "This takes a few seconds.", List.of(), null, 0);
+            show("Looking for the game files…", "This takes a few seconds.", List.of(), null, 0);
         }
 
         @Override
@@ -302,6 +319,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     @Override
     public void world(boolean first) {
         runOnUiThread(() -> {
+            fetch.letters();
             if (panel == null && !isDestroyed()) open(new WorldView(this, game, first));
         });
     }
@@ -466,6 +484,34 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         float scale = getResources().getDisplayMetrics().density;
         game.touch(event.getPointerId(index), phase, event.getX(index) / scale, event.getY(index) / scale);
     }
+
+    // A game controller. Under another screen it is Android's, which goes from button to button by itself.
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        return told(panel == null ? pad.key(event) : null) || super.dispatchKeyEvent(event);
+    }
+
+    @Override
+    public boolean dispatchGenericMotionEvent(MotionEvent event) {
+        return told(panel == null ? pad.move(event) : null) || super.dispatchGenericMotionEvent(event);
+    }
+
+    private boolean told(Pad.State state) {
+        if (state != null) game.pad(state);
+        return state != null;
+    }
+
+    @Override
+    public void onInputDeviceRemoved(int id) {
+        if (id == pad.device()) told(pad.gone());
+    }
+
+    @Override
+    public void onInputDeviceAdded(int id) {}
+
+    @Override
+    public void onInputDeviceChanged(int id) {}
 
     // Back.
 

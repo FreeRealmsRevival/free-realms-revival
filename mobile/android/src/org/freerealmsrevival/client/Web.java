@@ -4,14 +4,19 @@ import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
+import java.net.SocketTimeoutException;
 import java.net.URL;
+import java.net.UnknownHostException;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import javax.net.ssl.SSLException;
 
 /**
  * One GET through the system's HTTPS, for `fetch/src/android.rs`, which decides where to go and checks
@@ -20,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 final class Web {
     /** Why there is no answer. The same numbers are in `android.rs`. */
-    static final int OFFLINE = -1, NOT_ALLOWED = -2, HOST = -3;
+    static final int OFFLINE = -1, NOT_ALLOWED = -2, HOST = -3, NAME = -4, SILENT = -5, UNSAFE = -6;
 
     /** (R) Silence this long is a lost connection, in milliseconds. */
     private static final int SILENCE = 20_000;
@@ -46,6 +51,16 @@ final class Web {
 
     static synchronized void start(Context app) {
         if (networks == null) networks = (ConnectivityManager) app.getSystemService(Context.CONNECTIVITY_SERVICE);
+    }
+
+    /** Run this on the main thread whenever the device is on another network. */
+    static void changes(Runnable then) {
+        networks.registerDefaultNetworkCallback(new ConnectivityManager.NetworkCallback() {
+            @Override
+            public void onAvailable(Network network) {
+                then.run();
+            }
+        }, new Handler(Looper.getMainLooper()));
     }
 
     /**
@@ -122,7 +137,9 @@ final class Web {
         Log.w("FreeRealms", "download: " + why.getClass().getSimpleName());
         // The connection may have gone with the network.
         int trouble = trouble(mobileData);
-        return trouble != 0 ? trouble : HOST;
+        if (trouble != 0) return trouble;
+        return why instanceof UnknownHostException ? NAME : why instanceof SocketTimeoutException ? SILENT
+                : why instanceof SSLException ? UNSAFE : HOST;
     }
 
     void close() {

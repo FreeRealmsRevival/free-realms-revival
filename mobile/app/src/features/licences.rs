@@ -16,7 +16,7 @@ const COMMIT: Option<&str> = option_env!("FREEREALMS_COMMIT");
 const LIBRARIES: &str = include_str!("../../../../packaging/licenses/THIRD-PARTY-LICENSES-phone.txt");
 const OURS: [(&str, &str); 3] = [
     ("Free Realms Revival: AGPL 3.0", include_str!("../../../../LICENSE")),
-    ("Whose work it builds on", include_str!("../../../../NOTICE")),
+    ("Built on the work of", include_str!("../../../../NOTICE")),
     ("Apache License 2.0", include_str!("../../../../LICENSE-Apache-2.0.txt")),
 ];
 /// (R) The letters of a text, small enough that most of its own lines fit, and the height of a line.
@@ -72,21 +72,21 @@ impl Feature for Licences {
     }
 
     fn menu(&self) -> Option<Entry> {
-        Some(Entry { label: "Licences", icon: Icon::file("icon_book_open_64.dds"), screen: SCREEN })
+        Some(Entry { label: "Licenses", icon: Icon::file("icon_book_open_64.dds"), screen: SCREEN })
     }
 
     fn screen(&mut self, _: &mut Game, _: &'static str, ui: &mut Ui) {
         if self.all.is_empty() {
             self.all = OURS.into_iter().chain(parts(LIBRARIES)).collect();
         }
-        let mut body = ui.window("Licences", Vec2::new(760.0, 440.0));
+        let mut body = ui.window("Licenses", Vec2::new(760.0, 440.0));
         ui.text(body.top(20.0), FAINT, SOURCE);
         ui.text(body.top(20.0), FAINT, &version(COMMIT));
         body.top(GAP);
         let side = body.left(body.size().x * 0.3);
         body.left(GAP);
         ui.list("licences", side, self.all.len(), ROW, |ui, i, rect| {
-            if ui.item(rect, None, self.all[i].0, if i == self.chosen { ">" } else { "" }) {
+            if ui.choice(rect, None, self.all[i].0, "", i == self.chosen) {
                 self.chosen = i;
             }
         });

@@ -7,14 +7,14 @@ use crate::{
     feature::{Entry, Feature, Game},
     features::games::ways,
     fonts::Face,
-    hud::{Color, GOLD, Rect, WHITE},
+    hud::{Color, GOLD, RIM, Rect, WHITE},
     icons::Icon,
     input::{Disc, Mode},
     stage::On,
-    ui::{Edge, FAINT, GAP, ROW, TEXT, Ui},
+    ui::{FAINT, GAP, ROW, TEXT, Ui},
 };
 use freerealms_net::{
-    Event, text,
+    ActorKind, Event, text,
     wire::{
         Op,
         map::{self, Kind, Place},
@@ -45,8 +45,14 @@ pub struct Map {
     held: Option<Vec2>,
     /// The way to the goal: its places, and the goal it was asked for.
     path: Vec<Vec3>,
+    /// The lights along it, on the ground.
+    crumbs: Vec<Vec3>,
+    /// So many of them lie on the ground already.
+    laid: usize,
     goal: Option<Vec3>,
     wait: f32,
+    /// The way shows on the ground.
+    led: bool,
     /// "Get unstuck" was pressed once.
     unsure: bool,
 }
@@ -116,20 +122,25 @@ fn dot(ui: &mut Ui, at: Vec2, radius: f32, color: Color) {
 
 impl Map {
     /// The player, the goal and the way to it, over a map drawn before.
-    fn overlay(&self, game: &Game, ui: &mut Ui, rect: Rect, look: Look) {
+    /// `round`: in a round window as wide as the box.
+    fn overlay(&self, game: &Game, ui: &mut Ui, rect: Rect, look: Look, round: bool) {
+        let (middle, radius) = (rect.center(), rect.size().x * 0.5);
         let outside = ui.hud.clip.replace(rect);
         for part in self.path.windows(2) {
             let (a, b) = (look.screen(rect, part[0]), look.screen(rect, part[1]));
             let steps = (a.distance(b) / 5.0).ceil().clamp(1.0, 60.0);
             for i in 0..steps as u32 {
                 let at = a.lerp(b, i as f32 / steps);
-                ui.hud.disc(Disc { center: at, radius: 1.5 }, GOAL, 0.0);
+                if !round || at.distance(middle) < radius - 3.0 {
+                    ui.hud.disc(Disc { center: at, radius: 1.5 }, GOAL, 0.0);
+                }
             }
         }
         if let Some(goal) = goal(game) {
             // A goal beyond the edge shows there.
             let inside = rect.shrink(9.0);
-            let at = look.screen(rect, goal).clamp(inside.min, inside.max);
+            let at = look.screen(rect, goal);
+            let at = if round { middle + (at - middle).clamp_length_max(radius - 7.0) } else { at.clamp(inside.min, inside.max) };
             dot(ui, at, 6.0, GOAL);
         }
         let me = look.screen(rect, game.player.feet);
@@ -138,42 +149,88 @@ impl Map {
         ui.hud.clip = outside;
     }
 
-    /// Draw the way on the ground, the next forty metres of it.
-    fn trail(&self, game: &mut Game) {
-        const SHOWN: f32 = 40.0;
-        const WIDE: f32 = 0.35;
-        let (feet, eye) = (game.player.feet, game.view.eye);
-        let Some(from) = nearest(&self.path, feet) else { return };
-        let mut gone = 0.0;
-        for part in self.path[from..].windows(2) {
-            gone += part[0].distance(part[1]);
-            if gone > SHOWN {
-                break;
+    /// The way on the ground, as the original draws it: green lights that lie on the grass, brighter where a
+    /// wave runs along them to the goal (`breadcrumbs_green_st_pt_med_loop_w.xml`).
+    fn trail(&mut self, game: &mut Game, ui: &Ui) {
+        /// (R) Metres: how far ahead they show, and from one to the next.
+        const SHOWN: f32 = 45.0;
+        const STEP: f32 = 1.3;
+        /// (R) Half a light, and what one looks for ground above and under the way.
+        const HALF: f32 = 0.24;
+        const UP: f32 = 3.0;
+        if self.path.is_empty() {
+            return;
+        }
+        if self.crumbs.is_empty() {
+            let mut left = 0.0;
+            for part in self.path.windows(2) {
+                let long = part[0].distance(part[1]);
+                while left <= long && self.crumbs.len() < 400 {
+                    let at = part[0].lerp(part[1], left / long.max(1e-3));
+                    self.crumbs.push(at);
+                    left += STEP;
+                }
+                left -= long;
             }
-            let up = Vec3::Y * 0.25;
-            let color = [1.0, 0.82, 0.25, 0.55 * (1.0 - gone / SHOWN)];
-            // Dashes, which show the way they lead.
-            let end = part[0].lerp(part[1], 0.6);
-            game.paint().line(eye, part[0] + up, end + up, WIDE, color);
+        }
+        let Some(from) = nearest(&self.crumbs, game.player.feet) else { return };
+        // Only what shows: to look for the ground of a whole way at once would hold up a frame.
+        self.laid = self.laid.max(from);
+        for at in self.crumbs.iter_mut().take(from + (SHOWN / STEP) as usize + 2).skip(self.laid) {
+            let floor = game.floor(*at, UP).filter(|floor| (floor - at.y).abs() <= UP);
+            at.y = floor.unwrap_or(at.y) + 0.07;
+            self.laid += 1;
+        }
+        let (disc, glow) = (ui.picture(&Icon::file("circle_green.dds")), ui.picture(&Icon::file("glow_spikedot_half.dds")));
+        let (Some(disc), Some(glow)) = (disc, glow) else { return };
+        let (eye, time) = (game.view.eye, game.time);
+        // Not under the player's own feet.
+        let lights = || {
+            (1u8..).zip(self.crumbs[from..].iter().skip(1)).map_while(|(i, at)| {
+                let away = f32::from(i) * STEP;
+                let wave = ((away * 0.28 - time * 2.4).sin() * 0.5 + 0.5).powi(3);
+                (away < SHOWN).then(|| (*at, (1.0 - away / SHOWN).sqrt(), wave))
+            })
+        };
+        // All of one picture together: two draws.
+        for (at, shown, wave) in lights() {
+            let r = HALF * (1.0 + 0.25 * wave);
+            let corners = [Vec3::new(r, 0.0, -r), Vec3::new(r, 0.0, r), Vec3::new(-r, 0.0, -r), Vec3::new(-r, 0.0, r)];
+            game.paint().quad(corners.map(|corner| at + corner), [1.0, 1.0, 1.0, 0.85 * shown], Some(disc.clone()));
+        }
+        for (at, shown, wave) in lights() {
+            let color = [0.62, 0.90, 0.16, shown * (0.25 + 0.75 * wave)];
+            game.paint().board(eye, at + Vec3::Y * 0.12, 4.0 * HALF, color, glow.clone());
         }
     }
 
     fn small(&self, game: &mut Game, ui: &mut Ui) {
         let side = if ui.compact() { 104.0 } else { 150.0 };
-        let rect = ui.slot(Edge::TopRight, Vec2::splat(side));
+        let place = ui.dial(side);
+        // The ring of the original, whose north stands out of it.
+        let rect = Rect::around(place.center(), Vec2::splat(side * 0.94));
+        let (middle, radius) = (rect.center(), rect.size().x * 0.5);
         let look = Look { middle: Vec2::new(game.player.feet.x, game.player.feet.z), metres: SMALL };
-        ui.hud.rounded(Rect { min: rect.min - 2.0, max: rect.max + 2.0 }, 6.0, [0.0, 0.0, 0.0, 0.55]);
-        self.tiles.draw(ui, rect, look);
-        let outside = ui.hud.clip.replace(rect);
+        ui.hud.disc(Disc { center: middle, radius: radius + 1.0 }, [0.10, 0.20, 0.28, 1.0], 0.0);
+        self.tiles.through(ui, Disc { center: middle, radius }, look);
         for place in &self.places {
             let at = look.screen(rect, Vec3::from(place.at));
-            if rect.holds(at) {
+            if at.distance(middle) < radius - 6.0 {
                 ui.icon(Rect::around(at, Vec2::splat(20.0)), &icon(place));
             }
         }
-        ui.hud.clip = outside;
-        self.overlay(game, ui, rect, look);
-        if ui.tapped(rect) {
+        for person in game.cast.people().filter(|person| person.actor.kind == ActorKind::Player) {
+            let at = look.screen(rect, person.feet);
+            if at.distance(middle) < radius - 6.0 {
+                dot(ui, at, 3.0, [0.35, 0.80, 1.0, 1.0]);
+            }
+        }
+        self.overlay(game, ui, rect, look, true);
+        match ui.picture(&Icon::file("ui_hud_minimap_front_north.dds")) {
+            Some(ring) => ui.hud.picture(place, &ring, WHITE),
+            None => ui.hud.disc(Disc { center: middle, radius: radius + 2.0 }, RIM, 3.0),
+        }
+        if ui.touch(place, "Map", |_, _| {}) {
             game.open(ATLAS);
         }
     }
@@ -183,7 +240,7 @@ impl Map {
         let feet = Vec2::new(game.player.feet.x, game.player.feet.z);
         if self.tiles.is_empty() {
             let foot = body.bottom(ROW);
-            ui.line(body, Face::Body, TEXT, FAINT, "There is no map of this place.", 0.5);
+            ui.line(body, Face::Body, TEXT, FAINT, "There's no map of this area.", 0.5);
             return self.unstuck(game, ui, Rect::around(foot.center(), Vec2::new(foot.size().x.min(260.0), ROW)));
         }
         let mut side = body.right(if ui.compact() { 220.0 } else { 260.0 });
@@ -231,7 +288,7 @@ impl Map {
             }
         }
         ui.hud.clip = outside;
-        self.overlay(game, ui, body, look);
+        self.overlay(game, ui, body, look, false);
         if let Some((_, id)) = nearest {
             self.chosen = Some(id);
         }
@@ -260,23 +317,23 @@ impl Map {
         };
         let mut foot = side.bottom(ROW);
         side.bottom(GAP);
-        if ui.button(foot.left((foot.size().x - GAP) * 0.5), "All places") {
+        if ui.button(foot.left((foot.size().x - GAP) * 0.5), "All areas") {
             self.chosen = None;
             return;
         }
         foot.left(GAP);
-        ui.line(side.top(26.0), Face::Bold, 16.0, GOLD, &name(place), 0.0);
+        ui.line(side.top(26.0), Face::Title, 18.0, GOLD, &name(place), 0.0);
         let away = Vec3::from(place.at).distance(game.player.feet);
         let mut about = text(place.about).unwrap_or_default();
         if place.kind == Kind::Warpstone {
             // The server's words are for the button of the original's map.
-            about = "You found this warpstone, so you can travel here.".into();
+            about = "You've found this warpstone, so you can travel here.".into();
         } else if place.kind == Kind::Unfound {
-            about = "You have not found this warpstone yet. Walk up to it once, and you can travel here.".into();
+            about = "You haven't found this warpstone yet. Walk up to it once to travel here anytime.".into();
         }
         ui.text(side.top(20.0), FAINT, &format!("{away:.0} m away"));
         ui.paragraph(side, WHITE, &about);
-        if ui.button_if(place.travel, foot, "Travel") {
+        if ui.main_if(place.travel, foot, "Travel") {
             game.send(&map::travel(place.id));
             game.close(ATLAS);
         }
@@ -286,11 +343,11 @@ impl Map {
     fn stones(&mut self, ui: &mut Ui, mut side: Rect) {
         let mut stones: Vec<_> = self.places.iter().filter(|place| matches!(place.kind, Kind::Warpstone | Kind::Unfound)).collect();
         if stones.is_empty() {
-            ui.paragraph(side, FAINT, "You can travel from the open world only.");
+            ui.paragraph(side, FAINT, "You can only travel from the open world.");
             return;
         }
         stones.sort_by_key(|place| (place.kind == Kind::Unfound, name(place)));
-        ui.line(side.top(24.0), Face::Bold, 16.0, GOLD, "Warpstones", 0.0);
+        ui.line(side.top(24.0), Face::Title, 18.0, GOLD, "Warpstones", 0.0);
         let mut chosen = None;
         ui.list("map.stones", side, stones.len(), ROW, |ui, i, row| {
             let right = if stones[i].kind == Kind::Unfound { "?" } else { "" };
@@ -310,7 +367,7 @@ impl Map {
         if let Some(race) = ways::race(&self.zone) {
             return ui.line(place, Face::Body, TEXT, FAINT, &format!("Leave the {race} first."), 0.5);
         }
-        let label = if self.unsure { "Yes, bring me to safety" } else { "I am stuck" };
+        let label = if self.unsure { "Yes, take me somewhere safe" } else { "I'm stuck" };
         if ui.button(place, label) {
             if std::mem::replace(&mut self.unsure, true) {
                 self.unsure = false;
@@ -338,6 +395,8 @@ impl Feature for Map {
             game.open(ATLAS);
         } else if let Some(path) = map::path(packet) {
             self.path = path.into_iter().map(Vec3::from).collect();
+            self.crumbs.clear();
+            self.laid = 0;
         }
     }
 
@@ -369,7 +428,7 @@ impl Feature for Map {
             self.path.clear();
             (self.goal, self.wait) = (goal, 0.0);
         }
-        game.desk.ahead = None;
+        (game.desk.ahead, self.led) = (None, false);
         let Some(goal) = goal else { return };
         let away = goal.distance(game.player.feet);
         if self.wait <= 0.0 && away > 8.0 && away < map::PATH_REACH - 5.0 {
@@ -382,13 +441,16 @@ impl Feature for Map {
         }
         game.desk.ahead = next(&self.path, game.player.feet);
         if game.desk.mode() == Mode::Walk {
-            self.trail(game);
+            self.led = true;
         }
     }
 
     fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
         /// (R) On a lower screen the goals of a battle have no room under this map.
         const LOW: f32 = 360.0;
+        if self.led {
+            self.trail(game, ui);
+        }
         let room = !game.desk.goals || ui.safe().size().y >= LOW;
         if game.desk.mode() == Mode::Walk && room && !self.tiles.is_empty() {
             self.small(game, ui);

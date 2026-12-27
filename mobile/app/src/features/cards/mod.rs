@@ -43,8 +43,8 @@ const PLAY: &str = "play";
 /// Why the card game is closed, when the player did not close it.
 const GONE: &str = "gone";
 /// The server ends the world's session after a minute without the app; coming back is a new one.
-const AWAY: &str = "The connection to your world was lost, as it is when the app is away for more than about a minute.";
-const VISITING: &str = "Card duels work only in your own world so far, not in the world you are visiting. Go back to your own world to play them.";
+const AWAY: &str = "You lost the connection to your world. This can happen if you leave the app for more than a minute.";
+const VISITING: &str = "For now, you can only play card duels in your own world. Go back to your own world to play.";
 
 /// The card rows of the Games list and, by its number in the card files, who plays there; 0 is the
 /// Card Hall, where one picks somebody. (R) They are the ones the server's content admits.
@@ -144,7 +144,7 @@ impl Feature for Cards {
             }
             Some(News::Removed(key)) if self.run.as_ref().is_some_and(|run| run.key == key) => {
                 if self.hub.duelling() {
-                    self.gone = Some("The game's server has ended this card game, so your duel is over. It does not count and pays no prize.".into());
+                    self.gone = Some("The server ended this card game, so your duel is over. It doesn't count and there's no prize.".into());
                 }
                 self.over(game);
             }
@@ -168,9 +168,9 @@ impl Feature for Cards {
         self.items.reset();
         if self.started {
             self.gone = Some(if self.hub.duelling() {
-                format!("{AWAY} Your duel has ended with it: it does not count and pays no prize. You can start a new one.")
+                format!("{AWAY} Your duel ended. It doesn't count and there's no prize, but you can start a new one.")
             } else {
-                format!("{AWAY} The card game was closed with it. What you saved, bought and won is still yours.")
+                format!("{AWAY} The card game closed. You still have everything you saved, bought and won.")
             });
         }
         self.placed = false;
@@ -218,7 +218,7 @@ impl Feature for Cards {
             let mut room = ui.window("Card Duelist", Vec2::new(520.0, 260.0));
             let ok = room.bottom(ROW);
             ui.paragraph(room, WHITE, self.gone.as_deref().unwrap_or_default());
-            if ui.button(Rect::around(ok.center(), Vec2::new(160.0, ROW)), "OK") {
+            if ui.main(Rect::around(ok.center(), Vec2::new(160.0, ROW)), "OK") {
                 self.gone = None;
                 game.close(GONE);
             }
@@ -232,20 +232,20 @@ impl Feature for Cards {
         let book = match &self.data.book {
             Some(Ok(book)) => book.clone(),
             Some(Err(why)) => {
-                ui.paragraph(room, WHITE, &format!("The card game's files are not here, so it cannot be played. {why}"));
+                ui.paragraph(room, WHITE, &format!("You can't play the card game because its files are missing. {why}"));
                 return;
             }
-            None => return ui.text(room, WHITE, "Reading the cards..."),
+            None => return ui.text(room, WHITE, "Loading cards..."),
         };
         let mut chosen = None;
         let rows: Vec<(u32, String, String)> = std::iter::once((PRACTICE, "Practice".into(), "sam_potts".into()))
             .chain(CHALLENGES.iter().filter_map(|(row, number)| {
                 if *number == 0 {
-                    return Some((*row, "The Card Hall: duel anybody".into(), String::new()));
+                    return Some((*row, "The Card Hall: duel anyone".into(), String::new()));
                 }
                 let rival = book.opponents.get(number)?;
                 // Everybody's fourth deck, a multiple of four, comes on a row of its own. (R) It is the hard one.
-                let name = if number % 4 == 0 { format!("{}, once more", rival.name) } else { rival.name.clone() };
+                let name = if number % 4 == 0 { format!("{}, play again", rival.name) } else { rival.name.clone() };
                 Some((*row, name, rival.avatar.clone()))
             }))
             .collect();

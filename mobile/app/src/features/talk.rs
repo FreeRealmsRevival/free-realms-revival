@@ -1,27 +1,40 @@
 //! Talking to an NPC: the menu a click opens and the dialogue that follows, in a panel that lets the
 //! player walk away.
 use crate::{
-    feature::{Desk, Feature, Game, Open},
-    features::games::ways::Names,
-    fonts::Face,
-    hud::{GOLD, Rect, WHITE},
-    input::Mode,
-    ui::{GAP, ROW, Ui},
+    classic::{self, Glass, speech::{self, Press, Said, Tone}},
+    cast::Person,
+    feature::{Action, Desk, Feature, Game, Open},
+    features::{combat::uses, games::ways::Names},
+    ground,
+    hud::{GOLD, Rect},
+    icons::Icon,
+    pad::Button,
+    input::{Disc, Mode},
+    stage::{On, Shape, Shot},
+    ui::{ROW, Ui},
     worlds,
 };
 use freerealms_net::{
-    Event, text,
+    ActorKind, Event, marked, text,
     wire::{
-        Op, mail, portal,
+        Op,
+        combat::{self, Cursor},
+        mail, portal,
         quests::{self, News},
         server::name_filter::star,
         talk::{self, Choice, Dialogue, GOODBYE_CHOICE, Menu},
     },
 };
-use glam::Vec2;
+use glam::{Vec2, Vec3};
+use std::collections::{HashMap, HashSet};
 
 /// (R) The server answers a click from up to 12 m.
 pub(super) const REACH: f32 = 11.0;
+/// (R) Whom one stands beside: the button offers them. Who has it keeps it a little farther.
+const BESIDE: f32 = 7.5;
+const KEEPS: f32 = 1.2;
+/// (R) So much higher or lower somebody may stand, on a slope or a step.
+const HIGH: f32 = 4.0;
 /// (R) The solo server answers within a frame or two.
 const ANSWER_S: f32 = 3.0;
 /// (R) A quest step or a new thing in the bag within this time is what a click did; later it is something else.
@@ -30,7 +43,6 @@ const DID_S: f32 = 1.0;
 /// (R) What follows a close comes with it or a frame later.
 const FOLLOWS_S: f32 = 1.0;
 /// (R) Whoever is nearer than this gets the action button when the player chose nobody.
-const BESIDE: f32 = 5.0;
 const PANEL: &str = "panel";
 /// The row "Talk" of a menu.
 const TALK: i32 = 3300;
@@ -39,6 +51,10 @@ const INTERACT: i32 = 432156;
 const NOT_YET: &str = "(not on the phone yet)";
 /// Lines of the server that are kept for the letter they belong to.
 const MOST_LINES: usize = 32;
+/// (R) More than any place has.
+const MOST_PEOPLE: usize = 4096;
+/// The row of `NotificationImages.txt` with the bag of coins, which every shop has.
+const SHOP: i32 = 12;
 
 #[derive(Debug, Clone, PartialEq)]
 enum Answer {
@@ -60,8 +76,12 @@ enum Answer {
 struct Panel {
     title: String,
     text: String,
+    /// The words that count, see [`Said::marks`].
+    marks: Vec<std::ops::Range<usize>>,
     /// The last one ends the talk; it stays on the screen while the others are scrolled.
     answers: Vec<(String, Answer)>,
+    /// The picture of each answer, a row of `Images.txt`, as far as there are any.
+    icons: Vec<i32>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -101,6 +121,14 @@ pub struct Talk {
     closed: Option<(u64, f32)>,
     /// To tell the games in a menu.
     names: Option<Names>,
+    /// The cursor that the original shows over somebody, which tells what one does with them.
+    cursors: HashMap<u64, u8>,
+    /// Over whose heads the server puts the sign of a shop.
+    shops: HashSet<u64>,
+    /// Whom the button was about in the last frame.
+    held: Option<u64>,
+    /// Whom the camera was turned to for a talk.
+    seen: Option<u64>,
 }
 
 impl Talk {
@@ -128,10 +156,114 @@ impl Talk {
     }
 }
 
-/// Whom the action button is about.
-fn meant(game: &Game) -> Option<u64> {
-    let walks = game.desk.mode() == Mode::Walk && !game.desk.goals;
-    game.desk.selected.or_else(|| game.cast.nearest(game.player.feet, BESIDE).filter(|_| walks))
+/// Those the player stands beside, the one the button is for first: near and in front counts, and who had it
+/// already keeps it until somebody else is clearly meant. A smaller number is better.
+fn beside(game: &Game, held: Option<u64>) -> Vec<(f32, u64)> {
+    let ahead = Vec2::from_angle(game.player.yaw);
+    let near = |person: &Person| {
+        let guid = person.actor.guid;
+        let way = person.feet - game.player.feet;
+        let flat = Vec2::new(way.x, way.z);
+        let reach = BESIDE * if held == Some(guid) { KEEPS } else { 1.0 };
+        let known = person.actor.interactable && person.actor.kind != ActorKind::Player;
+        (known && flat.length() <= reach && way.y.abs() <= HIGH).then(|| (rank(flat, ahead, person.clear, held == Some(guid)), guid))
+    };
+    let mut all: Vec<_> = game.cast.people().filter_map(near).collect();
+    all.sort_by(|a, b| a.0.total_cmp(&b.0));
+    all
+}
+
+/// How little somebody is meant who stands there, seen from the player who looks `ahead`.
+fn rank(way: Vec2, ahead: Vec2, clear: bool, held: bool) -> f32 {
+    // Behind the back counts as twice as far.
+    let turned = 1.5 - 0.5 * way.normalize_or_zero().dot(ahead);
+    (way.length() + 0.5) * turned * if clear { 1.0 } else { 2.0 } * if held { 0.7 } else { 1.0 }
+}
+
+/// What one does with it, and the original's picture for that.
+fn deed(cursor: Option<u8>, name: &str) -> (&'static str, &'static str) {
+    const PEOPLE: (&str, &str) = ("Talk", "talk01");
+    const THING: (&str, &str) = ("Use", "use01");
+    let name = name.to_lowercase();
+    let is = |words: &[&str]| words.iter().any(|word| name.contains(word));
+    match cursor {
+        // Rows of `Cursors.txt`.
+        Some(1 | 11 | 12) => ("Fight", "fight01"),
+        Some(5 | 13 | 14) => PEOPLE,
+        Some(15 | 16) => ("Cook", "use01"),
+        Some(18) => ("Gather", "collect01"),
+        Some(19) => ("Look", "examine01"),
+        Some(20) => ("Mine", "collect01"),
+        Some(21) => ("Race", "minigame01"),
+        Some(22) => ("Forge", "use01"),
+        Some(23) => ("Play", "minigame01"),
+        Some(24) => ("Pet", "use01"),
+        _ if is(&["chest", "crate", "barrel"]) => ("Open", "toggle01"),
+        _ if is(&["warpstone", "portal"]) => ("Travel", "use01"),
+        _ if is(&["postbox", "mailbox"]) => ("Mail", "use01"),
+        _ if is(&["dig site"]) => ("Dig", "use01"),
+        _ if is(&["coin"]) => ("Pick up", "collect01"),
+        // Ore, a chest and other things without a name do not talk.
+        _ if name.is_empty() => THING,
+        Some(17) if is(&["table", "stand", "board", "sign", "cannon", "door", "gate", "machine"]) => THING,
+        _ => PEOPLE,
+    }
+}
+
+/// Of the one the player tapped and the one they stand beside, both with how far they are, whom the button is about.
+fn pick(chosen: Option<(u64, f32)>, near: Option<(u64, f32)>) -> Option<u64> {
+    let who = match (chosen, near) {
+        // (R) Two steps away from the chosen one, and at somebody else.
+        (Some((_, from)), Some((_, other))) if from > 4.0 && other < from * 0.6 => near,
+        (Some((_, from)), None) if from > 2.0 * REACH => None,
+        _ => chosen.or(near),
+    };
+    who.map(|(guid, _)| guid)
+}
+
+/// Those beside the player among whom one can choose: who stands farther off than another would lose the button to
+/// them at once.
+fn in_turn(game: &Game) -> Vec<u64> {
+    let all: Vec<_> = beside(game, None).into_iter().filter_map(|(_, guid)| Some((guid, away(game, guid)?))).collect();
+    keep(&all)
+}
+
+fn keep(all: &[(u64, f32)]) -> Vec<u64> {
+    let keeps = |one: &&(u64, f32)| all.iter().all(|other| pick(Some(**one), Some(*other)) == Some(one.0));
+    all.iter().filter(keeps).map(|(guid, _)| *guid).collect()
+}
+
+/// Whether the player went away from the one they tapped, to somebody else or far enough.
+pub(super) fn left(game: &Game, chosen: u64) -> bool {
+    let near = beside(game, None).first().map(|(_, guid)| *guid);
+    let with = |guid: u64| Some((guid, away(game, guid)?));
+    pick(with(chosen), near.and_then(with)) != Some(chosen)
+}
+
+fn away(game: &Game, guid: u64) -> Option<f32> {
+    let person = game.person(guid)?;
+    Some(Vec2::new(person.feet.x - game.player.feet.x, person.feet.z - game.player.feet.z).length())
+}
+
+impl Talk {
+    /// Whom the action button is about: the one the player tapped, unless they went on to somebody else.
+    fn meant(&self, game: &Game) -> Option<u64> {
+        let walks = game.desk.mode() == Mode::Walk && !game.desk.goals;
+        let near = if walks { beside(game, self.held).first().map(|(_, guid)| *guid) } else { None };
+        let chosen = game.desk.selected.filter(|guid| game.person(*guid).is_some_and(|person| person.actor.interactable));
+        let with = |guid: Option<u64>| guid.and_then(|guid| Some((guid, away(game, guid)?)));
+        pick(with(chosen), with(near))
+    }
+
+    /// The next one of several who stand together.
+    fn next(&mut self, game: &mut Game) {
+        let mut all = in_turn(game);
+        all.sort_unstable();
+        let after = self.held.and_then(|held| all.iter().position(|guid| *guid == held)).map_or(0, |at| at + 1);
+        if let Some(guid) = all.get(after).or(all.first()) {
+            (game.desk.selected, game.desk.offered) = (Some(*guid), Some(*guid));
+        }
+    }
 }
 
 impl Feature for Talk {
@@ -140,10 +272,40 @@ impl Feature for Talk {
     }
 
     fn wants(&self) -> &'static [Op] {
-        &[talk::MENU, talk::DIALOGUE, talk::CLOSE, quests::QUESTS, quests::GAINED, quests::COUNTED, quests::FULL, portal::REFUSED]
+        &[combat::CURSORS, talk::MENU, talk::DIALOGUE, talk::CLOSE, quests::SIGNS, quests::NO_SIGNS, quests::QUESTS, quests::GAINED, quests::COUNTED, quests::FULL, portal::REFUSED]
     }
 
     fn packet(&mut self, game: &mut Game, packet: &[u8]) {
+        if combat::CURSORS.matches(packet) {
+            let Some(combat::News::Cursors(rows)) = combat::read(packet) else { return };
+            for (guid, cursor) in rows {
+                let cursor = match cursor {
+                    Cursor::Foe => 1,
+                    Cursor::Opponent => 11,
+                    Cursor::Other(cursor) => cursor,
+                    Cursor::None => 0,
+                };
+                if self.cursors.len() < MOST_PEOPLE || self.cursors.contains_key(&guid) {
+                    self.cursors.insert(guid, cursor);
+                }
+            }
+            return;
+        }
+        if let Some(signs) = quests::signs(packet) {
+            for sign in signs {
+                // Who also has something to say about a quest has the sign for that.
+                if sign.image != SHOP {
+                    self.shops.remove(&sign.guid);
+                } else if self.shops.len() < MOST_PEOPLE {
+                    self.shops.insert(sign.guid);
+                }
+            }
+            return;
+        }
+        if let Some(gone) = quests::no_signs(packet) {
+            gone.iter().for_each(|guid| _ = self.shops.remove(guid));
+            return;
+        }
         if quests::FULL.matches(packet) || portal::REFUSED.matches(packet) {
             // The quests or the games say why nothing follows.
             self.asked = None;
@@ -159,12 +321,23 @@ impl Feature for Talk {
         let Some(with) = self.with() else { return };
         let name = game.person(with).map_or_else(String::new, |person| person.actor.shown());
         let Some(reply) = reply(packet, &name, undrawn) else { return };
+        if talk::QUEST_OFFER.matches(packet) {
+            game.desk.offers = Some(with);
+        }
+        // Its card may wait until a fight is over.
+        if let Some(asked) = self.asked.as_mut().filter(|_| card(packet)) {
+            asked.enough = true;
+        }
         let asked = self.answered(with, reply == Reply::Close);
         match reply {
             Reply::Show(mut panel) => {
                 let letter = talk::dialogue(packet).is_some_and(|said| mail::letter(&said).is_some());
                 if let Some(asked) = asked.filter(|asked| letter && !asked.lines.is_empty()) {
-                    panel.text = asked.lines.join("\n");
+                    (panel.text, panel.marks) = (asked.lines.join("\n"), Vec::new());
+                }
+                // A menu that comes back in the same talk says nothing new.
+                if !panel.text.is_empty() || self.open.is_none() {
+                    game.cast.speak(with);
                 }
                 self.open = Some((with, panel));
                 game.open_beside(PANEL);
@@ -176,7 +349,11 @@ impl Feature for Talk {
 
     fn event(&mut self, _: &mut Game, event: &Event) {
         match event {
-            Event::Zone(_) => self.reset(),
+            Event::Zone(_) => {
+                self.reset();
+                self.cursors.clear();
+                self.shops.clear();
+            }
             Event::Chat { speaker, .. } => {
                 if let Some(asked) = self.asked.as_mut().filter(|asked| asked.guid == *speaker) {
                     asked.enough = true;
@@ -184,6 +361,8 @@ impl Feature for Talk {
             }
             // It was picked up, or it brought the player somewhere.
             Event::Removed { guid } => {
+                self.cursors.remove(guid);
+                self.shops.remove(guid);
                 if let Some(asked) = self.asked.as_mut().filter(|asked| asked.guid == *guid) {
                     asked.enough = true;
                 }
@@ -223,10 +402,17 @@ impl Feature for Talk {
             && !asked.enough
         {
             let line = match asked.row {
-                Some(row) if ![TALK, INTERACT].map(label).contains(&row) => format!("\"{row}\" is not available on the phone yet."),
+                Some(row) if ![TALK, INTERACT].map(label).contains(&row) => format!("\"{row}\" isn't on the phone yet."),
                 _ => silent(game, asked.guid),
             };
             game.say(line);
+        }
+        self.look(game);
+        self.held = self.meant(game);
+        game.desk.meant = self.held.filter(|_| game.desk.mode() == Mode::Walk);
+        match game.desk.meant {
+            Some(guid) => game.mark("meant", On::Actor(guid), Shape::Ring(0.75, GOLD)),
+            None => game.unmark("meant"),
         }
         // Walking away ends a talk.
         let far = |guid: u64| game.distance(guid).is_none_or(|away| away > REACH + 2.0);
@@ -235,14 +421,52 @@ impl Feature for Talk {
         }
     }
 
-    fn action(&self, game: &Game) -> Option<String> {
-        // Ore, a chest and other things without a name do not talk.
-        let thing = |guid| game.person(guid).is_some_and(|person| person.actor.name.is_empty());
-        meant(game).map(|guid| if thing(guid) { "USE" } else { "TALK" }.into())
+    fn action(&self, game: &Game) -> Option<Action> {
+        let person = game.person(self.meant(game)?)?;
+        let (guid, name) = (person.actor.guid, person.actor.shown());
+        let shop = self.shops.contains(&guid);
+        let (word, icon) = if shop { ("Shop", "merchant01") } else { deed(self.cursors.get(&guid).copied(), &name) };
+        Some(Action { word: word.into(), icon: Some(Icon::file(&format!("icon_UI_context_{icon}_64.dds"))), name, who: Some(guid) })
+    }
+
+    /// A tap on somebody in reach does what the button does.
+    fn tap(&mut self, game: &mut Game, _: Vec2, actor: Option<u64>) -> bool {
+        let Some(guid) = actor.filter(|_| game.desk.mode() == Mode::Walk && !game.desk.goals) else { return false };
+        let person = game.person(guid);
+        let known = person.is_some_and(|person| person.actor.interactable && person.actor.kind != ActorKind::Player);
+        if !known || game.distance(guid).is_none_or(|away| away > REACH) {
+            return false;
+        }
+        (game.desk.selected, game.desk.offered) = (Some(guid), None);
+        self.act(game)
+    }
+
+    fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
+        let walks = game.desk.mode() == Mode::Walk && !game.desk.goals && game.input.buttons();
+        // With an enemy near, the attack is in the action button's place: a finger taps the person, and a controller
+        // chooses them with this, also a single one.
+        let armed = game.desk.armed;
+        let least = if armed { 1 } else { 2 };
+        if !walks || armed && ui.pad().is_none() || self.held.is_none() || in_turn(game).len() < least {
+            return;
+        }
+        // Beside the name over the action button, or beside the button that a fight has for it.
+        let (act, uses) = (ui.screen.act(), uses(&ui.screen));
+        let over = act.center + Vec2::new(44.0, -act.radius - 29.0);
+        let center = if armed { uses.center - Vec2::new(uses.radius + 24.0, 0.0) } else { over };
+        let place = Rect::around(center, Vec2::splat(ROW));
+        let pressed = ui.touch(place, "Next", |ui, down| {
+            ui.hud.gem(Disc { center: place.center(), radius: 17.0 }, Glass::Violet.colors(), down);
+            classic::arrow(ui, place, true, down);
+        });
+        ui.hint(Disc { center: place.center(), radius: 17.0 }, Button::LeftShoulder);
+        if pressed {
+            self.next(game);
+        }
     }
 
     fn act(&mut self, game: &mut Game) -> bool {
-        let Some(guid) = meant(game) else { return false };
+        let Some(guid) = self.meant(game) else { return false };
         if game.desk.selected.is_none() {
             (game.desk.selected, game.desk.offered) = (Some(guid), Some(guid));
         }
@@ -251,7 +475,7 @@ impl Feature for Talk {
         if !person.actor.interactable {
             game.say(silent(game, guid));
         } else if way.length() > REACH {
-            game.say(format!("{name} is too far away. Walk closer."));
+            game.say(format!("{name} is too far away. Move closer."));
         } else if game.client.is_some() {
             self.ask(game, guid, &talk::interact(guid), None);
             game.player.yaw = way.z.atan2(way.x);
@@ -260,33 +484,28 @@ impl Feature for Talk {
     }
 
     fn screen(&mut self, game: &mut Game, _: &'static str, ui: &mut Ui) {
-        const PAD: f32 = 14.0;
-        const TITLE: f32 = 28.0;
         let Some((with, panel)) = &self.open else { return };
-        let safe = ui.safe();
-        let wide = safe.size().x.min(560.0);
-        let words = ui.measure(wide - 2.0 * PAD - 8.0, &panel.text);
-        let Some(((goodbye, end), others)) = panel.answers.split_last() else { return };
-        let buttons = others.len() as f32 * (ROW + GAP);
-        let high = (words + buttons + TITLE + 2.0 * PAD + GAP + ROW).min(safe.size().y);
-        let frame = Rect::around(safe.center(), Vec2::new(wide, high));
-        ui.panel(frame);
-        let mut body = frame.shrink(PAD);
-        ui.line(body.top(TITLE), Face::Title, 20.0, GOLD, &panel.title, 0.0);
-        let mut chosen = None;
-        if ui.button(body.bottom(ROW), goodbye) {
-            chosen = Some((*with, end.clone()));
-        }
-        body.bottom(GAP);
-        // What does not fit is scrolled, the other answers with it.
-        ui.scroll("talk", body, words + buttons, |ui, mut content| {
-            ui.paragraph(content.top(words), WHITE, &panel.text);
-            for (label, answer) in others {
-                content.top(GAP);
-                if ui.button_if(*answer != Answer::Undrawn, content.top(ROW), label) {
-                    chosen = Some((*with, answer.clone()));
-                }
-            }
+        let icon = |i: usize| panel.icons.get(i).map(|&id| Icon::Image(id)).filter(Icon::named);
+        let answers = panel.answers.iter().enumerate().map(|(i, (label, answer))| {
+            let on = *answer != Answer::Undrawn;
+            let ends = *answer == Answer::Close || *answer == Answer::Send(talk::answer(GOODBYE_CHOICE));
+            speech::Answer { label, icon: icon(i), tone: if ends { Tone::No } else { Tone::Plain }, on }
+        });
+        let answers: Vec<_> = answers.collect();
+        // A menu alone has no words of its own.
+        let said = Said {
+            who: &panel.title,
+            head: game.head(*with),
+            text: if panel.text.is_empty() { "What would you like to do?" } else { &panel.text },
+            marks: &panel.marks,
+            quest: None,
+            answers: &answers,
+            aside: 0.0,
+        };
+        let press = speech::said(ui, "talk", &said);
+        let chosen = press.and_then(|press| match press {
+            Press::Answer(at) => Some((*with, panel.answers.get(at)?.1.clone())),
+            Press::Details => None,
         });
         let Some((with, answer)) = chosen else { return };
         match answer {
@@ -323,6 +542,53 @@ impl Feature for Talk {
     }
 }
 
+impl Talk {
+    /// While a talk goes on, the camera shows who speaks at the right, beside what they say.
+    fn look(&mut self, game: &mut Game) {
+        // The server closes a text before it shows the next one.
+        let between = self.closed.as_ref().map(|(guid, _)| *guid);
+        let between = between.or_else(|| Some(self.asked.as_ref().filter(|asked| !asked.enough)?.guid));
+        let with = self.open.as_ref().map(|(guid, _)| *guid).or(game.desk.speaker);
+        let with = with.or(between.filter(|guid| self.seen == Some(*guid)));
+        if with.is_some() && with == self.seen {
+            return;
+        }
+        self.seen = with;
+        match with.and_then(|guid| portrait(game, guid)) {
+            Some(shot) => game.shoot(shot),
+            None => game.unshoot(),
+        }
+    }
+}
+
+/// A camera on somebody who speaks, from the side of the player and past them; none where walls leave
+/// no place for it.
+fn portrait(game: &Game, guid: u64) -> Option<Shot> {
+    /// (R) How far it stands from them, in their heights, and at the least and the most.
+    const AWAY: (f32, f32, f32) = (0.95, 2.4, 12.0);
+    /// (R) How far right they stand: 0 is the middle of the screen and 1 its edge.
+    const RIGHT: f32 = 0.46;
+    const FOV: f32 = 1.0;
+    let person = game.person(guid)?;
+    let tall = person.top().y - person.feet.y;
+    let chest = person.feet + Vec3::Y * tall * 0.64;
+    let to_me = (game.player.feet - person.feet).with_y(0.0).try_normalize()?;
+    // Not everybody turns to who talks to them: then it stands where their face is.
+    let ahead = person.ahead();
+    let to_me = if ahead.dot(to_me) < 0.3 { ahead } else { to_me };
+    let away = (tall * AWAY.0).clamp(AWAY.1, AWAY.2);
+    let grounds = game.world?.regions().map(|region| &region.ground);
+    // Turned this way the player stands at the left of the picture; else the other way.
+    let way = [0.6, 0.9, 0.3, -0.6, -0.9].into_iter().map(|turn: f32| {
+        (glam::Quat::from_rotation_y(turn) * to_me + Vec3::Y * 0.12).normalize()
+    });
+    let way = way.into_iter().find(|way| ground::clear(grounds.clone(), chest, *way, away + 0.4) > away + 0.3)?;
+    let aspect = game.view.size.x / game.view.size.y.max(1.0);
+    let right = (-way).cross(Vec3::Y).normalize();
+    let target = chest - right * (RIGHT * (FOV * 0.5).tan() * aspect * away);
+    Some(Shot { eye: chest + way * away, target, fov_y: FOV, alone: None })
+}
+
 /// What a packet means for a talk; `None` when it cannot be read.
 fn reply(packet: &[u8], name: &str, undrawn: impl Fn(&Choice) -> bool) -> Option<Reply> {
     if let Some(list) = talk::menu(packet) {
@@ -330,10 +596,13 @@ fn reply(packet: &[u8], name: &str, undrawn: impl Fn(&Choice) -> bool) -> Option
     } else if let Some(said) = talk::dialogue(packet) {
         Some(Reply::Show(dialogue(&said, name, undrawn)))
     } else {
-        // An offer and an end are cards of the quests.
-        let over = [talk::CLOSE, talk::QUEST_OFFER, quests::QUEST_END].iter().any(|op| op.matches(packet));
-        over.then_some(Reply::Close)
+        (talk::CLOSE.matches(packet) || card(packet)).then_some(Reply::Close)
     }
+}
+
+/// An offer and an end are cards of the quests.
+fn card(packet: &[u8]) -> bool {
+    [talk::QUEST_OFFER, quests::QUEST_END].iter().any(|op| op.matches(packet))
 }
 
 /// Whether a message tells what a click did without a word of its own: a step of a quest, or something
@@ -354,7 +623,7 @@ fn elsewhere(desk: &Desk) -> Elsewhere {
 /// What to say of somebody or something that does not answer.
 fn silent(game: &Game, guid: u64) -> String {
     let person = game.person(guid);
-    let (name, model) = person.map_or_else(|| ("Nobody".into(), 0), |person| (person.actor.shown(), person.actor.model));
+    let (name, model) = person.map_or_else(|| ("No one".into(), 0), |person| (person.actor.shown(), person.actor.model));
     unanswered(&name, game.cast.file(model))
 }
 
@@ -365,7 +634,7 @@ fn unanswered(name: &str, file: &str) -> String {
     const SCENERY: [&str; 6] = ["sg_", "sh_", "gw_", "hsg_", "evnt_", "env_"];
     match SCENERY.iter().any(|start| file.starts_with(start)) {
         true if file.contains("_mailbox") => {
-            format!("{name}: a mailbox of the neighbors. Your own letters are at the postboxes in the towns.")
+            "This mailbox belongs to someone else. You can read your mail at the mailboxes in town.".into()
         }
         true if file.contains("_sign") => format!("The sign says \"{name}\"."),
         true => format!("{name}: nothing happens."),
@@ -392,15 +661,16 @@ fn menu(menu: &Menu, name: &str, undrawn: impl Fn(&Choice) -> bool) -> Reply {
         if undrawn(choice) { (format!("{row} {NOT_YET}"), Answer::Undrawn) } else { (row.clone(), Answer::Pick(request, row)) }
     };
     let mut answers: Vec<_> = menu.choices.iter().map(answer).collect();
-    answers.push(("Close".into(), Answer::Close));
-    Reply::Show(Panel { title: name.into(), text: String::new(), answers })
+    answers.push(("Goodbye".into(), Answer::Close));
+    let icons = menu.choices.iter().map(|choice| choice.icon).collect();
+    Reply::Show(Panel { title: name.into(), text: String::new(), marks: Vec::new(), answers, icons })
 }
 
 /// The question before something that cannot be undone. "Keep it" stands where the finger was.
 fn sure(before: Panel, request: Vec<u8>) -> Panel {
     let title = before.title.clone();
     let keep = ("Keep it".into(), Answer::Back(Box::new(before)));
-    Panel { title, text: "Throw this letter away?".into(), answers: vec![keep, ("Throw it away".into(), Answer::Send(request))] }
+    Panel { title, text: "Delete this letter?".into(), marks: Vec::new(), answers: vec![keep, ("Delete it".into(), Answer::Send(request))], icons: Vec::new() }
 }
 
 fn dialogue(dialogue: &Dialogue, name: &str, undrawn: impl Fn(&Choice) -> bool) -> Panel {
@@ -413,17 +683,36 @@ fn dialogue(dialogue: &Dialogue, name: &str, undrawn: impl Fn(&Choice) -> bool) 
         }
     };
     let (goodbye, others): (Vec<_>, Vec<_>) = dialogue.choices.iter().partition(|choice| choice.id == GOODBYE_CHOICE);
+    let icons = others.iter().map(|choice: &&Choice| choice.icon).collect();
     let mut answers: Vec<_> = others.into_iter().chain(goodbye.iter().copied()).map(answer).collect();
     if goodbye.is_empty() {
-        answers.push(("Close".into(), Answer::Close));
+        answers.push(("Goodbye".into(), Answer::Close));
     }
-    let said = text(dialogue.text).filter(|text| !text.is_empty());
-    Panel { title: name.into(), text: said.unwrap_or_else(|| format!("{name} has nothing to say.")), answers }
+    let (text, marks) = marked(dialogue.text).unwrap_or_else(|| (format!("{name} has nothing to say."), Vec::new()));
+    Panel { title: name.into(), text, marks, answers, icons }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn somebody_tapped_long_ago_does_not_keep_the_button_from_who_is_near() {
+        // Tapped, then walked on to another one: that one gets it. Alone, far away: nobody.
+        assert_eq!(pick(Some((1, 60.0)), Some((2, 4.0))), Some(2));
+        assert_eq!(pick(Some((1, 60.0)), None), None);
+        // Tapped among others who stand together, or a little out of reach.
+        assert_eq!(pick(Some((1, 3.0)), Some((2, 1.0))), Some(1));
+        assert_eq!(pick(Some((1, 14.0)), None), Some(1));
+        assert_eq!(pick(None, Some((2, 4.0))), Some(2));
+        // The arrow leaves out who would lose the button at once.
+        assert_eq!(keep(&[(1, 0.9), (2, 2.5), (3, 6.0)]), [1, 2]);
+        assert_eq!(keep(&[(1, 5.0), (3, 6.0)]), [1, 3]);
+        // Two at the same distance: the one ahead, and who has it keeps it.
+        let (ahead, side) = (Vec2::X, Vec2::new(0.0, 3.0));
+        assert!(rank(Vec2::new(3.0, 0.0), ahead, true, false) < rank(side, ahead, true, false));
+        assert!(rank(Vec2::new(2.6, 1.5), ahead, true, true) < rank(Vec2::new(3.0, 0.0), ahead, true, false));
+    }
 
     #[test]
     fn every_row_is_picked_with_the_servers_number() {

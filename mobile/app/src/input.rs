@@ -1,6 +1,6 @@
 //! Fingers, mouse and keys, turned into walking, looking and buttons. Distances on screen are
 //! in points, so a thumb covers the same share of a button on every device.
-use crate::hud::Rect;
+use crate::{guide::Guide, hud::Rect};
 use glam::{Vec2, Vec3};
 
 /// The drawable, in points, with the parts a notch, rounded corners or the home bar cover.
@@ -36,12 +36,12 @@ pub fn zoom(size: Vec2) -> f32 {
     (size.min_element() / SHORT_SIDE).max(1.0)
 }
 
-pub const STICK_RADIUS: f32 = 56.0;
+pub const STICK_RADIUS: f32 = 45.0;
 
 impl Screen {
     pub fn stick_rest(&self) -> Disc {
         let [left, _, _, bottom] = self.insets;
-        Disc { center: Vec2::new(left + 100.0, self.size.y - bottom - 96.0), radius: STICK_RADIUS }
+        Disc { center: Vec2::new(left + 92.0, self.size.y - bottom - 88.0), radius: STICK_RADIUS }
     }
 
     pub fn jump(&self) -> Disc {
@@ -51,7 +51,7 @@ impl Screen {
 
     pub fn act(&self) -> Disc {
         let [_, _, right, bottom] = self.insets;
-        Disc { center: self.size - Vec2::new(right + 160.0, bottom + 56.0), radius: 30.0 }
+        Disc { center: self.size - Vec2::new(right + 160.0, bottom + 56.0), radius: 36.0 }
     }
 
     /// Where a finger takes the stick rather than the camera.
@@ -161,6 +161,12 @@ pub struct Input {
     pub tilt: Tilt,
     /// Whether the last input was a touch, which shows the on-screen controls.
     pub touched: bool,
+    /// There is nothing for the action button to do, and it is not on the screen.
+    pub idle: bool,
+    pub guide: Guide,
+    /// The left stick of a controller, and whether that is what the player uses now.
+    pub pushed: Vec2,
+    pub padded: bool,
 }
 
 /// The mouse, among the interface's fingers.
@@ -233,7 +239,7 @@ impl Input {
             } else if self.buttons() && screen.jump().holds(at) {
                 self.jump = true;
                 Finger::Button
-            } else if self.buttons() && screen.act().holds(at) {
+            } else if self.buttons() && !self.idle && screen.act().holds(at) {
                 self.act = true;
                 Finger::Button
             } else if !walking && screen.takes_stick(at) {
@@ -277,12 +283,28 @@ impl Input {
         }
     }
 
+    /// A finger that is none: what a controller presses on the interface. It lifts where it is.
+    pub fn point(&mut self, id: u64, phase: Phase, at: Vec2) {
+        let held = self.fingers.iter().position(|f| f.id == id);
+        if phase == Phase::Down && held.is_none() {
+            self.fingers.push(Held { id, finger: Finger::Interface, start: at, still: false });
+            self.touches.push(Touch { id, phase, at });
+        } else if phase != Phase::Down
+            && let Some(held) = held
+        {
+            let at = self.fingers.remove(held).start;
+            self.touches.push(Touch { id, phase, at });
+        }
+    }
+
     /// Forget every finger and key, as when the app loses the screen.
     pub fn release(&mut self) {
         *self = Self {
             touched: self.touched,
             panel: self.panel,
             mode: self.mode,
+            guide: std::mem::take(&mut self.guide),
+            padded: self.padded,
             zones: std::mem::take(&mut self.zones),
             tilt: Tilt { down: None, ..self.tilt },
             dropped: true,
@@ -334,6 +356,11 @@ impl Input {
         })
     }
 
+    /// Whether a thumb or the stick of a controller leads the player.
+    pub fn led(&self) -> bool {
+        self.stick().is_some() || self.pushed != Vec2::ZERO
+    }
+
     /// Walking or steering as (right, forward), up to length 1; nothing over a board or a window.
     pub fn walk(&self) -> Vec2 {
         if let Some((_, offset)) = self.stick() {
@@ -345,6 +372,9 @@ impl Input {
         }
         if !self.sticks() {
             return Vec2::ZERO;
+        }
+        if self.pushed != Vec2::ZERO {
+            return self.pushed;
         }
         let held = |key| if self.keys.contains(&key) { 1.0 } else { 0.0 };
         let v = Vec2::new(held(Key::Right) - held(Key::Left), held(Key::Forward) - held(Key::Back));
@@ -370,6 +400,14 @@ impl Input {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_stick_of_a_controller_ends_a_walk_as_a_thumb_does() {
+        let mut input = Input::default();
+        assert!(!input.led());
+        input.pushed = Vec2::new(-0.4, 0.0);
+        assert!(input.led());
+    }
 
     const PHONE: Screen = Screen { size: Vec2::new(852.0, 393.0), insets: [59.0, 0.0, 59.0, 21.0], scale: 3.0 };
 
@@ -505,7 +543,7 @@ mod tests {
                 assert!(d.center.x - d.radius >= left && d.center.x + d.radius <= screen.size.x - right);
                 assert!(d.center.y + d.radius <= screen.size.y - bottom);
             }
-            assert!(screen.jump().center.distance(screen.act().center) > 1.2 * (38.0 + 30.0));
+            assert!(screen.jump().center.distance(screen.act().center) > 1.2 * (38.0 + 36.0));
         }
     }
 }

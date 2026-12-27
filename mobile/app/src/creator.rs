@@ -15,6 +15,7 @@ use crate::{
     hud::{Color, GOLD, Hud, Rect, WHITE},
     icons::Icon,
     input::Disc,
+    look::{self, Plate},
     library::Library,
     scene::{Camera, Environment, PaintVertex, Scene},
     session::{Answer, NO_SPACE, Session, State},
@@ -28,10 +29,8 @@ use freerealms_net::{Actor, CharacterRow, Choice, Draft, MAX_CHARACTERS, Offer, 
 use glam::{Mat4, Vec2, Vec3};
 use std::{collections::HashMap, f32::consts::FRAC_PI_2, sync::Arc};
 
-mod faces;
-mod kit;
+pub(crate) mod faces;
 use faces::Faces;
-use kit::Plate;
 
 /// Where the figure stands in the world, and the way the camera looks at it, from x towards z.
 pub struct Spot {
@@ -70,6 +69,13 @@ const FRONT: f32 = FRAC_PI_2;
 const PAUSE_S: f32 = 0.5;
 /// The longest names the server takes, and a little more, so that it can say so itself.
 const LETTERS: usize = 20;
+
+/// The client's light for portraits, from beside the camera.
+pub(crate) fn light(library: &Library) -> Option<Environment> {
+    let light = sky::Sky::load(library, "sky_portrait").and_then(|sky| sky.environment(library, 12.0));
+    let light = light.inspect_err(|error| library.failed("the creator's sky", error)).ok()?;
+    Some(Environment { to_sun: Vec3::new(-0.35, 0.55, 0.85).normalize(), ..light })
+}
 
 pub struct Lobby {
     open: bool,
@@ -262,13 +268,7 @@ impl Lobby {
 
     fn prepare(&mut self, library: &Library) {
         if self.light.is_none() {
-            let light = sky::Sky::load(library, "sky_portrait").and_then(|sky| sky.environment(library, 12.0));
-            let light = light.inspect_err(|error| library.failed("the creator's sky", error));
-            // The client's light for portraits, from beside the camera.
-            self.light = light.ok().map(|light| Environment {
-                to_sun: Vec3::new(-0.35, 0.55, 0.85).normalize(),
-                ..light
-            });
+            self.light = light(library);
         }
         if self.tints.is_empty()
             && let Ok(bytes) = library.read_loose("Resources/Tints.xml")
@@ -309,7 +309,7 @@ impl Lobby {
                 self.busy = None;
                 self.note = Some(match why {
                     // Characters are deleted only at home.
-                    Verdict::Full if self.abroad => "That server has no room for another character of yours.".into(),
+                    Verdict::Full if self.abroad => "You can't have any more characters on that server.".into(),
                     why => why.words().into(),
                 });
             }
@@ -321,9 +321,9 @@ impl Lobby {
                 self.note = Some(if self.abroad {
                     worlds::plain_inside(&why)
                 } else if backup::is_full(&why) {
-                    format!("{NO_SPACE} Make some room, then try again.")
+                    format!("{NO_SPACE} Free up some space, then try again.")
                 } else {
-                    "Your world did not answer. Please try again.".into()
+                    "Your world didn't respond. Try again.".into()
                 });
             }
         }
@@ -481,12 +481,12 @@ impl Lobby {
         if let Some(words) = ask {
             // The figure stays where it was.
             let place = Rect::around(open.center(), Vec2::new(300.0, 74.0));
-            kit::panel(ui, place);
+            look::panel(ui, place);
             ui.line(place.shrink(12.0), Face::Title, 20.0, WHITE, words, 0.5);
             return false;
         }
         if let Some(note) = self.note.clone() {
-            if notice(ui, open, "That did not work", &note, &[("OK", Plate::Main)]).is_some() {
+            if notice(ui, open, "That didn't work", &note, &[("OK", Plate::Main)]).is_some() {
                 self.note = None;
             }
             return false;
@@ -517,7 +517,7 @@ impl Lobby {
         /// (R) Seconds that the stars fly.
         const FLY_S: f32 = 0.9;
         if self.surprised < FLY_S && !self.calm {
-            kit::stars(ui, room.center(), room.size().min_element() * 0.62, self.surprised / FLY_S);
+            look::stars(ui, room.center(), room.size().min_element() * 0.62, self.surprised / FLY_S);
         }
     }
 
@@ -528,8 +528,8 @@ impl Lobby {
         let left = if self.calm { 0.0 } else { (1.0 - self.surprised / ROLL_S).max(0.0) };
         // While it rolls, its faces change.
         let pips = if left > 0.0 { 1 + (self.surprised * 18.0) as usize % 6 } else { self.pips };
-        let mut die = |ui: &mut Ui, place: Rect| kit::die(ui, place, pips, 0.18 - left * left * 9.0);
-        let pressed = kit::button_with(ui, rect, Plate::Surprise, true, "Surprise me", Some(&mut die));
+        let mut die = |ui: &mut Ui, place: Rect| look::die(ui, place, pips, 0.18 - left * left * 9.0);
+        let pressed = look::button_with(ui, rect, Plate::Surprise, true, "Surprise me", Some(&mut die));
         if pressed {
             (self.surprised, self.pips) = (0.0, 1 + random(&mut self.seed) % 6);
         }
@@ -566,8 +566,8 @@ impl Lobby {
         self.stage(ui, stage);
         if let Some(guid) = self.doomed {
             let warning = format!(
-                "{name} will be gone for ever, with everything they own: clothes, coins, pets, houses and levels. \
-                 Nobody can bring them back."
+                "{name} will be gone forever, along with their clothes, coins, pets, houses and levels. \
+                 This can't be undone."
             );
             let keep = format!("Keep {}", name.split(' ').next().unwrap_or(&name));
             let picked = notice(ui, panel, "Delete this character?", &warning, &[(&keep, Plate::Main), ("Delete", Plate::Quiet)]);
@@ -580,7 +580,7 @@ impl Lobby {
             }
             return;
         }
-        kit::panel(ui, panel);
+        look::panel(ui, panel);
         let mut body = panel.shrink(12.0);
         ui.line(body.top(26.0), Face::Title, 21.0, GOLD, "Who do you want to play?", 0.5);
         body.top(4.0);
@@ -600,11 +600,11 @@ impl Lobby {
             let pressed = ui.touch(place, &one.name, |ui, _| {
                 let mut words = place;
                 words.min.x += 26.0;
-                kit::plate(ui, words, if on { Plate::TabOn } else { Plate::Tab }, WHITE);
+                look::plate(ui, words, if on { Plate::TabOn } else { Plate::Tab }, WHITE);
                 words.left(40.0);
                 words.right(10.0);
                 words.top(3.0);
-                let (ink, faint) = if on { (WHITE, [1.0, 1.0, 1.0, 0.85]) } else { (kit::DARK, [0.24, 0.15, 0.07, 0.8]) };
+                let (ink, faint) = if on { (WHITE, [1.0, 1.0, 1.0, 0.85]) } else { (look::DARK, [0.24, 0.15, 0.07, 0.8]) };
                 ui.hud.shadow = on;
                 ui.line(words.top(29.0), Face::Title, 19.0, ink, &one.name, 0.0);
                 ui.line(words.top(14.0), Face::Title, 13.0, faint, kind_name(&one.look), 0.0);
@@ -614,7 +614,7 @@ impl Lobby {
             ui.hud.disc(disc, if on { GOLD } else { WHITE }, 0.0);
             let inner = Disc { radius: 24.5, ..disc };
             ui.hud.disc(inner, [0.20, 0.36, 0.55, 1.0], 0.0);
-            kit::face(ui, inner, face.as_ref(), time);
+            look::face(ui, inner, face.as_ref(), time);
             if pressed {
                 chosen = Some(one.guid);
             }
@@ -622,7 +622,7 @@ impl Lobby {
         self.chosen = chosen.unwrap_or(self.chosen);
         let half = (more.size().x - GAP) * 0.62;
         let full = rows >= MAX_CHARACTERS as usize;
-        if kit::button(ui, more.left(half), Plate::Quiet, "New character") {
+        if look::button(ui, more.left(half), Plate::Quiet, "New character") {
             if full {
                 self.note = Some(Verdict::Full.words().into());
             } else {
@@ -630,10 +630,10 @@ impl Lobby {
             }
         }
         more.left(GAP);
-        if kit::button_with(ui, more, Plate::Quiet, !name.is_empty(), "Delete", None) {
+        if look::button_with(ui, more, Plate::Quiet, !name.is_empty(), "Delete", None) {
             self.doomed = Some(self.chosen);
         }
-        if kit::button_with(ui, play, Plate::Main, !name.is_empty(), &format!("Play {name}"), None) {
+        if look::button_with(ui, play, Plate::Main, !name.is_empty(), &format!("Play {name}"), None) {
             session.enter(self.chosen);
         }
     }
@@ -650,7 +650,7 @@ impl Lobby {
         let count = kind.parts.len() as f32;
         let tab = Vec2::new(if roomy { 150.0 } else { 120.0 }, (open.size().y / count).min(if roomy { 64.0 } else { 46.0 }));
         let most = if roomy { 440.0 } else { 312.0 };
-        let wide = if tall { (open.size().x - tab.x).min(most) } else { (open.size().x - tab.x - 68.0 - 176.0).clamp(230.0, most) };
+        let wide = if tall { (open.size().x - tab.x).min(most) } else { (open.size().x - tab.x - 68.0 - 176.0).max(230.0).min(most) };
         let (block, stage) = split(open, Vec2::new(tab.x + wide, tab.y * count));
         let (mut tabs, mut side) = (block, block);
         let mut panel = side.right(wide);
@@ -661,7 +661,7 @@ impl Lobby {
         let mut middle = Rect { min: Vec2::new(left.max.x, stage.min.y), ..stage };
         let mut other_world = false;
         if !self.rows.is_empty() || self.abroad {
-            if back(ui, left.top(ROW)) {
+            if look::back(ui, left.top(ROW)) {
                 self.back();
             }
             left.top(4.0);
@@ -669,7 +669,7 @@ impl Lobby {
         if self.rows.is_empty() && leads && !self.abroad {
             // There is nobody to go back to, but perhaps the PC's world or an earlier one.
             let place = Rect::around(Vec2::new(middle.center().x, middle.min.y + 19.0), Vec2::new(116.0, 38.0));
-            other_world = kit::button(ui, place, Plate::Quiet, "Your world");
+            other_world = look::button(ui, place, Plate::Quiet, "Your world");
             middle.min.y = place.max.y;
         }
         if roomy && !tall {
@@ -684,7 +684,7 @@ impl Lobby {
             let disc = Disc { center: cell.center(), radius: (cell.size().min_element() * 0.5 - 1.0).min(if roomy { 41.0 } else { 31.0 }) };
             let name = kind_name(look);
             let picture = self.faces.get(look, false);
-            if kit::medal(ui, disc, i == self.draft.kind, name, |ui, disc| kit::face(ui, disc, picture.as_ref(), time))
+            if look::medal(ui, disc, i == self.draft.kind, name, |ui, disc| look::face(ui, disc, picture.as_ref(), time))
                 && i != self.draft.kind
             {
                 self.draft = offer.start(i);
@@ -705,7 +705,7 @@ impl Lobby {
             let place = tabs.top(tab.y).shrink(1.0);
             let picked = self.draft.picks.get(i).and_then(|pick| choices.get(*pick));
             let color = picked.and_then(|choice| self.color(*part, choice)).unwrap_or(WHITE);
-            if kit::tab(ui, place, i == self.part, part_name(*part), |ui, place| tab_picture(ui, place, *part, color)) {
+            if look::tab(ui, place, i == self.part, part_name(*part), |ui, place| tab_picture(ui, place, *part, color)) {
                 self.part = i;
             }
         }
@@ -723,7 +723,7 @@ impl Lobby {
         let rows = choices.len().div_ceil(across as usize) as f32;
         let mut frame = panel;
         let mut frame = frame.top(10.0 + 24.0 + rows * cell + 16.0);
-        kit::panel(ui, frame);
+        look::panel(ui, frame);
         frame.top(8.0);
         let mut title = frame.top(24.0).shrink(0.0);
         title.left(14.0);
@@ -752,7 +752,7 @@ impl Lobby {
             offer.shuffle(&mut self.draft, || random(&mut self.seed));
         }
         main.left(4.0);
-        if kit::button(ui, main, Plate::Main, "Next") {
+        if look::button(ui, main, Plate::Main, "Next") {
             self.page = Page::Name;
         }
         other_world
@@ -773,7 +773,7 @@ impl Lobby {
         let Some((part, choices)) = offer.kinds.get(self.draft.kind).and_then(|kind| kind.parts.get(self.part)) else { return false };
         let Some(choice) = choices.get(i) else { return false };
         if let Some(color) = self.color(*part, choice) {
-            return kit::medal(ui, disc, chosen, &choice.name, |ui, disc| kit::drop(ui, disc, color));
+            return look::medal(ui, disc, chosen, &choice.name, |ui, disc| look::drop(ui, disc, color));
         }
         let icon = match part {
             // The pictures of clothes are white, with a part that takes the colour.
@@ -786,10 +786,10 @@ impl Lobby {
                 }
                 let picture = offer.figure(&draft).and_then(|look| self.faces.get(&look, matches!(part, Part::Face | Part::Paint | Part::Beard)));
                 let time = self.time;
-                return kit::medal(ui, disc, chosen, &choice.name, |ui, disc| kit::face(ui, disc, picture.as_ref(), time));
+                return look::medal(ui, disc, chosen, &choice.name, |ui, disc| look::face(ui, disc, picture.as_ref(), time));
             }
         };
-        kit::medal(ui, disc, chosen, &choice.name, |ui, disc| {
+        look::medal(ui, disc, chosen, &choice.name, |ui, disc| {
             ui.icon(Rect::around(disc.center, Vec2::splat(disc.radius * 1.56)), &icon);
         })
     }
@@ -810,14 +810,14 @@ impl Lobby {
         let share = if upright(open) { 1.0 } else { 0.62 };
         let (panel, stage) = split(open, Vec2::new((open.size().x * share).min(430.0), mix(HIGH, LEAST)));
         self.stage(ui, stage);
-        if back(ui, Rect::new(stage.min, Vec2::splat(ROW))) {
+        if look::back(ui, Rect::new(stage.min, Vec2::splat(ROW))) {
             self.page = Page::Look;
         }
-        kit::panel(ui, panel);
+        look::panel(ui, panel);
         let mut body = panel.shrink(mix(14.0, 8.0));
         body.min.x = panel.min.x + 14.0;
         body.max.x = panel.max.x - 14.0;
-        ui.line(body.top(mix(28.0, 22.0)), Face::Title, mix(23.0, 19.0), GOLD, "What is your name?", 0.5);
+        ui.line(body.top(mix(28.0, 22.0)), Face::Title, mix(23.0, 19.0), GOLD, "What's your name?", 0.5);
         body.top(mix(8.0, 3.0));
         let before = self.name();
         let mut fields = body.top(mix(46.0, 40.0));
@@ -849,12 +849,12 @@ impl Lobby {
         let (color, words) = match verdict {
             Some(Verdict::Good) => ([0.72, 1.0, 0.45, 1.0], format!("{} {} is free. It suits you!", now.0, now.1)),
             Some(bad) => ([1.0, 0.84, 0.45, 1.0], bad.words().into()),
-            None if now.0.is_empty() && now.1.is_empty() => (CALM, "Make one up. Do not use your real name.".into()),
-            None if now.1.is_empty() => (CALM, "And a last name?".into()),
-            None if now.0.is_empty() => (CALM, "And a first name?".into()),
-            None if self.abroad && ready => (CALM, "Everybody there sees this name. Do not use your real one.".into()),
+            None if now.0.is_empty() && now.1.is_empty() => (CALM, "Make one up. Don't use your real name.".into()),
+            None if now.1.is_empty() => (CALM, "How about a last name?".into()),
+            None if now.0.is_empty() => (CALM, "How about a first name?".into()),
+            None if self.abroad && ready => (CALM, "Everyone there will see this name. Don't use your real one.".into()),
             None if self.abroad => ([1.0, 0.84, 0.45, 1.0], Verdict::Letters.words().into()),
-            None => (CALM, "Let me see...".into()),
+            None => (CALM, "Checking...".into()),
         };
         let mut line = body;
         let good = verdict == Some(Verdict::Good);
@@ -869,10 +869,10 @@ impl Lobby {
             }
             ui.line(line, Face::Body, 13.5, color, &words, 0.0);
         }
-        if kit::button_with(ui, buttons, Plate::Main, ready, "Enter the world", None)
+        if look::button_with(ui, buttons, Plate::Main, ready, "Enter the world", None)
             && let Some(new) = offer.creation(&self.draft, &now.0, &now.1)
         {
-            self.busy = Some("Making your character...");
+            self.busy = Some("Creating your character...");
             session.create(new);
         }
     }
@@ -913,23 +913,12 @@ fn split(open: Rect, size: Vec2) -> (Rect, Rect) {
     (Rect::around(beside.center(), size), rest)
 }
 
-/// The round way back.
-fn back(ui: &mut Ui, place: Rect) -> bool {
-    let disc = Disc { center: place.center(), radius: 21.0 };
-    ui.touch(Rect::around(disc.center, Vec2::splat(ROW)), "Back", |ui, down| {
-        ui.hud.disc(Disc { center: disc.center + Vec2::new(0.0, 1.5), radius: 22.0 }, [0.10, 0.06, 0.02, 0.6], 0.0);
-        ui.hud.disc(disc, if down { [0.80, 0.68, 0.50, 1.0] } else { [0.96, 0.87, 0.72, 1.0] }, 0.0);
-        ui.hud.disc(disc, [0.45, 0.30, 0.15, 1.0], 2.0);
-        ui.icon(Rect::around(disc.center - Vec2::new(1.0, 0.0), Vec2::splat(28.0)), &Icon::file("ui_dialog_backup.dds"));
-    })
-}
-
 /// A question or a message as high as its words. Gives the button that was pressed.
 fn notice(ui: &mut Ui, room: Rect, title: &str, words: &str, buttons: &[(&str, Plate)]) -> Option<usize> {
     let wide = room.size().x.min(380.0);
     let high = ui.measure(wide - 32.0, words);
     let place = Rect::around(room.center(), Vec2::new(wide, 14.0 + 30.0 + high + 16.0 + 50.0 + 14.0));
-    kit::panel(ui, place);
+    look::panel(ui, place);
     let mut body = Rect { min: place.min + Vec2::new(16.0, 14.0), max: place.max - Vec2::new(16.0, 14.0) };
     ui.line(body.top(26.0), Face::Title, 21.0, GOLD, title, 0.5);
     body.top(4.0);
@@ -938,7 +927,7 @@ fn notice(ui: &mut Ui, room: Rect, title: &str, words: &str, buttons: &[(&str, P
     let one = (row.size().x - GAP * (buttons.len() - 1) as f32) / buttons.len() as f32;
     let mut pressed = None;
     for (i, (label, look)) in buttons.iter().enumerate() {
-        if kit::button(ui, row.left(one), *look, label) {
+        if look::button(ui, row.left(one), *look, label) {
             pressed = Some(i);
         }
         row.left(GAP);

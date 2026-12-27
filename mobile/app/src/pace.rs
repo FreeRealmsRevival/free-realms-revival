@@ -63,7 +63,7 @@ impl Pace {
     /// After a frame of the world. Whoever stops calling this begins anew with [`Pace::pause`].
     pub fn frame(&mut self, dt: f32) {
         let left = STEPS[self.step].extras - self.extras;
-        self.extras += left.clamp(-dt / FADE_S, dt / FADE_S);
+        self.extras += left.max(-dt / FADE_S).min(dt / FADE_S);
         if self.rest > 0.0 {
             self.rest -= dt;
             return;

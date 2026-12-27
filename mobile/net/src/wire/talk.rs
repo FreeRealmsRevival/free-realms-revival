@@ -21,7 +21,7 @@ const MAX_CHOICES: u32 = 128;
 pub struct Choice {
     /// What to answer with.
     pub id: i32,
-    /// In a menu its picture, an image set that tells what kind of row it is; else 0.
+    /// In a menu its picture, a row of `Images.txt` that tells what kind of row it is; else 0.
     pub icon: i32,
     pub text: i32,
 }
@@ -72,7 +72,8 @@ pub fn dialogue(message: &[u8]) -> Option<Dialogue> {
         return None;
     }
     let said = decode_dialogue_26_3(message).ok()?;
-    let choice = |row: &[u32; 5]| Choice { id: row[0] as i32, icon: 0, text: row[2] as i32 };
+    // The fourth word is the picture; mostly none.
+    let choice = |row: &[u32; 5]| Choice { id: row[0] as i32, icon: row[3] as i32, text: row[2] as i32 };
     Some(Dialogue { text: said.initial_dwords[0] as i32, choices: said.choices.iter().map(choice).collect() })
 }
 

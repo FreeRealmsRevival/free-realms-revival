@@ -18,8 +18,6 @@ final class Words {
         UPDATE,
         /** The same, but the older files do as well. */
         PATCH,
-        /** The app is newer, and the player does not want the files now. */
-        LATER,
         /** The files are all there, and yet the game does not open. */
         BROKEN,
         /** The player's own copy is not whole. */
@@ -32,77 +30,77 @@ final class Words {
 
     /** `lacks` says what is missing, if that is why. */
     static Page page(Fetch.Status status, Why why, String lacks, String device) {
-        String button = status.done() > 0 ? "Continue" : "Download";
-        String other = why == Why.LACKS ? "Play without them" : why == Why.PATCH ? "Not now" : why == Why.UPDATE ? "Later" : "I have the files";
+        String button = status.done() > 0 ? "Resume" : "Download";
+        String own = "I have the files";
+        String other = why == Why.LACKS ? "Play without them" : why == Why.PATCH ? "Play now, update later" : own;
+        String needed = why == Why.UPDATE ? " You need this update to play." : "";
         String total = bytes(status.total()), disk = bytes(status.disk()), room = bytes(status.need());
+        String takes = total + " over Wi-Fi. They take up " + disk + " on this " + device + ", and you'll need " + room
+                + " free to install them.";
         return switch (status.phase()) {
-            case Fetch.LISTING -> new Page("Asking what is needed", "This does not use your connection much.", "Pause", other);
-            case Fetch.COMPARING, Fetch.CHECKING ->
-                    new Page("Checking the files", "This does not use your connection much.", "Pause", other);
+            case Fetch.LISTING -> new Page("Getting ready", "This won't use much data.", "Pause", other);
+            case Fetch.COMPARING, Fetch.CHECKING -> new Page("Checking your files", "This won't use much data.", "Pause", other);
             case Fetch.DOWNLOADING -> new Page("Downloading",
-                    "You can use other apps meanwhile. If Android stops the download, it goes on where it was when you come back.",
+                    "You can use other apps while you wait. If Android stops the download, it picks up where it left off when you come back.",
                     "Pause", other);
-            case Fetch.WAITING -> new Page("Waiting", waiting(status.problem()), "Pause",
-                    status.problem() == Fetch.NOT_ALLOWED ? "Use mobile data" : other);
-            case Fetch.FAILED -> new Page("The download stopped", failed(status, device),
-                    status.problem() == Fetch.DISK ? "Check and try again" : "Try again", other);
+            case Fetch.WAITING -> {
+                String second = other.equals(own) ? "Pause" : other;
+                yield switch (status.problem()) {
+                    case Fetch.OFFLINE -> new Page("You're offline", "The download will pick up when you're back online." + needed,
+                            "Try again", second);
+                    case Fetch.NOT_ALLOWED -> new Page("Waiting for Wi-Fi", "The download will pick up when you're back on Wi-Fi." + needed,
+                            "Use cellular data", second);
+                    default -> new Page("Can't reach the download server", "Retrying…" + (status.done() > 0 ? " Your progress is saved." : "") + needed,
+                            "Try again", second);
+                };
+            }
+            case Fetch.FAILED -> failed(status, device, other);
             default -> {
                 if (why == Why.BROKEN) {
-                    yield new Page("The game's files do not open",
-                            "The app can check them and download the damaged ones again. Your character is safe.",
-                            "Check the files", other);
-                }
-                if (why == Why.LATER) {
-                    yield new Page("Your world waits", "This version of the app needs newer game files. Your world could be "
-                            + "damaged with the old ones, so it does not start before the new ones are here. Your character "
-                            + "stays as it is.", button, other);
+                    yield new Page("The game won't open", "Some game files may be damaged. The app can check them and replace any bad "
+                            + "ones. Your character is safe.", "Check files", other);
                 }
                 if (why == Why.LACKS && status.done() == 0) {
-                    yield new Page("Some files are missing", "Your copy of the game is not whole. " + lacks + " The app can download "
-                            + "just that: " + total + ", with " + room + " free on this " + device + ". Without it, things in the "
-                            + "game stay empty or invisible.", button, other);
+                    yield new Page("Some files are missing", "Your copy of the game isn't complete. " + lacks + " You can download "
+                            + "just what's missing: " + total + ". You'll need " + room + " free on this " + device
+                            + ". Without it, parts of the game will be empty or invisible.", button, other);
                 }
                 if (why == Why.FOREIGN) {
-                    yield new Page("Another version of the game", "Your copy of the game is not the version that this app plays, or some "
-                            + "of its files are damaged. It stays as it is. The app can download files of its own: " + total
-                            + ", over Wi-Fi. They take " + disk + " on this " + device + ", which needs " + room + " free.", button, other);
+                    yield new Page("Different game version", "Your copy of the game is a different version, or some of its files are "
+                            + "damaged. The app won't change it. It can download its own files instead: " + takes, button, other);
                 }
-                if (status.done() > 0) yield new Page("Paused", "What is there stays there.", button, other);
+                if (status.done() > 0) yield new Page("Download paused", "Your progress is saved." + needed, button, other);
                 if (why == Why.UPDATE || why == Why.PATCH) {
-                    yield new Page("New game files", "This version of the app has newer files: up to " + total + " to download, with "
-                            + room + " free on this " + device + ". Your character stays as it is."
-                            + (why == Why.PATCH ? " You can also play with the older files and do this another time." : ""), button, other);
+                    boolean patch = why == Why.PATCH;
+                    yield new Page(patch ? "Update available" : "Time to update",
+                            (patch ? "New game files are ready" : "This version of the app needs new game files before you can play")
+                            + ": up to " + total + ". You'll need " + room + " free on this " + device + ". Your character is safe."
+                            + (patch ? " You can also play now and update later." : ""), button, other);
                 }
-                yield new Page("The game's files", "Free Realms needs the files of the original game, which are not part of this "
-                        + "app. It can download them from the community's server: " + total + ", over Wi-Fi. They take " + disk
-                        + " on this " + device + ", which needs " + room + " free.", button, other);
+                yield new Page("Download the game", "Free Realms needs the original game files, which don't come with this app. You "
+                        + "can download them from the community server: " + takes, button, other);
             }
         };
     }
 
-    private static String waiting(int problem) {
-        return switch (problem) {
-            case Fetch.OFFLINE -> "There is no connection. The download goes on by itself when it is back.";
-            case Fetch.NOT_ALLOWED -> "There is no Wi-Fi. The download goes on by itself when it is back.";
-            default -> "The server does not answer. The app keeps trying for a while.";
-        };
-    }
-
-    private static String failed(Fetch.Status status, String device) {
+    private static Page failed(Fetch.Status status, String device, String other) {
         return switch (status.problem()) {
-            case Fetch.NO_SPACE -> "This " + device + " is too full. The game needs "
-                    + (status.need() > 0 ? bytes(status.need()) + " more" : "more space") + ". Delete something, then try again.";
-            case Fetch.DAMAGED -> "The server sent a damaged file several times. Nothing damaged was kept. Try again later.";
-            case Fetch.RELEASE -> "The list of files is not signed by this project, or not made for this app. Nothing was "
-                    + "changed. Try again later, or update the app.";
-            case Fetch.DISK -> "This " + device + " could not store or read a file. Restarting it may help.";
-            default -> "The server does not answer, or no longer has the files. What is there stays there. Try again later.";
+            case Fetch.NO_SPACE -> new Page("Not enough storage", "Free up " + (status.need() > 0 ? bytes(status.need()) + " more"
+                    : "some space") + " on this " + device + ", then try again.", "Try again", other);
+            case Fetch.DAMAGED -> new Page("Couldn't finish the download",
+                    "Some files kept arriving damaged, so they weren't saved. Try again in a few minutes.", "Try again", other);
+            case Fetch.RELEASE -> new Page("Can't use this download", "The app couldn't verify the list of files, so nothing was "
+                    + "changed. Check for an app update, or try again later.", "Try again", other);
+            case Fetch.DISK -> new Page("Couldn't save the files", "This " + device + " couldn't read or save a file. Restart it, "
+                    + "then try again.", "Check and try again", other);
+            default -> new Page("Couldn't finish the download", (status.done() > 0 ? "Your progress is saved. " : "")
+                    + "Try again in a few minutes.", "Try again", other);
         };
     }
 
     static String mobileData(Fetch.Status status) {
         String left = bytes(Math.max(status.total() - status.done(), 0));
-        return "There is no Wi-Fi, or it is a hotspot. Up to " + left + " are left to download, which may cost you money.";
+        return "You're not on regular Wi-Fi. There's up to " + left + " left to download, and your carrier may charge you for it.";
     }
 
     static String amount(Fetch.Status status) {
@@ -113,12 +111,11 @@ final class Words {
         return status.total() <= 0 ? 0 : (int) Math.min(1000, status.done() * 1000.0 / status.total());
     }
 
-    /** As the phone's own settings count: 1 GB is a thousand MB. */
+    /** As the device's own settings count, a gigabyte is a thousand megabytes. Never kilobytes, and only nothing is 0. */
     static String bytes(long count) {
-        if (count < 1000) return count + " bytes";
-        if (count < 999_500) return Math.round(count / 1e3) + " KB";
-        if (count < 999_950_000) return String.format(Locale.ROOT, "%.1f MB", count / 1e6);
-        return String.format(Locale.ROOT, "%.2f GB", count / 1e9);
+        long tenths = count == 0 ? 0 : Math.max((count + 50_000) / 100_000, 1);
+        if (tenths >= 10_000) return String.format(Locale.ROOT, "%.2f GB", count / 1e9);
+        return tenths % 10 == 0 ? tenths / 10 + " MB" : tenths / 10 + "." + tenths % 10 + " MB";
     }
 
     /** How fast it was over the last seconds, and so how long it still takes. */

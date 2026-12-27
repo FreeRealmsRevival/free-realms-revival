@@ -29,10 +29,10 @@ pub fn solo_files(game: &Path, save: &Path) -> Result<SoloConfig, String> {
     let client = client_folder(game);
     let beside = client.parent().map(|p| p.join("server"));
     let server = [Some(game.join("server")), beside].into_iter().flatten().find(|p| p.join("content").is_dir());
-    let server = server.ok_or("There is no server/content folder with the game files.")?;
+    let server = server.ok_or("The server/content folder is missing from the game files.")?;
     for needed in ["Resources", "locale/en_us_data.dat"] {
         if !client.join(needed).exists() {
-            return Err(format!("The client folder has no {needed}."));
+            return Err(format!("{needed} is missing from the client folder."));
         }
     }
     Ok(SoloConfig {
@@ -49,7 +49,7 @@ pub fn client_folder(game: &Path) -> PathBuf {
     if inner.is_dir() { inner } else { game.into() }
 }
 
-pub const NO_SPACE: &str = "There is no space left on this device.";
+pub const NO_SPACE: &str = "This device is out of space.";
 
 /// What went wrong in one plain line for the player. An error names the whole path of its file, which hides
 /// the rest on a phone; that belongs in the log. True when it is about a file of the player's world.
@@ -62,11 +62,11 @@ pub fn plain(error: &str, save: Option<&Path>, game: &Path) -> (String, bool) {
     match (save.and_then(file), file(game)) {
         _ if backup::is_full(error) => (NO_SPACE.into(), true),
         _ if error.starts_with(OLD_SAVE) || error.starts_with("Your world ") || error == backup::UNREAD => (error.into(), true),
-        (Some(name), _) => (format!("A file of your world cannot be used: {name}"), true),
-        (None, Some(name)) => (format!("A game file cannot be used: {name}"), false),
+        (Some(name), _) => (format!("Can't use a file from your world: {name}"), true),
+        (None, Some(name)) => (format!("Can't use a game file: {name}"), false),
         // What the server says of its content names the entry and not the file.
         (None, None) => match error.strip_prefix("solo-gateway: ") {
-            Some(why) => (format!("The game's files or your world cannot be used: {why}"), false),
+            Some(why) => (format!("Can't use the game files or your world: {why}"), false),
             None => (error.into(), false),
         },
     }
@@ -100,7 +100,7 @@ enum Who {
     Ask,
 }
 
-const STOPPED: &str = "The solo world has stopped.";
+const STOPPED: &str = "Your solo world has stopped.";
 
 enum Job {
     /// Enter the own world as `who`, or hear who there is; or go on a trip. `lost`: the connection
@@ -126,11 +126,37 @@ struct Saves {
     pending: usize,
     /// Why the last one failed.
     fault: Option<String>,
+    /// Why one failed, and the seconds that this is still to be read.
+    lost: (String, f32),
     /// How often there was a line for the player about the backup, and the last one.
     unsealed: (u32, String),
 }
 
+/// (R) Long enough to read what was lost.
+const LOST_S: f32 = 20.0;
+
 impl Saves {
+    /// The server tells once of a save that failed, perhaps while the app was in the background. So the next good
+    /// one does not take the news away.
+    fn saved(&mut self, result: Result<(), String>) {
+        let fault = result.err();
+        if let (Some(fault), None) = (&fault, &self.fault) {
+            self.lost = (fault.clone(), LOST_S);
+        }
+        self.fault = fault;
+    }
+
+    /// What the player reads for the next `dt` seconds, and whether saving still fails.
+    fn read(&mut self, dt: f32) -> Option<(String, bool)> {
+        let words = match &self.fault {
+            Some(fault) => (fault.clone(), true),
+            None if self.lost.1 > 0.0 => (self.lost.0.clone(), false),
+            None => return None,
+        };
+        self.lost.1 -= dt;
+        Some(words)
+    }
+
     fn sealed(&mut self, done: Result<(), String>) {
         if let Err(line) = done {
             self.unsealed = (self.unsealed.0 + 1, line);
@@ -475,6 +501,12 @@ impl Session {
         self.saves.lock().unwrap_or_else(PoisonError::into_inner).fault.clone()
     }
 
+    /// What the player is to read about failed saves while `dt` seconds go by in front of them, and whether saving
+    /// still fails.
+    pub fn read_fault(&self, dt: f32) -> Option<(String, bool)> {
+        self.saves.lock().unwrap_or_else(PoisonError::into_inner).read(dt)
+    }
+
     /// How often there was a line for the player about the phone's backup, and the last one.
     pub fn unsealed(&self) -> (u32, String) {
         self.saves.lock().unwrap_or_else(PoisonError::into_inner).unsealed.clone()
@@ -512,7 +544,7 @@ fn unsaved(config: &SoloConfig, solo: &Solo) -> Option<String> {
         Err(error) if matches!(error.kind(), ErrorKind::StorageFull | ErrorKind::QuotaExceeded) => {
             Some(NO_SPACE.into())
         }
-        Err(error) => Some(format!("The folder of your world cannot be written to: {error}")),
+        Err(error) => Some(format!("Can't save to your world's folder: {error}")),
         Ok(()) => solo.save().err(),
     }
 }
@@ -545,7 +577,7 @@ fn work(config: &SoloConfig, jobs: &Receiver<Job>, done: &Sender<News>, saves: &
                 // A server that is started again forgets what it could not write.
                 let fault = solo.as_ref().filter(|solo| solo.running()).map(|solo| unsaved(config, solo));
                 if let Some(fault) = &fault {
-                    note(saves, |saves| saves.fault = fault.clone());
+                    note(saves, |saves| saves.saved(fault.clone().map_or(Ok(()), Err)));
                 }
                 if let Some(fault) = fault.flatten() {
                     log::error!("saving: {fault}");
@@ -574,12 +606,12 @@ fn work(config: &SoloConfig, jobs: &Receiver<Job>, done: &Sender<News>, saves: &
             Job::Stop => {
                 if let Some(fault) = solo.as_ref().filter(|solo| solo.running()).and_then(|solo| unsaved(config, solo)) {
                     log::error!("the world goes on, saving: {fault}");
-                    note(saves, |saves| saves.fault = Some(fault.clone()));
+                    note(saves, |saves| saves.saved(Err(fault.clone())));
                     News::Kept(fault)
                 } else {
                     let result = solo.take().map_or(Ok(()), |solo| stop(config, solo));
                     if let Err(error) = &result {
-                        note(saves, |saves| saves.fault = Some(error.clone()));
+                        note(saves, |saves| saves.saved(Err(error.clone())));
                     }
                     News::Stopped(result)
                 }
@@ -597,7 +629,7 @@ fn work(config: &SoloConfig, jobs: &Receiver<Job>, done: &Sender<News>, saves: &
                 note(saves, |saves| {
                     saves.pending -= 1;
                     if let Some(result) = result {
-                        saves.fault = result.err();
+                        saves.saved(result);
                     }
                 });
                 continue;
@@ -623,7 +655,7 @@ fn stop(config: &SoloConfig, solo: Solo) -> Result<(), String> {
 /// Whoever's own world cannot be saved stays at home.
 fn stay_or_go(config: &SoloConfig, solo: Option<&Solo>) -> Result<(), String> {
     let fault = solo.filter(|solo| solo.running()).and_then(|solo| unsaved(config, solo));
-    fault.map_or(Ok(()), |fault| Err(format!("Your own world cannot be saved now, so you did not leave it. {fault}")))
+    fault.map_or(Ok(()), |fault| Err(format!("We couldn't save your own world, so you're still in it. {fault}")))
 }
 
 /// What a character can be made of, from the player's own game files. The own server has run by then: it
@@ -667,7 +699,7 @@ fn give_up(config: &SoloConfig, solo: &mut Option<Solo>, saves: &Shared) {
     if let Some(Err(error)) = solo.take().map(|solo| stop(config, solo)) {
         log::warn!("the old server: {error}");
         // Until a save works again.
-        note(saves, |saves| saves.fault = Some(error));
+        note(saves, |saves| saves.saved(Err(error)));
     }
 }
 
@@ -715,7 +747,7 @@ fn answer(
             dress_as_last_seen(&config.device, &mut rows);
             if rows.is_empty() && solo.has_characters()? {
                 // Nobody may think that their characters are gone, and make new ones.
-                return Err("This world has characters, but they belong to another player's account.".into());
+                return Err("The characters in this world belong to another player's account.".into());
             }
             let last = std::fs::read_to_string(config.device.join(LAST)).ok();
             Answer::Characters {
@@ -813,19 +845,36 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_lost_save_is_told_until_it_was_read() {
+        let mut saves = Saves::default();
+        saves.saved(Err("full".into()));
+        // The next one works before the player is back.
+        saves.saved(Ok(()));
+        assert_eq!(saves.read(LOST_S - 1.0), Some(("full".into(), false)));
+        assert_eq!((saves.read(2.0).is_some(), saves.read(1.0)), (true, None));
+        // One that was read while it went on is over when saving works again.
+        for _ in 0..3 {
+            saves.saved(Err("full".into()));
+            assert_eq!(saves.read(LOST_S), Some(("full".into(), true)));
+        }
+        saves.saved(Ok(()));
+        assert_eq!(saves.read(1.0), None);
+    }
+
+    #[test]
     fn the_player_reads_the_reason_and_not_the_path() {
         let (save, game) = (Path::new("/var/mobile/Application Support/solo"), Path::new("/var/mobile/Documents"));
         let plain = |error: &str| plain(error, Some(save), game);
         // As the system says it: the same folder by its other name.
         let damaged = "/private/var/mobile/Application Support/solo/state/identity.accounts.json: EOF at line 1";
-        assert_eq!(plain(damaged), ("A file of your world cannot be used: identity.accounts.json".into(), true));
+        assert_eq!(plain(damaged), ("Can't use a file from your world: identity.accounts.json".into(), true));
         let missing = "solo-gateway: /var/mobile/Documents/client/locale/en_us_data.dat: No such file";
-        assert_eq!(plain(missing), ("A game file cannot be used: en_us_data.dat".into(), false));
+        assert_eq!(plain(missing), ("Can't use a game file: en_us_data.dat".into(), false));
         let content = "solo-gateway: Grave Elemental (5): unknown attack 'smash'";
-        let said = "The game's files or your world cannot be used: Grave Elemental (5): unknown attack 'smash'";
+        let said = "Can't use the game files or your world: Grave Elemental (5): unknown attack 'smash'";
         assert_eq!(plain(content), (said.into(), false));
-        assert_eq!(plain("The solo world has stopped."), ("The solo world has stopped.".into(), false));
-        assert_eq!(plain("copying: No space left on device (os error 28)").0, "There is no space left on this device.");
+        assert_eq!(plain("Your solo world has stopped."), ("Your solo world has stopped.".into(), false));
+        assert_eq!(plain("copying: No space left on device (os error 28)").0, "This device is out of space.");
     }
 
     #[test]
@@ -939,7 +988,7 @@ mod tests {
         let known = worlds::Book::open(&config.device).unwrap().worlds;
         assert_eq!((known.len(), known[0].login, known[0].character, &*known[0].name), (1, place, 9, "Rowan Fernhill"));
         let told = worlds::take_problem().unwrap();
-        assert!(told.starts_with("Rowan Fernhill was made") && told.contains("Wait a minute"), "{told}");
+        assert!(told.starts_with("Rowan Fernhill was created") && told.contains("Wait a minute"), "{told}");
         std::fs::remove_dir_all(config.device).unwrap();
         let mut asked = queue.try_iter();
         assert!(matches!(asked.next(), Some(Job::Connect { trip: Some(Trip { who: None, .. }), .. })));

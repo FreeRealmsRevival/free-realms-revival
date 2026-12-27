@@ -360,7 +360,7 @@ impl Host {
         ui.scroll("movie.notice", body, high, |ui, content| {
             ui.paragraph(content, WHITE, &notice.text);
         });
-        ui.button(foot, "Continue")
+        ui.main(foot, "Continue")
     }
 
     pub fn notice_closed(&mut self) {

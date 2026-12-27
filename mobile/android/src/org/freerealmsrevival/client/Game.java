@@ -93,6 +93,8 @@ final class Game {
     // From here on only the game thread's.
     private long client, task;
     private int number;
+    /** The controller used last, to shake it. */
+    private int pad;
     private String told, place = "";
     private boolean over, visible, drawable, covered, waiting, playable, keptAlive, shortOfMemory;
     private long last, looked, freed;
@@ -239,6 +241,15 @@ final class Game {
         with(client -> Native.touch(client, id, phase, x, y));
     }
 
+    /** How the game controller stands now. */
+    void pad(Pad.State at) {
+        with(client -> {
+            pad = at.device();
+            Native.pad(client, at.kind(), at.buttons(), at.leftX(), at.leftY(), at.rightX(), at.rightY(), at.leftTrigger(),
+                    at.rightTrigger());
+        });
+    }
+
     void release() {
         with(Native::release);
     }
@@ -318,6 +329,8 @@ final class Game {
         watchMemory(now);
         int wanted = Native.frame(client, dt);
         tilt.want((wanted & Native.TILT) != 0, THREAD);
+        int shake = wanted >> Native.SHAKE & 255;
+        if (shake > 0) Pad.shake(pad, shake);
         if (Native.playable(client) != playable) opened();
         boolean first = Native.world(client) == Native.NO_WORLD;
         if (first || (wanted & Native.WORLD) != 0) {

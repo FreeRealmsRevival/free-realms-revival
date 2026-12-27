@@ -17,28 +17,28 @@ final class Show: UIView {
     }
 
     private static let cards = [
-        Card(file: "scenery", name: "Sanctuary", line: "Lit windows, waterfalls, and somebody who needs your help.",
+        Card(file: "scenery", name: "Sanctuary", line: "Glowing windows, waterfalls and someone who needs your help.",
              tip: "Walk with your left thumb. Drag anywhere else to look around.",
              heart: CGPoint(x: 0.6, y: 0.42)),
-        Card(file: "snowhill", name: "Snowhill", line: "Snowhill is waiting. Bring something warm.",
+        Card(file: "snowhill", name: "Snowhill", line: "Snowhill is waiting. Bundle up!",
              heart: CGPoint(x: 0.58, y: 0.32)),
-        Card(file: "friends", name: "Friends", line: "Visit the world of somebody you know.",
+        Card(file: "friends", name: "Friends", line: "Visit a friend's world.",
              heart: CGPoint(x: 0.5, y: 0.52), zoom: 1.15),
-        Card(file: "home", name: "A home of your own", line: "Every chair and every tree stands where you want it.",
+        Card(file: "home", name: "A home of your own", line: "Put every chair and tree right where you want it.",
              heart: CGPoint(x: 0.47, y: 0.42), zoom: 1.2),
         Card(file: "pet", name: "Dakota", line: "Winged zebra or striped pegasus? Not even Dakota knows.",
-             tip: "Tap the small map at the top right to see the whole one.",
+             tip: "Tap the small map in the top right to open the full map.",
              heart: CGPoint(x: 0.55, y: 0.52), zoom: 1.2),
         Card(file: "race", name: "Kart racing", line: "Three laps, eight karts, one winner.",
              part: CGRect(x: 0.13, y: 0.06, width: 0.74, height: 0.94),
              heart: CGPoint(x: 0.5, y: 0.45), zoom: 1.15),
-        Card(file: "fight", name: "Snognosh", line: "He leads the ice trolls, and he wants Snowhill. Stop him.",
+        Card(file: "fight", name: "Snognosh", line: "He leads the ice trolls, and he wants Snowhill. Stop him!",
              tip: "Tap an enemy, then hold the weapon button.",
              part: CGRect(x: 0.16, y: 0.3, width: 0.72, height: 0.7),
              heart: CGPoint(x: 0.4, y: 0.25)),
         Card(file: "dragon", name: "Dragon", line: "Climb on, if you dare.",
              heart: CGPoint(x: 0.52, y: 0.4), zoom: 1.1, sparks: true),
-        Card(file: "phoenix", name: "Phoenix", line: "Made of fire, and it lets you ride.",
+        Card(file: "phoenix", name: "Phoenix", line: "It's made of fire, and you can ride it!",
              heart: CGPoint(x: 0.53, y: 0.42), zoom: 1.2, sparks: true),
     ]
     private static let gold = UIColor(red: 1, green: 0.82, blue: 0.25, alpha: 1)
@@ -86,11 +86,11 @@ final class Show: UIView {
         dim.alpha = 0.78
         addSubview(dim)
 
-        name.font = Self.big()
+        name.font = Look.font(.largeTitle, 38)
         name.textColor = Self.gold
-        line.font = .preferredFont(forTextStyle: .title3)
+        line.font = Look.text(.title3)
         line.textColor = .white
-        tip.font = .preferredFont(forTextStyle: .footnote)
+        tip.font = Look.text(.footnote)
         tip.textColor = UIColor(white: 1, alpha: 0.95)
         for label in [name, line, tip] {
             label.numberOfLines = 0
@@ -298,12 +298,6 @@ final class Show: UIView {
         return cell
     }
 
-    private static func big() -> UIFont {
-        let plain = UIFont.systemFont(ofSize: 38, weight: .heavy)
-        let round = plain.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: 38) } ?? plain
-        return UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: round)
-    }
-
     // MARK: Where it is
 
     override func layoutSubviews() {
@@ -344,8 +338,8 @@ final class Show: UIView {
 final class ProgressBar: UIView {
     /// What is said from this part of the bytes on. Only bytes that are really here count.
     static let stages: [(from: Double, words: String)] = [
-        (0.25, "The road to Sacred Grove has begun"), (0.5, "Halfway to Sacred Grove"),
-        (0.75, "You can almost see the lights of Sanctuary"), (0.9, "Nearly there. The phoenix is waking"),
+        (0.25, "You're on the road to Sacred Grove"), (0.5, "Halfway to Sacred Grove"),
+        (0.75, "You can almost see the lights of Sanctuary"), (0.9, "Almost there! The phoenix is waking up"),
     ]
 
     static func stage(_ done: UInt64, _ total: UInt64) -> Int? {

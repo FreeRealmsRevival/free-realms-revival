@@ -38,7 +38,7 @@ impl Icon {
     }
 
     /// Whether it says that there is a picture: the server's id 0 is none.
-    fn named(&self) -> bool {
+    pub fn named(&self) -> bool {
         matches!(self, Self::Image(id) | Self::Set(id) | Self::Tinted(id, _) if *id > 0)
     }
 }

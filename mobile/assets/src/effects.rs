@@ -245,7 +245,7 @@ fn shape(tag: &Tag, count: u32) -> Option<Shape> {
     });
     let radius = one(tag, "Radius", 1.0).max(0.0);
     let rim = flag(tag, "Perimeter") || flag(tag, "Surface");
-    let inner = if rim { radius } else { one(tag, "InnerRadius", 0.0).clamp(0.0, radius) };
+    let inner = if rim { radius } else { one(tag, "InnerRadius", 0.0).max(0.0).min(radius) };
     let launch = one(tag, "LaunchAngle", 0.0).to_radians();
     Some(match &*tag.get("Type")?.trim().to_ascii_lowercase() {
         "circle" => Shape::Circle { radius, inner, height: one(tag, "Height", 0.0), launch, steps },

@@ -185,7 +185,7 @@ impl Match {
     fn clamp(&self, at: Vec3) -> Vec3 {
         const RIM: f32 = 0.2;
         let Field { min, max } = self.field;
-        Vec3::new(at.x.clamp(min[0] + RIM, max[0] - RIM), at.y, at.z.clamp(min[1] + RIM, max[1] - RIM))
+        Vec3::new(at.x.max(min[0] + RIM).min(max[0] - RIM), at.y, at.z.max(min[1] + RIM).min(max[1] - RIM))
     }
 }
 
@@ -447,7 +447,7 @@ impl Soccer {
         let middle = (game.player.feet + lean).with_y(on.floor);
         let Field { min, max } = on.field;
         let (near, far) = (min[0] + 9.0, max[0] - 9.0);
-        let to = Vec3::new(if near < far { middle.x.clamp(near, far) } else { middle.x }, on.floor, middle.z);
+        let to = Vec3::new(if near < far { middle.x.max(near).min(far) } else { middle.x }, on.floor, middle.z);
         on.focus = on.focus.lerp(to, 1.0 - (-3.0 * game.dt).exp());
         let eye = on.focus + Vec3::new(0.0, 11.0, 14.5);
         game.shoot(Shot { eye, target: on.focus + Vec3::Y * 0.8, fov_y: 0.8, alone: None });
@@ -487,7 +487,7 @@ impl Soccer {
         let Some(on) = &self.game else { return };
         let name = |i: usize, instead: &str| text(on.names[i]).unwrap_or_else(|| instead.into());
         let mut place = ui.slot(Edge::Top, Vec2::new(if ui.compact() { 330.0 } else { 420.0 }, 34.0));
-        ui.hud.rounded(place, 10.0, [0.04, 0.08, 0.15, 0.8]);
+        ui.hud.glass(place, 0.8);
         place = place.shrink(5.0);
         let left = on.left.max(0.0).ceil() as u32;
         let half = if on.state.half == 0 { "1st" } else { "2nd" };
@@ -497,12 +497,12 @@ impl Soccer {
         ui.line(place.left(wide), Face::Bold, 13.0, OURS, &name(0, "Home"), 1.0);
         let [home, away] = on.state.score;
         ui.line(place.left(64.0), Face::Title, 20.0, GOLD, &format!("{home} : {away}"), 0.5);
-        ui.line(place, Face::Bold, 13.0, THEIRS, &name(1, "Guests"), 0.0);
+        ui.line(place, Face::Bold, 13.0, THEIRS, &name(1, "Away"), 0.0);
         for (kind, left) in &on.boosts {
             let what = match kind {
                 1 => "Faster",
                 2 => "Tougher",
-                _ => "Quicker charge",
+                _ => "Faster charge",
             };
             let place = ui.slot(Edge::Top, Vec2::new(150.0, 18.0));
             ui.bar(place, left / 20.0, [0.3, 0.7, 0.3, 1.0], what);

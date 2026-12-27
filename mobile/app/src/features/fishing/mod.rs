@@ -236,12 +236,12 @@ impl Fishing {
             return;
         }
         let Some(to) = at.or_else(|| aim(game, trip, water, reach)) else {
-            return game.say("There is no water to throw at. Turn to the water or walk closer.");
+            return game.say("There's no water to cast into. Face the water or move closer.");
         };
         let stood = game.player.feet;
         let away = to.distance(stood);
         if away <= reach.0 || away >= reach.1 {
-            return game.say(if away <= reach.0 { "That is too close." } else { "That is too far to throw." });
+            return game.say(if away <= reach.0 { "That's too close." } else { "That's too far to cast." });
         }
         face(game, to);
         for request in fishing::cast(game.me(), away, to.to_array()) {
@@ -366,7 +366,7 @@ impl Fishing {
                 *since += dt;
                 if *since > ANSWER_S {
                     trip.wind_up(game);
-                    game.say("The line did not go out. Fishing needs a fishing rod in your hand.");
+                    game.say("You need a fishing rod in your hand to fish.");
                 }
             }
             Phase::Waiting => {
@@ -504,7 +504,7 @@ impl Fishing {
         // Not into a rock.
         let head = feet + Vec3::Y * 1.6;
         let far = eye.distance(head);
-        let free = (game.free(head, eye - head, far + 0.3) - 0.3).clamp(0.3, far);
+        let free = (game.free(head, eye - head, far + 0.3) - 0.3).max(0.3).min(far);
         game.shoot(Shot { eye: head + (eye - head) * (free / far), target, fov_y: 1.0, alone: None });
         // Whoever walks on walks into the picture.
         game.desk.follow.yaw = game.player.yaw;
@@ -535,17 +535,17 @@ impl Fishing {
                 rows.top(4.0);
                 return ui.bar(rows.top(22.0), 1.0 - reel.out, [0.2, 0.55, 0.9, 1.0], "Fish");
             }
-            _ if trip.reach.is_none() => "Getting the rod ready...",
+            _ if trip.reach.is_none() => "Getting your rod ready...",
             Phase::Ready if trip.shown.is_some() => return,
-            Phase::Ready => "Tap a ring on the water, or press CAST",
+            Phase::Ready => "Tap a ring on the water, or tap CAST",
             Phase::Thrown(_) => "There it goes...",
             Phase::Waiting => "Wait for the question mark...",
-            Phase::Bite(_) => "A bite! Press TUG now",
-            Phase::Landing(_) => "It is coming up!",
-            Phase::Over(_) => "Winding up the line...",
+            Phase::Bite(_) => "A bite! Tap TUG now!",
+            Phase::Landing(_) => "Here it comes!",
+            Phase::Over(_) => "Reeling in...",
         };
         let place = ui.slot(Edge::Top, Vec2::new(WIDE, 30.0));
-        ui.hud.rounded(place, 8.0, [0.04, 0.08, 0.15, 0.85]);
+        ui.hud.glass(place, 0.85);
         ui.line(place.shrink(5.0), Face::Bold, 14.0, WHITE, words, 0.5);
     }
 
@@ -559,7 +559,7 @@ impl Fishing {
         body.left(GAP);
         ui.line(body.top(26.0), Face::Title, 18.0, GOLD, &name(fish.name), 0.0);
         ui.line(body.top(22.0), Face::Body, 14.0, WHITE, &about(fish), 0.0);
-        ui.line(body.top(22.0), Face::Body, 14.0, FAINT, "It is in your bag.", 0.0);
+        ui.line(body.top(22.0), Face::Body, 14.0, FAINT, "It's in your bag.", 0.0);
         if ui.tapped(place) {
             trip.put_away(game);
         }
@@ -722,7 +722,9 @@ impl Feature for Fishing {
             Phase::Reeling(_) => ("REEL", 0.0),
             _ => ("...", 1.0),
         };
-        self.pull = ui.held(Rect::around(line.center, Vec2::splat(line.radius * 2.0)));
+        let around = Rect::around(line.center, Vec2::splat(line.radius * 2.0));
+        ui.starts(around);
+        self.pull = ui.held(around);
         if let Some(finger) = &mut self.auto {
             let down = match trip.phase {
                 Phase::Ready | Phase::Bite(_) => (game.time * 3.0).fract() < 0.5,

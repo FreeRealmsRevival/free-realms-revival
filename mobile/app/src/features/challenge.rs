@@ -1,10 +1,11 @@
 //! Timed challenges in the open world: the clock, the way to the next place, and the things to take
 //! or use. The start, the goals, Quit and the result are the common windows of `movie`.
 use crate::{
-    feature::{Feature, Game},
+    feature::{Action, Feature, Game},
     features::finger,
     fonts::Face,
     hud::{GOLD, WHITE},
+    icons::Icon,
     input::Key,
     stage::{On, Shape},
     ui::{Edge, Ui},
@@ -185,8 +186,13 @@ impl Feature for Challenge {
         true
     }
 
-    fn action(&self, game: &Game) -> Option<String> {
-        self.at_hand(game).filter(|_| self.on()).map(|_| "TAKE".into())
+    fn action(&self, game: &Game) -> Option<Action> {
+        self.at_hand(game).filter(|_| self.on()).map(|guid| Action {
+            word: "Take".into(),
+            icon: Some(Icon::file("icon_UI_context_collect01_64.dds")),
+            who: Some(guid),
+            ..Action::default()
+        })
     }
 
     fn act(&mut self, game: &mut Game) -> bool {
@@ -198,7 +204,7 @@ impl Feature for Challenge {
     fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
         let Some(left) = self.left.filter(|_| self.on()) else { return };
         let mut place = ui.slot(Edge::Top, Vec2::new(150.0, if self.next.is_some() { 46.0 } else { 30.0 }));
-        ui.hud.rounded(place, 8.0, [0.04, 0.08, 0.15, 0.6]);
+        ui.hud.glass(place, 0.6);
         let seconds = left.ceil() as u32;
         let color = if left < HURRY_S { RED } else { WHITE };
         ui.line(place.top(30.0), Face::Bold, 22.0, color, &format!("{}:{:02}", seconds / 60, seconds % 60), 0.5);

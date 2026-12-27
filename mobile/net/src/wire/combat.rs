@@ -1,7 +1,7 @@
 //! Fighting: health and energy, the ability bar, blows, knockouts and the rows that say who is an
 //! enemy. Layouts: the server's `encounter/wire.rs`, `opening_abilities.rs` and `abilities.rs`.
 use super::{Op, Reader, Writer};
-use osfr_tools::encounter::kits::KitTable;
+use osfr_tools::encounter::kits::{self, KitTable};
 
 /// Everything [`read`] knows.
 pub const NEWS: [Op; 14] = [
@@ -20,6 +20,8 @@ pub const NEWS: [Op; 14] = [
     Op::Kind(36, 3),
     Op::Kind(36, 5),
 ];
+/// The cursors that stand over people and things.
+pub const CURSORS: Op = Op::Kind(35, 12);
 /// The knockout's window opens and goes.
 pub const DOWN: [Op; 2] = [Op::Kind(41, 125), Op::Kind(41, 126)];
 
@@ -170,12 +172,21 @@ pub fn down(message: &[u8]) -> Option<(i32, i32)> {
     Some((r.i32()?, r.i32()?))
 }
 
-/// How long an ability rests after its use. The server says it nowhere, so this is its own table.
-pub fn rest_ms(ability: i32) -> Option<u32> {
-    let known = |a: &&std::sync::Arc<osfr_tools::encounter::kits::Ability>| {
+/// The server says nowhere what an ability is, so this is its own table.
+fn row(ability: i32) -> Option<&'static kits::Ability> {
+    let known = |a: &&std::sync::Arc<kits::Ability>| {
         a.ability_id == ability || a.legacy_ids.contains(&ability) || a.tier_ids.values().any(|id| *id == ability)
     };
-    KitTable::builtin()?.abilities().find(known).map(|a| a.recast_ms)
+    KitTable::builtin()?.abilities().find(known).map(|a| &**a)
+}
+
+/// How long an ability rests after its use.
+pub fn rest_ms(ability: i32) -> Option<u32> {
+    row(ability).map(|a| a.recast_ms)
+}
+
+pub fn heals(ability: i32) -> bool {
+    row(ability).is_some_and(|a| a.heal.is_some())
 }
 
 /// Use a slot of the ability bar on somebody; slot 0 is the plain attack. With target 0 the server

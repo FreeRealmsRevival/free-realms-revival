@@ -135,7 +135,7 @@ impl Garage {
             *waited += game.dt;
             if *waited > FITS {
                 self.fitting = None;
-                game.say("That part does not fit this car.");
+                game.say("That part doesn't fit this car.");
             }
         }
         if self.shown.is_none() && self.asked > AGAIN {
@@ -179,7 +179,7 @@ impl Garage {
         ui.tabs(body.top(ROW), &["Cars", "Parts"], &mut self.page);
         body.top(GAP);
         if self.cars.is_empty() {
-            ui.paragraph(body, WHITE, "You have no car yet. Drive a race or a derby first: it brings you one.");
+            ui.paragraph(body, WHITE, "You don't have a car yet. Finish a race or a derby to get one.");
             return;
         }
         if self.page == 1 {
@@ -229,7 +229,7 @@ impl Garage {
 
     fn parts(&mut self, game: &mut Game, ui: &mut Ui, mut body: Rect) {
         let Some(car) = self.car().copied() else {
-            ui.paragraph(body, WHITE, "Choose one of your cars first.");
+            ui.paragraph(body, WHITE, "Pick one of your cars first.");
             return;
         };
         let Some(slot) = self.slot else {
@@ -256,7 +256,7 @@ impl Garage {
         let mut choice: Vec<u32> = if slot::may_be_empty(slot) { vec![0] } else { Vec::new() };
         choice.extend(self.fitting_parts(&car, slot));
         if choice.is_empty() || choice == [0] && now == 0 {
-            ui.paragraph(body, FAINT, "You have no part for this. The merchants at the speedways sell them.");
+            ui.paragraph(body, FAINT, "You don't have a part for this. You can buy them from merchants at the speedways.");
             return;
         }
         let mut wanted = None;

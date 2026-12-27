@@ -2,6 +2,7 @@
 //! floors. What the server has confirmed is `Standing::piece`; what the player sees while a finger
 //! moves it is `Standing::shown`.
 use crate::{
+    classic::window::Frame,
     cast::View,
     feature::{Entry, Feature, Game},
     fonts::Face,
@@ -24,6 +25,7 @@ use std::{
     f32::consts::{PI, TAU},
 };
 
+const CONDO: i32 = 38460;
 const HOUSES: &str = "main";
 const TRAY: &str = "furniture";
 const OPTIONS: &str = "options";
@@ -40,9 +42,9 @@ const TURNS: [f32; 4] = [5.0, 15.0, 45.0, 90.0];
 const AHEAD_M: f32 = 2.5;
 /// (R) New pieces keep this far from the middle of others.
 const APART_M: f32 = 1.0;
-const LATER: &str = "Visiting other players, ratings, locking a house and naming it come later.";
-const UNSEEN: &str = "Your house keeps what you choose, but the phone cannot draw it yet.";
-const NO_ANSWER: &str = "The server did not answer. Everything is back where it was.";
+const LATER: &str = "Visiting other players and rating, locking or naming houses isn't available yet.";
+const UNSEEN: &str = "Your house will save this, but it won't show on the phone yet.";
+const NO_ANSWER: &str = "The server didn't respond. Everything is back where it was.";
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Standing {
@@ -327,7 +329,7 @@ impl Housing {
     fn put_ahead(&mut self, game: &mut Game, stack: i32) {
         let Some(home) = &self.home else { return };
         if home.count.max(0) as u32 >= home.most {
-            return game.say(format!("This house is full: {} pieces.", home.most));
+            return game.say(format!("This house is full: {} items.", home.most));
         }
         let (sin, cos) = game.player.yaw.sin_cos();
         let (feet, ahead) = (game.player.feet, Vec3::new(cos, 0.0, sin));
@@ -344,7 +346,7 @@ impl Housing {
         }
         at = settle(game, inside(&home.areas, at), feet.y, 0.0);
         if at.distance(feet) > AHEAD_M * 2.0 {
-            return game.say("You cannot decorate here. Go inside the yellow lines.");
+            return game.say("You can't decorate here. Stay inside the yellow lines.");
         }
         // Its front to the player.
         let turn = snap((-ahead.x).atan2(-ahead.z), TURNS[self.turn].to_radians());
@@ -360,7 +362,7 @@ impl Housing {
     fn take(&mut self, game: &mut Game, id: u64, undo: bool) {
         let piece = self.home.as_ref().and_then(|home| home.pieces.get(&id));
         if piece.is_none_or(|one| self.fixed(&one.piece)) {
-            return game.say("This came with the house and cannot go into your bag.");
+            return game.say("This came with the house, so you can't put it in your bag.");
         }
         self.taking.insert(id, undo);
         self.waited = 0.0;
@@ -381,7 +383,7 @@ impl Housing {
     }
 
     fn undo(&mut self, game: &mut Game) {
-        let gone = "That is not in your bag any more.";
+        let gone = "That's not in your bag anymore.";
         match self.steps.pop() {
             Some(Step::Placed(id)) => self.take(game, id, false),
             Some(Step::Moved(id, place)) => self.shift(game, id, place, false),
@@ -409,9 +411,9 @@ impl Housing {
             News::Refused(why) => {
                 self.entering = None;
                 let why = match why {
-                    1 => "That house does not exist any more.",
-                    3 => "That house cannot be opened: a part of the game is missing.",
-                    _ => "You may not go into that house.",
+                    1 => "That house no longer exists.",
+                    3 => "Can't open that house. Part of the game is missing.",
+                    _ => "You can't enter that house.",
                 };
                 self.tell(game, why);
             }
@@ -560,7 +562,7 @@ impl Housing {
     // --- on the screen ---
 
     fn list(&mut self, game: &mut Game, ui: &mut Ui) {
-        let mut body = ui.window("My houses", Vec2::new(560.0, 420.0));
+        let mut body = ui.window_in(&Frame::Crest(Icon::Image(CONDO)), "My houses", Vec2::new(560.0, 420.0));
         if !std::mem::replace(&mut self.asked, true) {
             game.send(&housing::houses());
         }
@@ -579,18 +581,18 @@ impl Housing {
         }
         let Some(houses) = self.houses.as_ref().filter(|houses| !houses.is_empty()) else {
             let words = if game.client.is_none() { "Not connected." } else { "Looking for your houses..." };
-            return ui.text(body.top(ROW), FAINT, words);
+            return ui.empty(body, &Icon::Image(CONDO), words);
         };
         let (here, entering) = (self.home.as_ref().map(|home| home.id), self.entering.map(|(id, _)| id));
         let mut go = None;
         ui.list("housing.list", body, houses.len(), 64.0, |ui, i, row| {
             let house = &houses[i];
             let right = if here == Some(house.id) {
-                "You are here".into()
+                "You're here".into()
             } else if entering == Some(house.id) {
-                "Going in...".into()
+                "Entering...".into()
             } else {
-                format!("{} pieces", house.pieces.max(0))
+                format!("{} items", house.pieces.max(0))
             };
             if ui.item(row, Some(&Icon::Image(house.icon)), &label(house.name), &right) {
                 go = Some(house.id);
@@ -609,7 +611,7 @@ impl Housing {
 
     fn tray(&mut self, game: &mut Game, ui: &mut Ui) {
         const CELL: Vec2 = Vec2::new(96.0, 104.0);
-        const EMPTY: &str = "There is no furniture in your bag. What you buy, win or take back from a house is here.";
+        const EMPTY: &str = "You don't have any furniture. Furniture you buy, win or pick up shows up here.";
         self.sort();
         let mut body = ui.window("Decorate", Vec2::new(640.0, 460.0));
         ui.tabs(body.top(ROW), &["Furniture", "Walls", "Floors"], &mut self.tab);
@@ -618,7 +620,7 @@ impl Housing {
         // The walls and floors begin with what the house was built with.
         let own = usize::from(self.tab > 0);
         if wares.is_empty() && own == 0 {
-            ui.paragraph(body, FAINT, EMPTY);
+            ui.empty(body, &Icon::Image(CONDO), EMPTY);
             return;
         }
         if own > 0 {
@@ -650,18 +652,18 @@ impl Housing {
     fn options(&mut self, game: &mut Game, ui: &mut Ui) {
         let mut body = ui.window("House options", Vec2::new(480.0, 380.0));
         let Some(home) = &self.home else { return };
-        let words = format!("{}: {} of {} pieces", label(home.name), home.count, home.most);
+        let words = format!("{}: {} of {} items", label(home.name), home.count, home.most);
         ui.text(body.top(28.0), GOLD, &words);
         body.top(GAP);
-        if ui.button(body.top(ROW), if self.grid { "Stick to a grid: on" } else { "Stick to a grid: off" }) {
+        if ui.button(body.top(ROW), if self.grid { "Snap to grid: on" } else { "Snap to grid: off" }) {
             self.grid = !self.grid;
         }
         body.top(GAP);
-        if ui.button(body.top(ROW), &format!("One turn: {} degrees", TURNS[self.turn])) {
+        if ui.button(body.top(ROW), &format!("Rotate by: {} degrees", TURNS[self.turn])) {
             self.turn = (self.turn + 1) % TURNS.len();
         }
         body.top(GAP);
-        let words = if self.sure { "Yes, take everything (no undo)" } else { "Take everything back" };
+        let words = if self.sure { "Yes, pick up everything (can't undo)" } else { "Pick up everything" };
         let loose = |(id, one): (&u64, &Standing)| (!self.fixed(&one.piece)).then_some(*id);
         let pieces: Vec<u64> = home.pieces.iter().filter_map(loose).collect();
         if ui.button_if(!pieces.is_empty(), body.top(ROW), words) && std::mem::replace(&mut self.sure, true) {
@@ -732,13 +734,18 @@ impl Housing {
 
     /// The buttons for the chosen piece.
     fn tools(&mut self, game: &mut Game, ui: &mut Ui) {
-        const NAMES: [&str; 5] = ["< Turn", "Turn >", "Up", "Down", "Take"];
-        const WIDE: f32 = 62.0;
+        const NAMES: [&str; 5] = ["Left", "Right", "Up", "Down", "Take"];
         let Some((id, one)) = self.chosen() else { return };
-        let mut row = ui.slot(Edge::Bottom, Vec2::new(5.0 * (WIDE + GAP) - GAP, ROW));
+        // On a small phone the row fits between the stick and the action's button.
+        let (stick, act) = (ui.screen.stick_rest(), ui.screen.act());
+        let free = act.center.x - act.radius - stick.center.x - stick.radius - 2.0 * GAP;
+        let wide = ((free + GAP) / 5.0 - GAP).clamp(48.0, 62.0);
+        let mut row = ui.slot(Edge::Bottom, Vec2::new(5.0 * (wide + GAP) - GAP, ROW));
+        let over = (row.max.x - (act.center.x - act.radius - GAP)).max(0.0);
+        (row.min.x, row.max.x) = (row.min.x - over, row.max.x - over);
         let mut pressed = None;
         for (i, name) in NAMES.iter().enumerate() {
-            if ui.button(row.left(WIDE), name) {
+            if ui.button(row.left(wide), name) {
                 pressed = Some(i);
             }
             row.left(GAP);
@@ -831,7 +838,7 @@ impl Feature for Housing {
             *waited += game.dt;
             if *waited > ENTER_S {
                 self.entering = None;
-                self.tell(game, "The house did not open. Try again.");
+                self.tell(game, "The house didn't open. Try again.");
             }
         }
         let mut late = false;
@@ -877,10 +884,20 @@ impl Feature for Housing {
         let Some(home) = &self.home else { return };
         let names: &[&str] =
             if home.editing { &["Furniture", "Undo", "Options", "Done"] } else { &["Decorate", "Leave"] };
-        // Down the side: what the server says stands at the top.
+        /// (R)
+        const WIDE: f32 = 84.0;
+        // Who decorates needs the middle for the furniture.
+        let mut row = home.editing.then(|| ui.slot(Edge::Top, Vec2::new(4.0 * (WIDE + GAP) - GAP, ROW)));
         let mut pressed = "";
         for name in names {
-            let place = ui.slot(Edge::Right, Vec2::new(84.0, ROW));
+            let place = match &mut row {
+                Some(row) => {
+                    let place = row.left(WIDE);
+                    row.left(GAP);
+                    place
+                }
+                None => ui.slot(Edge::Right, Vec2::new(WIDE, ROW)),
+            };
             if ui.button_if(*name != "Undo" || !self.steps.is_empty(), place, name) {
                 pressed = name;
             }
@@ -917,8 +934,6 @@ impl Feature for Housing {
     }
 
     fn menu(&self) -> Option<Entry> {
-        /// The picture of the first house.
-        const CONDO: i32 = 38460;
         Some(Entry { label: "Houses", icon: Icon::Image(CONDO), screen: HOUSES })
     }
 }

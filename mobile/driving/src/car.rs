@@ -465,7 +465,7 @@ impl Car {
         let load = |contact: &Contact, radius: f32, rest: f32, travel: f32, velocity: Vec3| {
             // 00ffb510 and 00ffbda0. On ground nearly along the ray the spring pushes ten times over.
             let slope = contact.normal.dot(down);
-            let length = (contact.distance - radius).clamp(rest - travel, rest + travel);
+            let length = (contact.distance - radius).max(rest - travel).min(rest + travel);
             let (scale, closing) = if slope >= -0.1 { (10.0, 0.0) } else { (-1.0 / slope, -contact.normal.dot(velocity) / slope) };
             let damping = if closing < 0.0 { spec.compress } else { spec.relax };
             (((rest - length) * scale * spec.stiffness - damping * closing) * spec.mass).max(0.0)
@@ -474,7 +474,7 @@ impl Car {
         for (i, foot) in feet.iter().enumerate() {
             let radius = if i < 2 { spec.front_radius } else { spec.rear_radius };
             self.look.on_ground[i] = foot.is_some();
-            self.look.springs[i] = foot.map_or(spec.rest, |c| (c.distance - radius).clamp(spec.rest - spec.travel, spec.rest + spec.travel));
+            self.look.springs[i] = foot.map_or(spec.rest, |c| (c.distance - radius).max(spec.rest - spec.travel).min(spec.rest + spec.travel));
             let Some(contact) = foot else { continue };
             let at = contact.point - start.position;
             let push = load(contact, radius, spec.rest, spec.travel, start.velocity + start.spin.cross(at));
@@ -642,7 +642,7 @@ impl Car {
         let mut forward = if engine != 0.0 {
             engine * STEP
         } else {
-            (-moving.dot(along) * spec.mass).clamp(-spec.coasting, spec.coasting)
+            (-moving.dot(along) * spec.mass).max(-spec.coasting).min(spec.coasting)
         };
         let weight = weight * STEP;
         let (most_side, most_forward) = (grip.side * weight, grip.forward * weight);
@@ -673,7 +673,7 @@ impl Car {
         }
         let rise = v.dot(up);
         let least = spec.absolute_top / KMH;
-        *v += up * (rise.clamp(-least, least) - rise);
+        *v += up * (rise.max(-least).min(least) - rise);
         self.now.spin = self.now.spin.clamp_length_max(20.0);
     }
 

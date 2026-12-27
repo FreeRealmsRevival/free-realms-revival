@@ -5,18 +5,21 @@ use crate::{
     cast::{Cast, Tables, View},
     creator::Lobby,
     effects::Drawn,
-    feature::{self, Desk, Entry, Feature, Follow, Game},
+    feature::{self, Action, Desk, Entry, Feature, Follow, Game},
     features,
     fonts::{self, Face, Fonts},
     gpu::Gpu,
     ground,
     hud::{self, Hud, Layer, Rect},
+    classic::foes,
     clock::{self, Running},
     icons::{Icon, Icons},
     input::{Input, Key, Mode, Screen},
+    pad::{Button, Pad},
     library::{ChunkAt, Library, Region, chunk_at, guarded, nameless},
     limits,
     pace::Pace,
+    portrait::Portrait,
     rescue::{Footing, Next, REQUEST, Rescue, Step},
     scene::{Camera, Environment, Frame, Frustum, Scene, Stats},
     session::{Session, State, client_folder, plain, solo_files},
@@ -92,6 +95,8 @@ impl Default for Config {
 }
 
 mod backdrop;
+mod bars;
+mod steer;
 use backdrop::Backdrop;
 
 /// One chunk of the land.
@@ -308,7 +313,8 @@ const WARNING_ROW: f32 = 18.0;
 /// (R) Seconds until a server that let the player in and put them nowhere is not waited for any longer. It has started
 /// by then, and answers within a second or two.
 const ENTRY_S: f32 = 40.0;
-const UNSAVED: &str = "Your progress is not being saved.";
+const UNSAVED: &str = "Your progress isn't being saved.";
+const LOST: &str = "A save failed, so some of your latest progress may be missing.";
 
 /// Why the player cannot play, for a screen of its own.
 struct Failure {
@@ -324,6 +330,8 @@ pub(crate) const OPEN_WORLD: u32 = 0;
 const MENU: feature::Open = feature::Open { owner: "app", name: "menu", beside: false };
 /// The shell's screen for moving the world; see [`App::take_world`].
 const WORLD: &str = "world";
+/// No screen: the player dances.
+const DANCE: &str = "dance";
 /// The game dock's own picture for houses is named in `Images.txt`, but the original does not have it.
 const HOUSE: &str = "icon_house_apartment_128.dds";
 
@@ -353,8 +361,13 @@ pub struct App {
     /// The player chose "World" in the menu.
     world_wanted: bool,
     /// Whose the action button is and what it says, and the camera of the last frame.
-    action: Option<(&'static str, String)>,
+    action: Option<(&'static str, Action)>,
+    /// Whom it was about last, and since when.
+    offered: (Option<u64>, f32),
+    portrait: Portrait,
     seen: View,
+    /// The window that was open in the last frame.
+    window: Option<feature::Open>,
     /// The names on the screen as last drawn, the front one last.
     names: Vec<(Rect, u64)>,
     /// How often the server has put the player somewhere.
@@ -370,11 +383,28 @@ pub struct App {
     calm_down: f32,
     /// Always show the touch controls, whatever the last input was.
     pub show_controls: bool,
+    pub pad: Pad,
+    /// Until the held attack is asked for again.
+    again: f32,
+    /// The newest screen, how long ago the controller chose something, and until when it may not: see `steer`.
+    newest: Option<feature::Open>,
+    chose: f32,
+    hush: f32,
+    /// The player runs on by themselves until the controller's stick says something else.
+    runs: bool,
+    /// What was said is folded away.
+    quiet: bool,
+    /// The masks were pressed.
+    dance: bool,
     pub show_hud: bool,
+    /// No numbers at the top, not even in a test.
+    pub plain: bool,
     /// The window cannot be seen.
     hidden: bool,
     time: f32,
     frame_s: f32,
+    /// How long building the interface takes.
+    interface_s: f32,
     stats: Stats,
     pace: Pace,
     /// Seconds that a whole picture of the world takes longer, as on a weak device. For tests.
@@ -396,7 +426,11 @@ impl App {
             layer: Layer::default(),
             world_wanted: false,
             action: None,
+            plain: false,
+            offered: (None, 0.0),
+            portrait: Portrait::default(),
             seen: View::default(),
+            window: None,
             names: Vec::new(),
             arrivals: 0,
             sight: Sight::default(),
@@ -411,11 +445,20 @@ impl App {
             screen: Screen { size: Vec2::ONE, insets: [0.0; 4], scale: 1.0 },
             zoom: 1.0,
             calm_down: 0.0,
+            quiet: false,
+            pad: Pad::default(),
+            again: 0.0,
+            newest: None,
+            chose: 0.0,
+            hush: 0.0,
+            runs: false,
+            dance: false,
             show_controls: cfg!(any(target_os = "ios", target_os = "android")),
             show_hud: true,
             hidden: false,
             time: 0.0,
             frame_s: 0.0,
+            interface_s: 0.0,
             stats: Stats::default(),
             pace: Pace::default(),
             brake: 0.0,
@@ -569,9 +612,9 @@ impl App {
                 } else {
                     self.config.assets.display().to_string()
                 };
-                let hint = "Copy the client and server folders of your own installed game here:".into();
+                let hint = "Copy the client and server folders from your installed game here:".into();
                 return Some(Failure {
-                    title: "Free Realms files not found",
+                    title: "Can't find the game files",
                     hints: vec![hint, folder],
                     error: error.clone(),
                 });
@@ -580,37 +623,37 @@ impl App {
         let play = self.play.as_ref()?;
         if matches!(play.session.state(), State::Unsaved(error) if error == SILENT) {
             return Some(Failure {
-                title: "Your world does not answer",
+                title: "Your world isn't responding",
                 hints: vec![
-                    "It may only be slow. The game goes on by itself as soon as it answers.".into(),
-                    "If it takes longer than a minute, close Free Realms completely and open it again.".into(),
+                    "It might just be slow. The game will continue as soon as it responds.".into(),
+                    "If it takes more than a minute, close Free Realms and open it again.".into(),
                 ],
-                error: "You may lose the last two minutes.".into(),
+                error: "You might lose the last two minutes.".into(),
             });
         }
         if let State::Unsaved(error) = play.session.state() {
             return Some(Failure {
-                title: "Your game cannot be saved",
+                title: "Can't save your game",
                 hints: vec![
-                    "It stands still so that you do not lose more than your last step.".into(),
-                    "Make room on this device. It goes on by itself once it can be saved.".into(),
+                    "The game is paused so you don't lose any more progress.".into(),
+                    "Free up some space on this device. The game will continue once it can save.".into(),
                 ],
                 error: plain(error, self.config.save.as_deref(), &self.config.assets).0,
             });
         }
         let (title, error) = if let State::Failed(error) = play.session.state() {
-            ("Your world could not be started", error)
+            ("Couldn't start your world", error)
         } else {
-            ("This place could not be loaded", play.trouble.as_ref().or(cast.fault.as_ref())?)
+            ("Couldn't load this area", play.trouble.as_ref().or(cast.fault.as_ref())?)
         };
         let (error, own) = plain(error, self.config.save.as_deref(), &self.config.assets);
         let mut hints = Vec::new();
         if !own && ![NOT_LET_IN, NOT_IN_YET].contains(&error.as_str()) {
-            hints.push("Check that the client and server folders were copied completely.".into());
+            hints.push("Make sure you copied all of the client and server folders.".into());
         }
         if cfg!(any(target_os = "ios", target_os = "android")) && matches!(play.session.state(), State::Failed(_)) {
-            hints.push("\"Your world\" leads to your earlier ones, the backup's among them, and to the one on your PC.".into());
-            hints.push("The button beside it puts the game's files right. Your world is not touched by that.".into());
+            hints.push("Tap \"Your world\" to go back to an earlier world, use your backup, or continue from your PC.".into());
+            hints.push("The button next to it repairs the game files. It won't change your world.".into());
         }
         Some(Failure { title, hints, error })
     }
@@ -673,13 +716,24 @@ impl App {
         }
     }
 
-    /// The warning that nothing is saved, for as long as that is so. Another warning stays without it.
-    fn warn_unsaved(&mut self) {
+    /// The warning that nothing is saved, for as long as that is so, or for a while that something was lost.
+    /// Another warning stays without it.
+    fn warn_unsaved(&mut self, dt: f32) {
+        // Only what is in front of the player was read: a window lies over it, and it isn't drawn while a place loads
+        // or a failure is told. A frame that took long was not read for long.
+        let world = self.settled && self.play.as_ref().is_some_and(|play| play.placed && play.entered);
+        let there = world && !self.hidden && self.desk.screens.window().is_none() && self.failure().is_none();
+        let dt = if there { dt.min(0.25) } else { 0.0 };
         let warning = &mut self.desk.warning;
-        if let Some(fault) = self.play.as_ref().and_then(|play| play.session.fault()) {
-            let room = if fault == SILENT { "" } else { " Is there free space on this device?" };
-            *warning = Some(format!("{UNSAVED}{room} ({})", fault.chars().take(90).collect::<String>()));
-        } else if warning.as_ref().is_some_and(|words| words.starts_with(UNSAVED)) {
+        if let Some((fault, still)) = self.play.as_ref().and_then(|play| play.session.read_fault(dt)) {
+            let why = fault.chars().take(90).collect::<String>();
+            *warning = Some(match (still, fault == SILENT) {
+                // The reason is over, too.
+                (false, _) => LOST.to_owned(),
+                (true, true) => format!("{UNSAVED} ({why})"),
+                (true, false) => format!("{UNSAVED} Is this device out of space? ({why})"),
+            });
+        } else if warning.as_ref().is_some_and(|words| words.starts_with(UNSAVED) || words.starts_with(LOST)) {
             *warning = None;
         }
     }
@@ -804,7 +858,7 @@ impl App {
                 log::error!("{} stopped with a panic and is left out", game.owner);
                 game.forget();
                 self.way_out.lost(game.owner);
-                game.say("Something went wrong, and a part of the game is missing now. It is back when you start the game again.");
+                game.say("Something went wrong, and part of the game stopped working. Restart the game to fix it.");
             }
             whole
         });
@@ -929,7 +983,11 @@ impl App {
                 self.arrivals += 1;
                 self.settled = false;
             }
-            Event::Own(actor) => cast.dress_own(actor),
+            Event::Own(actor) => {
+                self.desk.name = actor.shown();
+                self.portrait.hear(actor);
+                cast.dress_own(actor);
+            }
             Event::Added(actor) if actor.guid != own => cast.add((**actor).clone()),
             Event::Moved { guid, position, heading } => cast.moved(*guid, *position, *heading),
             Event::Animated { guid, animation, base } if *guid == own => cast.animated_own(*animation, *base),
@@ -1032,11 +1090,12 @@ impl App {
         self.time += dt;
         self.frame_s += (dt - self.frame_s) * 0.05;
         self.desk.stage.begin();
+        self.steer(dt);
         self.listen();
         self.enter_zone(dt);
         self.wait_for_entry(dt);
         self.save_sometimes(dt);
-        self.warn_unsaved();
+        self.warn_unsaved(dt);
         self.warn_unsealed(dt);
         if self.said_room().is_some() {
             self.desk.lines.retain_mut(|(_, left)| {
@@ -1060,11 +1119,12 @@ impl App {
                 }
                 self.backdrop.get_or_insert_with(|| Backdrop::open(&cast.library)).update(dt);
             } else {
-                // Sitters that came too late.
-                drop(cast.posed());
                 if self.backdrop.take().is_some() {
                     self.scene.put_easel_away();
                 }
+                let letters = self.fonts.borrow().group.clone();
+                self.portrait.update(cast, &mut self.scene, &self.gpu, &letters);
+                self.desk.portrait = self.portrait.picture.clone();
             }
         }
         let pressed = self.input.take_pressed();
@@ -1173,10 +1233,16 @@ impl App {
         if !self.in_world() {
             return complete;
         }
-        act &= self.input.buttons() && !self.calming();
+        // A thumb that was attacking doesn't start a talk. The button for that in a fight is meant.
+        let uses = std::mem::take(&mut self.desk.uses);
+        act = self.input.buttons() && (uses || act && !self.calming());
         if act && self.interact() {
             act = false;
         }
+        act |= std::mem::take(&mut self.dance);
+        let walks = self.input.touched && self.input.buttons();
+        let held = self.input.stick();
+        self.input.guide.update(held, walks, self.desk.testing, dt);
         let eye = self.camera().eye;
         let (Some(world), Ok(cast)) = (&self.world, &mut self.cast) else { return complete };
         let grounds: Vec<_> = world.regions().map(|r| &r.ground).collect();
@@ -1213,13 +1279,14 @@ impl App {
                 log::warn!("no ground at {}: asking for a safe place", self.player.feet);
                 client.send(&REQUEST);
             }
-            Step::GiveUp => play.trouble = Some("There is no ground where you are.".into()),
+            Step::GiveUp => play.trouble = Some("There's no ground here.".into()),
             Step::Ask | Step::Wait => {}
         }
     }
 
     /// Build the features' interface, and do what the player pressed in it.
     fn interface(&mut self, dt: f32) {
+        let start = std::time::Instant::now();
         self.fonts.borrow_mut().tidy();
         if let Some(icons) = &mut self.icons {
             icons.collect();
@@ -1230,19 +1297,23 @@ impl App {
         let hud = Hud::new(self.screen.scale, self.fonts.clone());
         let icons = self.icons.take();
         let mut ui = Ui::new(self.screen, hud, icons.as_ref(), &mut memory, dt);
+        let mut pressed = false;
         if entered {
             let shown = self.desk.screens.shown();
-            if shown.iter().all(|screen| screen.beside) {
-                self.menu_button(&mut ui);
+            if shown.iter().all(|screen| screen.beside) && !self.desk.talks() {
+                self.corner_menu(&mut ui);
                 self.leave_button(&mut ui, dt);
                 self.each_pressed(&[], dt, &mut |feature, game| {
                     // One that failed in a list leaves its clip behind.
                     ui.hud.clip = None;
                     feature.hud(game, &mut ui);
                 });
+                // Over the bars, which the first feature draws.
+                self.bars(&mut ui);
+                pressed = self.offer(&mut ui);
             }
             for (screen, layer) in shown.into_iter().zip(1..) {
-                (ui.layer, ui.hud.clip) = (layer, None);
+                (ui.layer, ui.hud.clip, ui.soft) = (layer, None, crate::look::FADE);
                 if screen == MENU {
                     self.menu(&mut ui);
                 } else {
@@ -1261,6 +1332,7 @@ impl App {
         if let Some(play) = self.play.as_mut().filter(|play| play.choosing()) {
             self.world_wanted |= play.lobby.screen(&mut ui, &mut play.session, self.config.asks);
         }
+        ui.show_focus(self.time);
         (self.layer, self.icons) = (ui.finish(), icons);
         for gone in self.desk.screens.take_closed() {
             self.each(|feature, game| {
@@ -1269,11 +1341,20 @@ impl App {
                 }
             });
         }
+        self.window_sounds();
         let mut action = None;
         self.each(|feature, game| {
             action = action.take().or_else(|| Some((feature.name(), feature.action(game)?)));
         });
+        let who = action.as_ref().and_then(|(_, action): &(_, Action)| action.who);
+        if self.offered.0 != who {
+            self.offered = (who, self.time);
+        }
+        self.input.idle = action.is_none() || self.calming();
         self.action = action;
+        if pressed && !self.calming() {
+            self.interact();
+        }
         /// (R) Long enough for a thumb that was attacking to stop.
         const CALM_DOWN_S: f32 = 1.5;
         if self.desk.modes.now().1 == Mode::Fight {
@@ -1286,6 +1367,21 @@ impl App {
             cast.sound.play_named("UI_ButtonPress", At::Everywhere);
         }
         self.ui = memory;
+        self.interface_s += (start.elapsed().as_secs_f32() - self.interface_s) * 0.05;
+    }
+
+    /// A window opens and closes with the original's sounds. That of a quest only closes with one.
+    fn window_sounds(&mut self) {
+        let now = self.desk.screens.window();
+        let before = std::mem::replace(&mut self.window, now);
+        let sound = match (before, now) {
+            (before, Some(open)) if before != now && (open.owner, open.name) != ("quests", "card") => "UI_MenuUp",
+            (Some(_), None) => "UI_MenuDown",
+            _ => return,
+        };
+        if let Ok(cast) = &mut self.cast {
+            cast.sound.play_named(sound, At::Everywhere);
+        }
     }
 
     /// What the features and the shell put into the main menu. Test screens show only in a test.
@@ -1294,16 +1390,33 @@ impl App {
         let shown = self.features.iter().filter(|feature| testing || feature.name() != "gallery");
         let world = Entry { label: "World", icon: Icon::file(HOUSE), screen: WORLD };
         let shell = self.config.asks.then_some((MENU.owner, world));
-        shown.filter_map(|feature| Some((feature.name(), feature.menu()?))).chain(shell).collect()
+        // Also here: a controller does not reach the masks in the corner.
+        let dance = Entry { label: "Dance", icon: Icon::file(bars::MASKS), screen: DANCE };
+        let own = std::iter::once((MENU.owner, dance)).chain(shell);
+        shown.filter_map(|feature| Some((feature.name(), feature.menu()?))).chain(own).collect()
     }
 
-    fn menu_button(&mut self, ui: &mut Ui) {
-        if !self.entries().is_empty() {
-            let place = ui.slot(Edge::TopRight, Vec2::new(72.0, ROW));
-            if ui.button(place, "Menu") {
-                self.desk.screens.open(MENU);
-            }
+    /// Over the action button: whom or what it is about. That does the same.
+    fn offer(&self, ui: &mut Ui) -> bool {
+        let controls = (self.show_controls || self.input.touched) && self.input.buttons();
+        let Some((_, action)) = self.action.as_ref().filter(|_| controls && !self.calming()) else { return false };
+        // In a fight the abilities lie there, and another button does this.
+        if action.name.is_empty() || self.desk.armed {
+            return false;
         }
+        let words = action.name.clone();
+        let act = ui.screen.act();
+        let wide = (ui.hud.width(Face::Title, 15.0, &words) + 22.0).min(250.0);
+        // Beside it is the arrow to the next one, see `talk`.
+        let right = act.center.x + 22.0;
+        let place = Rect::new(Vec2::new(right - wide, act.center.y - act.radius - 44.0), Vec2::new(wide, 30.0));
+        ui.touch(place, &words, |ui, _| {
+            crate::classic::silver(ui, place);
+            if let Some(kind) = ui.pad() {
+                crate::pad::badge(&mut ui.hud, Vec2::new(place.min.x - 6.0, place.center().y), kind, Button::East);
+            }
+            ui.line(place.shrink(5.0), Face::Title, 16.0, hud::WHITE, &words, 0.5);
+        })
     }
 
     /// Out of a game whose own Quit button is gone, see [`WayOut`].
@@ -1324,12 +1437,19 @@ impl App {
         // All of it where there is room; a phone scrolls.
         let rows = entries.len().div_ceil(5) as f32;
         let body = ui.window("Menu", Vec2::new(560.0, 80.0 + rows * 104.0));
-        ui.grid("menu", body, entries.len(), Vec2::new(104.0, 104.0), |ui, i, cell| {
+        // As many across as fit, over the whole width.
+        let room = body.size().x - 8.0;
+        let wide = room / (room / 104.0).floor().max(1.0);
+        ui.grid("menu", body, entries.len(), Vec2::new(wide, 104.0), |ui, i, cell| {
             let (owner, entry) = &entries[i];
             if ui.named_tile(cell.shrink(GAP * 0.5), &entry.icon, entry.label, 20.0, 12.0) {
                 self.desk.screens.close(MENU.owner, MENU.name);
                 if (*owner, entry.screen) == (MENU.owner, WORLD) {
                     self.world_wanted = true;
+                    return;
+                }
+                if (*owner, entry.screen) == (MENU.owner, DANCE) {
+                    self.dance = true;
                     return;
                 }
                 self.desk.screens.open(feature::Open { owner, name: entry.screen, beside: false });
@@ -1417,7 +1537,8 @@ impl App {
             if !alone {
                 frame.characters = cast.draw(&self.gpu, frame.camera.eye, &frustum);
                 frame.instances.extend(&self.desk.stage.instances);
-                frame.paint = Some(&self.desk.stage.paint);
+                // No ring under somebody who speaks.
+                frame.paint = Some(&self.desk.stage.paint).filter(|_| !self.desk.talks());
             }
             frame.effects = cast.effects.draw(&frame.camera, aspect, &frustum, alone);
             // With a wall behind the player the camera is in their head: then it looks out of it.
@@ -1426,7 +1547,9 @@ impl App {
             if apart && self.desk.stage.shot.is_none() && self.desk.show_me && !inside {
                 frame.player = Some(self.player.feet + HEAD * 0.6);
             }
-            if let Some(body) = cast.own_body().filter(|_| self.desk.show_me && !inside) {
+            // The camera of a talk stands about where the player does.
+            let behind = self.desk.talks() && self.desk.stage.shot.is_some();
+            if let Some(body) = cast.own_body().filter(|_| self.desk.show_me && !inside && !behind) {
                 let place = cast.own_ride().map_or_else(|| self.desk.stage.me(&self.player), |(seat, _)| seat);
                 body.place(&self.gpu, place);
                 frame.characters.extend(body.pieces());
@@ -1507,13 +1630,13 @@ impl App {
     /// Where the lines stand that were said: at the left over the stick, beside everything else. `None`
     /// while a window is open or panels leave no room.
     fn said_room(&self) -> Option<Rect> {
-        if self.desk.screens.window().is_some() {
+        if self.desk.screens.window().is_some() || self.desk.talks() || self.quiet {
             return None;
         }
-        let [left, top, ..] = self.screen.insets;
-        let stick = self.screen.stick_rest();
-        let min = Vec2::new(left + 12.0, top + 28.0);
-        let max = Vec2::new(min.x + (self.screen.size.x - left) * 0.6, stick.center.y - stick.radius - GAP);
+        // Over the chat's corner, and no higher than under the portrait.
+        let [left, top, _, bottom] = self.screen.insets;
+        let min = Vec2::new(left + 12.0, top + 100.0);
+        let max = Vec2::new(min.x + (self.screen.size.x - left) * 0.36, self.screen.size.y - bottom * 0.45 - ROW - 4.0);
         let mut taken = self.ui.taken();
         let hud = Hud::new(self.screen.scale, self.fonts.clone());
         taken.extend(self.warning(&hud).map(|(place, _)| place));
@@ -1524,15 +1647,19 @@ impl App {
     /// fit, the newest.
     fn said(&self, hud: &Hud) -> Option<(Vec2, Vec<(String, f32)>)> {
         /// Rows for one line: some of the server's fill the screen.
-        const ROWS: usize = 3;
+        const ROWS: usize = 2;
         let room = self.said_room()?;
         let parts = |(line, seconds): &(String, f32)| {
             let parts = hud.wrap(Face::Body, SAID, line, room.size().x).into_iter().take(ROWS);
             parts.map(|part| (part, seconds.min(1.0))).collect::<Vec<_>>()
         };
         let mut rows: Vec<_> = self.desk.lines.iter().flat_map(parts).collect();
-        rows.drain(..rows.len().saturating_sub((room.size().y / SAID_ROW) as usize));
-        Some((room.min, rows))
+        /// More than this at once lies over the world.
+        const MOST: usize = 5;
+        rows.drain(..rows.len().saturating_sub(MOST.min((room.size().y / SAID_ROW) as usize)));
+        // The newest stands lowest.
+        let high = rows.len() as f32 * SAID_ROW;
+        Some((Vec2::new(room.min.x, room.max.y - high), rows))
     }
 
     /// Names, the walking controls and what was said; the features' interface comes on top.
@@ -1546,16 +1673,16 @@ impl App {
             }
             if !shown {
                 let doing = match (play.placed, play.session.abroad()) {
-                    (true, _) => "Loading the land around you",
-                    (false, true) => "Entering the other world",
+                    (true, _) => "Loading the world around you",
+                    (false, true) => "Joining the other world",
                     (false, false) => "Starting your world",
                 };
                 return hud.message(screen, &["Free Realms".into(), doing.into(), ".".repeat(self.time as usize % 4)]);
             }
         }
-        let selected = self.desk.selected;
+        let selected = self.desk.selected.or(self.desk.meant);
         let mode = self.input.mode();
-        let controls = (self.show_controls || self.input.touched) && !matches!(mode, Mode::Window | Mode::Board);
+        let controls = (self.show_controls || self.input.touched) && !matches!(mode, Mode::Window | Mode::Board) && !self.desk.talks();
         // Nothing shines through a panel or a button.
         let mut covered = self.ui.taken();
         if controls && self.input.buttons() {
@@ -1572,10 +1699,38 @@ impl App {
         for (at, distance, person) in names {
             let chosen = selected == Some(person.actor.guid);
             let color = match (chosen, person.actor.interactable) {
+                _ if self.desk.boss == Some(person.actor.guid) => foes::NAME,
                 (true, _) => [1.0, 0.86, 0.35, 1.0],
                 (_, true) => [0.75, 1.0, 0.75, 0.95],
                 _ => WHITE,
             };
+            // Somebody who is fought has a bar over the name; of two bars, the nearer one shows.
+            if let Some(share) = self.desk.foes.get(&person.actor.guid) {
+                let name = person.actor.shown();
+                let (bar, em) = foes::floating(at, distance);
+                let words = Rect::around(at, Vec2::new(hud.width(Face::Title, em, &name), em));
+                let on = |rect: Rect, aside: f32| Rect { min: rect.min + Vec2::X * aside, max: rect.max + Vec2::X * aside };
+                let clear = |rect: Rect| !covered.iter().any(|other| other.meets(&rect));
+                // Beside a button that lies there, as far as that still tells whose bar it is.
+                let aside = [0.0, -30.0, 30.0, -60.0, 60.0, -90.0, 90.0].into_iter();
+                let Some(aside) = aside.clone().find(|aside| clear(on(bar, *aside)) && clear(on(words, *aside))) else { continue };
+                let (bar, words) = (on(bar, aside), on(words, aside));
+                let mut free = |room: Rect| {
+                    let free = !drawn.iter().any(|(other, _)| other.meets(&room));
+                    if free {
+                        drawn.push((room, person.actor.guid));
+                    }
+                    free
+                };
+                if free(bar) {
+                    foes::foe(hud, bar, *share);
+                    // In a crowd the bars alone.
+                    if free(words) {
+                        hud.label(words.center(), Face::Title, em, foes::NAME, &name);
+                    }
+                }
+                continue;
+            }
             let size = (13.0 - distance * 0.25).clamp(6.0, 11.0) + if chosen { 2.0 } else { 0.0 };
             let name = person.actor.shown();
             let room = hud.around(at, size, &name);
@@ -1589,10 +1744,12 @@ impl App {
             self.desk.stage.label(hud, &self.seen, self.icons.as_ref(), cast, self.player.feet, &covered);
         }
         if controls {
-            let act = self.action.as_ref().map_or("DANCE", |(_, words)| words.as_str());
-            hud.controls(screen, &self.input, if self.calming() { "" } else { act });
+            let action = self.action.as_ref().map(|(_, action)| action).filter(|_| !self.calming());
+            let word = if self.calming() { "" } else { action.map_or("", |action| &action.word) };
+            let picture = action.and_then(|action| self.icons.as_ref()?.get(action.icon.as_ref()?));
+            hud.controls(screen, &self.input, &hud::Act { word, picture, age: self.time - self.offered.1 });
         }
-        if self.desk.testing {
+        if self.desk.testing && !self.plain {
             let p = self.player.feet;
             let line = format!(
                 "{:3.0} fps  {:.0} {:.0} {:.0}  {} others  {} draws {}k tris{}",
@@ -1609,7 +1766,8 @@ impl App {
         }
         let Some(play) = &self.play else { return };
         if let Some((place, lines)) = self.warning(hud) {
-            hud.rounded(place, 8.0, [0.45, 0.08, 0.05, 0.9]);
+            hud.rounded(place, 10.0, [1.0, 0.75, 0.65, 0.8]);
+            hud.rounded(place.shrink(1.5), 8.5, [0.55, 0.10, 0.06, 1.0]);
             for (line, i) in lines.iter().zip(0u8..) {
                 let at = Vec2::new(place.center().x, place.min.y + 6.0 + WARNING_ROW * (f32::from(i) + 0.5));
                 hud.label(at, Face::Bold, crate::ui::TEXT, WHITE, line);
@@ -1620,9 +1778,15 @@ impl App {
         }
         if !play.placed {
             // Also when a lost connection is made again.
-            let doing = if play.session.abroad() { "Entering the other world..." } else { "Returning to your world..." };
+            let doing = if play.session.abroad() { "Joining the other world..." } else { "Returning to your world..." };
             hud.centered(Vec2::new(screen.size.x * 0.5, screen.size.y * 0.3), 12.0, WHITE, doing);
         }
+    }
+
+    /// One line about the interface alone.
+    pub fn interface_cost(&self) -> String {
+        let Layer { vertices, runs } = &self.layer;
+        format!("interface: {} boxes, {} draws, {:.3} ms", vertices.len() / 6, runs.len(), self.interface_s * 1e3)
     }
 
     /// One line about what is loaded and drawn.

@@ -6,6 +6,7 @@ use crate::{
     feature::Open,
     hud::Rect,
     input::{Key, Mode, Phase},
+    pad::Button,
     surface::Watch,
 };
 use glam::Vec2;
@@ -29,6 +30,8 @@ pub const HELP: &str = "steps of a script (# starts a comment):
   tap <x,y>             tap there, in points
   drag <x,y> <x,y>      drag from here to there
   type <text>           write into the line that has the keyboard, and press return
+  pad <button> [secs]   a controller's button (a b x y lb rb lt rt up down left right menu view ls rs)
+  stick <left|right> <x> <y> <secs>   its stick, up and right positive
   keyboard <points>     as if the system's keyboard covered so much of the screen's lower end
   open <feature.screen> open a screen
   back                  close the newest screen
@@ -43,6 +46,7 @@ pub const HELP: &str = "steps of a script (# starts a comment):
   turn <degrees>        turn the camera
   look <pitch> <metres> camera pitch in degrees, and its distance
   say <text>            a chat line
+  bare                  no line of numbers at the top, for pictures to show
   again                 leave the world, which saves it, and enter it again as after a new start of the app
   again connected       lose only the connection, and wait until the player is back
   shot <file.png>       draw a picture
@@ -94,10 +98,10 @@ fn has(text: &str, words: &str) -> bool {
 impl Script {
     /// Read a script. Pictures with a relative name go to `folder`.
     pub fn new(text: &str, folder: &Path) -> Result<Self, String> {
-        const WORDS: [&str; 28] = [
+        const WORDS: [&str; 31] = [
             "staff", "goto", "zone", "select", "act", "press", "tap", "drag", "type", "open", "back", "away", "wait", "gone",
             "mode", "walk", "key", "turn", "look", "say", "shot", "within", "print", "unclaimed",
-            "again", "retry", "brake", "keyboard",
+            "again", "retry", "brake", "keyboard", "bare", "pad", "stick",
         ];
         let mut steps = Vec::new();
         for line in text.lines().map(|line| line.split('#').next().unwrap_or_default()).flat_map(|line| line.split(';')) {
@@ -294,6 +298,25 @@ impl Script {
                 let (pitch, distance) = rest.split_once(' ').ok_or("needs pitch and metres")?;
                 (app.desk.follow.pitch, app.desk.follow.distance) = (number(pitch)?.to_radians(), number(distance)?);
             }
+            // A controller: one button for a moment or for so many seconds, or a stick for so many.
+            "pad" => {
+                let (name, seconds) = rest.split_once(' ').unwrap_or((rest, "0.05"));
+                let button = Button::NAMES.iter().find(|(known, _)| *known == name).ok_or("needs a button")?.1;
+                // A slow frame before must not swallow it.
+                let done = begun && self.since >= number(seconds)?;
+                app.pad.press(button, !done);
+                return Ok(done);
+            }
+            "stick" => {
+                let mut parts = rest.split_whitespace();
+                let side = parts.next();
+                let mut next = || number(parts.next().ok_or("needs right, up and seconds")?);
+                let (push, done) = (Vec2::new(next()?, next()?), begun && self.since >= next()?);
+                let push = if done { Vec2::ZERO } else { push };
+                app.pad.sticks(if side == Some("left") { push } else { Vec2::ZERO }, if side == Some("right") { push } else { Vec2::ZERO });
+                return Ok(done);
+            }
+            "bare" => app.plain = true,
             "again" => {
                 if !begun {
                     self.arrivals = app.arrivals;
@@ -316,7 +339,7 @@ impl Script {
             }
             "brake" => app.brake = number(rest)? / 1e3,
             "within" => self.within = number(rest)?,
-            "print" => println!("{}\n{}", app.summary(), seen(app)),
+            "print" => println!("{}\n{}\n{}\n{}", app.summary(), app.interface_cost(), seen(app), faults(app)),
             "retry" if self.at == 0 => {}
             "unclaimed" => {
                 for ((family, kind), count) in &app.unclaimed {
@@ -344,6 +367,33 @@ fn seen(app: &App) -> String {
         app.desk.screens.shown().iter().map(|open| format!("{}.{}", open.owner, open.name)).collect();
     let lines: Vec<&str> = app.desk.lines.iter().map(|(line, _)| line.as_str()).collect();
     format!("Open: {screens:?}. Buttons: {}. Words: {:?}. Said: {lines:?}", labels.join(" "), app.ui.words)
+}
+
+/// What of the interface does not fit: words that are cut, and buttons that lie on each other, are too small
+/// for a finger, or stand under the device's own edges.
+fn faults(app: &App) -> String {
+    /// (R) Less than this is no finger's place.
+    const LEAST: f32 = 36.0;
+    let labels = &app.ui.labels;
+    let [left, top, right, bottom] = app.screen.insets;
+    let safe = Rect { min: Vec2::new(left, top), max: app.screen.size - Vec2::new(right, bottom) };
+    let mut faults: Vec<String> = app.ui.cut.iter().map(|line| format!("cut \"{line}\"")).collect();
+    for (i, label) in labels.iter().enumerate() {
+        let Rect { min, max } = label.rect;
+        if label.rect.size().min_element() < LEAST {
+            faults.push(format!("small {} {:.0}x{:.0}", label.text, max.x - min.x, max.y - min.y));
+        }
+        if label.rect.overlap(&safe) != label.rect {
+            faults.push(format!("under the edge {}", label.text));
+        }
+        for other in &labels[..i] {
+            let shared = label.rect.overlap(&other.rect);
+            if label.layer == other.layer && shared.size().min_element() > 2.0 && shared != label.rect && shared != other.rect {
+                faults.push(format!("overlap {} / {}", other.text, label.text));
+            }
+        }
+    }
+    format!("Faults: {faults:?}")
 }
 
 /// A world of its own for a test, with staff commands: new, or a copy of the save in `from`. Never the

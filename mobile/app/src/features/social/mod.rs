@@ -12,11 +12,12 @@ mod questions;
 mod trade;
 
 use crate::{
-    feature::{Entry, Feature, Game},
+    classic::{self, Socket, window::Frame},
+    feature::{Action, Entry, Feature, Game},
     fonts::Face,
     hud::{GOLD, Rect, WHITE},
     icons::Icon,
-    ui::{Edge, FAINT, GAP, ROW, TEXT, Ui},
+    ui::{Edge, FAINT, GAP, ROW, Spot, TEXT, Ui},
     worlds,
 };
 use freerealms_net::{
@@ -35,6 +36,17 @@ use std::collections::{HashMap, HashSet, VecDeque};
 
 /// The size of a window with a list.
 const GRID: Vec2 = Vec2::new(720.0, 460.0);
+/// The picture for everything about other players.
+const BUBBLE: &str = "img9272555120342020670.dds";
+const PEOPLE: &str = "icon_ui_friends_64.dds";
+
+/// Below a short list there is room to say what can be done with it.
+fn below(ui: &mut Ui, mut body: Rect, list: f32, text: &str) {
+    body.top(list + GAP);
+    if body.size().y > ui.measure(body.size().x, text) {
+        ui.empty(body, &Icon::file(PEOPLE), text);
+    }
+}
 /// Less than the server's `player_radial::DEFAULT_REACH_M`, for whoever walks.
 const REACH: f32 = 35.0;
 
@@ -53,7 +65,7 @@ const REPORT_S: f32 = 15.0;
 /// (R) Seconds until it can be sent again. Before that the server would only get it twice.
 const REPORT_AGAIN_S: f32 = 120.0;
 const IGNORE_THEM: &str =
-    "What works now: Ignore them. Then nothing they write reaches you, and they cannot invite you or trade with you.";
+    "You can ignore them right now. You won't see their messages, and they can't invite you or trade with you.";
 
 /// The page about reporting somebody. What was typed stays until it was kept or the window is closed.
 #[derive(Default)]
@@ -126,11 +138,11 @@ impl Reports {
 fn outcome(answer: Reported, name: &str) -> String {
     let name = star(name);
     match answer {
-        Reported::Taken => format!("Your report about {name} is kept for the owner of this server. Only they can mute or ban somebody."),
-        Reported::TooMany => "Your report was not kept: you sent several in the last hour. Try again later.".into(),
-        Reported::Yourself => "You cannot report yourself.".into(),
-        Reported::Unknown => format!("Your report was not kept: {name} is not here any more, and the server remembers nothing they wrote to you."),
-        Reported::Failed => "The server could not keep your report. Tell the person who gave you the join details.".into(),
+        Reported::Taken => format!("Your report about {name} is saved for this server's owner. Only they can mute or ban someone."),
+        Reported::TooMany => "Your report wasn't saved because you've sent several in the last hour. Try again later.".into(),
+        Reported::Yourself => "You can't report yourself.".into(),
+        Reported::Unknown => format!("Your report wasn't saved. {name} has left, and the server has no messages from them to you."),
+        Reported::Failed => "The server couldn't save your report. Tell the person who gave you the join details.".into(),
     }
 }
 
@@ -250,9 +262,12 @@ impl Social {
                 let line = chat::Line { channel: *channel, from: *from, name: name.clone(), to: to.clone(), text: text.clone() };
                 let said = line.over_world(me);
                 self.chat.hear(line);
+                if matches!(channel, Channel::Tell | Channel::Whisper) && *from != me {
+                    game.hear("UI_TellReceived");
+                }
                 Some(said)
             }
-            News::Away(name) => Some(format!("{} is not here now.", star(name))),
+            News::Away(name) => Some(format!("{} isn't online.", star(name))),
             News::FriendAsks { guid, name } => {
                 let ask = format!("{} wants to be your friend.", name.shown());
                 let answer = |yes| social::answer_friend(*guid, name, yes);
@@ -273,7 +288,7 @@ impl Social {
             }
             News::Guild(news) => self.hall.hear(news, me),
             News::Trade { session, news: TradeNews::Invite { from, guid } } => {
-                let ask = format!("{} wants to trade with you or give you something.", from.shown());
+                let ask = format!("{} wants to trade or give you something.", from.shown());
                 let answer = |yes| social::answer_trade(*session, yes);
                 self.questions.ask(*guid, Kind::Trade, ask, answer(true), answer(false));
                 None
@@ -289,7 +304,7 @@ impl Social {
                 None
             }
             News::TradeStatus(code) => Some(self.trade.status(*code).into()),
-            News::TradeRefused(name) => Some(format!("{} does not want to trade.", name.shown())),
+            News::TradeRefused(name) => Some(format!("{} doesn't want to trade.", name.shown())),
             News::Look(look) => {
                 if look.guid == self.who.0 && game.is_open("player") {
                     self.look = Some(look.clone());
@@ -329,10 +344,10 @@ impl Social {
     /// The way around in somebody's world.
     fn hub(&mut self, game: &mut Game, ui: &mut Ui) {
         let Some(place) = worlds::visiting() else { return };
-        let mut body = ui.window("Playing with others", Vec2::new(620.0, 400.0));
+        let mut body = ui.window_in(&Frame::Social(Icon::file(PEOPLE)), "Playing with others", Vec2::new(620.0, 400.0));
         let mut foot = body.bottom(ROW);
         body.bottom(GAP);
-        ui.text(body.top(24.0), FAINT, &format!("You are in the world at {place}. Your own world waits for you."));
+        ui.text(body.top(24.0), FAINT, &format!("You're in the world at {place}. Your own world is saved for when you come back."));
         body.top(GAP);
         let mut row = body.top(ROW);
         let wide = (row.size().x - 2.0 * GAP) / 3.0;
@@ -345,13 +360,13 @@ impl Social {
         body.top(GAP);
         ui.line(body.top(22.0), Face::Bold, TEXT, GOLD, "Waiting for your answer", 0.0);
         if self.questions.len() == 0 {
-            ui.text(body.top(24.0), FAINT, "Nobody has asked you anything.");
+            ui.empty(body, &Icon::file(PEOPLE), "No requests right now. Friend, group, guild and trade requests show up here.");
         }
         self.questions.list(game, ui, body);
         if ui.button(foot.right(200.0), "Leave this world") {
             self.sure = Some(Sure {
                 question: "Go back to your own world?".into(),
-                detail: "Your character here is saved on this server. You can come back.".into(),
+                detail: "Your character here is saved on this server, so you can come back anytime.".into(),
                 yes: "Go home".into(),
                 act: Act::Home,
             });
@@ -362,7 +377,7 @@ impl Social {
         let (guid, name) = self.who.clone();
         let shown = star(&name);
         let me = game.me();
-        let mut body = ui.window(&shown, GRID);
+        let mut body = ui.window_in(&Frame::Social(Icon::file(PEOPLE)), &shown, GRID);
         let near = game.distance(guid).is_some_and(|away| away < REACH);
         let standing = self.circle.standing(guid);
         if !standing.is_empty() {
@@ -373,14 +388,14 @@ impl Social {
         }
         let mut labels: Vec<&str> = vec!["Whisper"];
         let friend = self.circle.friend(guid).is_some();
-        labels.push(if friend { "End friendship" } else { "Be friends" });
+        labels.push(if friend { "Unfriend" } else { "Add friend" });
         if self.circle.in_group(guid) {
-            labels.extend(self.circle.leads(me).then_some("Out of group"));
+            labels.extend(self.circle.leads(me).then_some("Remove from group"));
         } else if !self.circle.grouped() || self.circle.leads(me) {
             labels.push("Invite to group");
         }
         if near {
-            labels.extend(["Trade", "Give a gift", "Look at"]);
+            labels.extend(["Trade", "Give a gift", "Inspect"]);
         }
         if self.hall.may_invite(me) && self.hall.member(guid).is_none() {
             labels.push("Invite to guild");
@@ -388,8 +403,8 @@ impl Social {
         let ranks = self.hall.actions(me, guid);
         labels.extend(ranks.iter().map(|rank| rank.0));
         let (muted, ignored) = (self.circle.muted.contains_key(&guid), self.circle.ignored.contains_key(&guid));
-        labels.push(if muted { "Hear again" } else { "Mute" });
-        labels.push(if ignored { "Stop ignoring" } else { "Ignore" });
+        labels.push(if muted { "Unmute" } else { "Mute" });
+        labels.push(if ignored { "Unignore" } else { "Ignore" });
         labels.push("Report");
         let across = if body.size().x > 600.0 { 4 } else { 3 };
         let mut pressed = None;
@@ -405,7 +420,7 @@ impl Social {
             }
         }
         if !near {
-            ui.text(body.top(24.0), FAINT, "To trade, give something or look closer, stand near each other.");
+            ui.text(body.top(24.0), FAINT, "Stand close together to trade, give a gift or inspect.");
         }
         if let Some(look) = &self.look {
             self.jobs(ui, body, look);
@@ -416,32 +431,32 @@ impl Social {
                 self.chat.whisper(&name);
                 game.open("chat");
             }
-            Some("Be friends") => game.send(&social::add_friend(&name)),
-            Some("End friendship") => {
-                let question = format!("End your friendship with {shown}?");
-                self.sure = Some(Sure::new(&question, "They see it too.", "End it", social::remove_friend(&whole)));
+            Some("Add friend") => game.send(&social::add_friend(&name)),
+            Some("Unfriend") => {
+                let question = format!("Unfriend {shown}?");
+                self.sure = Some(Sure::new(&question, "They'll see this too.", "End it", social::remove_friend(&whole)));
             }
             Some("Invite to group") => game.send(&social::invite_to_group(&whole)),
-            Some("Out of group") => {
+            Some("Remove from group") => {
                 let mate = social::Mate { guid, name: whole };
-                let question = format!("Take {shown} out of the group?");
-                self.sure = Some(Sure::new(&question, "", "Take out", social::remove_from_group(&mate)));
+                let question = format!("Remove {shown} from the group?");
+                self.sure = Some(Sure::new(&question, "", "Remove", social::remove_from_group(&mate)));
             }
-            Some("Invite to guild") => game.send(&social::invite_to_guild(self.hall.guid(), &name)),
+            Some("Invite to guild") => game.send(&social::invite_to_guild(self.hall.guid(), guid, &name)),
             Some("Trade") => self.trade.ask(game, guid, &name, false),
             Some("Give a gift") => self.trade.ask(game, guid, &name, true),
-            Some("Look at") => social::look_at(me, guid).iter().for_each(|request| game.send(request)),
+            Some("Inspect") => social::look_at(me, guid).iter().for_each(|request| game.send(request)),
             Some("Mute") => {
                 self.forget(guid, &name);
-                game.say(format!("{shown} does not reach you in this world until you go to another one or close the game."));
+                game.say(format!("You won't see messages from {shown} until you switch worlds or close the game."));
                 self.circle.muted.insert(guid, name);
             }
-            Some("Hear again") => drop(self.circle.muted.remove(&guid)),
+            Some("Unmute") => drop(self.circle.muted.remove(&guid)),
             Some("Ignore") => {
-                let detail = "Nothing they write reaches you, and they cannot invite you or trade with you. The server remembers it.";
+                let detail = "You won't see their messages, and they can't invite you or trade with you. The server will remember this.";
                 self.sure = Some(Sure::new(&format!("Ignore {shown}?"), detail, "Ignore", social::ignore(&whole, true)));
             }
-            Some("Stop ignoring") => game.send(&social::ignore(&whole, false)),
+            Some("Unignore") => game.send(&social::ignore(&whole, false)),
             Some("Report") => self.reports.draft.open = true,
             Some(label) => self.sure = ranks.into_iter().find(|rank| rank.0 == label).map(|rank| rank.1),
             None => {}
@@ -455,7 +470,7 @@ impl Social {
             known.unwrap_or_else(|| format!("Job {id}"))
         };
         let now = look.jobs.iter().find(|job| job.0 == look.job).map_or(0, |job| job.1);
-        ui.line(body.top(24.0), Face::Bold, TEXT, GOLD, &format!("{}, level {now}. Wears {} things.", title(look.job), look.worn), 0.0);
+        ui.line(body.top(24.0), Face::Bold, TEXT, GOLD, &format!("{}, level {now}. Wearing {} items.", title(look.job), look.worn), 0.0);
         let mut jobs: Vec<_> = look.jobs.iter().filter(|job| job.0 != look.job && job.1 > 1).collect();
         jobs.sort_by_key(|job| std::cmp::Reverse(job.1));
         ui.grid("social.jobs", body, jobs.len(), Vec2::new(200.0, 26.0), |ui, i, cell| {
@@ -487,30 +502,30 @@ impl Social {
                         line.left(GAP);
                     }
                 }
-                ui.field("social.why", body.top(ROW), &mut draft.words, "What happened? (you can leave this empty)", social::REPORT_WORDS);
+                ui.field("social.why", body.top(ROW), &mut draft.words, "What happened? (optional)", social::REPORT_WORDS);
                 body.top(GAP);
                 words.push(format!(
-                    "The owner of this server gets your name, the name {name}, your reason, and the last things they wrote to you. They also see your account number. The report is deleted after 90 days. {name} is not told."
+                    "This server's owner will see your name, {name}'s name, your reason and the last messages {name} sent you. They'll also see your account number. The report is deleted after 90 days. {name} won't be told."
                 ));
-                send = ui.button_if(draft.reason.is_some(), foot.right(170.0), "Send the report");
+                send = ui.main_if(draft.reason.is_some(), foot.right(170.0), "Send report");
                 foot.right(GAP);
             }
             (None, None) => {
                 let world = worlds::visiting().map(|place| place.to_string()).unwrap_or_default();
-                let last = self.chat.last_of(guid).map(|text| format!(" The last thing they wrote here: \"{text}\".")).unwrap_or_default();
+                let last = self.chat.last_of(guid).map(|text| format!(" Their last message here: \"{text}\".")).unwrap_or_default();
                 words.extend([
-                    format!("This server takes no reports. Nothing was sent about {name}."),
+                    format!("This server doesn't accept reports. Nothing was sent about {name}."),
                     IGNORE_THEM.into(),
-                    format!("Then tell the person who gave you the join details: the name {name}, the world {world}, when it was and what happened. A picture of the screen helps. Only the owner can mute or ban somebody.{last}"),
+                    format!("Tell the person who gave you the join details instead. Give them the name {name}, the world {world}, when it happened and what happened. A screenshot helps. Only the owner can mute or ban someone.{last}"),
                 ]);
             }
             (None, Some(waited)) => {
                 words.push(if waited < REPORT_S {
                     "Sending your report...".into()
                 } else if waited < REPORT_AGAIN_S {
-                    "The server has not answered yet, so nobody knows whether your report has arrived. Wait a little: when it answers, you are told. If the connection was lost since then, no answer comes.".into()
+                    "The server hasn't confirmed your report yet. Wait a moment and we'll let you know. If you lost the connection, you won't get an answer.".into()
                 } else {
-                    "The server still has not answered, so nobody knows whether your report has arrived. You can go back and send it again.".into()
+                    "The server still hasn't confirmed your report. You can go back and send it again.".into()
                 });
             }
             (Some(answer), _) => {
@@ -518,7 +533,7 @@ impl Social {
                 words.push(IGNORE_THEM.into());
             }
         }
-        words.push("If somebody asks where you live, for pictures, or to meet you: leave this world and tell an adult you trust.".into());
+        words.push("If someone asks where you live, wants pictures or wants to meet you, leave this world and tell an adult you trust.".into());
         let wide = body.size().x - 8.0;
         let high = words.iter().map(|text| ui.measure(wide, text) + GAP).sum();
         ui.scroll("social.report", body, high, |ui, mut content| {
@@ -602,7 +617,7 @@ impl Feature for Social {
                 let known = person.map(|person| person.actor.name.clone());
                 let name = if name.is_empty() { known.unwrap_or_default() } else { name.clone() };
                 if player && visiting {
-                    let name = if name.is_empty() { "Somebody".into() } else { name };
+                    let name = if name.is_empty() { "Someone".into() } else { name };
                     self.hear(game, News::Line { channel: Channel::Say, from: *speaker, name, to: String::new(), text: text.clone() });
                 } else {
                     let (name, text) = (star(&name), star(text));
@@ -652,9 +667,14 @@ impl Feature for Social {
         }
     }
 
-    fn action(&self, game: &Game) -> Option<String> {
+    fn action(&self, game: &Game) -> Option<Action> {
         let person = game.desk.selected.and_then(|guid| game.person(guid))?;
-        (person.actor.kind == ActorKind::Player && worlds::visiting().is_some()).then(|| "MEET".into())
+        (person.actor.kind == ActorKind::Player && worlds::visiting().is_some()).then(|| Action {
+            word: "Meet".into(),
+            icon: Some(Icon::file("icon_ui_friends_64.dds")),
+            name: person.actor.shown(),
+            who: Some(person.actor.guid),
+        })
     }
 
     fn act(&mut self, game: &mut Game) -> bool {
@@ -668,25 +688,23 @@ impl Feature for Social {
     }
 
     fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
-        if worlds::visiting().is_none() {
-            return;
+        // In the own world both lead to playing with others.
+        let visits = worlds::visiting().is_some();
+        if game.desk.calm() || visits && game.desk.bars() && self.chat.unread > 0 {
+            let place = ui.corner(1);
+            if ui.touch(place, "Chat", |ui, _| ui.icon(place.shrink(1.0), &Icon::file(BUBBLE))) {
+                game.open(if visits { "chat" } else { "main" });
+            }
+            if self.chat.unread > 0 {
+                classic::news(ui, place, self.chat.unread);
+            }
         }
-        let label = if self.chat.unread > 0 { format!("Chat {}", self.chat.unread.min(99)) } else { "Chat".into() };
-        let place = ui.slot(Edge::TopRight, chat::BUTTON);
-        if ui.button(place, &label) {
-            game.open("chat");
+        if game.desk.calm() && ui.dock(Spot::Friends, "Friends", (Socket::Bare, Some(&Icon::file(PEOPLE))), (0, 0.0)) {
+            game.open(if visits { "friends" } else { "main" });
         }
         if self.questions.len() > 0 {
             let wide = ui.safe().size().x.min(460.0);
-            // Under the buttons of a narrow screen.
-            let mut place = ui.slot(Edge::Top, Vec2::new(wide, 2.0 * ROW + 3.0 * GAP));
-            if ui.safe().size().x < 860.0 {
-                place = Rect::new(place.min + Vec2::new(0.0, ROW + GAP), place.size());
-            } else {
-                // Beside the corner, whose buttons and map take up to a third of the width (`Ui::slot`).
-                let over = place.max.x + GAP - (ui.safe().max.x - ui.safe().size().x * 0.34);
-                place = Rect::new(place.min - Vec2::new(over.max(0.0), 0.0), place.size());
-            }
+            let place = ui.slot(Edge::Top, Vec2::new(wide, 2.0 * ROW + 3.0 * GAP));
             self.questions.over_world(game, ui, place);
         }
     }
@@ -730,7 +748,7 @@ impl Feature for Social {
     }
 
     fn menu(&self) -> Option<Entry> {
-        let icon = Icon::file("icon_ui_friends_64.dds");
+        let icon = Icon::file(PEOPLE);
         Some(Entry { label: "Play with others", icon, screen: "main" })
     }
 }

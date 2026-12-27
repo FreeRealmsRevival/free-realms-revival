@@ -7,6 +7,7 @@ pub struct Fetch {
     fetcher: Fetcher,
     folder: CString,
     lacks: CString,
+    reason: CString,
 }
 
 /// [`crate::Status`] in C: `phase` and `problem` are the numbers of the Rust names.
@@ -29,7 +30,7 @@ pub unsafe extern "C" fn fr_fetch_new(folder: *const c_char) -> *mut Fetch {
     // SAFETY: the caller's promise.
     let folder = unsafe { CStr::from_ptr(folder) }.to_string_lossy();
     match Fetcher::new(folder.as_ref().as_ref()) {
-        Ok(fetcher) => Box::into_raw(Box::new(Fetch { fetcher, folder: CString::default(), lacks: CString::default() })),
+        Ok(fetcher) => Box::into_raw(Box::new(Fetch { fetcher, folder: CString::default(), lacks: CString::default(), reason: CString::default() })),
         Err(error) => {
             log::error!("download: {error}");
             std::ptr::null_mut()
@@ -147,6 +148,35 @@ pub unsafe extern "C" fn fr_fetch_pause(fetch: *mut Fetch) {
     // SAFETY: the caller's promise.
     if let Some(fetch) = unsafe { fetch.as_mut() } {
         fetch.fetcher.pause();
+    }
+}
+
+/// Try again now instead of after a pause: the app is back on the screen, or the player asks for it.
+///
+/// # Safety
+/// `fetch` came from [`fr_fetch_new`].
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fr_fetch_hurry(fetch: *const Fetch) {
+    // SAFETY: the caller's promise.
+    if let Some(fetch) = unsafe { fetch.as_ref() } {
+        fetch.fetcher.hurry();
+    }
+}
+
+/// Which host did not give what, in a few words, or null. The text lives until the next call.
+///
+/// # Safety
+/// `fetch` came from [`fr_fetch_new`].
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fr_fetch_reason(fetch: *mut Fetch) -> *const c_char {
+    // SAFETY: the caller's promise.
+    let Some(fetch) = (unsafe { fetch.as_mut() }) else { return std::ptr::null() };
+    match fetch.fetcher.reason().and_then(|text| CString::new(text).ok()) {
+        Some(text) => {
+            fetch.reason = text;
+            fetch.reason.as_ptr()
+        }
+        None => std::ptr::null(),
     }
 }
 

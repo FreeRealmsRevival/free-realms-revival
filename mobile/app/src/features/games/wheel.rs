@@ -187,7 +187,7 @@ impl Wheel {
         let title = self.faces.get(self.shown).map(|face| name(face.name)).filter(|name| !name.is_empty());
         let mut body = ui.window(title.as_deref().unwrap_or("Daily Wheel"), Vec2::new(760.0, 520.0));
         let Some(face) = self.faces.get(self.shown).cloned() else {
-            return ui.line(body, Face::Body, TEXT, FAINT, "The wheel is coming...", 0.5);
+            return ui.line(body, Face::Body, TEXT, FAINT, "Getting the wheel...", 0.5);
         };
         let round = body.left(body.size().y.min(body.size().x * 0.6));
         body.left(GAP * 2.0);
@@ -199,7 +199,7 @@ impl Wheel {
             ui.icon(body.top(90.0), &Icon::Set(prize.icon));
             let what = if prize.count > 1 { format!("{} x {}", prize.count, name(prize.name)) } else { name(prize.name) };
             ui.line(body.top(28.0), Face::Bold, 17.0, WHITE, &what, 0.5);
-            if ui.button(body.bottom(ROW), "Hooray!") {
+            if ui.main(body.bottom(ROW), "Hooray!") {
                 (self.prize, self.state) = (None, State::Ready);
             }
             ui.paragraph(body, FAINT, &name(prize.about));
@@ -209,7 +209,7 @@ impl Wheel {
             1 => "1 spin left".into(),
             more => format!("{more} spins left"),
         };
-        ui.line(body.top(28.0), Face::Bold, 17.0, GOLD, &left, 0.0);
+        ui.line(body.top(28.0), Face::Title, 18.0, GOLD, &left, 0.0);
         let spin = body.bottom(ROW * 1.3);
         body.bottom(GAP);
         if self.faces.len() > 1 {
@@ -224,7 +224,7 @@ impl Wheel {
         }
         ui.paragraph(body, WHITE, &name(face.about));
         let ready = self.state == State::Ready && face.spins > 0;
-        if ui.button_if(ready, spin, if busy { "..." } else { "Spin!" })
+        if ui.main_if(ready, spin, if busy { "..." } else { "Spin!" })
             && let Some(run) = self.run
         {
             self.state = State::Asked;

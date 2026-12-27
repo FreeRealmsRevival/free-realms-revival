@@ -65,12 +65,17 @@ pub struct Listener {
 pub struct Volumes {
     pub music: f32,
     pub effects: f32,
+    /// How loud people's talking noises are, see [`Sounds::talk`]; at 0 there are none.
+    pub talking: f32,
 }
+
+/// (R) The late client's table has these noises at volume 0. This is ours: well under the other sounds.
+pub const TALKING: f32 = 0.35;
 
 impl Default for Volumes {
     /// The client's own.
     fn default() -> Self {
-        Self { music: 0.75, effects: 1.0 }
+        Self { music: 0.75, effects: 1.0, talking: TALKING }
     }
 }
 
@@ -236,6 +241,38 @@ impl Sounds {
     pub(crate) fn play_by(&mut self, by: By, id: u32, at: At) -> Option<Handle> {
         let sound = self.tables.sounds.get(&id)?.clone();
         self.start(by, sound, at, None)
+    }
+
+    /// Somebody starts to speak: the pop of a speech bubble, and the first noise of their own talking animation
+    /// that the player's files have. Many have none.
+    pub fn talk(&mut self, sounds: Option<&ActorSounds>) {
+        /// (R) The pop is a very quiet file: so much louder it is about as loud as the click of a button.
+        const POP: f32 = 12.0;
+        let loud = self.volumes.talking;
+        if loud <= 0.0 {
+            return;
+        }
+        let pop = self.tables.named("UI_BubbleAppear").and_then(|id| self.tables.sounds.get(&id).cloned());
+        self.say(pop, loud * POP);
+        let Some(moments) = sounds.and_then(|sounds| sounds.animations.get("emo_talk_basic")) else { return };
+        let noise = moments.iter().find_map(|moment| {
+            let What::Sound(id) = moment.what else { return None };
+            let sound = sounds?.own.get(&id).or_else(|| self.tables.sounds.get(&id))?;
+            let mut files = sound.files.clone();
+            files.retain(|file| !file.name.eq_ignore_ascii_case("Silence.mp3") && self.packs.contains(&file.name));
+            (!files.is_empty() && !sound.endless()).then(|| Arc::new(Sound { files, ..(**sound).clone() }))
+        });
+        self.say(noise, loud);
+    }
+
+    /// Play it so loud, whatever the table says: close by, wherever the camera went.
+    fn say(&mut self, sound: Option<Arc<Sound>>, loud: f32) {
+        let Some(sound) = sound else { return };
+        let sound = Arc::new(Sound { placed: false, hours: None, ..(*sound).clone() });
+        let handle = self.start(By::App, sound, At::Everywhere, None);
+        for playing in self.playing.iter_mut().filter(|playing| Some(playing.handle) == handle) {
+            playing.volume = loud;
+        }
     }
 
     /// The same by name, as the interface calls its sounds.
@@ -578,7 +615,7 @@ impl Sounds {
             let now = !p.sound.endless() || self.day.holds(p.sound.hours, self.hour);
             let goal = if now { p.goal } else { 0.0 };
             let step = p.pace * dt;
-            p.level += (goal - p.level).clamp(-step, step);
+            p.level += (goal - p.level).max(-step).min(step);
             if p.level <= 0.0 && p.goal <= 0.0 {
                 p.voice.iter().for_each(|voice| voice.stop.store(true, Relaxed));
                 return false;

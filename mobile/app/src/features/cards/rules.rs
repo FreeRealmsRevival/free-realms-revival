@@ -590,66 +590,66 @@ impl Duel {
         when(self.stage != Stage::Over, "The duel is over.")?;
         let mine = &self.sides[side];
         if let Some(ask) = &self.ask {
-            let Act::Choose(choice) = act else { return Err("First choose a card.") };
+            let Act::Choose(choice) = act else { return Err("Pick a card first.") };
             when(ask.side == side, "Your opponent is choosing.")?;
             return match choice {
-                Some(id) => when(ask.from.contains(&id), "Choose one of the marked cards."),
-                None => when(ask.optional, "You have to choose one."),
+                Some(id) => when(ask.from.contains(&id), "Pick one of the highlighted cards."),
+                None => when(ask.optional, "You have to pick one."),
             };
         }
         if self.stage == Stage::Hands {
-            when(matches!(act, Act::Keep | Act::Redraw), "First keep or change your hand.")?;
-            return when(!self.kept[side], "You have your hand.");
+            when(matches!(act, Act::Keep | Act::Redraw), "Keep or redraw your hand first.")?;
+            return when(!self.kept[side], "You already have your hand.");
         }
         if let Some(battle) = &self.battle {
-            when(battle.next == side, "It is your opponent's word.")?;
+            when(battle.next == side, "Your opponent is deciding.")?;
             if battle.shown {
-                return when(act == Act::Settle, "The battle is being decided.");
+                return when(act == Act::Settle, "The battle is still going.");
             }
             return match act {
                 Act::Pass => Ok(()),
                 Act::Trick(id) => {
-                    let known = when(mine.hand.contains(&id), "That card is not in your hand.").map(|()| self.known(id))?;
-                    when(known.card.kind == Kind::Trick, "Only tricks can be played in a battle.")?;
-                    when(!battle.no_tricks, "No more tricks can be played in this battle.")?;
+                    let known = when(mine.hand.contains(&id), "That card isn't in your hand.").map(|()| self.known(id))?;
+                    when(known.card.kind == Kind::Trick, "You can only play tricks in a battle.")?;
+                    when(!battle.no_tricks, "You can't play any more tricks in this battle.")?;
                     let source = id;
                     let fits = |who: &Who| self.fighter(side).is_some_and(|id| self.meant(who, source, id));
-                    when(known.needs.is_empty() || known.needs.iter().any(fits), "This trick does not fit your creature.")?;
-                    when(known.card.cost <= battle.stars[side], "You do not have enough stars.")
+                    when(known.needs.is_empty() || known.needs.iter().any(fits), "This trick doesn't work with your creature.")?;
+                    when(known.card.cost <= battle.stars[side], "You don't have enough stars.")
                 }
                 Act::Use(id, at) => self.may_use(side, id, at, Some(battle.stars[side])),
                 _ => Err("Finish the battle first."),
             };
         }
-        when(self.active == side, "It is your opponent's turn.")?;
+        when(self.active == side, "It's your opponent's turn.")?;
         match act {
-            Act::Go => when(self.stage == Stage::Set, "Your creatures are on their way already."),
+            Act::Go => when(self.stage == Stage::Set, "Your creatures are already on the move."),
             Act::End => Ok(()),
             Act::Place(id) => {
-                when(mine.hand.contains(&id), "That card is not in your hand.")?;
-                when(self.stage == Stage::Set, "Cards go into the inventory before your creatures act.")?;
-                when(!mine.placed, "One card a turn goes into the inventory.")
+                when(mine.hand.contains(&id), "That card isn't in your hand.")?;
+                when(self.stage == Stage::Set, "You can only add to your inventory before your creatures act.")?;
+                when(!mine.placed, "You can only add one card to your inventory each turn.")
             }
             Act::Play(id, column) => {
-                when(mine.hand.contains(&id) && column < COLUMNS, "That card is not in your hand.")?;
+                when(mine.hand.contains(&id) && column < COLUMNS, "That card isn't in your hand.")?;
                 let card = &self.known(id).card;
-                when(card.kind == Kind::Creature, "Only creatures stand in a column.")?;
-                when(self.stage == Stage::Set, "Creatures are played before the others act.")?;
-                when(self.cost(id, column) <= mine.coins, "You do not have enough coins.")?;
-                when(!self.twin(id, column), "This hero is in play already.")
+                when(card.kind == Kind::Creature, "Only creatures can go in a column.")?;
+                when(self.stage == Stage::Set, "Play creatures before the others act.")?;
+                when(self.cost(id, column) <= mine.coins, "You don't have enough coins.")?;
+                when(!self.twin(id, column), "This hero is already in play.")
             }
             Act::Use(id, at) => {
-                when(self.stage == Stage::Set, "Actions are used before your creatures act.")?;
+                when(self.stage == Stage::Set, "Use actions before your creatures act.")?;
                 self.may_use(side, id, at, None)
             }
             Act::Hunt(column) | Act::Attack(column) => {
-                let id = mine.field.get(column).copied().flatten().ok_or("Nobody stands there.")?;
-                when(self.is(id, State::Ready), "This creature is zapped. It gets ready in your next turn.")?;
+                let id = mine.field.get(column).copied().flatten().ok_or("There's no one there.")?;
+                when(self.is(id, State::Ready), "This creature is zapped. It'll be ready next turn.")?;
                 if matches!(act, Act::Hunt(_)) {
-                    return when(self.hunts_past(id), "Somebody stands in the way.");
+                    return when(self.hunts_past(id), "Someone is in the way.");
                 }
-                when(self.guard(id).is_some(), "Nobody is there to attack.")?;
-                when(self.target(id).is_some(), "A card keeps this creature from attacking.")
+                when(self.guard(id).is_some(), "There's no one there to attack.")?;
+                when(self.target(id).is_some(), "A card is stopping this creature from attacking.")
             }
             _ => Err("Not now."),
         }
@@ -666,23 +666,23 @@ impl Duel {
     /// `stars`: in a battle, and how many there are.
     fn may_use(&self, side: usize, id: Id, at: usize, stars: Option<i32>) -> Result<(), Refused> {
         let when = |right: bool, why: Refused| if right { Ok(()) } else { Err(why) };
-        let thing = self.things.get(id).ok_or("There is no such card.")?;
-        when(thing.owner == side && self.in_play().contains(&id), "That card is not in play for you.")?;
-        let ability = thing.known.abilities.get(at).ok_or("It has no such action.")?;
+        let thing = self.things.get(id).ok_or("That card doesn't exist.")?;
+        when(thing.owner == side && self.in_play().contains(&id), "That isn't one of your cards in play.")?;
+        let ability = thing.known.abilities.get(at).ok_or("This card can't do that.")?;
         let (costs, count, have) = match (&ability.when, stars) {
             (When::Spend(count, costs), None) => (costs, *count, self.sides[side].coins),
             (When::Stars(count, costs), Some(stars)) => (costs, *count, stars),
-            (When::Spend(..), Some(_)) => return Err("This action is for your own turn."),
-            _ => return Err("This action is for battles."),
+            (When::Spend(..), Some(_)) => return Err("You can only use this action on your turn."),
+            _ => return Err("You can only use this action in a battle."),
         };
-        when(count <= have, if stars.is_some() { "You do not have enough stars." } else { "You do not have enough coins." })?;
-        when(self.holds(ability, id), "It needs more scored cards in its column.")?;
-        when(ability.only.iter().all(|who| self.there(who, id)), "It has to be in the battle for that.")?;
+        when(count <= have, if stars.is_some() { "You don't have enough stars." } else { "You don't have enough coins." })?;
+        when(self.holds(ability, id), "This needs more scored cards in its column.")?;
+        when(ability.only.iter().all(|who| self.there(who, id)), "This has to be in the battle to do that.")?;
         for cost in costs {
             match cost {
-                Cost::ZapMe => when(self.is(id, State::Ready), "It is zapped.")?,
-                Cost::Discard(count) => when(self.sides[side].hand.len() >= *count as usize, "You have no card to discard.")?,
-                cost => when(self.choices(cost, id, side).is_none_or(|from| from.len() >= cost.count()), "You have nothing to pay it with.")?,
+                Cost::ZapMe => when(self.is(id, State::Ready), "This card is zapped.")?,
+                Cost::Discard(count) => when(self.sides[side].hand.len() >= *count as usize, "You don't have a card to discard.")?,
+                cost => when(self.choices(cost, id, side).is_none_or(|from| from.len() >= cost.count()), "You can't pay for this.")?,
             }
         }
         let nobody = |does: &Do| {
@@ -694,11 +694,11 @@ impl Duel {
             };
             needs && !self.matters(does, id, side)
         };
-        when(!ability.does.iter().any(nobody), "There is nothing it could do now.")?;
+        when(!ability.does.iter().any(nobody), "This can't do anything right now.")?;
         // To act by itself a creature must be ready, unless being zapped is the price.
         let acts = |does: &Do| matches!(does, Do::Hunt(who) | Do::Attack(who) if who.pick == Pick::Me);
         let zaps = costs.contains(&Cost::ZapMe);
-        when(zaps || !ability.does.iter().any(acts) || self.is(id, State::Ready), "It is zapped.")
+        when(zaps || !ability.does.iter().any(acts) || self.is(id, State::Ready), "This card is zapped.")
     }
 
     /// Everything a side may do now.
@@ -1321,8 +1321,8 @@ impl Duel {
                 let from = self.sides[side].hand.clone();
                 if !from.is_empty() {
                     let what = match self.ending {
-                        true => format!("You may keep {MOST_IN_HAND} cards. Which one do you discard?").into(),
-                        false => "Which card do you discard?".into(),
+                        true => format!("You can keep {MOST_IN_HAND} cards. Which one do you want to discard?").into(),
+                        false => "Which card do you want to discard?".into(),
                     };
                     self.ask = Some(Ask { side, from, what, optional: false, job });
                 }
@@ -1340,7 +1340,7 @@ impl Duel {
                 };
                 let from: Vec<Id> = self.sides[side].discard.iter().copied().filter(fits).filter(|id| *id != source).collect();
                 if !from.is_empty() {
-                    self.ask = Some(Ask { side, from, what: "Which card do you take back?".into(), optional: true, job });
+                    self.ask = Some(Ask { side, from, what: "Which card do you want to take back?".into(), optional: true, job });
                 }
             }
             // "If you have more than one empty space, you can choose which one it moves to", says the game's
@@ -1348,14 +1348,14 @@ impl Duel {
             Do::MoveTo(id) => match self.free(*id)[..] {
                 [] => {}
                 [only] => self.do_to(&job, only),
-                _ => self.ask = Some(Ask { side, from: self.free(*id), what: "Where does it move?".into(), optional: false, job }),
+                _ => self.ask = Some(Ask { side, from: self.free(*id), what: "Where should it move?".into(), optional: false, job }),
             },
             Do::TurnResource => {
                 let from: Vec<Id> = self.sides[1 - side].inventory.iter().copied().filter(|id| self.things[*id].open).collect();
                 match from[..] {
                     [] => {}
                     [only] => self.do_to(&job, only),
-                    _ => self.ask = Some(Ask { side, from, what: "Which resource is turned over?".into(), optional: false, job }),
+                    _ => self.ask = Some(Ask { side, from, what: "Which resource gets turned over?".into(), optional: false, job }),
                 }
             }
             Do::Rob(count) if *count > 0 => {
@@ -1364,7 +1364,7 @@ impl Duel {
                 match from[..] {
                     [] => {}
                     [only] => self.do_to(&job, only),
-                    _ => self.ask = Some(Ask { side, from, what: "From which pile is a scored card destroyed?".into(), optional: false, job }),
+                    _ => self.ask = Some(Ask { side, from, what: "Which pile should lose a scored card?".into(), optional: false, job }),
                 }
             }
             Do::TurnMe => self.things[source].open = false,
@@ -1512,20 +1512,20 @@ impl Duel {
 pub(super) fn question(does: &Do) -> &'static str {
     match does {
         Do::Buff { .. } => "Who gets stronger?",
-        Do::Stun(_) => "Who is stunned?",
+        Do::Stun(_) => "Who gets stunned?",
         Do::Ready(_) => "Who gets ready?",
-        Do::Zap(_) => "Who is zapped?",
-        Do::Destroy(_) => "Who is destroyed?",
-        Do::Return(_) => "Who goes back to the hand?",
+        Do::Zap(_) => "Who gets zapped?",
+        Do::Destroy(_) => "Who gets destroyed?",
+        Do::Return(_) => "Who goes back to their owner's hand?",
         Do::Hunt(_) => "Who hunts?",
         Do::Attack(_) => "Who attacks?",
         Do::Move(_) => "Who moves?",
         Do::Choose(_, does) if matches!(does[..], [Do::Ready(_), ..]) => "Who gets ready?",
-        Do::Choose(..) => "Whose strength is added?",
+        Do::Choose(..) => "Whose strength gets added?",
         Do::ChooseResource(_) => "Which resource?",
-        Do::ScoreIt(_) => "Who is scored?",
+        Do::ScoreIt(_) => "Who gets scored?",
         Do::FoeOf(_) => "Whose foe attacks?",
-        Do::Strike(_) => "Who is zapped, to destroy its foe?",
+        Do::Strike(_) => "Who gets zapped to destroy its foe?",
         _ => "Which creature?",
     }
 }

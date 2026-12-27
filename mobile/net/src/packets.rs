@@ -9,6 +9,7 @@ use osfr_tools::{
     startup_world::{NpcAttachment, parse_add_npc},
     world_text::locale_text,
 };
+use std::ops::Range;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Event {
@@ -82,6 +83,45 @@ impl Event {
 /// `None` when there are none or no locale is loaded (`load_names`).
 pub fn text(id: i32) -> Option<String> {
     locale_text(id).map(|text| plain(&text)).filter(|text| !text.is_empty())
+}
+
+/// The same, with the words that the game writes in a colour of their own, such as a name to ask for: ranges of
+/// its letters, without the spaces.
+pub fn marked(id: i32) -> Option<(String, Vec<Range<usize>>)> {
+    let (words, marks) = marks(&locale_text(id)?);
+    (!words.is_empty()).then_some((words, marks))
+}
+
+fn marks(text: &str) -> (String, Vec<Range<usize>>) {
+    // Signs that no text of the game has keep the place of the marks.
+    const FROM: char = '\u{1}';
+    const TO: char = '\u{2}';
+    let mut open = String::new();
+    let mut rest = text;
+    while let Some(at) = rest.find('<') {
+        let (before, tag) = rest.split_at(at);
+        open += before;
+        let name = tag.get(..6).unwrap_or(tag).to_lowercase();
+        if name.starts_with("<font") && tag.split('>').next().is_some_and(|tag| tag.to_lowercase().contains("color")) {
+            open.push(FROM);
+        } else if name.starts_with("</font") {
+            open.push(TO);
+        }
+        open.push('<');
+        rest = &tag[1..];
+    }
+    let (mut words, mut marks, mut letters, mut from) = (String::new(), Vec::new(), 0, None);
+    for letter in plain(&(open + rest)).chars() {
+        match letter {
+            FROM => from = Some(letters),
+            TO => marks.extend(from.take().map(|from| from..letters).filter(|mark| !mark.is_empty())),
+            _ => {
+                letters += usize::from(!letter.is_whitespace());
+                words.push(letter);
+            }
+        }
+    }
+    (words.trim().into(), marks)
 }
 
 /// A text without the notes on its grammar that the names of things have:
@@ -583,6 +623,17 @@ mod tests {
         assert_eq!(plain("&quot;Iron Foot&quot; Ronnie &amp;lt;"), "\"Iron Foot\" Ronnie &lt;");
         assert_eq!(plain("{n}Long Boots{pl=\"Long Boots\"}"), "Long Boots");
         assert_eq!(plain("{n1}Coins{pl=&quot;Coins&quot;} for {you} {pl="), "Coins for {you}");
+    }
+
+    #[test]
+    fn coloured_words_are_found_without_the_spaces() {
+        let said = "My father, <font color='#D9781A'>Lazi</font>, may ask.<br/>Let <FONT COLOR=\"#D9781A\">him know</FONT>.";
+        let (words, found) = marks(said);
+        assert_eq!(words, "My father, Lazi, may ask.\nLet him know.");
+        let letters: Vec<char> = words.chars().filter(|letter| !letter.is_whitespace()).collect();
+        let said = |mark: &Range<usize>| letters[mark.clone()].iter().collect::<String>();
+        assert_eq!(found.iter().map(said).collect::<Vec<_>>(), ["Lazi", "himknow"]);
+        assert_eq!(marks("<b>No</b> <font size='3'>mark</font> <font color"), ("No mark".into(), vec![]));
     }
 
     /// The equipment messages, with the server's own writer of an attachment.

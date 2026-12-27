@@ -155,7 +155,7 @@ impl Feature for Shown {
                 wishes.set_fewer_flashes(!on);
             }
             ui.text(row, WHITE, "Fewer flashes");
-            ui.paragraph(body, FAINT, "Dims bright effects, lets them appear softly and keeps them from repeating quickly.");
+            ui.paragraph(body, FAINT, "Dims bright effects, fades them in and stops them from flashing quickly.");
             return;
         }
         let mut body = ui.window("Test effects", Vec2::new(420.0, 250.0));

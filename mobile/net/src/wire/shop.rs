@@ -138,16 +138,16 @@ impl Receipt {
 fn refusal(result: u32, sold: bool) -> Option<&'static str> {
     Some(match result {
         coin_shop::RESULT_SUCCESS => return None,
-        coin_shop::RESULT_INVALID_ITEM => "The shop does not trade in this.",
-        coin_shop::RESULT_INVALID_QUANTITY => "That many cannot be traded at once.",
-        coin_shop::RESULT_INVALID_MERCHANT => "This shop is closed now.",
-        coin_shop::RESULT_INVALID_TINT => "That colour cannot be had.",
-        coin_shop::RESULT_INSUFFICIENT_COINS => "You do not have enough coins.",
+        coin_shop::RESULT_INVALID_ITEM => "The shop doesn't sell or buy this.",
+        coin_shop::RESULT_INVALID_QUANTITY => "That's too many at once.",
+        coin_shop::RESULT_INVALID_MERCHANT => "This shop is closed.",
+        coin_shop::RESULT_INVALID_TINT => "That color isn't available.",
+        coin_shop::RESULT_INSUFFICIENT_COINS => "You don't have enough coins.",
         coin_shop::RESULT_NOT_A_MEMBER => "Only members can buy this.",
         // What is left once the price is there: the item found no room (`CoinShop::buy_unlimited`).
-        coin_shop::RESULT_SERVICE_UNAVAILABLE if !sold => "Your bag is full, or holds all it can of this.",
-        coin_shop::RESULT_SERVICE_UNAVAILABLE => "The shop does not take this.",
-        _ => "The shop could not do that.",
+        coin_shop::RESULT_SERVICE_UNAVAILABLE if !sold => "Your bag is full, or you can't carry any more of this.",
+        coin_shop::RESULT_SERVICE_UNAVAILABLE => "The shop won't buy this.",
+        _ => "The shop couldn't do that.",
     })
 }
 

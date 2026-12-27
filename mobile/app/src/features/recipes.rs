@@ -1,12 +1,12 @@
 //! The recipe window: what the player can make, and whether the parts are in the bag. It opens at a
 //! crafting station, and from the menu to look things up. The crafting games are the movies'.
-use super::bag::{note, row, side_window, with};
+use super::bag::{note, split, with};
 use crate::{
+    classic::window as old,
     feature::{Entry, Feature, Game},
-    fonts::Face,
-    hud::{GOLD, WHITE},
+    hud::GOLD,
     icons::Icon,
-    ui::{FAINT, GAP, ROW, Ui},
+    ui::{GAP, ROW, Ui},
 };
 use freerealms_net::{
     text,
@@ -75,36 +75,39 @@ impl Feature for Recipes {
     }
 
     fn screen(&mut self, game: &mut Game, _: &'static str, ui: &mut Ui) {
-        let (mut body, _, back) = side_window(ui, "Recipes", self.items.coins);
-        if back {
+        let tab = self.tab;
+        // Each station has the picture of its first recipe.
+        let picture = |station: u32| {
+            let first = self.recipes.0.values().find(|recipe| recipe.station == station);
+            first.map_or(Icon::Image(4096), |recipe| Icon::item(recipe.icon, recipe.tint, 0))
+        };
+        let kinds = STATIONS.map(|(station, name)| (picture(station), name));
+        let (body, mut side, closed) = split(ui, "Recipes", self.items.coins, &kinds, &mut self.tab);
+        if closed {
             game.close(MAIN);
         }
-        let tab = self.tab;
-        ui.tabs(body.top(ROW), &STATIONS.map(|(_, name)| name), &mut self.tab);
         if tab != self.tab {
             self.chosen = None;
         }
-        body.top(GAP);
         let station = STATIONS[self.tab.min(2)].0;
         let rows: Vec<&Recipe> = self.recipes.0.values().filter(|recipe| recipe.station == station).collect();
+        let list = old::sheet(ui, body, "Recipe", "");
+        if self.chosen.is_none() {
+            ui.empty(side, &Icon::Image(4096), "Pick a recipe to see what goes in it.");
+        }
         if rows.is_empty() {
-            return ui.text(body.top(ROW), FAINT, "You have not learned a recipe of this kind yet.");
+            return ui.empty(list, &Icon::Image(4096), "You haven't learned any recipes like this yet.");
         }
         if let Some(recipe) = self.chosen.and_then(|id| self.recipes.0.get(&id)) {
-            let mut side = body.right(body.size().x * 0.5);
-            body.right(GAP);
-            let mut head = side.top(48.0);
-            ui.icon(head.left(48.0), &Icon::item(recipe.icon, recipe.tint, 0));
-            head.left(GAP);
-            ui.line(head, Face::Bold, 16.0, WHITE, &name(recipe.name), 0.0);
+            old::entitled(ui, &mut side, &Icon::item(recipe.icon, recipe.tint, 0), (&name(recipe.name), GOLD), "");
             let here = self.at == Some(recipe.station);
-            if ui.button_if(here && enough(&self.items, recipe), side.bottom(ROW), "Make it") {
+            if old::green(ui, side.bottom(ROW), "Make it", here && enough(&self.items, recipe)) {
                 game.send(&minigame::craft(recipe.id));
                 game.close(MAIN);
             }
             let why = match (here, enough(&self.items, recipe)) {
-                (false, _) => "Go to a station of this kind to make it.",
-                (_, false) => "Some parts are missing.",
+                (false, _) => "Go to the right crafting station to make this.",
+                (_, false) => "You're missing some ingredients.",
                 _ => "",
             };
             if !why.is_empty() {
@@ -114,12 +117,12 @@ impl Feature for Recipes {
             ui.list("recipes.parts", side, recipe.parts.len(), ROW, |ui, i, place| {
                 let part = recipe.parts[i];
                 let have = format!("{} of {}", self.items.owned(part.item), part.count);
-                row(ui, place, Some(&Icon::item(part.icon, part.tint, 0)), &name(part.name), &have);
+                ui.item(place, Some(&Icon::item(part.icon, part.tint, 0)), &name(part.name), &have);
             });
         }
-        ui.list(&format!("recipes.{station}"), body, rows.len(), ROW, |ui, i, place| {
+        ui.list(&format!("recipes.{station}"), list, rows.len(), ROW, |ui, i, place| {
             let right = if enough(&self.items, rows[i]) { "ready" } else { "" };
-            if row(ui, place, Some(&Icon::item(rows[i].icon, rows[i].tint, 0)), &name(rows[i].name), right) {
+            if ui.choice(place, Some(&Icon::item(rows[i].icon, rows[i].tint, 0)), &name(rows[i].name), right, self.chosen == Some(rows[i].id)) {
                 self.chosen = Some(rows[i].id);
             }
         });

@@ -1,14 +1,17 @@
 //! What is heard: the place, everyone in it, and the two volumes the player sets.
 use crate::{
+    classic::{Socket, window::Frame},
     feature::{Entry, Feature, Game},
-    fonts::Face,
     hud::WHITE,
     icons::Icon,
     input::Mode,
-    ui::{GAP, ROW, Ui},
+    ui::{GAP, ROW, Spot, Ui},
 };
+use fr_sound::TALKING;
+use freerealms_net::Event;
 use glam::Vec2;
 
+const GEAR: &str = "img6220800788711159595.dds";
 const SCREEN: &str = "volumes";
 /// (R) What always sounds, such as a fire, is asked about up to here. Few carry farther.
 const EARSHOT: f32 = 60.0;
@@ -23,6 +26,12 @@ pub struct Sound {
 impl Feature for Sound {
     fn name(&self) -> &'static str {
         "sound"
+    }
+
+    fn event(&mut self, game: &mut Game, event: &Event) {
+        if matches!(event, Event::Zone(_)) {
+            game.hear("UI_Area_Symbol");
+        }
     }
 
     /// Last of all features: what they played in this frame begins with it.
@@ -49,13 +58,26 @@ impl Feature for Sound {
     }
 
     fn menu(&self) -> Option<Entry> {
-        Some(Entry { label: "Sound", icon: Icon::file("icon_minigame_music_conducting_128.dds"), screen: SCREEN })
+        Some(Entry { label: "Settings", icon: Icon::file("icon_minigame_music_conducting_128.dds"), screen: SCREEN })
+    }
+
+    fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
+        let gear = Icon::file(GEAR);
+        if game.desk.calm() && ui.dock(Spot::Settings, "Settings", (Socket::Bare, Some(&gear)), (0, 0.0)) {
+            game.open(SCREEN);
+        }
     }
 
     fn screen(&mut self, game: &mut Game, _: &'static str, ui: &mut Ui) {
-        let mut body = ui.window("Sound", Vec2::new(420.0, 240.0));
+        let mut body = ui.window_in(&Frame::Crest(Icon::file(GEAR)), "Settings", Vec2::new(480.0, 370.0));
+        let mut row = body.bottom(ROW);
+        let always = game.input.guide.always();
+        if ui.button(row.right(76.0), if always { "On" } else { "Off" }) {
+            game.input.guide.set_always(!always);
+        }
+        ui.text(row, WHITE, "Always show the stick");
         let Some(mut volumes) = game.cast.sound.volumes() else {
-            ui.paragraph(body, crate::ui::FAINT, "There is no sound here.");
+            ui.paragraph(body, crate::ui::FAINT, "Sound isn't available here.");
             return;
         };
         if game.cast.sound.is_pulled() {
@@ -64,7 +86,7 @@ impl Feature for Sound {
             if ui.button(row.right(130.0), "Turn on") {
                 game.cast.sound.aloud();
             }
-            ui.text(row, WHITE, "Silent since the headphones are out.");
+            ui.text(row, WHITE, "Muted because your headphones were unplugged.");
         }
         let before = volumes;
         for (label, volume) in [("Music", &mut volumes.music), ("Sounds", &mut volumes.effects)] {
@@ -72,10 +94,9 @@ impl Feature for Sound {
             body.top(GAP);
             ui.text(row.left(80.0), WHITE, label);
             for (place, sign, step) in [(row.left(ROW), "-", -0.1), (row.right(ROW), "+", 0.1)] {
-                if ui.tile(place, None, 0, false, &format!("{label} {sign}")) {
+                if ui.button(place, sign) {
                     *volume += step;
                 }
-                ui.line(place, Face::Bold, 22.0, WHITE, sign, 0.5);
             }
             let bar = row.shrink(GAP);
             if let Some(drag) = ui.drag(bar) {
@@ -85,6 +106,11 @@ impl Feature for Sound {
             *volume = ((*volume * 20.0).round() / 20.0).clamp(0.0, 1.0);
             ui.bar(bar, *volume, [0.25, 0.6, 0.9, 1.0], &format!("{:.0}%", *volume * 100.0));
         }
+        let mut row = body.top(ROW);
+        if ui.button(row.right(76.0), if volumes.talking > 0.0 { "On" } else { "Off" }) {
+            volumes.talking = if volumes.talking > 0.0 { 0.0 } else { TALKING };
+        }
+        ui.text(row, WHITE, "Talking sounds");
         if volumes != before {
             game.cast.sound.set_volumes(volumes);
             game.cast.sound.aloud();

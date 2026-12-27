@@ -3,9 +3,10 @@
 use crate::{Plan, plan::Chunk, release, sha256};
 use std::{
     path::Path,
-    sync::atomic::AtomicBool,
-    time::Duration,
+    sync::atomic::{AtomicBool, AtomicU32, Ordering},
 };
+#[cfg(target_vendor = "apple")]
+use std::time::Duration;
 
 /// At most this many at once, to one host or to both.
 pub const CONNECTIONS: usize = 3;
@@ -14,6 +15,7 @@ pub const AGENT: &str = "FreeRealmsRevival-phone/1";
 
 /// The launcher's sources (`patch/r2.rs` and `release.rs` there). Both are HTTPS only.
 const CLIENT: &str = "https://pub-f0b656c4b01b48439bebf20f98ac0e83.r2.dev/client/v1/chunks";
+const CLIENT_HOST: &str = "pub-f0b656c4b01b48439bebf20f98ac0e83.r2.dev";
 const RELEASES: &str = "https://github.com/Thomasc33/free-realms-revival/releases/download";
 /// Files this project did not change stay in the upstream project's releases. Our signed list
 /// vouches for them.
@@ -93,12 +95,74 @@ pub enum Fault {
     Offline,
     /// It has one, but the player did not allow it: mobile data, a hotspot or low data mode.
     NotAllowed,
-    /// The host does not answer, or not with the file. Seconds to wait if it named them.
-    Host(Option<u64>),
+    /// The host does not answer, or not with the file.
+    Host(Miss),
     /// What came is not what was asked for.
     Damaged,
     Stopped,
 }
+
+/// Why a host gave no file.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Miss {
+    pub why: Why,
+    pub host: &'static str,
+    /// Seconds to wait, if it named them.
+    pub after: Option<u64>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Why {
+    Silent,
+    /// Its name has no address: no internet behind the network, or something that filters names.
+    Name,
+    /// It cannot be reached, or the connection broke; the system's number for it.
+    Connection(i64),
+    /// The connection is not safe: another certificate or clock than it should be.
+    Unsafe(i64),
+    /// It answered, but with this instead of the file.
+    Status(u16),
+    /// The answer ended early.
+    Cut,
+    /// The system would not even ask.
+    System,
+}
+
+impl Miss {
+    pub fn new(why: Why, url: &str) -> Self {
+        let name = url.split("://").nth(1).and_then(|rest| rest.split(['/', ':', '?']).next()).unwrap_or_default();
+        let host = [CLIENT_HOST].iter().chain(&GITHUB).find(|host| host.eq_ignore_ascii_case(name)).copied();
+        Self { why, host: host.unwrap_or("test server"), after: None }
+    }
+}
+
+/// For the log, and in small on the screen, where a player's screenshot shows it.
+impl std::fmt::Display for Miss {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{}: ", self.host)?;
+        match self.why {
+            Why::Silent => write!(f, "no response"),
+            Why::Name => write!(f, "name not found"),
+            Why::Connection(code) => write!(f, "connection failed ({code})"),
+            Why::Unsafe(code) => write!(f, "secure connection failed ({code})"),
+            Why::Status(status) => write!(f, "HTTP {status}"),
+            Why::Cut => write!(f, "connection lost"),
+            Why::System => write!(f, "request not sent"),
+        }
+    }
+}
+
+/// Counts the networks that the device was on. Another one makes another try worth it at once.
+static NETWORKS: AtomicU32 = AtomicU32::new(0);
+
+/// The same, with how often the app itself was in a hurry ([`Ask::hurried`]).
+pub fn changes(hurried: &AtomicU32) -> u32 {
+    NETWORKS.load(Ordering::Relaxed).wrapping_add(hurried.load(Ordering::Relaxed))
+}
+
+/// (R) A connection that is silent this long after such a change was probably on the network of before.
+#[cfg(target_vendor = "apple")]
+const STALE: Duration = Duration::from_secs(3);
 
 pub struct Head {
     pub status: u16,
@@ -117,6 +181,8 @@ pub struct Ask<'a> {
     pub size: Option<u64>,
     pub limit: u64,
     pub mobile_data: bool,
+    /// A silent connection is given up sooner after this has grown.
+    pub hurried: &'a AtomicU32,
     /// Either ends the transfer.
     pub stop: [&'a AtomicBool; 2],
 }
@@ -132,7 +198,7 @@ fn may_visit(url: &str, hosts: &[&str]) -> bool {
 pub fn get<E: From<Fault>>(ask: &Ask, mut take: impl FnMut(u64, &[u8]) -> Result<(), E>) -> Result<(), E> {
     let hosts: &[&str] = if ask.url.starts_with("https://github.com/") { &GITHUB } else { &[] };
     if !ask.url.starts_with("https://") && !local(ask.url) {
-        return Err(Fault::Host(None).into());
+        return Err(Fault::Host(Miss::new(Why::System, ask.url)).into());
     }
     let mut url = ask.url.to_owned();
     let mut hops = 0;
@@ -149,7 +215,7 @@ pub fn get<E: From<Fault>>(ask: &Ask, mut take: impl FnMut(u64, &[u8]) -> Result
         (200, _) => 0,
         (206, Some(size)) if head.range == Some(format!("bytes {}-{}/{size}", ask.from, size - 1)) => ask.from,
         (206, _) => return Err(Fault::Damaged.into()),
-        _ => return Err(Fault::Host(head.retry_after).into()),
+        (status, _) => return Err(Fault::Host(Miss { after: head.retry_after, ..Miss::new(Why::Status(status), &url) }).into()),
     };
     let limit = ask.size.unwrap_or(ask.limit).min(ask.limit);
     if head.length.is_some_and(|length| length > limit - at || ask.size.is_some_and(|size| length != size - at)) {
@@ -159,7 +225,7 @@ pub fn get<E: From<Fault>>(ask: &Ask, mut take: impl FnMut(u64, &[u8]) -> Result
     let mut buffer = vec![0; 1 << 16];
     loop {
         let bytes = match answer.read(ask, &mut buffer)? {
-            0 if end.is_some_and(|end| end != at) => return Err(Fault::Host(None).into()),
+            0 if end.is_some_and(|end| end != at) => return Err(Fault::Host(Miss::new(Why::Cut, &url)).into()),
             0 => return Ok(()),
             n => &buffer[..n],
         };
@@ -171,22 +237,35 @@ pub fn get<E: From<Fault>>(ask: &Ask, mut take: impl FnMut(u64, &[u8]) -> Result
     }
 }
 
-/// Fetch one chunk of the client into memory, checked and unpacked. `seen` hears how much of it is here.
+/// Fetch one chunk of the client into memory, checked and unpacked. `begun` is what an earlier try brought of it, and
+/// after a broken connection what this one did. `seen` hears how much of it is here.
 pub fn chunk(
     sources: &Sources,
     chunk: &Chunk,
+    begun: &mut Vec<u8>,
     mobile_data: bool,
+    hurried: &AtomicU32,
     stop: [&AtomicBool; 2],
     mut seen: impl FnMut(u64),
 ) -> Result<Vec<u8>, Fault> {
     let url = format!("{}/{}", sources.client, chunk.key);
-    let ask = Ask { url: &url, from: 0, size: Some(chunk.wire), limit: chunk.wire, mobile_data, stop };
-    let mut body = Vec::with_capacity(chunk.wire as usize);
-    get(&ask, |_, new| {
-        body.extend_from_slice(new);
-        seen(body.len() as u64);
-        Ok::<(), Fault>(())
-    })?;
+    let from = begun.len() as u64;
+    let ask = Ask { url: &url, from, size: Some(chunk.wire), limit: chunk.wire, mobile_data, hurried, stop };
+    begun.reserve_exact((chunk.wire - from) as usize);
+    // Broken off after its last byte, nothing is left to ask for.
+    let got = if from == chunk.wire {
+        Ok(())
+    } else {
+        get(&ask, |place, new| {
+            begun.truncate(place as usize);
+            begun.extend_from_slice(new);
+            seen(begun.len() as u64);
+            Ok(())
+        })
+    };
+    // Nothing goes on from damaged bytes.
+    let mut body = if matches!(got, Ok(()) | Err(Fault::Damaged)) { std::mem::take(begun) } else { Vec::new() };
+    got?;
     if sha256(&body) != chunk.key {
         return Err(Fault::Damaged);
     }
@@ -225,7 +304,7 @@ mod apple {
         ptr::NonNull,
         sync::{
             Once,
-            atomic::{AtomicU8, Ordering::Relaxed},
+            atomic::{AtomicPtr, AtomicU8, Ordering::Relaxed},
         },
         time::Instant,
     };
@@ -276,6 +355,9 @@ mod apple {
         fn nw_path_monitor_set_queue(monitor: *mut c_void, queue: *mut c_void);
         fn nw_path_monitor_set_update_handler(monitor: *mut c_void, handler: &DynBlock<dyn Fn(*mut c_void)>);
         fn nw_path_monitor_start(monitor: *mut c_void);
+        fn nw_path_is_equal(path: *mut c_void, other: *mut c_void) -> bool;
+        fn nw_retain(object: *mut c_void) -> *mut c_void;
+        fn nw_release(object: *mut c_void);
         fn nw_path_get_status(path: *mut c_void) -> u32;
         fn nw_path_is_expensive(path: *mut c_void) -> bool;
         fn nw_path_is_constrained(path: *mut c_void) -> bool;
@@ -284,6 +366,7 @@ mod apple {
 
     /// The network as the system last described it: not yet, none, any, or one that may cost money.
     static NETWORK: AtomicU8 = AtomicU8::new(0);
+    static PATH: AtomicPtr<c_void> = AtomicPtr::new(std::ptr::null_mut());
 
     /// Whether the network is there and allowed.
     fn network(mobile_data: bool) -> Result<(), Fault> {
@@ -295,6 +378,18 @@ mod apple {
                     unsafe { (nw_path_get_status(path), nw_path_is_expensive(path) || nw_path_is_constrained(path)) };
                 const UNSATISFIED: u32 = 2;
                 NETWORK.store(if status == UNSATISFIED { 1 } else { 2 + u8::from(dear) }, Relaxed);
+                // The system tells the same path more than once. The first one is no change.
+                // SAFETY: a path that is kept here is retained for it, and released when another takes its place.
+                unsafe {
+                    let before = PATH.swap(nw_retain(path), Relaxed);
+                    if !before.is_null() {
+                        if !nw_path_is_equal(before, path) {
+                            log::info!("download: the network is another one");
+                            NETWORKS.fetch_add(1, Relaxed);
+                        }
+                        nw_release(before);
+                    }
+                }
             });
             // SAFETY: the monitor is never freed, and it keeps the block.
             unsafe {
@@ -319,6 +414,9 @@ mod apple {
     pub struct Answer {
         stream: CFRetained<CFReadStream>,
         since: Instant,
+        /// [`changes`] when it began.
+        changes: u32,
+        url: String,
     }
 
     impl Drop for Answer {
@@ -332,13 +430,14 @@ mod apple {
             if !local(url) {
                 network(ask.mobile_data)?;
             }
-            let url = CFURL::from_string(None, &CFString::from_str(url), None).ok_or(Fault::Host(None))?;
+            let (address, none) = (url, Fault::Host(Miss::new(Why::System, url)));
+            let url = CFURL::from_string(None, &CFString::from_str(url), None).ok_or(none)?;
             // SAFETY: all arguments are what the functions name, and what they create is ours.
             let request = unsafe {
                 CFHTTPMessageCreateRequest(std::ptr::null(), &CFString::from_str("GET"), &url, kCFHTTPVersion1_1)
                     .map(|request| CFRetained::from_raw(request))
             }
-            .ok_or(Fault::Host(None))?;
+            .ok_or(none)?;
             let set = |name: &str, value: &str| {
                 // SAFETY: as above.
                 unsafe {
@@ -358,7 +457,7 @@ mod apple {
             let stream = unsafe {
                 CFReadStreamCreateForHTTPRequest(std::ptr::null(), &request).map(|stream| CFRetained::from_raw(stream))
             }
-            .ok_or(Fault::Host(None))?;
+            .ok_or(none)?;
             // The path may change after the look above, so the stream itself is bound as well.
             // SAFETY: constants of the system, each with a value of the type it asks for.
             let bound = unsafe {
@@ -373,12 +472,12 @@ mod apple {
             };
             if !bound {
                 log::error!("download: the system does not keep the transfer off mobile data");
-                return Err(Fault::Host(None));
+                return Err(none);
             }
             // SAFETY: a constant of the system.
             stream.schedule_with_run_loop(CFRunLoop::current().as_deref(), unsafe { kCFRunLoopDefaultMode });
             stream.open();
-            Ok(Self { stream, since: Instant::now() })
+            Ok(Self { stream, since: Instant::now(), changes: changes(ask.hurried), url: address.into() })
         }
 
         /// How much has arrived on this connection, once there is one.
@@ -414,9 +513,9 @@ mod apple {
                     CFStreamStatus::Error => return Err(self.fault(ask)),
                     _ => {}
                 }
-                if quiet.elapsed() > SILENCE || self.since.elapsed() > LONGEST {
-                    log::warn!("download: the host is silent or too slow");
-                    return Err(Fault::Host(None));
+                let silence = if self.changes == changes(ask.hurried) { SILENCE } else { STALE };
+                if quiet.elapsed() > silence || self.since.elapsed() > LONGEST {
+                    return Err(network(ask.mobile_data).err().unwrap_or(self.miss(Why::Silent)));
                 }
                 if let Some(now) = self.received() {
                     if now - *before.get_or_insert(now) <= UNSEEN {
@@ -435,18 +534,37 @@ mod apple {
         }
 
         fn fault(&self, ask: &Ask) -> Fault {
+            let mut why = Why::Cut;
             if let Some(error) = self.stream.copy_error() {
                 let domain = error.domain().map(|domain| domain.to_string()).unwrap_or_default();
-                log::warn!("download: error {} of {domain}", error.code());
+                let code = error.code() as i64;
+                log::warn!("download: error {code} of {domain}");
+                // The numbers of <CFNetwork/CFNetworkErrors.h> and <Security/SecureTransport.h>. The first one says
+                // that a name was not found; streams tell it with either domain.
+                why = match (domain.as_str(), code) {
+                    ("kCFErrorDomainCFNetwork", 1 | 2 | -1003 | -1006) | ("kCFStreamErrorDomainNetDB", _) => Why::Name,
+                    ("kCFErrorDomainCFNetwork", -1206..=-1200) | ("NSOSStatusErrorDomain", -9899..=-9800) => Why::Unsafe(code),
+                    _ => Why::Connection(code),
+                };
             }
             // The connection may have gone with the network.
-            network(ask.mobile_data).err().unwrap_or(Fault::Host(None))
+            network(ask.mobile_data).err().unwrap_or(self.miss(why))
+        }
+
+        fn miss(&self, why: Why) -> Fault {
+            Fault::Host(Miss::new(why, &self.url))
         }
 
         pub fn head(&mut self, ask: &Ask) -> Result<Head, Fault> {
             self.wait(ask)?;
             // SAFETY: a constant of the system.
-            let head = self.stream.property(unsafe { kCFStreamPropertyHTTPResponseHeader }).ok_or(Fault::Host(None))?;
+            let Some(head) = self.stream.property(unsafe { kCFStreamPropertyHTTPResponseHeader }) else {
+                // A failed connection also counts as something to read; only reading it brings the error out.
+                let mut none = [0];
+                // SAFETY: the buffer is ours and has one byte.
+                unsafe { self.stream.read(none.as_mut_ptr(), 1) };
+                return Err(self.fault(ask));
+            };
             let header = |name: &str| {
                 // SAFETY: the property is a message, and the value is ours.
                 let value = unsafe { CFHTTPMessageCopyHeaderFieldValue(&head, &CFString::from_str(name)) }?;
@@ -499,9 +617,9 @@ enum Answer {}
 
 #[cfg(not(any(target_vendor = "apple", target_os = "android")))]
 impl Answer {
-    fn open(_: &str, _: &Ask) -> Result<Self, Fault> {
+    fn open(url: &str, _: &Ask) -> Result<Self, Fault> {
         log::error!("no downloads on this system yet");
-        Err(Fault::Host(None))
+        Err(Fault::Host(Miss::new(Why::System, url)))
     }
     fn head(&mut self, _: &Ask) -> Result<Head, Fault> {
         match *self {}

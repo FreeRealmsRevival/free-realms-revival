@@ -194,7 +194,7 @@ pub struct Person {
     base: String,
     once: Option<String>,
     /// Whether nothing stands between the camera and this actor, and when to look again.
-    clear: bool,
+    pub clear: bool,
     look_again: f32,
     height: f32,
     /// What stands this near to it is its own, such as the walls of a forge.
@@ -247,6 +247,11 @@ impl Person {
 
     fn place(&self) -> Mat4 {
         self.ride.map_or_else(|| stand(self.feet, self.yaw, self.actor.scale), |ride| ride.place)
+    }
+
+    /// Which way it looks, on the ground.
+    pub fn ahead(&self) -> Vec3 {
+        Vec3::new(self.yaw.cos(), 0.0, self.yaw.sin())
     }
 
     /// Glide to a new place over the time since the last step.
@@ -501,6 +506,7 @@ impl Cast {
         let mut person = Person::new(actor, None);
         if let Some(row) = self.tables.models.get(&person.actor.model) {
             person = Person::new(person.actor, Some(row));
+            person.actor.interactable &= !walked_over(&person.actor.name, &row.file);
         }
         // A new look keeps the old body until its files are there.
         if let Some(old) = self.people.remove(&guid) {
@@ -600,11 +606,8 @@ impl Cast {
         named.min_by(|a, b| a.feet.distance(from).total_cmp(&b.feet.distance(from))).map(|p| p.actor.guid)
     }
 
-    /// Whom the action button is for while nobody is chosen: the nearest that answers a click, but no player.
-    pub fn nearest(&self, from: Vec3, reach: f32) -> Option<u64> {
-        let near = self.people.values().filter(|p| p.actor.interactable && p.actor.kind != ActorKind::Player);
-        let near = near.map(|p| (p.feet.distance(from), p.actor.guid)).filter(|(away, _)| *away <= reach);
-        near.min_by(|a, b| a.0.total_cmp(&b.0)).map(|(_, guid)| guid)
+    pub fn people(&self) -> impl Iterator<Item = &Person> {
+        self.people.values()
     }
 
     pub fn len(&self) -> usize {
@@ -646,7 +649,7 @@ impl Cast {
                     }
                     // The old body goes on when there is one.
                     _ if self.own.1.is_some() => {}
-                    Ok(_) => self.fault = Some("The models of your character are missing.".into()),
+                    Ok(_) => self.fault = Some("Your character's models are missing.".into()),
                     Err(error) => self.fault = Some(format!("Your character: {error}")),
                 },
                 Whom::Sitter(number) => self.posed.push((number, body.ok().filter(Character::visible))),
@@ -707,6 +710,10 @@ impl Cast {
 
     /// Everyone near `ears`, and the player there, is heard doing what they do. Without `shown` another
     /// body sits on the ride in the player's place, and the hidden one takes no steps.
+    pub fn speak(&mut self, who: u64) {
+        self.sound.talk(self.people.get(&who).and_then(|person| person.body.as_ref()));
+    }
+
     pub fn make_sounds(&mut self, me: u64, ears: Vec3, shown: bool) {
         /// (R) A voice farther away is not worth asking about.
         const EARSHOT: f32 = 60.0;
@@ -836,6 +843,12 @@ impl Cast {
         let touched = touched.filter_map(|p| touches(p).map(|(away, far)| (p.actor.guid, away, far)));
         meant(touched.filter(|(_, away, _)| *away < FINGER))
     }
+}
+
+/// What an enemy leaves that is the player's once they walk over it: it has no name and answers nothing. Coins and
+/// bags have a name, and can be tapped too.
+fn walked_over(name: &str, file: &str) -> bool {
+    name.is_empty() && file.starts_with("powerup_")
 }
 
 /// Whom a finger means, of those it touches: who, how far from the finger in points (0 is on the body), and

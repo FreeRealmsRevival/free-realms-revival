@@ -93,7 +93,7 @@ struct Ended {
 impl Ended {
     fn title(&self) -> &'static str {
         match self {
-            Self { tie: true, .. } => "Nobody won",
+            Self { tie: true, .. } => "It's a tie",
             Self { won: true, .. } => "You won!",
             _ => "You lost",
         }
@@ -102,19 +102,19 @@ impl Ended {
     /// A prize is only spoken of when the server has paid it.
     fn words(&self) -> String {
         if self.tie {
-            return "The duel took too long, and both of you had the same score. A tie pays no prize.".into();
+            return "The duel ran out of time with a tied score. There's no prize for a tie.".into();
         }
         if !self.won {
-            return "Your opponent won this time. A change of your deck may help.".into();
+            return "Your opponent won this time. Try making some changes to your deck.".into();
         }
         match self.prize {
-            Prize::Unasked => "The line to the game's server broke during this duel, so it does not count and pays no prize.".into(),
-            Prize::Unknown => "The game's server did not answer, so it is not sure that this win was saved. Your coins show it.".into(),
-            Prize::Asked => "Your win is being saved...".into(),
-            Prize::Refused if self.short => "A duel this short pays no prize.".into(),
-            Prize::Refused => "This win could not be saved, so there is no prize for it.".into(),
-            Prize::Paid(_) if self.kind == cards::Kind::Practice => "Well played! Practice pays no prize.".into(),
-            Prize::Paid(0) => "Your win counts, but its coins could not be paid.".into(),
+            Prize::Unasked => "You lost the connection during this duel, so it doesn't count and there's no prize.".into(),
+            Prize::Unknown => "The server didn't respond, so this win may not have been saved. Check your coins to find out.".into(),
+            Prize::Asked => "Saving your win...".into(),
+            Prize::Refused if self.short => "That duel was too short to win a prize.".into(),
+            Prize::Refused => "Couldn't save this win, so there's no prize for it.".into(),
+            Prize::Paid(_) if self.kind == cards::Kind::Practice => "Well played! There are no prizes in practice.".into(),
+            Prize::Paid(0) => "Your win counts, but you didn't get your coins because something went wrong.".into(),
             Prize::Paid(coins) => format!("Your prize: {}.", counted(coins as i32, "coin")),
         }
     }
@@ -182,7 +182,7 @@ impl Hub {
             News::Bought(true) => self.tells = None,
             News::Bought(false) => {
                 self.buying = false;
-                self.tells = Some("You could not buy this. You need more coins, or your collection is full.".into());
+                self.tells = Some("You couldn't buy this. You need more coins, or your collection is full.".into());
             }
             News::Settled(coins) => {
                 if let Some(ended) = self.ended.as_mut().filter(|ended| matches!(ended.prize, Prize::Asked | Prize::Unknown)) {
@@ -197,12 +197,12 @@ impl Hub {
                         self.page = Page::Decks;
                     }
                 } else {
-                    self.tells = Some("This could not be saved. Your decks are as they were; try it again.".into());
+                    self.tells = Some("Couldn't save. Your decks haven't changed. Try again.".into());
                 }
             }
             News::Both => {
                 let Some(deck) = self.keeping.take() else { return };
-                self.tells = Some(format!("{deck} is saved, but the old deck could not be removed. You have both now."));
+                self.tells = Some(format!("{deck} is saved, but the old deck couldn't be removed, so you have both."));
                 self.deck = deck;
                 if self.page == Page::Edit {
                     self.page = Page::Decks;
@@ -211,7 +211,7 @@ impl Hub {
             News::Lost(why) => {
                 self.buying = false;
                 if self.keeping.take().is_some() {
-                    self.tells = Some("The line broke while your deck was being saved. Look at your decks to see if it is there.".into());
+                    self.tells = Some("You lost the connection while your deck was being saved. Check your decks to see if it's there.".into());
                 }
                 if let Some(ended) = self.ended.as_mut().filter(|ended| ended.prize == Prize::Asked) {
                     ended.prize = Prize::Unknown;
@@ -242,7 +242,7 @@ impl Hub {
         } else if self.page == Page::Edit {
             if let Some(editing) = self.editing.as_mut().filter(|editing| editing.changed && !editing.drops) {
                 editing.drops = true;
-                self.tells = Some("This deck is not saved. Go back once more to drop the changes.".into());
+                self.tells = Some("This deck isn't saved. Go back again to discard your changes.".into());
                 return;
             }
             self.page = Page::Decks;
@@ -309,17 +309,17 @@ impl Hub {
         }
         let screen = Rect { min: Vec2::ZERO, max: ui.screen.size };
         ui.cover(screen);
-        ui.hud.rect(screen, [0.05, 0.13, 0.20, 1.0]);
+        ui.hud.fade(screen, [0.17, 0.27, 0.44, 1.0], [0.05, 0.10, 0.19, 1.0]);
         let mut room = ui.safe();
         let mut head = room.top(ROW);
         room.top(GAP);
         let book = match &data.book {
             Some(Ok(book)) => book.clone(),
             Some(Err(why)) => {
-                let text = format!("The card game's files are not here, so it cannot be played. {why}");
+                let text = format!("You can't play the card game because its files are missing. {why}");
                 return self.stop(ui, head, room, &text, false);
             }
-            None => return self.stop(ui, head, room, "Reading the cards...", false),
+            None => return self.stop(ui, head, room, "Loading cards...", false),
         };
         if let Some(ended) = &self.ended {
             let panel = Rect::around(room.center(), Vec2::new(360.0, 190.0).min(room.size()));
@@ -329,7 +329,7 @@ impl Hub {
             ui.line(line, Face::Title, 30.0, GOLD, ended.title(), 0.5);
             let on = inside.bottom(ROW);
             ui.paragraph(inside, WHITE, &ended.words());
-            if ui.button(on, "Continue") {
+            if ui.main(on, "Continue") {
                 self.ended = None;
             }
             return;
@@ -338,7 +338,7 @@ impl Hub {
             Some(service) if service.ready() && self.fault.is_none() => service,
             _ => {
                 let fault = self.fault.clone();
-                return self.stop(ui, head, room, fault.as_deref().unwrap_or("Looking for your cards..."), fault.is_some());
+                return self.stop(ui, head, room, fault.as_deref().unwrap_or("Loading your cards..."), fault.is_some());
             }
         };
         if let Some(known) = self.looks.and_then(|id| book.cards.get(&id)) {
@@ -352,9 +352,9 @@ impl Hub {
         ui.line(purse, Face::Bold, 14.0, GOLD, &format!("{coins} coins"), 1.0);
         let title = match self.page {
             Page::House => "Card Duelist",
-            Page::Rivals => "Whom do you duel?",
+            Page::Rivals => "Who do you want to duel?",
             Page::Decks => "Your decks",
-            Page::Edit => "Change a deck",
+            Page::Edit => "Edit a deck",
             Page::Packs => "Card packs",
             Page::Help => "How to play",
         };
@@ -392,7 +392,7 @@ impl Hub {
         room.top(used + GAP);
         let mut row = room.top(ROW);
         let button = row.left(160.0);
-        if again && ui.button(button, "Try again") {
+        if again && ui.main(button, "Try again") {
             (self.fault, self.renew) = (None, true);
         }
     }
@@ -414,11 +414,11 @@ impl Hub {
         let mut left = rest.left(room.size().x * 0.5 - GAP);
         rest.left(GAP * 2.0);
         let line = left.top(26.0);
-        ui.line(line, Face::Bold, 16.0, WHITE, rival.map_or("Choose somebody to duel", |rival| &rival.name), 0.5);
+        ui.line(line, Face::Bold, 16.0, WHITE, rival.map_or("Pick someone to duel", |rival| &rival.name), 0.5);
         if service.opponent.is_none() {
             let row = left.bottom(ROW);
             left.bottom(GAP);
-            if ui.button(row, "Choose an opponent") {
+            if ui.main(row, "Pick an opponent") {
                 self.page = Page::Rivals;
             }
         }
@@ -429,7 +429,7 @@ impl Hub {
         let mut buttons = rest;
         let row = buttons.top(ROW + 10.0);
         buttons.top(GAP);
-        if ui.button_if(rival.is_some(), row, "Duel")
+        if ui.main_if(rival.is_some(), row, "Duel")
             && let Some(rival) = rival
         {
             let kind = match service.opponent {
@@ -440,7 +440,7 @@ impl Hub {
             let mine = service.decks.iter().find(|deck| deck.name == self.deck);
             let decks = [book.deck(mine.map_or(&[], |deck| &deck.cards)), book.deck(&rival.deck)];
             if decks.iter().any(|deck| deck.len() < LEAST_CARDS) {
-                self.tells = Some(format!("This deck has fewer than {LEAST_CARDS} cards that are known here."));
+                self.tells = Some(format!("This deck needs at least {LEAST_CARDS} cards that work here."));
                 return;
             }
             service.begin(kind);
@@ -563,7 +563,7 @@ impl Hub {
         let field = side.top(ROW);
         side.top(6.0);
         let before = editing.name.clone();
-        ui.entry("deck name", field, &mut editing.name, "Name of the deck", 24, (Entry::Word, TEXT));
+        ui.entry("deck name", field, &mut editing.name, "Deck name", 24, (Entry::Word, TEXT));
         editing.changed |= before != editing.name;
         let line = side.top(20.0);
         let color = if count < LEAST_CARDS as i32 { [1.0, 0.6, 0.45, 1.0] } else { WHITE };
@@ -574,7 +574,7 @@ impl Hub {
         let row = side.top(ROW);
         side.top(6.0);
         let keeps = self.keeping.is_some();
-        if ui.button_if(editing.changed && !keeps, row, if keeps { "Saving..." } else { "Save" }) {
+        if ui.main_if(editing.changed && !keeps, row, if keeps { "Saving..." } else { "Save" }) {
             let deck = Deck {
                 name: editing.name.clone(),
                 cards: editing.cards.iter().flat_map(|(card, count)| std::iter::repeat_n(*card, (*count).max(0) as usize)).collect(),
@@ -609,10 +609,10 @@ impl Hub {
         {
             let used = editing.cards.get(&id).copied().unwrap_or(0);
             if used < have {
-                buttons.push((1, "Put one in the deck"));
+                buttons.push((1, "Add one to the deck"));
             }
             if used > 0 {
-                buttons.push((-1, "Take one out"));
+                buttons.push((-1, "Remove one"));
             }
         }
         let labels: Vec<&str> = buttons.iter().map(|(_, label)| *label).collect();
@@ -624,11 +624,11 @@ impl Hub {
     }
 
     fn packs(&mut self, ui: &mut Ui, service: &mut Service, mut room: Rect, coins: u32) {
-        let text = "Packs cost coins that you earn by playing. A booster has ten cards, one of them rare. A starter deck has forty. A card with an orange ! has a line that does nothing here yet.";
+        let text = "Buy packs with coins you earn by playing. A booster has 10 cards, including one rare. A starter deck has 40. An orange ! means part of that card doesn't work here yet.";
         let used = ui.paragraph(room, WHITE, text);
         room.top(used + GAP);
         if service.packs.is_empty() {
-            ui.text(room, FAINT, "Nothing is for sale here.");
+            ui.text(room, FAINT, "There's nothing for sale here.");
         }
         let packs = service.packs.clone();
         let mut buy = None;
@@ -639,7 +639,7 @@ impl Hub {
             row.right(GAP);
             ui.line(row, Face::Bold, 15.0, WHITE, &text_of(pack.name), 0.0);
             let enough = i64::from(coins) >= i64::from(pack.coins) && !self.buying;
-            if ui.button_if(enough, price, &format!("{} coins", pack.coins)) {
+            if ui.main_if(enough, price, &format!("{} coins", pack.coins)) {
                 buy = Some(pack.item);
             }
         });
@@ -660,7 +660,7 @@ impl Hub {
                 self.looks = Some(known[at].card.id);
             }
         });
-        if ui.button(on, "Put them in the collection") {
+        if ui.main(on, "Add to collection") {
             self.won.clear();
         }
     }
@@ -711,7 +711,7 @@ mod tests {
         // A new login in the middle of it does not make it count again.
         hub.hear(News::Ready);
         hub.end(None, true);
-        assert!(ended(&hub).contains("pays no prize"));
+        assert!(ended(&hub).contains("no prize"));
 
         let settled = |kind, short, news| {
             let mut hub = Hub::default();
@@ -721,10 +721,10 @@ mod tests {
         };
         let skirmish = cards::Kind::Skirmish;
         assert_eq!(settled(skirmish, false, News::Settled(Some(25))), "Your prize: 25 coins.");
-        assert!(settled(skirmish, false, News::Settled(None)).contains("could not be saved"));
-        assert!(settled(skirmish, true, News::Settled(None)).contains("this short"));
-        assert!(settled(skirmish, false, News::Lost("gone".into())).contains("not sure"));
-        assert!(settled(cards::Kind::Practice, false, News::Settled(Some(0))).contains("Practice pays no prize"));
+        assert!(settled(skirmish, false, News::Settled(None)).contains("Couldn't save"));
+        assert!(settled(skirmish, true, News::Settled(None)).contains("too short"));
+        assert!(settled(skirmish, false, News::Lost("gone".into())).contains("may not have been saved"));
+        assert!(settled(cards::Kind::Practice, false, News::Settled(Some(0))).contains("no prizes in practice"));
     }
 
     #[test]

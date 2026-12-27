@@ -1,15 +1,15 @@
 //! The Station Cash shop. Station Cash is a play currency here: the server gives it for playing, and
 //! this screen shows only the balance and the prices that the server reports.
 use super::{
-    bag::{Figure, describe, icon, note, row, side_window_for, thousands, with, words},
+    bag::{Figure, describe, icon, note, thousands, with, words},
     shop::REST_S,
 };
 use crate::{
+    classic::{Socket, window as old},
     feature::{Entry, Feature, Game},
-    fonts::Face,
-    hud::{GOLD, Rect, WHITE},
+    hud::{GOLD, Rect},
     icons::Icon,
-    ui::{FAINT, GAP, ROW, Ui},
+    ui::{FAINT, GAP, ROW, Spot, Ui},
 };
 use freerealms_net::{
     Event, text,
@@ -19,6 +19,7 @@ use freerealms_net::{
         market::{self, Bundle, Shelf},
     },
 };
+use glam::Vec2;
 use std::{
     collections::{HashMap, HashSet},
     time::{SystemTime, UNIX_EPOCH},
@@ -131,14 +132,14 @@ impl Market {
     fn goods(&mut self, ui: &mut Ui, body: Rect) {
         if self.shown.is_empty() {
             let waits = self.bundles.is_empty();
-            let why = if waits { "The shop has not shown its goods yet." } else { "There is nothing here now." };
-            return ui.text(body.shrink(2.0), FAINT, why);
+            let why = if waits { "The shop is still loading." } else { "There's nothing here right now." };
+            return ui.empty(body, &Icon::Image(797), why);
         }
         let key = format!("market.{}", self.aisles.get(self.aisle).map_or(0, |(id, ..)| *id));
         ui.list(&key, body, self.shown.len(), ROW, |ui, i, place| {
             let bundle = &self.bundles[self.shown[i]];
-            let price = if self.owned.contains(&bundle.id) { "Yours".into() } else { thousands(bundle.price) };
-            if row(ui, place, Some(&Icon::Set(bundle.icon)), &Self::name(bundle), &price) {
+            let price = if self.owned.contains(&bundle.id) { "Owned".into() } else { thousands(bundle.price) };
+            if ui.choice(place, Some(&Icon::Set(bundle.icon)), &Self::name(bundle), &price, self.chosen == Some(bundle.id)) {
                 (self.chosen, self.news) = (Some(bundle.id), None);
             }
         });
@@ -147,10 +148,9 @@ impl Market {
     /// The names of the shelves; true when another was chosen.
     fn aisles(&mut self, ui: &mut Ui, body: Rect) -> bool {
         let before = self.aisle;
-        ui.list("market.aisles", body, self.aisles.len(), ROW, |ui, i, mut place| {
+        ui.list("market.aisles", body, self.aisles.len(), ROW, |ui, i, place| {
             let (_, name, deep) = &self.aisles[i];
-            place.left(14.0 * *deep as f32);
-            if row(ui, place, None, name, if i == before { "<" } else { "" }) {
+            if ui.part(place, *deep, name, i == before) {
                 self.aisle = i;
             }
         });
@@ -167,18 +167,14 @@ impl Market {
         match &what {
             Some(what) => describe(ui, &mut body, &self.items, what, 0),
             None => {
-                let mut head = body.top(48.0);
-                ui.icon(head.left(48.0), &Icon::Set(bundle.icon));
-                head.left(GAP);
-                ui.line(head, Face::Bold, 16.0, WHITE, &Self::name(bundle), 0.0);
-                body.top(GAP);
+                old::entitled(ui, &mut body, &Icon::Set(bundle.icon), (&Self::name(bundle), GOLD), "");
             }
         }
         let mine = self.owned.contains(&bundle.id);
         let lacks = bundle.price.saturating_sub(self.balance.unwrap_or(0));
         let on = !mine && self.balance.is_some() && lacks == 0 && self.waiting.is_none() && self.rest <= 0.0;
-        let label = format!("Buy for {} Station Cash", thousands(bundle.price));
-        if ui.button_if(on, body.bottom(ROW), &label) {
+        let label = format!("Buy for {} SC", thousands(bundle.price));
+        if old::green(ui, body.bottom(ROW), &label, on) {
             // Rises with the clock, so it is new for ever without being kept.
             let now = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |time| time.as_secs() as u32);
             self.number = now.max(self.number.wrapping_add(1));
@@ -187,7 +183,7 @@ impl Market {
         }
         body.bottom(GAP);
         let why = if mine {
-            Some("You have this already.".into())
+            Some("You already own this.".into())
         } else if self.balance.is_some() && lacks > 0 {
             Some(format!("You need {} more Station Cash.", thousands(lacks)))
         } else {
@@ -202,7 +198,7 @@ impl Market {
             let place = body.top(high.min(body.size().y));
             return ui.list("market.pack", place, bundle.items.len(), 36.0, |ui, i, place| {
                 let (item, count) = bundle.items[i];
-                row(ui, place, Some(&icon(&self.items, item, 0)), &self.items.name(item), &format!("x{count}"));
+                ui.item(place, Some(&icon(&self.items, item, 0)), &self.items.name(item), &format!("x{count}"));
             });
         }
         match &what {
@@ -231,7 +227,7 @@ impl Feature for Market {
             self.balance = Some(balance);
             if std::mem::take(&mut self.checking) {
                 (self.waiting, self.rest) = (None, REST_S);
-                let news = "The shop did not answer. Your balance and bag are up to date now: look at them first.";
+                let news = "The shop didn't respond. Check your balance and bag before you try again.";
                 self.news = Some((news.into(), false));
             }
         } else if let Some(bundles) = market::store(packet) {
@@ -273,9 +269,18 @@ impl Feature for Market {
             if *left <= 0.0 {
                 *left = 6.0;
                 self.checking = true;
-                self.news = Some(("The shop does not answer. Checking your balance and bag...".into(), false));
+                self.news = Some(("The shop isn't responding. Checking your balance and bag...".into(), false));
                 game.send(&market::ask());
             }
+        }
+    }
+
+    /// Where the bar still has room for it.
+    fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
+        let room = ui.dock_left(|spot| spot == Spot::Shop || matches!(spot, Spot::Thing(_))) > 0;
+        let icon = Icon::file("img9752574847671325523.dds");
+        if game.desk.calm() && room && ui.dock(Spot::Shop, "Station Cash", (Socket::Bare, Some(&icon)), (0, 0.0)) {
+            game.open(ALL);
         }
     }
 
@@ -291,25 +296,16 @@ impl Feature for Market {
         }
         let person = self.display.as_ref().and_then(|(guid, _)| game.person(*guid));
         let title = person.map(|person| person.actor.name.clone()).filter(|name| !name.is_empty());
-        let money = self.balance.map_or_else(|| "...".into(), |sc| format!("{} Station Cash", thousands(sc)));
-        let (mut body, free, back) = side_window_for(ui, &title.unwrap_or_else(|| "Station Cash Shop".into()), &money);
-        if back {
-            game.close(MAIN);
-        }
-        if let Some((news, good)) = &self.news {
-            note(ui, &mut body, if *good { [0.6, 1.0, 0.6, 1.0] } else { GOLD }, news);
-        }
-        // (R) What earns it is the server's to tune (`sc_rewards.json`); these are its kinds.
-        note(ui, &mut body, FAINT, "Station Cash is play money. You earn it by playing: races, games, dungeons and quests. Nothing here costs real money.");
         let bundle = self.chosen.and_then(|id| self.bundles.iter().find(|bundle| bundle.id == id)).cloned();
         let only = bundle.as_ref().and_then(|bundle| bundle.items.first().filter(|_| bundle.items.len() == 1));
         let worn = only.and_then(|(item, _)| self.items.definitions.get(item));
         let fits = |what: &&Definition| what.fits(self.items.gender) && !self.items.lacks_model(what.id);
         let worn = worn.filter(fits).filter(|what| what.worn_look(0).is_some()).cloned();
         self.figure.try_on(game, worn.as_ref().map(|what| (what, 0)));
+        ui.cover(Rect { min: Vec2::ZERO, max: ui.screen.size });
         let shelves = self.display.is_none();
+        let (frame, mut free) = old::place(ui, worn.is_some());
         if worn.is_some() {
-            let mut free = free;
             if shelves {
                 let mut foot = free.overlap(&ui.safe());
                 if ui.button(foot.bottom(ROW).left(130.0), "Shelves") {
@@ -320,21 +316,32 @@ impl Feature for Market {
             self.figure.show(game, ui, free);
         } else {
             game.unshoot();
-            if shelves {
-                let mut place = free.overlap(&ui.safe());
-                place.max.x -= GAP;
-                ui.panel(place);
-                if self.aisles(ui, place.shrink(10.0)) {
-                    self.chosen = None;
-                    self.arrange();
-                }
+        }
+        let money = self.balance.map_or_else(|| "...".into(), thousands);
+        let title = title.unwrap_or_else(|| "Station Cash Shop".into());
+        let (mut body, closed) = old::window(ui, frame, &title, Some((Icon::Image(797), &money)));
+        if closed {
+            game.close(MAIN);
+        }
+        if shelves && worn.is_none() {
+            let room = old::kinds(ui, body.left((body.size().x * 0.26).clamp(130.0, 220.0)));
+            body.left(5.0);
+            ui.soft = old::DEEP;
+            if self.aisles(ui, room) {
+                self.chosen = None;
+                self.arrange();
             }
         }
-        if let Some(bundle) = &bundle {
-            let side = body.right(body.size().x * 0.5);
-            body.right(GAP);
-            self.order(game, ui, side, bundle);
+        let side = old::beside(ui, &mut body);
+        match &bundle {
+            Some(bundle) => self.order(game, ui, side, bundle),
+            // (R) What earns it is the server's to tune (`sc_rewards.json`); these are its kinds.
+            None => ui.empty(side, &Icon::Image(797), "Station Cash isn't real money. You earn it from races, games, dungeons and quests. Nothing here costs real money."),
         }
+        if let Some((news, good)) = &self.news {
+            note(ui, &mut body, if *good { [0.6, 1.0, 0.6, 1.0] } else { GOLD }, news);
+        }
+        let body = old::sheet(ui, body, "Name", "Price");
         self.goods(ui, body);
     }
 

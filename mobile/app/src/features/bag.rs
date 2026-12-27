@@ -1,12 +1,11 @@
 //! The bag, the outfit and the item bar of four. The bag shows the player's own figure beside the
 //! items, so that what is put on is seen at once.
 use crate::{
+    classic::{Socket, window as old},
     feature::{Entry, Feature, Game},
-    fonts::Face,
-    hud::{Color, GOLD, Rect, WHITE},
+    hud::{Color, Rect, WHITE},
     icons::Icon,
-    input::{Disc, Mode},
-    ui::{Edge, FAINT, GAP, ROW, TEXT, Ui},
+    ui::{FAINT, GAP, ROW, Spot, Ui},
 };
 use freerealms_net::{
     text,
@@ -22,9 +21,14 @@ use glam::Vec2;
 use std::collections::BTreeMap;
 
 mod figure;
+mod stuff;
 pub(super) use figure::{Dyes, Figure};
 
 const MAIN: &str = "main";
+const WORN: &str = "worn";
+const POUCH: &str = "img12988969388233905127.dds";
+/// `icon_ui_gamedock_inventory`.
+const ICON: i32 = 397;
 const CELL: f32 = 62.0;
 /// The client's item type of style cards (`gameplay::style_card_use`).
 const STYLE_CARD: i32 = 12;
@@ -32,7 +36,7 @@ const STYLE_CARD: i32 = 12;
 const VEHICLES: std::ops::RangeInclusive<i32> = 9..=11;
 /// Colours of `ItemRarityDefinitions.txt`, common to the rarest. (R) Brightened for a dark panel.
 const RARITY: [Color; 4] = [WHITE, [0.45, 0.9, 0.45, 1.0], [0.45, 0.7, 1.0, 1.0], [0.85, 0.55, 1.0, 1.0]];
-const FILTERS: [&str; 6] = ["Wearing", "All", "Clothes", "Weapons", "Extras", "To use"];
+const FILTERS: [&str; 6] = ["Wearing", "All", "Clothes", "Weapons", "Extras", "Usable"];
 
 const WANTS: [Op; Items::WANTS.len() + 3] = with([items::MAY_USE, reward::PAID, fishing::FISHING]);
 
@@ -117,7 +121,7 @@ fn into_the_bag(finds: &[String]) -> Option<String> {
         [first, second] => format!("{first} and {second}"),
         [first, second, more @ ..] => format!("{first}, {second} and {} more", more.len()),
     };
-    Some(format!("Into your bag: {all}"))
+    Some(format!("Added to your bag: {all}"))
 }
 
 /// The one of [`FILTERS`] for what is worn or belongs to a car; 0 for other things.
@@ -160,21 +164,6 @@ impl Bag {
         &self.shown.2
     }
 
-    fn outfit(&mut self, ui: &mut Ui, body: Rect) {
-        let slots: Vec<i32> = slot::ALL.filter(|slot| slot::name(*slot) != 0).collect();
-        ui.list("bag.outfit", body, slots.len(), ROW, |ui, i, row| {
-            let place = text(slot::name(slots[i])).unwrap_or_default();
-            let worn = self.items.worn(slots[i]).copied();
-            let (name, icon) = match worn {
-                Some(stack) => (self.items.name(stack.item), Some(icon(&self.items, stack.item, stack.tint))),
-                None => ("Nothing".into(), None),
-            };
-            if self::row(ui, row, icon.as_ref(), &name, &place) && worn.is_some() {
-                self.chosen = worn.map(|stack| stack.id);
-            }
-        });
-    }
-
     /// Whether a place of the item bar that has this item's name holds the item itself, not its twin.
     fn placed_here(&self, place: usize, what: &Definition) -> bool {
         self.placed[place].map_or_else(
@@ -184,59 +173,6 @@ impl Bag {
             },
             |placed| placed == what.id,
         )
-    }
-
-    /// One item in full, with what can be done with it.
-    fn details(&mut self, game: &mut Game, ui: &mut Ui, mut body: Rect, stack: Stack) {
-        let Some(what) = self.items.definitions.get(&stack.item).cloned() else {
-            return ui.text(body.top(ROW), FAINT, "Nothing is known about this item yet.");
-        };
-        describe(ui, &mut body, &self.items, &what, stack.tint);
-        let job = self.items.job;
-        if what.usable() {
-            let mut row = body.bottom(48.0);
-            body.bottom(4.0);
-            ui.text(body.bottom(18.0), FAINT, "Tap a place in the item bar");
-            for place in 0..BAR_SLOTS {
-                let slot = self.items.bar[place];
-                let here = !slot.is_empty() && slot.name == what.name && self.placed_here(place, &what);
-                let picture = (!slot.is_empty()).then_some(Icon::item(slot.icon, slot.tint, 0));
-                let cell = row.left(52.0).shrink(2.0);
-                if ui.tile(cell, picture.as_ref(), slot.count.max(0) as u32, here, &format!("Bar {}", place + 1)) {
-                    game.send(&items::put_in_bar(place, if here { 0 } else { stack.id }));
-                    self.placed[place] = (!here).then_some(what.id);
-                }
-            }
-            body.bottom(GAP);
-        }
-        let mut row = body.bottom(ROW);
-        body.bottom(GAP);
-        if what.slot != 0 && !VEHICLES.contains(&what.kind) {
-            let wide = row.size().x;
-            if !self.items.is_worn(stack.id) {
-                let why = self.items.cannot_wear(stack.item);
-                if ui.button_if(why.is_none(), row.left(wide), "Wear") {
-                    game.send(&items::wear(stack.id, job, what.slot));
-                }
-                if let Some(why) = why {
-                    note(ui, &mut body, GOLD, &why);
-                }
-            } else if slot::may_be_empty(what.slot) {
-                if ui.button(row.left(wide), "Take off") {
-                    game.send(&items::take_off(what.slot, job));
-                }
-            } else {
-                ui.button_if(false, row.left(wide), "Wearing");
-                note(ui, &mut body, FAINT, "Wear another one to change this.");
-            }
-        } else if what.kind == STYLE_CARD || what.usable() {
-            let wide = row.size().x;
-            if ui.button(row.left(wide), "Use") {
-                let card = what.kind == STYLE_CARD;
-                game.send(&if card { items::use_card(stack.id) } else { items::ask_use(stack.id) });
-            }
-        }
-        words(ui, "bag.words", body, &what);
     }
 
     fn question(&mut self, game: &mut Game, ui: &mut Ui, ask: MayUse) {
@@ -250,7 +186,7 @@ impl Bag {
             game.close("use");
         }
         row.left(GAP);
-        if ask.allowed && ui.button(row, "Use it") {
+        if ask.allowed && ui.main(row, "Use it") {
             game.send(&items::use_now(ask.stack));
             game.close("use");
         }
@@ -261,33 +197,15 @@ pub(super) fn icon(items: &Items, item: i32, tint: i32) -> Icon {
     items.definitions.get(&item).map_or(Icon::Set(0), |what| Icon::item(what.icon, tint, what.icon_tint))
 }
 
-/// A frame for the right of the screen, with a title, the player's coins and a way back; gives the
-/// room inside and whether the way back was taken.
-pub(super) fn side_window(ui: &mut Ui, title: &str, coins: u32) -> (Rect, Rect, bool) {
-    side_window_for(ui, title, &format!("{} coins", thousands(coins)))
-}
-
-/// The same, for another kind of money.
-pub(super) fn side_window_for(ui: &mut Ui, title: &str, money: &str) -> (Rect, Rect, bool) {
-    let safe = ui.safe();
-    // The list and the details stand side by side in it; a phone needs more of its width for them.
-    let wide = (safe.size().x * 0.64).max((safe.size().x - 230.0).min(560.0)).clamp(360.0_f32.min(safe.size().x), 680.0);
-    let mut free = Rect { min: Vec2::ZERO, max: ui.screen.size };
-    let mut frame = safe;
-    let frame = frame.right(wide);
-    free.max.x = frame.min.x;
+/// A window over the whole screen with the player's coins, the kinds of its things in the column at the left and a
+/// card for the chosen one at the right. Gives the room for the list and for the card, and whether the X was pressed.
+pub(super) fn split(ui: &mut Ui, title: &str, coins: u32, kinds: &[(Icon, &str)], tab: &mut usize) -> (Rect, Rect, bool) {
     ui.cover(Rect { min: Vec2::ZERO, max: ui.screen.size });
-    ui.panel(frame);
-    let mut body = frame.shrink(12.0);
-    let mut head = body.top(ROW);
-    body.top(GAP);
-    let back = head.left(ROW);
-    let back = ui.round(Disc { center: back.center(), radius: 20.0 }, None, "Back", 0.0);
-    let wide = ui.hud.width(Face::Bold, TEXT, money) + GAP;
-    ui.line(head.right(wide.max(130.0)), Face::Bold, TEXT, GOLD, money, 1.0);
-    head.left(GAP);
-    ui.line(head, Face::Title, 22.0, GOLD, title, 0.0);
-    (body, free, back)
+    let (frame, _) = old::place(ui, false);
+    let (mut body, closed) = old::window(ui, frame, title, old::coins(&thousands(coins)));
+    old::choose(ui, &mut body, title, kinds, false, tab);
+    let card = old::beside(ui, &mut body);
+    (body, card, closed)
 }
 
 pub(super) fn thousands(number: u32) -> String {
@@ -302,39 +220,6 @@ pub(super) fn thousands(number: u32) -> String {
     out
 }
 
-/// A row of a list as [`Ui::item`] draws it, but a long name takes two lines and stays clear of what
-/// is at the right.
-pub(super) fn row(ui: &mut Ui, rect: Rect, icon: Option<&Icon>, name: &str, right: &str) -> bool {
-    let pressed = ui.tile(rect, None, 0, false, name);
-    let mut rest = rect.shrink(4.0);
-    if let Some(icon) = icon {
-        let side = rest.size().y;
-        ui.icon(rest.left(side), icon);
-    }
-    rest.left(GAP);
-    let wide = ui.hud.width(Face::Body, TEXT, right);
-    let end = rest.right(wide + GAP);
-    rest.right(GAP);
-    ui.text(end, GOLD, right);
-    two_lines(ui, rest, Face::Body, TEXT, WHITE, name);
-    pressed
-}
-
-/// A name on one line, or on two; smaller where it needs more than that.
-fn two_lines(ui: &mut Ui, mut rect: Rect, face: Face, em: f32, color: Color, text: &str) {
-    let wide = rect.size().x;
-    if ui.hud.width(face, em, text) <= wide {
-        return ui.line(rect, face, em, color, text, 0.0);
-    }
-    let fits = |ui: &Ui, em: f32| ui.hud.wrap(face, em, text, wide).len() <= 2;
-    let em = [em.min(TEXT), 12.0].into_iter().find(|em| fits(ui, *em)).unwrap_or(11.0);
-    let lines = ui.hud.wrap(face, em, text, wide);
-    let Some((first, others)) = lines.split_first() else { return };
-    let high = rect.size().y * 0.5;
-    ui.line(rect.top(high), face, em, color, first, 0.0);
-    ui.line(rect, face, em, color, &others.join(" "), 0.0);
-}
-
 /// A sentence at the bottom of the room, over as many lines as it needs.
 pub(super) fn note(ui: &mut Ui, body: &mut Rect, color: Color, text: &str) {
     let high = ui.measure(body.size().x, text);
@@ -344,13 +229,16 @@ pub(super) fn note(ui: &mut Ui, body: &mut Rect, color: Color, text: &str) {
 
 /// Picture, name and the one line that says what it is.
 pub(super) fn describe(ui: &mut Ui, body: &mut Rect, items: &Items, what: &Definition, tint: i32) {
-    let mut head = body.top(48.0);
-    ui.icon(head.left(48.0), &Icon::item(what.icon, tint, what.icon_tint));
-    head.left(GAP);
-    let color = RARITY[usize::try_from(what.rarity).unwrap_or(0).min(3)];
-    let name = items.name(what.id);
-    let high = if ui.hud.width(Face::Bold, 16.0, &name) > head.size().x { 32.0 } else { 26.0 };
-    two_lines(ui, head.top(high), Face::Bold, 16.0, color, &name);
+    let about = facts(what).unwrap_or_default();
+    old::entitled(ui, body, &Icon::item(what.icon, tint, what.icon_tint), (&items.name(what.id), rarity(what)), &about);
+}
+
+pub(super) fn rarity(what: &Definition) -> Color {
+    RARITY[usize::try_from(what.rarity).unwrap_or(0).min(3)]
+}
+
+/// What it is, in one line.
+pub(super) fn facts(what: &Definition) -> Option<String> {
     let mut facts = Vec::new();
     if let Some(place) = text(slot::name(what.slot)) {
         facts.push(place);
@@ -362,19 +250,20 @@ pub(super) fn describe(ui: &mut Ui, body: &mut Rect, items: &Items, what: &Defin
         facts.push(format!("power {}", what.power));
     }
     if what.members_only {
-        facts.push("members only".into());
+        facts.push("Members only".into());
     }
-    ui.text(head, FAINT, &facts.join(", "));
-    body.top(GAP);
+    (!facts.is_empty()).then(|| facts.join(", "))
 }
 
 /// The item's own description.
 pub(super) fn words(ui: &mut Ui, key: &str, body: Rect, what: &Definition) {
-    let words = text(what.description).unwrap_or_default();
-    let high = ui.measure(body.size().x - 8.0, &words);
-    ui.scroll(key, body, high, |ui, body| {
-        ui.paragraph(body, FAINT, &words);
-    });
+    prose(ui, key, body, &text(what.description).unwrap_or_default());
+}
+
+/// Words that can be scrolled where they need more room.
+pub(super) fn prose(ui: &mut Ui, key: &str, body: Rect, words: &str) {
+    let high = ui.measure(body.size().x - 8.0, words);
+    ui.scroll(key, body, high, |ui, body| _ = ui.paragraph(body, FAINT, words));
 }
 
 impl Feature for Bag {
@@ -436,34 +325,12 @@ impl Feature for Bag {
     }
 
     fn menu(&self) -> Option<Entry> {
-        // `icon_ui_gamedock_inventory`.
-        Some(Entry { label: "Bag", icon: Icon::Image(397), screen: MAIN })
+        Some(Entry { label: "Bag", icon: Icon::Image(ICON), screen: MAIN })
     }
 
     fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
-        // Who drives or plays a game uses nothing from the bag.
-        let on_foot = matches!(game.desk.mode(), Mode::Walk | Mode::Fight);
-        if !on_foot || self.items.bar.iter().all(items::BarSlot::is_empty) {
-            return;
-        }
-        const SIDE: f32 = 50.0;
-        let mut row = ui.slot(Edge::Bottom, Vec2::new((SIDE + GAP) * BAR_SLOTS as f32, SIDE));
-        for (place, slot) in self.items.bar.iter().enumerate() {
-            let cell = row.left(SIDE + GAP);
-            if slot.is_empty() {
-                continue;
-            }
-            let disc = Disc { center: cell.center(), radius: SIDE * 0.5 };
-            let name = text(slot.name).unwrap_or_default();
-            // What the server has switched off looks like one that still waits.
-            let wait = if slot.enabled { slot.wait() } else { 1.0 };
-            let pressed = ui.round(disc, Some(&Icon::item(slot.icon, slot.tint, 0)), &name, wait);
-            if slot.count > 1 {
-                ui.count(cell, slot.count as u32);
-            }
-            if pressed && wait == 0.0 {
-                game.send(&items::use_bar(place, game.me()));
-            }
+        if game.desk.bars() && ui.dock(Spot::Bag, "Bag", (Socket::Ring, Some(&Icon::file(POUCH))), (0, 0.0)) {
+            game.open(MAIN);
         }
     }
 
@@ -474,36 +341,13 @@ impl Feature for Bag {
             }
             return;
         }
-        let (mut body, free, back) = side_window(ui, "Bag", self.items.coins);
-        self.figure.show(game, ui, free);
-        if back {
-            game.close(MAIN);
+        // A controller has a button for what is worn and one for the things, "worn" and "things".
+        if screen != MAIN {
+            self.filter = if screen == WORN { 0 } else { self.filter.max(1) };
+            game.close(screen);
+            game.open(MAIN);
         }
-        ui.tabs(body.top(ROW), &FILTERS, &mut self.filter);
-        body.top(GAP);
-        if let Some(stack) = self.chosen.and_then(|id| self.items.stacks.get(&id)).copied() {
-            let side = body.right(body.size().x * 0.5);
-            body.right(GAP);
-            self.details(game, ui, side, stack);
-        }
-        if self.filter == 0 {
-            return self.outfit(ui, body);
-        }
-        let shown = self.list().to_vec();
-        if shown.is_empty() {
-            return ui.text(body.top(ROW), FAINT, "There is nothing of this kind in your bag.");
-        }
-        ui.grid(&format!("bag.{}", self.filter), body, shown.len(), Vec2::splat(CELL), |ui, i, cell| {
-            let Some(stack) = self.items.stacks.get(&shown[i]).copied() else { return };
-            let picture = icon(&self.items, stack.item, stack.tint);
-            let chosen = self.chosen == Some(stack.id);
-            if ui.tile(cell.shrink(3.0), Some(&picture), stack.at_hand(), chosen, &self.items.name(stack.item)) {
-                self.chosen = Some(stack.id);
-            }
-            if self.items.is_worn(stack.id) {
-                ui.hud.disc(Disc { center: cell.min + 12.0, radius: 5.0 }, [0.45, 0.9, 0.45, 1.0], 0.0);
-            }
-        });
+        self.stuff(game, ui);
     }
 
     fn closed(&mut self, game: &mut Game, screen: &'static str) {
@@ -548,6 +392,6 @@ mod tests {
         finds.came(6, 1);
         assert_eq!((finds.tell(0.3), finds.tell(0.3)), (vec![], vec![(5, 1), (6, 1)]));
         let names = ["Hat", "2 x Boots", "Belt", "Ring"].map(String::from);
-        assert_eq!(into_the_bag(&names).unwrap(), "Into your bag: Hat, 2 x Boots and 2 more");
+        assert_eq!(into_the_bag(&names).unwrap(), "Added to your bag: Hat, 2 x Boots and 2 more");
     }
 }

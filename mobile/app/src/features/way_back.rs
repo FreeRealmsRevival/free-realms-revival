@@ -1,6 +1,6 @@
 //! A way out for who cannot walk on: a notch between steep rocks, or something under the land. One button
 //! puts the player back where they stood a short while ago. The server is not asked: it takes the step as
-//! walking. "I am stuck" on the map leads farther, but only once in five minutes.
+//! walking. "I'm stuck" on the map leads farther, but only once in five minutes.
 use crate::{
     actor::{Player, Wish},
     feature::{Feature, Game},

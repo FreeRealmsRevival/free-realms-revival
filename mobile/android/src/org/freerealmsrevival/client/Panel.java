@@ -1,8 +1,6 @@
 package org.freerealmsrevival.client;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
-import android.graphics.Typeface;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -24,13 +22,13 @@ abstract class Panel extends FrameLayout {
 
     Panel(Context context) {
         super(context);
-        setBackgroundColor(0xFF0D1729);
+        setBackground(Look.night(context));
         // No finger reaches the game below.
         setClickable(true);
-        heading = text("", 26, 0xFFFFFFFF);
-        heading.setTypeface(Typeface.DEFAULT_BOLD);
+        heading = text("", 26, Look.GOLD);
+        heading.setTypeface(Look.thick());
         heading.setAccessibilityHeading(true);
-        detail = text("", 16, 0xFFB8C4D6);
+        detail = text("", 16, Look.WORDS);
         extra = new LinearLayout(context);
         extra.setOrientation(LinearLayout.VERTICAL);
         buttons = new LinearLayout(context);
@@ -49,12 +47,17 @@ abstract class Panel extends FrameLayout {
         }
         whole = new LinearLayout(context);
         whole.setGravity(Gravity.CENTER);
-        whole.setPadding(px(16), px(8), px(16), px(8));
+        whole.setPadding(px(18), px(8), px(18), px(10));
+        whole.setBackground(Look.panel(context));
         whole.addView(column, new LinearLayout.LayoutParams(-2, -2));
         // Large letters on a small phone need more room than there is.
         scroll = new ScrollView(context);
         scroll.setFillViewport(true);
-        scroll.addView(whole, new FrameLayout.LayoutParams(-1, -2));
+        // The panel is as high as what it holds, in the middle of the screen.
+        FrameLayout middle = new FrameLayout(context);
+        middle.setPadding(px(12), px(8), px(12), px(8));
+        middle.addView(whole, new LayoutParams(-2, -2, Gravity.CENTER));
+        scroll.addView(middle, new LayoutParams(-1, -2));
         addView(scroll, new LayoutParams(-1, -1));
     }
 
@@ -76,6 +79,7 @@ abstract class Panel extends FrameLayout {
     final TextView text(String words, int size, int color) {
         TextView text = new TextView(getContext());
         text.setText(words);
+        text.setTypeface(Look.plain());
         text.setTextSize(size);
         text.setTextColor(color);
         text.setGravity(Gravity.CENTER);
@@ -84,10 +88,8 @@ abstract class Panel extends FrameLayout {
 
     final Button button(String title, boolean main, Runnable act) {
         Button button = new Button(getContext());
-        button.setAllCaps(false);
         button.setText(title);
-        button.setTextColor(0xFFFFFFFF);
-        button.setBackgroundTintList(ColorStateList.valueOf(main ? 0xFF2F7DE1 : 0xFF33425C));
+        Look.style(button, main);
         button.setOnClickListener(view -> act.run());
         return button;
     }

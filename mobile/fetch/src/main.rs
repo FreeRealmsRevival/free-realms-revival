@@ -36,7 +36,7 @@ fn main() -> ExitCode {
         std::thread::sleep(Duration::from_millis(500));
         let status = fetcher.status();
         if status != last {
-            println!("{status:?}");
+            println!("{status:?} {}", fetcher.reason().unwrap_or_default());
             last = status;
         }
         match status.phase {

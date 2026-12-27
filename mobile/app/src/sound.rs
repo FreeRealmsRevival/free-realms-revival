@@ -60,6 +60,13 @@ impl Sound {
         self.audio.as_mut()?.sounds.play_named(name, at)
     }
 
+    /// Somebody starts to speak: the pop of a speech bubble, and their own talking noise where they have one.
+    pub fn talk(&mut self, who: Option<&Character>) {
+        if let Some(audio) = &mut self.audio {
+            audio.sounds.talk(who.map(|who| &*who.sounds));
+        }
+    }
+
     /// What is heard of a composite effect, by the number the server sends. The picture of it is
     /// somebody else's work.
     pub fn effect(&mut self, id: u32, at: At) -> Option<Handle> {
@@ -111,10 +118,10 @@ impl Sound {
         if self.unsaved.take().is_none() {
             return;
         }
-        let (Some(Volumes { music, effects }), Some(file)) = (self.volumes(), &self.file) else { return };
+        let (Some(Volumes { music, effects, talking }), Some(file)) = (self.volumes(), &self.file) else { return };
         // Beside it first: a full disk must not cost the old ones.
         let new = file.with_extension("new");
-        let written = std::fs::write(&new, format!("music {music:.2}\neffects {effects:.2}\n"));
+        let written = std::fs::write(&new, format!("music {music:.2}\neffects {effects:.2}\ntalking {talking:.2}\n"));
         if let Err(error) = written.and_then(|()| std::fs::rename(&new, file)) {
             log::warn!("{}: {error}", file.display());
             self.unsaved = Some(TRY_AGAIN);
@@ -223,6 +230,7 @@ fn parse(text: &str) -> Volumes {
         match name {
             "music" => volumes.music = value,
             "effects" => volumes.effects = value,
+            "talking" => volumes.talking = value,
             _ => {}
         }
     }
@@ -239,7 +247,7 @@ mod tests {
         std::fs::create_dir_all(&folder).unwrap();
         fr_assets::write_pack(&folder.join("Assets_000.pack"), &[("a.txt".into(), vec![1])]).unwrap();
         let start = || Sound::start(&folder, &Some(Out::File(folder.join("heard.wav"))), Some(&folder));
-        let chosen = Volumes { music: 0.2, effects: 0.55 };
+        let chosen = Volumes { music: 0.2, effects: 0.55, talking: 0.0 };
         let mut sound = start();
         assert_eq!(sound.volumes(), Some(Volumes::default()));
         sound.set_volumes(chosen);

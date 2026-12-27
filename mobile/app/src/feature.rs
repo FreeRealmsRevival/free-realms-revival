@@ -9,14 +9,30 @@ use crate::{
     app::World,
     cast::{Cast, Person, View},
     ground,
-    icons::Icon,
+    icons::{Icon, Picture},
     input::{Input, Key, Mode},
     stage::{Mark, On, Paint, Shape, Shot, Stage},
     ui::{self, Ui},
 };
 use freerealms_net::{Client, Event, Zone, wire::{Op, READ}};
 use glam::{Vec2, Vec3};
-use std::collections::VecDeque;
+use std::{collections::{HashMap, VecDeque}, sync::Arc};
+
+/// What the action button does now.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Action {
+    pub word: String,
+    pub icon: Option<Icon>,
+    /// Whom or what it is about, to be shown beside the button.
+    pub name: String,
+    pub who: Option<u64>,
+}
+
+impl From<&str> for Action {
+    fn from(word: &str) -> Self {
+        Self { word: word.into(), ..Self::default() }
+    }
+}
 
 /// A button of the main menu that opens one of the feature's screens.
 #[derive(Debug, Clone, PartialEq)]
@@ -68,7 +84,7 @@ pub trait Feature {
 
     /// What the action button does now, if this feature has a use for it. The first that has one gets
     /// the button, `talk` as the last of all.
-    fn action(&self, _game: &Game) -> Option<String> {
+    fn action(&self, _game: &Game) -> Option<Action> {
         None
     }
 
@@ -210,27 +226,53 @@ pub struct Desk {
     pub follow: Follow,
     /// The actor the player chose.
     pub selected: Option<u64>,
+    /// Whom the action button is about while nobody is chosen: their name stands out like a chosen one's.
+    pub meant: Option<u64>,
     /// Who was chosen for the player, as the one of a quest. An attacker takes their place.
     pub offered: Option<u64>,
     /// What was said, with the seconds it still shows. It waits while a window or panels leave it no room.
     pub lines: VecDeque<(String, f32)>,
     /// Something is wrong and stays so: it is on the screen until this is `None` again.
     pub warning: Option<String>,
+    /// The player's own name, and their head as a picture once it is painted.
+    pub name: String,
+    pub portrait: Option<Arc<Picture>>,
     /// Where the player is; `None` before the first zone.
     pub zone: Option<Zone>,
     /// Draw the player's own body. A feature that puts them into a kart draws it itself.
     pub show_me: bool,
     /// The goals of a battle or game stand at the right edge, in place of the quest list.
     pub goals: bool,
+    /// The buttons of a fight stand in two rows: the goals above them have less room.
+    pub high_buttons: bool,
     /// Where the way on the ground to the quest's goal leads next: along the roads, not straight to the goal.
     pub ahead: Option<Vec3>,
+    /// Who offers a quest or gives thanks for one, while that is on the screen: the camera looks at them.
+    pub speaker: Option<u64>,
+    /// Who offered the last quest: they speak once its card is up.
+    pub offers: Option<u64>,
+    /// Whom the player fights here, with how much of their health is left, 0 to 1: a bar floats over them.
+    pub foes: HashMap<u64, f32>,
+    /// The one whose bar is at the top.
+    pub boss: Option<u64>,
     /// The run that the player left with the Quit button that all games share.
     pub given_up: Option<i32>,
+    /// The buttons of a fight are there, also while an enemy is only near.
+    pub armed: bool,
+    /// The button of a fight for what is no enemy was pressed: it does what the action button does outside of one.
+    pub uses: bool,
+    /// How strongly a controller is to shake, 0 to 1.
+    pub shake: f32,
     /// A test plays: features may show their test screens.
     pub testing: bool,
 }
 
 impl Desk {
+    /// Whether somebody talks with the player, who then does not walk.
+    pub fn talks(&self) -> bool {
+        self.speaker.is_some() || self.screens.shown().iter().any(|open| open.owner == "talk")
+    }
+
     pub fn new(follow: Follow) -> Self {
         Self {
             screens: Screens::default(),
@@ -238,23 +280,49 @@ impl Desk {
             stage: Stage::default(),
             follow,
             selected: None,
+            meant: None,
+            name: String::new(),
+            portrait: None,
             offered: None,
             lines: VecDeque::new(),
             warning: None,
             zone: None,
             show_me: true,
             goals: false,
+            high_buttons: false,
             ahead: None,
+            speaker: None,
+            offers: None,
+            foes: HashMap::new(),
+            boss: None,
             given_up: None,
+            armed: false,
+            uses: false,
+            shake: 0.0,
             testing: false,
         }
     }
 
+    /// Whether the bar at the bottom is there: not while the player drives, plays or talks.
+    pub fn bars(&self) -> bool {
+        matches!(self.mode(), Mode::Walk | Mode::Fight) && !self.screens.beside()
+    }
+
+    /// The same for what a fight or a game has no room for.
+    pub fn calm(&self) -> bool {
+        self.bars() && self.mode() == Mode::Walk && !self.goals
+    }
+
     /// Nothing that a feature opened or took outlives the place it was in.
     pub fn leave_place(&mut self) {
+        (self.speaker, self.offers) = (None, None);
+        self.foes.clear();
+        self.boss = None;
+        (self.armed, self.uses) = (false, false);
         self.screens.clear();
         self.modes = Modes::default();
         self.stage.clear();
+        self.meant = None;
         (self.selected, self.show_me, self.goals, self.ahead, self.given_up) = (None, true, false, None, None);
     }
 
@@ -270,10 +338,17 @@ impl Desk {
         self.stage.marks.retain(|(one, _), _| *one != owner);
         self.stage.shot = self.stage.shot.filter(|(one, _)| *one != owner);
         (self.show_me, self.goals) = (true, false);
+        self.speaker = None;
+        // Only the fight says these, and nobody would take them back.
+        if owner == "combat" {
+            self.foes.clear();
+            self.boss = None;
+            (self.armed, self.uses) = (false, false);
+        }
     }
 
     pub fn say(&mut self, line: impl Into<String>) {
-        const SHOWN_S: f32 = 9.0;
+        const SHOWN_S: f32 = 7.0;
         const MOST: usize = 6;
         /// (R) More than the rows that one line gets on a tablet.
         const LETTERS: usize = 600;
@@ -339,6 +414,19 @@ impl Game<'_> {
 
     pub fn person(&self, guid: u64) -> Option<&Person> {
         self.cast.get(guid)
+    }
+
+    /// The middle of somebody's head on the screen.
+    pub fn head(&self, guid: u64) -> Option<Vec2> {
+        /// (R) Of the height of a body with its hat, as measured in pictures.
+        const HEAD: f32 = 0.80;
+        let person = self.person(guid)?;
+        self.view.point(person.feet.lerp(person.top(), HEAD))
+    }
+
+    /// A sound of the interface, by the client's name for it.
+    pub fn hear(&mut self, name: &str) {
+        self.cast.sound.play_named(name, crate::sound::At::Everywhere);
     }
 
     /// How far an actor is, in metres.

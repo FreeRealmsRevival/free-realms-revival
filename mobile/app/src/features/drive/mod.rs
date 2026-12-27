@@ -7,11 +7,13 @@ mod map;
 mod vehicle;
 
 use crate::{
+    classic::window::Frame,
     feature::{Entry, Feature, Game},
     features::movie::lifecycle::leaving,
     fonts::Face,
-    hud::{GOLD, Rect, WHITE},
+    hud::{GOLD, ROUND, Rect, WHITE},
     icons::Icon,
+    pad,
     input::{Disc, Mode, STICK_RADIUS},
     library::guarded,
     stage::{On, Shape},
@@ -314,17 +316,22 @@ impl Drive {
             let push = (thumb.x / STICK_RADIUS).clamp(-1.0, 1.0);
             self.wheel = push * push.abs().sqrt();
             self.wheel
-        } else if let (true, Some(down), 0.0) = (self.tilt, game.input.tilt.down, walk.x) {
+        } else if game.input.pushed.x != 0.0 {
+            let push = game.input.pushed.x;
+            self.wheel = push * push.abs().sqrt();
+            self.wheel
+        } else if let (true, Some(down), 0.0) = (self.tilt && !game.input.padded, game.input.tilt.down, walk.x) {
             self.wheel = tilted(down);
             self.wheel
         } else {
             let wanted = if walk.x == 0.0 { 0.0 } else { walk.x.signum() };
             let most = KEY_TURN * game.dt;
             // Letting go is quicker than turning, as in the original.
-            self.wheel = if wanted == 0.0 { 0.0 } else { self.wheel + (wanted - self.wheel).clamp(-most, most) };
+            self.wheel = if wanted == 0.0 { 0.0 } else { self.wheel + (wanted - self.wheel).max(-most).min(most) };
             self.wheel
         };
-        let keys = game.input.stick().is_none();
+        // A controller has its triggers for that.
+        let keys = game.input.stick().is_none() && !game.input.padded;
         let brake = self.brake || keys && walk.y < 0.0;
         let gas = self.gas || keys && walk.y > 0.0 || self.automatic && !brake;
         Controls { gas: f32::from(u8::from(gas)), brake: f32::from(u8::from(brake)), steer, boost: self.boost }
@@ -431,7 +438,7 @@ impl Drive {
                 for news in race.news.drain(..) {
                     if news == race::News::NotOut {
                         self.left = false;
-                        game.say("Nobody answers yet. If you are not back in a moment, press Quit again.");
+                        game.say("Still waiting. If you're not back in a moment, tap Quit again.");
                     }
                     match news {
                         race::News::Count(n) => feel::count(game, n),
@@ -577,11 +584,13 @@ fn item(item: kart::Item) -> &'static str {
 /// A round pedal that answers as long as it is held.
 fn pedal(ui: &mut Ui, disc: Disc, label: &str, on: bool) -> bool {
     let rect = Rect::around(disc.center, Vec2::splat(disc.radius * 2.0));
-    let held = ui.held(rect);
-    let color = if held || on { [0.95, 0.65, 0.15, 0.7] } else { [0.05, 0.10, 0.18, 0.5] };
-    ui.hud.disc(disc, color, 0.0);
-    ui.hud.disc(disc, [1.0, 1.0, 1.0, 0.75], 2.0);
-    ui.line(rect.shrink(5.0), Face::Bold, 13.0, WHITE, label, 0.5);
+    let held = ui.holding(rect, label);
+    let color = if held || on { [0.95, 0.65, 0.15, 0.7] } else { ROUND };
+    ui.hud.knob(disc, color);
+    ui.line(rect.shrink(5.0), Face::Title, 15.0, WHITE, label, 0.5);
+    if let Some(button) = pad::of_round(label).first() {
+        ui.hint(disc, *button);
+    }
     held
 }
 
@@ -660,7 +669,7 @@ impl Feature for Drive {
             *waited += game.dt;
             if *waited > OPENS {
                 self.asked = None;
-                game.say("It did not open. Try again in a moment.");
+                game.say("That didn't open. Try again in a moment.");
             }
         }
         if self.ground.arrives()
@@ -762,7 +771,7 @@ impl Feature for Drive {
                 }
                 if race.stage == race::Stage::Racing && race.time > LONGEST_RACE {
                     let line = ui.slot(Edge::Top, Vec2::new(420.0, 20.0));
-                    ui.line(line, Face::Bold, 13.0, WHITE, "The time for this race is up. Press Quit to go back.", 0.5);
+                    ui.line(line, Face::Bold, 13.0, WHITE, "Time's up for this race. Tap Quit to go back.", 0.5);
                 }
                 let first = race.items.front().copied();
                 let button = at(78.0, 196.0, 38.0);
@@ -773,7 +782,7 @@ impl Feature for Drive {
                 used = !was && (down || tapped);
                 for (i, next) in race.items.iter().skip(1).enumerate() {
                     let spot = at(146.0 + i as f32 * 58.0, 222.0, 25.0);
-                    ui.hud.disc(spot, [0.05, 0.10, 0.18, 0.5], 0.0);
+                    ui.hud.knob(spot, ROUND);
                     let rect = Rect::around(spot.center, Vec2::splat(48.0));
                     ui.line(rect, Face::Bold, 9.0, WHITE, item(*next), 0.5);
                 }
@@ -786,7 +795,7 @@ impl Feature for Drive {
                 let own = derby.own_score();
                 if derby.stage >= derby::Stage::Results {
                     let line = ui.slot(Edge::Top, Vec2::new(420.0, 26.0));
-                    ui.line(line, Face::Title, 20.0, GOLD, "The derby is over. Counting the points...", 0.5);
+                    ui.line(line, Face::Title, 20.0, GOLD, "The derby is over. Adding up the points...", 0.5);
                 } else if derby.stage == derby::Stage::Running {
                     let left = (240.0 - derby.time).max(0.0);
                     let words = format!("{} points   {}", own.points, clock(Some(left)));
@@ -853,7 +862,7 @@ impl Feature for Drive {
                     game.close("places");
                     game.send(&portal::play(id as i32));
                     self.asked = Some(0.0);
-                    game.say(if id == garage_wire::ACTIVITY { "Off to the garage..." } else { "Off to the race..." });
+                    game.say(if id == garage_wire::ACTIVITY { "Heading to the garage..." } else { "Heading to the race..." });
                 }
             }
             garage::SCREEN => self.garage.screen(game, ui),
@@ -864,7 +873,7 @@ impl Feature for Drive {
                 frame = frame.shrink(12.0);
                 ui.line(frame.top(28.0), Face::Title, 20.0, GOLD, "Ready to race?", 0.5);
                 frame.top(GAP);
-                let start = ui.button(frame.top(ROW), "Start");
+                let start = ui.main(frame.top(ROW), "Start");
                 if start {
                     let mut out = Vec::new();
                     if let Some(Match::Race(race)) = &mut self.game {
@@ -879,9 +888,9 @@ impl Feature for Drive {
                 let mut row = body.bottom(ROW);
                 let over = matches!(&self.game, Some(Match::Race(race)) if race.stage >= race::Stage::Finished);
                 let cost = if over { "" } else { ", without a reward" };
-                ui.paragraph(body, WHITE, &format!("You go back to where you were{cost}."));
+                ui.paragraph(body, WHITE, &format!("You'll go back to where you were{cost}."));
                 let half = (row.size().x - GAP) * 0.5;
-                if ui.button(row.left(half), "Keep racing") {
+                if ui.main(row.left(half), "Keep racing") {
                     game.close("quit");
                 }
                 row.left(GAP);
@@ -892,11 +901,11 @@ impl Feature for Drive {
             }
             BROKEN => {
                 let what = if matches!(self.game, Some(Match::Derby(_))) { "arena" } else { "track" };
-                let mut body = ui.window(&format!("This {what} could not be loaded"), Vec2::new(420.0, 200.0));
+                let mut body = ui.window(&format!("Couldn't load this {what}"), Vec2::new(420.0, 200.0));
                 let mut row = body.bottom(ROW);
                 ui.paragraph(body, WHITE, "Try again, or go back to where you were.");
                 let half = (row.size().x - GAP) * 0.5;
-                if ui.button(row.left(half), "Try again")
+                if ui.main(row.left(half), "Try again")
                     && let Some(zone) = game.desk.zone.as_ref().map(|zone| zone.name.clone())
                 {
                     self.load(game, &zone);
@@ -908,7 +917,7 @@ impl Feature for Drive {
             }
             "results" => {
                 let race = matches!(self.game, Some(Match::Race(_)));
-                let mut body = ui.window("Results", Vec2::new(560.0, 400.0));
+                let mut body = ui.window_in(&Frame::Stars, "Results", Vec2::new(560.0, 400.0));
                 let done = body.bottom(ROW);
                 body.bottom(GAP);
                 let heads = if race { ["", "", "Laps", "Best lap", "Time"] } else { ["", "", "Points", "Knock-outs", "Lost cars"] };
@@ -928,7 +937,7 @@ impl Feature for Drive {
                     let color = if row[1] == "You" { GOLD } else { WHITE };
                     line(ui, rect, [&row[0], &row[1], &row[2], &row[3], &row[4]], color);
                 });
-                if ui.button(done, "Done") {
+                if ui.main(done, "Done") {
                     game.close("results");
                 }
             }

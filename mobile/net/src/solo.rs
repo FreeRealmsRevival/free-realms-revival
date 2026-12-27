@@ -34,7 +34,7 @@ const STACK: usize = 8 << 20;
 /// (R) A save waits for one step of the world and a few small files.
 const SAVE_WAIT: Duration = Duration::from_secs(10);
 /// What [`Solo::save`] says of a server that hangs or is very slow. Its disk may be fine.
-pub const SILENT: &str = "The server of your world does not answer.";
+pub const SILENT: &str = "Your world isn't responding.";
 
 /// In [`SoloConfig::device`].
 const LOGIN_KEY: &str = "client-login-key.bin";
@@ -158,7 +158,7 @@ pub(crate) struct Door {
 /// A line to the card service of the solo server that runs here; no port leads to it.
 pub(crate) fn card_line() -> Result<gateway::card_line::CardLine, String> {
     let door = DOOR.lock().unwrap_or_else(PoisonError::into_inner);
-    door.as_ref().ok_or("Card duels are only in your own world so far.")?.world.card_line()
+    door.as_ref().ok_or("For now, you can only play card duels in your own world.")?.world.card_line()
 }
 
 static DOOR: Mutex<Option<Door>> = Mutex::new(None);

@@ -13,9 +13,12 @@
 //! of drawing without its feature noticing.
 use crate::{
     fonts::Face,
+    classic::{self, Glass, Socket, window::{self, Frame}},
     hud::{Color, GOLD, Hud, Layer, Rect, WHITE},
     icons::{Icon, Icons, Picture},
+    pad::{self, Button, Kind},
     input::{Disc, Phase, Screen, Touch},
+    look::{self, Plate},
 };
 use glam::Vec2;
 use std::{collections::HashMap, sync::Arc};
@@ -23,14 +26,14 @@ use std::{collections::HashMap, sync::Arc};
 /// The least height of anything to tap.
 pub const ROW: f32 = 44.0;
 pub const GAP: f32 = 8.0;
+/// (R) The least width of a place in the bar at the bottom, and what the bar has beside the outer ones.
+const CELL: f32 = ROW;
+const EDGE: f32 = 9.0;
 pub const TEXT: f32 = 14.0;
 const TITLE: f32 = 22.0;
-const PANEL: Color = [0.04, 0.08, 0.15, 0.94];
-const SUNK: Color = [0.0, 0.0, 0.0, 0.35];
-const BUTTON: Color = [0.16, 0.36, 0.62, 0.95];
-const PRESSED: Color = [0.10, 0.24, 0.44, 1.0];
-const OFF: Color = [0.25, 0.28, 0.33, 0.8];
-pub const FAINT: Color = [1.0, 1.0, 1.0, 0.6];
+pub const FAINT: Color = [0.88, 0.94, 1.0, 0.95];
+/// The letters of names in lists.
+const NAMES: f32 = 15.5;
 /// (R) The most letters of a paragraph; the client's longest texts have about 2,000.
 const PARAGRAPH: usize = 4000;
 /// (R) A finger that moves less than this taps.
@@ -48,6 +51,10 @@ struct Contact {
     up: bool,
     /// A button has answered to it.
     used: bool,
+    /// It came down in this frame.
+    new: bool,
+    /// The button of a bar that it came down on.
+    spot: Option<Spot>,
     /// The layer of the panel it came down on, see [`Ui::layer`]. What lies under that does not get it.
     layer: u32,
 }
@@ -68,6 +75,7 @@ pub struct Drag {
 pub struct Label {
     pub text: String,
     pub rect: Rect,
+    pub layer: u32,
 }
 
 #[derive(Default)]
@@ -135,12 +143,24 @@ pub struct Memory {
     /// The buttons and the words of the last frame.
     pub labels: Vec<Label>,
     pub words: Vec<String>,
+    /// The lines among them that did not fit.
+    pub cut: Vec<String>,
     /// The panels of the last frame, with their layers.
     panels: Vec<(u32, Rect)>,
     /// The places given out at the edges in the last frame.
     slots: Vec<Rect>,
     /// How far down the buttons of the top right corner go: in the last frame, and in this one.
     corner: [f32; 2],
+    /// How much of the width the round map in that corner takes, in the same way.
+    dial: [f32; 2],
+    /// The buttons of the bars in the last frame that had any, in order, and those of this one.
+    spots: [Vec<Spot>; 2],
+    /// A controller is used: whose names show, the button it stands on, how far it moves a list in this frame,
+    /// and the button that a screen offers first.
+    pub pad: Option<Kind>,
+    pub focus: Option<Label>,
+    pub wheel: f32,
+    pub first: Option<Rect>,
 }
 
 impl Memory {
@@ -152,14 +172,14 @@ impl Memory {
             self.contacts.clear();
         }
         for contact in &mut self.contacts {
-            contact.by = Vec2::ZERO;
+            (contact.by, contact.new) = (Vec2::ZERO, false);
         }
         for Touch { id, phase, at } in touches {
             if phase == Phase::Down {
                 self.contacts.retain(|c| c.id != id || c.up);
                 let under = self.panels.iter().filter(|(_, panel)| panel.holds(at)).map(|(layer, _)| *layer);
                 let layer = under.max().unwrap_or(0);
-                self.contacts.push(Contact { id, start: at, at, by: Vec2::ZERO, moved: false, up: false, used: false, layer });
+                self.contacts.push(Contact { id, start: at, at, by: Vec2::ZERO, moved: false, up: false, used: false, new: true, spot: None, layer });
                 // Who touches something else has done writing. A button keeps the keyboard: its screen knows
                 // what comes next, and a line that is not drawn any more is closed below.
                 if !self.labels.iter().any(|label| label.rect.holds(at)) {
@@ -179,20 +199,39 @@ impl Memory {
         self.field.take_if(|field| !std::mem::take(&mut field.fresh) && self.was.is_none());
         self.bar = None;
         self.clicked = false;
+        self.first = None;
         self.labels.clear();
         self.words.clear();
+        self.cut.clear();
         let frame = self.frame;
         self.scrolls.retain(|_, scroll| scroll.seen + 2 > frame);
         self.panels.clear();
         self.slots.clear();
         // Under a window nothing stands there. What comes back after it is not to jump.
         let [before, now] = self.corner;
+        self.dial = [if now > 0.0 { self.dial[1] } else { self.dial[0] }, 0.0];
+        let [_, new] = &mut self.spots;
+        if !new.is_empty() {
+            new.sort();
+            new.dedup();
+            self.spots = [std::mem::take(new), Vec::new()];
+        }
         self.corner = [if now > 0.0 { now } else { before }.max(ROW), 0.0];
     }
 
     /// The fingers that came down here, on nothing above this layer.
     fn fingers(&mut self, layer: u32, rect: Rect) -> impl Iterator<Item = &mut Contact> {
         self.contacts.iter_mut().filter(move |c| c.layer <= layer && rect.holds(c.start))
+    }
+
+    /// The bars change under a held finger: it goes on only with the button that it came down on.
+    fn keep_to(&mut self, layer: u32, place: Rect, spot: Spot) {
+        for contact in self.fingers(layer, place) {
+            if contact.new {
+                contact.spot = Some(spot);
+            }
+            contact.used |= contact.spot != Some(spot);
+        }
     }
 
     /// Where panels and small things at the edges stand.
@@ -311,6 +350,44 @@ pub enum Edge {
     Bottom,
 }
 
+/// The buttons of the two bars that the original has at the bottom and at the top, from left to right. Who draws
+/// one says which, and the bar makes room for those of the last frame.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Spot {
+    Menu,
+    /// Which, and whether it heals.
+    Ability(u8, bool),
+    Bag,
+    Thing(u8),
+    Pet,
+    Ride,
+    Shop,
+    // From here on at the top.
+    Gifts,
+    Friends,
+    Quests,
+    Settings,
+    Leave,
+}
+
+impl Spot {
+    fn above(self) -> bool {
+        self >= Self::Gifts
+    }
+
+    /// Which stay in a full bar: those with a low number. In a fight the way off a mount is not worth a potion.
+    fn rank(self, fights: bool) -> u8 {
+        match self {
+            Self::Menu | Self::Bag | Self::Ability(_, true) => 0,
+            Self::Ride if !fights => 1,
+            Self::Thing(_) => 2,
+            Self::Ability(..) => 3,
+            Self::Pet => 4,
+            _ => 5,
+        }
+    }
+}
+
 /// What of an edge is given out: along it, and the rows or columns before this one.
 #[derive(Default, Clone, Copy)]
 struct Used {
@@ -326,14 +403,20 @@ pub struct Ui<'a> {
     memory: &'a mut Memory,
     dt: f32,
     edges: [Used; 4],
+    /// Where the bar at the top is in this frame.
+    top: Option<Rect>,
     back: bool,
     /// Which screen is being drawn, counted from below; 0 is what stands under all of them.
     pub layer: u32,
+    /// Which row of a list is being drawn.
+    pub row: Option<usize>,
+    /// What a list fades into where there is more: the colour of the ground it stands on.
+    pub soft: Color,
 }
 
 impl<'a> Ui<'a> {
     pub fn new(screen: Screen, hud: Hud, icons: Option<&'a Icons>, memory: &'a mut Memory, dt: f32) -> Self {
-        Self { screen, hud, icons, memory, dt, edges: Default::default(), back: false, layer: 0 }
+        Self { screen, hud, icons, memory, dt, edges: Default::default(), top: None, back: false, layer: 0, row: None, soft: look::FADE }
     }
 
     pub fn finish(mut self) -> Layer {
@@ -381,6 +464,11 @@ impl<'a> Ui<'a> {
         self.safe().size().y - self.memory.corner[0] - GAP
     }
 
+    /// Where the next place at the right side begins, while it still goes into the first column.
+    pub fn next_right(&self) -> f32 {
+        self.safe().min.y + self.memory.corner[0] + GAP + self.edges[Edge::Right as usize].along
+    }
+
     /// A phone rather than a tablet or a desktop window.
     pub fn compact(&self) -> bool {
         self.screen.size.min_element() < 500.0
@@ -390,12 +478,15 @@ impl<'a> Ui<'a> {
     /// the jump button: buttons that do not fit in the corner go on in a second row, what does not fit at
     /// the right in a second column, and what is too large gets less than it asked for.
     pub fn slot(&mut self, edge: Edge, size: Vec2) -> Rect {
-        /// (R) The part of the width that the corner's buttons may take from the middle.
+        /// (R) The part of the width that the corner's buttons may take from the middle; less beside a map.
         const CORNER: f32 = 0.34;
+        const BESIDE: f32 = 0.25;
         let safe = self.safe();
+        let dial = self.memory.dial[0];
         let top = safe.min.y + self.memory.corner[0] + GAP;
         let (jump, slack) = (self.screen.jump(), 1.2);
         let (room, corner) = match edge {
+            Edge::TopRight if dial > 0.0 => (Vec2::new((safe.size().x * BESIDE).max(3.0 * ROW + 2.0 * GAP), safe.size().y), true),
             Edge::TopRight => (Vec2::new(safe.size().x * CORNER, safe.size().y), true),
             Edge::Right => (Vec2::new(safe.size().x, jump.center.y - jump.radius * slack - top), false),
             Edge::Top | Edge::Bottom => (safe.size(), false),
@@ -411,15 +502,185 @@ impl<'a> Ui<'a> {
         used.along += long + GAP;
         used.thick = used.thick.max(thick);
         let min = match edge {
-            Edge::TopRight => Vec2::new(safe.max.x - along - size.x, safe.min.y + across),
+            Edge::TopRight => Vec2::new(safe.max.x - dial - along - size.x, safe.min.y + across),
             Edge::Top => Vec2::new(safe.center().x - size.x * 0.5, safe.min.y + along),
             Edge::Right => Vec2::new(safe.max.x - across - size.x, top + along),
-            Edge::Bottom => Vec2::new(safe.center().x - size.x * 0.5, safe.max.y - along - size.y),
+            Edge::Bottom => {
+                // Between the thumbs, where it fits there.
+                let (left, right) = self.thumbs();
+                let middle = safe.center().x - size.x * 0.5;
+                let x = if right - left >= size.x { middle.min(right - size.x).max(left) } else { middle };
+                Vec2::new(x, safe.max.y - along - size.y)
+            }
         };
-        let place = Rect::new(min.min(safe.max - size).max(safe.min), size);
+        let mut place = Rect::new(min.min(safe.max - size).max(safe.min), size);
+        if edge == Edge::Top {
+            place = self.beside(place);
+            self.edges[edge as usize].along = place.max.y - safe.min.y + GAP;
+        }
         if corner {
             self.memory.corner[1] = self.memory.corner[1].max(place.max.y - safe.min.y);
         }
+        self.memory.slots.push(place);
+        place
+    }
+
+    /// A place at the top clear of what stands at its sides: moved over a little, or down under it.
+    fn beside(&self, place: Rect) -> Rect {
+        let middle = place.center().x;
+        let others = || self.memory.slots.iter().filter(|other| other.shrink(-GAP * 0.5).meets(&Rect { min: Vec2::new(0.0, place.min.y), max: Vec2::new(self.screen.size.x, place.max.y) }));
+        let left = others().filter(|other| other.center().x < middle).map(|other| other.max.x + GAP).fold(self.safe().min.x, f32::max);
+        let right = others().filter(|other| other.center().x >= middle).map(|other| other.min.x - GAP).fold(self.safe().max.x, f32::min);
+        let size = place.size();
+        if right - left >= size.x {
+            return Rect::new(Vec2::new(place.min.x.min(right - size.x).max(left), place.min.y), size);
+        }
+        let low = others().filter(|other| other.meets(&place)).map(|other| other.max.y + GAP).fold(place.min.y, f32::max);
+        Rect::new(Vec2::new(place.min.x, low), size)
+    }
+
+    // --- the bars ---
+
+    fn spots(&self, above: bool) -> impl Iterator<Item = &Spot> {
+        self.memory.spots[0].iter().filter(move |spot| spot.above() == above)
+    }
+
+    /// Where the bar at the bottom may lie: between the chat's buttons and the action button.
+    fn dock_room(&self) -> (f32, f32) {
+        let act = self.screen.act();
+        // In a fight the button for the next enemy stands there.
+        (self.corner(3).min.x + GAP, act.center.x - act.radius - if self.fights() { 54.0 } else { GAP })
+    }
+
+    /// The abilities are under the thumb then.
+    fn fights(&self) -> bool {
+        !self.spots(false).any(|spot| matches!(spot, Spot::Ability(..) | Spot::Shop))
+    }
+
+    /// How many buttons the bar at the bottom has room for.
+    fn dock_most(&self) -> usize {
+        let (left, right) = self.dock_room();
+        ((right - left - 2.0 * EDGE) / CELL) as usize
+    }
+
+    /// The buttons that a bar shows, from the left: those that fit.
+    fn shown(&self, above: bool) -> Vec<Spot> {
+        let mut spots: Vec<_> = self.spots(above).copied().collect();
+        if !above && spots.len() > self.dock_most() {
+            let fights = self.fights();
+            spots.sort_by_key(|spot| (spot.rank(fights), *spot));
+            spots.truncate(self.dock_most());
+            spots.sort();
+        }
+        spots
+    }
+
+    /// The same, besides those of others than `mine`.
+    pub fn dock_left(&self, mine: impl Fn(Spot) -> bool) -> usize {
+        self.dock_most().saturating_sub(self.spots(false).filter(|spot| !mine(**spot)).count())
+    }
+
+    /// The bar at the bottom, and the width of one of its places.
+    pub fn dock_place(&self) -> (Rect, f32) {
+        /// (R) Health and energy want so much.
+        const LEAST: f32 = 276.0;
+        let count = self.shown(false).len() as f32;
+        let (left, right) = self.dock_room();
+        let side = if self.compact() { CELL } else { CELL * 1.15 }.min((right - left - 2.0 * EDGE) / count.max(1.0));
+        let wide = (count * side + 2.0 * EDGE).max(LEAST);
+        let x = (self.screen.size.x * 0.5 - wide * 0.5).min(right - wide).max(left);
+        // It goes on under the edge; the buttons keep off the system's line there.
+        let low = (self.screen.insets[3] * 0.45).max(3.0);
+        let high = side + 7.0;
+        (Rect::new(Vec2::new(x, self.screen.size.y - low - high), Vec2::new(wide, high + low + 3.0)), side)
+    }
+
+    /// The bar at the top, and the width of one of its places.
+    pub fn top_place(&self) -> (Rect, f32) {
+        if let Some(top) = self.top {
+            return (top, ROW);
+        }
+        let count = self.spots(true).count() as f32;
+        let size = Vec2::new(count * ROW + 2.0 * EDGE, 38.0);
+        let top = self.screen.insets[1];
+        (self.beside(Rect::new(Vec2::new(self.screen.size.x * 0.5 - size.x * 0.5, top), size)), ROW)
+    }
+
+    /// The bars are there in this frame: what else stands at these edges keeps off them.
+    pub fn hold_bars(&mut self, dock: Option<Rect>, top: Option<Rect>) {
+        if let Some(dock) = dock {
+            let high = self.safe().max.y - dock.min.y + classic::CROWN + GAP;
+            self.edges[Edge::Bottom as usize].along = high.max(0.0);
+            self.memory.slots.push(Rect { min: dock.min - Vec2::new(0.0, classic::CROWN), ..dock });
+            self.cover(dock);
+        }
+        self.top = top;
+        if let Some(top) = top {
+            self.edges[Edge::Top as usize].along = (top.max.y - self.safe().min.y + GAP).max(0.0);
+            self.memory.slots.push(top);
+        }
+    }
+
+    /// The place of a button in its bar; nothing in the first frame that has it, and where the bar is full.
+    fn spot(&mut self, spot: Spot) -> Option<Rect> {
+        self.memory.spots[1].push(spot);
+        let shown = self.shown(spot.above());
+        let at = shown.iter().position(|other| *other == spot)? as f32;
+        let count = shown.len() as f32;
+        let (bar, side) = if spot.above() { self.top_place() } else { self.dock_place() };
+        let from = bar.center().x - count * side * 0.5;
+        Some(Rect::new(Vec2::new(from + at * side, bar.min.y), Vec2::new(side, if spot.above() { bar.size().y } else { side + 7.0 })))
+    }
+
+    /// A button in one of the bars. `new` is a number on it, `wait` the share of its cooldown left.
+    pub fn dock(&mut self, spot: Spot, label: &str, (socket, icon): (Socket, Option<&Icon>), (new, wait): (u32, f32)) -> bool {
+        let Some(place) = self.spot(spot) else { return false };
+        self.memory.keep_to(self.layer, place, spot);
+        let radius = (place.size().x * 0.5 - 1.5).min(place.size().y * 0.5);
+        let disc = Disc { center: place.center(), radius: if spot.above() { 15.0 } else { radius } };
+        let pressed = self.touch(place, label, |ui, down| {
+            let disc = Disc { radius: disc.radius * if down { 0.9 } else { 1.0 }, ..disc };
+            classic::socket(ui, disc, socket);
+            let share = if socket == Socket::Bare { 1.0 } else { 0.78 };
+            if let Some(icon) = icon {
+                ui.icon(Rect::around(disc.center, Vec2::splat(2.0 * disc.radius * share)), icon);
+            }
+            if wait > 0.0 {
+                ui.hud.disc(Disc { radius: disc.radius * wait.min(1.0), ..disc }, [0.0, 0.0, 0.0, 0.65], 0.0);
+            }
+        });
+        if new > 0 {
+            classic::news(self, place, new);
+        }
+        pressed
+    }
+
+    /// Where the button stands that was asked for last.
+    pub fn last_spot(&mut self) -> Rect {
+        let last = self.memory.spots[1].pop();
+        last.and_then(|spot| self.spot(spot)).unwrap_or(Rect::around(Vec2::splat(-99.0), Vec2::ZERO))
+    }
+
+    /// The small places in the lower left corner, from the left: the chat's.
+    pub fn corner(&self, at: u8) -> Rect {
+        let [left, _, _, bottom] = self.screen.insets;
+        let size = Vec2::new(38.0, ROW);
+        let from = Vec2::new(left + 4.0, self.screen.size.y - (bottom * 0.45).max(2.0) - size.y);
+        Rect::new(from + Vec2::new(f32::from(at) * size.x, 0.0), size)
+    }
+
+    /// Where the left thumb's place ends and the right one's begins.
+    fn thumbs(&self) -> (f32, f32) {
+        let (stick, act) = (self.screen.stick_rest(), self.screen.act());
+        (stick.center.x + stick.radius + GAP, act.center.x - act.radius - GAP)
+    }
+
+    /// The place of the round map in the top right corner; the buttons stand at its left.
+    pub fn dial(&mut self, side: f32) -> Rect {
+        let safe = self.safe();
+        let place = Rect::new(Vec2::new(safe.max.x - side, safe.min.y), Vec2::splat(side));
+        self.memory.dial[1] = side + GAP;
+        self.memory.corner[1] = self.memory.corner[1].max(side);
         self.memory.slots.push(place);
         place
     }
@@ -434,6 +695,16 @@ impl<'a> Ui<'a> {
     pub fn cover(&mut self, rect: Rect) {
         let rect = self.visible(rect);
         self.memory.zones.push(rect);
+    }
+
+    /// Something on its way out: it is seen, but no finger and no controller meets it.
+    pub fn only_seen(&mut self, draw: impl FnOnce(&mut Self)) {
+        let contacts = std::mem::take(&mut self.memory.contacts);
+        let (zones, labels) = (self.memory.zones.len(), self.memory.labels.len());
+        draw(self);
+        self.memory.contacts = contacts;
+        self.memory.zones.truncate(zones);
+        self.memory.labels.truncate(labels);
     }
 
     /// Something small that a feature puts here by itself: what is said and the names keep off it.
@@ -480,7 +751,52 @@ impl<'a> Ui<'a> {
     fn note(&mut self, rect: Rect, text: &str) {
         let shown = self.visible(rect);
         if shown.size().min_element() > 8.0 {
-            self.memory.labels.push(Label { text: text.into(), rect: shown });
+            self.memory.labels.push(Label { text: text.into(), rect: shown, layer: self.layer });
+        }
+    }
+
+    // --- a controller ---
+
+    /// Whose names the hints have, while a controller is used.
+    pub fn pad(&self) -> Option<Kind> {
+        self.memory.pad
+    }
+
+    /// The controller's name for what this button does, at its upper edge.
+    pub fn hint(&mut self, disc: Disc, button: Button) {
+        if let Some(kind) = self.memory.pad {
+            pad::badge(&mut self.hud, disc.center + Vec2::new(disc.radius * 0.72, -disc.radius * 0.72), kind, button);
+        }
+    }
+
+    /// A controller stands here first.
+    pub fn starts(&mut self, rect: Rect) {
+        self.memory.first = Some(rect);
+    }
+
+    /// Something that is held and says so, for the scripts and the controller.
+    pub fn holding(&mut self, rect: Rect, label: &str) -> bool {
+        self.note(rect, label);
+        self.held(rect)
+    }
+
+    /// A bright frame around the button that a controller stands on.
+    pub fn show_focus(&mut self, time: f32) {
+        self.memory.wheel = 0.0;
+        let Some(focus) = self.memory.focus.as_ref().filter(|_| self.memory.pad.is_some()) else { return };
+        let Rect { min, max } = focus.rect;
+        let light = 0.75 + 0.25 * (time * 5.0).sin();
+        self.hud.clip = None;
+        for (grow, wide, color) in [(3.5, 5.0, [0.25, 0.12, 0.0, 0.8]), (3.0, 3.0, [1.0, 0.84 * light, 0.25 * light, 1.0])] {
+            let (min, max) = (min - grow, max + grow);
+            for (from, to) in [
+                (min, Vec2::new(max.x, min.y + wide)),
+                (Vec2::new(min.x, max.y - wide), max),
+                (min, Vec2::new(min.x + wide, max.y)),
+                (Vec2::new(max.x - wide, min.y), max),
+            ] {
+                self.hud.rounded(Rect { min: from, max: to }, wide * 0.5, color);
+            }
         }
     }
 
@@ -506,6 +822,7 @@ impl<'a> Ui<'a> {
         if wide <= room + 0.5 {
             return self.hud.write(at, face, em, color, text);
         }
+        self.memory.cut.push(text.into());
         let mut left = room - self.hud.width(face, em, "...");
         let mut fits = |letter: char| {
             left -= self.hud.width(face, em, letter.encode_utf8(&mut [0; 4]));
@@ -525,6 +842,27 @@ impl<'a> Ui<'a> {
             self.hud.write(at, Face::Body, TEXT, color, line);
         }
         lines.len() as f32 * TEXT * 1.35
+    }
+
+    /// What a place says that has nothing to show, or little: a picture and a line below it, in the middle.
+    pub fn empty(&mut self, rect: Rect, icon: &Icon, text: &str) {
+        /// (R)
+        const PICTURE: f32 = 72.0;
+        let wide = rect.size().x.min(440.0);
+        let lines = self.hud.wrap(Face::Body, TEXT, text, wide);
+        let words = lines.len() as f32 * TEXT * 1.35;
+        // Without room for both the words are what counts.
+        let side = PICTURE.min(rect.size().y - words - GAP);
+        let side = if side < 32.0 { 0.0 } else { side };
+        let mut place = Rect::around(rect.center(), Vec2::new(wide, (side + GAP + words).min(rect.size().y)));
+        if side > 0.0 {
+            let row = place.top(side);
+            self.icon(Rect::around(row.center(), Vec2::splat(side)), icon);
+            place.top(GAP);
+        }
+        for line in &lines {
+            self.line(place.top(TEXT * 1.35), Face::Body, TEXT, FAINT, line, 0.5);
+        }
     }
 
     /// The height a paragraph needs.
@@ -565,11 +903,13 @@ impl<'a> Ui<'a> {
     /// A bar filled from the left, with words on it.
     pub fn bar(&mut self, rect: Rect, share: f32, color: Color, text: &str) {
         let share = if share.is_finite() { share.clamp(0.0, 1.0) } else { 0.0 };
-        self.hud.rounded(rect, 5.0, [0.0, 0.0, 0.0, 0.55]);
+        self.hud.rounded(rect, 6.0, [0.82, 0.91, 1.0, 0.55]);
         let mut full = rect.shrink(1.5);
+        self.hud.rounded(full, 4.5, [0.02, 0.06, 0.14, 0.9]);
         full.max.x = full.min.x + full.size().x * share;
         if share > 0.0 {
-            self.hud.rounded(full, 4.0, color);
+            self.hud.rounded(full, 4.5, color);
+            self.hud.rounded(full.top(rect.size().y * 0.4), 4.5, [1.0, 1.0, 1.0, 0.2]);
         }
         let em = (rect.size().y * 0.8).min(TEXT);
         self.line(rect, Face::Bold, em, WHITE, text, 0.5);
@@ -586,40 +926,69 @@ impl<'a> Ui<'a> {
 
     /// A box that keeps its fingers from what lies under it.
     pub fn panel(&mut self, rect: Rect) {
-        self.block(rect);
-        self.hud.rounded(rect, 14.0, [1.0, 1.0, 1.0, 0.18]);
-        self.hud.rounded(rect.shrink(1.5), 13.0, PANEL);
+        look::panel(self, rect);
     }
 
     /// The frame of a screen in the middle, as large as asked for or as fits, with a title and a way
     /// back. Gives the room inside.
     pub fn window(&mut self, title: &str, size: Vec2) -> Rect {
+        self.window_in(&Frame::Vine, title, size)
+    }
+
+    /// The same in the frame that the original has for such a thing.
+    pub fn window_in(&mut self, look: &Frame, title: &str, size: Vec2) -> Rect {
         let screen = Rect { min: Vec2::ZERO, max: self.screen.size };
         self.hud.rect(screen, [0.0, 0.0, 0.0, 0.45]);
         let safe = self.safe();
+        /// (R) What asks for less than this is a question, which needs no more room than it asks for.
+        const LIST: f32 = 300.0;
         // On a phone a little more is better than a rim of nothing.
-        let size = if self.compact() { size.max(safe.size() * 0.9) } else { size };
+        let size = if self.compact() && size.y >= LIST { size.max(safe.size() * 0.9) } else { size };
         let frame = Rect::around(safe.center(), size.min(safe.size()));
+        if size.y >= LIST || *look != Frame::Vine {
+            // The picture has no more height than this for its width.
+            let frame = Rect::around(frame.center(), Vec2::new(frame.size().x, frame.size().y.min(frame.size().x * 0.85)));
+            let (body, closed) = window::framed(self, look, frame, title);
+            self.back |= closed;
+            // The purple one is dark inside by itself.
+            return if matches!(look, Frame::Social(_)) { body } else { window::sunk(self, body) };
+        }
         self.panel(frame);
-        let mut body = frame.shrink(12.0);
-        let mut head = body.top(ROW);
+        let mut body = look::inside(frame);
+        let mut head = body.top(36.0);
         body.top(GAP);
-        let back = head.left(ROW);
-        self.back |= self.press(back, "Back", BUTTON, |ui, rect, color| {
-            let disc = Disc { center: rect.center(), radius: 17.0 };
-            ui.hud.disc(disc, color, 0.0);
-            ui.hud.label(rect.center(), Face::Bold, 18.0, WHITE, "<");
-        });
-        head.right(ROW);
+        let cross = head.right(ROW).center();
+        self.back |= window::cross(self, cross);
+        head.left(ROW);
         self.line(head, Face::Title, TITLE, GOLD, title, 0.5);
         body
     }
 
-    // --- things to press ---
-
-    fn press(&mut self, rect: Rect, label: &str, color: Color, draw: impl FnOnce(&mut Self, Rect, Color)) -> bool {
-        self.touch(rect, label, |ui, down| draw(ui, rect, if down { PRESSED } else { color }))
+    /// A window with a line to write in at its lower end. While the keyboard is up the window is what that
+    /// leaves of the screen, with its title in a smaller line; the second value says so. Then a screen
+    /// shows the line, its button and one text, and nothing else.
+    pub fn form(&mut self, title: &str, size: Vec2) -> (Rect, bool) {
+        self.form_in(&Frame::Vine, title, size)
     }
+
+    pub fn form_in(&mut self, look: &Frame, title: &str, size: Vec2) -> (Rect, bool) {
+        if self.covered() == 0.0 {
+            return (self.window_in(look, title, size), false);
+        }
+        let screen = Rect { min: Vec2::ZERO, max: self.screen.size };
+        self.hud.rect(screen, [0.0, 0.0, 0.0, 0.45]);
+        let open = self.open_room();
+        self.panel(open);
+        let mut body = Rect { min: open.min + Vec2::new(12.0, 8.0), max: open.max - Vec2::new(12.0, 18.0) };
+        let cross = body.right(ROW).top(ROW).center();
+        self.back |= window::cross(self, cross);
+        body.right(GAP);
+        self.line(body.top(20.0), Face::Title, 16.0, GOLD, title, 0.0);
+        body.top(4.0);
+        (body, true)
+    }
+
+    // --- things to press ---
 
     /// Something to press that draws itself, told whether a finger is on it.
     pub fn touch(&mut self, rect: Rect, label: &str, draw: impl FnOnce(&mut Self, bool)) -> bool {
@@ -631,56 +1000,71 @@ impl<'a> Ui<'a> {
         pressed
     }
 
+    /// A button in the look of its place: over the world the quiet blue one.
     pub fn button(&mut self, rect: Rect, label: &str) -> bool {
-        self.press(rect, label, BUTTON, |ui, rect, color| {
-            ui.hud.rounded(rect, 8.0, color);
-            ui.line(rect.shrink(6.0), Face::Bold, TEXT, WHITE, label, 0.5);
-        })
+        self.button_if(true, rect, label)
     }
 
     /// A button that may not be pressed now.
     pub fn button_if(&mut self, on: bool, rect: Rect, label: &str) -> bool {
-        if on {
-            return self.button(rect, label);
-        }
-        self.hud.rounded(rect, 8.0, OFF);
-        self.line(rect.shrink(6.0), Face::Bold, TEXT, FAINT, label, 0.5);
-        self.cover(rect);
-        false
+        let look = if self.layer == 0 { Plate::Blue } else { Plate::Quiet };
+        look::button_with(self, rect, look, on, label, None)
+    }
+
+    /// The one button of a screen that goes on with what the player came for.
+    pub fn main(&mut self, rect: Rect, label: &str) -> bool {
+        self.main_if(true, rect, label)
+    }
+
+    pub fn main_if(&mut self, on: bool, rect: Rect, label: &str) -> bool {
+        self.memory.first = Some(rect).filter(|_| on).or(self.memory.first);
+        look::button_with(self, rect, Plate::Main, on, label, None)
     }
 
     /// A picture in a frame to press, for grids of things. `label` is for scripts; it is not drawn.
     pub fn tile(&mut self, rect: Rect, icon: Option<&Icon>, count: u32, chosen: bool, label: &str) -> bool {
-        self.press(rect, label, SUNK, |ui, rect, color| {
-            if chosen {
-                ui.hud.rounded(rect, 8.0, GOLD);
-            }
-            ui.hud.rounded(rect.shrink(2.0), 7.0, if chosen { PANEL } else { color });
+        self.touch(rect, label, |ui, down| {
+            look::cell(ui, rect.shrink(2.0), chosen, down);
             if let Some(icon) = icon {
                 ui.icon(rect.shrink(5.0), icon);
             }
             if count > 1 {
-                ui.count(rect, count);
+                ui.count(rect.shrink(1.0), count);
             }
         })
     }
 
     /// A picture with its name below, pressed as one; the name has `low` points in `size`.
-    pub fn named_tile(&mut self, rect: Rect, icon: &Icon, label: &str, low: f32, size: f32) -> bool {
-        self.press(rect, label, SUNK, |ui, mut rect, color| {
+    pub fn named_tile(&mut self, mut rect: Rect, icon: &Icon, label: &str, low: f32, size: f32) -> bool {
+        self.touch(rect, label, |ui, down| {
             let name = rect.bottom(low);
-            ui.hud.rounded(rect.shrink(2.0), 7.0, color);
+            look::cell(ui, rect.shrink(2.0), false, down);
             ui.icon(rect.shrink(5.0), icon);
-            ui.line(name, Face::Bold, size, WHITE, label, 0.5);
+            ui.line(name, Face::Title, size, WHITE, label, 0.5);
         })
     }
 
-    /// A row of a list: a picture, words, and something at the right, which has its room first: a name
-    /// that is too long beside it is cut.
+    /// A row of a list: a picture, words on one line or two, and something at the right, which has its room
+    /// first.
     pub fn item(&mut self, rect: Rect, icon: Option<&Icon>, label: &str, right: &str) -> bool {
-        self.press(rect, label, SUNK, |ui, rect, color| {
-            ui.hud.rounded(Rect { max: rect.max - Vec2::new(0.0, 3.0), ..rect }, 6.0, color);
+        self.choice(rect, icon, label, right, false)
+    }
+
+    /// The same in a list where one is chosen.
+    pub fn choice(&mut self, rect: Rect, icon: Option<&Icon>, label: &str, right: &str, chosen: bool) -> bool {
+        self.choice_at(rect, 0.0, icon, label, right, chosen)
+    }
+
+    /// One of a list whose entries have parts: the row is as wide as the others, its words stand `deep` steps in.
+    pub fn part(&mut self, rect: Rect, deep: usize, label: &str, chosen: bool) -> bool {
+        self.choice_at(rect, 14.0 * deep as f32, None, label, "", chosen)
+    }
+
+    fn choice_at(&mut self, rect: Rect, from: f32, icon: Option<&Icon>, label: &str, right: &str, chosen: bool) -> bool {
+        self.touch(rect, label, |ui, down| {
+            look::row(ui, rect, chosen, down);
             let mut rest = rect.shrink(4.0);
+            rest.left(from);
             if let Some(icon) = icon {
                 let side = rest.size().y;
                 let place = rest.left(side);
@@ -691,28 +1075,72 @@ impl<'a> Ui<'a> {
             if !right.is_empty() {
                 /// (R) What stands at the right leaves the name at least this share.
                 const NAME: f32 = 0.4;
-                let wide = ui.hud.width(Face::Body, TEXT, right).ceil().min(rest.size().x * (1.0 - NAME));
+                let wide = ui.hud.width(Face::Title, NAMES, right).ceil().min(rest.size().x * (1.0 - NAME));
                 let end = rest.right(wide);
-                rest.right(2.0 * GAP);
-                ui.line(end, Face::Body, TEXT, GOLD, right, 1.0);
+                rest.right(GAP);
+                ui.line(end, Face::Title, NAMES, if chosen { WHITE } else { GOLD }, right, 1.0);
             }
-            ui.text(rest, WHITE, label);
+            ui.two_lines(rest, Face::Title, NAMES, WHITE, label);
         })
+    }
+
+    /// One of a few choices that stand side by side, as tabs do.
+    pub fn pick(&mut self, rect: Rect, label: &str, chosen: bool) -> bool {
+        look::button(self, rect, if chosen { Plate::Blue } else { Plate::Quiet }, label)
+    }
+
+    /// A name on one line, or on two; smaller where it needs more than that.
+    pub fn two_lines(&mut self, mut rect: Rect, face: Face, em: f32, color: Color, text: &str) {
+        let wide = rect.size().x;
+        if self.hud.width(face, em, text) <= wide {
+            return self.line(rect, face, em, color, text, 0.0);
+        }
+        let fits = |ui: &Self, em: f32| {
+            let lines = ui.hud.wrap(face, em, text, wide);
+            lines.len() <= 2 && look::whole(&lines, text)
+        };
+        let em = [em.min(TEXT), 12.0].into_iter().find(|em| fits(self, *em)).unwrap_or(11.0);
+        let lines = self.hud.wrap(face, em, text, wide);
+        let Some((first, others)) = lines.split_first() else { return };
+        if others.is_empty() || !look::whole(&lines, text) {
+            return self.line(rect, face, em, color, text, 0.0);
+        }
+        let high = rect.size().y * 0.5;
+        self.line(rect.top(high), face, em, color, first, 0.0);
+        self.line(rect, face, em, color, &others.join(" "), 0.0);
     }
 
     /// A round button for the world, such as an ability; `wait` is the share of its cooldown left.
     pub fn round(&mut self, disc: Disc, icon: Option<&Icon>, label: &str, wait: f32) -> bool {
         let rect = Rect::around(disc.center, Vec2::splat(disc.radius * 2.0));
-        self.press(rect, label, [0.05, 0.10, 0.18, 0.5], |ui, rect, color| {
-            ui.hud.disc(disc, color, 0.0);
+        self.touch(rect, label, |ui, down| {
+            ui.hud.gem(disc, if icon.is_some() { Glass::Blue } else { Glass::Violet }.colors(), down);
             match icon {
-                Some(icon) => ui.icon(rect.shrink(disc.radius * 0.25), icon),
-                None => ui.line(rect.shrink(6.0), Face::Bold, 13.0, WHITE, label, 0.5),
+                Some(icon) => ui.icon(rect.shrink(disc.radius * 0.34), icon),
+                None => ui.line(rect.shrink(disc.radius * 0.22), Face::Title, 15.0, WHITE, label, 0.5),
             }
             if wait > 0.0 {
                 ui.hud.disc(Disc { radius: disc.radius * wait.min(1.0), ..disc }, [0.0, 0.0, 0.0, 0.65], 0.0);
             }
-            ui.hud.disc(disc, [1.0, 1.0, 1.0, 0.75], 2.0);
+            if let Some(button) = pad::of_round(label).first() {
+                ui.hint(disc, *button);
+            }
+        })
+    }
+
+    /// An ability under the thumb: the job's disc in a silver ring.
+    pub fn ability(&mut self, disc: Disc, orb: Socket, icon: &Icon, label: &str, wait: f32) -> bool {
+        let rect = Rect::around(disc.center, Vec2::splat(disc.radius * 2.0));
+        self.touch(rect, label, |ui, down| {
+            let r = disc.radius * if down { 0.93 } else { 1.0 };
+            ui.hud.disc(Disc { radius: r + 1.0, ..disc }, [0.10, 0.16, 0.32, 1.0], 0.0);
+            ui.hud.disc(Disc { radius: r, ..disc }, [0.74, 0.82, 0.95, 1.0], 0.0);
+            ui.hud.disc(Disc { radius: r * 0.92, ..disc }, [0.36, 0.45, 0.66, 1.0], 0.0);
+            classic::socket(ui, Disc { radius: r * 0.86, ..disc }, orb);
+            ui.icon(Rect::around(disc.center, Vec2::splat(r * 1.36)), icon);
+            if wait > 0.0 {
+                ui.hud.disc(Disc { radius: r * 0.92 * wait.min(1.0), ..disc }, [0.0, 0.0, 0.0, 0.65], 0.0);
+            }
         })
     }
 
@@ -722,12 +1150,7 @@ impl<'a> Ui<'a> {
         for (i, name) in names.iter().enumerate() {
             let tab = rest.left(wide);
             let tab = Rect { max: tab.max - Vec2::new(4.0, 0.0), ..tab };
-            let color = if i == *chosen { BUTTON } else { SUNK };
-            let pressed = self.press(tab, name, color, |ui, rect, color| {
-                ui.hud.rounded(rect, 8.0, color);
-                ui.line(rect.shrink(2.0), Face::Bold, TEXT, if i == *chosen { GOLD } else { WHITE }, name, 0.5);
-            });
-            if pressed {
+            if self.pick(tab, name, i == *chosen) {
                 *chosen = i;
             }
         }
@@ -754,16 +1177,32 @@ impl<'a> Ui<'a> {
             scroll.speed *= (-5.0 * dt).exp();
         }
         let most = (high - rect.size().y).max(0.0);
-        scroll.offset = scroll.offset.clamp(0.0, most);
+        // A controller moves the list it stands in, and keeps the next row in sight.
+        if let Some(focus) = self.memory.focus.as_ref().filter(|focus| focus.layer == self.layer && clip.holds(focus.rect.center())) {
+            const NEAR: f32 = 34.0;
+            let to = f32::from(focus.rect.max.y > clip.max.y - NEAR) - f32::from(focus.rect.min.y < clip.min.y + NEAR);
+            scroll.offset += self.memory.wheel + to * 380.0 * dt;
+        }
+        scroll.offset = scroll.offset.min(most).max(0.0);
         let offset = scroll.offset;
         let before = self.hud.clip.replace(clip);
         let top = Vec2::new(rect.min.x, rect.min.y - offset);
         let wide = rect.size().x - if most > 0.0 { 8.0 } else { 0.0 };
         draw(self, Rect::new(top, Vec2::new(wide, high)));
+        // A soft edge where there is more, on a panel, whose colour is known.
+        if most > 0.0 && self.memory.panels.iter().any(|(layer, panel)| *layer == self.layer && panel.overlap(&clip) == clip) {
+            /// (R)
+            const SOFT: f32 = 22.0;
+            let ([r, g, b, _], edge) = (self.soft, Rect { max: Vec2::new(clip.max.x - 8.0, clip.max.y), ..clip });
+            let (above, below) = ((offset / SOFT).min(1.0), ((most - offset) / SOFT).min(1.0));
+            self.hud.fade(edge.clone().top(SOFT), [r, g, b, above], [r, g, b, 0.0]);
+            self.hud.fade(edge.clone().bottom(SOFT), [r, g, b, 0.0], [r, g, b, below]);
+        }
         if most > 0.0 {
             let bar = (rect.size().y * rect.size().y / high).max(20.0);
             let y = rect.min.y + (rect.size().y - bar) * offset / most;
-            self.hud.rounded(Rect::new(Vec2::new(rect.max.x - 4.0, y), Vec2::new(4.0, bar)), 2.0, [1.0, 1.0, 1.0, 0.4]);
+            self.hud.rounded(Rect { min: Vec2::new(rect.max.x - 4.0, rect.min.y), ..rect }, 2.0, [0.02, 0.08, 0.20, 0.45]);
+            self.hud.rounded(Rect::new(Vec2::new(rect.max.x - 4.0, y), Vec2::new(4.0, bar)), 2.0, [0.82, 0.91, 1.0, 0.85]);
         }
         self.hud.clip = before;
     }
@@ -792,8 +1231,10 @@ impl<'a> Ui<'a> {
             let shown = ((rect.size().y / size.y).ceil() as usize + 1) * across;
             for i in first..(first + shown).min(cells) {
                 let at = Vec2::new((i % across) as f32 * wide, (i / across) as f32 * size.y);
+                ui.row = (across == 1).then_some(i);
                 cell(ui, i, Rect::new(content.min + at, Vec2::new(wide, size.y)));
             }
+            ui.row = None;
         });
     }
 
@@ -868,8 +1309,8 @@ impl<'a> Ui<'a> {
 
     /// The box of a line to write in.
     fn inset(&mut self, rect: Rect, writing: bool) {
-        self.hud.rounded(rect, 8.0, if writing { GOLD } else { FAINT });
-        self.hud.rounded(rect.shrink(if writing { 2.0 } else { 1.5 }), 7.0, [0.02, 0.04, 0.08, 1.0]);
+        self.hud.rounded(rect, 8.0, if writing { GOLD } else { [0.42, 0.58, 0.82, 0.9] });
+        self.hud.rounded(rect.shrink(if writing { 2.0 } else { 1.5 }), 7.0, [0.06, 0.14, 0.29, 1.0]);
     }
 
     /// What stands in it. Of the line that is being written, the shell may show the text itself.
@@ -914,6 +1355,20 @@ mod tests {
     }
 
     #[test]
+    fn a_finger_in_the_bar_does_not_press_what_comes_under_it() {
+        let place = Rect::new(Vec2::ZERO, Vec2::splat(44.0));
+        let touch = |phase| (false, vec![Touch { id: 1, phase, at: Vec2::splat(20.0) }]);
+        for (then, pressed) in [(Spot::Thing(0), true), (Spot::Bag, false)] {
+            let mut memory = Memory::default();
+            memory.begin(touch(Phase::Down));
+            memory.keep_to(0, place, Spot::Thing(0));
+            memory.begin(touch(Phase::Up));
+            memory.keep_to(0, place, then);
+            assert_eq!(memory.fingers(0, place).any(|contact| contact.up && !contact.used), pressed);
+        }
+    }
+
+    #[test]
     fn a_keyboard_that_goes_away_leaves_its_text() {
         let field = Field { key: "name".into(), text: "Fern".into(), news: None, left: false, fresh: false };
         let mut memory = Memory { field: Some(field), ..Memory::default() };
@@ -948,7 +1403,7 @@ mod tests {
         let place = Rect::new(Vec2::ZERO, Vec2::splat(10.0));
         let drawn = |memory: &mut Memory| {
             memory.line = Some(Line { rect: place, em: TEXT, entry: Entry::Name });
-            memory.labels.push(Label { text: "First name".into(), rect: place });
+            memory.labels.push(Label { text: "First name".into(), rect: place, layer: 0 });
         };
         drawn(&mut memory);
         memory.begin(down(5.0));

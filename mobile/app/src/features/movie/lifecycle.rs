@@ -9,6 +9,7 @@
 //! Races and derbies have result windows of their own ([`own_result`]): their features show them and
 //! send `minigame::close(&offer)` when the player closes them.
 use crate::{
+    classic::window::Frame,
     feature::Game,
     fonts::Face,
     hud::{GOLD, Rect, WHITE},
@@ -267,7 +268,7 @@ impl Lifecycle {
             Stage::Asked(waited) => {
                 *waited += game.dt;
                 if *waited > START_S {
-                    game.say("The game did not start.");
+                    game.say("The game didn't start.");
                     if run.offer.hidden || run.offer.micro {
                         minigame::close(&run.offer).iter().for_each(|request| game.send(request));
                         self.run = None;
@@ -284,7 +285,7 @@ impl Lifecycle {
                     if left && run.over.is_none() && run.offer.battle.is_some() {
                         // Still in the battle's place: the player needs the button again.
                         run.stage = Stage::Playing;
-                        game.say("The server did not answer. Press Quit again.");
+                        game.say("The server didn't respond. Tap Quit again.");
                     } else {
                         run.unanswered().iter().for_each(|request| game.send(request));
                         self.ended(game);
@@ -316,9 +317,9 @@ impl Lifecycle {
             game.open(LEAVE);
         }
         if !run.goals.is_empty() {
-            /// Above the bottom, the buttons of a fight.
-            const BUTTONS: f32 = 186.0;
-            let room = ui.under_corner() - BUTTONS - 12.0;
+            // Above the bottom, the buttons of a fight.
+            let buttons = if game.desk.high_buttons { 230.0 } else { 186.0 };
+            let room = ui.under_corner() - buttons - 12.0;
             let most = ((room / GOAL) as usize).clamp(3, 10);
             // What is still to be done comes first, where there is no room for all.
             let mut goals: Vec<_> = run.goals.iter().collect();
@@ -329,7 +330,7 @@ impl Lifecycle {
             let mut used = usize::from(short);
             let shown = rows.iter().take_while(|&&rows| used + rows <= most && { used += rows; true }).count();
             let place = ui.slot(Edge::Right, Vec2::new(WIDE, used as f32 * GOAL + 12.0));
-            ui.hud.rounded(place, 8.0, [0.04, 0.08, 0.15, 0.55]);
+            ui.hud.glass(place, 0.55);
             let mut rest = place.shrink(6.0);
             for (goal, rows) in goals.iter().zip(&rows).take(shown) {
                 goal.draw(ui, rest.top(*rows as f32 * GOAL), 12.0, GOAL);
@@ -367,16 +368,16 @@ impl Lifecycle {
             START => run.start(game, ui),
             RESULT => run.result(game, ui),
             _ => {
-                let mut body = ui.window("Quit the game?", Vec2::new(420.0, 220.0));
+                let mut body = ui.window("Quit this game?", Vec2::new(420.0, 220.0));
                 let mut row = body.bottom(ROW);
                 // The server gives each fish as it is caught; elsewhere the reward comes with the end.
                 let words = match run.offer.kind {
-                    kind::FISHING => "The fish you have caught are yours to keep.",
-                    _ => "If this round is not over yet, what you have done in it will be lost.",
+                    kind::FISHING => "You'll keep the fish you've caught.",
+                    _ => "If this round isn't over, you'll lose your progress in it.",
                 };
                 ui.paragraph(body, WHITE, words);
                 let half = (row.size().x - GAP) * 0.5;
-                if ui.button(row.left(half), "Keep playing") {
+                if ui.main(row.left(half), "Keep playing") {
                     game.close(LEAVE);
                 }
                 row.left(GAP);
@@ -485,7 +486,7 @@ impl Run {
         body.bottom(GAP);
         let asked = matches!(self.stage, Stage::Asked(_));
         let go = foot.right(180.0);
-        if ui.button_if(!asked, go, if asked { "Starting..." } else { "Go!" }) {
+        if ui.main_if(!asked, go, if asked { "Starting..." } else { "Go!" }) {
             game.send(&minigame::start(offer, game.me()));
             self.stage = Stage::Asked(0.0);
         }
@@ -530,7 +531,7 @@ impl Run {
                 ui.line(content.top(20.0), Face::Body, TEXT, WHITE, &format!("Reward: {reward}"), 0.0);
             }
             if prizes.any() {
-                head(ui, &mut content, "One of these for a win");
+                head(ui, &mut content, "Win one of these");
                 prizes.draw(ui, content, None);
             }
         });
@@ -539,7 +540,8 @@ impl Run {
     fn result(&mut self, game: &mut Game, ui: &mut Ui) {
         let Some(over) = &self.over else { return game.close(RESULT) };
         let (id, instead) = if over.won { (YOU_WIN, "You win!") } else { (YOU_LOSE, "You lose") };
-        let mut body = ui.window(&words(id, instead), Vec2::new(680.0, 440.0));
+        let look = if over.won { Frame::Stars } else { Frame::Vine };
+        let mut body = ui.window_in(&look, &words(id, instead), Vec2::new(680.0, 440.0));
         let foot = body.bottom(ROW);
         body.bottom(GAP);
         let mut prizes = Prizes::new(&self.offer.prizes);
@@ -577,7 +579,7 @@ impl Run {
         });
         let done = "Close";
         let Some(place) = wheel else {
-            if ui.button(foot, done) {
+            if ui.main(foot, done) {
                 game.close(RESULT);
             }
             return;
@@ -603,11 +605,11 @@ impl Run {
         let high = prizes.high(body.size().x - 8.0);
         ui.scroll("movie.wheel", body, high, |ui, content| prizes.draw(ui, content, light));
         match self.wheel {
-            Wheel::Still if ui.button(foot, "Spin!") => self.wheel = Wheel::Turning(0.0),
+            Wheel::Still if ui.main(foot, "Spin!") => self.wheel = Wheel::Turning(0.0),
             Wheel::Turning(_) => {
                 ui.button_if(false, foot, "...");
             }
-            Wheel::Stopped if ui.button(foot, done) => game.close(RESULT),
+            Wheel::Stopped if ui.main(foot, done) => game.close(RESULT),
             _ => {}
         }
     }

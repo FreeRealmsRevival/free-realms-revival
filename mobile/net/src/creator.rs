@@ -317,16 +317,16 @@ impl Verdict {
 
     pub fn words(self) -> &'static str {
         match self {
-            Self::Good => "This name is free.",
-            Self::Taken => "Somebody already has this name. Try another one.",
-            Self::Rude => "This name is not allowed. Try another one.",
+            Self::Good => "This name is available.",
+            Self::Taken => "Someone already has this name. Try another one.",
+            Self::Rude => "You can't use this name. Try another one.",
             Self::FirstTooShort => "The first name needs at least 2 letters.",
             Self::LastTooShort => "The last name needs at least 2 letters.",
-            Self::FirstTooLong => "The first name is too long: 14 letters at most.",
-            Self::LastTooLong => "The last name is too long: 16 letters at most.",
-            Self::Letters => "Only letters, please. A space, - or ' may stand between two letters.",
-            Self::Full => "There is no room for another character. Delete one first.",
-            Self::Trouble => "The world could not make this character. Please try again.",
+            Self::FirstTooLong => "The first name can have up to 14 letters.",
+            Self::LastTooLong => "The last name can have up to 16 letters.",
+            Self::Letters => "Use letters only. You can put a space, - or ' between two letters.",
+            Self::Full => "You don't have room for another character. Delete one first.",
+            Self::Trouble => "Couldn't create this character. Try again.",
         }
     }
 }
