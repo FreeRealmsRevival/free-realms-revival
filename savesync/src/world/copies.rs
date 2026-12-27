@@ -2,7 +2,7 @@
 //! of an older version's world (`osfr_tools::older_world`). Both can be restored like any earlier world.
 //!
 //! ```text
-//! auto-backup-<date>/   state/, keys/ and auto-backup.json, which says that it was made here
+//! auto-backup-<date>-<number>/   state/, keys/ and auto-backup.json, which says that it was made here
 //! world-from-<version>-<date>/state/
 //! ```
 //! Only the first kind is ever deleted without the player, and only while its own mark names it: one that the
@@ -21,7 +21,10 @@ const SPARE: u64 = 10 << 20;
 #[derive(Serialize, Deserialize)]
 struct Mark {
     folder: String,
-    /// In milliseconds, so that the newest can be told.
+    /// Each copy has a higher one than all before it. The clock cannot tell the newest: it may be set back, and two
+    /// copies may fall in one tick.
+    number: u64,
+    /// In seconds.
     made: u64,
     /// The server that the world was played on.
     server: String,
@@ -71,16 +74,17 @@ impl World {
         if free(root).is_some_and(|free| free < needs) {
             return Err(Error::NoRoom(needs.div_ceil(1_000_000)));
         }
-        let made = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |at| at.as_millis() as u64);
-        let (mut name, mut count) = (format!("{AUTO}{}", date(made / 1000)), 1);
+        let made = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |at| at.as_secs());
+        let mut number = ours.first().map_or(1, |(last, _)| last.saturating_add(1));
+        let mut name = format!("{AUTO}{}-{number}", date(made));
         while root.join(&name).exists() {
-            count += 1;
-            name = format!("{AUTO}{}-{count}", date(made / 1000));
+            number += 1; // the player's own copy of one
+            name = format!("{AUTO}{}-{number}", date(made));
         }
         let (to, partial) = (root.join(&name), root.join(format!("{name}{PARTIAL}")));
         let written = (|| {
             private(&partial)?;
-            let mark = Mark { folder: name, made, server: shown(server, 40) };
+            let mark = Mark { folder: name, number, made, server: shown(server, 40) };
             write_new(&partial.join(MARK), &serde_json::to_vec(&mark).map_err(io::Error::other)?)?;
             files.iter().try_for_each(|(from, name)| copy(from, &partial.join(name)))?;
             sync_folders(&partial)?;
@@ -115,7 +119,7 @@ impl World {
             };
             let modified = || fs::metadata(&folder).ok()?.modified().ok()?.duration_since(UNIX_EPOCH).ok().map(|at| at.as_secs());
             found.push(Copied {
-                made: mark.as_ref().map(|mark| mark.made / 1000).or_else(modified),
+                made: mark.as_ref().map(|mark| mark.made).or_else(modified),
                 server: mark.map(|mark| mark.server).or_else(older),
                 backup: self.listed(name, &state, size(&folder)?),
             });
@@ -161,7 +165,7 @@ fn mark(folder: &Path) -> Option<Mark> {
 
 /// The copies that were made here and not touched by the player since, the newest first.
 fn automatic(root: &Path) -> io::Result<Vec<(u64, PathBuf)>> {
-    let mut all: Vec<_> = folders(root)?.into_iter().filter_map(|(folder, _)| Some((mark(&folder)?.made, folder))).collect();
+    let mut all: Vec<_> = folders(root)?.into_iter().filter_map(|(folder, _)| Some((mark(&folder)?.number, folder))).collect();
     all.sort_by(|a, b| b.cmp(a));
     Ok(all)
 }
@@ -291,6 +295,27 @@ mod tests {
         }
         assert!(!first.exists() && !made[0].exists() && made[1..].iter().all(|one| one.exists()));
         assert_eq!(names(&root).len(), 3 + 4, "{:?}", names(&root));
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    /// The copies before were made with the clock years ahead, and the new ones all in one second.
+    #[test]
+    fn the_newest_copies_stay_whatever_the_clock_says() {
+        let root = scratch("clock");
+        let keep = |text: &str| {
+            fs::write(root.join("state/characters/1.json"), text).unwrap();
+            World::keep_copy(&root, "", &[], 3, |_| None).unwrap().unwrap()
+        };
+        let ahead = ["a", "b", "c"].map(|text| {
+            let copy = keep(text);
+            let mut mark = mark(&copy).unwrap();
+            mark.made += 100_000_000;
+            fs::write(copy.join(MARK), serde_json::to_vec(&mark).unwrap()).unwrap();
+            copy
+        });
+        let new = ["d", "e", "f", "g"].map(keep);
+        assert_eq!(ahead.iter().chain(&new).map(|copy| copy.exists()).collect::<Vec<_>>(), [false, false, false, false, true, true, true]);
+        assert_eq!(automatic(&root).unwrap().first().unwrap().1, new[3]);
         fs::remove_dir_all(root).unwrap();
     }
 
