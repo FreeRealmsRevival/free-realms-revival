@@ -89,6 +89,9 @@ pub(super) fn board(quest: &RawQuest, step: &Value) -> Option<i32> {
     if quest.id == 3_020_033 {
         return Some(if target == 2739 { 335 } else { 336 });
     }
+    if quest.id == 3_020_042 {
+        return Some(mining::SUNSTONE_SILVER_GAME_ID);
+    }
     // Stay on the farm that grows the whole order, not the first one selling a shared crop.
     let offers = |b: &Board, id| b.spec.outputs.iter().any(|o| o.definition_id == id);
     BOARDS

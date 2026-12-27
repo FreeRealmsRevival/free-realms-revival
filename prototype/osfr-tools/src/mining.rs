@@ -59,7 +59,7 @@ pub fn rank_floor(game: i32) -> u32 {
     match game {
         93 | 94 => 5,
         95 | 96 => 9,
-        97 | 98 => 13,
+        97 | 98 | SUNSTONE_SILVER_GAME_ID => 13,
         99 | 100 => 17,
         _ => 0,
     }
@@ -73,10 +73,15 @@ pub fn is_sunstone_copper(game: i32) -> bool {
     matches!(game, 335 | 336)
 }
 
+/// MiniGameData 341, the valley silver vein.
+pub const SUNSTONE_SILVER_GAME_ID: i32 = 341;
+
 /// Only the ordinary ore rows have Games-window entries. Rich and Valley rows
 /// are node starts; the loaded mining table must also offer the requested board.
 pub fn is_ore_row(game: i32) -> bool {
-    (COPPER_MINING_GAME_ID..=RICH_GOLD_MINING_GAME_ID).contains(&game) || is_sunstone_copper(game)
+    (COPPER_MINING_GAME_ID..=RICH_GOLD_MINING_GAME_ID).contains(&game)
+        || is_sunstone_copper(game)
+        || game == SUNSTONE_SILVER_GAME_ID
 }
 
 /// Gateway content file name for the reconstructed Mining18 board.

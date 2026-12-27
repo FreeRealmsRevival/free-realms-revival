@@ -12,6 +12,8 @@ const SANDSCALE: u32 = 930_067;
 const BRAWLER: u32 = 3965;
 const SKULLZ_GEAR: u32 = 3_020_035;
 const SCRAP: u32 = 3_020_037;
+const GRAVE: u32 = 3_020_042;
+const DRAKE: u32 = 1_415_905;
 
 pub(super) const ROUTES: &[(u32, &[u32])] = &[
     (3957433, &[KABOOMER]),
@@ -58,7 +60,7 @@ fn sunstone_world_hunts_count_only_ordered_kills_and_pay_once_across_relogin() {
 }
 
 pub(crate) fn drops_samples(id: u32) -> bool {
-    matches!(id, SKULLZ_GEAR | SCRAP)
+    matches!(id, SKULLZ_GEAR | SCRAP | GRAVE)
 }
 
 #[test]
@@ -68,7 +70,7 @@ fn red_gets_her_ore_and_the_samples_of_the_valley_tribes() {
         "status_effects.json", "combat_wire.json", "field_kill_rewards.json"] {
         fixture.copy_content(name);
     }
-    for id in [SKULLZ_GEAR, SCRAP] {
+    for id in [SKULLZ_GEAR, SCRAP, GRAVE] {
         assert!(shipped().engine.is_enabled(id), "missing sample quest {id}");
     }
     check_records(fixture, "valley samples", |q| drops_samples(q.id));
@@ -109,6 +111,7 @@ impl Client {
             96_000_010 => (SANDSCALE, false),
             96_000_011 => (BRAWLER, true),
             96_000_012 => (KABOOMER, false),
+            96_000_013 => (DRAKE, false),
             other => panic!("quest {id}: nobody carries {other}"),
         };
         let needed = goal["quantity"].as_u64().unwrap() as u32;

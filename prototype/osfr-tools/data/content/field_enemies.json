@@ -6381,6 +6381,357 @@
           "evidence": "(R) The field at the Bixie Hive, the western one (442488, 4420139). Spots, number and values are chosen. Seen only by the player on this quest."
         }
       ]
+    },
+    {
+      "guid": 100003200079,
+      "definition_id": 1415905,
+      "model_id": 3976,
+      "name_id": 439212,
+      "name": "Feathered Drake Ambusher",
+      "texture_alias": "",
+      "position": [
+        779.8812,
+        5.89,
+        2233.676
+      ],
+      "heading": -0.3329,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3020042
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439212, 440008."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36137."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the Skullz of the valley. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200080,
+      "definition_id": 1415905,
+      "model_id": 3976,
+      "name_id": 439212,
+      "name": "Feathered Drake Ambusher",
+      "texture_alias": "",
+      "position": [
+        782.2321,
+        0.37,
+        2269.4165
+      ],
+      "heading": -2.6863,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3020042
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439212, 440008."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36140."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the Skullz of the valley. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200081,
+      "definition_id": 1415905,
+      "model_id": 3976,
+      "name_id": 439212,
+      "name": "Feathered Drake Ambusher",
+      "texture_alias": "",
+      "position": [
+        762.9169,
+        1.31,
+        2281.9592
+      ],
+      "heading": 0.4737,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3020042
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439212, 440008."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36166."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the Skullz of the valley. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200082,
+      "definition_id": 1415905,
+      "model_id": 3976,
+      "name_id": 439212,
+      "name": "Feathered Drake Ambusher",
+      "texture_alias": "",
+      "position": [
+        731.4434,
+        8.28,
+        2348.1257
+      ],
+      "heading": 1.6116,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3020042
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439212, 440008."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36171."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the Skullz of the valley. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200083,
+      "definition_id": 1415905,
+      "model_id": 3976,
+      "name_id": 439212,
+      "name": "Feathered Drake Ambusher",
+      "texture_alias": "",
+      "position": [
+        704.5163,
+        6.7,
+        2359.2007
+      ],
+      "heading": -1.4759,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3020042
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439212, 440008."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36175."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the Skullz of the valley. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200084,
+      "definition_id": 1415904,
+      "model_id": 3978,
+      "name_id": 439211,
+      "name": "Feathered Drake Defender",
+      "texture_alias": "",
+      "position": [
+        763.6072,
+        4.83,
+        2303.6611
+      ],
+      "heading": 2.5845,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3020042
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439211, 440008."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36167."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the Skullz of the valley. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200085,
+      "definition_id": 1415904,
+      "model_id": 3978,
+      "name_id": 439211,
+      "name": "Feathered Drake Defender",
+      "texture_alias": "",
+      "position": [
+        756.0531,
+        3.36,
+        2296.6187
+      ],
+      "heading": 2.898,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3020042
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439211, 440008."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36168."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the Skullz of the valley. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200086,
+      "definition_id": 1415904,
+      "model_id": 3978,
+      "name_id": 439211,
+      "name": "Feathered Drake Defender",
+      "texture_alias": "",
+      "position": [
+        769.7192,
+        2.71,
+        2340.5164
+      ],
+      "heading": 1.3734,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3020042
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439211, 440008."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36169."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the Skullz of the valley. Seen only by the player on this quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200087,
+      "definition_id": 1415904,
+      "model_id": 3978,
+      "name_id": 439211,
+      "name": "Feathered Drake Defender",
+      "texture_alias": "",
+      "position": [
+        718.5734,
+        7.89,
+        2355.1177
+      ],
+      "heading": -2.0749,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [
+        3020042
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439211, 440008."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36174."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Level and fighting values as the Skullz of the valley. Seen only by the player on this quest."
+        }
+      ]
     }
   ]
 }

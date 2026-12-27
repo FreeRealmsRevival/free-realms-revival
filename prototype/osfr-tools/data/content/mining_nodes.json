@@ -280,6 +280,33 @@
         "model_id": "Models.txt 4022 sg_mining_node_sunstonecopper_01.adr. (R) Both grades use the valley copper model at the ordinary vein scale.",
         "cursor_id": "Cursors.txt 20 mining; (R) standard vein notification and reach."
       }
+    },
+    {
+      "key": "sunstone-silver",
+      "name": "Sunstone Silver Vein",
+      "name_id": 7558,
+      "model_id": 4025,
+      "scale": 0.5,
+      "composite_effect_id": 0,
+      "interact_range": 12,
+      "cursor_id": 20,
+      "placement_y_offset": 0.0,
+      "notifications": [
+        {
+          "kind": 6,
+          "image_id": 161,
+          "state": 161,
+          "name_id": 7558,
+          "subtext_id": -1
+        }
+      ],
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "name": "PC 7558",
+        "model_id": "Models.txt 4025 sg_mining_node_sunstonesilver_01.adr, at the ordinary vein scale.",
+        "cursor_id": "Cursors.txt 20 mining; (R) standard vein notification and reach."
+      }
     }
   ],
   "pools": [
@@ -401,6 +428,18 @@
       "source_tag": "reconstructed",
       "source_tags": {
         "game_id": "MiniGameData 336: Rare Sunstone Copper Vein, Type 8. Client 439746, 439750 and 439860: both ingredients from valley copper veins near Rumble Ridge. (R) Active counts and respawn inferred from other mines."
+      }
+    },
+    {
+      "key": "drake-boneyard-sunstone-silver",
+      "zone_definition_id": 15,
+      "node_type": "sunstone-silver",
+      "game_id": 341,
+      "max_active_nodes": 5,
+      "respawn_seconds": 60,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "game_id": "MiniGameData 341: Sunstone Silver Vein (7224), Type 8. Client 440004 and 440006: both from the silver veins of the Drake Boneyard. (R) All five stand at once; respawn as the other mines."
       }
     }
   ],
@@ -988,6 +1027,81 @@
       "source_tag": "reconstructed",
       "source_tags": {
         "position": "(R) Rumble Ridge verge, sampled from zone_0.hgt with obstacle and path clearance; not a measured retail coordinate."
+      }
+    },
+    {
+      "id": 36304,
+      "pool_key": "drake-boneyard-sunstone-silver",
+      "zone_definition_id": 15,
+      "position": [
+        812.4548,
+        -2.347,
+        2191.015
+      ],
+      "heading": -2.4815,
+      "source_tag": "reference",
+      "source_tags": {
+        "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36127."
+      }
+    },
+    {
+      "id": 36305,
+      "pool_key": "drake-boneyard-sunstone-silver",
+      "zone_definition_id": 15,
+      "position": [
+        785.6356,
+        2.1728,
+        2293.7617
+      ],
+      "heading": -1.6912,
+      "source_tag": "reference",
+      "source_tags": {
+        "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36136."
+      }
+    },
+    {
+      "id": 36306,
+      "pool_key": "drake-boneyard-sunstone-silver",
+      "zone_definition_id": 15,
+      "position": [
+        758.9255,
+        18.2128,
+        2242.2466
+      ],
+      "heading": 2.9365,
+      "source_tag": "reference",
+      "source_tags": {
+        "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36165."
+      }
+    },
+    {
+      "id": 36307,
+      "pool_key": "drake-boneyard-sunstone-silver",
+      "zone_definition_id": 15,
+      "position": [
+        714.4054,
+        71.5062,
+        2237.094
+      ],
+      "heading": -0.8205,
+      "source_tag": "reference",
+      "source_tags": {
+        "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36181."
+      }
+    },
+    {
+      "id": 36308,
+      "pool_key": "drake-boneyard-sunstone-silver",
+      "zone_definition_id": 15,
+      "position": [
+        709.6943,
+        86.4751,
+        2249.2346
+      ],
+      "heading": -1.07,
+      "source_tag": "reference",
+      "source_tags": {
+        "position": "Position: Open-Source-Free-Realms/Sanctuary@10f129e src/Scripts/Zone/FabledRealms.lua and src/Resources/Npcs.json (AGPL-3.0), row 36185."
       }
     }
   ]

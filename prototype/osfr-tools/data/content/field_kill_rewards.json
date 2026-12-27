@@ -716,6 +716,38 @@
           "evidence": "(R) The Kaboomers of the Scrap Yard; half of the kills drop one, the usual chance of a quest drop."
         }
       ]
+    },
+    {
+      "definition_id": 1415905,
+      "item_id": 96000013,
+      "chance": 50,
+      "quest_id": 3020042,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440008: Drake Dust comes from the drakes in the Drake Boneyard."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Feathered Drake Ambusher; half of the kills drop one, the usual chance of a quest drop."
+        }
+      ]
+    },
+    {
+      "definition_id": 1415904,
+      "item_id": 96000013,
+      "chance": 50,
+      "quest_id": 3020042,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440008: Drake Dust comes from the drakes in the Drake Boneyard."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Feathered Drake Defender; half of the kills drop one, the usual chance of a quest drop."
+        }
+      ]
     }
   ]
 }

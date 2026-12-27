@@ -9391,6 +9391,33 @@
         "name_id": "Global.Text 441920.",
         "drop_table": "(R) Personal quest interaction; no inventory drop."
       }
+    },
+    {
+      "key": "quest-skullz-tags",
+      "name": "Skullz Tag",
+      "name_id": 440011,
+      "model_id": 4060,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "model_id": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "scale": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "composite_effect_id": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "interact_range": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "cursor_id": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "hide_nameplate": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "placement_y_offset": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "name": "Global.Text 440011.",
+        "name_id": "Global.Text 440011.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
     }
   ],
   "pools": [
@@ -14722,6 +14749,21 @@
         "zone_definition_id": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
         "node_type": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
         "max_active_nodes": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-skullz-tags",
+      "node_type": "quest-skullz-tags",
+      "zone_definition_id": 1,
+      "max_active_nodes": 3,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "zone_definition_id": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "node_type": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "max_active_nodes": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
         "respawn_seconds": "(R) As the other personal quest nodes."
       }
     }
@@ -35319,6 +35361,57 @@
         "position": "(R) In the caverns that lead to the Den of Secrets; the spot is chosen.",
         "heading": "(R) Chosen.",
         "zone_definition_id": "(R) Quest 3958809: a seal of the cultists' cave, drawn for the player who gathers them."
+      }
+    },
+    {
+      "id": 101380,
+      "pool_key": "quest-skullz-tags",
+      "zone_definition_id": 1,
+      "position": [
+        772,
+        0.6,
+        2272
+      ],
+      "heading": 0.4,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) By the Skullz Fuel Stations of the Boneyard; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging."
+      }
+    },
+    {
+      "id": 101381,
+      "pool_key": "quest-skullz-tags",
+      "zone_definition_id": 1,
+      "position": [
+        764,
+        2.7,
+        2292
+      ],
+      "heading": 1.6,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) By the Skullz Fuel Stations of the Boneyard; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging."
+      }
+    },
+    {
+      "id": 101382,
+      "pool_key": "quest-skullz-tags",
+      "zone_definition_id": 1,
+      "position": [
+        723,
+        7.5,
+        2342
+      ],
+      "heading": 2.6,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) By the Skullz Fuel Stations of the Boneyard; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging."
       }
     }
   ]

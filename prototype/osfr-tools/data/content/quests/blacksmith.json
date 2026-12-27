@@ -4519,10 +4519,105 @@
     {
       "id": 3020042,
       "title_string_id": 439730,
-      "giver_npc_id": 9000000516,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "giver_npc_id": 9000000179,
+      "prerequisite_quest_ids": [
+        3020038
+      ],
+      "objectives": [
+        {
+          "kind": "gather_resource",
+          "id": 1,
+          "text_string_id": 440003,
+          "resource_id": 2742,
+          "quantity": 10,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 440003, 440004: Silver Ore from the Drake Boneyard."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The client gives no amount. Ten ores as in Grunt Work, five of each kind of drop as in Crackin' Skullz."
+            }
+          ]
+        },
+        {
+          "kind": "gather_resource",
+          "id": 2,
+          "text_string_id": 440005,
+          "resource_id": 910227,
+          "quantity": 10,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 440005, 440006: Sunstones from the Sunstone Silver Veins in the Drake Boneyard."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The client gives no amount. Ten ores as in Grunt Work, five of each kind of drop as in Crackin' Skullz."
+            }
+          ]
+        },
+        {
+          "kind": "collect_item",
+          "id": 3,
+          "text_string_id": 440007,
+          "item_id": 96000013,
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 440007, 440008: Drake Dust from the drakes in the Drake Boneyard."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The client gives no amount. Ten ores as in Grunt Work, five of each kind of drop as in Crackin' Skullz."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 4,
+          "text_string_id": 440009,
+          "node_type": "quest-skullz-tags",
+          "quantity": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 440009, 440011: Skullz Tag; 439732: Jarvus's camp was covered in them."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Three; the client gives no amount."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 440012,
+          "npc_id": 9000000179,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 440012."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this client-only quest's reward; Blacksmith: Good Ol' Sunstones pays the usual few coins."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -4538,33 +4633,26 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) giver name is unresolved or ambiguous; see npcs_unresolved.json for the explicit reference and reason"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440012 returns to Red Stonehammer, and 439731 names her as the one who asks."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) After From Scraps to Iron, whose title stands before this one in the client's string table."
         }
       ],
       "description_string_id": 439731,
       "intro_text_string_id": 439729,
       "end_text_string_id": 439732,
-      "enabled": false
+      "enabled": true,
+      "job": 16
     },
     {
       "id": 3958710,

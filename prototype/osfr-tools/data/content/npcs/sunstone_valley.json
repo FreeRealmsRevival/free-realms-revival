@@ -23999,6 +23999,18 @@
               "evidence": "title_string_id corrected from raw locale hash 1240555334 to Global.Text id 439742 (content_check text_raw_hash, 2026-10-15)"
             }
           ]
+        },
+        {
+          "quest_id": 3020042,
+          "title": "Blacksmith: Grave Discovery",
+          "title_string_id": 439730,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 439729, 439730: this offer."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
@@ -24009,7 +24021,8 @@
         3020037,
         3020039,
         3020040,
-        3020041
+        3020041,
+        3020042
       ],
       "quests_given_text": [
         "The Sunstone Blacksmith line: Blacksmith: Grunt Work, Blacksmith: Breaking a Sweat, Blacksmith: Crackin' Skullz, Blacksmith: Can We Build It?, Blacksmith: Scrap Surfin', Blacksmith: From Scraps to Iron, Blacksmith: Hammering It Out, Blacksmith: Good Ol' Sunstones, Blacksmith: Clash of the Apprentice and Blacksmith: Grave Discovery (placement of the last is unknown). Level gates 4 and 16 are on the Blacksmith page. Also the Sunstone ore errands on Miner (\"Collect Copper Ore and Sunstones from around Rumble Ridge.\", 3344566384)."
