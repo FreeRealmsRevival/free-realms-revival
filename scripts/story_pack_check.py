@@ -50,6 +50,7 @@ QUEST_FIELDS = {
     "excludes_quest_ids", "min_level", "job", "members_only", "enabled", "live_event", "repeatable", "repeat_hours",
     "prerequisite_completions", "acceptance", "intro_text_string_id", "description_string_id", "end_text_string_id",
     "objectives", "rewards", "source"}
+ACCEPTANCE_FIELDS = {"recipe_ids", "items"}  # QuestAcceptance in src/content.rs; the server refuses the whole content over any other
 # Goal kind -> fields it needs. Only kinds a story pack uses so far; visit_zone is left out because nothing raises it.
 GOALS = {
     "talk_to_npc": {"npc_id"}, "visit_position": {"zone_id", "position", "radius"},
@@ -479,6 +480,8 @@ class Checker:
                 self.fail(where, "is closed to a new player")
             if quest.get("repeatable", False) != ("repeat_hours" in quest):
                 self.fail(where, "repeatable and repeat_hours go together")
+            if odd := quest.get("acceptance", {}).keys() - ACCEPTANCE_FIELDS:
+                self.fail(where, f"unknown fields {sorted(odd)} in acceptance")
             for item in quest.get("acceptance", {}).get("items", []):
                 self.sources(where, item)
                 if item["definition_id"] not in self.items:

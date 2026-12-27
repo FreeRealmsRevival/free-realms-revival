@@ -148,11 +148,22 @@ fn hero(fixture: &Fixture, first: u32, level: u32) -> Client {
     hero_as(fixture, 43, first, level)
 }
 
+/// The weapon the job's shop sells for that level. A hit counts the weapon's Power, so the training
+/// weapon does a ninth of what a level 20 hits for.
+fn shop_weapon(job: i32, level: u32) -> i32 {
+    let step = [5, 8, 12, 16].iter().filter(|&&from| from <= level).count();
+    match job {
+        2 => [75091, 75093, 75097, 75103, 75111][step],
+        43 => [75030, 75032, 75036, 75042, 75050][step],
+        _ => panic!("no shop weapons listed for job {job}"),
+    }
+}
+
 fn hero_as(fixture: &Fixture, job: i32, first: u32, level: u32) -> Client {
     let book = shipped();
     let (mut state, _) = book.eligible(&fixture.game(None).state(), &[first]);
     seed_active_profile(&mut state, job, &[]);
-    quest_loadout::equip_weapon(&mut state, job);
+    quest_loadout::equip_weapon_id(&mut state, job, shop_weapon(job, level));
     let curves = osfr_tools::profiles::load_curves(fixture.path()).unwrap();
     state.profiles.as_mut().unwrap().experience.insert(job, curves[&job].xp_for(level));
     let (at, _) = book.giver(CHARACTER, book.records[&first].giver_npc_id).unwrap();
