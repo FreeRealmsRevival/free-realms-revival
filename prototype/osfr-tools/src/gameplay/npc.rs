@@ -1917,6 +1917,7 @@ impl Gameplay {
         if let Some(line) = delivery {
             context.body_string_id = Some(line);
         }
+        let mut spoke = delivery.is_some();
         if let Some(engine) = &mut self.npc_quests {
             let quest =
                 engine.on_event(crate::quest_engine::QuestEvent::TalkToNpc { npc_id: key })?;
@@ -1924,6 +1925,8 @@ impl Gameplay {
             // blank in native run 215840), never another quest's offer (A51).
             if let Some(line) = engine.step_dialogue_for(&quest, context.body_string_id) {
                 context.body_string_id = Some(line);
+                // The stock thanks is no line worth holding an offer back for.
+                spoke |= line != crate::quest_engine::STOCK_THANKS;
             }
             self.append_npc_quest_outcome_synced(quest, out)?;
         }
@@ -2031,9 +2034,9 @@ impl Gameplay {
                     context.body_string_id = Some(389671);
                     "gumbo_choice"
                 }
-                // Keep a delivery reply visible, with other offers (e.g. Bears on
-                // the Loose!) as choices rather than an unrelated full-screen card.
-                Some(quest_id) if lone && delivery.is_none() => {
+                // Keep a finished step's line and a delivery reply visible, with other offers
+                // (e.g. Bears on the Loose!) as choices rather than an unrelated full-screen card.
+                Some(quest_id) if lone && !spoke => {
                     if let Some(engine) = self.npc_quests.as_mut() {
                         let result = engine.offer(quest_id, key);
                         self.append_npc_quest_outcome(result, out)?;
