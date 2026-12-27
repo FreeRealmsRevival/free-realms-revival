@@ -264,10 +264,10 @@ end
 -- The game menu opened during the loading picture stayed on top of the start window. Its X then closed
 -- the start window's entry in Context instead of its own, and Escape was dead. ScoreScreen does it this way too.
 for window, name in pairs({ [VehicleGarage] = "Start", [MinigameStartScreen] = "Show" }) do
-  local open = window[name]
+  local before = window[name]
   window[name] = function(self, ...)
     if ExitPanel.mIsUp then ExitPanel:Hide() end
-    return open(self, ...)
+    return before(self, ...)
   end
 end
 
