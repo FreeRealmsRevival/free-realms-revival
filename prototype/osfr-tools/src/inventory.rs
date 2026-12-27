@@ -716,6 +716,13 @@ impl Inventory {
                 return Err(invalid("invalid inventory profiles"));
             }
         }
+        // Content without a job list filters nothing by job, and stays so.
+        if !profiles.is_empty() {
+            for (id, allowed_classes) in crate::profiles::added_jobs() {
+                let job = Profile { id, allowed_classes, slots: (1..=5).collect() };
+                profiles.entry(id).or_insert(job);
+            }
+        }
         let initial_state = manifest.initial_state;
         let mut supported_equipment = initial_state
             .as_ref()

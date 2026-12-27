@@ -14,13 +14,31 @@ use std::{
 /// L052: the staff jobs, Referee (58) and Enforcer (20), with provenance per row in
 /// `data/content/staff_jobs.json`. A file that does not load leaves no staff jobs (fails
 /// closed, never panics); `bundled_staff_jobs_load` keeps the shipped file usable.
-static STAFF_JOBS: LazyLock<Vec<StaffJob>> = LazyLock::new(|| {
-    serde_json::from_str::<StaffJobFile>(include_str!("../data/content/staff_jobs.json"))
+static STAFF_JOBS: LazyLock<Vec<StaffJob>> =
+    LazyLock::new(|| job_rows(include_str!("../data/content/staff_jobs.json")));
+
+/// Player jobs of the client that no capture holds: the Pet Trainer. They stand beside the
+/// captured rows of `profiles.json` and reach only a player who has learned the job.
+static ADDED_JOBS: LazyLock<Vec<StaffJob>> =
+    LazyLock::new(|| job_rows(include_str!("../data/content/added_jobs.json")));
+
+fn job_rows(text: &str) -> Vec<StaffJob> {
+    serde_json::from_str::<StaffJobFile>(text)
         .ok()
         .filter(StaffJobFile::is_valid)
         .map(|file| file.jobs)
         .unwrap_or_default()
-});
+}
+
+/// The added jobs' ids with the item classes they may wear.
+pub(crate) fn added_jobs() -> impl Iterator<Item = (i32, Vec<i32>)> {
+    ADDED_JOBS.iter().map(|job| (job.id, job.item_classes.keys().copied().collect()))
+}
+
+/// The added jobs' self-data rows (opcode 12); the caller keeps the learned ones.
+pub fn added_rows() -> impl Iterator<Item = JobProfile> {
+    ADDED_JOBS.iter().map(StaffJob::row)
+}
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -248,6 +266,21 @@ impl StaffJob {
         bytes
     }
 
+    /// The same record in the form of a captured `profiles.json` row.
+    fn captured(&self) -> Profile {
+        let (bytes, equipment) = (self.record(), self.prefix().len());
+        Profile {
+            id: self.id,
+            offset: 0,
+            length: bytes.len(),
+            sha256: digest(&bytes),
+            serialized_hex: bytes.iter().map(|byte| format!("{byte:02x}")).collect(),
+            rank_offset: equipment - 20,
+            equipment_offset: equipment,
+            equipment_length: 4,
+        }
+    }
+
     /// The same record as a typed self-data row (opcode 12), with no equipment rows.
     fn row(&self) -> JobProfile {
         let empty = ProfileAbility {
@@ -443,6 +476,7 @@ pub(crate) fn job_name(profile: i32) -> Option<&'static str> {
         52 => "Soccer Star",
         58 => "Referee",
         120 => "Card Duelist",
+        121 => "Pet Trainer",
         137 => "Fisherman",
         _ => return None,
     })
@@ -483,7 +517,11 @@ impl Profiles {
         if bytes.len() > 1_048_576 {
             return Err(invalid("profile content exceeds bounds"));
         }
-        let content: Content = serde_json::from_slice(&bytes).map_err(invalid)?;
+        let mut content: Content = serde_json::from_slice(&bytes).map_err(invalid)?;
+        for job in ADDED_JOBS.iter() {
+            content.profiles.push(job.captured());
+            content.starter_items.insert(job.id, job.default_items.clone());
+        }
         if content.schema_version != 1 || content.profiles.len() > 32 {
             return Err(invalid("unsupported profile content"));
         }
