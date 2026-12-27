@@ -6,7 +6,7 @@
   "description_id": 5100946,
   "icon_id": 11409,
   "difficulty": 2,
-  "entry": {"starter": {"definition": "orchid", "at": [-1063, 16.3, -1222], "roam": 0}, "quest_ids": [3958735], "min_combat_level": 4},
+  "entry": {"starter": {"definition": "orchid", "at": [-1063.5, 17.4, -1214.5], "roam": 0}, "quest_ids": [3958735], "min_combat_level": 4},
   "place": {"zone": 1291, "arena": "ss_nekark_cave", "arrive": [226, 12.41, 171], "heading": [0.2, 0, 1], "exit_door": [224.5, 12.6, 172]},
   "rules": {
     "knockouts": 5,
@@ -32,7 +32,7 @@
       "model_id": 4201,
       "rank": "normal",
       "nameplate": "normal",
-      "behaviour": {"notice": 30, "chase_limit": 60, "move_speed": 4.5, "stance": {"move": "chase", "attack": "melee"}}
+      "behaviour": {"notice": 12, "chase_limit": 60, "move_speed": 4.5, "stance": {"move": "chase", "attack": "melee"}}
     },
     "cutlass": {
       "definition_id": 1413903,
@@ -117,8 +117,8 @@
   },
   "points": {"chamber": [[266, 14.9, 233]], "gloam": [[268, 14.93, 240], [276, 14.44, 223]]},
   "waves": [
-    {"id": "help_1", "when": {"health_below": {"tag": "actor:boss", "pct": 75}}, "spawn": [{"definition": "gloamling", "count": 4, "at": "gloam"}]},
-    {"id": "help_2", "when": {"health_below": {"tag": "actor:boss", "pct": 40}}, "spawn": [{"definition": "gloamling", "count": 4, "at": "gloam"}]}
+    {"id": "help_1", "when": {"health_below": {"tag": "actor:boss", "pct": 75}}, "spawn": [{"definition": "gloamling", "count": 2, "at": "gloam"}]},
+    {"id": "help_2", "when": {"health_below": {"tag": "actor:boss", "pct": 40}}, "spawn": [{"definition": "gloamling", "count": 2, "at": "gloam"}]}
   ],
   "objectives": [
     {"id": "ledge", "kind": "defeat", "text_id": 5101541, "target": {"tag": "ledge"}, "primary": true},
