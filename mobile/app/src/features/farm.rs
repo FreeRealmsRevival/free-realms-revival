@@ -67,7 +67,7 @@ impl Farm {
                 (_, true) => "Take",
                 _ => "Needs a higher farm level",
             };
-            if ui.choice(row, Some(&Icon::Set(tool.icon)), &name, right, held) {
+            if ui.choice(row, Some(&Icon::Image(tool.icon)), &name, right, held) {
                 taken = Some(if held { 0 } else { tool.id });
             }
         });
