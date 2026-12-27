@@ -16,7 +16,7 @@ const GAP: f32 = 10.0;
 #[cfg(windows)]
 macro_rules! on_disk { () => { "6.5 GB" } }
 #[cfg(not(windows))]
-macro_rules! on_disk { () => { "8 GB" } }
+macro_rules! on_disk { () => { "8.5 GB" } }
 const DOWNLOAD_SIZE: &str = concat!("About 3 GB to download, ", on_disk!(), " on your disk");
 /// Keep the original content inset inside the brass corner caps.
 pub(super) const PANEL_PAD: f32 = 36.0;
@@ -667,7 +667,7 @@ impl Launcher {
                             ui,
                             &self.art,
                             &mut self.join_address,
-                            "For example 203.0.113.7:20042",
+                            "For example 203.0.113.7:20042 or friend.example.org:20042",
                             size,
                             4096, // everything `freerealms-server invite` prints
                         ).labelled_by(name);
@@ -682,7 +682,7 @@ impl Launcher {
                                 Pasted::Details => self.join_broker_edited = false,
                                 // Another computer's address: the account address before it is of no use.
                                 Pasted::Address => {
-                                    let other = self.join_address.trim().parse::<std::net::SocketAddr>().is_ok()
+                                    let other = realm_address(&self.join_address).is_some()
                                         && !same_host(&self.join_address, &self.join_broker);
                                     self.join_broker_edited &= !other;
                                 }
@@ -847,6 +847,12 @@ impl Launcher {
                     };
                     return false;
                 }
+            }
+        }
+        // A name has one spelling, so that a server is on the list once.
+        for field in [&mut self.join_address, &mut self.join_broker] {
+            if let Some(name) = realm_address(field).filter(Address::is_name) {
+                *field = name.to_string();
             }
         }
         let address = self.join_address.trim().to_owned();
@@ -2713,16 +2719,14 @@ Click any news card for its full release notes, or open the launcher's GitHub pa
 
 /// Whether a realm listens on ports of its own, so that its account address cannot be guessed.
 fn own_ports(address: &str, broker: &str) -> bool {
-    address
-        .trim()
-        .parse::<std::net::SocketAddr>()
-        .is_ok_and(|realm| realm.port() != 20042 || broker.trim() != default_broker(address))
+    realm_address(address)
+        .is_some_and(|realm| realm.port != 20042 || broker.trim() != default_broker(address))
 }
 
 /// Whether the account address is on the realm's own computer. Only the port may differ.
 fn same_host(address: &str, broker: &str) -> bool {
-    let host = |text: &str| text.trim().parse::<std::net::SocketAddr>().ok().map(|a| a.ip());
-    host(address).is_some_and(|ip| host(broker) == Some(ip))
+    let host = |text: &str| realm_address(text).map(|address| address.host);
+    host(address).is_some_and(|there| host(broker) == Some(there))
 }
 
 /// What stood in the address field.
@@ -3326,7 +3330,7 @@ pub(super) mod update_popup_tests {
         let own = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         own.set_nonblocking(true).unwrap();
         let broker = own.local_addr().unwrap();
-        for address in ["203.0.113.7", "friend.example.org:20042", "203.0.113.7:0"] {
+        for address in ["203.0.113.7", "friend.example.org", "localhost:20042", "127.1:20042", "203.0.113.7:0"] {
             for identity in [String::new(), "07".repeat(32)] {
                 (app.join_address, app.join_identity) = (address.into(), identity);
                 app.join_broker = broker.to_string();
@@ -3353,6 +3357,17 @@ pub(super) mod update_popup_tests {
         app.join_broker = default_broker(&app.join_address);
         assert!(!app.join_realm() && app.message != BAD_ADDRESS);
         assert!(matches!(&app.strangers.caution, Some(strangers::Caution::Stranger { broker, .. }) if broker == "203.0.113.7:20043"));
+        // A name is a stranger's too, is not looked up before the yes, and its account address must have the same one.
+        app.strangers.caution = None;
+        app.join_address = "Friend.example.org:20042".into();
+        app.join_broker = default_broker(&app.join_address);
+        assert!(!app.join_realm() && app.message != BAD_ADDRESS);
+        assert!(matches!(&app.strangers.caution, Some(strangers::Caution::Stranger { broker, .. }) if broker == "friend.example.org:20043"));
+        for elsewhere in ["203.0.113.7:20043", "other.example.org:20043"] {
+            app.strangers.caution = None;
+            app.join_broker = elsewhere.into();
+            assert!(!app.join_realm() && app.message.contains("same computer") && app.strangers.caution.is_none());
+        }
     }
 
     /// The login folder is the process's own, so this runs in a child process with a home of its own.

@@ -1,7 +1,7 @@
 //! Wine, seen from the window (macOS and Linux): which one runs the game, getting one, and the characters
 //! of a player who had the packages before.
 use super::*;
-use osfr_launcher::{bring, wine::{self, Kind, NO_WINE}};
+use osfr_launcher::{bring, wine::{self, Kind, NO_WINE, update}};
 use redesign::{PANEL_PAD, panel_title};
 
 /// What the player is asked.
@@ -11,6 +11,8 @@ enum Ask {
     Download(Kind),
     /// Mach9 or Wine 11.0, for a player who wants to know more.
     Others,
+    /// Whether to put a newer build in the place of the one here.
+    Update(Kind),
 }
 
 #[derive(Default)]
@@ -27,6 +29,8 @@ pub(crate) struct Runner {
     copy: Option<mpsc::Receiver<Result<serde_json::Value, String>>>,
     /// The player chose to start without them, and expects a new world at the next PLAY.
     pub new_world: Arc<AtomicBool>,
+    /// Since when the game runs.
+    pub since: Option<Instant>,
     /// Shown in a Windows build for a screenshot.
     preview: bool,
 }
@@ -77,6 +81,7 @@ impl Runner {
 const OTHERS: &str = "Other ways";
 const LATER: &str = "Not now";
 const DOWNLOAD: &str = "Download and go on";
+const UPDATE: &str = "Update";
 
 /// The question's title and text, and the labels of its buttons for Mach9 and Wine 11.0.
 fn words(ask: Ask, why: &str, platform: &str) -> (&'static str, Vec<String>, [Option<&'static str>; 2]) {
@@ -100,6 +105,16 @@ fn words(ask: Ask, why: &str, platform: &str) -> (&'static str, Vec<String>, [Op
             }
             let label = Some(if wine::downloaded(kind) && kind == Kind::Mach9 { "Go on" } else { DOWNLOAD });
             ("One more download", text, if kind == Kind::Mach9 { [label, None] } else { [None, label] })
+        }
+        Ask::Update(kind) => {
+            let Some(newer) = update::newer() else {
+                return ("A newer helper program", vec!["You have the newest one.".into()], [None, None]);
+            };
+            let text = vec![
+                format!("Your game runs with {}. {} is newer ({} MB, free, made by the same project).", newer.now, newer.build.name, newer.build.megabytes),
+                format!("Your characters stay. The launcher keeps {} until the game has run with the new one. You can go back in Settings until then.", newer.now),
+            ];
+            ("A newer helper program", text, if kind == Kind::Mach9 { [Some(UPDATE), None] } else { [None, Some(UPDATE)] })
         }
         Ask::Others if system == "Linux" => {
             ("Other ways to run the game", vec![wine::advice(platform).into(), "The launcher then finds it by itself. You can also choose one in Settings.".into()], [None, None])
@@ -153,6 +168,23 @@ impl Launcher {
         });
         self.runner.download = Some(receiver);
         self.message = "Downloading the helper program. This can take a few minutes...".into();
+    }
+
+    /// Once for each newer build, after a game. Settings has it at any time.
+    pub(crate) fn offer_newer_wine(&mut self) {
+        let newer = update::newer().filter(|newer| !newer.asked);
+        if let Some(newer) = newer.filter(|_| self.screenshot.is_none()) {
+            update::asked(&newer);
+            self.runner.asking = Some((Ask::Update(newer.kind), String::new()));
+        }
+    }
+
+    /// The game has ended. (R) If it ran for a while, its Wine works, and the one from before an update may go.
+    pub(crate) fn wine_ran(&mut self, code: Option<u32>) {
+        let minutes = self.runner.since.take().map_or(0, |since| since.elapsed().as_secs() / 60);
+        if osfr_launcher::platform::USES_WINE && (minutes >= 30 || minutes >= 5 && code == Some(0)) {
+            std::thread::spawn(update::proven);
+        }
     }
 
     pub(crate) fn poll_wine(&mut self) {
@@ -213,6 +245,17 @@ impl Launcher {
                     let ask = if choose { Ask::Others } else { Ask::Download(Kind::Normal) };
                     self.runner.asking = Some((ask, String::new()));
                     self.runner.resume = None;
+                }
+                if let Some(newer) = update::newer()
+                    && ui.add_enabled(idle, egui::Button::new(format!("Update to {}", newer.build.name))).clicked()
+                {
+                    self.runner.asking = Some((Ask::Update(newer.kind), String::new()));
+                    self.runner.resume = None;
+                }
+                if let Some(before) = update::before()
+                    && ui.add_enabled(idle, egui::Button::new(format!("Go back to {before}"))).clicked()
+                {
+                    self.message = update::go_back().map_or_else(|error| error, |()| format!("The game uses {before} again."));
                 }
             }
         });
@@ -282,7 +325,7 @@ impl Launcher {
     pub(crate) fn wine_window(&mut self, ctx: &egui::Context) {
         let Some((ask, why)) = self.runner.asking.clone() else { return };
         let (title, text, [mach9, normal]) = words(ask, &why, self.runner.platform());
-        let usual = mach9.or(normal).filter(|_| ask != Ask::Others);
+        let usual = mach9.or(normal).filter(|_| matches!(ask, Ask::Download(_)));
         let pressed = if let Some(usual) = usual {
             self.dialog_frame(ctx, "rd-wine", Vec2::new(600.0, 340.0), title, |ui| {
                 let room = (ui.available_height() - 136.0).max(60.0);
@@ -320,7 +363,7 @@ impl Launcher {
         if self.runner.preview {
             return;
         }
-        if ask == Ask::Download(Kind::Normal) {
+        if matches!(ask, Ask::Download(Kind::Normal) | Ask::Update(_)) {
             self.download_wine(ctx, kind);
             return;
         }

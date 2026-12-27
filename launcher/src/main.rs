@@ -26,6 +26,7 @@ mod theme;
 
 use controller::{Controller, Navigation};
 use eframe::egui::{self, Color32, RichText, Vec2};
+use osfr_launcher::address::Address;
 use osfr_launcher::{
     Ending, Game, LaunchPlan, LaunchSettings, LocalLoginStub, LoginProvider, Protection, SessionToken,
     UNPROTECTED,
@@ -167,6 +168,7 @@ fn server_message(
             outcome.tag
         ),
         Some(Err(error)) if error == osfr_launcher::DISK_FULL => error.clone(),
+        Some(Err(error)) if error.starts_with(release::NOT_UPDATED) => format!("{error} You can play what is installed; the next start tries the update again."),
         Some(Err(error)) if had_server => format!(
             "Could not check for an update of your own world ({}). You can play what is installed.",
             reason(error)
@@ -228,13 +230,11 @@ pub(crate) fn short_fingerprint(identity: &[u8; 32]) -> String {
         .join("-")
 }
 
-pub(crate) const BAD_ADDRESS: &str = "Use an address like 203.0.113.7:20042.";
+pub(crate) const BAD_ADDRESS: &str = "Use an address like 203.0.113.7:20042 or friend.example.org:20042.";
 
-/// A realm or account address a login can go to: a literal IP with its port. The login never looks
-/// up a host name, so such a realm could be listed but never played.
-pub(crate) fn realm_address(address: &str) -> Option<std::net::SocketAddr> {
-    let address: std::net::SocketAddr = address.trim().parse().ok()?;
-    (address.port() != 0 && auth::broker_ip_allowed(address.ip())).then_some(address)
+/// A realm or account address a login can go to: an IP address or a host name, with its port.
+pub(crate) fn realm_address(address: &str) -> Option<Address> {
+    Address::parse(address)
 }
 
 /// The broker listens on the realm host's address, by default one port above the login; a host with ports of its own is
@@ -242,10 +242,8 @@ pub(crate) fn realm_address(address: &str) -> Option<std::net::SocketAddr> {
 /// a host on loopback or a LAN/VPN address shares it (Security Model decision 2).
 /// Nothing for an address that cannot be read, never this computer instead.
 pub(crate) fn default_broker(address: &str) -> String {
-    address
-        .trim()
-        .parse::<std::net::SocketAddr>()
-        .map(|realm| std::net::SocketAddr::new(realm.ip(), realm.port().checked_add(1).unwrap_or(AUTH_BROKER_PORT)).to_string())
+    realm_address(address)
+        .map(|realm| Address { port: realm.port.checked_add(1).unwrap_or(AUTH_BROKER_PORT), ..realm }.to_string())
         .unwrap_or_default()
 }
 
@@ -390,6 +388,7 @@ fn start_local(
     let mut login = Box::new(RealmLogin {
         profile_id: LOCAL_PROFILE.into(),
         broker: Some(realm.broker),
+        realm: None,
     });
     let plan = LaunchPlan::build(
         client,
@@ -481,6 +480,8 @@ struct RealmLogin {
     profile_id: String,
     /// L070: this PC's own realm, logged in at the address the launcher started it on.
     broker: Option<std::net::SocketAddr>,
+    /// The address of a friend's realm, and where it was found.
+    realm: Option<(Address, std::net::IpAddr)>,
 }
 
 impl RealmLogin {
@@ -502,7 +503,10 @@ impl LoginProvider for RealmLogin {
     fn session(&mut self, endpoint: &str) -> osfr_launcher::Result<SessionToken> {
         match self.broker {
             Some(broker) => auth::login_local(&self.profile_id, broker).map_err(auth_error_message),
-            None => self.session_with(endpoint, auth::load_profile, auth::login),
+            None => {
+                let realm = self.realm.as_ref().map(|(address, ip)| (address, *ip));
+                self.session_with(endpoint, auth::load_profile, |profile| auth::login_beside(profile, realm))
+            },
         }
     }
 }
@@ -1160,21 +1164,26 @@ impl Launcher {
                 let _ = sender.send(Err(error));
                 return;
             }
+            // The game gets the IP address, the very one that the login goes to.
+            let realm = realm_address(&address).ok_or(AuthError::InvalidProfile).and_then(|realm| Ok((realm.resolve()?, realm)));
+            let (place, realm) = match realm {
+                Ok(found) => found,
+                Err(error) => {
+                    let _ = sender.send(Err(auth_error_message(error)));
+                    return;
+                }
+            };
             let mut login: Box<dyn LoginProvider + Send> = Box::new(RealmLogin {
                 profile_id,
                 broker: None,
+                realm: Some((realm, place.ip())),
             });
             // L071: a hosted realm (login on 20042) takes portraits on its gateway port, 20041.
-            let gateway = address
-                .parse::<std::net::SocketAddr>()
-                .ok()
-                .filter(|login| login.port() == osfr_launcher::local::LOGIN_PORT)
-                .map(|login| {
-                    std::net::SocketAddr::new(login.ip(), osfr_launcher::local::GATEWAY_PORT)
-                });
+            let gateway = (place.port() == osfr_launcher::local::LOGIN_PORT)
+                .then(|| std::net::SocketAddr::new(place.ip(), osfr_launcher::local::GATEWAY_PORT));
             let result = LaunchPlan::build(
                 &client,
-                &address,
+                &place.to_string(),
                 locale.as_deref(),
                 settings,
                 login.as_mut(),
@@ -1395,7 +1404,8 @@ impl Launcher {
         let (sender, result) = mpsc::channel();
         let (stopping, state, source) = (cancel.clone(), progress.clone(), self.release.clone());
         std::thread::spawn(move || {
-            let outcome = release::sync(&root.join("server"), &source, force, &stopping, |p| {
+            let keep = || osfr_launcher::world_backup::before_update(&root);
+            let outcome = release::sync_after(&root.join("server"), &source, force, &stopping, keep, |p| {
                 if let Ok(mut state) = state.lock() {
                     *state = p.clone();
                 }
@@ -1446,13 +1456,13 @@ impl Launcher {
             return;
         }
         let Some(offer) = self.launcher_update.as_mut() else { return };
-        let tag = offer.tag.clone();
+        let (tag, root) = (offer.tag.clone(), self.launcher_dir.clone());
         let (tx, rx) = mpsc::channel();
         let ctx = ctx.clone();
         offer.state = UpdateState::Installing(rx);
         std::thread::spawn(move || {
-            let result = std::env::current_exe()
-                .map_err(|e| format!("Could not locate the running launcher: {e}"))
+            let result = root.map_or(Ok(()), |root| osfr_launcher::world_backup::before_update(&root))
+                .and_then(|()| std::env::current_exe().map_err(|e| format!("Could not locate the running launcher: {e}")))
                 .and_then(|exe| release::update_launcher(
                     &ReleaseSource::launcher(),
                     &tag,
@@ -2117,7 +2127,7 @@ impl Launcher {
             ui,
             &self.art,
             &mut self.join_address,
-            "Realm address, for example 192.0.2.42:20042",
+            "Realm address, for example 192.0.2.42:20042 or friend.example.org:20042",
             Vec2::new(ui.available_width(), height),
             261,
         );
@@ -2739,6 +2749,7 @@ impl eframe::App for Launcher {
                     match result {
                         Ok(child) => {
                             self.child = Some(child);
+                            self.runner.since = Some(Instant::now());
                             self.note_played();
                             self.count_start();
                             self.message = match self.packs.hint() {
@@ -2781,6 +2792,7 @@ impl eframe::App for Launcher {
                     let parting = child.parting().map(|why| format!("The game has closed. {why}"));
                     self.stop_announcer();
                     self.child = None;
+                    self.wine_ran(self.problem.last_exit);
                     self.staff = admin::Panel::default();
                     self.stop_local(ctx);
                     self.message = match ending {
@@ -2791,6 +2803,7 @@ impl eframe::App for Launcher {
                             "Free Realms closed while starting. Please press Play again.".into()
                         }
                     };
+                    self.offer_newer_wine(); // never before PLAY
                 }
                 // Keep the client and its responder: it may still be running.
                 Err(_) => self.message = "The launcher cannot tell whether the game still runs.".into(),
@@ -3563,6 +3576,7 @@ mod tests {
             let login = RealmLogin {
                 profile_id: "fixture".into(),
                 broker: None,
+                realm: None,
             };
             let result = login.session_with(
                 "127.0.0.1:20042",

@@ -1,6 +1,7 @@
 //! Local client preparation and per-server key-pair authentication.
 
 pub mod account_link;
+pub mod address;
 pub mod age;
 pub mod assets;
 pub mod card_art;
@@ -29,6 +30,7 @@ pub mod reports;
 pub mod rules;
 pub mod scrub;
 pub mod wine;
+pub mod world_backup;
 mod game;
 mod parting;
 #[cfg(windows)]

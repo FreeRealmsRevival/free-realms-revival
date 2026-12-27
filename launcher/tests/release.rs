@@ -436,6 +436,37 @@ fn a_corrupted_download_is_refused_and_the_old_server_stays_whole() {
     );
 }
 
+/// A backup of the world comes first: right before the swap, and an update without one does not happen.
+#[test]
+fn without_a_backup_of_the_world_the_server_stays_as_it_was() {
+    let (folder, site) = (Folder::new(), Site::new());
+    let update = |keep: &dyn Fn() -> Result<(), String>, force| {
+        release::sync_after(&folder.server(), &site.source(), force, &AtomicBool::new(false), keep, |_| {})
+    };
+    let live = || snapshot(&folder.server()).into_iter().filter(|(name, _)| !name.starts_with(".update")).collect::<Vec<_>>();
+    site.publish("v1", &V1, None);
+    site.sync(&folder.server()).unwrap();
+    let before = live();
+    site.publish("v2", &[("bin/osfr-gateway.exe", b"gateway v2")], None);
+    let error = update(&|| Err("There is no room.".into()), false).unwrap_err();
+    assert_eq!(error, format!("{} There is no room.", release::NOT_UPDATED));
+    assert!(live() == before, "the installed release is whole");
+    // What came is kept for the next try. The copy is made while the old release is still in place.
+    site.clear_hits();
+    let made = std::cell::Cell::new(0);
+    let keep = || {
+        made.set(made.get() + 1);
+        assert!(live() == before);
+        Ok(())
+    };
+    assert!(update(&keep, false).unwrap().installed && site.blob_hits() == 0);
+    assert_eq!(fs::read(folder.server().join("bin/osfr-gateway.exe")).unwrap(), b"gateway v2");
+    // No other release: no copy.
+    update(&keep, false).unwrap();
+    update(&keep, true).unwrap();
+    assert_eq!(made.get(), 1);
+}
+
 #[test]
 fn unsafe_manifests_are_refused_before_any_download_or_write() {
     for path in [
