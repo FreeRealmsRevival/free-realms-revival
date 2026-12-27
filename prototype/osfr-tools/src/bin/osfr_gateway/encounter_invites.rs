@@ -10,7 +10,7 @@ use osfr_tools::encounter_invite::{self as invite, InvitePacket, Pending, Reply}
 const INVITER_LEFT: &str = "The player who invited you has left the battle, so you can't join it.";
 
 const NOT_ANYMORE: &str = "You can't join this battle anymore.";
-const NOT_IN_THE_GROUP: &str = "You're no longer in this group, so you can't join its battle.";
+const NOT_IN_THE_GROUP: &str = "You and the player who invited you are no longer in the same group, so you can't join this battle.";
 const NOT_NOW: &str = "You can't join this battle right now. Check your job, your level, and the space in your bag.";
 
 fn tell(who: &mut Session, line: &str) {
@@ -154,7 +154,7 @@ pub(super) fn prompt(
 /// The responder is this session, never the packet, and no reply field is a key (a real client's
 /// word B is its last battle instance). A reply with no live invite changes nothing; who accepts one
 /// whose inviter has left is told so, or asked again if the group is still inside. Every refused
-/// Accept says why. Decline
+/// Accept says why, but for one that has run out or was withdrawn because of an ignore. Decline
 /// or an ignore consumes the invite. Accept enters the run only after the group, the inviter's
 /// live run and this player's Go gates are rechecked. The invite is not consumed here: the join's
 /// own membership install removes it (`World::commit_membership`), so it goes with the join or
@@ -223,6 +223,10 @@ fn answer(
     };
     let mut staged = me.gateway.clone();
     let Ok(outcome) = staged.stage_encounter_join(row.encounter, row.run, now_ms) else {
+        // In a team dungeon the next Go asks anew, and a question that is still open would be in its way.
+        if me.gateway.group_inside() == Some(row.encounter) {
+            membership.invites_mut().answer(guid, now_ms);
+        }
         tell(me, NOT_NOW);
         return Ok(());
     };

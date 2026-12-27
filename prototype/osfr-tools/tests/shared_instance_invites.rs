@@ -199,11 +199,11 @@ fn an_accept_rechecks_the_party_and_the_go_gates_after_the_invite() {
         rig.leaves_battle(A, run);
     };
     // B leaves the party after the invite: no longer grouped with A, so Accept enters nothing.
-    round(&mut rig, "B left the party", "You're no longer in this group", |rig| rig.leave_party(B));
+    round(&mut rig, "B left the party", "are no longer in the same group", |rig| rig.leave_party(B));
     assert!(rig.group(A).is_none() && rig.group(B).is_none());
     rig.form_party();
     // A leaves the party after the invite (A stays in its run).
-    round(&mut rig, "A left the party", "You're no longer in this group", |rig| rig.leave_party(A));
+    round(&mut rig, "A left the party", "are no longer in the same group", |rig| rig.leave_party(A));
     assert!(rig.group(A).is_none() && rig.group(B).is_none());
     rig.form_party();
     // B takes a job below the battle's level after the invite: Accept's Go gates refuse it.

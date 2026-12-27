@@ -222,6 +222,21 @@ fn who_accepts_after_the_leader_was_lost_is_asked_again_by_the_group_inside() {
     assert_eq!(members(&rig, run), Some(BTreeSet::from([B, C])));
 }
 
+#[test]
+fn who_can_not_come_yet_changes_the_job_and_is_asked_anew_by_their_go() {
+    let mut rig = Rig::party_with_fight(2, &dungeon(10, 180));
+    let run = rig.starts_battle(A);
+    rig.b_switches_to(group_battle_rig::ARCHER);
+    rig.answers(B, yes(B));
+    rig.reads(B, "You can't join this battle right now");
+    assert!(!rig.has_invite(B), "the old question is out of the way");
+    rig.b_switches_to(group_battle_rig::BRAWLER);
+    rig.presses_go(B);
+    rig.until("a new question", |rig| rig.has_invite(B));
+    joins(&mut rig, B, run);
+    assert_eq!(members(&rig, run), Some(BTreeSet::from([A, B])));
+}
+
 /// Ordinary battles: the file's own number of places, or four. Whoever finds none plays a run of their own.
 #[test]
 fn an_ordinary_battle_keeps_its_own_number_of_places_while_the_leader_loads() {
