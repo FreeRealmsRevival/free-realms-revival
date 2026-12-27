@@ -524,6 +524,23 @@ static void __thiscall portraits(char *manager) {            // 0090d442; the ma
     ((void (__thiscall *)(void *))0x00fc4610)(base + 0x66f20);
 }
 
+/* the end of a minigame */
+
+// The server ends a minigame (009bf190), and the program shows its results (009b7170, called at 009bf3e8). For an open-world
+// challenge the scripts leave the minigame inside that call (Ui.LeaveMiniGameOrEncounter, 009bd240), which frees its state. The
+// function then still writes into it (009bf3ed, 009bf426), so another object's memory is damaged and the game ends a moment later,
+// often at 00e41833. So the function gets something else to write into when the state is gone; everything it does stays the same.
+static char *__cdecl state_left(char *games, char *state) {
+    static char nothing[0x2c4];                                            // up to the last place it writes, 2c1; its type is 0
+    for (char *known = *(char **)(games + 0x18); known; known = *(char **)(known + 0x910))
+        if (known == state) return state;
+    return nothing;
+}
+__attribute__((naked)) static void results_shown(void) {     // 009bf3e8: ecx = esi = the minigames, edi = the state, [esp+4] = its number
+    __asm__("pushl 4(%%esp)\n movl $0x9b7170, %%eax\n call *%%eax\n pushl %%edi\n pushl %%esi\n call %P0\n addl $8, %%esp\n"
+            " movl %%eax, %%edi\n ret $4" :: "i"(state_left));
+}
+
 /* before anything else: real pixels on a large screen, instead of a picture that Windows enlarges */
 
 __attribute__((naked, used)) void start(void) { __asm__("call %P0\n movl $0x00d83687, %%eax\n jmp *%%eax" :: "i"(entry)); }
@@ -590,6 +607,7 @@ __attribute__((used, section(".hooks"))) static const struct { int kind, at, was
     { POINTER, 0, 0x00c27870, edit_set_size },
     { POINTER, 0, 0x00c27e80, edit_set_placement },
     { CALL, 0x0090d442, 0x00b50330, portraits },
+    { CALL, 0x009bf3e8, 0x009b7170, results_shown },
     // Orbit, the part of an effect that lets its particles circle (00886ea0). One of its loops compares its counter with the end at
     // 00886f22, works out a sine and a cosine, and only then jumps back at 00886f6e. What was seen in the crashes is a write past the end
     // of an emitter's array of positions. In tests on a Mac with 200 effects a second the program without this change
