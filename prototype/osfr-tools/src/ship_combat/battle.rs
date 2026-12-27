@@ -1,12 +1,23 @@
 //! Cannon fire between ships: the guns a ship carries, the balls in the air and the hulls they
 //! strike. The server owns all of it; the client only says which side to fire.
-use super::{Chart, Content, Ship, VecDeque, distance, packet, spawn_projectile};
+use super::{Chart, Content, Ship, VecDeque, distance, packet, reset_ship, ship_state, spawn_projectile};
 
 /// ShipHit (23; reader `sub_CA59A0`, handler 00ca64e0).
 const SHIP_HIT: u16 = 23;
 /// The ship flag that sinks it (`sub_C9E680`: animation 7120 and the sink effect; clearing it
 /// plays the idle again).
 pub(super) const SINKING: u32 = 0x40;
+/// The ship flag of a ship out of the sea. When the sinking animation ends the client hides the
+/// hull for good (00c9d8e0: 7120, then 7121); clearing `SINKING` does not show it again, clearing
+/// this one does (`sub_C9E680`: animation 7119 with the respawn effect, the hull after half a
+/// second).
+const GONE: u32 = 0x1;
+
+/// A sunk ship back on its pad with `health`, out of sight until the next state lets it go. The
+/// state comes first: it would clear the reset's own hold.
+pub(super) fn respawn(guid: u64, health: i32, home: [f32; 3]) -> [Vec<u8>; 2] {
+    [ship_state(guid, GONE, health, 0), reset_ship(guid, home, 0.0)]
+}
 
 /// A ball in the air, from `from` at `velocity` since `fired_ms`.
 #[derive(Clone, Debug, PartialEq)]

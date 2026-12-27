@@ -756,8 +756,6 @@ fn a_derby_left_before_its_race_gives_the_bars_back() {
     assert!(!derby_active(&table), "the driver is out");
 }
 
-/// A client's UpdateShipPhysics (94/16, 113 bytes after the header): its ship at `at`, bow north,
-/// standing still, as `00ca7350` writes it.
 /// The seat went while the arena loaded: an offer and its removal in one breath left the client
 /// half in the game, so neither is sent.
 #[test]
@@ -790,6 +788,8 @@ fn a_seat_lost_in_the_load_sends_no_game() {
     }
 }
 
+/// A client's UpdateShipPhysics (94/16, 113 bytes after the header): its ship at `at`, bow north,
+/// standing still, as `00ca7350` writes it.
 fn ship_report(guid: u64, at: [f32; 3]) -> Vec<u8> {
     let mut packet = vec![94, 0, 16, 0];
     packet.extend(guid.to_le_bytes());
