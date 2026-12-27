@@ -115,6 +115,22 @@ fn clumsy_groups_win_the_seal_by_the_third_try() {
 }
 
 #[test]
+fn under_the_isle_of_tears_is_won_by_every_size_of_group() {
+    let rows = [1, 3, 5, 10].map(|players| (players, Skill::GOOD));
+    play_all("plus-dungeon-tears", 3_540_021, 13, &rows);
+}
+
+#[test]
+fn clumsy_groups_free_lukov_by_the_third_try() {
+    let rows: Vec<_> = [3, 5].into_iter()
+        .flat_map(|players| (1..=4).map(move |seed| (players, Skill { seed, ..Skill::CLUMSY })))
+        .collect();
+    let clears = play_all("plus-dungeon-tears", 3_540_021, 13, &rows);
+    let restarts: Vec<_> = clears.iter().map(|clear| clear.restarts).collect();
+    assert!(restarts.iter().all(|n| *n <= 2), "room restarts {restarts:?}");
+}
+
+#[test]
 fn soup_for_everyone_is_won_by_every_size_of_group() {
     let rows: Vec<_> = [1, 3, 5].into_iter()
         .flat_map(|players| [(players, Skill::GOOD), (players, Skill::CLUMSY)])
