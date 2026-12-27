@@ -267,7 +267,7 @@ impl Shop {
         let trade = foot.bottom(ROW);
         let on = most > 0 && why.is_none() && !poor && self.free();
         let verb = if selling { "Sell" } else { "Buy" };
-        let label = if total == each { verb.into() } else { format!("{verb} for {}", thousands(total)) };
+        let label = format!("{verb} for {}", thousands(total));
         if old::green(ui, trade, &label, on) {
             let count = self.count;
             game.send(&if selling { shop::sell(self.at(), id, count) } else { shop::buy(self.at(), id, self.tint, count) });

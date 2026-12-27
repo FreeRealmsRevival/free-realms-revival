@@ -128,7 +128,7 @@ impl Journal {
                 self.leaving = None;
             }
             foot.left(GAP);
-            if old::red(ui, foot, "Really?") {
+            if old::red(ui, foot, "Yes, give up") {
                 (self.leaving, self.chosen) = (None, None);
                 return Some(Wish::Drop(quest.id));
             }
