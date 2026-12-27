@@ -1,0 +1,30 @@
+# Does the game server read its memory limit on a real Linux as the system counts it? Started by hand; see
+# scripts/stress/linux_memory.py.
+name: Linux memory check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      RUSTUP_TOOLCHAIN: 1.99.0
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_RELEASE_DEBUG: 0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.99.0 --profile minimal --no-self-update
+      - name: Build the server and the simulated players
+        run: cargo build --release --locked --manifest-path prototype/osfr-tools/Cargo.toml --bin osfr-gateway --bin osfr-swarm
+      - name: Under systemd, in Docker, and with too little memory
+        run: python3 scripts/stress/linux_memory.py --bin prototype/osfr-tools/target/release --out "$RUNNER_TEMP/memory" --image ubuntu:24.04
+      - name: What the servers said
+        if: ${{ failure() }}
+        run: tail -n 40 "$RUNNER_TEMP"/memory/*/first.log "$RUNNER_TEMP"/memory/*/second.log

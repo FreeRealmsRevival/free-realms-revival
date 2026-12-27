@@ -30,7 +30,7 @@ const SHORT_OF_MEMORY: f64 = 0.1;
 const MEMORY_AGAIN: f64 = 0.15;
 
 /// The share of its memory limit that this service has left, on a Linux that sets one (systemd's `MemoryMax`, a
-/// container). Files that the system only keeps for later do not count as used.
+/// container). Files that the system keeps for later do not count as used: it gives them back when somebody needs room.
 fn memory_left(groups: &Path, own: &str) -> Option<f64> {
     let own = own.lines().find_map(|line| line.strip_prefix("0::/"))?;
     let read = |folder: &Path, name: &str| fs::read_to_string(folder.join(name)).ok();
@@ -39,8 +39,8 @@ fn memory_left(groups: &Path, own: &str) -> Option<f64> {
         let limit = number(read(folder, "memory.max")?).filter(|limit| *limit > 0.0)?;
         let used = number(read(folder, "memory.current")?)?;
         let stat = read(folder, "memory.stat")?;
-        let kept = stat.lines().find_map(|line| line.strip_prefix("inactive_file ")).and_then(|n| n.parse::<f64>().ok())?;
-        Some(1.0 - (used - kept) / limit)
+        let files = |kind: &str| stat.lines().find_map(|line| line.strip_prefix(kind)).and_then(|n| n.trim().parse::<f64>().ok());
+        Some(1.0 - (used - files("inactive_file ")? - files("active_file ")?) / limit)
     };
     // In a container the path may lead out of what can be seen; then the top is the container's own group.
     groups.join(own).ancestors().take_while(|folder| folder.starts_with(groups)).filter_map(left).reduce(f64::min)
@@ -52,6 +52,10 @@ struct Memory {
     /// counts as used, so with fewer players the door is open.
     short_at: Option<usize>,
     short: bool,
+    /// The host has heard that this computer is short of memory with hardly anybody in.
+    told: bool,
+    /// The share that the log has last.
+    logged: Option<f64>,
 }
 
 impl Memory {
@@ -62,8 +66,24 @@ impl Memory {
             Some(left) if left < MEMORY_AGAIN => {}
             _ => self.short_at = None,
         }
-        let short = self.short_at.is_some_and(|at| players >= at);
+        let short = self.short_at.is_some_and(|at| players >= at.max(FEW));
         std::mem::replace(&mut self.short, short) != short
+    }
+
+    /// The share left, when it has changed by a twentieth of the limit since the last time.
+    fn news(&mut self, left: Option<f64>) -> Option<f64> {
+        let left = left?;
+        if self.logged.is_some_and(|before| (before - left).abs() < 0.05) {
+            return None;
+        }
+        self.logged = Some(left);
+        self.logged
+    }
+
+    /// True once each time that memory is short with fewer players than the door closes for.
+    fn too_small(&mut self) -> bool {
+        let small = self.short_at.is_some() && !self.short;
+        !std::mem::replace(&mut self.told, self.short_at.is_some()) && small
     }
 }
 
@@ -130,8 +150,14 @@ pub(super) fn tick(server: &mut Server) {
         event(json!({"event": if door.load.busy() { "server_busy" } else { "server_busy_over" }, "players": playing}));
     }
     let left = fs::read_to_string("/proc/self/cgroup").ok().and_then(|own| memory_left(Path::new("/sys/fs/cgroup"), &own));
+    if let Some(left) = door.memory.news(left) {
+        event(json!({"event": "memory", "left_percent": (left * 100.0).round(), "players": playing}));
+    }
     if door.memory.note(left, playing) {
         event(json!({"event": if door.memory.short { "server_short_of_memory" } else { "server_has_memory_again" }, "players": playing}));
+    }
+    if door.memory.too_small() {
+        event(json!({"event": "server_has_little_memory", "players": playing}));
     }
     let report = Report {
         at: door.report.at,
@@ -221,7 +247,7 @@ mod tests {
             for (name, text) in [
                 ("memory.max", "1000000000\n".into()),
                 ("memory.current", format!("{}\n", (mb + files) * 1_000_000)),
-                ("memory.stat", format!("anon 5\ninactive_file {}\n", files * 1_000_000)),
+                ("memory.stat", format!("anon 5\ninactive_file {}\nactive_file {}\n", files * 250_000, files * 750_000)),
             ] {
                 fs::write(service.join(name), text).unwrap();
             }
@@ -238,6 +264,10 @@ mod tests {
         assert!(!short(None, 500) && !short(Some(0.12), 60) && short(Some(0.09), 70) && short(Some(0.12), 71));
         assert!(!short(Some(0.05), 60), "their memory is used again by the next ones");
         assert!(short(Some(0.05), 70) && !short(Some(0.2), 70));
+        let mut small = Memory::default();
+        assert!(!small.note(Some(0.02), 0) && small.too_small() && !small.too_small(), "one line for the host");
+        assert!(!small.note(Some(0.02), FEW - 1), "a small computer turns nobody away with a few players");
+        assert!(small.note(Some(0.02), FEW));
         fs::remove_dir_all(root).unwrap();
     }
 

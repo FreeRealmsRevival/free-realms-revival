@@ -516,6 +516,9 @@ fn readable(line: &str, event: &Value) -> Option<String> {
         "server_short_of_memory" => Some(format!(
             "the memory is nearly used up with {} players: new ones are turned away until there is room. Set max_players lower, or use a computer with more memory", event["players"]
         )),
+        "server_has_little_memory" => Some(format!(
+            "this computer has hardly any memory left with only {} players. Use one with at least 2 GB, or the system may end the server", event["players"]
+        )),
         "server_has_memory_again" => Some("there is memory for new players again".into()),
         "server_busy_over" => Some(format!("the load is ordinary again ({} players): new ones can join", event["players"])),
         "login_turned_away" if event["busy"] == true => Some("a player was turned away at the login: too much load".into()),
