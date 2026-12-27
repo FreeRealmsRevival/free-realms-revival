@@ -259,7 +259,7 @@ mod tests {
         }
         assert_eq!(again, rules);
         assert_eq!(rules.arguments()[..2], ["--cheats", "on"]);
-        assert_eq!(rules.arguments().len(), 14);
+        assert_eq!(rules.arguments().len(), 2 * KEYS.len());
         for key in KEYS {
             again.set(key, "").unwrap();
         }
