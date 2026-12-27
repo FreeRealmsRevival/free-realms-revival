@@ -21,8 +21,9 @@ use bot::{Bot, BotConfig, ability_request, move_request, wrap};
 use osfr_tools::{
     account::{AccountFlags, SlotPolicy},
     account_store::AccountStore,
-    character_store::CharacterState,
+    character_store::{CharacterState, replace_bytes},
     chat, game_store::{self, Snapshot}, gameplay::Gameplay, login,
+    places::{Closed, Coming, Report},
     player_radial::TRADE_ENTRY_ID,
 };
 use serde_json::{Value, json};
@@ -31,7 +32,7 @@ use std::{
     error::Error,
     path::Path,
     sync::{
-        Mutex,
+        Mutex, PoisonError,
         atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed},
         mpsc,
     },
@@ -130,7 +131,7 @@ fn make_store(path: &Path, count: usize, plan: &[Place]) -> Result<(), Box<dyn E
         });
     }
     file["store"]["next_character_guid"] = json!(FIRST_GUID + count as u64);
-    std::fs::write(path, serde_json::to_vec(&file)?)?;
+    replace_bytes(path, &serde_json::to_vec(&file)?)?;
     AccountStore::load(path)?;
     Ok(())
 }
@@ -413,6 +414,7 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
     }
     let store = AccountStore::load(Path::new(get("--account-store")?))?;
     let key = std::fs::read(get("--handoff-key-file")?)?;
+    let door = args.get("--door").and(args.get("--account-store")).map(Path::new);
     let seconds = Duration::from_secs_f32(number("--seconds", 90.0)?);
     let apart = Duration::from_secs_f32(1.0 / number("--join-per-second", 8.0)?.max(0.1));
 
@@ -491,6 +493,16 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
                         return;
                     }
                     std::thread::sleep((began + apart * n as u32).saturating_duration_since(Instant::now()));
+                    // With `--door yes`: what the login server would have said.
+                    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |time| time.as_secs());
+                    let closed = door.and_then(|accounts| Report::read(accounts, now))
+                        .and_then(|report| report.refuses(Some(n as u64 + 1), &Coming::default()));
+                    if let Some(closed) = closed {
+                        let why = if closed == Closed::Busy { "turned away: too much load" } else { "turned away: full" };
+                        *refused.lock().unwrap_or_else(PoisonError::into_inner).entry(why.into()).or_default() += 1;
+                        inside.fetch_add(1, Relaxed);
+                        continue;
+                    }
                     let start = Instant::now();
                     let guid = FIRST_GUID + n as u64;
                     let entered = (|| {
@@ -511,11 +523,11 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
                     })();
                     match entered {
                         Ok(bot) => {
-                            joined_us.lock().unwrap().push(start.elapsed().as_micros() as u32);
+                            joined_us.lock().unwrap_or_else(PoisonError::into_inner).push(start.elapsed().as_micros() as u32);
                             let place = plan[n % plan.len()].clone();
                             let _ = senders[n % PLAYERS].send(Player::new(bot, n, place));
                         }
-                        Err(why) => *refused.lock().unwrap().entry(why).or_default() += 1,
+                        Err(why) => *refused.lock().unwrap_or_else(PoisonError::into_inner).entry(why).or_default() += 1,
                     }
                     inside.fetch_add(1, Relaxed);
                 }
@@ -553,7 +565,7 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
             }
         }
         if let Some(path) = args.get("--diary") {
-            std::fs::write(path, serde_json::to_vec(&all.diaries)?)?;
+            replace_bytes(Path::new(path), &serde_json::to_vec(&all.diaries)?)?;
         }
         let mut kinds: Vec<_> = all.families.iter().map(|([a, b, c, d], times)| {
             (*times, format!("{}/{}", u16::from_le_bytes([*a, *b]), u16::from_le_bytes([*c, *d])))
@@ -563,8 +575,8 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
         let each = |total: u64| total as f64 / measured / f64::from(still.max(1) as u32);
         Ok::<_, Box<dyn Error>>(json!({
             "event": "swarm", "wanted": count, "in_at_end": still, "seconds": measured,
-            "login_ms": spread(std::mem::take(&mut *joined_us.lock().unwrap())),
-            "refused": *refused.lock().unwrap(), "lost": all.lost,
+            "login_ms": spread(std::mem::take(&mut *joined_us.lock().unwrap_or_else(PoisonError::into_inner))),
+            "refused": *refused.lock().unwrap_or_else(PoisonError::into_inner), "lost": all.lost,
             "ping_ms": spread(all.ping_us), "chat_ms": spread(all.chat_us), "knockouts": all.knockouts,
             "pings_lost": all.pings_lost, "kinds": kinds,
             // Payload; each datagram also has 28 bytes of IP and UDP.

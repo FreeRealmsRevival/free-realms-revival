@@ -77,7 +77,7 @@ def step(args, count: int) -> dict:
     command = [str(args.gateway or args.bin / "osfr-gateway"), "127.0.0.1:0", "--state", str(run / "state/character.json"),
                "--account-store", str(run / "accounts.json"), "--content", str(args.content),
                "--handoff-key-file", str(run / "key"), "--security-log", str(run / "security.jsonl"),
-               "--max-sessions", str(min(1024, count + 8)), "--tick-stats-seconds", "10", "--stop-with-stdin",
+               "--max-sessions", str(args.places or min(1024, count + 8)), "--tick-stats-seconds", "10", "--stop-with-stdin",
                *args.gateway_args.split()]
     if args.terrain:
         command += ["--terrain", str(args.terrain)]
@@ -105,7 +105,7 @@ def step(args, count: int) -> dict:
         player = subprocess.Popen(
             [*swarm, "--gateway", address, "--account-store", str(run / "accounts.json"),
              "--handoff-key-file", str(run / "key"), "--seconds", str(args.seconds),
-             "--join-per-second", str(args.join_per_second)], stdout=subprocess.PIPE, text=True)
+             "--join-per-second", str(args.join_per_second), *(["--door", "yes"] if args.door else [])], stdout=subprocess.PIPE, text=True)
         killer = threading.Timer(limit, player.kill)
         killer.start()
         first, then, felt, windows, peak = (0.0, 0.0), 0.0, {}, 0, 0.0
@@ -149,7 +149,7 @@ def step(args, count: int) -> dict:
         "mode": args.mode, "players": count, "in_at_end": felt["in_at_end"],
         "login_failed": sum(felt["refused"].values()), "refused": felt["refused"], "lost": felt["lost"],
         "login_ms": felt["login_ms"], "ping_ms": felt["ping_ms"], "chat_ms": felt["chat_ms"],
-        "tick_ms": {"p50": middle("tick_p50_us"), "p99": top("tick_p99_us"), "max": top("tick_max_us")},
+        "busy": len(events("server_busy")), "tick_ms": {"p50": middle("tick_p50_us"), "p99": top("tick_p99_us"), "max": top("tick_max_us")},
         "ticks_per_s": round(sum(row["ticks"] for row in ticks) / seconds, 1),
         "cores": round(cores, 2), "idle_mb": round(idle_mb), "mb": round(peak),
         "down_kbit_s": round(felt["player_down_bytes_s"] * 8 / 1000, 1),
@@ -187,6 +187,8 @@ def main() -> int:
     parser.add_argument("--join-per-second", type=float, default=8)
     parser.add_argument("--terrain", type=Path)
     parser.add_argument("--gateway-args", default="", help="more options for the gateway, in one text")
+    parser.add_argument("--door", action="store_true", help="ask first, as the login server does, whether the server is full or overloaded")
+    parser.add_argument("--places", type=int, help="max_players of the server; else room for all")
     parser.add_argument("--sample", action="store_true", help="macOS: a 15 s profile of the full server")
     args = parser.parse_args()
     args.out = args.out.resolve()
