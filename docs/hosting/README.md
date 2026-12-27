@@ -221,20 +221,33 @@ firewall.
 
 ## How much it needs
 
-Measured on 23 December 2026 with this version and the real world content, **on a Mac with an M4 Pro, not on a rented computer**. The
-players were ten test programs that walked and chatted for nine minutes. They did not fight or play minigames, and real players may need more.
-
-| | Nobody playing | Ten players |
+| Players at once | Computer | How sure |
 |---|---|---|
-| Memory | about 800 MB, and 940 MB for a moment at the start | about 850 MB |
-| Processor | at most a few percent of one core | about 20% of one core |
-| Traffic to the players | almost none | about 20 to 40 MB per player for each hour |
+| up to 40 (the setting of a new server) | 2 processors, 2 GB | an estimate: tried on a Mac slowed down to about a quarter of its speed, never on a rented computer |
+| up to 100 | 2 fast full processors, 4 GB | 100 simulated players on a fast Mac; the rented computer is an estimate |
+| more | - | not promised |
 
-- **Memory:** 1 GB is too small. 2 GB is right, also for ten players: the system needs its part too.
-- **Processor:** the core of a cheap rented computer is several times slower than the one we measured on. Such computers also share their
-  processor, and slow down when they are busy for hours. We expect them to be fine for a few friends (this is a guess, not a measurement). If the game
-  stutters with ten players, change to a type with 2 full processors. Your players and settings stay.
-- **Traffic:** ten players for three hours every day come to about 20 to 40 GB per month. That fits in what most providers include.
+Measured on 27 December 2026 with the coming version 0.8.0, **on a Mac with an M4 Pro, not on a rented computer**. The players were test programs that walked,
+chatted, fought, travelled and entered battles. They did not play minigames, visit houses or trade.
+There were three runs, each with one minute of measuring after all 100 were in. **We have not tried it with real people,** and they may need more.
+
+| | Nobody playing | 100 simulated players |
+|---|---|---|
+| Memory of the game server | about 830 MB | about 1.4 GB |
+| Processor | at most a few percent of one core | about 40% of one fast core |
+
+- **Memory:** 1 GB is too small. Count about 830 MB for the server, 6 MB more for each player, and leave the system its part.
+- **Processor:** the game server does its work on one core, so **a faster core helps and more cores hardly do**. The core of a cheap rented computer
+  is several times slower than the one we measured on. Such computers also often share their processor, and slow down when they are busy for hours.
+  If the game stutters, change to a type with full (dedicated) processors. Your players and settings stay.
+- **When it is too much:** a full or overloaded server tells new players so in the launcher, before the game starts. Those who are inside play on.
+- **To change the number of players,** set `max_players` in `server.conf` and start the server again. Raise it in small steps, and look at the server
+  while people play.
+  A file without this line means 40 players, and one without `max_accounts` means 1000 accounts (up to 0.7.4 it was 16 and 64). Numbers you have
+  set yourself stay as they are.
+- **Traffic to the players:** about 12 MB per player for each hour in the same test with 100 simulated players. An older test, on 23 December with ten
+  who walked and chatted, gave 20 to 40 MB, so count with 40. Ten players for three hours every day then come to about 40 GB per month. That
+  fits in what most providers include. Google Cloud charges for all of it, AWS and Azure when it is much.
 - **Disk:** about 0.7 GB for the server and its world, plus Ubuntu and the backups.
 
 ## Stop paying
