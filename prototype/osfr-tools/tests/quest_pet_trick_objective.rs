@@ -483,6 +483,8 @@ fn reload_between_trick_and_turnin_keeps_progress() {
 fn a_trick_pays_the_pet_trainer_once_per_trick_time() {
     const PET_TRAINER: i32 = 121;
     let (fixture, game, who, pet) = armed(None);
+    // The rate of a trick; a release puts this file beside the content.
+    fs::copy(content_dir().with_file_name("release").join("job_xp_curve.json"), fixture.path().join("job_xp_curve.json")).unwrap();
     let play = |active: i32| {
         let mut state = game.state();
         seed_active_profile(&mut state, active, &[]);

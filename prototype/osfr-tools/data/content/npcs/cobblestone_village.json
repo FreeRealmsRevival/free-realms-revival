@@ -5593,7 +5593,13 @@
         "\"Majorie is near the Pet Adoption Center in Cobblestone Village.\" (2385252622); \"across the street, in front of the Pet Adoption Center\" (2418930055). Not seen in video."
       ],
       "quests_given": [],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3120002,
+        3120003,
+        3120004,
+        3120005,
+        3120006
+      ],
       "quests_given_text": [
         "Become a Pet Trainer, Pet Tutorial: Basics, Pet Tutorial: Happiness, Pet Tutorial: Training (instance \"Pet Tutorial - Cobblestone Village\" 985862161); an untitled town introduction (\"you should introduce yourself\", 3294784671). Spot starts each lesson (\"Click on Majorie's dog, Spot, to start the pet tutorial.\", 729282658). Other NPCs' hooks name her with Mercy and Zachery: \"Did Majorie, Mercy, or Zachery send you to learn some new tricks?\" (4191996113)."
       ],
