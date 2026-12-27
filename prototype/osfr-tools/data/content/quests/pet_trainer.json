@@ -8,40 +8,34 @@
       "prerequisite_quest_ids": [],
       "objectives": [
         {
-          "kind": "talk_to_npc",
+          "kind": "any_of",
           "id": 1,
+          "count": 1,
           "text_string_id": 415146,
+          "alternatives": [
+            {
+              "kind": "talk_to_npc",
+              "npc_id": 9000000139
+            },
+            {
+              "kind": "talk_to_npc",
+              "npc_id": 9000000145
+            },
+            {
+              "kind": "talk_to_npc",
+              "npc_id": 9000000235
+            }
+          ],
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 415146 'Speak to Majorie in Cobblestone Village', the goal line after this quest's title in the client's string table."
-            }
-          ],
-          "npc_id": 9000000139
-        },
-        {
-          "kind": "talk_to_npc",
-          "id": 2,
-          "text_string_id": 415148,
-          "source": [
+              "evidence": "Global.Text 415142 'Learn how to be a pet trainer by finding any trainer'; 415146, 415148 and 415150 name Majorie, Mercy Merrywings and Zachery."
+            },
             {
-              "kind": "client",
-              "evidence": "Global.Text 415148 'Speak to Mercy Merrywings in Highroad Junction', the goal line after this quest's title in the client's string table."
+              "kind": "reconstructed",
+              "evidence": "(R) One talk with any of the three is enough. The goal shows the line for Majorie, where the tutorials are."
             }
-          ],
-          "npc_id": 9000000145
-        },
-        {
-          "kind": "talk_to_npc",
-          "id": 3,
-          "text_string_id": 415150,
-          "source": [
-            {
-              "kind": "client",
-              "evidence": "Global.Text 415150 'Speak to Zachery in Stillwater Crossing', the goal line after this quest's title in the client's string table."
-            }
-          ],
-          "npc_id": 9000000235
+          ]
         }
       ],
       "rewards": [
@@ -52,16 +46,12 @@
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) No source gives this client-only quest's reward; Become a Pet Trainer pays the usual few coins."
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay."
             }
           ]
         }
       ],
       "source": [
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) A84 (tester 2026-12-06): stays disabled. The wiki lists Pet Trainer under Obsolete Jobs (FR Job (FR Help)) and job_xp_curve.json records the job removed 2009-12-14, so this entry quest promised a job no one can take. The line's items stay available as retired items (DONT-DO 3)."
-        },
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/Jobs/Pet Trainer.md: Quest line > Entry quests (town introductions and the job itself), row E1; name 'Become a Pet Trainer'; title id cell 3702038637 ucdt; 2841653821 ugdt"
@@ -76,19 +66,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
           "kind": "reconstructed",
@@ -96,24 +74,53 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md."
         }
       ],
       "description_string_id": 415142,
-      "enabled": false,
+      "enabled": true,
       "end_text_string_id": 416261
     },
     {
       "id": 3120002,
       "title_string_id": 141145,
-      "giver_npc_id": 9000000489,
+      "giver_npc_id": 9000000139,
       "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "pet_care",
+          "id": 1,
+          "count": 1,
+          "text_string_id": 426289,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 426289 'Summon a pet!'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The on-screen lesson is not recovered. The basics are to bring the pet out; caring for a pet that is out already counts too."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay. Its stars are not recorded either, so it pays none."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -133,37 +140,79 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md. The junior trainers shared these quests; Majorie gives them, because text 141151 names her."
         }
       ],
       "description_string_id": 141146,
       "intro_text_string_id": 141144,
       "end_text_string_id": 141147,
-      "enabled": false
+      "enabled": true,
+      "job": 121
     },
     {
       "id": 3120003,
       "title_string_id": 141150,
-      "giver_npc_id": 9000000452,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "giver_npc_id": 9000000139,
+      "prerequisite_quest_ids": [
+        3120002
+      ],
+      "objectives": [
+        {
+          "kind": "pet_care",
+          "id": 1,
+          "work": "feed",
+          "count": 1,
+          "text_string_id": 3309,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 3309 'Feed'; 141149 'Let's learn how to clean and feed your pet'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The on-screen lesson is not recovered, so the player's own pet is fed and groomed."
+            }
+          ]
+        },
+        {
+          "kind": "pet_care",
+          "id": 2,
+          "work": "groom",
+          "count": 1,
+          "text_string_id": 17204,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 17204 'Groom'; 141149 'Let's learn how to clean and feed your pet'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) As the first goal."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay. Its stars are not recorded either, so it pays none."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -183,37 +232,119 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md. The junior trainers shared these quests; Majorie gives them, because text 141151 names her."
         }
       ],
       "description_string_id": 141151,
       "intro_text_string_id": 141149,
       "end_text_string_id": 141152,
-      "enabled": false
+      "enabled": true,
+      "job": 121
     },
     {
       "id": 3120004,
       "title_string_id": 141154,
-      "giver_npc_id": 9000000452,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "giver_npc_id": 9000000139,
+      "prerequisite_quest_ids": [
+        3120003
+      ],
+      "objectives": [
+        {
+          "kind": "any_of",
+          "id": 1,
+          "count": 1,
+          "text_string_id": 430834,
+          "alternatives": [
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 17
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 11
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 16
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 12
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 14
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 13
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 15
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3006
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3001
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3003
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3004
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3000
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3002
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3005
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 430834 'Teach your pet to do a trick by selecting one in the Pet Info Screen.'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The on-screen lesson is not recovered, so any trick of a dog or cat counts."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay. Its stars are not recorded either, so it pays none."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -233,61 +364,69 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md. The junior trainers shared these quests; Majorie gives them, because text 141151 names her."
         }
       ],
       "description_string_id": 141155,
       "intro_text_string_id": 141153,
       "end_text_string_id": 141156,
-      "enabled": false
+      "enabled": true,
+      "job": 121
     },
     {
       "id": 3120005,
       "title_string_id": 90019,
-      "giver_npc_id": 9000000368,
-      "prerequisite_quest_ids": [],
+      "giver_npc_id": 9000000139,
+      "prerequisite_quest_ids": [
+        3120004
+      ],
       "objectives": [
         {
-          "kind": "perform_pet_trick",
+          "kind": "any_of",
           "id": 1,
-          "trick_id": 17,
           "count": 1,
           "text_string_id": 90020,
+          "alternatives": [
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 17
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3006
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 2011
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3017
+            }
+          ],
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 90020 (../lab/reports/locale-id-to-text.json) is this step's objective line and names the trick 'Speak'. data/content/pets.json trick id 17 has name_id 22714, which the same locale report resolves to 'Speak'; 19 pet model rows carry id 17."
-            },
-            {
-              "kind": "client",
-              "evidence": "53/7 PetPerformTrick body is one u32 trick id: client Pet.PerformTrick 00c06890 -> DispatchPetActionRecord 00b5fb30 (finds the trick row on the summoned pet) -> UnlockPetTricksAfterGesture 00cc7420 -> sub_B5FF50. 53/8 (sub_B5FFE0) carries the same id and no grade, so the server credits acceptance, never quality."
+              "evidence": "Global.Text 90020 is this quest's goal line."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T788: count 1 per step; the objective text names the trick but no count, so one accepted perform per step is reconstructed. The objective text says 'your pet', so this id is the classic dog row; the same-named rows other species carry (their own ids) are not covered by one trick id, which is the documented gap."
+              "evidence": "(R) Every pet with a trick of this name counts, each kind of pet has its own trick id (pets.json). One accepted trick is enough: the text names no number."
             }
           ]
         }
       ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 5,
           "items": [],
           "job_xp": {
             "121": 210
@@ -296,15 +435,15 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 210 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/pet-trainer.json, record 3120005)"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay."
             }
           ]
         }
       ],
       "source": [
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T895: stays disabled: Pet Trainer (profile 121) has no trainer menu in job_trainers.json, so the line cannot be joined, no reward is recovered and the neighbouring records of the chain are hollow (T788 notes); undrawn: unnamed 9000000368."
-        },
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/Jobs/Pet Trainer.md: Quest line > Common trainer series (same after any junior trainer), row 4; name 'Pet Trainer: Speak Up!'; title id cell 3841773075 ucdt; 1161438493 ugdt"
@@ -323,39 +462,47 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T788 authors this record's perform_pet_trick steps from the client objective text and the pets.json trick rows; the quest stays disabled (see notes/Autopilot/T788.md for the species and reward gaps)"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md. The junior trainers shared these quests; Majorie gives them, because text 141151 names her."
         }
       ],
       "description_string_id": 90020,
       "intro_text_string_id": 90018,
       "end_text_string_id": 90021,
-      "enabled": false
+      "enabled": true,
+      "job": 121
     },
     {
       "id": 3120006,
       "title_string_id": 90027,
-      "giver_npc_id": 9000000368,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
+      "giver_npc_id": 9000000139,
+      "prerequisite_quest_ids": [
+        3120005
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "npc_id": 9000000184,
+          "text_string_id": 90028,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90028 is this quest's goal line."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 5,
           "items": [],
           "job_xp": {
             "121": 79
@@ -364,6 +511,10 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 79 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/pet-trainer.json, record 3120006)"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay."
             }
           ]
         }
@@ -387,61 +538,85 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md. The junior trainers shared these quests; Majorie gives them, because text 141151 names her."
         }
       ],
       "description_string_id": 90028,
       "intro_text_string_id": 90026,
       "end_text_string_id": 90029,
-      "enabled": false
+      "enabled": true,
+      "job": 121
     },
     {
       "id": 3120007,
       "title_string_id": 90031,
       "giver_npc_id": 9000000184,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3120006
+      ],
       "objectives": [
         {
-          "kind": "perform_pet_trick",
+          "kind": "any_of",
           "id": 1,
-          "trick_id": 11,
           "count": 1,
           "text_string_id": 90032,
+          "alternatives": [
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 11
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3006
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3001
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3003
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3004
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3000
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3002
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3005
+            }
+          ],
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 90032 (../lab/reports/locale-id-to-text.json) is this step's objective line and names the trick 'Sit Up'. data/content/pets.json trick id 11 has name_id 62, which the same locale report resolves to 'Sit Up'; 19 pet model rows carry id 11."
-            },
-            {
-              "kind": "client",
-              "evidence": "53/7 PetPerformTrick body is one u32 trick id: client Pet.PerformTrick 00c06890 -> DispatchPetActionRecord 00b5fb30 (finds the trick row on the summoned pet) -> UnlockPetTricksAfterGesture 00cc7420 -> sub_B5FF50. 53/8 (sub_B5FFE0) carries the same id and no grade, so the server credits acceptance, never quality."
+              "evidence": "Global.Text 90032 is this quest's goal line."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T788: count 1 per step; the objective text names the trick but no count, so one accepted perform per step is reconstructed. The objective text says dog, and id 11 is the dog rows' 'Sit Up'."
+              "evidence": "(R) The original lent players a trainer's dog or cat. Here the player's own pet does it, so a player with only a dog or only a cat can finish the whole line: this dog trick, or any trick of a cat."
             }
           ]
         }
       ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 5,
           "items": [],
           "job_xp": {
             "121": 226
@@ -450,15 +625,15 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 226 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/pet-trainer.json, record 3120007)"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay."
             }
           ]
         }
       ],
       "source": [
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T895: stays disabled: Pet Trainer (profile 121) has no trainer menu in job_trainers.json, so the line cannot be joined, no reward is recovered and the neighbouring records of the chain are hollow (T788 notes)."
-        },
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/Jobs/Pet Trainer.md: Quest line > Main series, band 1: level 1 to 10 (Roscoe, Sanctuary), row 6; name 'Pet Trainer: Sit Up and Take Notice'; title id cell 2980391045 ucdt; 799828340 ugdt"
@@ -477,61 +652,89 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T788 authors this record's perform_pet_trick steps from the client objective text and the pets.json trick rows; the quest stays disabled (see notes/Autopilot/T788.md for the species and reward gaps)"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md."
         }
       ],
       "description_string_id": 90032,
       "intro_text_string_id": 90030,
       "end_text_string_id": 90033,
-      "enabled": false
+      "enabled": true,
+      "job": 121
     },
     {
       "id": 3120008,
       "title_string_id": 90035,
       "giver_npc_id": 9000000184,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3120007
+      ],
       "objectives": [
         {
-          "kind": "perform_pet_trick",
+          "kind": "any_of",
           "id": 1,
-          "trick_id": 3001,
           "count": 1,
           "text_string_id": 90036,
+          "alternatives": [
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3001
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 2019
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 17
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 11
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 16
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 12
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 14
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 13
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 15
+            }
+          ],
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 90036 (../lab/reports/locale-id-to-text.json) is this step's objective line and names the trick 'Jump'. data/content/pets.json trick id 3001 has name_id 4147, which the same locale report resolves to 'Jump'; 4 pet model rows carry id 3001."
-            },
-            {
-              "kind": "client",
-              "evidence": "53/7 PetPerformTrick body is one u32 trick id: client Pet.PerformTrick 00c06890 -> DispatchPetActionRecord 00b5fb30 (finds the trick row on the summoned pet) -> UnlockPetTricksAfterGesture 00cc7420 -> sub_B5FF50. 53/8 (sub_B5FFE0) carries the same id and no grade, so the server credits acceptance, never quality."
+              "evidence": "Global.Text 90036 is this quest's goal line."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T788: count 1 per step; the objective text names the trick but no count, so one accepted perform per step is reconstructed. The objective text says cat, and id 3001 is the cat rows' 'Jump'."
+              "evidence": "(R) The original lent players a trainer's dog or cat. Here the player's own pet does it, so a player with only a dog or only a cat can finish the whole line: this cat trick, or any trick of a dog."
             }
           ]
         }
       ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 5,
           "items": [],
           "job_xp": {
             "121": 226
@@ -540,15 +743,15 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 226 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/pet-trainer.json, record 3120008)"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay."
             }
           ]
         }
       ],
       "source": [
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T895: stays disabled: Pet Trainer (profile 121) has no trainer menu in job_trainers.json, so the line cannot be joined, no reward is recovered and the neighbouring records of the chain are hollow (T788 notes)."
-        },
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/Jobs/Pet Trainer.md: Quest line > Main series, band 1: level 1 to 10 (Roscoe, Sanctuary), row 7; name 'Pet Trainer: Jump High!'; title id cell 3118522154 ucdt; 4150445352 ugdt"
@@ -567,29 +770,22 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T788 authors this record's perform_pet_trick steps from the client objective text and the pets.json trick rows; the quest stays disabled (see notes/Autopilot/T788.md for the species and reward gaps)"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md."
         }
       ],
       "description_string_id": 90036,
       "intro_text_string_id": 90034,
       "end_text_string_id": 90037,
-      "enabled": false
+      "enabled": true,
+      "job": 121
     },
     {
       "id": 3120009,
@@ -613,15 +809,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) title_string_id is null because this row has no unambiguous ucdt title ID; page title is '(Pet Trainer: Achieve Level 10, wiki only)'"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
         },
         {
           "kind": "reconstructed",
@@ -629,11 +817,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) Stays disabled: the wiki's 'Achieve Level 10' has no title or text in the client. The next quest, 3120010, asks for level 10 instead."
         }
       ],
       "enabled": false
@@ -642,27 +826,26 @@
       "id": 3120010,
       "title_string_id": 90039,
       "giver_npc_id": 9000000184,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3120008
+      ],
       "objectives": [
         {
           "kind": "talk_to_npc",
           "id": 1,
           "npc_id": 9000000231,
+          "text_string_id": 90040,
           "source": [
             {
               "kind": "client",
-              "evidence": "%USERPROFILE%/Documents/Projects/CartoonMMO/lab/runs/client-baseline-20261014T203930Z/client/locale/en_us_data.dat:8191; Global.Text.90040: Find Vidor Stormshroud the Pet Trainer in Shrouded Glade."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) one Talk completes this referral; target uses existing NPC content key; objective id 1, matching and completion binding by scripts/quest_audit.py; not recovered retail quest/target identifiers or reward policy"
+              "evidence": "Global.Text 90040 is this quest's goal line."
             }
           ]
         }
       ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 5,
           "items": [],
           "job_xp": {
             "121": 105
@@ -671,15 +854,15 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 105 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/pet-trainer.json, record 3120010)"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay."
             }
           ]
         }
       ],
       "source": [
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T895: stays disabled: Pet Trainer (profile 121) has no trainer menu in job_trainers.json, so the line cannot be joined, no reward is recovered and the neighbouring records of the chain are hollow (T788 notes); the W110 'unspawned' note above is stale for the drawn NPCs."
-        },
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/Jobs/Pet Trainer.md: Quest line > Main series, band 1: level 1 to 10 (Roscoe, Sanctuary), row 8; name 'Pet Trainer: Mosey On Up'; title id cell 3110761088 ucdt; 2469366365 ugdt"
@@ -698,19 +881,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
           "kind": "reconstructed",
@@ -718,61 +889,78 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) W110: DISABLED: existing enabled quest has unspawned giver/talk target(s) [9000000184]; objectives and rewards preserved."
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md. Level 10 is where the wiki lets the player move on to the next trainer."
         }
       ],
       "description_string_id": 90040,
       "intro_text_string_id": 90038,
       "end_text_string_id": 90041,
-      "enabled": false
+      "enabled": true,
+      "job": 121,
+      "min_level": 10
     },
     {
       "id": 3120011,
       "title_string_id": 90043,
       "giver_npc_id": 9000000231,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3120010
+      ],
       "objectives": [
         {
-          "kind": "perform_pet_trick",
+          "kind": "any_of",
           "id": 1,
-          "trick_id": 16,
           "count": 1,
           "text_string_id": 90044,
-          "source": [
+          "alternatives": [
             {
-              "kind": "client",
-              "evidence": "Global.Text 90044 (../lab/reports/locale-id-to-text.json) is this step's objective line and names the trick 'Peek-a-boo'. data/content/pets.json trick id 16 has name_id 22713, which the same locale report resolves to 'Peek-a-boo'; 19 pet model rows carry id 16."
+              "kind": "perform_pet_trick",
+              "trick_id": 16
             },
             {
-              "kind": "client",
-              "evidence": "53/7 PetPerformTrick body is one u32 trick id: client Pet.PerformTrick 00c06890 -> DispatchPetActionRecord 00b5fb30 (finds the trick row on the summoned pet) -> UnlockPetTricksAfterGesture 00cc7420 -> sub_B5FF50. 53/8 (sub_B5FFE0) carries the same id and no grade, so the server credits acceptance, never quality."
+              "kind": "perform_pet_trick",
+              "trick_id": 3006
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) T788: count 1 per step; the objective text names the trick but no count, so one accepted perform per step is reconstructed. The objective text says dog, and id 16 is the dog rows' 'Peek-a-boo'."
+              "kind": "perform_pet_trick",
+              "trick_id": 3001
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3003
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3004
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3000
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3002
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3005
             }
-          ]
-        },
-        {
-          "kind": "talk_to_npc",
-          "id": 2,
-          "npc_id": 9000000231,
-          "text_string_id": 90555,
+          ],
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 90555: return to Vidor Stormshroud in Shrouded Glade. NPC 9000000231 is Vidor (data/content/npcs/shrouded_glade.json) and this quest's giver, so the turn-in defaults to him."
+              "evidence": "Global.Text 90044 is this quest's goal line."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T788: the how-to step between them (locale 90554, equip the trick and start the trick game) names no server-side event and is not authored."
+              "evidence": "(R) The original lent players a trainer's dog or cat. Here the player's own pet does it, so a player with only a dog or only a cat can finish the whole line: this dog trick, or any trick of a cat."
             }
           ]
         }
       ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 5,
           "items": [],
           "job_xp": {
             "121": 230
@@ -781,15 +969,15 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 230 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/pet-trainer.json, record 3120011)"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay."
             }
           ]
         }
       ],
       "source": [
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T895: stays disabled: Pet Trainer (profile 121) has no trainer menu in job_trainers.json, so the line cannot be joined, no reward is recovered and the neighbouring records of the chain are hollow (T788 notes)."
-        },
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/Jobs/Pet Trainer.md: Quest line > Main series, band 2: level 10 to 15 (Vidor Stormshroud, Shrouded Glade), row 9; name 'Pet Trainer: Peek-A-Who?'; title id cell 1648209957 ucdt; 2047280581 ugdt"
@@ -808,61 +996,89 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T788 authors this record's perform_pet_trick steps from the client objective text and the pets.json trick rows; the quest stays disabled (see notes/Autopilot/T788.md for the species and reward gaps)"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md."
         }
       ],
       "description_string_id": 90044,
       "intro_text_string_id": 90042,
       "end_text_string_id": 90045,
-      "enabled": false
+      "enabled": true,
+      "job": 121
     },
     {
       "id": 3120012,
       "title_string_id": 90047,
       "giver_npc_id": 9000000231,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3120011
+      ],
       "objectives": [
         {
-          "kind": "perform_pet_trick",
+          "kind": "any_of",
           "id": 1,
-          "trick_id": 12,
           "count": 1,
           "text_string_id": 90048,
+          "alternatives": [
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 12
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3032
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3006
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3001
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3003
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3004
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3000
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3002
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3005
+            }
+          ],
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 90048 (../lab/reports/locale-id-to-text.json) is this step's objective line and names the trick 'Roll Over'. data/content/pets.json trick id 12 has name_id 61, which the same locale report resolves to 'Roll Over'; 19 pet model rows carry id 12."
-            },
-            {
-              "kind": "client",
-              "evidence": "53/7 PetPerformTrick body is one u32 trick id: client Pet.PerformTrick 00c06890 -> DispatchPetActionRecord 00b5fb30 (finds the trick row on the summoned pet) -> UnlockPetTricksAfterGesture 00cc7420 -> sub_B5FF50. 53/8 (sub_B5FFE0) carries the same id and no grade, so the server credits acceptance, never quality."
+              "evidence": "Global.Text 90048 is this quest's goal line."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T788: count 1 per step; the objective text names the trick but no count, so one accepted perform per step is reconstructed. The objective text says dog, and id 12 is the dog rows' 'Roll Over'. June Bug is a dog, so the same id covers the borrowed pet."
+              "evidence": "(R) The original lent players a trainer's dog or cat. Here the player's own pet does it, so a player with only a dog or only a cat can finish the whole line: this dog trick, or any trick of a cat."
             }
           ]
         }
       ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 5,
           "items": [],
           "job_xp": {
             "121": 230
@@ -871,15 +1087,15 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 230 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/pet-trainer.json, record 3120012)"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay."
             }
           ]
         }
       ],
       "source": [
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T895: stays disabled: Pet Trainer (profile 121) has no trainer menu in job_trainers.json, so the line cannot be joined, no reward is recovered and the neighbouring records of the chain are hollow (T788 notes)."
-        },
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/Jobs/Pet Trainer.md: Quest line > Main series, band 2: level 10 to 15 (Vidor Stormshroud, Shrouded Glade), row 10; name 'Pet Trainer: A Rolling Good Time'; title id cell 3328799344 ucdt; 3286629760 ugdt"
@@ -898,61 +1114,85 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T788 authors this record's perform_pet_trick steps from the client objective text and the pets.json trick rows; the quest stays disabled (see notes/Autopilot/T788.md for the species and reward gaps)"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md."
         }
       ],
       "description_string_id": 90048,
       "intro_text_string_id": 90046,
       "end_text_string_id": 90049,
-      "enabled": false
+      "enabled": true,
+      "job": 121
     },
     {
       "id": 3120013,
       "title_string_id": 90051,
       "giver_npc_id": 9000000231,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3120012
+      ],
       "objectives": [
         {
-          "kind": "perform_pet_trick",
+          "kind": "any_of",
           "id": 1,
-          "trick_id": 3003,
           "count": 1,
           "text_string_id": 90052,
+          "alternatives": [
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3003
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 17
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 11
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 16
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 12
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 14
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 13
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 15
+            }
+          ],
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 90052 (../lab/reports/locale-id-to-text.json) is this step's objective line and names the trick 'Box'. data/content/pets.json trick id 3003 has name_id 73630, which the same locale report resolves to 'Box'; 4 pet model rows carry id 3003."
-            },
-            {
-              "kind": "client",
-              "evidence": "53/7 PetPerformTrick body is one u32 trick id: client Pet.PerformTrick 00c06890 -> DispatchPetActionRecord 00b5fb30 (finds the trick row on the summoned pet) -> UnlockPetTricksAfterGesture 00cc7420 -> sub_B5FF50. 53/8 (sub_B5FFE0) carries the same id and no grade, so the server credits acceptance, never quality."
+              "evidence": "Global.Text 90052 is this quest's goal line."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T788: count 1 per step; the objective text names the trick but no count, so one accepted perform per step is reconstructed. The objective text says cat, and id 3003 is the cat rows' 'Box'."
+              "evidence": "(R) The original lent players a trainer's dog or cat. Here the player's own pet does it, so a player with only a dog or only a cat can finish the whole line: this cat trick, or any trick of a dog."
             }
           ]
         }
       ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 5,
           "items": [],
           "job_xp": {
             "121": 241
@@ -961,15 +1201,15 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 241 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/pet-trainer.json, record 3120013)"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay."
             }
           ]
         }
       ],
       "source": [
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T895: stays disabled: Pet Trainer (profile 121) has no trainer menu in job_trainers.json, so the line cannot be joined, no reward is recovered and the neighbouring records of the chain are hollow (T788 notes)."
-        },
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/Jobs/Pet Trainer.md: Quest line > Main series, band 2: level 10 to 15 (Vidor Stormshroud, Shrouded Glade), row 11; name 'Pet Trainer: Go with the Punches'; title id cell 2934439161 ucdt; 1560554340 ugdt"
@@ -988,39 +1228,89 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T788 authors this record's perform_pet_trick steps from the client objective text and the pets.json trick rows; the quest stays disabled (see notes/Autopilot/T788.md for the species and reward gaps)"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md."
         }
       ],
       "description_string_id": 90052,
       "intro_text_string_id": 90050,
       "end_text_string_id": 90053,
-      "enabled": false
+      "enabled": true,
+      "job": 121
     },
     {
       "id": 3120014,
       "title_string_id": 90055,
       "giver_npc_id": 9000000231,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
+      "prerequisite_quest_ids": [
+        3120013
+      ],
+      "objectives": [
+        {
+          "kind": "any_of",
+          "id": 1,
+          "count": 10,
+          "text_string_id": 90056,
+          "alternatives": [
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3003
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 17
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 11
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 16
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 12
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 14
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 13
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 15
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90056 is this quest's goal line."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The original lent players a trainer's dog or cat. Here the player's own pet does it, so a player with only a dog or only a cat can finish the whole line: this cat trick, or any trick of a dog."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Trick levels are not rebuilt, so 'really good' is ten finished tricks."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 5,
           "items": [],
           "job_xp": {
             "121": 241
@@ -1029,6 +1319,10 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 241 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/pet-trainer.json, record 3120014)"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay."
             }
           ]
         }
@@ -1052,37 +1346,58 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md."
         }
       ],
       "description_string_id": 90056,
       "intro_text_string_id": 90054,
       "end_text_string_id": 90057,
-      "enabled": false
+      "enabled": true,
+      "job": 121
     },
     {
       "id": 3120015,
-      "title_string_id": null,
-      "giver_npc_id": 9000000231,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "title_string_id": 90079,
+      "giver_npc_id": 9000000228,
+      "prerequisite_quest_ids": [
+        3120019
+      ],
+      "objectives": [
+        {
+          "kind": "pet_care",
+          "id": 1,
+          "work": "fetch",
+          "count": 5,
+          "text_string_id": 90080,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90080 is this quest's goal line."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay. Its stars are not recorded either, so it pays none."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "wiki",
@@ -1098,15 +1413,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) title_string_id is null because this row has no unambiguous ucdt title ID; page title is '(Pet Trainer: Achieve Level 15, wiki only)'"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
         },
         {
           "kind": "reconstructed",
@@ -1114,36 +1421,47 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 90079 to 90081: a whole Pet Trainer quest without a record of its own."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) It uses this record because the wiki's 'Achieve Level' row here has no text in the client; Verill gives it, as his other texts stand on both sides of it."
         }
       ],
-      "enabled": false
+      "enabled": true,
+      "intro_text_string_id": 90078,
+      "description_string_id": 90080,
+      "end_text_string_id": 90081,
+      "job": 121
     },
     {
       "id": 3120016,
       "title_string_id": 90059,
       "giver_npc_id": 9000000231,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3120014
+      ],
       "objectives": [
         {
           "kind": "talk_to_npc",
           "id": 1,
           "npc_id": 9000000228,
+          "text_string_id": 90060,
           "source": [
             {
               "kind": "client",
-              "evidence": "description 90060 'Find Verill Shiverwings in Highroad Junction.'; target resolved by scripts/quest_talk_objectives.py"
+              "evidence": "Global.Text 90060 is this quest's goal line."
             }
           ]
         }
       ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 5,
           "items": [],
           "job_xp": {
             "121": 125
@@ -1152,15 +1470,15 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 125 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/pet-trainer.json, record 3120016)"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay."
             }
           ]
         }
       ],
       "source": [
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T895: stays disabled: Pet Trainer (profile 121) has no trainer menu in job_trainers.json, so the line cannot be joined, no reward is recovered and the neighbouring records of the chain are hollow (T788 notes); undrawn: Verill Shiverwings 9000000228; the W110 'unspawned' note above is stale for the drawn NPCs."
-        },
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/Jobs/Pet Trainer.md: Quest line > Main series, band 2: level 10 to 15 (Vidor Stormshroud, Shrouded Glade), row 13; name 'Pet Trainer: All Aboard to Highroad Junction'; title id cell 3075134853 ucdt; 2354514049 ugdt"
@@ -1179,19 +1497,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
           "kind": "reconstructed",
@@ -1199,45 +1505,70 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) W110: DISABLED: existing enabled quest has unspawned giver/talk target(s) [9000000228]; objectives and rewards preserved."
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md. Level 15 is where the wiki lets the player move on to the next trainer."
         }
       ],
       "description_string_id": 90060,
       "intro_text_string_id": 90058,
       "end_text_string_id": 90061,
-      "enabled": false
+      "enabled": true,
+      "job": 121,
+      "min_level": 15
     },
     {
       "id": 3120017,
       "title_string_id": 90063,
       "giver_npc_id": 9000000228,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3120016
+      ],
       "objectives": [
         {
-          "kind": "perform_pet_trick",
+          "kind": "any_of",
           "id": 1,
-          "trick_id": 14,
           "count": 1,
           "text_string_id": 90064,
+          "alternatives": [
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 14
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3000
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 2018
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 2034
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3012
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3014
+            }
+          ],
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 90064 (../lab/reports/locale-id-to-text.json) is this step's objective line and names the trick 'Handstand'. data/content/pets.json trick id 14 has name_id 7210, which the same locale report resolves to 'Handstand'; 19 pet model rows carry id 14."
-            },
-            {
-              "kind": "client",
-              "evidence": "53/7 PetPerformTrick body is one u32 trick id: client Pet.PerformTrick 00c06890 -> DispatchPetActionRecord 00b5fb30 (finds the trick row on the summoned pet) -> UnlockPetTricksAfterGesture 00cc7420 -> sub_B5FF50. 53/8 (sub_B5FFE0) carries the same id and no grade, so the server credits acceptance, never quality."
+              "evidence": "Global.Text 90064 is this quest's goal line."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T788: count 1 per step; the objective text names the trick but no count, so one accepted perform per step is reconstructed. The objective says 'your pet' and the offer text says both cats and dogs can do Handstand; id 14 is the dog rows' Handstand (cats use 3000), so a cat cannot credit this id (documented gap)."
+              "evidence": "(R) Every pet with a trick of this name counts, each kind of pet has its own trick id (pets.json). One accepted trick is enough: the text names no number."
             }
           ]
         }
       ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 5,
           "items": [],
           "job_xp": {
             "121": 250
@@ -1246,15 +1577,15 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 250 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/pet-trainer.json, record 3120017)"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay."
             }
           ]
         }
       ],
       "source": [
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T895: stays disabled: Pet Trainer (profile 121) has no trainer menu in job_trainers.json, so the line cannot be joined, no reward is recovered and the neighbouring records of the chain are hollow (T788 notes); undrawn: Verill Shiverwings 9000000228."
-        },
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/Jobs/Pet Trainer.md: Quest line > Main series, band 3: level 15 to 20 (Verill Shiverwings, Highroad Junction), row 14; name 'Pet Trainer: Can You Give Me a Hand... stand?'; title id cell 2687822150 ucdt; 3531685346 ugdt"
@@ -1273,61 +1604,97 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T788 authors this record's perform_pet_trick steps from the client objective text and the pets.json trick rows; the quest stays disabled (see notes/Autopilot/T788.md for the species and reward gaps)"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md."
         }
       ],
       "description_string_id": 90064,
       "intro_text_string_id": 90062,
       "end_text_string_id": 90065,
-      "enabled": false
+      "enabled": true,
+      "job": 121
     },
     {
       "id": 3120018,
       "title_string_id": 90067,
       "giver_npc_id": 9000000228,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3120017
+      ],
       "objectives": [
         {
-          "kind": "perform_pet_trick",
+          "kind": "any_of",
           "id": 1,
-          "trick_id": 3004,
           "count": 1,
           "text_string_id": 90068,
+          "alternatives": [
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3004
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3030
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3049
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3057
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 17
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 11
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 16
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 12
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 14
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 13
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 15
+            }
+          ],
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 90068 (../lab/reports/locale-id-to-text.json) is this step's objective line and names the trick 'Spin'. data/content/pets.json trick id 3004 has name_id 4757, which the same locale report resolves to 'Spin'; 4 pet model rows carry id 3004."
-            },
-            {
-              "kind": "client",
-              "evidence": "53/7 PetPerformTrick body is one u32 trick id: client Pet.PerformTrick 00c06890 -> DispatchPetActionRecord 00b5fb30 (finds the trick row on the summoned pet) -> UnlockPetTricksAfterGesture 00cc7420 -> sub_B5FF50. 53/8 (sub_B5FFE0) carries the same id and no grade, so the server credits acceptance, never quality."
+              "evidence": "Global.Text 90068 is this quest's goal line."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T788: count 1 per step; the objective text names the trick but no count, so one accepted perform per step is reconstructed. The objective text says cat, and id 3004 is the cat rows' 'Spin'. The offer text calls Spin cat-only."
+              "evidence": "(R) The original lent players a trainer's dog or cat. Here the player's own pet does it, so a player with only a dog or only a cat can finish the whole line: this cat trick, or any trick of a dog."
             }
           ]
         }
       ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 5,
           "items": [],
           "job_xp": {
             "121": 250
@@ -1336,15 +1703,15 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 250 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/pet-trainer.json, record 3120018)"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay."
             }
           ]
         }
       ],
       "source": [
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T895: stays disabled: Pet Trainer (profile 121) has no trainer menu in job_trainers.json, so the line cannot be joined, no reward is recovered and the neighbouring records of the chain are hollow (T788 notes); undrawn: Verill Shiverwings 9000000228."
-        },
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/Jobs/Pet Trainer.md: Quest line > Main series, band 3: level 15 to 20 (Verill Shiverwings, Highroad Junction), row 15; name 'Pet Trainer: Spinning Tails'; title id cell 2809963530 ucdt; 4235736291 ugdt"
@@ -1363,39 +1730,77 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T788 authors this record's perform_pet_trick steps from the client objective text and the pets.json trick rows; the quest stays disabled (see notes/Autopilot/T788.md for the species and reward gaps)"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md."
         }
       ],
       "description_string_id": 90068,
       "intro_text_string_id": 90066,
       "end_text_string_id": 90069,
-      "enabled": false
+      "enabled": true,
+      "job": 121
     },
     {
       "id": 3120019,
       "title_string_id": 90075,
       "giver_npc_id": 9000000228,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
+      "prerequisite_quest_ids": [
+        3120018
+      ],
+      "objectives": [
+        {
+          "kind": "any_of",
+          "id": 1,
+          "count": 20,
+          "text_string_id": 90076,
+          "alternatives": [
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 14
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3000
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 2018
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 2034
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3012
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3014
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90076 is this quest's goal line."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Trick levels are not rebuilt, so 'max out' is twenty finished tricks."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 5,
           "items": [],
           "job_xp": {
             "121": 250
@@ -1404,6 +1809,10 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 250 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/pet-trainer.json, record 3120019)"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay."
             }
           ]
         }
@@ -1427,37 +1836,62 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md."
         }
       ],
       "description_string_id": 90076,
       "intro_text_string_id": 90074,
       "end_text_string_id": 90077,
-      "enabled": false
+      "enabled": true,
+      "job": 121
     },
     {
       "id": 3120020,
-      "title_string_id": null,
+      "title_string_id": 90083,
       "giver_npc_id": 9000000228,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "prerequisite_quest_ids": [
+        3120015
+      ],
+      "objectives": [
+        {
+          "kind": "pet_care",
+          "id": 1,
+          "mood": 90,
+          "count": 1,
+          "text_string_id": 90084,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90084 is this quest's goal line."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The bar counts as full from 90 of 100, because it falls all the time."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay. Its stars are not recorded either, so it pays none."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "wiki",
@@ -1473,15 +1907,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) title_string_id is null because this row has no unambiguous ucdt title ID; page title is '(Pet Trainer: Achieve Level 20, wiki only)'"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
         },
         {
           "kind": "reconstructed",
@@ -1489,24 +1915,109 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 90083 to 90085: a whole Pet Trainer quest without a record of its own."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) It uses this record because the wiki's 'Achieve Level' row here has no text in the client; Verill gives it, as his other texts stand on both sides of it."
         }
       ],
-      "enabled": false
+      "enabled": true,
+      "intro_text_string_id": 90082,
+      "description_string_id": 90084,
+      "end_text_string_id": 90085,
+      "job": 121
     },
     {
       "id": 3120021,
       "title_string_id": 90088,
       "giver_npc_id": 9000000228,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
+      "prerequisite_quest_ids": [
+        3120020
+      ],
+      "objectives": [
+        {
+          "kind": "any_of",
+          "id": 1,
+          "count": 10,
+          "text_string_id": 90089,
+          "alternatives": [
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 17
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 11
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 16
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 12
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 14
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 13
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 15
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3006
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3001
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3003
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3004
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3000
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3002
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3005
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90089 is this quest's goal line."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The client never tells the server a trick's rating, so ten finished tricks stand for one 'Amazing!'."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 5,
           "items": [],
           "job_xp": {
             "121": 250
@@ -1515,6 +2026,10 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 250 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/pet-trainer.json, record 3120021)"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay."
             }
           ]
         }
@@ -1538,58 +2053,58 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md."
         }
       ],
       "description_string_id": 90089,
       "intro_text_string_id": 90087,
       "end_text_string_id": 90090,
-      "enabled": false
+      "enabled": true,
+      "job": 121
     },
     {
       "id": 3120022,
       "title_string_id": 90092,
       "giver_npc_id": 9000000228,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3120021
+      ],
       "objectives": [
         {
           "kind": "talk_to_npc",
           "id": 1,
           "npc_id": 9000000153,
+          "text_string_id": 90093,
           "source": [
             {
               "kind": "client",
-              "evidence": "%USERPROFILE%/Documents/Projects/CartoonMMO/lab/runs/client-baseline-20261014T203930Z/client/locale/en_us_data.dat:109146; Global.Text.90093: Find Moanna the Pet Trainer in Seaside."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) one Talk completes this referral; target uses existing NPC content key; objective id 1, matching and completion binding by scripts/quest_audit.py; not recovered retail quest/target identifiers or reward policy"
+              "evidence": "Global.Text 90093 is this quest's goal line."
             }
           ]
         }
       ],
-      "rewards": [],
-      "source": [
+      "rewards": [
         {
-          "kind": "reconstructed",
-          "evidence": "(R) T895: stays disabled: Pet Trainer (profile 121) has no trainer menu in job_trainers.json, so the line cannot be joined, no reward is recovered and the neighbouring records of the chain are hollow (T788 notes); undrawn: Verill Shiverwings 9000000228, Moanna 9000000153; the W110 'unspawned' note above is stale for the drawn NPCs."
-        },
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay. Its stars are not recorded either, so it pays none."
+            }
+          ]
+        }
+      ],
+      "source": [
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/Jobs/Pet Trainer.md: Quest line > Main series, band 3: level 15 to 20 (Verill Shiverwings, Highroad Junction), row 18; name 'Pet Trainer: Down by the Bay'; title id cell 1765787762 ucdt; 2133503166 ugdt"
@@ -1608,19 +2123,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
           "kind": "reconstructed",
@@ -1628,48 +2131,69 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) W110: DISABLED: existing enabled quest has unspawned giver/talk target(s) [9000000153, 9000000228]; objectives and rewards preserved."
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md. Level 20 is where the wiki lets the player move on to the next trainer."
         }
       ],
       "description_string_id": 90093,
       "intro_text_string_id": 90091,
       "end_text_string_id": 90094,
-      "enabled": false
+      "enabled": true,
+      "job": 121,
+      "min_level": 20
     },
     {
       "id": 3120023,
       "title_string_id": 90098,
       "giver_npc_id": 9000000153,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3120022
+      ],
       "objectives": [
         {
-          "kind": "perform_pet_trick",
+          "kind": "any_of",
           "id": 1,
-          "trick_id": 13,
           "count": 1,
           "text_string_id": 90099,
+          "alternatives": [
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 13
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3002
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 2028
+            }
+          ],
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 90099 (../lab/reports/locale-id-to-text.json) is this step's objective line and names the trick 'Dance'. data/content/pets.json trick id 13 has name_id 60, which the same locale report resolves to 'Dance'; 19 pet model rows carry id 13."
-            },
-            {
-              "kind": "client",
-              "evidence": "53/7 PetPerformTrick body is one u32 trick id: client Pet.PerformTrick 00c06890 -> DispatchPetActionRecord 00b5fb30 (finds the trick row on the summoned pet) -> UnlockPetTricksAfterGesture 00cc7420 -> sub_B5FF50. 53/8 (sub_B5FFE0) carries the same id and no grade, so the server credits acceptance, never quality."
+              "evidence": "Global.Text 90099 is this quest's goal line."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T788: count 1 per step; the objective text names the trick but no count, so one accepted perform per step is reconstructed. The objective text says 'your pet', so this id is the classic dog row; the same-named rows other species carry (their own ids) are not covered by one trick id, which is the documented gap."
+              "evidence": "(R) Every pet with a trick of this name counts, each kind of pet has its own trick id (pets.json). One accepted trick is enough: the text names no number."
             }
           ]
         }
       ],
-      "rewards": [],
-      "source": [
+      "rewards": [
         {
-          "kind": "reconstructed",
-          "evidence": "(R) T895: stays disabled: Pet Trainer (profile 121) has no trainer menu in job_trainers.json, so the line cannot be joined, no reward is recovered and the neighbouring records of the chain are hollow (T788 notes); undrawn: Moanna 9000000153."
-        },
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay. Its stars are not recorded either, so it pays none."
+            }
+          ]
+        }
+      ],
+      "source": [
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/Jobs/Pet Trainer.md: Quest line > Main series, band 4: level 20 (Moanna, Seaside; Kirill Moonrunner, Sanctuary), row 19; name 'Pet Trainer: Shake Your Groove Thing'; title id cell 2243731891 ucdt; 2720256342 ugdt"
@@ -1688,58 +2212,58 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T788 authors this record's perform_pet_trick steps from the client objective text and the pets.json trick rows; the quest stays disabled (see notes/Autopilot/T788.md for the species and reward gaps)"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md."
         }
       ],
       "description_string_id": 90099,
       "intro_text_string_id": 90097,
       "end_text_string_id": 90100,
-      "enabled": false
+      "enabled": true,
+      "job": 121
     },
     {
       "id": 3120024,
       "title_string_id": 90102,
       "giver_npc_id": 9000000153,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3120023
+      ],
       "objectives": [
         {
           "kind": "talk_to_npc",
           "id": 1,
           "npc_id": 9000000130,
+          "text_string_id": 90103,
           "source": [
             {
               "kind": "client",
-              "evidence": "%USERPROFILE%/Documents/Projects/CartoonMMO/lab/runs/client-baseline-20261014T203930Z/client/locale/en_us_data.dat:54911; Global.Text.90103: Find Kirill Moonrunner the Master Pet Trainer in Sanctuary."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) one Talk completes this referral; target uses existing NPC content key; objective id 1, matching and completion binding by scripts/quest_audit.py; not recovered retail quest/target identifiers or reward policy"
+              "evidence": "Global.Text 90103 is this quest's goal line."
             }
           ]
         }
       ],
-      "rewards": [],
-      "source": [
+      "rewards": [
         {
-          "kind": "reconstructed",
-          "evidence": "(R) T895: stays disabled: Pet Trainer (profile 121) has no trainer menu in job_trainers.json, so the line cannot be joined, no reward is recovered and the neighbouring records of the chain are hollow (T788 notes); undrawn: Moanna 9000000153, Kirill Moonrunner 9000000130; the W110 'unspawned' note above is stale for the drawn NPCs."
-        },
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay. Its stars are not recorded either, so it pays none."
+            }
+          ]
+        }
+      ],
+      "source": [
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/Jobs/Pet Trainer.md: Quest line > Main series, band 4: level 20 (Moanna, Seaside; Kirill Moonrunner, Sanctuary), row 20; name 'Pet Trainer: Seek the Master'; title id cell 4224690749 ucdt; 1906296315 ugdt"
@@ -1758,19 +2282,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
           "kind": "reconstructed",
@@ -1778,21 +2290,75 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) W110: DISABLED: existing enabled quest has unspawned giver/talk target(s) [9000000130, 9000000153]; objectives and rewards preserved."
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md."
         }
       ],
       "description_string_id": 90103,
       "intro_text_string_id": 90101,
       "end_text_string_id": 90104,
-      "enabled": false
+      "enabled": true,
+      "job": 121
     },
     {
       "id": 3120025,
       "title_string_id": 90106,
       "giver_npc_id": 9000000130,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "prerequisite_quest_ids": [
+        3120024
+      ],
+      "objectives": [
+        {
+          "kind": "any_of",
+          "id": 1,
+          "count": 1,
+          "text_string_id": 90107,
+          "alternatives": [
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 15
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3005
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 2010
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 2020
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3039
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90107 is this quest's goal line."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Every pet with a trick of this name counts, each kind of pet has its own trick id (pets.json). One accepted trick is enough: the text names no number."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay. Its stars are not recorded either, so it pays none."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -1812,127 +2378,190 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md."
         }
       ],
       "description_string_id": 90107,
       "intro_text_string_id": 90105,
       "end_text_string_id": 90108,
-      "enabled": false
+      "enabled": true,
+      "job": 121
     },
     {
       "id": 3120026,
       "title_string_id": 90110,
       "giver_npc_id": 9000000130,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3120025
+      ],
       "objectives": [
         {
-          "kind": "perform_pet_trick",
+          "kind": "any_of",
           "id": 1,
-          "trick_id": 17,
           "count": 1,
           "text_string_id": 90111,
+          "alternatives": [
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 17
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3006
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 2011
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3017
+            }
+          ],
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 90111 (../lab/reports/locale-id-to-text.json) is this step's objective line and names the trick 'Speak'. data/content/pets.json trick id 17 has name_id 22714, which the same locale report resolves to 'Speak'; 19 pet model rows carry id 17."
-            },
-            {
-              "kind": "client",
-              "evidence": "53/7 PetPerformTrick body is one u32 trick id: client Pet.PerformTrick 00c06890 -> DispatchPetActionRecord 00b5fb30 (finds the trick row on the summoned pet) -> UnlockPetTricksAfterGesture 00cc7420 -> sub_B5FF50. 53/8 (sub_B5FFE0) carries the same id and no grade, so the server credits acceptance, never quality."
+              "evidence": "Global.Text 90111 is this quest's goal line."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T788: count 1 per step; the objective text names the trick but no count, so one accepted perform per step is reconstructed. One ordered step per named trick, part 1 of 4 in the objective text's order (Speak, Handstand, Play Dead, Dance); the split loader runs steps in order."
+              "evidence": "(R) Every pet with a trick of this name counts, each kind of pet has its own trick id (pets.json). One accepted trick is enough: the text names no number."
             }
           ]
         },
         {
-          "kind": "perform_pet_trick",
+          "kind": "any_of",
           "id": 2,
-          "trick_id": 14,
           "count": 1,
           "text_string_id": 90111,
+          "alternatives": [
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 14
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3000
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 2018
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 2034
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3012
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3014
+            }
+          ],
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 90111 (../lab/reports/locale-id-to-text.json) is this step's objective line and names the trick 'Handstand'. data/content/pets.json trick id 14 has name_id 7210, which the same locale report resolves to 'Handstand'; 19 pet model rows carry id 14."
-            },
-            {
-              "kind": "client",
-              "evidence": "53/7 PetPerformTrick body is one u32 trick id: client Pet.PerformTrick 00c06890 -> DispatchPetActionRecord 00b5fb30 (finds the trick row on the summoned pet) -> UnlockPetTricksAfterGesture 00cc7420 -> sub_B5FF50. 53/8 (sub_B5FFE0) carries the same id and no grade, so the server credits acceptance, never quality."
+              "evidence": "Global.Text 90111 is this quest's goal line."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T788: count 1 per step; the objective text names the trick but no count, so one accepted perform per step is reconstructed. One ordered step per named trick, part 2 of 4; id 14 is the dog rows' Handstand."
+              "evidence": "(R) Every pet with a trick of this name counts, each kind of pet has its own trick id (pets.json). One accepted trick is enough: the text names no number."
             }
           ]
         },
         {
-          "kind": "perform_pet_trick",
+          "kind": "any_of",
           "id": 3,
-          "trick_id": 15,
           "count": 1,
           "text_string_id": 90111,
+          "alternatives": [
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 15
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3005
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 2010
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 2020
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3039
+            }
+          ],
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 90111 (../lab/reports/locale-id-to-text.json) is this step's objective line and names the trick 'Play Dead'. data/content/pets.json trick id 15 has name_id 6518, which the same locale report resolves to 'Play Dead'; 19 pet model rows carry id 15."
-            },
-            {
-              "kind": "client",
-              "evidence": "53/7 PetPerformTrick body is one u32 trick id: client Pet.PerformTrick 00c06890 -> DispatchPetActionRecord 00b5fb30 (finds the trick row on the summoned pet) -> UnlockPetTricksAfterGesture 00cc7420 -> sub_B5FF50. 53/8 (sub_B5FFE0) carries the same id and no grade, so the server credits acceptance, never quality."
+              "evidence": "Global.Text 90111 is this quest's goal line."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T788: count 1 per step; the objective text names the trick but no count, so one accepted perform per step is reconstructed. One ordered step per named trick, part 3 of 4; id 15 is the dog rows' Play Dead."
+              "evidence": "(R) Every pet with a trick of this name counts, each kind of pet has its own trick id (pets.json). One accepted trick is enough: the text names no number."
             }
           ]
         },
         {
-          "kind": "perform_pet_trick",
+          "kind": "any_of",
           "id": 4,
-          "trick_id": 13,
           "count": 1,
           "text_string_id": 90111,
+          "alternatives": [
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 13
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 3002
+            },
+            {
+              "kind": "perform_pet_trick",
+              "trick_id": 2028
+            }
+          ],
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 90111 (../lab/reports/locale-id-to-text.json) is this step's objective line and names the trick 'Dance'. data/content/pets.json trick id 13 has name_id 60, which the same locale report resolves to 'Dance'; 19 pet model rows carry id 13."
-            },
-            {
-              "kind": "client",
-              "evidence": "53/7 PetPerformTrick body is one u32 trick id: client Pet.PerformTrick 00c06890 -> DispatchPetActionRecord 00b5fb30 (finds the trick row on the summoned pet) -> UnlockPetTricksAfterGesture 00cc7420 -> sub_B5FF50. 53/8 (sub_B5FFE0) carries the same id and no grade, so the server credits acceptance, never quality."
+              "evidence": "Global.Text 90111 is this quest's goal line."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T788: count 1 per step; the objective text names the trick but no count, so one accepted perform per step is reconstructed. One ordered step per named trick, part 4 of 4; id 13 is the dog rows' Dance."
+              "evidence": "(R) Every pet with a trick of this name counts, each kind of pet has its own trick id (pets.json). One accepted trick is enough: the text names no number."
             }
           ]
         }
       ],
-      "rewards": [],
-      "source": [
+      "rewards": [
         {
-          "kind": "reconstructed",
-          "evidence": "(R) T895: stays disabled: Pet Trainer (profile 121) has no trainer menu in job_trainers.json, so the line cannot be joined, no reward is recovered and the neighbouring records of the chain are hollow (T788 notes); undrawn: Kirill Moonrunner 9000000130."
-        },
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's coins: five, as the other small quests pay. Its stars are not recorded either, so it pays none."
+            }
+          ]
+        }
+      ],
+      "source": [
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/Jobs/Pet Trainer.md: Quest line > Main series, band 4: level 20 (Moanna, Seaside; Kirill Moonrunner, Sanctuary), row 22; name 'Pet Trainer: Show Off!'; title id cell 3326084834 ucdt; 861147162 ugdt"
@@ -1951,29 +2580,22 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T788 authors this record's perform_pet_trick steps from the client objective text and the pets.json trick rows; the quest stays disabled (see notes/Autopilot/T788.md for the species and reward gaps)"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Order and trainers follow the wiki's list in Build Guides/Content/Jobs/Pet Trainer.md."
         }
       ],
       "description_string_id": 90111,
       "intro_text_string_id": 90109,
       "end_text_string_id": 90112,
-      "enabled": false
+      "enabled": true,
+      "job": 121
     }
   ]
 }

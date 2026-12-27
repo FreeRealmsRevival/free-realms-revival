@@ -5,10 +5,8 @@
 //! it, the Postman rank-20 goal and her Talk complete it, and she takes it in. Two rows were
 //! already enabled before this task (`3020014` by T729, `3080009` by T732).
 //!
-//! The other twelve stay disabled, each for a reason `notes/Autopilot/T676.md` lists;
-//! `the_other_round_two_rows_stay_off` pins them, and
-//! `the_pet_trainer_rows_wait_for_a_pet_trainer_profile` pins the Pet Trainer ones whose blocker
-//! is a missing content row (profile 121) and a client fact (Box has no gesture).
+//! The Pet Trainer rows are on since the job came back (`added_jobs.json`); the others stay
+//! disabled, each for a reason `notes/Autopilot/T676.md` lists.
 //!
 //! Every packet goes through the production router (`Gameplay::handle_in_world`) via the shared
 //! walkers in `tests/support/npc_quest_chain.rs`: 26/8 -> 26/10 -> 26/6 offer (49/1, decoded
@@ -22,27 +20,21 @@
 //! `0x00b5ff50`, sent by `BeginPetGestureRound` `0x00cc9330` only when the trick has a gesture
 //! record.
 
-#[path = "support/json.rs"]
-mod json;
 #[path = "support/npc_quest_chain.rs"]
 mod npc_quest_chain;
 #[path = "support/quest_records.rs"]
 mod quest_records;
-#[path = "support/quest_target_sets.rs"]
-mod quest_target_sets;
 
 use npc_quest_chain::{
     ADVENTURER, CHARACTER, Fixture, ZoneQuest, ZoneQuests, assert_no_offer,
     assert_packet_changes_nothing, coins, content_dir, counts, objective_complete, pending_turnin,
-    quest_end_reply, quest_reply, quest_status, realm_level, reference_content,
+    quest_end_reply, quest_reply, quest_status, realm_level,
     zone_player_unlocked,
 };
 use osfr_tools::quest_engine::QuestStatus;
 use quest_records::{as_u32, shipped_quest};
-use quest_target_sets::Targets;
 
 const POSTMAN: i32 = 4;
-const PET_TRAINER: u32 = 121;
 const BRIN: u64 = 9_000_000_031;
 const LEVEL_TWENTY: u32 = 3_130_031;
 /// The client's Postman cap text: 387969 "Reach level 20 as a postman." Pinned so a data edit
@@ -135,38 +127,4 @@ fn the_wrong_job_changes_nothing() {
             "{label}: quest {LEVEL_TWENTY} must not exist"
         );
     }
-}
-
-/// The Pet Trainer rows of the Shrouded Glade file: no profile content exists for the job
-/// (profile 121), so no player can make it active and a job gate could never be met; leaving the
-/// gate off would offer a members-only job's line to everyone (the T723 `3120010` blocker). The
-/// Box trick of `3120013` also has no gesture row, so the client never sends its 53/7.
-/// The test fails when the profile gains content, so the next builder re-checks the rows.
-#[test]
-fn the_pet_trainer_rows_wait_for_a_pet_trainer_profile() {
-    let targets = Targets::load(&content_dir(), &reference_content()).unwrap();
-    assert!(
-        !targets.profiles.contains(&PET_TRAINER),
-        "profile 121 gained content; re-check the Pet Trainer rows before wiring them"
-    );
-    for id in [3_120_011, 3_120_012, 3_120_013, 3_120_015] {
-        assert!(!shipped_quest(id).enabled, "quest {id} is enabled");
-    }
-    // pets.json records that the Box trick (3003) has no PetTrickGesturePoints.txt row, the only
-    // way the client sends 53/7 (BeginPetGestureRound 0x00cc9330); Roll Over and Peek-a-boo do.
-    let pets = json::pets_json();
-    let trick = |id: u64| {
-        pets["tricks"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .find(|trick| trick["id"] == id)
-            .unwrap_or_else(|| panic!("pets.json lists trick {id}"))
-    };
-    assert!(
-        trick(3_003)["source"][0]["evidence"]
-            .as_str()
-            .is_some_and(|text| text.contains("no PetTrickGesturePoints.txt row"))
-    );
-    assert!(trick(12)["waypoint_count"].as_u64().unwrap() > 0);
 }

@@ -1040,13 +1040,13 @@ mod tests {
                 (49, 78),
                 (52, 99),
                 (120, 466),
+                (121, 3),
                 (137, 8)
-            ],
-            "Pet Trainer (121) has none"
+            ]
         );
         let profiles = super::Profiles::load(&release, None).unwrap();
         assert_eq!(profiles.activity_xp(137), Some(8));
-        assert_eq!(profiles.activity_xp(121), None);
+        assert_eq!(profiles.activity_xp(121), Some(3));
         assert_eq!(profiles.activity_xp(9_999), None, "an unknown job");
         assert_eq!(
             profiles.kill_xp(32),

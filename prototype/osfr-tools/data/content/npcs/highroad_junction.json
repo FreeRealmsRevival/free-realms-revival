@@ -10124,7 +10124,19 @@
       "quests_given_text": [
         "Pet Trainer: Can You Give Me a Hand... stand?, Pet Trainer: Spinning Tails, Pet Trainer: Skills for Stars, Pet Trainer: Achieve Level 20 (wiki only), Pet Trainer: Amaze Me, Pet Trainer: Down by the Bay. Receives the player from Pet Trainer: All Aboard to Highroad Junction (Vidor Stormshroud, Shrouded Glade)."
       ],
-      "quests_accepted": [],
+      "quests_accepted": [
+        {
+          "quest_id": 3120016,
+          "title": "Pet Trainer: All Aboard to Highroad Junction",
+          "title_string_id": 90059,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90060 'Find Verill Shiverwings in Highroad Junction.': the quest ends with this trainer."
+            }
+          ]
+        }
+      ],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
