@@ -17,10 +17,18 @@ const CELL: f32 = 2.0;
 const NEAR_M: f32 = 3.5;
 /// Half a walker's width; the middle and both sides of a step must be free.
 const HALF_WIDTH_M: f32 = 0.5;
+/// (R) What a walker squeezes through where that is too wide: past a corner, off a wall.
+const TIGHT_HALF_WIDTH_M: f32 = 0.35;
 /// (R) What a player steps over. The client's own height (`00b006d0`) comes from the actor's data
 /// and is not known. The fence beside Jones stops a player, and its low end is 0.45 m high.
-/// Where that leaves no way, the higher step (the enemies' chase uses it) is tried.
-const STEPS_UP_M: [f32; 2] = [0.4, 0.5];
+const STEP_UP_M: f32 = 0.4;
+/// (R) The higher step of a tight place; the enemies' chase uses it.
+const TIGHT_STEP_UP_M: f32 = 0.5;
+/// (R) How much longer a tight step counts, so that the way takes one only to save a long walk.
+const TIGHT_COST: f32 = 4.0;
+/// How much the metres left to the goal count against those walked: above 1 the search looks at
+/// fewer places and the way may get a little longer.
+const HURRY: f32 = 1.5;
 /// How tall a walker is: the value the enemies' chase uses.
 const BODY_M: f32 = 1.8;
 /// The steepest climb, height per metre of ground.
@@ -42,7 +50,6 @@ struct Ground<'a> {
     terrain: &'a Terrain,
     zone: u32,
     work: &'a mut Work,
-    step_up: f32,
 }
 
 impl Ground<'_> {
@@ -50,8 +57,17 @@ impl Ground<'_> {
         Some([x, self.terrain.height_at(self.zone, x, z)?, z, 1.0])
     }
 
+    /// How much longer than its length one short step counts, if it can be walked.
+    fn step(&mut self, a: Point, b: Point) -> Option<f32> {
+        if self.free(a, b, HALF_WIDTH_M, STEP_UP_M) {
+            Some(1.0)
+        } else {
+            self.free(a, b, TIGHT_HALF_WIDTH_M, TIGHT_STEP_UP_M).then_some(TIGHT_COST)
+        }
+    }
+
     /// One short step, tested along the middle and both sides of the walker.
-    fn free(&mut self, a: Point, b: Point) -> bool {
+    fn free(&mut self, a: Point, b: Point, half: f32, step_up: f32) -> bool {
         self.work.spend(STEP_WORK);
         let length = flat(a, b);
         if self.work.0 == 0 || (a[1] - b[1]).abs() > MAX_CLIMB * length {
@@ -60,11 +76,11 @@ impl Ground<'_> {
         if length <= f32::EPSILON {
             return true;
         }
-        let (x, z) = ((b[2] - a[2]) / length * HALF_WIDTH_M, (a[0] - b[0]) / length * HALF_WIDTH_M);
+        let (x, z) = ((b[2] - a[2]) / length * half, (a[0] - b[0]) / length * half);
         [0.0, 1.0, -1.0].into_iter().all(|side| {
             let beside = |p: Point| [p[0] + x * side, p[1], p[2] + z * side];
             let hit = self.terrain.obstacles()
-                .segment_blocked_for(self.zone, beside(a), beside(b), self.step_up, BODY_M, self.work);
+                .segment_blocked_for(self.zone, beside(a), beside(b), step_up, BODY_M, self.work);
             hit == Some(false)
         })
     }
@@ -78,7 +94,7 @@ impl Ground<'_> {
             let part = (i as f32 * CELL).min(length) / length;
             let next = self.on(a[0] + (b[0] - a[0]) * part, a[2] + (b[2] - a[2]) * part);
             match next {
-                Some(next) if self.free(here, next) => here = next,
+                Some(next) if self.free(here, next, HALF_WIDTH_M, STEP_UP_M) => here = next,
                 _ => return false,
             }
         }
@@ -100,16 +116,11 @@ pub(super) fn around(terrain: &Terrain, zone: u32, from: Point, to: Point, work:
     if !terrain.obstacles().has(zone) {
         return Way::Straight;
     }
-    for step_up in STEPS_UP_M {
-        let mut ground = Ground { terrain, zone, work: &mut *work, step_up };
-        if ground.clear(from, to, NEAR_M) {
-            return Way::Straight;
-        }
-        if let Some(corners) = search(&mut ground, from, to) {
-            return Way::Around(corners);
-        }
+    let mut ground = Ground { terrain, zone, work };
+    if ground.clear(from, to, NEAR_M) {
+        return Way::Straight;
     }
-    Way::None
+    search(&mut ground, from, to).map_or(Way::None, Way::Around)
 }
 
 fn search(ground: &mut Ground<'_>, from: Point, to: Point) -> Option<Vec<Point>> {
@@ -119,7 +130,7 @@ fn search(ground: &mut Ground<'_>, from: Point, to: Point) -> Option<Vec<Point>>
     // Costs in millimetres: whole numbers order the same on every machine.
     let cost = |metres: f32| (metres * 1_000.0) as u64;
     let mut best: HashMap<Cell, (u64, Cell)> = HashMap::from([((0, 0), (0, (0, 0)))]);
-    let mut open = BinaryHeap::from([Reverse((cost(flat(from, to)), 0, (0, 0)))]);
+    let mut open = BinaryHeap::from([Reverse((cost(HURRY * flat(from, to)), 0, (0, 0)))]);
     // The first place near the goal, and how many more to look at for a better one.
     let (mut near, mut look_on) = (None, LOOK_ON);
     let goal = loop {
@@ -141,12 +152,17 @@ fn search(ground: &mut Ground<'_>, from: Point, to: Point) -> Option<Vec<Point>>
         for (dx, dz) in [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)] {
             let next = (cell.0 + dx, cell.1 + dz);
             let Some(there) = place(ground, next) else { continue };
-            let total = spent + cost(flat(here, there));
-            if best.get(&next).is_some_and(|&(known, _)| known <= total) || !ground.free(here, there) {
+            let known = best.get(&next).map_or(u64::MAX, |&(known, _)| known);
+            if known <= spent + cost(flat(here, there)) {
+                continue;
+            }
+            let Some(slower) = ground.step(here, there) else { continue };
+            let total = spent + cost(flat(here, there) * slower);
+            if known <= total {
                 continue;
             }
             best.insert(next, (total, cell));
-            open.push(Reverse((total + cost(flat(there, to)), total, next)));
+            open.push(Reverse((total + cost(HURRY * flat(there, to)), total, next)));
         }
         if ground.work.0 == 0 && near.is_none() {
             return None;
