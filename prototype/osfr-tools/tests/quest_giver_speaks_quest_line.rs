@@ -118,6 +118,7 @@ fn a_goals_own_line_is_heard_before_the_speakers_next_offer() {
 /// The Captain opens the Seaside line at level 3: before that he says so instead of only "Hello!".
 #[test]
 fn a_giver_whose_quest_waits_for_a_level_names_it() {
+    use osfr_tools::quest_engine::{QuestProgress, QuestStatus};
     let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
     for (giver, file, how) in [
         (9_500_000_565, "seaside.json", "playing a job of level 3"),
