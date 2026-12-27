@@ -107,7 +107,7 @@ foldhash 0.1.5: Zlib. https://crates.io/crates/foldhash/0.1.5
 foreign-types 0.5.0: MIT OR Apache-2.0. https://crates.io/crates/foreign-types/0.5.0
 foreign-types-macros 0.2.4: MIT OR Apache-2.0. https://crates.io/crates/foreign-types-macros/0.2.4
 foreign-types-shared 0.3.1: MIT OR Apache-2.0. https://crates.io/crates/foreign-types-shared/0.3.1
-form_urlencoded 1.2.2: MIT OR Apache-2.0. https://crates.io/crates/form_urlencoded/1.2.2
+form_urlencoded 1.2.3: MIT OR Apache-2.0. https://crates.io/crates/form_urlencoded/1.2.3
 futures-core 0.3.34: MIT OR Apache-2.0. https://crates.io/crates/futures-core/0.3.34
 futures-io 0.3.34: MIT OR Apache-2.0. https://crates.io/crates/futures-io/0.3.34
 futures-lite 2.6.1: Apache-2.0 OR MIT. https://crates.io/crates/futures-lite/2.6.1
@@ -148,7 +148,7 @@ inotify-sys 0.1.8: ISC. https://crates.io/crates/inotify-sys/0.1.8
 inout 0.2.6: MIT OR Apache-2.0. https://crates.io/crates/inout/0.2.6
 itoa 1.0.18: MIT OR Apache-2.0. https://crates.io/crates/itoa/1.0.18
 lazy_static 1.5.1: MIT OR Apache-2.0. https://crates.io/crates/lazy_static/1.5.1
-libc 0.2.190: MIT OR Apache-2.0. https://crates.io/crates/libc/0.2.190
+libc 0.2.192: MIT OR Apache-2.0. https://crates.io/crates/libc/0.2.192
 libloading 0.8.9: ISC. https://crates.io/crates/libloading/0.8.9
 libudev-sys 0.1.4: MIT. https://crates.io/crates/libudev-sys/0.1.4
 linux-raw-sys 0.12.1: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT. https://crates.io/crates/linux-raw-sys/0.12.1
@@ -205,7 +205,7 @@ rand_core 0.6.4: MIT OR Apache-2.0. https://crates.io/crates/rand_core/0.6.4
 raw-window-handle 0.6.2: MIT OR Apache-2.0 OR Zlib. https://crates.io/crates/raw-window-handle/0.6.2
 ring 0.17.14: Apache-2.0 AND ISC. https://crates.io/crates/ring/0.17.14
 rustix 0.38.44: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT. https://crates.io/crates/rustix/0.38.44
-rustix 1.1.5: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT. https://crates.io/crates/rustix/1.1.5
+rustix 1.1.7: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT. https://crates.io/crates/rustix/1.1.7
 rustls 0.23.49: Apache-2.0 OR ISC OR MIT. https://crates.io/crates/rustls/0.23.49
 rustls-pki-types 1.16.0: MIT OR Apache-2.0. https://crates.io/crates/rustls-pki-types/1.16.0
 rustls-webpki 0.103.17: ISC. https://crates.io/crates/rustls-webpki/0.103.17
@@ -216,7 +216,7 @@ semver 1.0.28: MIT OR Apache-2.0. https://crates.io/crates/semver/1.0.28
 serde 1.0.229: MIT OR Apache-2.0. https://crates.io/crates/serde/1.0.229
 serde_core 1.0.229: MIT OR Apache-2.0. https://crates.io/crates/serde_core/1.0.229
 serde_derive 1.0.229: MIT OR Apache-2.0. https://crates.io/crates/serde_derive/1.0.229
-serde_json 1.0.151: MIT OR Apache-2.0. https://crates.io/crates/serde_json/1.0.151
+serde_json 1.0.157: MIT OR Apache-2.0. https://crates.io/crates/serde_json/1.0.157
 serde_repr 0.1.21: MIT OR Apache-2.0. https://crates.io/crates/serde_repr/0.1.21
 sha2 0.10.9: MIT OR Apache-2.0. https://crates.io/crates/sha2/0.10.9
 sha2 0.11.3: MIT OR Apache-2.0. https://crates.io/crates/sha2/0.11.3
@@ -257,7 +257,7 @@ unicode-segmentation 1.13.3: MIT OR Apache-2.0. https://crates.io/crates/unicode
 universal-hash 0.6.1: MIT OR Apache-2.0. https://crates.io/crates/universal-hash/0.6.1
 untrusted 0.9.0: ISC. https://crates.io/crates/untrusted/0.9.0
 ureq 2.12.1: MIT OR Apache-2.0. https://crates.io/crates/ureq/2.12.1
-url 2.5.8: MIT OR Apache-2.0. https://crates.io/crates/url/2.5.8
+url 2.5.9: MIT OR Apache-2.0. https://crates.io/crates/url/2.5.9
 utf8_iter 1.0.4: Apache-2.0 OR MIT. https://crates.io/crates/utf8_iter/1.0.4
 uuid 1.28.0: Apache-2.0 OR MIT. https://crates.io/crates/uuid/1.28.0
 vec_map 0.8.2: MIT OR Apache-2.0. https://crates.io/crates/vec_map/0.8.2
@@ -514,7 +514,7 @@ ab_glyph 0.2.32, ab_glyph_rasterizer 0.1.10, accesskit_winit 0.29.2, owned_ttf_p
    END OF TERMS AND CONDITIONS
 
 ------------------------------------------------------------------------------
-accesskit 0.21.1, accesskit_atspi_common 0.14.2, accesskit_consumer 0.31.0, accesskit_macos 0.22.2, accesskit_unix 0.17.2, accesskit_windows 0.29.2, adler2 2.0.1, async-channel 2.5.0, async-executor 1.14.0, async-io 2.6.0, async-lock 3.4.2, async-process 2.5.0, async-recursion 1.2.0, async-signal 0.2.14, async-task 4.7.1, async-trait 0.1.92, atomic-waker 1.1.2, blocking 1.7.0, concurrent-queue 2.5.0, curve25519-dalek-derive 0.1.1, displaydoc 0.2.7, endi 1.1.1, event-listener 5.4.2, event-listener-strategy 0.5.4, fastrand 2.5.0, futures-lite 2.6.1, glow 0.16.0, itoa 1.0.18, lazy_static 1.5.1, linux-raw-sys 0.12.1, linux-raw-sys 0.4.15, once_cell 1.21.4, ordered-stream 0.2.0, parking 2.2.1, pin-project-lite 0.2.17, piper 0.2.5, polling 3.11.0, proc-macro-crate 3.5.0, proc-macro2 1.0.107, quote 1.0.47, rustix 0.38.44, rustix 1.1.5, semver 1.0.28, serde 1.0.229, serde_core 1.0.229, serde_derive 1.0.229, serde_json 1.0.151, serde_repr 0.1.21, smol_str 0.2.2, syn 2.0.119, syn 3.0.9, thiserror 1.0.69, thiserror 2.0.21, thiserror-impl 1.0.69, thiserror-impl 2.0.21, unicode-ident 1.0.27, winnow 1.0.4, x11-dl 2.21.0, zbus-lockstep 0.5.2, zbus-lockstep-macros 0.5.2, zmij 1.0.23, zvariant_utils 4.2.0
+accesskit 0.21.1, accesskit_atspi_common 0.14.2, accesskit_consumer 0.31.0, accesskit_macos 0.22.2, accesskit_unix 0.17.2, accesskit_windows 0.29.2, adler2 2.0.1, async-channel 2.5.0, async-executor 1.14.0, async-io 2.6.0, async-lock 3.4.2, async-process 2.5.0, async-recursion 1.2.0, async-signal 0.2.14, async-task 4.7.1, async-trait 0.1.92, atomic-waker 1.1.2, blocking 1.7.0, concurrent-queue 2.5.0, curve25519-dalek-derive 0.1.1, displaydoc 0.2.7, endi 1.1.1, event-listener 5.4.2, event-listener-strategy 0.5.4, fastrand 2.5.0, futures-lite 2.6.1, glow 0.16.0, itoa 1.0.18, lazy_static 1.5.1, linux-raw-sys 0.12.1, linux-raw-sys 0.4.15, once_cell 1.21.4, ordered-stream 0.2.0, parking 2.2.1, pin-project-lite 0.2.17, piper 0.2.5, polling 3.11.0, proc-macro-crate 3.5.0, proc-macro2 1.0.107, quote 1.0.47, rustix 0.38.44, rustix 1.1.7, semver 1.0.28, serde 1.0.229, serde_core 1.0.229, serde_derive 1.0.229, serde_json 1.0.157, serde_repr 0.1.21, smol_str 0.2.2, syn 2.0.119, syn 3.0.9, thiserror 1.0.69, thiserror 2.0.21, thiserror-impl 1.0.69, thiserror-impl 2.0.21, unicode-ident 1.0.27, winnow 1.0.4, x11-dl 2.21.0, zbus-lockstep 0.5.2, zbus-lockstep-macros 0.5.2, zmij 1.0.23, zvariant_utils 4.2.0
 ------------------------------------------------------------------------------
 
 Permission is hereby granted, free of charge, to any
@@ -2630,7 +2630,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-form_urlencoded 1.2.2
+form_urlencoded 1.2.3
 ------------------------------------------------------------------------------
 
 Copyright (c) 2013-2016 The rust-url developers
@@ -3383,7 +3383,7 @@ Portions of ICU4X may have been adapted from ICU4C and/or ICU4J.
 ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
 
 ------------------------------------------------------------------------------
-idna 1.1.0, percent-encoding 2.3.2, url 2.5.8
+idna 1.1.0, percent-encoding 2.3.2, url 2.5.9
 ------------------------------------------------------------------------------
 
 Copyright (c) 2013-2025 The rust-url developers
@@ -3522,7 +3522,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-libc 0.2.190
+libc 0.2.192
 ------------------------------------------------------------------------------
 
 Copyright (c) The Rust Project Developers
@@ -5283,7 +5283,7 @@ OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
 CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-rustix 0.38.44, rustix 1.1.5
+rustix 0.38.44, rustix 1.1.7
 ------------------------------------------------------------------------------
 
 Short version for non-lawyers:
