@@ -379,7 +379,7 @@ impl LoginAuth {
         }
         let digest: [u8; 32] = Sha256::digest(token).into();
         let mut matched = None;
-        // ponytail: scan at most 256 records. Constant-time digest comparison
+        // ponytail: scan every pending record, a bounded number. Constant-time digest comparison
         // and a full scan avoid secret-dependent hash-map or prefix lookups.
         for (index, pending) in self.tokens.iter().enumerate() {
             if bool::from(pending.digest.ct_eq(&digest)) {

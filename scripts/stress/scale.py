@@ -129,9 +129,13 @@ def step(args, count: int) -> dict:
 
     def watch_door() -> None:
         """Seconds from the first join at which the door closes, opens, closes..."""
-        while not over.wait(0.2):
-            changes = len(events("server_busy")) + len(events("server_busy_over"))
-            shut.extend([round(time.monotonic() - joined[0], 1)] * (changes - len(shut)))
+        with (run / "gateway.log").open(encoding="utf-8", errors="replace") as new:
+            rest = ""
+            while not over.wait(0.2):
+                # Only what came since the last look: this runs on the computer that is measured.
+                whole, _, rest = (rest + new.read()).rpartition("\n")
+                changes = whole.count('"server_busy"') + whole.count('"server_busy_over"')
+                shut.extend([round(time.monotonic() - joined[0], 1)] * changes)
 
     over = threading.Event()
     try:
