@@ -105,6 +105,8 @@ kinds = {
                  number("number", 0, 7000), zero("zero", 0, 16000),
                  # Part two: both come faster, and small constructs help (the fight's script).
                  number("number_back", 2, 5000), zero("zero_back", 2, 19000),
+                 # Nobody can wait beside him while he picks a lock: he still throws one now and then.
+                 number("number_pick_1", 1, 12000), number("number_pick_2", 3, 12000),
                  # Part three: he hardly stops.
                  number("number_last", 4, 6000), zero("zero_last", 4, 11000),
              ] + [
@@ -315,6 +317,9 @@ script = [
     *({"id": f"clocks_held_{n}", "when": {"signal": {"name": "held:clocks"}}, "if": [{"phase": 10 + n}], "do": [
         {"phase": {"n": 7 + n}}, {"signal": {"name": "lost_count"}, "on": "actor:boss"}, rest("rest_marks"),
         tell("It's shut again! Get him now!", "actor:sprout", wait=500)]} for n in (1, 2)),
+    # Said again until the marks are held: he can't be hurt before that.
+    *({"id": f"counting_still_{n}", "when": {"every": {"ms": 25000}}, "if": [{"phase": 10 + n}], "do": [
+        tell("The marks! Stand on them, all together!", "actor:sprout")]} for n in (1, 2)),
     {"id": "backwards", "when": {"every": {"ms": 16000, "first_ms": 8000}}, "if": [{"phase": 8}], "max": 5, "do": [
         {"spawn_wave": {"id": "backwards"}}]},
     {"id": "won", "when": {"objective_done": {"id": "council"}}, "once": True, "do": [

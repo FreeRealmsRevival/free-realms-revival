@@ -176,6 +176,49 @@ fn nobody_keeps_the_ducks_from_the_kettles_by_standing_there() {
     assert!(rig.run().is_none_or(|run| run.team_restarts() > 0), "a broken kettle starts the room again");
 }
 
+/// Which part of its script the run is in.
+fn phase(rig: &TeamRig) -> u64 {
+    rig.run().map_or(0, |run| serde_json::to_value(run.save()).unwrap()["phase"].as_u64().unwrap())
+}
+
+/// While the boss can't be hurt the way on is a task. A team that doesn't do it falls, and one player who is
+/// left alone in that very moment can still do it.
+fn a_shielded_boss_waits_for_nobody(pack: &str, id: u32, lowest: u32, shielded: [u64; 2]) {
+    let world = world(pack);
+    for players in [1, 3, 5] {
+        let jobs = jobs(&world, players, lowest);
+        let bars: Vec<_> = jobs.iter().map(|job| bar(&world.abilities, *job)).collect();
+        let mut rig = TeamRig::enter(&world.engine, id, &home(), &jobs).unwrap();
+        for part in shielded {
+            while phase(&rig) != part {
+                rig.play(&bars, &Skill::GOOD, 3_000).unwrap();
+                assert!(rig.now < 3_600_000 && rig.run().is_some(), "part {part} never begins");
+            }
+            let (mut idle, before) = (rig.clone(), rig.run().unwrap().team_restarts());
+            while idle.run().is_some_and(|run| run.team_restarts() == before) {
+                idle.wait(1_000).unwrap();
+                assert!(idle.now - rig.now < 300_000, "{players} idle players wait in part {part} for ever");
+            }
+            println!("{id} players {players} idle in part {part}: the room starts again after {} s", (idle.now - rig.now) / 1_000);
+            let mut alone = rig.clone();
+            (1..players).for_each(|i| alone.drop_member(i));
+            let clear = alone.play(&bars, &Skill::GOOD, 40 * 60_000).unwrap();
+            report(&alone, &format!("{id} alone of {players} from part {part}"), &clear);
+            assert!(clear.still < STILL_S, "nothing moves on after part {part}");
+        }
+    }
+}
+
+#[test]
+fn latchwick_waits_for_nobody() {
+    a_shielded_boss_waits_for_nobody("plus-dungeon-remembers", 3_540_001, 18, [11, 12]);
+}
+
+#[test]
+fn lukov_waits_for_nobody() {
+    a_shielded_boss_waits_for_nobody("plus-dungeon-tears", 3_540_021, 13, [7, 11]);
+}
+
 /// In every room four of five players leave for good. Whoever is left can still win, or falls and may try
 /// again: no room waits for people who are gone.
 fn one_of_five_stays(pack: &str, id: u32, lowest: u32) {
@@ -192,6 +235,11 @@ fn one_of_five_stays(pack: &str, id: u32, lowest: u32) {
             assert!(rig.now < 3_600_000 && !clear.won, "{goal} never begins");
         }
         rig.play(&bars, &Skill::GOOD, 10_000).unwrap();
+        // Nobody has to press an idle team in every room, so this is only told.
+        let (mut idle, before) = (rig.clone(), rig.run().map(|run| run.team_restarts()));
+        idle.wait(300_000).unwrap();
+        let after = idle.run().map(|run| (run.team_restarts(), run.goal(&goal).unwrap()));
+        println!("{id} idle from {goal}: restarts {before:?}, after five minutes {after:?}");
         let mut alone = rig.clone();
         (1..5).for_each(|i| alone.drop_member(i));
         let clear = alone.play(&bars, &Skill::GOOD, 40 * 60_000).unwrap();

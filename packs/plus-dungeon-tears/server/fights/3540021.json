@@ -442,6 +442,80 @@
       ]
      },
      {
+      "id": "grave_fed",
+      "when": {
+       "every": {
+        "ms": 12000,
+        "first_ms": 10000
+       }
+      },
+      "if": [
+       {
+        "phase": 1
+       },
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "target": {
+         "rule": "nearest"
+        }
+       },
+       {
+        "telegraph": {
+         "say": {
+          "text_ids": [
+           7520010,
+           7520011
+          ],
+          "how": "bubble"
+         },
+         "ms": 600,
+         "attack": "uit_grave"
+        }
+       }
+      ]
+     },
+     {
+      "id": "grave_grip",
+      "when": {
+       "every": {
+        "ms": 12000,
+        "first_ms": 10000
+       }
+      },
+      "if": [
+       {
+        "phase": 3
+       },
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "target": {
+         "rule": "nearest"
+        }
+       },
+       {
+        "telegraph": {
+         "say": {
+          "text_ids": [
+           7520010,
+           7520011
+          ],
+          "how": "bubble"
+         },
+         "ms": 600,
+         "attack": "uit_grave"
+        }
+       }
+      ]
+     },
+     {
       "id": "grave_last",
       "when": {
        "every": {
@@ -2356,6 +2430,52 @@
    ]
   },
   {
+   "id": "feeding_still",
+   "when": {
+    "every": {
+     "ms": 25000
+    }
+   },
+   "if": [
+    {
+     "phase": 7
+    }
+   ],
+   "do": [
+    {
+     "say": {
+      "text_id": 7520038,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 0
+    }
+   ]
+  },
+  {
+   "id": "gripping_still",
+   "when": {
+    "every": {
+     "ms": 25000
+    }
+   },
+   "if": [
+    {
+     "phase": 11
+    }
+   ],
+   "do": [
+    {
+     "say": {
+      "text_id": 7520039,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 0
+    }
+   ]
+  },
+  {
    "id": "starved",
    "when": {
     "tag_dead": {
@@ -2389,7 +2509,7 @@
     },
     {
      "say": {
-      "text_id": 7520039,
+      "text_id": 7520040,
       "how": "green"
      },
      "on": "actor:iliya",
@@ -2419,7 +2539,7 @@
     },
     {
      "say": {
-      "text_id": 7520040,
+      "text_id": 7520039,
       "how": "green"
      },
      "on": "actor:iliya",

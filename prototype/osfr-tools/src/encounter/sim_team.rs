@@ -233,14 +233,14 @@ impl TeamRig {
                 engine.standing_enemies()
             });
             out.most_enemies = out.most_enemies.max(enemies.len());
-            // Places to hold: those of an open goal, or those round a shielded enemy.
+            // Places to hold: those of an open goal, or those round a shielded enemy once they count.
             let hold = def.holds.iter().find(|(name, hold)| {
                 let shielded = def.points.get(&hold.points).is_some_and(|points| {
                     enemies.iter().any(|e| e.2 && points.iter().any(|at| distance(*at, e.1) < 40.0))
                 });
                 def.objectives.iter().zip(&run.goals).any(|(goal, state)| {
                     goal.kind == GoalKind::Hold && goal.target.point.as_ref() == Some(name) && state.state == GoalState::Active
-                }) || shielded && !def.objectives.iter().any(|goal| goal.kind == GoalKind::Hold && goal.target.point.as_ref() == Some(name))
+                }) || shielded && run.wants_hold(name) && !def.objectives.iter().any(|goal| goal.kind == GoalKind::Hold && goal.target.point.as_ref() == Some(name))
             });
             task_since = hold.is_some().then(|| task_since.unwrap_or(self.now));
             let ready = task_since.is_some_and(|since| self.now >= since + skill.slow_ms);

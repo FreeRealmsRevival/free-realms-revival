@@ -102,6 +102,8 @@ kinds = {
                   grave("grave", 0, 7000), howl("howl", 0, 16000),
                   # Part two, after the wraiths fed him: faster.
                   grave("grave_back", 2, 5500), howl("howl_back", 2, 18000),
+                  # Nobody can wait beside him while he can't be hurt: he fights now and then.
+                  grave("grave_fed", 1, 12000), grave("grave_grip", 3, 12000),
                   # Part three, its hold is cracked: it hardly stops.
                   grave("grave_last", 4, 6000), howl("howl_last", 4, 11500),
                   {"id": "feed", "when": {"health_below": {"pct": 66}}, "once": True, "if": [{"health_above": 0}], "do": [
@@ -272,6 +274,11 @@ script = [
     {"id": "feeding", "when": {"signal": {"name": "feeding"}}, "once": True, "do": [
         {"phase": {"n": 7}}, {"spawn_wave": {"id": "drain"}, "wait_ms": 1500},
         tell("They're feeding him! Stop every wraith that goes to him!", wait=1000)]},
+    # Said again until it is done: he can't be hurt before that.
+    {"id": "feeding_still", "when": {"every": {"ms": 25000}}, "if": [{"phase": 7}], "do": [
+        tell("They're feeding him! Stop every wraith that goes to him!")]},
+    {"id": "gripping_still", "when": {"every": {"ms": 25000}}, "if": [{"phase": 11}], "do": [
+        tell("The rings! Stand in them with the crystal, all together!")]},
     {"id": "starved", "when": {"tag_dead": {"tag": "wave:drain", "left": 0}}, "if": [{"phase": 7}], "once": True, "do": [
         {"phase": {"n": 8}}, {"signal": {"name": "starved"}, "on": "actor:boss"}, rest("rest_rings"),
         tell("That's all of them. Now, while he's dizzy!", wait=500)]},
