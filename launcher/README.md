@@ -669,6 +669,7 @@ Before each launch, for every realm, the launcher fixes the player's own `UI/Scr
 `LoadingScreen.xml` and some lines of `locale/en_us_data.dat` (`src/client_fixes.rs`): **Add Station Cash** gives free Station Cash
 instead of opening the credit card pages, the shop's sort menu gets its options, and early chat
 messages keep their text, and no loading screen sells membership or Station Cash cards.
+A kart race shows its exit bar at the top of the window.
 The game's own video button cannot record in the sandbox on Windows, so its error names the system's keys instead
 (Windows+Alt+R, or Shift+Command+5 on a Mac).
 The shop's prices are gold instead of a red that reads as "can't afford": a copy of the player's own
