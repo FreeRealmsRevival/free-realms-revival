@@ -2817,7 +2817,7 @@ impl Gameplay {
             || quit.is_some()
             || kart.accepts_close(inner)?;
         if exit {
-            out.replies.extend(quit);
+            out.replies.extend(quit.or_else(|| kart.break_off()));
             let closed = command.is_none() && kart.waits_for_go();
             let previous_job = self.job_before_game.take().filter(|_| closed).or(kart.previous_job());
             let return_location = kart.exit().ok_or_else(|| invalid("no kart race"))?;

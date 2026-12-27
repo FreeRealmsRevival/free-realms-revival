@@ -1043,6 +1043,22 @@ impl KartGateway {
                 && le::u32(inner, 8) == Some(context.instance_id));
         (self.waits_for_go() && closes).then(|| terminate(context))
     }
+    /// The 41/121 for a race that ends without the client's own 41/109: the time limit,
+    /// `realm exit` or a stray 26/42. It must go before the way back. Only its handler (`00aa36c0`
+    /// case 0x79) drops the client's race and brings the bars back (`00938fe0`, then `008d2730`).
+    /// A flag other than 0 first shows "TookTooLong", text 4799 ("You took too long to respond, so
+    /// you were removed from the minigame."), so the time limit carries it. `None` after the
+    /// finish, whose results window the client closes itself.
+    pub fn break_off(&self) -> Option<Vec<u8>> {
+        use crate::kart_service::RacePhase::{Aborted, Finished};
+        let phase = self.race.as_ref().map(|race| race.phase());
+        let active = self.state.active.as_ref().filter(|_| phase != Some(Finished))?;
+        let mut end = terminate(&active.context);
+        if phase == Some(Aborted) {
+            *end.last_mut()? = 1;
+        }
+        Some(end)
+    }
     /// The start window is up, or still to come: the race itself has not begun.
     pub fn waits_for_go(&self) -> bool {
         use crate::kart_service::RacePhase::{Idle, Preparing};
