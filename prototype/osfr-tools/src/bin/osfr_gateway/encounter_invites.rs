@@ -98,11 +98,19 @@ fn offer(
     let Some(group) = world.social.group_of(me.character_guid) else {
         return Ok(());
     };
+    let team = me.gateway.team_run().map(|(battle, ..)| battle);
     for &guid in world.social.group_members(group).unwrap_or_default() {
         let in_run = membership.player_location(guid).map(|at| at.instance_id) == Some(run);
         let Some(member) = session_of(world, sessions, guid) else {
             continue;
         };
+        // Known at once, not at the next tick (`team_doors`): the Go of a member that arrives together with
+        // this one finds the group inside and opens no second dungeon.
+        if team.is_some() && guid != me.character_guid && !in_run
+            && let Some(game) = member.gateway.gameplay_mut()
+        {
+            game.set_group_inside(team);
+        }
         // A busy or ineligible member gets nothing (R).
         if guid == me.character_guid
             || in_run

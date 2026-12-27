@@ -138,6 +138,26 @@ fn answers_before_while_and_after_the_leader_loads_lead_into_one_dungeon() {
 }
 
 #[test]
+fn two_who_press_go_in_the_same_moment_open_one_dungeon() {
+    let mut rig = Rig::party_with_fight(2, &dungeon(10, 180));
+    rig.press_go_together(&[A, B]);
+    let away = |rig: &Rig| [A, B].map(|who| zone(rig, who) == 9600);
+    rig.until("the first one on the way", |rig| away(rig).contains(&true));
+    rig.pump(Duration::from_millis(600));
+    let (first, second) = match away(&rig) {
+        [true, false] => (A, B),
+        [false, true] => (B, A),
+        _ => panic!("both opened a dungeon"),
+    };
+    assert!(rig.has_invite(second));
+    let run = rig.host(move |s| s.test_location(first)).unwrap().1;
+    joins(&mut rig, second, run);
+    rig.ready(first);
+    assert_eq!(members(&rig, run), Some(BTreeSet::from([A, B])));
+    assert_eq!(rig.host(|s| s.test_arena_count()), 1);
+}
+
+#[test]
 fn a_leader_lost_on_the_loading_screen_leaves_the_dungeon_to_the_others_and_is_asked_back() {
     let mut rig = Rig::party_with_fight(2, &dungeon(10, 180));
     let run = leader_on_the_way(&mut rig);
