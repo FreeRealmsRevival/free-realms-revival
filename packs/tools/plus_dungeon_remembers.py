@@ -225,9 +225,9 @@ waves = [
     wave("hall_3", after("hall_2", 1), [("wheel", 3, "sides"), ("copy", 2, "north")], or_after_ms=40000),
     wave("winding", manual, [("wheel", 3, "sides")], repeat={"times": 5, "every_ms": 600000}),
     wave("walk_1", manual, [("wheel", 3, "walk_1"), ("imp", 1, "walk_1")]),
-    wave("walk_2", after("walk_1", 1), [("wheel", 2, "walk_2"), ("copy", 2, "walk_2")]),
-    wave("walk_3", after("walk_2", 1), [("wheel", 4, "walk_3"), ("imp", 2, "walk_3")]),
-    wave("walk_4", after("walk_3", 1), [("copy", 3, "walk_4"), ("imp", 1, "walk_4")]),
+    wave("walk_2", manual, [("wheel", 2, "walk_2"), ("copy", 2, "walk_2")]),
+    wave("walk_3", manual, [("wheel", 4, "walk_3"), ("imp", 2, "walk_3")]),
+    wave("walk_4", manual, [("copy", 3, "walk_4"), ("imp", 1, "walk_4")]),
     wave("copies", manual, [("copy", 4, "copies")], repeat={"times": 2, "every_ms": 600000}),
     wave("heights", manual, [("wheel", 3, "heights_in"), ("imp", 1, "heights_out")], repeat={"times": 4, "every_ms": 600000}),
     wave("seed_south", manual, [("nibbler", 3, "from_south"), ("imp", 1, "from_south")], repeat={"times": 6, "every_ms": 600000}),
@@ -251,7 +251,7 @@ objectives = [
      "checkpoint": {"at": [2, 14.18, -100], "heading": [0.7, 0, -0.7]}},
 ]
 # Her two lines keep their numbers: the recorded voices go by them.
-lead_reli = [t(line) for line in ("Lead Guard Reli down to the basin", "I'll show you the way under the palace. You go first, please.",
+lead_reli = [t(line) for line in ("Lead Guard Reli down to the basin", "I'll show you the way under the palace. Stay close to me, please.",
                                   "This is as far as I go. Someone has to guard the way back.")]
 objectives += [
     {"id": "pim", "kind": "escort", "text_id": lead_reli[0], "target": {"actor": "pim"},
@@ -289,16 +289,19 @@ script = [
     {"id": "clerk_out", "when": {"objective_done": {"id": "clerk"}}, "once": True, "do": [
         rest("rest_hall"), {"phase": {"n": 1}},
         tell("Take a breath, and pick up the hearts down here.", wait=1500),
-        tell("Talk to me when you're ready. I'll follow whoever asks.", wait=6500)]},
+        tell("Talk to me when you're ready to go down.", wait=6500)]},
     # "not_asked" is never seen: it only holds her back, and goes the moment it comes.
     {"id": "ask", "when": {"talked": {"tag": "actor:pim"}}, "if": [{"phase": 1}], "once": True, "do": [
         {"wake": {"tag": "actor:not_asked"}}, {"leave": {}, "on": "actor:not_asked"}]},
     {"id": "asked", "when": {"signal": {"name": "asked"}}, "once": True, "do": [
-        tell("I'll show you the way under the palace. You go first, please."), {"spawn_wave": {"id": "walk_1"}, "wait_ms": 1500}]},
+        tell("I'll show you the way under the palace. Stay close to me, please."), {"spawn_wave": {"id": "walk_1"}, "wait_ms": 1500}]},
     {"id": "walk", "when": {"player_within": {"point": "walk_1", "m": 22}}, "if": [{"phase": 1}], "once": True, "do": [
         {"spawn_wave": {"id": "walk_1"}}]},
+    # Only while she is on her way: a group that ran past the fights gets no more of them once she is there.
+    *({"id": f"walk_{n}", "when": after(f"walk_{n - 1}", 1), "if": [{"phase": 1}], "once": True, "do": [
+        {"spawn_wave": {"id": f"walk_{n}"}}]} for n in (2, 3, 4)),
     {"id": "down", "when": {"objective_done": {"id": "pim"}}, "once": True, "do": [
-        rest("rest_corner"),
+        {"phase": {"n": 0}}, rest("rest_corner"),
         tell("This is as far as I go. Someone has to guard the way back."),
         tell("Pick up the hearts here. Six splinters of the seal are down in the basin.", wait=1500),
         tell("You can't hurt the big one yet! One of you lead it away. The rest, splinters!", wait=6500),
@@ -351,7 +354,8 @@ for when, least, more in [
     (after("hall_1", 1), 4, "hall_4"), (after("hall_2", 3), 7, "hall_7"),
     (after("walk_1", 1), 4, "walk_2_4"), (after("walk_2", 1), 7, "walk_3_7"),
 ]:
-    script.append({"id": f"more_{more}", "when": when, "if": [{"players": {"min": least, "max": 10}}], "once": True,
+    walking = [{"phase": 1}] if more.startswith("walk") else []
+    script.append({"id": f"more_{more}", "when": when, "if": [*walking, {"players": {"min": least, "max": 10}}], "once": True,
                    "do": [{"spawn_wave": {"id": more}}]})
 for goal, gone in [("hand", ("heights", "heights_4")), ("seed", ("seed_south", "seed_west", "seed_4", "seed_7")),
                    ("council", ("copies", "copies_4", "copies_7", "backwards")), ("posts", ("winding", "hall_4", "hall_7")), ("pim", [f"walk_{n}" for n in ("1", "2", "3", "4", "2_4", "3_7")])]:
