@@ -24620,11 +24620,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2030; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3287 (ModelId=366, ModelFileName=fairy_f_freestyle_03.agr, NameId=77211)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 77195 asks for a treasure to leave Shimmer alone: a quest step, not a greeting."
+          }
         ]
       },
       "heading": 1.585823,
       "model_id": 366,
-      "model_file_name": "fairy_f_freestyle_03.agr"
+      "model_file_name": "fairy_f_freestyle_03.agr",
+      "greeting_reason": "Global.Text 77195 asks for a treasure to leave Shimmer alone: a quest step, not a greeting."
     },
     {
       "npc_id": 9000000354,

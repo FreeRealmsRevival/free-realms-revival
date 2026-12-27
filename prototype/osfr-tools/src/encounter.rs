@@ -28,6 +28,7 @@ mod battle_items;
 mod duel;
 pub use duel::{DuelArena, Duelist};
 mod card;
+mod cave;
 mod behaviour;
 pub mod brain;
 pub mod combat_rules;
@@ -651,6 +652,8 @@ pub struct EncounterEngine {
     // Remove presents the original results screen. Keep the finished server
     // encounter until the player closes it; the client's 39/7 is only an ack.
     results_presented: bool,
+    /// When Darkthorne calls for help in the opening cave (`cave`; session only).
+    cave_call: Option<u64>,
     // (R) Metadata only after World takes ownership. No local HP copy remains.
     shared_fields: Option<Arc<BTreeSet<u64>>>,
     shared_sender: Option<u64>,
@@ -1352,7 +1355,7 @@ impl EncounterEngine {
             let (count, goal) = if d.completion_only {
                 (i32::from(active.phase == EncounterPhase::Won), 1)
             } else {
-                goal_progress(d, active)
+                cave::shown_progress(d, active)
             };
             out.replies.extend(card::goal_opened(&card::own_goal(d, goal)));
             out.replies.extend(card::goal_counted(d.objective_id, count));
@@ -1379,6 +1382,7 @@ impl EncounterEngine {
         }
         if loading {
             self.run_begin(now_ms, &mut out);
+            self.cave_opens(now_ms, &mut out);
         } else if fighting && self.run.run.is_none() {
             // A relog (or any reload) into a running fight whose run is not in memory.
             self.run_resume(now_ms, &mut out);
@@ -1689,6 +1693,7 @@ impl EncounterEngine {
         // down, the fight is not armed yet, or less than a tick has passed.
         let mut energy = EncounterOutcome::default();
         self.run_tick(position, now_ms, &mut energy);
+        self.cave_calls(now_ms, &mut energy);
         if self
             .state
             .active

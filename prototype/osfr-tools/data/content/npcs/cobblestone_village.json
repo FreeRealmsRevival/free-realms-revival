@@ -1898,7 +1898,7 @@
         "greeting_string_id": [
           {
             "kind": "client",
-            "evidence": "T378: en_us_data.dat Global.Text.140533, JenkinsLookup2 hash 317487775, line 8407; Carlos's own closing line of 'Brawler: Bringing Back Brazenfist'. It replaces 9800, whose lesson, gear, potions and 'talk to me again' the server does not give. notes/Build Guides/Content/Jobs/Brawler.md line 90."
+            "evidence": "T378: en_us_data.dat Global.Text.140533, JenkinsLookup2 hash 317487775, line 8407; Carlos's own closing line of 'Brawler: Bringing Back Brazenfist' (data/content/quests/brawler.json quest 3030004). It replaces 9800, whose lesson, gear, potions and 'talk to me again' the server does not give. notes/Build Guides/Content/Jobs/Brawler.md line 90."
           },
           {
             "kind": "reconstructed",
@@ -8100,11 +8100,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:838; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2082 (ModelId=4508, ModelFileName=fairy_f_merchant_brawler_african_raven.agr, NameId=5102196)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The client names Roosey (Global.Text 5102196) and has no line of Roosey's own."
+          }
         ]
       },
       "heading": -1.379954,
       "model_id": 4508,
-      "model_file_name": "fairy_f_merchant_brawler_african_raven.agr"
+      "model_file_name": "fairy_f_merchant_brawler_african_raven.agr",
+      "greeting_reason": "The client names Roosey (Global.Text 5102196) and has no line of Roosey's own."
     },
     {
       "npc_id": 9000000189,

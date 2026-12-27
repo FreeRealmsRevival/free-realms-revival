@@ -2715,11 +2715,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2085; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3342 (ModelId=4440, ModelFileName=elf_m_chugzy.agr, NameId=442682)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 442659 introduces Chugzy at the festival and starts the story of the bee costumes: a quest's ending, not a greeting for later."
+          }
         ]
       },
       "heading": -2.284637,
       "model_id": 4440,
-      "model_file_name": "elf_m_chugzy.agr"
+      "model_file_name": "elf_m_chugzy.agr",
+      "greeting_reason": "Global.Text 442659 introduces Chugzy at the festival and starts the story of the bee costumes: a quest's ending, not a greeting for later."
     },
     {
       "npc_id": 9500000972,
@@ -8377,11 +8384,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:401; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1634 (ModelId=65, ModelFileName=chugawug_m_greenwood_soldier.adr, NameId=41240)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 5101598 and 442649 belong to the festival's horn and contest, not to a separate greeting."
+          }
         ]
       },
       "heading": -0.024385,
       "model_id": 65,
-      "model_file_name": "chugawug_m_greenwood_soldier.adr"
+      "model_file_name": "chugawug_m_greenwood_soldier.adr",
+      "greeting_reason": "Global.Text 5101598 and 442649 belong to the festival's horn and contest, not to a separate greeting."
     },
     {
       "npc_id": 9500000984,
@@ -11833,6 +11847,12 @@
             "kind": "client",
             "evidence": "Global.Text 391116, 391107: He says farewell to Wugachug (391116) and tastes in the palace from then on (391107)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 391102 and 391116 answer the food tester's application: quest steps, not a greeting."
+          }
         ]
       },
       "heading": 3.11798,
@@ -11840,7 +11860,8 @@
       "model_file_name": "chugawug_m_02.adr",
       "quest_gate": {
         "until_completed": 3958836
-      }
+      },
+      "greeting_reason": "Global.Text 391102 and 391116 answer the food tester's application: quest steps, not a greeting."
     },
     {
       "npc_id": 9500000993,

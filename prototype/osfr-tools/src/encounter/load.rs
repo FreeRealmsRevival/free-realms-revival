@@ -139,6 +139,7 @@ impl EncounterTemplate {
             player_profile: 0,
             job_level: 1,
             armed: false,
+            cave_call: None,
             results_presented: false,
             shared_fields: None,
             shared_sender: None,
