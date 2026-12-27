@@ -880,7 +880,7 @@ pub struct HousePermissionRecord {
 
 /// S2C 127/28 client `00ac9dd0` housing instance record. The reader fixes this complete field order.
 /// The zero/empty values selected by the service, and the six-to-eight-float bounds conversion,
-/// are reconstructed policy (R); the optional factory payload is deliberately fail-closed.
+/// are reconstructed policy (R); the optional farm record at the end is kept unread.
 ///
 /// Each fixture is a `u32` key then a bare `FixtureInstance` (`00ab8c50` -> `00ab6f40`, 133 bytes
 /// with empty strings), not a whole 127/40 record: the 127/28 in the community-preserved `p2.pcap`
@@ -1008,7 +1008,7 @@ impl InstanceData {
         for _ in 0..area_count {
             build_areas.push([reader.f32x4()?, reader.f32x4()?]);
         }
-        let value = Self {
+        let mut value = Self {
             house_guid,
             owner_guid,
             owner_name,
@@ -1039,7 +1039,8 @@ impl InstanceData {
             farm: None,
         };
         if reader.bool()? {
-            return Err(invalid("127/28 factory instance payload is unsupported"));
+            // The last field: kept as it is, for `farm::native` to read.
+            value.farm = Some(reader.take(reader.data.len() - reader.offset)?.to_vec());
         }
         reader.finish()?;
         Ok(value)

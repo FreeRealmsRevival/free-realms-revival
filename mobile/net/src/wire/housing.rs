@@ -298,7 +298,41 @@ mod tests {
                 words: vec![],
             })),
             packet(HousingPacket::FixtureUpdate(floor)),
+            packet(HousingPacket::InstanceData(farm())),
         ]
+    }
+
+    fn farm() -> native::InstanceData {
+        native::InstanceData {
+            house_guid: 34,
+            owner_guid: 1,
+            owner_name: "January".into(),
+            unknown4: 0,
+            name_id: 5409,
+            name: String::new(),
+            unknown7: 0,
+            max_fixtures: 9999,
+            max_landmarks: 0,
+            fixtures: vec![],
+            permissions: vec![],
+            is_locked: false,
+            is_flora_allowed: true,
+            cur_fixture_count: 0,
+            cur_landmark_count: 0,
+            unknown14: false,
+            unknown15: 0,
+            build_areas: vec![[[1.0; 4], [2.0; 4]]],
+            icon_id: 35450,
+            preview: false,
+            unknown18: false,
+            furniture_score: 0,
+            unknown20: 0,
+            is_members_only: false,
+            unknown22: String::new(),
+            unknown23: String::new(),
+            unknown24: false,
+            farm: Some(vec![1, 2, 3]),
+        }
     }
 
     #[test]
@@ -314,6 +348,11 @@ mod tests {
         assert_eq!(read[5], Some(News::Placeable(vec![2760])));
         // The record of the house's own floor is not a piece of furniture.
         assert_eq!(read[6], None);
+        // A farm's record has more at its end than a house's.
+        let areas = vec![[[1.0; 3], [2.0; 3]]];
+        assert_eq!(read[7], Some(News::Inside { id: 34, name: 5409, most: 9999, areas }));
+        let HousingPacket::InstanceData(whole) = HousingPacket::decode(&samples()[7][2..]).unwrap() else { panic!() };
+        assert_eq!(whole, farm());
     }
 
     #[test]
