@@ -92,6 +92,8 @@ struct Fixture {
     reference: PathBuf,
     content: PathBuf,
     store: PathBuf,
+    /// Whether other players can join, as `--allow-lan` says.
+    hosted: std::cell::Cell<bool>,
 }
 
 impl Fixture {
@@ -149,6 +151,7 @@ impl Fixture {
             reference: lab().join("rust-gateway-reference"),
             content,
             store,
+            hosted: std::cell::Cell::new(true),
         }
     }
 
@@ -184,6 +187,9 @@ impl Fixture {
         // As `load_gateway_from` does whenever an account store is configured.
         gateway.set_role_commands(true);
         gateway.bind_account_role(&self.store, account);
+        if !self.hosted.get() {
+            gateway.withhold_staff_jobs();
+        }
         let manifest: Value =
             serde_json::from_slice(&fs::read(self.reference.join("manifest.json")).unwrap())
                 .unwrap();
@@ -264,6 +270,37 @@ fn staff_jobs_come_from_the_login_role_and_go_with_a_demotion() {
     let (demoted, replies) = fixture.log_in_from(MODERATOR, saved);
     assert_eq!(ids(&self_jobs(&replies)), player);
     assert_eq!(observable(&demoted), real);
+}
+
+/// The launcher makes a player the admin of their own world, which nobody else can join.
+#[test]
+fn an_admin_of_a_world_nobody_can_join_has_a_players_job_list() {
+    let fixture = Fixture::new("own_world");
+    let (_, replies) = fixture.log_in(PLAYER);
+    let player = ids(&self_jobs(&replies));
+    fixture.hosted.set(false);
+    let (mut owner, replies) = fixture.log_in(ADMIN);
+    assert_eq!(ids(&self_jobs(&replies)), player);
+    assert!(said(&owner.handle(&select(REFEREE)).unwrap(), "you haven't unlocked that job"));
+}
+
+/// Someone who wore a staff job at home before that changed comes back in their real job, with the
+/// save as it was: a staff job was never written into it.
+#[test]
+fn a_staff_job_worn_at_home_before_leaves_the_real_job_and_the_save_alone() {
+    let fixture = Fixture::new("own_world_worn");
+    let (mut owner, _) = fixture.log_in(ADMIN);
+    let real = observable(&owner);
+    owner.handle(&select(ENFORCER)).unwrap();
+    assert_eq!(observable(&owner).1, ENFORCER);
+    let path = fixture.root.join("own_world_worn.json");
+    game_store::save(&path, &owner.snapshot()).unwrap();
+    fixture.hosted.set(false);
+    let initial = Gateway::reference_state(&fixture.reference).unwrap();
+    let saved = game_store::load_or_create(&path, initial).unwrap();
+    let (owner, replies) = fixture.log_in_from(ADMIN, saved);
+    assert_eq!(observable(&owner), real);
+    assert!(!ids(&self_jobs(&replies)).iter().any(|id| [REFEREE, ENFORCER].contains(id)));
 }
 
 #[test]

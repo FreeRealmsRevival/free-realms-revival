@@ -1353,6 +1353,9 @@ impl Session {
             options.account_store.as_ref().unwrap(),
             record.owner_account_id,
         );
+        if !options.allow_lan {
+            self.gateway.withhold_staff_jobs();
+        }
         self.gateway.set_trace_enabled(self.trace.is_some());
         self.gateway.set_game_rules(GameRuleSet::new(
             MembershipState::new(account.flags.membership, None),
