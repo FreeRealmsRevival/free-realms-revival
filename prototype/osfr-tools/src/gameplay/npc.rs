@@ -2137,10 +2137,11 @@ impl Gameplay {
             event["quests"] = self.npc_offer_blocks(key);
             // (R) A giver whose quest only waits for a level says so; the client has no such line.
             if let (Some(engine), Some(people)) = (&self.npc_quests, &self.npc_interaction)
-                && let Some(need) = engine.level_wanted(&people.quest_candidates(key, engine), key)
+                && let Some((need, combat)) = engine.level_wanted(&people.quest_candidates(key, engine), key)
             {
+                let with = if combat { "with a combat job" } else { "playing a job" };
                 out.replies.push(chat::system(&format!(
-                    "There is a quest here for you from job level {need}."
+                    "There is a quest here for you. Come back {with} of level {need} or higher."
                 )));
             }
         }

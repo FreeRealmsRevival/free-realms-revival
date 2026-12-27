@@ -118,12 +118,17 @@ fn a_goals_own_line_is_heard_before_the_speakers_next_offer() {
 /// The Captain opens the Seaside line at level 3: before that he says so instead of only "Hello!".
 #[test]
 fn a_giver_whose_quest_waits_for_a_level_names_it() {
-    const CAPTAIN: u64 = 9_500_000_565;
     let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
-    let mut game = zone_player(&fixture, CHARACTER, ADVENTURER);
-    let here = character_at_for(CHARACTER, 0, content_position("seaside.json", CAPTAIN));
-    let talked = talk(&mut game, &here, CAPTAIN, 1_000);
-    assert_eq!(offers(&talked.replies), 0);
-    let said: Vec<_> = talked.replies.iter().filter_map(|p| osfr_tools::chat::system_text(p)).collect();
-    assert_eq!(said, ["There is a quest here for you from job level 3."]);
+    for (giver, file, how) in [
+        (9_500_000_565, "seaside.json", "playing a job of level 3"),
+        // Docaloc takes any trained combat job, whichever is being played.
+        (9_000_000_071, "briarwood.json", "with a combat job of level 15"),
+    ] {
+        let mut game = zone_player(&fixture, CHARACTER, ADVENTURER);
+        let here = character_at_for(CHARACTER, 0, content_position(file, giver));
+        let talked = talk(&mut game, &here, giver, 1_000);
+        assert_eq!(offers(&talked.replies), 0);
+        let said: Vec<_> = talked.replies.iter().filter_map(|p| osfr_tools::chat::system_text(p)).collect();
+        assert_eq!(said, [format!("There is a quest here for you. Come back {how} or higher.")]);
+    }
 }

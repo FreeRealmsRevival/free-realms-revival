@@ -177,7 +177,7 @@ impl QuestEngine {
         // These Hollows and Vale errands ask for *a* level-15 combat job.
         // A high crafting rank alone cannot qualify; switching away from a
         // sufficiently trained fighter must not strand an outstanding offer.
-        let have = if matches!(definition.id, 3958570 | 3958590 | 3958593) {
+        let have = if any_combat_job_counts(definition.id) {
             ["archer", "brawler", "medic", "ninja", "warrior", "wizard"].into_iter()
                 .filter_map(|job| self.eligibility.job_levels.get(job).copied()).max().unwrap_or(0)
         } else {
@@ -209,13 +209,14 @@ impl QuestEngine {
 
     /// The lowest level at which one of `quests` opens, where the level is all it still waits for:
     /// `offer_block` names a closed event, a missing quest or a turned-off row first, and the job
-    /// and the membership after the level.
-    pub fn level_wanted(&self, quests: &[u32], giver: u64) -> Option<u8> {
+    /// and the membership after the level. True beside it: any combat job of that level will do,
+    /// not only the job being played.
+    pub fn level_wanted(&self, quests: &[u32], giver: u64) -> Option<(u8, bool)> {
         quests.iter().filter_map(|quest| match self.offer_block(*quest, giver)? {
             OfferBlock::Level { need, .. } => {
                 let wants = &self.definitions.get(quest)?.requirements;
                 let open = wants.job.is_none() && (!wants.members_only || self.eligibility.member);
-                open.then_some(need)
+                open.then_some((need, any_combat_job_counts(*quest)))
             }
             _ => None,
         }).min()
@@ -226,4 +227,9 @@ impl QuestEngine {
         let (job, _) = self.definitions.get(&quest_id)?.requirements.job.as_ref()?;
         self.job_profile_ids.get(job).copied()
     }
+}
+
+/// Quests whose level any trained combat job meets, whichever job is being played.
+fn any_combat_job_counts(quest_id: u32) -> bool {
+    matches!(quest_id, 3958570 | 3958590 | 3958593)
 }
