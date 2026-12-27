@@ -285,7 +285,13 @@ fn every_overworld_instance_fight_takes_one_to_two_and_a_half_minutes_solo() {
             }
             Ok(sim) => {
                 // The Club's packs come one after another as filmed, and the simulator walks to none.
-                let least = if id == 14017 { 45.0 } else { BAND.0 };
+                // Three are one short scene of a quest, a leader with a few helpers: the mouth of
+                // Mugwort's Hollow (14146), Yuriah's trick (14147) and the pengu bowler (14148).
+                let least = match id {
+                    14017 => 45.0,
+                    14146..=14148 => 25.0,
+                    _ => BAND.0,
+                };
                 let paced = sim.end == SimEnd::Won && (least..=BAND.1).contains(&sim.seconds);
                 if !paced {
                     bad.push(format!("{id} {name}: {:?} in {:.0} s", sim.end, sim.seconds));
