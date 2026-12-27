@@ -191,6 +191,8 @@ fn mission_site(node_type: &str) -> Option<(u32, Option<i32>)> {
         CAPTIVE_KAZUO => Some((14079, Some(2))),
         CAPTIVE_ROKURO => Some((14146, Some(2))),
         "quest-ruthenium-q3010032" => Some((14003, Some(35))),
+        // The arena is also that of 14126 and 14127, whose guests have no business with the bottles.
+        "quest-rumbledome-bottle" => Some((13078, None)),
         _ => None,
     }
 }
@@ -206,7 +208,6 @@ fn instance_node(node_type: &str) -> bool {
         | MAC_ARTIFACT | TOMMY_RESEARCH | "quest-temple-boril-greybeard"
         | "quest-dirt-pile-q3958561" | "quest-ice-lotus-q3090031" | "quest-clovers-gear-q3090012"
         | "quest-kluggenkrush-stash" | "quest-tanglewood-axes"
-        | "quest-rumbledome-bottle"
         | "quest-druid-stone-q3958570" | "quest-rare-flower-q3958571" | "quest-lavenders-locker" | "quest-draketongue"
         | "quest-jade-tiger-scroll-q3958574" | "quest-six-moons-scroll"
         | "quest-fastvi-weapons-q3150020")

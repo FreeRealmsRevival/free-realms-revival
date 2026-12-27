@@ -1310,6 +1310,10 @@ fn play_route(
             client.dig(quest, i);
             continue;
         }
+        if id == story_lines::BRANS_FOOD && objective["kind"] == "gather_resource" {
+            client.pick_gummyfruit(quest, i);
+            continue;
+        }
         if let Some(board) = gathering::board(quest, objective) {
             if id == 3010023 { assert_eq!(board, 117); }
             client.play_boards(quest, i, board);
