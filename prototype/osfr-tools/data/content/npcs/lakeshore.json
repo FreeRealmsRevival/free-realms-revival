@@ -5733,7 +5733,8 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
-        ]
+        ],
+        "quest_gate": [{"kind": "client", "evidence": "Global.Text 416957 and 418746: Kazuo is taken, and later stays at the camp to recover."}, {"kind": "reconstructed", "evidence": "(R) Away from his capture at Danger Peaks to his rescue from Darvon; an open older task of his keeps him there."}]
       },
       "quest_gate": {"away_after": 3958758, "away_goal": 3, "back_after": 3958761, "back_goal": 4, "still_for": [3958617, 3958618, 3958610, 3958601, 3958602, 3958603, 3958604, 3958605, 3958606, 3958607, 3958608]}
     },
