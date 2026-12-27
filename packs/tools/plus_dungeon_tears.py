@@ -237,7 +237,7 @@ objectives = [
 hand = {"tag_alive": {"tag": "actor:keeper", "min": 1}}
 script = [
     {"id": "enter", "when": {"fight_started": {"after_ms": 1500}}, "once": True, "do": [
-        tell("He dug up a grave down there, and now the thing inside has a hold on him."),
+        tell("He went down there with a thing from a grave, and now it has a hold on him."),
         tell("Don't hurt him more than you have to. Please. He's still Lukov.", wait=5500)]},
     {"id": "landed", "when": {"objective_done": {"id": "landing"}}, "once": True, "do": [
         rest("rest_landing"),
