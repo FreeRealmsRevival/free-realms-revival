@@ -300,6 +300,8 @@ pub struct Gameplay {
     /// Boxed, as the Tower Defense run is: `Gameplay` is cloned on the stack per packet.
     soccer: Option<Box<crate::soccer_entry::Session>>,
     soccer_room: Option<Box<soccer_session::SoccerRoom>>,
+    /// The job a race or match switched the player out of, for a start window closed before Go.
+    job_before_game: Option<i32>,
     /// T022 (R): single-player chess rows and this session's table. The table
     /// is session-only, but its daily reward ledger is restored from
     /// `GameplayState::chess`, so a reconnect cannot reset the cap.
@@ -1323,6 +1325,7 @@ impl Gameplay {
             soccer_content,
             soccer: None,
             soccer_room: None,
+            job_before_game: None,
             chess,
             checkers: crate::checkers::CheckersTable::fresh()?.with_rewards(cloned(
                 directory,
@@ -2762,7 +2765,8 @@ impl Gameplay {
             || kart.accepts_close(inner)?;
         if exit {
             out.replies.extend(quit);
-            let previous_job = kart.previous_job();
+            let closed = command.is_none() && kart.waits_for_go();
+            let previous_job = self.job_before_game.take().filter(|_| closed).or(kart.previous_job());
             let return_location = kart.exit().ok_or_else(|| invalid("no kart race"))?;
             self.leave_activity_job(previous_job, character.guid, &mut out)?;
             // Captured return frame44446 clears racing bit10 (0x401 ->1).
@@ -3207,6 +3211,7 @@ impl Gameplay {
             if self.soccer_room.as_ref().is_some_and(|room| room.entering || room.lost || room.lent.is_none()) {
                 return Ok(Some(Outcome::default()));
             }
+            let waited = soccer.run_state() == Some(crate::minigame::RunState::Offered);
             let result = soccer.handle_lifecycle(character.guid, inner, now_ms)?;
             let mut out = Outcome {
                 replies: result.replies,
@@ -3217,6 +3222,9 @@ impl Gameplay {
                 Some(crate::minigame::RunState::Cancelled)
                     | Some(crate::minigame::RunState::Closed)
             ) {
+                if let Some(job) = self.job_before_game.take().filter(|_| waited) {
+                    self.restore_job(job, character.guid, &mut out)?;
+                }
                 self.exit_soccer(character, &mut out)?;
             }
             return Ok(Some(out));

@@ -242,6 +242,11 @@ impl Gameplay {
         self.card_launches.as_ref()?.window()
     }
 
+    /// Whether the player still has the card game open; closing it (39/6) ends the run.
+    pub fn card_game_open(&self) -> bool {
+        self.card_launches.as_ref().is_some_and(crate::card_game::Launches::is_active)
+    }
+
     /// The client scenario of the card row in play, for the card login's challenge.
     pub fn card_scenario(&self) -> Option<i32> {
         self.card_launches.as_ref()?.scenario()

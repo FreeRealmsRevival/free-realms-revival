@@ -104,14 +104,15 @@ fn malformed_votes_and_unknown_modes_never_select_a_house() {
 #[test]
 fn browse_has_keys_and_total_search_has_neither_and_featured_is_one_record() {
     let row = DirectoryEntry {
-        house: 42, owner: 88, owner_name: "Alice", name: "Condo", keywords: "forest",
+        house: 42, owner: 88, owner_name: "Alice", name: "Condo", picture: "condo_lot",
+        keywords: "forest",
         description: "Peaceful", rating: 3.5, votes: 2,
     };
     let mut expected = string("42");
     expected.extend(string("Alice"));
     expected.extend(string("Condo"));
     expected.extend(88u64.to_le_bytes());
-    for text in ["", "forest", "Peaceful"] {
+    for text in ["condo_lot", "forest", "Peaceful"] {
         expected.extend(string(text));
     }
     expected.extend(3.5f32.to_le_bytes());

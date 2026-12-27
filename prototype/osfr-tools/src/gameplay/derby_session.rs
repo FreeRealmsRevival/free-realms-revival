@@ -126,6 +126,7 @@ impl Gameplay {
         now_ms: u64,
         row: Option<i32>,
     ) -> io::Result<Outcome> {
+        self.remember_job_before(crate::derby_gateway::DEMO_DERBY_DRIVER_PROFILE);
         let mut out = self.derby_job(character)?;
         // Both callers stage this call, so a refusal here discards the job switch above.
         let derby = self
@@ -337,11 +338,12 @@ impl Gameplay {
         let Some(derby) = self.derby.as_mut() else {
             return Ok(out);
         };
+        let waited = derby.phase() == Some(crate::derby::DerbyPhase::Lobby);
         let removals = derby.cancel(inner)?;
         if removals.is_empty() {
             return Ok(out);
         }
-        let previous_job = derby.exit();
+        let previous_job = self.job_before_game.take().filter(|_| waited).or(derby.exit());
         out.replies = removals;
         self.leave_activity_job(previous_job, character.guid, &mut out)?;
         out.replies

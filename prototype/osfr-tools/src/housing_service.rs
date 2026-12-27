@@ -220,6 +220,9 @@ pub struct HousingLotDefinition {
     /// recorded. A deed names at most one lot (`HousingContent::validate`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub deed: Option<LotDeed>,
+    /// The client's own picture of this lot for the housing directory, without `_thumb.dds`.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub picture: String,
     /// P-housing (R): granted beside the starter on the first 127/23, once per character. The
     /// wiki lists the Wilds Farm as free and its tutorial quest ("Click the Wilds Farm option in
     /// your Houses Browser", client text 435268) expects it in the list already. Its deed is
@@ -542,7 +545,9 @@ pub enum Request {
     Invite {
         guest_guid: u64,
     },
-    DeclineInvite,
+    DeclineInvite {
+        house_guid: u64,
+    },
     /// 127/17: the owner's name for the house.
     SetName(String),
     /// 127/23: the client asks once per session whether it has a house to receive.
@@ -607,7 +612,7 @@ pub fn decode_request(inner: &[u8]) -> Result<Request, RequestError> {
         let guest_guid = crate::le::u64(body, 0).ok_or(RequestError::Truncated)?;
         return match count {
             0 if opcode == OP_INVITE => Ok(Request::Invite { guest_guid }),
-            0 => Ok(Request::DeclineInvite),
+            0 => Ok(Request::DeclineInvite { house_guid: guest_guid }),
             count => Err(RequestError::TrailingBytes { count }),
         };
     }
@@ -2022,7 +2027,7 @@ impl HousingService {
                 self.set_permission(actor_guid, house_guid, guest_guid, level)?;
                 Ok(ServiceOutcome { changed: true, ..ServiceOutcome::default() })
             }
-            Request::DeclineInvite => Ok(ServiceOutcome::default()),
+            Request::DeclineInvite { .. } => Ok(ServiceOutcome::default()),
             Request::SetName(name) => {
                 let house_guid = self.house_of(actor_guid)?;
                 // An empty name goes back to the property's own. Visitors' clients would read
@@ -2317,6 +2322,13 @@ impl HousingService {
             actors: Vec::new(),
             changed: false,
         })
+    }
+
+    /// The housing directory's picture of this kind of lot; empty when the content names none.
+    pub fn lot_picture(&self, property_id: i32) -> &str {
+        self.house_definitions
+            .get(&property_id)
+            .map_or("", |lot| &lot.picture)
     }
 
     /// Every lot of one owner this service holds, a visit's foreign copies included (127/14 for

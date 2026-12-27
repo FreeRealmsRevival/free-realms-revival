@@ -144,6 +144,8 @@ struct Owner {
     name: String,
     friend: bool,
     open: BTreeMap<u64, i32>,
+    /// The client's picture of each open house.
+    pictures: BTreeMap<u64, String>,
 }
 
 // One account read per request at most, and one strict save read per relevant offline owner.
@@ -184,9 +186,12 @@ fn resolve<'a>(
             Some(session) => session.gateway.gameplay()?.own_house_lots(),
             None => house_visits::offline_lots(me.gateway.gameplay()?, &options.state, guid, None)?,
         };
-        let open = lots.into_iter().filter(|lot| lot.owner_guid == guid && !lot.locked)
+        let open: BTreeMap<_, _> = lots.into_iter().filter(|lot| lot.owner_guid == guid && !lot.locked)
             .map(|lot| (lot.lot_guid, lot.property_id)).collect();
-        Some(Owner { account, name, friend, open })
+        let catalog = me.gateway.gameplay()?.visit_catalog()?;
+        let pictures = open.iter()
+            .map(|(&house, &property)| (house, catalog.lot_picture(property).to_owned())).collect();
+        Some(Owner { account, name, friend, open, pictures })
     }
 }
 
@@ -313,6 +318,7 @@ fn handle(
                 }
                 rows.push(DirectoryEntry {
                     house, owner: row.owner, owner_name: &owner.name, name: &row.name,
+                    picture: owner.pictures.get(&house).map_or("", String::as_str),
                     keywords: &row.keywords, description: &row.description,
                     rating: row.rating(), votes: row.votes.len() as i32,
                 });

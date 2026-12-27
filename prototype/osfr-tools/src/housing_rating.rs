@@ -289,6 +289,8 @@ pub struct DirectoryEntry<'a> {
     pub owner: u64,
     pub owner_name: &'a str,
     pub name: &'a str,
+    /// The browser loads `<picture>_thumb.dds` (HousingBrowser.gfx, `drawItem` and `setData`).
+    pub picture: &'a str,
     pub keywords: &'a str,
     pub description: &'a str,
     pub rating: f32,
@@ -349,7 +351,7 @@ pub fn encode_page(
         put_text(&mut out, row.owner_name)?;
         put_text(&mut out, row.name)?;
         out.extend_from_slice(&row.owner.to_le_bytes());
-        put_text(&mut out, "")?; // No trusted snapshot asset in the housing content.
+        put_text(&mut out, row.picture)?;
         put_text(&mut out, row.keywords)?;
         put_text(&mut out, row.description)?;
         out.extend_from_slice(&row.rating.to_le_bytes());

@@ -29,6 +29,7 @@
     ]
   },
   "client_evidence": [
+    "client: picture is the name before `_thumb.dds` in Images.txt; HousingBrowser.gfx loads `<name>_thumb.dds` for a directory row. Pairing by the lot's icon name; lot 18 (snowdays) shares the Snowhill picture and the Wilds Farm 34 the half lot (R).",
     "client: notes/Build Guides/Gameplay/Housing.md#Data-and-formats lists housing UI/placement resources; no client lot/zone/build-box table.",
     "client: working OSFR Client Resources/Images/Images.txt resolves each Legacy IconId to a named icon; the client does not link those icons to scenes.",
     "community-manifest: lab/references/osfr-asset-manifest/Assets_manifest.txt lists 24 hsg_emptylot scene names; it supplies no property association.",
@@ -44,6 +45,7 @@
       "zone_id": 1,
       "name_id": 6514,
       "icon_id": 33439,
+      "picture": "blackspore_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -98,6 +100,7 @@
       "zone_id": 2,
       "name_id": 5103265,
       "icon_id": 47733,
+      "picture": "yacht_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -150,6 +153,7 @@
       "zone_id": 3,
       "name_id": 69974,
       "icon_id": 33593,
+      "picture": "bogshore_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -204,6 +208,7 @@
       "zone_id": 4,
       "name_id": 69975,
       "icon_id": 33596,
+      "picture": "briarfalls_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -258,6 +263,7 @@
       "zone_id": 5,
       "name_id": 5184,
       "icon_id": 31260,
+      "picture": "briarwood_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -312,6 +318,7 @@
       "zone_id": 6,
       "name_id": 69971,
       "icon_id": 37055,
+      "picture": "briarwoodtowers_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -402,6 +409,7 @@
       "zone_id": 8,
       "name_id": 69965,
       "icon_id": 33638,
+      "picture": "shroudedgladestairs_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -454,6 +462,7 @@
       "zone_id": 9,
       "name_id": 69964,
       "icon_id": 33445,
+      "picture": "shroudedglade_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -508,6 +517,7 @@
       "zone_id": 10,
       "name_id": 8322,
       "icon_id": 33121,
+      "picture": "lonelyisland_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -562,6 +572,7 @@
       "zone_id": 14,
       "name_id": 8320,
       "icon_id": 32638,
+      "picture": "seaside_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -616,6 +627,7 @@
       "zone_id": 15,
       "name_id": 69977,
       "icon_id": 33969,
+      "picture": "snowhillbatcave_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -668,6 +680,7 @@
       "zone_id": 16,
       "name_id": 69973,
       "icon_id": 33599,
+      "picture": "crystalmines_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -722,6 +735,7 @@
       "zone_id": 17,
       "name_id": 17432,
       "icon_id": 39401,
+      "picture": "shroudedgloam_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -776,6 +790,7 @@
       "zone_id": 18,
       "name_id": 441205,
       "icon_id": 41068,
+      "picture": "snowhill_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -823,6 +838,7 @@
       "zone_id": 19,
       "name_id": 5185,
       "icon_id": 31266,
+      "picture": "snowhill_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -877,6 +893,7 @@
       "zone_id": 20,
       "name_id": 69976,
       "icon_id": 33617,
+      "picture": "valestream_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -931,6 +948,7 @@
       "zone_id": 21,
       "name_id": 69967,
       "icon_id": 33454,
+      "picture": "wugachug_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -985,6 +1003,7 @@
       "zone_id": 22,
       "name_id": 69966,
       "icon_id": 33439,
+      "picture": "blacksporeswamphouse_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -1073,6 +1092,7 @@
       "zone_id": 24,
       "name_id": 420151,
       "icon_id": 27226,
+      "picture": "apartment_home",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -1114,6 +1134,7 @@
       "zone_id": 25,
       "name_id": 296,
       "icon_id": 38460,
+      "picture": "condo_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -1169,6 +1190,7 @@
       "zone_id": 26,
       "name_id": 6290,
       "icon_id": 27229,
+      "picture": "largewilds_home",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -1224,6 +1246,7 @@
       "zone_id": 27,
       "name_id": 6289,
       "icon_id": 27232,
+      "picture": "smallwilds_home",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -1278,6 +1301,7 @@
       "zone_id": 28,
       "name_id": 6775,
       "icon_id": 34759,
+      "picture": "vipclub_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -1332,6 +1356,7 @@
       "zone_id": 29,
       "name_id": 404,
       "icon_id": 38416,
+      "picture": "snowhilllodge_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -1420,6 +1445,7 @@
       "zone_id": 31,
       "name_id": 394,
       "icon_id": 38153,
+      "picture": "sunstonevalley_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -1456,6 +1482,7 @@
       "zone_id": 32,
       "name_id": 33944,
       "icon_id": 39773,
+      "picture": "dwarfdam_lot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
@@ -1533,6 +1560,7 @@
       "zone_id": 34,
       "name_id": 5409,
       "icon_id": 35450,
+      "picture": "wilds_halflot",
       "max_fixtures": 9999,
       "max_landmarks": 0,
       "build_areas": [
