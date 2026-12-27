@@ -878,11 +878,8 @@
    "behaviour": {
     "use": "melee",
     "stance": {
-     "move": {
-      "route": {
-       "id": "to_seed"
-      }
-     }
+     "move": "route",
+     "id": "to_seed"
     },
     "reach": 2.5,
     "move_speed": 3.4,

@@ -149,7 +149,7 @@ kinds = {
              ])},
     # It has no eyes for players: it runs to Darkthorne.
     "nibbler": {"definition_id": 3540106, "name": "Gloam Hound", "name_id": name["nibbler"], "model_id": 177, "rank": "minion",
-                "behaviour": {"use": "melee", "stance": {"move": {"route": {"id": "to_seed"}}}, "reach": 2.5, "move_speed": 3.4,
+                "behaviour": {"use": "melee", "stance": {"move": "route", "id": "to_seed"}, "reach": 2.5, "move_speed": 3.4,
                               "notice": 60, "chase_limit": 200, "rules": []}},
     "minute": {"definition_id": 3540124, "name": "Splinter of the Seal", "name_id": name["minute"], "model_id": 3935, "side": "ally",
                "rank": "object", "nameplate": "normal", "scale": 0.3, "overhead_effect_id": 5486,
