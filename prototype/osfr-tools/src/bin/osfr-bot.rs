@@ -12,6 +12,10 @@
 //!   group-join [ms]             wait for such an invitation and accept it (40/4)
 //!   battle <guid>               click a battle's starter or door (26/8), press Go on its card (41/108)
 //!   battle-join [ms]            wait for a battle invitation (41/102) and accept it (41/103)
+//!   fight <x> <y> <z> <m> <ms> [text] [guid]  keep a post: go for the enemies that move within <m> of it and hit
+//!                               them, for <ms> or until a message holds the number of that text; <guid> comes last
+//!   use <guid> <x> <y> <z>      walk there and click it (after a zone change, `move` first says where it stands)
+//!   load-time <ms>              how long this player looks at a loading screen (0 at the start)
 //!   loaded                      a new zone is loaded: 13 ready, 10 loaded
 //!   raw <hex>                   send an arbitrary tunnelled (outer 5) inner message
 //!   expect <family> [sub] [ms]  wait for a server message; fails after the timeout
@@ -32,7 +36,7 @@ use osfr_tools::{
     soe_send::{ReliableSender, SenderConfig},
 };
 use std::{
-    collections::VecDeque,
+    collections::{BTreeMap, VecDeque},
     fs,
     io::{Read, Write},
     net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, TcpStream, UdpSocket},
@@ -43,6 +47,9 @@ use std::{
 const MAX_MESSAGE: usize = 16 * 1024 * 1024;
 const DEFAULT_VERSION: &str = "1.910.1.530630";
 const KEEPALIVE: Duration = Duration::from_secs(10);
+/// A bot's walk: this far in every turn, eight metres a second.
+const TURN: Duration = Duration::from_millis(200);
+const WALK_M: f32 = 1.6;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Step {
@@ -57,6 +64,9 @@ pub enum Step {
     GroupJoin(Option<u64>),
     Battle(u64),
     BattleJoin(Option<u64>),
+    Fight { post: [f32; 3], radius: f32, ms: u64, text: Option<i32>, last: u64 },
+    Use(u64, [f32; 3]),
+    LoadTime(u64),
     Loaded,
     Raw(Vec<u8>),
     Expect {
@@ -112,6 +122,18 @@ pub fn parse_step(line: &str) -> Result<Option<Step>, String> {
         "battle-join" if args.len() <= 1 => {
             Step::BattleJoin(args.first().map(|a| num(a).map(|v| v as u64)).transpose()?)
         }
+        "fight" if (5..=7).contains(&args.len()) => Step::Fight {
+            post: [num(args[0])? as f32, num(args[1])? as f32, num(args[2])? as f32],
+            radius: num(args[3])? as f32,
+            ms: num(args[4])? as u64,
+            text: args.get(5).map(|a| num(a).map(|v| v as i32)).transpose()?,
+            last: args.get(6).map_or(Ok(0), |g| g.parse().map_err(|_| format!("`{line}`: bad guid")))?,
+        },
+        "use" if args.len() == 4 => Step::Use(
+            args[0].parse().map_err(|_| format!("`{line}`: bad guid"))?,
+            [num(args[1])? as f32, num(args[2])? as f32, num(args[3])? as f32],
+        ),
+        "load-time" if args.len() == 1 => Step::LoadTime(num(args[0])? as u64),
         "loaded" if args.is_empty() => Step::Loaded,
         "group-join" if args.len() <= 1 => {
             Step::GroupJoin(args.first().map(|a| num(a).map(|v| v as u64)).transpose()?)
@@ -185,6 +207,34 @@ pub fn ability_request(slot: i32, guid: u64) -> Vec<u8> {
     out.extend(0i32.to_le_bytes()); // target type: entity
     out.extend(guid.to_le_bytes());
     out
+}
+
+/// The actors of a battle's file: their numbers begin like this.
+const FIGHT_ACTORS: u64 = 0x4647;
+
+/// What a message says of where a battle's enemies are: one moved (125), or is gone (35/3) or beaten (35/35).
+fn enemy_news(message: &[u8]) -> Option<(u64, Option<[f32; 3]>)> {
+    let guid = |at: usize| Some(u64::from_le_bytes(message.get(at..at + 8)?.try_into().ok()?));
+    let word = |at: usize| Some(<[u8; 4]>::try_from(message.get(at..at + 4)?).ok()?);
+    let news = match message {
+        [125, 0, ..] => {
+            let axis = |i: usize| word(10 + 4 * i).map(f32::from_le_bytes);
+            (guid(2)?, Some([axis(0)?, axis(1)?, axis(2)?]))
+        }
+        [35, 0, 3, 0, ..] => (guid(6)?, None),
+        [35, 0, 35, 0, ..] if i32::from_le_bytes(word(25)?) <= 0 => (guid(12)?, None),
+        _ => return None,
+    };
+    (news.0 >> 48 == FIGHT_ACTORS).then_some(news)
+}
+
+fn apart(a: [f32; 3], b: [f32; 3]) -> f32 {
+    (a[0] - b[0]).hypot(a[2] - b[2])
+}
+
+/// The client's click on somebody or something (26/8).
+fn click(guid: u64) -> Vec<u8> {
+    [&[26, 0, 8, 0][..], &guid.to_le_bytes(), &[0]].concat()
 }
 
 /// The client's 40/1 from its social window: an empty inviter, the other's first and last name, six dwords.
@@ -360,8 +410,13 @@ pub struct Bot {
     /// Print nothing.
     pub silent: bool,
     /// Set by ClientBeginZoning (31); the gateway waits for ready/loaded again.
-    rezone: bool,
+    /// When the loading screen of a zone change is over.
+    rezone: Option<Instant>,
+    pub load_time: Duration,
     in_world: bool,
+    at: [f32; 3],
+    /// Where the enemies of the battle were last seen.
+    enemies: BTreeMap<u64, [f32; 3]>,
     login_crypto: Option<(login::Rc4, login::Rc4)>,
     #[cfg(test)]
     drop_marker: Option<Vec<u8>>,
@@ -481,7 +536,10 @@ impl Bot {
             tap: None,
             tapped_bytes: 0,
             silent,
-            rezone: false,
+            rezone: None,
+            load_time: Duration::ZERO,
+            at: [0.0; 3],
+            enemies: BTreeMap::new(),
             in_world: false,
             login_crypto: key
                 .map(|key| {
@@ -662,8 +720,19 @@ impl Bot {
                                     _ => format!("/{} ({s:#06x})", s & 0xff),
                                 });
                                 self.log(&format!("<- {family}{label} len={}", inner.len()));
+                                if let Some(text) = chat::system_text(&inner) {
+                                    self.log(&format!("server: {text}"));
+                                }
                             }
-                            self.rezone |= family == 31 && self.in_world;
+                            if family == 31 && self.in_world {
+                                self.rezone = Some(Instant::now() + self.load_time);
+                                self.enemies.clear();
+                            }
+                            match enemy_news(&inner) {
+                                Some((guid, Some(at))) => { self.enemies.insert(guid, at); }
+                                Some((guid, None)) => { self.enemies.remove(&guid); }
+                                None => {}
+                            }
                             if let Some(tap) = &mut self.tap {
                                 self.tapped_bytes += inner.len();
                                 if tap.len() >= MAX_TAP.0 || self.tapped_bytes > MAX_TAP.1 {
@@ -684,7 +753,7 @@ impl Bot {
         for (opcode, sequence) in self.acks.take(Instant::now()) {
             self.send_raw(opcode, &sequence.to_be_bytes())?;
         }
-        if std::mem::take(&mut self.rezone) {
+        if self.rezone.take_if(|due| Instant::now() >= *due).is_some() {
             // Re-enter the world like the native client after a zone change.
             // Queued directly: send_message would clear the inbox mid-wait.
             for (opcode, what) in [(13u16, "ready (13)"), (10, "loaded (10)")] {
@@ -814,6 +883,7 @@ impl Bot {
             }
             Step::Wait(ms) => self.pump(Duration::from_millis(*ms))?,
             Step::Move(position, direction) => {
+                self.at = *position;
                 let message = wrap(&move_request(self.config.guid, *position, *direction));
                 self.send_message(&message, &format!("move {position:?}"))?;
             }
@@ -837,8 +907,7 @@ impl Bot {
                 self.send_message(&wrap(&answer), "group accept")?;
             }
             Step::Battle(guid) => {
-                let click = [&[26, 0, 8, 0][..], &guid.to_le_bytes(), &[0]].concat();
-                self.send_message(&wrap(&click), &format!("click {guid}"))?;
+                self.send_message(&wrap(&click(*guid)), &format!("click {guid}"))?;
                 let timeout = Duration::from_millis(self.config.expect_timeout_ms);
                 let card = self
                     .wait_for(timeout, |m| matches_family(m, 41, Some(114)))
@@ -854,6 +923,14 @@ impl Bot {
                 let answer = Reply { encounter: 0, run: 0, character: self.config.guid, accept: true };
                 self.send_message(&wrap(&encode_reply(&answer)), "battle accept")?;
             }
+            Step::Fight { post, radius, ms, text, last } => self.fight(*post, *radius, *ms, *text, *last)?,
+            Step::Use(guid, at) => {
+                while self.walk(*at, 1.5)? {
+                    self.pump(TURN)?;
+                }
+                self.send_message(&wrap(&click(*guid)), &format!("click {guid}"))?;
+            }
+            Step::LoadTime(ms) => self.load_time = Duration::from_millis(*ms),
             Step::Loaded => {
                 self.send_message(&wrap(&13u16.to_le_bytes()), "ready (13)")?;
                 self.pump(Duration::from_millis(200))?;
@@ -883,6 +960,47 @@ impl Bot {
             Step::Quit => return Ok(false),
         }
         Ok(true)
+    }
+
+    /// One step towards `to`, until it is `reach` away. Whether there is more to go.
+    fn walk(&mut self, to: [f32; 3], reach: f32) -> Result<bool, String> {
+        let left = apart(self.at, to);
+        if left <= reach {
+            return Ok(false);
+        }
+        let part = (WALK_M / left).min(1.0);
+        let turn = [(to[0] - self.at[0]) / left, 0.0, (to[2] - self.at[2]) / left];
+        self.at = std::array::from_fn(|i| self.at[i] + (to[i] - self.at[i]) * part);
+        self.send_message(&wrap(&move_request(self.config.guid, self.at, turn)), "step")?;
+        Ok(left - WALK_M > reach)
+    }
+
+    fn fight(&mut self, post: [f32; 3], radius: f32, ms: u64, text: Option<i32>, last: u64) -> Result<(), String> {
+        let (end, mut turn) = (Instant::now() + Duration::from_millis(ms), 0_i32);
+        while Instant::now() < end {
+            let heard = |m: &Vec<u8>| text.is_some_and(|id| m.windows(4).any(|w| w == id.to_le_bytes()));
+            if self.inbox.iter().any(heard) {
+                self.log(&format!("ok fight: heard {}", text.unwrap_or_default()));
+                return Ok(());
+            }
+            let near = self.enemies.iter().filter(|(_, at)| apart(post, **at) <= radius)
+                .map(|(guid, at)| (*guid, *at))
+                .min_by(|a, b| (a.0 == last).cmp(&(b.0 == last)).then(apart(self.at, a.1).total_cmp(&apart(self.at, b.1))));
+            self.inbox.clear();
+            match near {
+                Some((guid, at)) => {
+                    self.walk(at, 2.0)?;
+                    if apart(self.at, at) < 3.5 && turn % 3 == 0 {
+                        self.send_message(&wrap(&ability_request((turn / 3) % 4, guid)), "hit")?;
+                    }
+                }
+                None => { self.walk(post, 0.5)?; }
+            }
+            turn += 1;
+            self.pump(TURN)?;
+        }
+        self.log("fight: the time is up");
+        Ok(())
     }
 
     pub fn disconnect(&mut self) {
@@ -1539,6 +1657,15 @@ mod handshake_tests {
         assert_eq!(parse_step("battle 77"), Ok(Some(Step::Battle(77))));
         assert_eq!(parse_step("battle-join 500"), Ok(Some(Step::BattleJoin(Some(500)))));
         assert!(parse_step("group-invite 2").is_err() && parse_step("battle Bo").is_err());
+        let fight = Step::Fight { post: [1.0, 2.0, 3.0], radius: 9.0, ms: 500, text: Some(7), last: 0 };
+        assert_eq!(parse_step("fight 1 2 3 9 500 7"), Ok(Some(fight)));
+        assert_eq!(parse_step("use 5 1 2 3"), Ok(Some(Step::Use(5, [1.0, 2.0, 3.0]))));
+        assert!(parse_step("fight 1 2 3").is_err());
+        let enemy = FIGHT_ACTORS << 48 | 3;
+        let step = move_request(enemy, [1.0, 2.0, 3.0], [0.0; 3]);
+        assert_eq!(enemy_news(&step), Some((enemy, Some([1.0, 2.0, 3.0]))));
+        assert_eq!(enemy_news(&move_request(7, [1.0; 3], [0.0; 3])), None, "a player");
+        assert!(enemy_news(&step[..12]).is_none());
         let card = [41, 0, 114, 0, 1, 2, 3, 4, 5, 6, 7, 8, 99];
         assert_eq!(battle_go(&card).unwrap(), [41, 0, 108, 0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 0, 0, 0, 0, 0]);
         assert!(battle_go(&card[..9]).is_none());
