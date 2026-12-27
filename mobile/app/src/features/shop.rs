@@ -286,9 +286,8 @@ impl Shop {
             }
             let wide = ((row.size().x - NUMBER) / steps.len() as f32).min(56.0);
             for (i, (label, step)) in steps.into_iter().enumerate() {
-                if ui.button(row.left(wide), label) {
-                    self.count = (i64::from(self.count) + step).min(i64::from(most)).max(1) as u32;
-                }
+                let times = ui.repeating(row.left(wide), label);
+                self.count = (i64::from(self.count) + step * i64::from(times)).min(i64::from(most)).max(1) as u32;
                 if i == 0 {
                     ui.line(row.left(NUMBER), Face::Bold, 15.0, WHITE, &self.count.to_string(), 0.5);
                 }

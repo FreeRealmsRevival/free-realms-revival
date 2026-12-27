@@ -53,6 +53,8 @@ struct Contact {
     used: bool,
     /// It came down in this frame.
     new: bool,
+    /// How long it has been held on a button that repeats, in seconds.
+    held: f32,
     /// The button of a bar that it came down on.
     spot: Option<Spot>,
     /// The layer of the panel it came down on, see [`Ui::layer`]. What lies under that does not get it.
@@ -179,7 +181,7 @@ impl Memory {
                 self.contacts.retain(|c| c.id != id || c.up);
                 let under = self.panels.iter().filter(|(_, panel)| panel.holds(at)).map(|(layer, _)| *layer);
                 let layer = under.max().unwrap_or(0);
-                self.contacts.push(Contact { id, start: at, at, by: Vec2::ZERO, moved: false, up: false, used: false, new: true, spot: None, layer });
+                self.contacts.push(Contact { id, start: at, at, by: Vec2::ZERO, moved: false, up: false, used: false, new: true, held: 0.0, spot: None, layer });
                 // Who touches something else has done writing. A button keeps the keyboard: its screen knows
                 // what comes next, and a line that is not drawn any more is closed below.
                 if !self.labels.iter().any(|label| label.rect.holds(at)) {
@@ -232,6 +234,23 @@ impl Memory {
             }
             contact.used |= contact.spot != Some(spot);
         }
+    }
+
+    /// How often a button that is held counts again in this frame: slowly at first, then faster. Its finger does
+    /// not count once more when it lifts.
+    fn repeats(&mut self, layer: u32, rect: Rect, dt: f32) -> u32 {
+        /// (R) So long it may still be a tap.
+        const FIRST_S: f32 = 0.45;
+        let total = |held: f32| {
+            let past = held - FIRST_S;
+            if past < 0.0 { 0 } else { 1 + (past * 8.0 + past * past * 5.0) as u32 }
+        };
+        let Some(contact) = self.fingers(layer, rect).find(|c| !c.up && !c.moved && rect.holds(c.at)) else { return 0 };
+        let before = total(contact.held);
+        contact.held += dt;
+        let more = total(contact.held) - before;
+        contact.used |= more > 0;
+        more
     }
 
     /// Where panels and small things at the edges stand.
@@ -1005,6 +1024,13 @@ impl<'a> Ui<'a> {
         self.button_if(true, rect, label)
     }
 
+    /// A button that goes on while it is held, such as "+" beside a number: how often it counts in this frame.
+    pub fn repeating(&mut self, rect: Rect, label: &str) -> u32 {
+        let tapped = self.button(rect, label);
+        let shown = self.visible(rect);
+        u32::from(tapped) + self.memory.repeats(self.layer, shown, self.dt)
+    }
+
     /// A button that may not be pressed now.
     pub fn button_if(&mut self, on: bool, rect: Rect, label: &str) -> bool {
         let look = if self.layer == 0 { Plate::Blue } else { Plate::Quiet };
@@ -1366,6 +1392,23 @@ mod tests {
             memory.keep_to(0, place, then);
             assert_eq!(memory.fingers(0, place).any(|contact| contact.up && !contact.used), pressed);
         }
+    }
+
+    #[test]
+    fn a_held_button_counts_on_and_not_again_when_it_is_let_go() {
+        let place = Rect::new(Vec2::ZERO, Vec2::splat(44.0));
+        let touch = |phase| (false, vec![Touch { id: 1, phase, at: Vec2::splat(20.0) }]);
+        let mut memory = Memory::default();
+        let mut hold = |frames: usize| {
+            memory.begin(touch(Phase::Down));
+            let counted: u32 = (0..frames).map(|_| memory.repeats(0, place, 0.05)).sum();
+            memory.begin(touch(Phase::Up));
+            let taps = memory.fingers(0, place).filter(|c| c.up && !c.used).count();
+            (counted, taps, memory.repeats(0, place, 0.05))
+        };
+        assert_eq!(hold(6), (0, 1, 0));
+        let (counted, taps, after) = hold(50);
+        assert!((30..45).contains(&counted) && (taps, after) == (0, 0), "{counted} {taps} {after}");
     }
 
     #[test]

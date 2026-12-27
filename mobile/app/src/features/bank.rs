@@ -79,10 +79,9 @@ impl Feature for Bank {
             if most > 1 {
                 let mut row = side.bottom(ROW);
                 side.bottom(GAP);
-                for (label, count) in [("-", self.count - 1), ("+", self.count + 1), ("All", most)] {
-                    if ui.button(row.left(ROW), label) {
-                        self.count = count.min(most).max(1);
-                    }
+                for (label, step) in [("-", -1), ("+", 1), ("All", i64::from(most))] {
+                    let times = ui.repeating(row.left(ROW), label);
+                    self.count = (i64::from(self.count) + step * i64::from(times)).min(i64::from(most)).max(1) as u32;
                     row.left(4.0);
                 }
                 ui.text(row, FAINT, &format!("{} of {most}", self.count));
