@@ -14,7 +14,7 @@ const SKULLZ_GEAR: u32 = 3_020_035;
 const SCRAP: u32 = 3_020_037;
 const GRAVE: u32 = 3_020_042;
 const DRAKE: u32 = 1_415_905;
-pub(super) const HAMMERING: u32 = 3_020_039;
+pub(crate) const HAMMERING: u32 = 3_020_039;
 const GUARD: u32 = 1_415_906;
 
 pub(super) const ROUTES: &[(u32, &[u32])] = &[

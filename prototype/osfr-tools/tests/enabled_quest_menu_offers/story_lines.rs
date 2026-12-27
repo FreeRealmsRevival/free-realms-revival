@@ -2,6 +2,7 @@
 //! of Sunstone Valley from Dorn's first request to the rescue, then the Seaside line from the
 //! Captain's first errand to the report on the Kraken, and the Wugachug line. Each is played in order.
 use super::*;
+use battles::world_hunts;
 use npc_quest_chain::{counts, send};
 use osfr_tools::encounter::{EncounterPhase, director::{self, entrances::Table, fight::{Fight, GoalKind, Side}}};
 use std::sync::LazyLock;
