@@ -281,6 +281,21 @@ impl Stamp {
     }
 }
 
+/// Servers up to 0.7.3 indent the account file and open at most 1 MiB of it. The last file of
+/// such a server stays beside the new one, for a host who goes back a version.
+fn keep_older(path: &Path) -> io::Result<()> {
+    let mut start = [0; 2];
+    match File::open(path).and_then(|mut file| file.read_exact(&mut start)) {
+        Ok(()) if start == *b"{\n" => {}
+        // None yet, already the present form, or cut off: the save itself decides about those.
+        _ => return Ok(()),
+    }
+    let copy = path.with_extension("older.new");
+    std::fs::copy(path, &copy)?;
+    std::fs::OpenOptions::new().write(true).open(&copy)?.sync_all()?;
+    std::fs::rename(copy, path.with_extension("older.json"))
+}
+
 impl AccountStore {
     pub fn new() -> Self {
         Self {
@@ -669,6 +684,7 @@ impl AccountStore {
         if bytes.len() > MAX_FILE_BYTES {
             return Err(invalid_data("account store exceeds 32 MiB"));
         }
+        keep_older(path)?;
         character_store::replace_bytes(path, &bytes)
     }
 
@@ -1052,6 +1068,40 @@ mod tests {
         assert_eq!(role(), Some(AccountRole::Player));
         std::fs::remove_file(&path).unwrap();
         assert!(AccountStore::load_shared(&path).is_err(), "a missing store is no old copy");
+    }
+
+    #[test]
+    fn the_last_file_of_an_older_server_stays_beside_the_new_one() {
+        let path =
+            std::env::temp_dir().join(format!("osfr-older-{}.accounts.json", std::process::id()));
+        let older = path.with_extension("older.json");
+        let mut store = AccountStore::new();
+        let written_by_older = |store: &AccountStore| {
+            let document = Document { schema_version: SCHEMA_VERSION, store: store.data.clone() };
+            serde_json::to_vec_pretty(&document).unwrap()
+        };
+        let add = |store: &mut AccountStore, hash| {
+            store
+                .create_account([hash; 32], AccountFlags::default(), SlotPolicy { max_characters: 1 })
+                .unwrap();
+        };
+        let first = written_by_older(&store);
+        std::fs::write(&path, &first).unwrap();
+        for hash in 1..3 {
+            add(&mut store, hash);
+            store.save(&path).unwrap();
+            assert_eq!(std::fs::read(&older).unwrap(), first, "later saves leave it alone");
+        }
+        // Back to the older server, and forward again: its newer file counts.
+        let second = written_by_older(&store);
+        std::fs::write(&path, &second).unwrap();
+        add(&mut store, 3);
+        store.save(&path).unwrap();
+        assert_eq!(std::fs::read(&older).unwrap(), second);
+        assert_eq!(AccountStore::load(&path).unwrap(), store);
+        for file in [path, older] {
+            std::fs::remove_file(file).unwrap();
+        }
     }
 
     #[test]
