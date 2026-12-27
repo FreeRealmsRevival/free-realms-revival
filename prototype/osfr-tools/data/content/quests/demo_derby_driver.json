@@ -2046,11 +2046,47 @@
       "id": 3060020,
       "title_string_id": 403465,
       "giver_npc_id": 9000000354,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
+      "prerequisite_quest_ids": [
+        3060019
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 394092,
+          "npc_id": 9000000094,
+          "dialogue_string_id": 395764,
+          "lines": [
+            {
+              "text_id": 395764
+            },
+            {
+              "text_id": 395768
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 394092; he says 395764 and then 395768."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 395770,
+          "npc_id": 9000000354,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 395770."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 5,
           "items": [],
           "job_xp": {
             "49": 175
@@ -2059,6 +2095,10 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 175 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/demo-derby-driver.json, record 3060020)"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No source gives this quest's reward; it pays the usual few coins of the live client-only quests."
             }
           ]
         }
@@ -2077,23 +2117,19 @@
           "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
+          "kind": "client",
+          "evidence": "Global.Text 393390, 393350 and 393430: offer, summary and ending."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) After Turf Tussle (3060019), whose texts stand directly before these. The small check-up game (394093) left no rules; the talk is the check-up."
         }
       ],
-      "enabled": false
+      "enabled": true,
+      "job": 49,
+      "intro_text_string_id": 393390,
+      "description_string_id": 393350,
+      "end_text_string_id": 393430
     },
     {
       "id": 3060021,

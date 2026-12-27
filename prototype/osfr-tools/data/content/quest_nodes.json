@@ -9418,6 +9418,114 @@
         "name_id": "Global.Text 440011.",
         "drop_table": "(R) Personal quest interaction; no inventory drop."
       }
+    },
+    {
+      "key": "quest-stack-of-fliers",
+      "name": "Stack of Fliers",
+      "name_id": 407085,
+      "model_id": 585,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "model_id": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "scale": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "composite_effect_id": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "interact_range": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "cursor_id": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "hide_nameplate": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "placement_y_offset": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "name": "Global.Text 407085.",
+        "name_id": "Global.Text 407085.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-prankster-lika",
+      "name": "Lika",
+      "name_id": 407381,
+      "model_id": 190,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "model_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "scale": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "composite_effect_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "interact_range": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "cursor_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "hide_nameplate": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "placement_y_offset": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "name": "Global.Text 407381.",
+        "name_id": "Global.Text 407381.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-prankster-kronk",
+      "name": "Kronk",
+      "name_id": 407383,
+      "model_id": 189,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "model_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "scale": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "composite_effect_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "interact_range": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "cursor_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "hide_nameplate": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "placement_y_offset": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "name": "Global.Text 407383.",
+        "name_id": "Global.Text 407383.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-prankster-grick",
+      "name": "Grick",
+      "name_id": 407343,
+      "model_id": 4,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "model_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "scale": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "composite_effect_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "interact_range": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "cursor_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "hide_nameplate": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "placement_y_offset": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "name": "Global.Text 407343.",
+        "name_id": "Global.Text 407343.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
     }
   ],
   "pools": [
@@ -14764,6 +14872,66 @@
         "zone_definition_id": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
         "node_type": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
         "max_active_nodes": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-stack-of-fliers",
+      "node_type": "quest-stack-of-fliers",
+      "zone_definition_id": 1,
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "zone_definition_id": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "node_type": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "max_active_nodes": "(R) Quest 3140014: the fliers beside the coach's bench.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-prankster-lika",
+      "node_type": "quest-prankster-lika",
+      "zone_definition_id": 1,
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "zone_definition_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "node_type": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "max_active_nodes": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-prankster-kronk",
+      "node_type": "quest-prankster-kronk",
+      "zone_definition_id": 1,
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "zone_definition_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "node_type": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "max_active_nodes": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-prankster-grick",
+      "node_type": "quest-prankster-grick",
+      "zone_definition_id": 1,
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "zone_definition_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "node_type": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
+        "max_active_nodes": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only.",
         "respawn_seconds": "(R) As the other personal quest nodes."
       }
     }
@@ -35412,6 +35580,74 @@
         "position": "(R) By the Skullz Fuel Stations of the Boneyard; the spot is chosen.",
         "heading": "(R) Chosen.",
         "zone_definition_id": "(R) Quest 3020042: a Skullz tag in the Drake Boneyard, drawn for the player who looks for them. The client has no tag of its own; this is its Skullz wall hanging."
+      }
+    },
+    {
+      "id": 101383,
+      "pool_key": "quest-stack-of-fliers",
+      "zone_definition_id": 1,
+      "position": [
+        -124,
+        11.8,
+        447.8
+      ],
+      "heading": 0.4,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Beside the bench at Coach Eddie's; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3140014: the fliers beside the coach's bench."
+      }
+    },
+    {
+      "id": 101384,
+      "pool_key": "quest-prankster-lika",
+      "zone_definition_id": 1,
+      "position": [
+        -1348,
+        -36.6,
+        -596
+      ],
+      "heading": 2.6,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Among the Cheetahs' training cones; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only."
+      }
+    },
+    {
+      "id": 101385,
+      "pool_key": "quest-prankster-kronk",
+      "zone_definition_id": 1,
+      "position": [
+        -1356,
+        -36.7,
+        -593
+      ],
+      "heading": 1.6,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Among the Cheetahs' training cones; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only."
+      }
+    },
+    {
+      "id": 101386,
+      "pool_key": "quest-prankster-grick",
+      "zone_definition_id": 1,
+      "position": [
+        -1347,
+        -36.35,
+        -586
+      ],
+      "heading": 3.6,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Among the Cheetahs' training cones; the spot is chosen.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3140027: a robgoblin prankster in the Cheetahs' camp, drawn for the player who carries the ants. Body by name only."
       }
     }
   ]

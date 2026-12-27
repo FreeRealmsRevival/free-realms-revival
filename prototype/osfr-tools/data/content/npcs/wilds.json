@@ -10710,6 +10710,42 @@
               "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
             }
           ]
+        },
+        {
+          "quest_id": 3140014,
+          "title": "Soccer Star: Mascot Madness",
+          "title_string_id": 407413,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 402601, 407413: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3140027,
+          "title": "Soccer Star: Ants In The Pants",
+          "title_string_id": 407416,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 402613, 407416: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3140028,
+          "title": "Soccer Star: Robgoblin Troublemakers",
+          "title_string_id": 407418,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 402621, 407418: this offer."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
@@ -10734,7 +10770,10 @@
         3140024,
         3140026,
         3140029,
-        3140030
+        3140030,
+        3140014,
+        3140027,
+        3140028
       ],
       "quests_given_text": [
         "The Soccer Star line from Meeting The Team on: Soccer Star: The Perfect Mascot, Soccer Star: Achieve Level 2, Soccer Star: Slowing The Snowspurs, Soccer Star: Goal Stopper, Soccer Star: Power Game, Soccer Star: Achieve Level 5, Soccer Star: Briarwood's Fancy Feet, Soccer Star: Mascot Madness, Soccer Star: Achieve Level 8, Soccer Star: Cheetahs Double Challenge, Soccer Star: Missing Soccer Balls, Soccer Star: Mud Hopping, Soccer Star: Achieve Level 10, Soccer Star: Black Widows' Rematch, Soccer Star: Trophy Detective, Soccer Star: Returning The Trophy, Soccer Star: Achieve Level 13, Soccer Star: Making The Finals, Soccer Star: Twinkle Toes, Soccer Star: Achieve Level 15, Soccer Star: Ants In The Pants, Soccer Star: Robgoblin Troublemakers, Soccer Star: Achieve Level 19, Soccer Star: Tournament Champion."
@@ -24696,6 +24735,18 @@
               "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
             }
           ]
+        },
+        {
+          "quest_id": 3060020,
+          "title": "Demo Derby: Dizzy Driver",
+          "title_string_id": 403465,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 393390, 403465: this offer."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
@@ -24703,7 +24754,8 @@
         3060018,
         3060019,
         3060023,
-        3060046
+        3060046,
+        3060020
       ],
       "quests_given_text": [
         "Demo Derby: Wear and Tear, Demo Derby: Getting Scrappy, Demo Derby: Taking on the Tank, Demo Derby: Dizzy Driver (inferred)."
