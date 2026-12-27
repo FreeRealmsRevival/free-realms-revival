@@ -93,7 +93,7 @@
           }
         ]
       },
-      "max_health": 4000
+      "max_health": 25000
     },
     "necronomicus_risen": {
       "definition_id": 1415202,
@@ -184,7 +184,7 @@
           }
         ]
       },
-      "max_health": 6000
+      "max_health": 42000
     },
     "necrowart_zombie": {
       "definition_id": 1415203,

@@ -61,6 +61,7 @@
       "name_id": 441706,
       "model_id": 200,
       "rank": "boss",
+      "max_health": 36000,
       "boss": true,
       "nameplate": "normal",
       "scale": 1.4,
