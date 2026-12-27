@@ -31,6 +31,8 @@
 
 #[path = "common/style_card_fixture.rs"]
 mod style_card_fixture;
+#[path = "enabled_quest_menu_offers/packs.rs"]
+mod packs;
 #[path = "enabled_quest_menu_offers/sunstone.rs"]
 mod sunstone;
 #[path = "enabled_quest_menu_offers/derby.rs"]
@@ -1141,7 +1143,7 @@ fn play_route(
     let shipped = shipped();
     let id = quest.id;
     // As on a fresh login, equip and scale the combatant before the first Go.
-    if battles::route(id).is_some() || quest.objectives.iter().any(|o| o["kind"] == "defeat" || o["kind"] == "use_item") {
+    if battles::route(id).is_some() || packs::OURS.contains(&id) || quest.objectives.iter().any(|o| o["kind"] == "defeat" || o["kind"] == "use_item") {
         client.game.initialize_world(&client.at, client.now).unwrap();
     }
     client.walk(giver, Some(id)).unwrap_or_else(|error| panic!("quest {id}: {error}"));
@@ -1157,6 +1159,10 @@ fn play_route(
     let mut conversation_end = None;
     let mut fights = battles::route(id).map(|ids| ids.iter());
     for (i, objective) in quest.objectives.iter().enumerate() {
+        if let Some(battle) = packs::battle(quest, objective) {
+            client.story_battle(quest, i, battle);
+            continue;
+        }
         if objective["kind"] == "enter_fight" {
             // The very next objective is fought inside this same entry.
             let next = &quest.objectives[i + 1];
@@ -1522,8 +1528,9 @@ fn play_route(
             };
             for line in objective["lines"].as_array().unwrap() {
                 if let Some(choices) = line["choices"].as_array().filter(|c| !c.is_empty()) {
-                    let (index, choice) = choices.iter().enumerate()
-                        .find(|(_, c)| c["retry"] != true).expect("advancing answer");
+                    let advancing: Vec<_> = choices.iter().enumerate().filter(|(_, c)| c["retry"] != true).collect();
+                    assert!(!advancing.is_empty(), "advancing answer");
+                    let (index, choice) = advancing[packs::answer(id, advancing.len())];
                     answer(index as i32 + 1);
                     for _ in choice["then"].as_array().into_iter().flatten() {
                         answer(1);

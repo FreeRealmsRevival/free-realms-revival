@@ -1,0 +1,290 @@
+{
+ "schema_version": 1,
+ "id": 3530002,
+ "kind": "battle",
+ "title_id": 7485016,
+ "description_id": 7485017,
+ "icon_id": 674,
+ "difficulty": 2,
+ "entry": {
+  "min_combat_level": 0,
+  "quest_ids": [
+   4120012
+  ],
+  "starter": {
+   "definition": "shush",
+   "at": [
+    28,
+    -34.4,
+    2800
+   ],
+   "roam": 0
+  }
+ },
+ "place": {
+  "zone": 1247,
+  "arena": "bw_random_encounter_03",
+  "arrive": [
+   140.78,
+   0.74,
+   140.22
+  ],
+  "exit_door": [
+   139.73,
+   1.09,
+   148.3
+  ]
+ },
+ "rules": {
+  "knockouts": 10,
+  "group_max": 4,
+  "time_limit_s": 0,
+  "retry": true,
+  "score": {
+   "per_enemy": 300,
+   "per_knockout_left": 25000,
+   "knockout_penalty": 5000,
+   "quick_value": 100000,
+   "quick_loss_per_s": 500
+  },
+  "alone_damage_percent": 22
+ },
+ "kinds": {
+  "shush": {
+   "definition_id": 3530201,
+   "name": "The Shush",
+   "name_id": 7480020,
+   "model_id": 5,
+   "rank": "boss",
+   "boss": true,
+   "max_health": 9000,
+   "behaviour": {
+    "notice": 60,
+    "chase_limit": 60,
+    "move_speed": 4.5,
+    "stance": {
+     "move": "chase",
+     "attack": "melee"
+    },
+    "rules": [
+     {
+      "id": "hello",
+      "when": {
+       "spawned": {
+        "after_ms": 600
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7485010,
+         "how": "bubble"
+        }
+       }
+      ]
+     },
+     {
+      "id": "shush",
+      "when": {
+       "every": {
+        "ms": 12000,
+        "first_ms": 7000
+       }
+      },
+      "if": [
+       {
+        "target_within": 14
+       }
+      ],
+      "do": [
+       {
+        "telegraph": {
+         "say": {
+          "text_id": 7485011,
+          "how": "red"
+         },
+         "ms": 1900,
+         "attack": "half_shush"
+        }
+       }
+      ]
+     },
+     {
+      "id": "echo",
+      "when": {
+       "health_below": {
+        "pct": 60
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7485012,
+         "how": "bubble"
+        }
+       },
+       {
+        "signal": {
+         "name": "echoes"
+        }
+       }
+      ]
+     },
+     {
+      "id": "over",
+      "when": {
+       "died": {}
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7485013,
+         "how": "bubble"
+        }
+       },
+       {
+        "yield": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "echo": {
+   "definition_id": 3530202,
+   "name": "Stolen Echo",
+   "name_id": 7480021,
+   "model_id": 28,
+   "rank": "normal",
+   "behaviour": {
+    "notice": 40,
+    "chase_limit": 60,
+    "move_speed": 5.0,
+    "stance": {
+     "move": "chase",
+     "attack": "melee"
+    }
+   }
+  }
+ },
+ "actors": {
+  "boss": {
+   "definition": "shush",
+   "at": [
+    135,
+    0.5,
+    162
+   ],
+   "heading": 3.0,
+   "boss": true
+  }
+ },
+ "points": {
+  "near": [
+   [
+    130,
+    0.5,
+    158
+   ],
+   [
+    145,
+    0.5,
+    160
+   ]
+  ],
+  "ring": [
+   [
+    128,
+    0.5,
+    156
+   ],
+   [
+    147,
+    0.5,
+    158
+   ],
+   [
+    136,
+    0.5,
+    170
+   ]
+  ]
+ },
+ "waves": [
+  {
+   "id": "first",
+   "when": {
+    "fight_started": {
+     "after_ms": 1500
+    }
+   },
+   "spawn": [
+    {
+     "definition": "echo",
+     "count": 2,
+     "at": "near"
+    }
+   ]
+  },
+  {
+   "id": "second",
+   "when": {
+    "signal": {
+     "name": "echoes"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "echo",
+     "count": 3,
+     "at": "ring"
+    }
+   ]
+  }
+ ],
+ "objectives": [
+  {
+   "id": "boss",
+   "kind": "defeat",
+   "text_id": 7485014,
+   "target": {
+    "actor": "boss"
+   },
+   "primary": true
+  }
+ ],
+ "script": [
+  {
+   "id": "free",
+   "when": {
+    "signal": {
+     "name": "echoes"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "say": {
+      "text_id": 7485015,
+      "how": "notice_yellow"
+     }
+    }
+   ]
+  }
+ ],
+ "rewards": {
+  "coins": 25,
+  "job_xp": 50,
+  "wheel": [],
+  "drops": []
+ },
+ "source": [
+  {
+   "kind": "reconstructed",
+   "evidence": "(R) The Other Half: a new story by this project, not part of the original game. Waves, boss, texts and rewards are ours; coins and experience stay within the shipped battles' own range."
+  }
+ ]
+}

@@ -58,7 +58,7 @@ fn hero(fixture: &Fixture, first: u32) -> Client {
     Client::new(fixture.game(Some(state)), at)
 }
 
-fn world() -> Fixture {
+pub(super) fn world() -> Fixture {
     let fixture = battles::battle_fixture().with_bulk_quests();
     quest_battle::add_battles(&fixture);
     battles::add_combat_kits(&fixture);
@@ -176,6 +176,9 @@ impl Client {
         let door = fight.guid(None);
         let things: Vec<_> = fight.roster.iter().enumerate()
             .filter(|(_, a)| a.interact.as_ref().is_some_and(|i| i.single_use)).collect();
+        // A friend who can be clicked again and again helps when asked.
+        let friends: Vec<_> = fight.roster.iter().enumerate()
+            .filter(|(_, a)| a.side == Side::Ally && packs::battles(fight.id) && a.interact.is_some()).collect();
         let mut target = None;
         for round in 0..1500 {
             let run = self.game.state().encounter.unwrap().active.unwrap();
@@ -185,6 +188,10 @@ impl Client {
             for _ in 0..3 {
                 self.now += 233;
                 out.push(self.game.tick(arena, self.now).unwrap());
+            }
+            if round % 20 == 0 && let Some((n, friend)) = friends.first() {
+                arena.position = friend.spot;
+                out.push(send(&mut self.game, arena, &npc_interact(fight.guid(Some(*n))), self.now));
             }
             let from = charge.map_or(arena.position, |c| c.1);
             let near = if fight.id == 14128 { 26.0 } else { f32::MAX };

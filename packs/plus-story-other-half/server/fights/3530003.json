@@ -1,0 +1,282 @@
+{
+ "schema_version": 1,
+ "id": 3530003,
+ "kind": "battle",
+ "title_id": 7485024,
+ "description_id": 7485025,
+ "icon_id": 674,
+ "difficulty": 2,
+ "entry": {
+  "min_combat_level": 0,
+  "quest_ids": [
+   4120019
+  ],
+  "starter": {
+   "definition": "collector",
+   "at": [
+    -1230,
+    3.7,
+    320
+   ],
+   "roam": 0
+  }
+ },
+ "place": {
+  "zone": 1242,
+  "arena": "sg_random_encounter_02",
+  "arrive": [
+   139.68,
+   1.12,
+   147.24
+  ],
+  "exit_door": [
+   143.59,
+   0.31,
+   157.32
+  ]
+ },
+ "rules": {
+  "knockouts": 10,
+  "group_max": 4,
+  "time_limit_s": 0,
+  "retry": true,
+  "score": {
+   "per_enemy": 300,
+   "per_knockout_left": 25000,
+   "knockout_penalty": 5000,
+   "quick_value": 100000,
+   "quick_loss_per_s": 500
+  },
+  "alone_damage_percent": 23
+ },
+ "kinds": {
+  "collector": {
+   "definition_id": 3530301,
+   "name": "Number Ten",
+   "name_id": 7480039,
+   "model_id": 3967,
+   "rank": "boss",
+   "boss": true,
+   "max_health": 11000,
+   "behaviour": {
+    "notice": 60,
+    "chase_limit": 60,
+    "move_speed": 3.6,
+    "stance": {
+     "move": "chase",
+     "attack": "melee"
+    },
+    "rules": [
+     {
+      "id": "hello",
+      "when": {
+       "spawned": {
+        "after_ms": 600
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7485018,
+         "how": "bubble"
+        }
+       }
+      ]
+     },
+     {
+      "id": "stamp",
+      "when": {
+       "every": {
+        "ms": 11000,
+        "first_ms": 6000
+       }
+      },
+      "if": [
+       {
+        "target_within": 9
+       }
+      ],
+      "do": [
+       {
+        "telegraph": {
+         "say": {
+          "text_id": 7485019,
+          "how": "red"
+         },
+         "ms": 2000,
+         "attack": "half_stamp"
+        }
+       }
+      ]
+     },
+     {
+      "id": "help",
+      "when": {
+       "health_below": {
+        "pct": 66
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7485020,
+         "how": "bubble"
+        }
+       },
+       {
+        "signal": {
+         "name": "wheels"
+        }
+       }
+      ]
+     },
+     {
+      "id": "help_again",
+      "when": {
+       "health_below": {
+        "pct": 33
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7485021,
+         "how": "bubble"
+        }
+       },
+       {
+        "signal": {
+         "name": "wheels_again"
+        }
+       }
+      ]
+     },
+     {
+      "id": "over",
+      "when": {
+       "died": {}
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7485022,
+         "how": "bubble"
+        }
+       },
+       {
+        "yield": {}
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "beetle": {
+   "definition_id": 3530103,
+   "name": "Small Wheel",
+   "name_id": 7480013,
+   "model_id": 3885,
+   "rank": "minion",
+   "behaviour": {
+    "notice": 40,
+    "chase_limit": 60,
+    "move_speed": 4.5,
+    "stance": {
+     "move": "chase",
+     "attack": "melee"
+    }
+   }
+  }
+ },
+ "actors": {
+  "boss": {
+   "definition": "collector",
+   "at": [
+    130,
+    0.5,
+    168
+   ],
+   "heading": 2.6,
+   "boss": true
+  }
+ },
+ "points": {
+  "wheels": [
+   [
+    122,
+    0.5,
+    160
+   ],
+   [
+    138,
+    0.5,
+    172
+   ],
+   [
+    128,
+    0.5,
+    176
+   ]
+  ]
+ },
+ "waves": [
+  {
+   "id": "one",
+   "when": {
+    "signal": {
+     "name": "wheels"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "beetle",
+     "count": 3,
+     "at": "wheels"
+    }
+   ]
+  },
+  {
+   "id": "two",
+   "when": {
+    "signal": {
+     "name": "wheels_again"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "beetle",
+     "count": 3,
+     "at": "wheels"
+    }
+   ]
+  }
+ ],
+ "objectives": [
+  {
+   "id": "boss",
+   "kind": "defeat",
+   "text_id": 7485023,
+   "target": {
+    "actor": "boss"
+   },
+   "primary": true
+  }
+ ],
+ "script": [],
+ "rewards": {
+  "coins": 25,
+  "job_xp": 50,
+  "wheel": [],
+  "drops": []
+ },
+ "source": [
+  {
+   "kind": "reconstructed",
+   "evidence": "(R) The Other Half: a new story by this project, not part of the original game. Waves, boss, texts and rewards are ours; coins and experience stay within the shipped battles' own range."
+  }
+ ]
+}
