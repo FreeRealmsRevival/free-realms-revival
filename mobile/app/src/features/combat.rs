@@ -444,11 +444,13 @@ impl Combat {
         }
         let calm = !arc && game.desk.mode() == Mode::Walk;
         let orb = self.orb();
-        let room = ui.dock_left(|spot| matches!(spot, Spot::Ability(_) | Spot::Thing(_)));
+        // The pet and the shop yield to these, and only the empty places to them: else the two would change turns.
+        let own = |spot| matches!(spot, Spot::Ability(_) | Spot::Thing(_));
+        let room = ui.dock_left(|spot| own(spot) || matches!(spot, Spot::Pet | Spot::Shop));
         let filled = self.items.bar.iter().filter(|slot| !slot.is_empty()).count();
         let known = (0..FIRST).filter(|slot| self.ability(*slot).is_some()).count();
         let orbs = if calm { FIRST.min(room.saturating_sub(filled)).max(known) } else { 0 };
-        let mut spare = room.saturating_sub(orbs + filled);
+        let mut spare = ui.dock_left(own).saturating_sub(orbs + filled);
         let mut used = None;
         for (slot, at) in (0..orbs).zip(0u8..) {
             let ability = self.ability(slot);

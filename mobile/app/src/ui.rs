@@ -26,8 +26,8 @@ use std::{collections::HashMap, sync::Arc};
 /// The least height of anything to tap.
 pub const ROW: f32 = 44.0;
 pub const GAP: f32 = 8.0;
-/// (R) A place in the bar at the bottom, and what the bar has beside the outer ones.
-const CELL: f32 = 42.0;
+/// (R) The least width of a place in the bar at the bottom, and what the bar has beside the outer ones.
+const CELL: f32 = ROW;
 const EDGE: f32 = 9.0;
 pub const TEXT: f32 = 14.0;
 const TITLE: f32 = 22.0;
@@ -51,6 +51,10 @@ struct Contact {
     up: bool,
     /// A button has answered to it.
     used: bool,
+    /// It came down in this frame.
+    new: bool,
+    /// The button of a bar that it came down on.
+    spot: Option<Spot>,
     /// The layer of the panel it came down on, see [`Ui::layer`]. What lies under that does not get it.
     layer: u32,
 }
@@ -170,14 +174,14 @@ impl Memory {
             self.contacts.clear();
         }
         for contact in &mut self.contacts {
-            contact.by = Vec2::ZERO;
+            (contact.by, contact.new) = (Vec2::ZERO, false);
         }
         for Touch { id, phase, at } in touches {
             if phase == Phase::Down {
                 self.contacts.retain(|c| c.id != id || c.up);
                 let under = self.panels.iter().filter(|(_, panel)| panel.holds(at)).map(|(layer, _)| *layer);
                 let layer = under.max().unwrap_or(0);
-                self.contacts.push(Contact { id, start: at, at, by: Vec2::ZERO, moved: false, up: false, used: false, layer });
+                self.contacts.push(Contact { id, start: at, at, by: Vec2::ZERO, moved: false, up: false, used: false, new: true, spot: None, layer });
                 // Who touches something else has done writing. A button keeps the keyboard: its screen knows
                 // what comes next, and a line that is not drawn any more is closed below.
                 if !self.labels.iter().any(|label| label.rect.holds(at)) {
@@ -220,6 +224,16 @@ impl Memory {
     /// The fingers that came down here, on nothing above this layer.
     fn fingers(&mut self, layer: u32, rect: Rect) -> impl Iterator<Item = &mut Contact> {
         self.contacts.iter_mut().filter(move |c| c.layer <= layer && rect.holds(c.start))
+    }
+
+    /// The bars change under a held finger: it goes on only with the button that it came down on.
+    fn keep_to(&mut self, layer: u32, place: Rect, spot: Spot) {
+        for contact in self.fingers(layer, place) {
+            if contact.new {
+                contact.spot = Some(spot);
+            }
+            contact.used |= contact.spot != Some(spot);
+        }
     }
 
     /// Where panels and small things at the edges stand.
@@ -360,6 +374,18 @@ pub enum Spot {
 impl Spot {
     fn above(self) -> bool {
         self >= Self::Gifts
+    }
+
+    /// Which stay in a full bar: those with a low number. The menu has the others too.
+    fn rank(self) -> u8 {
+        match self {
+            Self::Menu | Self::Bag => 0,
+            Self::Ride => 1,
+            Self::Thing(_) => 2,
+            Self::Ability(_) => 3,
+            Self::Pet => 4,
+            _ => 5,
+        }
     }
 }
 
@@ -519,18 +545,33 @@ impl<'a> Ui<'a> {
         (self.corner(3).min.x + GAP, act.center.x - act.radius - if fights { 54.0 } else { GAP })
     }
 
-    /// How many buttons the bar at the bottom has room for, besides those of others than `mine`.
-    pub fn dock_left(&self, mine: impl Fn(Spot) -> bool) -> usize {
+    /// How many buttons the bar at the bottom has room for.
+    fn dock_most(&self) -> usize {
         let (left, right) = self.dock_room();
-        let all = ((right - left - 2.0 * EDGE) / CELL) as usize;
-        all.saturating_sub(self.spots(false).filter(|spot| !mine(**spot)).count())
+        ((right - left - 2.0 * EDGE) / CELL) as usize
+    }
+
+    /// The buttons that a bar shows, from the left: those that fit.
+    fn shown(&self, above: bool) -> Vec<Spot> {
+        let mut spots: Vec<_> = self.spots(above).copied().collect();
+        if !above && spots.len() > self.dock_most() {
+            spots.sort_by_key(|spot| (spot.rank(), *spot));
+            spots.truncate(self.dock_most());
+            spots.sort();
+        }
+        spots
+    }
+
+    /// The same, besides those of others than `mine`.
+    pub fn dock_left(&self, mine: impl Fn(Spot) -> bool) -> usize {
+        self.dock_most().saturating_sub(self.spots(false).filter(|spot| !mine(**spot)).count())
     }
 
     /// The bar at the bottom, and the width of one of its places.
     pub fn dock_place(&self) -> (Rect, f32) {
         /// (R) Health and energy want so much.
         const LEAST: f32 = 276.0;
-        let count = self.spots(false).count() as f32;
+        let count = self.shown(false).len() as f32;
         let (left, right) = self.dock_room();
         let side = if self.compact() { CELL } else { CELL * 1.15 }.min((right - left - 2.0 * EDGE) / count.max(1.0));
         let wide = (count * side + 2.0 * EDGE).max(LEAST);
@@ -567,11 +608,12 @@ impl<'a> Ui<'a> {
         }
     }
 
-    /// The place of a button in its bar; nothing in the first frame that has it.
+    /// The place of a button in its bar; nothing in the first frame that has it, and where the bar is full.
     fn spot(&mut self, spot: Spot) -> Option<Rect> {
         self.memory.spots[1].push(spot);
-        let at = self.spots(spot.above()).position(|other| *other == spot)? as f32;
-        let count = self.spots(spot.above()).count() as f32;
+        let shown = self.shown(spot.above());
+        let at = shown.iter().position(|other| *other == spot)? as f32;
+        let count = shown.len() as f32;
         let (bar, side) = if spot.above() { self.top_place() } else { self.dock_place() };
         let from = bar.center().x - count * side * 0.5;
         Some(Rect::new(Vec2::new(from + at * side, bar.min.y), Vec2::new(side, if spot.above() { bar.size().y } else { side + 7.0 })))
@@ -580,6 +622,7 @@ impl<'a> Ui<'a> {
     /// A button in one of the bars. `new` is a number on it, `wait` the share of its cooldown left.
     pub fn dock(&mut self, spot: Spot, label: &str, (socket, icon): (Socket, Option<&Icon>), (new, wait): (u32, f32)) -> bool {
         let Some(place) = self.spot(spot) else { return false };
+        self.memory.keep_to(self.layer, place, spot);
         let radius = (place.size().x * 0.5 - 1.5).min(place.size().y * 0.5);
         let disc = Disc { center: place.center(), radius: if spot.above() { 15.0 } else { radius } };
         if let Spot::Thing(at) = spot
@@ -1262,6 +1305,20 @@ mod tests {
         memory.panels.push((1, place(0.0)));
         memory.begin((false, vec![]));
         assert_eq!(memory.fingers(0, place(0.0)).count(), 1);
+    }
+
+    #[test]
+    fn a_finger_in_the_bar_does_not_press_what_comes_under_it() {
+        let place = Rect::new(Vec2::ZERO, Vec2::splat(44.0));
+        let touch = |phase| (false, vec![Touch { id: 1, phase, at: Vec2::splat(20.0) }]);
+        for (then, pressed) in [(Spot::Thing(0), true), (Spot::Bag, false)] {
+            let mut memory = Memory::default();
+            memory.begin(touch(Phase::Down));
+            memory.keep_to(0, place, Spot::Thing(0));
+            memory.begin(touch(Phase::Up));
+            memory.keep_to(0, place, then);
+            assert_eq!(memory.fingers(0, place).any(|contact| contact.up && !contact.used), pressed);
+        }
     }
 
     #[test]
