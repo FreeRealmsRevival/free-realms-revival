@@ -834,10 +834,31 @@ fn alive(client: &NativeClient, player: &mut NativeClient) -> bool {
     answers.any(|n| n == 2) // the only two-byte datagram; resends may come first
 }
 
+/// A character that is already in the account file.
+fn give_character(server: &Server, account: u64, guid: u64) {
+    let path = server.directory.join("accounts.json");
+    let mut file: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    file["store"]["accounts"][account.to_string()]["character_guids"] = serde_json::json!([guid]);
+    file["store"]["characters"][guid.to_string()] = serde_json::json!({
+        "guid": guid, "owner_account_id": account, "world_state": null,
+        "identity": {
+            "guid": 1, "first_name": "Ann", "last_name": "Test", "model": 1, "head": "head.adr", "hair": "hair.adr",
+            "model_customization": "beard.adr", "face_paint": "none", "skin_tone": "skin.adr", "eye_color": 1,
+            "hair_color": 1, "gender": 1, "attachments": [],
+            "creation": {"first_name": "Ann", "last_name": "Test", "temporary_first_name": "Ann",
+                "temporary_last_name": "Test", "choices": vec![0; 21]},
+        },
+    });
+    file["store"]["next_character_guid"] = (guid + 1).into();
+    fs::write(&path, serde_json::to_vec(&file).unwrap()).unwrap();
+    AccountStore::load(&path).unwrap();
+}
+
 /// An account is on the character screen once.
 #[test]
 fn a_new_login_ends_the_older_one_of_its_account_only() {
     let server = Server::start(true);
+    give_character(&server, 1, 7001);
     let mut other = NativeClient::connect(server.udp);
     assert_eq!(other.login(&token(&server, "acct_002", 8)), accepted(3));
     let mut first = NativeClient::connect(server.udp);
@@ -851,6 +872,13 @@ fn a_new_login_ends_the_older_one_of_its_account_only() {
     assert_eq!(second.login(&token(&server, HANDLE, 7)), accepted(2));
     assert!(!alive(&first, &mut other));
     assert!(alive(&second, &mut other));
+    // One that has picked a character stays: its answer may have been lost and is sent again.
+    let picked = second.request(&[&[7][..], &7001u64.to_le_bytes(), &1i32.to_le_bytes(), &18u32.to_le_bytes(), &[0; 18]].concat());
+    assert_eq!((picked[0], &picked[13..17]), (8, &1i32.to_le_bytes()[..]));
+    let mut third = NativeClient::connect(server.udp);
+    assert_eq!(third.login(&token(&server, HANDLE, 7)), accepted(2));
+    assert!(alive(&second, &mut other));
+    assert!(alive(&third, &mut other));
 }
 
 /// Every request reads the account store and writes a log line, so one player's flood is cut off.

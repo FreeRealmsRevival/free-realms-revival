@@ -1427,8 +1427,11 @@ pub fn run(
                     } else if let account @ Some(_) = session.account()
                         && account != before
                     {
-                        // An account is on the character screen once: its newest login ends the older ones.
-                        sessions.retain(|address, other| *address == peer || other.account() != account);
+                        // An account is on the character screen once: its newest login ends the older ones. One that has
+                        // picked a character stays, as its answer may have to be sent again.
+                        sessions.retain(|address, other| {
+                            *address == peer || other.handed_over.is_some() || other.account() != account
+                        });
                     }
                 }
             }
