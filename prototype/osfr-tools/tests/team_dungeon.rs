@@ -362,6 +362,76 @@ fn chests_bonus_items_and_scripted_coins_pay_once_however_often_the_room_starts(
 }
 
 #[test]
+fn leaving_and_entering_again_does_not_fill_a_chest_or_the_scripts_pile() {
+    let (dir, mut engine) = engine_with(&[rich()]);
+    engine.load_power_ups(&content().join("power_ups.json")).unwrap();
+    let mut got = Vec::new();
+    for _ in 0..2 {
+        let mut rig = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10)]).unwrap();
+        rig.wait(300).unwrap();
+        for (actor, at) in [("chest", [5., 0., 0.]), ("crate", [5., 0., 3.])] {
+            let guid = guid(&rig, actor);
+            rig.click(0, guid, at).unwrap();
+        }
+        let chest = rig.seats[0].rewards.iter().map(|reward| reward.coins).sum::<u32>();
+        rig.seats[0].at = [5., 0., 40.];
+        rig.wait(1_500).unwrap();
+        got.push((chest, rig.seats[0].engine.pile_coins() > 0));
+        engine = rig.seats.remove(0).engine;
+        engine.exit().unwrap();
+    }
+    assert_eq!(got, [(500, true), (125, false)]);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_chest_stays_shut_for_who_did_too_little() {
+    let mut fight = rich();
+    fight["rules"]["team"]["least_share"] = json!(25);
+    let (dir, engine) = engine_with(&[fight]);
+    let mut rig = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10), (BRAWLER, 10)]).unwrap();
+    rig.wait(300).unwrap();
+    first_room(&mut rig);
+    let chest = guid(&rig, "chest");
+    for (seat, coins) in [(1, 0), (0, 500)] {
+        rig.click(seat, chest, [5., 0., 0.]).unwrap();
+        assert_eq!(rig.seats[seat].rewards.iter().map(|reward| reward.coins).sum::<u32>(), coins);
+    }
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// The same table in a later room is another drop, also when that room comes in a later try.
+#[test]
+fn a_drop_in_a_later_room_is_not_taken_for_the_first_one() {
+    let mut fight = rich();
+    fight["script"].as_array_mut().unwrap().push(json!({
+        "id": "second_pile", "when": {"objective_done": {"id": "levers"}},
+        "do": [{"drop_power_ups": {"table": "dome_bronze", "at": "pile"}}]}));
+    let (dir, mut engine) = engine_with(&[fight]);
+    engine.load_power_ups(&content().join("power_ups.json")).unwrap();
+    let mut rig = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10)]).unwrap();
+    rig.wait(300).unwrap();
+    let guid = guid(&rig, "crate");
+    rig.click(0, guid, [5., 0., 3.]).unwrap();
+    let mut coins = Vec::new();
+    let mut collect = |rig: &mut TeamRig| {
+        rig.seats[0].at = [5., 0., 40.];
+        rig.wait(1_500).unwrap();
+        coins.push(rig.seats[0].engine.pile_coins());
+    };
+    collect(&mut rig);
+    first_room(&mut rig);
+    rig.wait(4_000).unwrap();
+    knock_out(&mut rig, 0);
+    rig.wait(6_500).unwrap();
+    assert_eq!(rig.run().unwrap().team_restarts(), 1);
+    hold_levers(&mut rig);
+    collect(&mut rig);
+    assert!(coins[0] > 0 && coins[1] > coins[0], "{coins:?}");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
 fn a_chest_pays_the_smaller_part_after_the_days_full_clear() {
     let (dir, engine) = engine_with(&[rich()]);
     let mut rig = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10)]).unwrap();
@@ -564,6 +634,78 @@ fn a_broken_team_file_is_refused_in_words() {
         f["script"] = json!([{"id": "in", "when": {"objective_done": {"id": "guards"}}, "if": [{"players": {"min": 2}}],
                               "do": [{"wake": {"tag": "actor:chief"}}]}]);
     }, "need a team dungeon");
+}
+
+/// The first room's battle without a team, growing with the level.
+fn growing() -> Value {
+    let mut fight = dungeon(json!({}));
+    let rules = fight["rules"].as_object_mut().unwrap();
+    rules.remove("team");
+    rules.insert("grow_with_level".into(), json!(true));
+    fight
+}
+
+#[test]
+fn a_battle_grows_with_the_highest_level_and_hits_each_player_by_their_own() {
+    let (dir, engine) = engine_with(&[growing()]);
+    let enter = |levels: &[u32]| {
+        let jobs: Vec<_> = levels.iter().map(|level| (BRAWLER, *level)).collect();
+        let mut rig = TeamRig::enter(&engine, ID, &home(), &jobs).unwrap();
+        rig.wait(300).unwrap();
+        rig
+    };
+    let own = health(&enter(&[1]), "g1");
+    let strong = health(&enter(&[20]), "g1");
+    assert_eq!(own, 100, "at its own level the battle is what its file says");
+    assert!(strong > 3 * own, "{strong}");
+    let mut last = 0;
+    for level in [1, 4, 8, 12, 16] {
+        let now = health(&enter(&[level]), "g1");
+        assert!(now > last, "level {level}");
+        last = now;
+    }
+
+    let mut mixed = enter(&[1, 20]);
+    assert_eq!(health(&mixed, "g1"), strong);
+    let lost = [0, 1].map(|i| {
+        let before = mixed.seats[i].engine.player_health().0;
+        mixed.act(i, |engine, now| Ok(engine.receive_arena_damage(20, now))).unwrap();
+        before - mixed.seats[i].engine.player_health().0
+    });
+    assert_eq!(lost[0], 20, "a beginner is hit as in a group of beginners");
+    assert!(lost[1] > 3 * lost[0], "{lost:?}");
+    mixed.drop_member(1);
+    mixed.wait(300).unwrap();
+    assert_eq!(health(&mixed, "g1"), own, "and the battle fits who stays");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_grown_battle_comes_back_from_its_save_with_the_same_wounds() {
+    let (dir, mut engine) = engine_with(&[growing()]);
+    let at = [9., 0., 0.];
+    let first = |engine: &EncounterEngine| engine.state().active.as_ref().unwrap().enemies[0].clone();
+    engine.set_player_job(BRAWLER, 20);
+    engine.begin(ID, home(), BRAWLER).unwrap();
+    engine.on_zone_ready(BRAWLER, 1_000).unwrap();
+    for now in [1_100, 1_200, 1_300] {
+        engine.tick(at, BRAWLER, now).unwrap();
+    }
+    let full = first(&engine).health;
+    engine.attack(first(&engine).guid, at, BRAWLER, 0, 1_400).unwrap();
+    engine.tick(at, BRAWLER, 1_500).unwrap();
+    let hurt = first(&engine).health;
+    assert!(full > 300 && 0 < hurt && hurt < full, "{hurt} of {full}");
+
+    let saved = serde_json::to_value(engine.state()).unwrap();
+    let mut back = EncounterEngine::load(&dir, Some(serde_json::from_value(saved).unwrap())).unwrap();
+    back.set_player_job(BRAWLER, 20);
+    back.on_zone_ready(BRAWLER, 5_000).unwrap();
+    for now in [5_100, 5_200, 5_300] {
+        back.tick([0., 0., -80.], BRAWLER, now).unwrap();
+    }
+    assert!(first(&back).health.abs_diff(hurt) <= 4, "{} after {hurt}", first(&back).health);
+    let _ = std::fs::remove_dir_all(dir);
 }
 
 /// A signal is raised once. An enemy that is stunned at that moment still answers it, once.

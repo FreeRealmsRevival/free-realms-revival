@@ -588,6 +588,7 @@ impl EncounterEngine {
             return;
         }
         let saved = run.save();
+        let grown = self.grown_percent(run);
         if self.fight_state.saved.as_ref() == Some(&saved) {
             return;
         }
@@ -596,6 +597,7 @@ impl EncounterEngine {
         {
             active.run_save = Some(Box::new(RunSave {
                 run: value,
+                grown,
                 paid: self.fight_state.seen.paid,
             }));
             out.changed = true;
@@ -633,6 +635,7 @@ impl EncounterEngine {
             }
             self.drive(&mut run, players, now_ms, out);
         }
+        self.tell_level(&mut run);
         self.team_step(&mut run, now_ms, out);
         let recover = u64::from(run.def.rules.recover_s) * 1000;
         let ended = self.tell(&mut run, out);
@@ -1459,8 +1462,10 @@ impl EncounterEngine {
                 DirectorAct::DropPowerUps { table, at } => {
                     let kill = (def.guid(None), now_ms);
                     for &point in &def.points[&at] {
-                        let pays = self.drop_pays(run, kill.0, format!("{table}@{at}"));
-                        self.drop_power_ups(&table, kill, point, now_ms, 1, pays, out);
+                        if self.gift(run, &table, &at, point, now_ms) {
+                            continue;
+                        }
+                        self.drop_power_ups(&table, kill, point, now_ms, 1, true, out);
                     }
                 }
                 // A speaker that is leaving speaks at once, and so does a run that has just ended.
@@ -1478,7 +1483,7 @@ impl EncounterEngine {
                     Act::Drop(table) => {
                         let at = def.place.arrive;
                         let kill = (def.guid(None), now_ms);
-                        let pays = self.drop_pays(run, kill.0, table.clone());
+                        let pays = self.drop_pays(run, kill.0, &table, out);
                         self.drop_power_ups(&table, kill, at, now_ms, 1, pays, out);
                     }
                     // A wake by tag shows below; the rest need an actor.
@@ -1506,7 +1511,7 @@ impl EncounterEngine {
                 // The run is in hand here, and it knows what it has paid.
                 DirectorAct::Actor { guid, act: Act::Drop(table) } => {
                     if let Some(at) = self.enemy(guid).map(|(_, s)| s.position) {
-                        let pays = self.drop_pays(run, guid, table.clone());
+                        let pays = self.drop_pays(run, guid, &table, out);
                         self.drop_power_ups(&table, (guid, now_ms), at, now_ms, 1, pays, out);
                     }
                 }
@@ -2034,6 +2039,10 @@ impl EncounterEngine {
                 out.replies.push(crate::chat::actor_say(
                     guid, chest.blocked_text_id, chest.announce_blocked.then_some(3),
                 ));
+                return;
+            }
+            if self.did_too_little() {
+                out.feedback = Some("Help your team first. Then you can open this.".into());
                 return;
             }
             self.run_fact(&Signal::Talked { guid }, now_ms, out);

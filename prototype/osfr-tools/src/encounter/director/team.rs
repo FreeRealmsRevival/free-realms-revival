@@ -188,10 +188,33 @@ pub(in crate::encounter) struct TeamRun {
     pub again: BTreeSet<u64>,
     /// What was paid besides the win, and in which try each scripted drop first came.
     paid: BTreeSet<Paid>,
-    dropped: BTreeMap<(u64, String), u32>,
+    dropped: BTreeMap<(usize, u64, String), Dropped>,
+    /// What the script laid on the ground so far. Each member's own step picks up from here, so
+    /// that everybody has their own hearts.
+    gifts: Arc<Vec<Gift>>,
     parts: BTreeMap<u64, Part>,
     fought_ms: u64,
     pub holding: BTreeMap<String, Holding>,
+    /// The members' combat levels, and the level the enemies are made for now (`rules.grow_with_level`).
+    pub levels: BTreeMap<u64, u32>,
+    level: u32,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+struct Gift {
+    table: String,
+    at: [f32; 3],
+    now_ms: u64,
+    /// With coins and bags, for those whom the dungeon pays.
+    pays: Option<String>,
+}
+
+/// How often the script dropped one table in one room: paid for, and in this try.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+struct Dropped {
+    paid: u32,
+    now: u32,
+    of: u32,
 }
 
 /// Something that a run pays once, however often its room starts again.
@@ -312,11 +335,18 @@ impl Pay {
 }
 
 /// Clears of one team dungeon on one day (UTC), saved with the character.
-#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
 pub struct Clears {
     day: u64,
     count: u32,
+    /// Chests, bonus items and scripted drops that paid on that day, and how often: leaving and
+    /// coming in again brings no more than a second win would.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    taken: BTreeMap<String, u32>,
 }
+
+/// (R) So many different ones a day pay in full; a save stays small.
+const MOST_TAKEN: usize = 200;
 
 /// The note among the achievement counters that holds a character's clears in the save.
 const NOTE: &str = "team_clears:";
@@ -357,11 +387,21 @@ impl Run {
         self.bind.team.restarts
     }
 
-    /// Whether the script pays coins and bags for this drop. In a team dungeon only in the try in
-    /// which it first came; hearts and power-ups come every time.
-    fn pays_drop(&mut self, source: u64, table: String) -> bool {
+    /// Whether the script pays coins and bags for this drop, and the name it goes by. In a team
+    /// dungeon the first one of a table in a room pays once, the second once, and so on, however
+    /// often the room starts again; hearts and power-ups come every time.
+    fn pays_drop(&mut self, source: u64, table: &str) -> Option<String> {
         let team = &mut self.bind.team;
-        *team.dropped.entry((source, table)).or_insert(team.restarts) == team.restarts
+        let (room, tried) = (team.reached, team.restarts);
+        let row = team.dropped.entry((room, source, table.into())).or_default();
+        if row.of != tried {
+            (row.of, row.now) = (tried, 0);
+        }
+        row.now = row.now.saturating_add(1);
+        (row.now > row.paid).then(|| {
+            row.paid = row.now;
+            format!("drop:{room}:{source}:{table}:{}", row.now)
+        })
     }
 
     /// Whether anything still waits for the places of hold `name`: its open goal, or a rule of the
@@ -380,6 +420,12 @@ impl Run {
 }
 
 impl EncounterEngine {
+    /// How much more health than its file says this run's enemies have for the level, in percent.
+    pub(super) fn grown_percent(&self, run: &Run) -> u32 {
+        let own = run.def.level();
+        (100.0 * self.scale.tier_factor(run.bind.team.level.max(own)) / self.scale.tier_factor(own)).round() as u32
+    }
+
     fn my_guid(&self) -> u64 {
         self.arena.acting.unwrap_or_else(|| self.solo_guid())
     }
@@ -448,6 +494,7 @@ impl EncounterEngine {
     /// again when it is time, and bring this member's client along.
     pub(super) fn team_step(&mut self, run: &mut Run, now_ms: u64, out: &mut EncounterOutcome) {
         let Some(team) = run.team().cloned() else { return };
+        self.take_gifts(run, now_ms, out);
         if run.ended.is_some() || run.exit_open {
             return;
         }
@@ -612,13 +659,16 @@ impl EncounterEngine {
         out: &mut EncounterOutcome,
     ) -> bool {
         if run.team().is_none() {
+            if run.def.rules.grow_with_level && !players.is_empty() {
+                self.strength(run, out);
+            }
             return false;
         }
         if run.bind.team.paused(now_ms) {
             return true;
         }
         if !players.is_empty() {
-            self.team_strength(run, out);
+            self.strength(run, out);
             let leaders: Vec<u64> = run.bind.followers.values().filter_map(|f| f.leader).collect();
             for guid in leaders {
                 run.bind.team.acted(guid, now_ms);
@@ -628,19 +678,48 @@ impl EncounterEngine {
         false
     }
 
+    /// Whether this battle grows with its players' levels, and how much harder it hits `self`.
+    pub(in crate::encounter) fn grown_damage(&self, damage: u32) -> u32 {
+        let Some(run) = self.fight_run().filter(|run| run.def.rules.grow_with_level) else { return damage };
+        let more = self.scale.health_factor(self.job_level) / self.scale.health_factor(run.def.level());
+        (damage as f32 * more.max(1.0)).round() as u32
+    }
+
+    /// This member's level counts from now on; the next step of the run fits the enemies to it.
+    pub(super) fn tell_level(&self, run: &mut Run) {
+        if run.def.rules.grow_with_level {
+            run.bind.team.levels.insert(self.my_guid(), self.job_level);
+        }
+    }
+
     /// Enemy health and damage for the players in the run now. What an enemy has lost so far
     /// stays lost in proportion, so nobody gains by leaving or joining in the middle.
-    fn team_strength(&mut self, run: &mut Run, out: &mut EncounterOutcome) {
-        let size = self.arena.party.clamp(1, MAX_MEMBERS) as u8;
-        let fits = self.run.row.is_some() || size == 1;
-        if fits && size == run.group {
+    fn strength(&mut self, run: &mut Run, out: &mut EncounterOutcome) {
+        if self.in_rehearsal() {
             return;
         }
-        let (Some(team), Some(id)) = (run.team().cloned(), self.state.active.as_ref().map(|a| a.encounter_id))
-        else {
-            return;
+        let size = self.arena.party.clamp(1, MAX_MEMBERS) as u8;
+        let own = run.def.level();
+        let level = if run.def.rules.grow_with_level {
+            run.bind.team.levels.values().copied().max().unwrap_or(own).max(own)
+        } else {
+            own
         };
-        run.group = size;
+        let fits = self.run.row.is_some() || size == 1 && level == own;
+        if fits && (size == run.group || run.team().is_none()) && run.bind.team.level.max(own) == level {
+            return;
+        }
+        let Some(id) = self.state.active.as_ref().map(|a| a.encounter_id) else { return };
+        run.bind.team.level = level;
+        let grown = self.scale.tier_factor(level) / self.scale.tier_factor(own);
+        // A battle that is no team dungeon keeps its own rule for the number of players.
+        let (health, damage) = match run.team().cloned() {
+            Some(team) => {
+                run.group = size;
+                (team.health_per_player, team.damage_per_player)
+            }
+            None => (0, 0),
+        };
         let old: Vec<u32> = self.dungeon().map_or_else(Vec::new, |d| d.enemies.iter().map(|a| a.max_health).collect());
         let Some(base) = self.content.dungeons.iter().find(|d| d.id == id) else { return };
         let mut row = base.clone();
@@ -649,8 +728,8 @@ impl EncounterEngine {
             more.min(i32::MAX as u64) as u32 // the client reads a signed number
         };
         for actor in &mut row.enemies {
-            actor.max_health = more(actor.max_health, team.health_per_player);
-            actor.damage = more(actor.damage, team.damage_per_player);
+            actor.max_health = more((actor.max_health as f32 * grown).round() as u32, health);
+            actor.damage = more(actor.damage, damage);
         }
         if let Some(active) = self.state.active.as_mut() {
             for ((state, actor), old) in active.enemies.iter_mut().zip(&row.enemies).zip(old) {
@@ -665,6 +744,8 @@ impl EncounterEngine {
             }
         }
         self.run.row = Some(Arc::new(row));
+        // Saved wounds are in this strength, so the save has to name it.
+        self.fight_state.saved = None;
         out.changed = true;
     }
 
@@ -750,11 +831,7 @@ impl EncounterEngine {
         let Some(run) = self.fight_run() else { return Pay::Full };
         let (fight, share) = (run.fight, self.team_share(run));
         if run.team().is_some() && !self.in_rehearsal() && share != Pay::Nothing {
-            let clears = self.state.team_clears.entry(fight).or_default();
-            let day = today();
-            if clears.day != day {
-                *clears = Clears { day, count: 0 };
-            }
+            let clears = self.todays(fight);
             clears.count = clears.count.saturating_add(1);
         }
         share
@@ -775,19 +852,91 @@ impl EncounterEngine {
         }
     }
 
-    /// What this player gets for `what`, now and in no later try. Always in full in every other battle.
-    pub(super) fn pay_once(&self, run: &mut Run, what: Paid) -> Pay {
+    fn todays(&mut self, fight: u32) -> &mut Clears {
+        let clears = self.state.team_clears.entry(fight).or_default();
+        let day = today();
+        if clears.day != day {
+            *clears = Clears { day, ..Default::default() };
+        }
+        clears
+    }
+
+    /// The same for one thing besides the win, which this player may have had already today.
+    fn share_of(&self, run: &Run, what: &str) -> Pay {
         let share = self.team_share(run);
-        if run.team().is_none() || share == Pay::Nothing || run.bind.team.paid.insert(what) {
-            share
-        } else {
-            Pay::Nothing
+        let (Pay::Full, Some(team)) = (share, run.team().filter(|_| !self.in_rehearsal())) else { return share };
+        let clears = self.state.team_clears.get(&run.fight).filter(|clears| clears.day == today());
+        let had = clears.is_some_and(|clears| match clears.taken.get(what) {
+            Some(times) => *times >= team.full_rewards_per_day,
+            None => clears.taken.len() >= MOST_TAKEN,
+        });
+        if had { Pay::Part(team.repeat_percent) } else { share }
+    }
+
+    fn took(&mut self, run: &Run, what: String) {
+        if run.team().is_some() && !self.in_rehearsal() {
+            *self.todays(run.fight).taken.entry(what).or_default() += 1;
+        }
+    }
+
+    /// Whether a chest gives this player nothing because they did too little.
+    pub(super) fn did_too_little(&self) -> bool {
+        self.fight_run().is_some_and(|run| self.team_share(run) == Pay::Nothing)
+    }
+
+    /// What this player gets for `what`, now and in no later try. Always in full in every other battle.
+    pub(super) fn pay_once(&mut self, run: &mut Run, what: Paid) -> Pay {
+        let name = match what {
+            Paid::Chest(guid) => format!("chest:{guid}"),
+            Paid::Bonus(goal, _) => format!("bonus:{goal}"),
+        };
+        let share = self.share_of(run, &name);
+        if run.team().is_none() || share == Pay::Nothing {
+            return share;
+        }
+        if !run.bind.team.paid.insert(what) {
+            return Pay::Nothing;
+        }
+        self.took(run, name);
+        share
+    }
+
+    /// The script lays `table` on the ground at `at`: for everybody in a team dungeon. `false`: no such dungeon.
+    pub(super) fn gift(&self, run: &mut Run, table: &str, place: &str, at: [f32; 3], now_ms: u64) -> bool {
+        if run.team().is_none() {
+            return false;
+        }
+        let pays = run.pays_drop(run.def.guid(None), &format!("{table}@{place}"));
+        Arc::make_mut(&mut run.bind.team.gifts).push(Gift { table: table.into(), at, now_ms, pays });
+        true
+    }
+
+    /// This member's own share of what lies there since they last looked.
+    fn take_gifts(&mut self, run: &Run, now_ms: u64, out: &mut EncounterOutcome) {
+        let gifts = run.bind.team.gifts.clone();
+        let seen = std::mem::replace(&mut self.fight_state.seen.gifts, gifts.len());
+        // Who comes in later finds only what is still fresh.
+        for gift in gifts.iter().skip(seen).filter(|gift| now_ms.saturating_sub(gift.now_ms) < FIGHT_MS) {
+            let pays = gift.pays.as_ref().is_some_and(|name| self.full_today(run, name, out));
+            let kill = (run.def.guid(None), gift.now_ms);
+            self.drop_power_ups(&gift.table, kill, gift.at, now_ms, 1, pays, out);
         }
     }
 
     /// Whether a scripted drop of `table` by `source` may hold coins and bags for this player.
-    pub(in crate::encounter) fn drop_pays(&self, run: &mut Run, source: u64, table: String) -> bool {
-        run.team().is_none() || self.team_share(run) == Pay::Full && run.pays_drop(source, table)
+    pub(in crate::encounter) fn drop_pays(&mut self, run: &mut Run, source: u64, table: &str, out: &mut EncounterOutcome) -> bool {
+        run.team().is_none()
+            || self.team_share(run) == Pay::Full
+                && run.pays_drop(source, table).is_some_and(|name| self.full_today(run, &name, out))
+    }
+
+    fn full_today(&mut self, run: &Run, name: &str, out: &mut EncounterOutcome) -> bool {
+        let full = self.share_of(run, name) == Pay::Full;
+        if full {
+            self.took(run, name.into());
+            out.changed = true;
+        }
+        full
     }
 
     /// An enemy drops its coins once, however often its room starts again.

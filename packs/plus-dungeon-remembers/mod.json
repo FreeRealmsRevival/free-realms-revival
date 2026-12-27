@@ -1,8 +1,8 @@
 {
  "format": 4,
  "id": "plus-dungeon-remembers",
- "name": "The Room That Remembers",
+ "name": "The Seal Under Briarheart",
  "version": "0.1.0",
  "author": "Free Realms Revival",
- "description": "A team dungeon for one to ten players in Briarwood: three rooms, tasks that need several players at once, and the Last Councillor, who remembers losing. If everybody falls, only the room starts again. Needs a server of version 0.8.0 or newer. Not part of the original game."
+ "description": "A team dungeon for one to ten players in Briarwood, from level 18: five rooms, tasks that need several players at once, and Latchwick, who picks the locks of a seal. If everyone falls, only the room starts over. Needs server version 0.8.0 or newer. Not part of the original game."
 }

@@ -181,6 +181,8 @@ pub(super) struct Seen {
     pub(super) restarts: u32,
     /// Where this player stood and looked at the last step.
     pub(super) stands: Option<([f32; 3], [f32; 3])>,
+    /// How many of the team's gifts this member has seen.
+    pub(super) gifts: usize,
     /// An enemy pushes this player until then: the step is not theirs.
     pub(super) pushed_until: u64,
 }
@@ -206,6 +208,17 @@ pub struct RunSave {
     run: serde_json::Value,
     #[serde(default, skip_serializing_if = "PaidCoins::empty")]
     paid: PaidCoins,
+    /// Percent of the file's health that the saved enemies were counted in (`rules.grow_with_level`).
+    #[serde(default = "whole", skip_serializing_if = "is_whole")]
+    pub(super) grown: u32,
+}
+
+fn whole() -> u32 {
+    100
+}
+
+fn is_whole(percent: &u32) -> bool {
+    *percent == 100
 }
 
 impl RunSave {

@@ -233,6 +233,11 @@ impl EncounterTemplate {
             {
                 return Err(invalid("invalid encounter return/instance"));
             }
+            // The run grows again at its first step, and the wounds with it.
+            let grown = a.run_save.as_ref().map_or(100, |save| save.grown.max(100));
+            for enemy in &mut a.enemies {
+                enemy.health = (u64::from(enemy.health) * 100).div_ceil(u64::from(grown)) as u32;
+            }
             restore_enemies(&mut a.enemies, &d.enemies)?;
             let cleared = a.enemies.iter().all(|e| e.health == 0);
             if (a.phase == EncounterPhase::Won

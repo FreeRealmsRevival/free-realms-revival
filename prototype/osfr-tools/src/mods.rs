@@ -329,6 +329,7 @@ fn needed(name: &str, change: &Value) -> Option<Part> {
     fn for_a_team(fight: &Value) -> bool {
         fight["rules"]["group_max"].as_u64().is_some_and(|most| most > 4)
             || fight["rules"].get("team").is_some()
+            || fight["rules"].get("grow_with_level").is_some()
             || fight.get("holds").is_some()
             || counts_players(fight)
     }
@@ -1051,6 +1052,7 @@ mod tests {
             ("fights/1.json", json!({"rules": {"group_max": 5}}), TEAM),
             ("fights/2.json", json!({"rules": {"team": {}}}), TEAM),
             ("fights/3.json", json!({"holds": {}}), TEAM),
+            ("fights/5.json", json!({"rules": {"grow_with_level": true}}), TEAM),
             ("fights/4.json", json!({"waves": [{"if": [{"players": {"min": 5}}]}]}), TEAM),
         ];
         for (name, content, part) in rows {

@@ -336,9 +336,9 @@ class Checker:
         for part in ("quests", "npcs"):
             found = sorted((pack / "server" / part).glob("*.json"))
             story += found
-            if [path.name for path in found] != [f"{pack.name}.json"]:
+            if [path.name for path in found] != [f"{pack.name}.json"] and (found or FORMAT < 4):
                 self.fail(part, f"must be one file called {pack.name}.json, so that it never meets another pack's")
-        self.size = sum(path.stat().st_size for path in story)
+        self.size = sum(path.stat().st_size for path in story if path.exists())
         if self.size > MAX_STORY_BYTES:
             self.fail("size", "quests, NPCs and jobs.json are over 4 MB")
         if len(self.text) > MAX_TEXTS or (pack / "text" / "en_us.json").stat().st_size > MAX_TEXT_BYTES:

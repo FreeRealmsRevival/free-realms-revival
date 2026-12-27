@@ -1,0 +1,3108 @@
+{
+ "schema_version": 1,
+ "id": 3540021,
+ "kind": "dungeon",
+ "title_id": 7520045,
+ "description_id": 7520046,
+ "icon_id": 11413,
+ "difficulty": 5,
+ "entry": {
+  "min_combat_level": 13,
+  "starter": {
+   "definition": "door",
+   "at": [
+    -2026,
+    -32.6,
+    1180.5
+   ],
+   "roam": 0
+  }
+ },
+ "place": {
+  "zone": 1214,
+  "arena": "sg_haunted_mines_150",
+  "arrive": [
+   29.6,
+   10.81,
+   78.1
+  ],
+  "heading": [
+   0.53,
+   0,
+   0.848
+  ],
+  "exit_door": [
+   239,
+   14.02,
+   153
+  ]
+ },
+ "rules": {
+  "grow_with_level": true,
+  "group_max": 10,
+  "time_limit_s": 0,
+  "retry": true,
+  "recover_s": 8,
+  "score": {
+   "per_enemy": 300,
+   "per_knockout_left": 0,
+   "knockout_penalty": 0,
+   "quick_value": 100000,
+   "quick_loss_per_s": 100
+  },
+  "team": {
+   "health_per_player": 95,
+   "damage_per_player": 10,
+   "lives_per_player": 2,
+   "restarts": 10,
+   "least_share": 25,
+   "full_rewards_per_day": 1,
+   "repeat_percent": 25,
+   "keep_s": 180
+  }
+ },
+ "kinds": {
+  "wraith": {
+   "definition_id": 3540301,
+   "name": "Vengeful Wraith",
+   "name_id": 141352,
+   "model_id": 751,
+   "rank": "normal",
+   "behaviour": {
+    "use": "melee",
+    "stance": {
+     "move": "chase",
+     "attack": "uit_claw"
+    },
+    "reach": 2.5,
+    "move_speed": 4.5,
+    "notice": 40,
+    "chase_limit": 90,
+    "rules": []
+   }
+  },
+  "spirit": {
+   "definition_id": 3540302,
+   "name": "Tormented Spirit",
+   "name_id": 76190,
+   "model_id": 751,
+   "rank": "minion",
+   "scale": 0.7,
+   "behaviour": {
+    "use": "melee",
+    "stance": {
+     "move": "chase",
+     "attack": "uit_claw"
+    },
+    "reach": 2.5,
+    "move_speed": 5.0,
+    "notice": 40,
+    "chase_limit": 90,
+    "rules": []
+   }
+  },
+  "wailer": {
+   "definition_id": 3540303,
+   "name": "Graveyard Wraith",
+   "name_id": 115827,
+   "model_id": 751,
+   "rank": "normal",
+   "scale": 0.85,
+   "behaviour": {
+    "use": "melee",
+    "stance": {
+     "move": "keep_away",
+     "min": 5,
+     "max": 12,
+     "attack": "uit_wail"
+    },
+    "reach": 2.5,
+    "move_speed": 4.5,
+    "notice": 40,
+    "chase_limit": 90,
+    "rules": []
+   }
+  },
+  "drainer": {
+   "definition_id": 3540304,
+   "name": "Vengeful Wraith",
+   "name_id": 141352,
+   "model_id": 751,
+   "rank": "normal",
+   "behaviour": {
+    "use": "melee",
+    "stance": {
+     "move": "route",
+     "id": "to_lukov"
+    },
+    "reach": 2.5,
+    "move_speed": 3.0,
+    "notice": 60,
+    "chase_limit": 200,
+    "rules": []
+   }
+  },
+  "keeper": {
+   "definition_id": 3540305,
+   "name": "The Grave Warden",
+   "name_id": 7520000,
+   "model_id": 73,
+   "rank": "boss",
+   "boss": true,
+   "scale": 1.8,
+   "behaviour": {
+    "use": "melee",
+    "stance": {
+     "move": "chase",
+     "attack": "uit_swipe"
+    },
+    "reach": 4.0,
+    "move_speed": 3.2,
+    "notice": 40,
+    "chase_limit": 90,
+    "rules": [
+     {
+      "id": "hello",
+      "when": {
+       "spawned": {
+        "after_ms": 300
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "set": {
+         "invulnerable": true
+        }
+       },
+       {
+        "say": {
+         "text_id": 7520006,
+         "how": "red"
+        }
+       }
+      ]
+     },
+     {
+      "id": "slam",
+      "when": {
+       "every": {
+        "ms": 10000,
+        "first_ms": 7000
+       }
+      },
+      "if": [
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "stance": {
+         "move": "hold"
+        }
+       },
+       {
+        "telegraph": {
+         "say": {
+          "text_id": 7520007,
+          "how": "red"
+         },
+         "ms": 400,
+         "attack": "uit_slam"
+        }
+       },
+       {
+        "stance": {
+         "move": "chase",
+         "attack": "uit_swipe",
+         "wait_ms": 3400
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "lukov": {
+   "definition_id": 3540310,
+   "name": "Lukov",
+   "name_id": 78458,
+   "model_id": 404,
+   "rank": "dungeon_boss",
+   "boss": true,
+   "max_health": 85000,
+   "behaviour": {
+    "use": "melee",
+    "stance": {
+     "move": "chase",
+     "attack": "uit_swipe"
+    },
+    "reach": 4.0,
+    "move_speed": 3.8,
+    "notice": 40,
+    "chase_limit": 90,
+    "rules": [
+     {
+      "id": "hello",
+      "when": {
+       "spawned": {
+        "after_ms": 800
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7520008,
+         "how": "bubble"
+        }
+       },
+       {
+        "say": {
+         "text_id": 7520009,
+         "how": "red",
+         "wait_ms": 5000
+        }
+       }
+      ]
+     },
+     {
+      "id": "grave",
+      "when": {
+       "every": {
+        "ms": 7000,
+        "first_ms": 5000
+       }
+      },
+      "if": [
+       {
+        "phase": 0
+       },
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "target": {
+         "rule": "nearest"
+        }
+       },
+       {
+        "telegraph": {
+         "say": {
+          "text_ids": [
+           7520010,
+           7520011
+          ],
+          "how": "bubble"
+         },
+         "ms": 600,
+         "attack": "uit_grave"
+        }
+       }
+      ]
+     },
+     {
+      "id": "howl",
+      "when": {
+       "every": {
+        "ms": 16000,
+        "first_ms": 12000
+       }
+      },
+      "if": [
+       {
+        "phase": 0
+       },
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "stance": {
+         "move": "hold"
+        }
+       },
+       {
+        "telegraph": {
+         "say": {
+          "text_id": 7520012,
+          "how": "red"
+         },
+         "ms": 400,
+         "attack": "uit_howl"
+        }
+       },
+       {
+        "stance": {
+         "move": "chase",
+         "attack": "uit_swipe",
+         "wait_ms": 4000
+        }
+       }
+      ]
+     },
+     {
+      "id": "grave_back",
+      "when": {
+       "every": {
+        "ms": 5500,
+        "first_ms": 3500
+       }
+      },
+      "if": [
+       {
+        "phase": 2
+       },
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "target": {
+         "rule": "nearest"
+        }
+       },
+       {
+        "telegraph": {
+         "say": {
+          "text_ids": [
+           7520010,
+           7520011
+          ],
+          "how": "bubble"
+         },
+         "ms": 600,
+         "attack": "uit_grave"
+        }
+       }
+      ]
+     },
+     {
+      "id": "howl_back",
+      "when": {
+       "every": {
+        "ms": 18000,
+        "first_ms": 14000
+       }
+      },
+      "if": [
+       {
+        "phase": 2
+       },
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "stance": {
+         "move": "hold"
+        }
+       },
+       {
+        "telegraph": {
+         "say": {
+          "text_id": 7520012,
+          "how": "red"
+         },
+         "ms": 400,
+         "attack": "uit_howl"
+        }
+       },
+       {
+        "stance": {
+         "move": "chase",
+         "attack": "uit_swipe",
+         "wait_ms": 4000
+        }
+       }
+      ]
+     },
+     {
+      "id": "grave_last",
+      "when": {
+       "every": {
+        "ms": 6000,
+        "first_ms": 4000
+       }
+      },
+      "if": [
+       {
+        "phase": 4
+       },
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "target": {
+         "rule": "nearest"
+        }
+       },
+       {
+        "telegraph": {
+         "say": {
+          "text_ids": [
+           7520010,
+           7520011
+          ],
+          "how": "bubble"
+         },
+         "ms": 600,
+         "attack": "uit_grave"
+        }
+       }
+      ]
+     },
+     {
+      "id": "howl_last",
+      "when": {
+       "every": {
+        "ms": 11500,
+        "first_ms": 7500
+       }
+      },
+      "if": [
+       {
+        "phase": 4
+       },
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "stance": {
+         "move": "hold"
+        }
+       },
+       {
+        "telegraph": {
+         "say": {
+          "text_id": 7520012,
+          "how": "red"
+         },
+         "ms": 400,
+         "attack": "uit_howl"
+        }
+       },
+       {
+        "stance": {
+         "move": "chase",
+         "attack": "uit_swipe",
+         "wait_ms": 4000
+        }
+       }
+      ]
+     },
+     {
+      "id": "feed",
+      "when": {
+       "health_below": {
+        "pct": 66
+       }
+      },
+      "once": true,
+      "if": [
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "set": {
+         "invulnerable": true
+        }
+       },
+       {
+        "phase": {
+         "n": 1
+        }
+       },
+       {
+        "stance": {
+         "move": "hold"
+        }
+       },
+       {
+        "say": {
+         "text_id": 7520013,
+         "how": "red"
+        }
+       },
+       {
+        "signal": {
+         "name": "feeding"
+        }
+       }
+      ]
+     },
+     {
+      "id": "starved",
+      "when": {
+       "signal": {
+        "name": "starved"
+       }
+      },
+      "if": [
+       {
+        "phase": 1
+       }
+      ],
+      "do": [
+       {
+        "phase": {
+         "n": 2
+        }
+       },
+       {
+        "set": {
+         "invulnerable": false
+        }
+       },
+       {
+        "say": {
+         "text_id": 7520014,
+         "how": "red"
+        }
+       },
+       {
+        "status": {
+         "id": "stun",
+         "to": "self",
+         "ms": 5000
+        }
+       },
+       {
+        "stance": {
+         "move": "chase",
+         "attack": "uit_swipe"
+        }
+       }
+      ]
+     },
+     {
+      "id": "grip",
+      "when": {
+       "health_below": {
+        "pct": 33
+       }
+      },
+      "once": true,
+      "if": [
+       {
+        "health_above": 0
+       }
+      ],
+      "do": [
+       {
+        "set": {
+         "invulnerable": true
+        }
+       },
+       {
+        "phase": {
+         "n": 3
+        }
+       },
+       {
+        "stance": {
+         "move": "hold"
+        }
+       },
+       {
+        "say": {
+         "text_id": 7520015,
+         "how": "red"
+        }
+       },
+       {
+        "signal": {
+         "name": "gripping"
+        }
+       }
+      ]
+     },
+     {
+      "id": "cracked",
+      "when": {
+       "signal": {
+        "name": "cracked"
+       }
+      },
+      "if": [
+       {
+        "phase": 3
+       }
+      ],
+      "do": [
+       {
+        "phase": {
+         "n": 4
+        }
+       },
+       {
+        "set": {
+         "invulnerable": false
+        }
+       },
+       {
+        "say": {
+         "text_id": 7520016,
+         "how": "red"
+        }
+       },
+       {
+        "status": {
+         "id": "stun",
+         "to": "self",
+         "ms": 6000
+        }
+       },
+       {
+        "stance": {
+         "move": "chase",
+         "attack": "uit_swipe"
+        }
+       }
+      ]
+     },
+     {
+      "id": "freed",
+      "when": {
+       "died": {}
+      },
+      "once": true,
+      "do": [
+       {
+        "yield": {}
+       },
+       {
+        "say": {
+         "text_id": 7520017,
+         "how": "bubble"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "iliya": {
+   "definition_id": 3540320,
+   "name": "Iliya",
+   "name_id": 45777,
+   "model_id": 662,
+   "side": "ally",
+   "nameplate": "normal"
+  },
+  "stone": {
+   "definition_id": 3540321,
+   "name": "Leaning Grave Stone",
+   "name_id": 7520001,
+   "model_id": 3934,
+   "side": "ally",
+   "rank": "object",
+   "nameplate": "normal",
+   "scale": 0.4,
+   "overhead_effect_id": 5486
+  },
+  "lamp": {
+   "definition_id": 3540322,
+   "name": "Grave Lamp",
+   "name_id": 7520002,
+   "model_id": 3935,
+   "side": "ally",
+   "rank": "object",
+   "nameplate": "normal",
+   "scale": 0.5,
+   "overhead_effect_id": 5486,
+   "interact": {
+    "goal": "lamps",
+    "cursor": 17,
+    "single_use": true
+   }
+  },
+  "piece": {
+   "definition_id": 3540323,
+   "name": "Piece of Crystal",
+   "name_id": 7520003,
+   "model_id": 3935,
+   "side": "ally",
+   "rank": "object",
+   "nameplate": "normal",
+   "scale": 0.3,
+   "overhead_effect_id": 5486,
+   "interact": {
+    "goal": "pieces",
+    "cursor": 17,
+    "single_use": true
+   }
+  },
+  "ring": {
+   "definition_id": 3540324,
+   "name": "Ring of Dust",
+   "name_id": 7520004,
+   "model_id": 3934,
+   "side": "ally",
+   "rank": "object",
+   "nameplate": "normal",
+   "scale": 0.4,
+   "overhead_effect_id": 5486
+  },
+  "chest": {
+   "definition_id": 3540325,
+   "name": "What Iliya Packed",
+   "name_id": 7520005,
+   "model_id": 151,
+   "side": "ally",
+   "rank": "object",
+   "nameplate": "normal",
+   "scale": 1.4,
+   "interact": {
+    "goal": "treasure",
+    "cursor": 17,
+    "single_use": true
+   }
+  },
+  "door": {
+   "definition_id": 3540330,
+   "name": "Under the Isle of Tears",
+   "name_id": 7520045,
+   "model_id": 251,
+   "rank": "object"
+  }
+ },
+ "actors": {
+  "iliya": {
+   "definition": "iliya",
+   "at": [
+    34,
+    10.41,
+    84
+   ],
+   "heading": 0.6
+  },
+  "keeper": {
+   "definition": "keeper",
+   "at": [
+    157,
+    13.68,
+    164
+   ],
+   "heading": 3.1,
+   "boss": true,
+   "dormant": true
+  },
+  "boss": {
+   "definition": "lukov",
+   "at": [
+    229,
+    20.75,
+    128
+   ],
+   "heading": -1.6,
+   "boss": true,
+   "dormant": true
+  },
+  "treasure": {
+   "definition": "chest",
+   "at": [
+    222,
+    20.36,
+    115
+   ],
+   "heading": 0.2,
+   "guarded_by": "actor:boss",
+   "guarded_text_id": 7520047
+  },
+  "stone_1": {
+   "definition": "stone",
+   "at": [
+    92,
+    19.91,
+    47
+   ]
+  },
+  "stone_2": {
+   "definition": "stone",
+   "at": [
+    104,
+    19.83,
+    35
+   ]
+  },
+  "stone_3": {
+   "definition": "stone",
+   "at": [
+    116,
+    21.7,
+    51
+   ]
+  },
+  "stone_4": {
+   "definition": "stone",
+   "at": [
+    98,
+    19.03,
+    23
+   ]
+  },
+  "lamp_1": {
+   "definition": "lamp",
+   "at": [
+    157,
+    15.95,
+    56
+   ]
+  },
+  "lamp_2": {
+   "definition": "lamp",
+   "at": [
+    161,
+    16.11,
+    60
+   ]
+  },
+  "lamp_3": {
+   "definition": "lamp",
+   "at": [
+    161,
+    17.84,
+    68
+   ]
+  },
+  "lamp_4": {
+   "definition": "lamp",
+   "at": [
+    155,
+    16.49,
+    64
+   ]
+  },
+  "piece_1": {
+   "definition": "piece",
+   "at": [
+    151,
+    20.05,
+    135
+   ],
+   "dormant": true
+  },
+  "piece_2": {
+   "definition": "piece",
+   "at": [
+    157,
+    20.05,
+    125
+   ],
+   "dormant": true
+  },
+  "piece_3": {
+   "definition": "piece",
+   "at": [
+    145,
+    13.78,
+    165
+   ],
+   "dormant": true
+  },
+  "piece_4": {
+   "definition": "piece",
+   "at": [
+    170,
+    12.84,
+    166
+   ],
+   "dormant": true
+  },
+  "piece_5": {
+   "definition": "piece",
+   "at": [
+    168,
+    14.47,
+    185
+   ],
+   "dormant": true
+  },
+  "piece_6": {
+   "definition": "piece",
+   "at": [
+    188,
+    12.56,
+    157
+   ],
+   "dormant": true
+  },
+  "piece_7": {
+   "definition": "piece",
+   "at": [
+    193,
+    14.28,
+    136
+   ],
+   "dormant": true
+  },
+  "piece_8": {
+   "definition": "piece",
+   "at": [
+    165,
+    19.79,
+    205
+   ],
+   "dormant": true
+  },
+  "ring_1": {
+   "definition": "ring",
+   "at": [
+    222,
+    20.02,
+    123
+   ]
+  },
+  "ring_2": {
+   "definition": "ring",
+   "at": [
+    224,
+    20.98,
+    134
+   ]
+  },
+  "ring_3": {
+   "definition": "ring",
+   "at": [
+    235,
+    20.7,
+    122
+   ]
+  },
+  "ring_4": {
+   "definition": "ring",
+   "at": [
+    232,
+    20.73,
+    132
+   ]
+  }
+ },
+ "points": {
+  "stones": [
+   [
+    92,
+    19.91,
+    47
+   ],
+   [
+    104,
+    19.83,
+    35
+   ],
+   [
+    116,
+    21.7,
+    51
+   ],
+   [
+    98,
+    19.03,
+    23
+   ]
+  ],
+  "rings": [
+   [
+    222,
+    20.02,
+    123
+   ],
+   [
+    224,
+    20.98,
+    134
+   ],
+   [
+    235,
+    20.7,
+    122
+   ],
+   [
+    232,
+    20.73,
+    132
+   ]
+  ],
+  "landing": [
+   [
+    46,
+    10.41,
+    98
+   ]
+  ],
+  "landing_a": [
+   [
+    52,
+    10.41,
+    97
+   ],
+   [
+    58,
+    10.41,
+    94
+   ],
+   [
+    46,
+    10.41,
+    98
+   ]
+  ],
+  "landing_b": [
+   [
+    60,
+    11.03,
+    86
+   ],
+   [
+    52,
+    10.41,
+    97
+   ],
+   [
+    36,
+    10.41,
+    100
+   ]
+  ],
+  "rest_landing": [
+   [
+    48,
+    18.16,
+    75
+   ],
+   [
+    50,
+    17.92,
+    72
+   ],
+   [
+    46,
+    17.3,
+    64
+   ]
+  ],
+  "hall": [
+   [
+    104,
+    19.83,
+    35
+   ]
+  ],
+  "hall_a": [
+   [
+    108,
+    20.41,
+    46
+   ],
+   [
+    116,
+    21.7,
+    51
+   ],
+   [
+    92,
+    19.91,
+    47
+   ]
+  ],
+  "hall_b": [
+   [
+    98,
+    19.03,
+    23
+   ],
+   [
+    104,
+    19.24,
+    14
+   ],
+   [
+    112,
+    19.55,
+    24
+   ]
+  ],
+  "rest_hall": [
+   [
+    128,
+    16.8,
+    24
+   ],
+   [
+    137,
+    16.96,
+    23
+   ],
+   [
+    146,
+    16.22,
+    28
+   ]
+  ],
+  "gallery": [
+   [
+    157,
+    15.95,
+    56
+   ]
+  ],
+  "gallery_a": [
+   [
+    150,
+    15.28,
+    38
+   ],
+   [
+    162,
+    20.31,
+    77
+   ]
+  ],
+  "gallery_b": [
+   [
+    162,
+    20.31,
+    77
+   ],
+   [
+    161,
+    17.84,
+    68
+   ]
+  ],
+  "rest_gallery": [
+   [
+    164,
+    19.44,
+    92
+   ],
+   [
+    150,
+    19.54,
+    92
+   ],
+   [
+    164,
+    19.44,
+    104
+   ]
+  ],
+  "crossing": [
+   [
+    157,
+    20.05,
+    125
+   ]
+  ],
+  "cross_a": [
+   [
+    159,
+    19.63,
+    142
+   ],
+   [
+    164,
+    20.05,
+    130
+   ]
+  ],
+  "cross_b": [
+   [
+    157,
+    13.68,
+    164
+   ],
+   [
+    170,
+    12.84,
+    166
+   ]
+  ],
+  "cross_c": [
+   [
+    190,
+    13.95,
+    142
+   ],
+   [
+    193,
+    14.28,
+    136
+   ]
+  ],
+  "rest_cross": [
+   [
+    204,
+    16.77,
+    127
+   ],
+   [
+    209,
+    17.17,
+    125
+   ],
+   [
+    195,
+    16.41,
+    124
+   ]
+  ],
+  "heart": [
+   [
+    229,
+    20.75,
+    128
+   ]
+  ],
+  "to_lukov": [
+   [
+    230.5,
+    20.75,
+    128
+   ],
+   [
+    228,
+    20.75,
+    129.5
+   ],
+   [
+    228,
+    20.75,
+    126.5
+   ]
+  ],
+  "chamber": [
+   [
+    209,
+    17.17,
+    125
+   ],
+   [
+    222,
+    20.36,
+    115
+   ],
+   [
+    220,
+    25.06,
+    150
+   ]
+  ],
+  "rest_rings": [
+   [
+    222,
+    20.02,
+    123
+   ],
+   [
+    224,
+    20.98,
+    134
+   ],
+   [
+    235,
+    20.7,
+    122
+   ]
+  ]
+ },
+ "holds": {
+  "stones": {
+   "points": "stones",
+   "radius": 4,
+   "needs": [
+    1,
+    2,
+    2,
+    2,
+    3,
+    3,
+    4,
+    4,
+    4,
+    4
+   ],
+   "ms": 5000
+  },
+  "rings": {
+   "points": "rings",
+   "radius": 4,
+   "needs": [
+    1,
+    2,
+    2,
+    2,
+    3,
+    3,
+    4,
+    4,
+    4,
+    4
+   ],
+   "ms": 4000
+  }
+ },
+ "waves": [
+  {
+   "id": "land_1",
+   "when": {
+    "player_within": {
+     "point": "landing",
+     "m": 18
+    }
+   },
+   "spawn": [
+    {
+     "definition": "spirit",
+     "count": 4,
+     "at": "landing_a"
+    }
+   ]
+  },
+  {
+   "id": "land_2",
+   "when": {
+    "wave_left": {
+     "wave": "land_1",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "or_after_ms": 30000,
+   "spawn": [
+    {
+     "definition": "wraith",
+     "count": 2,
+     "at": "landing_b"
+    },
+    {
+     "definition": "spirit",
+     "count": 2,
+     "at": "landing_a"
+    }
+   ]
+  },
+  {
+   "id": "land_3",
+   "when": {
+    "wave_left": {
+     "wave": "land_2",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "or_after_ms": 35000,
+   "spawn": [
+    {
+     "definition": "wraith",
+     "count": 2,
+     "at": "landing_a"
+    },
+    {
+     "definition": "wailer",
+     "count": 2,
+     "at": "landing_b"
+    }
+   ]
+  },
+  {
+   "id": "land_end",
+   "when": {
+    "wave_left": {
+     "wave": "land_3",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "or_after_ms": 35000,
+   "spawn": [
+    {
+     "definition": "spirit",
+     "count": 4,
+     "at": "landing_b"
+    }
+   ]
+  },
+  {
+   "id": "land_5",
+   "when": "manual",
+   "spawn": [
+    {
+     "definition": "wraith",
+     "count": 2,
+     "at": "landing_a"
+    }
+   ]
+  },
+  {
+   "id": "hall_1",
+   "when": {
+    "player_within": {
+     "point": "hall",
+     "m": 26
+    }
+   },
+   "spawn": [
+    {
+     "definition": "wraith",
+     "count": 3,
+     "at": "hall_a"
+    },
+    {
+     "definition": "wailer",
+     "count": 1,
+     "at": "hall_b"
+    }
+   ]
+  },
+  {
+   "id": "hall_2",
+   "when": {
+    "wave_left": {
+     "wave": "hall_1",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "or_after_ms": 35000,
+   "spawn": [
+    {
+     "definition": "spirit",
+     "count": 4,
+     "at": "hall_b"
+    },
+    {
+     "definition": "wailer",
+     "count": 2,
+     "at": "hall_a"
+    }
+   ]
+  },
+  {
+   "id": "risen",
+   "when": "manual",
+   "repeat": {
+    "times": 5,
+    "every_ms": 600000
+   },
+   "spawn": [
+    {
+     "definition": "spirit",
+     "count": 3,
+     "at": "hall_b"
+    }
+   ]
+  },
+  {
+   "id": "lamp_a",
+   "when": "manual",
+   "repeat": {
+    "times": 3,
+    "every_ms": 600000
+   },
+   "spawn": [
+    {
+     "definition": "spirit",
+     "count": 3,
+     "at": "gallery_a"
+    },
+    {
+     "definition": "wraith",
+     "count": 1,
+     "at": "gallery_b"
+    }
+   ]
+  },
+  {
+   "id": "lamp_b",
+   "when": {
+    "objective_done": {
+     "id": "lamps"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "wraith",
+     "count": 3,
+     "at": "gallery_b"
+    },
+    {
+     "definition": "wailer",
+     "count": 2,
+     "at": "gallery_a"
+    }
+   ]
+  },
+  {
+   "id": "lamp_c",
+   "when": {
+    "wave_left": {
+     "wave": "lamp_b",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "or_after_ms": 35000,
+   "spawn": [
+    {
+     "definition": "wraith",
+     "count": 2,
+     "at": "gallery_a"
+    },
+    {
+     "definition": "spirit",
+     "count": 4,
+     "at": "gallery_b"
+    }
+   ]
+  },
+  {
+   "id": "cross_a",
+   "when": "manual",
+   "repeat": {
+    "times": 4,
+    "every_ms": 600000
+   },
+   "spawn": [
+    {
+     "definition": "spirit",
+     "count": 3,
+     "at": "cross_b"
+    },
+    {
+     "definition": "wailer",
+     "count": 1,
+     "at": "cross_c"
+    }
+   ]
+  },
+  {
+   "id": "way_1",
+   "when": {
+    "objective_done": {
+     "id": "pieces"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "wraith",
+     "count": 3,
+     "at": "cross_c"
+    },
+    {
+     "definition": "wailer",
+     "count": 2,
+     "at": "rest_cross"
+    }
+   ]
+  },
+  {
+   "id": "way_2",
+   "when": {
+    "wave_left": {
+     "wave": "way_1",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "or_after_ms": 35000,
+   "spawn": [
+    {
+     "definition": "spirit",
+     "count": 4,
+     "at": "rest_cross"
+    },
+    {
+     "definition": "wraith",
+     "count": 2,
+     "at": "cross_c"
+    }
+   ]
+  },
+  {
+   "id": "drain",
+   "when": "manual",
+   "spawn": [
+    {
+     "definition": "drainer",
+     "count": 6,
+     "at": "chamber"
+    }
+   ]
+  },
+  {
+   "id": "grip",
+   "when": "manual",
+   "spawn": [
+    {
+     "definition": "spirit",
+     "count": 4,
+     "at": "chamber"
+    }
+   ]
+  },
+  {
+   "id": "last",
+   "when": "manual",
+   "repeat": {
+    "times": 4,
+    "every_ms": 600000
+   },
+   "spawn": [
+    {
+     "definition": "spirit",
+     "count": 3,
+     "at": "chamber"
+    }
+   ]
+  },
+  {
+   "id": "land_4",
+   "when": "manual",
+   "spawn": [
+    {
+     "definition": "wraith",
+     "count": 2,
+     "at": "landing_a"
+    },
+    {
+     "definition": "spirit",
+     "count": 2,
+     "at": "landing_b"
+    }
+   ]
+  },
+  {
+   "id": "hall_4",
+   "when": "manual",
+   "spawn": [
+    {
+     "definition": "wraith",
+     "count": 2,
+     "at": "hall_b"
+    },
+    {
+     "definition": "spirit",
+     "count": 3,
+     "at": "hall_a"
+    }
+   ]
+  },
+  {
+   "id": "hall_7",
+   "when": "manual",
+   "spawn": [
+    {
+     "definition": "wraith",
+     "count": 3,
+     "at": "hall_a"
+    },
+    {
+     "definition": "wailer",
+     "count": 2,
+     "at": "hall_b"
+    }
+   ]
+  },
+  {
+   "id": "lamp_4",
+   "when": "manual",
+   "spawn": [
+    {
+     "definition": "wraith",
+     "count": 2,
+     "at": "gallery_a"
+    },
+    {
+     "definition": "spirit",
+     "count": 2,
+     "at": "gallery_b"
+    }
+   ]
+  },
+  {
+   "id": "cross_4",
+   "when": "manual",
+   "repeat": {
+    "times": 3,
+    "every_ms": 600000
+   },
+   "spawn": [
+    {
+     "definition": "wraith",
+     "count": 2,
+     "at": "cross_a"
+    },
+    {
+     "definition": "spirit",
+     "count": 2,
+     "at": "cross_c"
+    }
+   ]
+  },
+  {
+   "id": "grip_4",
+   "when": "manual",
+   "spawn": [
+    {
+     "definition": "wraith",
+     "count": 3,
+     "at": "chamber"
+    }
+   ]
+  }
+ ],
+ "objectives": [
+  {
+   "id": "landing",
+   "kind": "defeat",
+   "text_id": 7520018,
+   "primary": true,
+   "target": {
+    "waves": [
+     "land_1",
+     "land_2",
+     "land_3",
+     "land_end"
+    ]
+   },
+   "checkpoint": {
+    "at": [
+     48,
+     18.16,
+     75
+    ],
+    "heading": [
+     0,
+     0,
+     -1
+    ]
+   }
+  },
+  {
+   "id": "quiet",
+   "kind": "defeat",
+   "text_id": 7520019,
+   "primary": true,
+   "target": {
+    "waves": [
+     "hall_1",
+     "hall_2"
+    ]
+   }
+  },
+  {
+   "id": "stones",
+   "kind": "hold",
+   "text_id": 7520020,
+   "target": {
+    "point": "stones"
+   },
+   "primary": true,
+   "checkpoint": {
+    "at": [
+     128,
+     16.8,
+     24
+    ],
+    "heading": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "lamps",
+   "kind": "destroy",
+   "text_id": 7520021,
+   "target": {
+    "definition": "lamp"
+   },
+   "count": 4,
+   "primary": true
+  },
+  {
+   "id": "gallery",
+   "kind": "defeat",
+   "text_id": 7520022,
+   "target": {
+    "waves": [
+     "lamp_b",
+     "lamp_c"
+    ]
+   },
+   "primary": true,
+   "checkpoint": {
+    "at": [
+     164,
+     19.44,
+     92
+    ],
+    "heading": [
+     0,
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "pieces",
+   "kind": "destroy",
+   "text_id": 7520023,
+   "target": {
+    "definition": "piece"
+   },
+   "count": 8,
+   "primary": true
+  },
+  {
+   "id": "way",
+   "kind": "defeat",
+   "text_id": 7520024,
+   "target": {
+    "waves": [
+     "way_1",
+     "way_2"
+    ]
+   },
+   "primary": true,
+   "checkpoint": {
+    "at": [
+     204,
+     16.77,
+     127
+    ],
+    "heading": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "lukov",
+   "kind": "defeat",
+   "text_id": 7520025,
+   "target": {
+    "actor": "boss"
+   },
+   "primary": true,
+   "delay_ms": 2500,
+   "checkpoint": {
+    "at": [
+     224,
+     20.98,
+     134
+    ],
+    "heading": [
+     0.6,
+     0,
+     0.8
+    ]
+   }
+  },
+  {
+   "id": "treasure",
+   "kind": "free",
+   "text_id": 7520026,
+   "target": {
+    "actor": "treasure"
+   },
+   "primary": true
+  }
+ ],
+ "script": [
+  {
+   "id": "enter",
+   "when": {
+    "fight_started": {
+     "after_ms": 1500
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "say": {
+      "text_id": 7520027,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 0
+    },
+    {
+     "say": {
+      "text_id": 7520028,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 5500
+    }
+   ]
+  },
+  {
+   "id": "landed",
+   "when": {
+    "objective_done": {
+     "id": "landing"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "drop_power_ups": {
+      "table": "healing",
+      "at": "rest_landing"
+     }
+    },
+    {
+     "say": {
+      "text_id": 7520029,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 1500
+    }
+   ]
+  },
+  {
+   "id": "stones_open",
+   "when": {
+    "objective_done": {
+     "id": "quiet"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "phase": {
+      "n": 5
+     }
+    },
+    {
+     "say": {
+      "text_id": 7520030,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 0
+    }
+   ]
+  },
+  {
+   "id": "rise",
+   "when": {
+    "every": {
+     "ms": 11000,
+     "first_ms": 3000
+    }
+   },
+   "if": [
+    {
+     "phase": 5
+    }
+   ],
+   "max": 5,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "risen"
+     }
+    }
+   ]
+  },
+  {
+   "id": "stones_done",
+   "when": {
+    "objective_done": {
+     "id": "stones"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "phase": {
+      "n": 1
+     }
+    },
+    {
+     "drop_power_ups": {
+      "table": "healing",
+      "at": "rest_hall"
+     }
+    },
+    {
+     "say": {
+      "text_id": 7520031,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 1500
+    }
+   ]
+  },
+  {
+   "id": "dark",
+   "when": {
+    "player_within": {
+     "point": "gallery",
+     "m": 18
+    }
+   },
+   "if": [
+    {
+     "phase": 1
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "phase": {
+      "n": 2
+     }
+    },
+    {
+     "say": {
+      "text_id": 7520032,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 0
+    }
+   ]
+  },
+  {
+   "id": "called",
+   "when": {
+    "every": {
+     "ms": 14000,
+     "first_ms": 1000
+    }
+   },
+   "if": [
+    {
+     "phase": 2
+    }
+   ],
+   "max": 3,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "lamp_a"
+     }
+    }
+   ]
+  },
+  {
+   "id": "out",
+   "when": {
+    "objective_done": {
+     "id": "lamps"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "phase": {
+      "n": 0
+     }
+    },
+    {
+     "say": {
+      "text_id": 7520033,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 500
+    }
+   ]
+  },
+  {
+   "id": "gallery_done",
+   "when": {
+    "objective_done": {
+     "id": "gallery"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "phase": {
+      "n": 3
+     }
+    },
+    {
+     "drop_power_ups": {
+      "table": "healing",
+      "at": "rest_gallery"
+     }
+    },
+    {
+     "say": {
+      "text_id": 7520034,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 1500
+    },
+    {
+     "say": {
+      "text_id": 7520035,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 7000
+    }
+   ]
+  },
+  {
+   "id": "warden",
+   "when": {
+    "player_within": {
+     "point": "crossing",
+     "m": 22
+    }
+   },
+   "if": [
+    {
+     "phase": 3
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "wake": {
+      "tag": "actor:keeper"
+     },
+     "wait_ms": 1500
+    },
+    {
+     "wake": {
+      "tag": "kind:piece"
+     },
+     "wait_ms": 3000
+    }
+   ]
+  },
+  {
+   "id": "cross",
+   "when": {
+    "every": {
+     "ms": 18000,
+     "first_ms": 1000
+    }
+   },
+   "if": [
+    {
+     "phase": 3
+    },
+    {
+     "tag_alive": {
+      "tag": "actor:keeper",
+      "min": 1
+     }
+    }
+   ],
+   "max": 4,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "cross_a"
+     },
+     "wait_ms": 5000
+    }
+   ]
+  },
+  {
+   "id": "sleep",
+   "when": {
+    "objective_done": {
+     "id": "pieces"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "phase": {
+      "n": 0
+     }
+    },
+    {
+     "leave": {},
+     "on": "actor:keeper"
+    },
+    {
+     "say": {
+      "text_id": 7520036,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 1500
+    }
+   ]
+  },
+  {
+   "id": "way_clear",
+   "when": {
+    "objective_done": {
+     "id": "way"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "drop_power_ups": {
+      "table": "healing",
+      "at": "rest_cross"
+     }
+    },
+    {
+     "say": {
+      "text_id": 7520037,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 7000
+    },
+    {
+     "phase": {
+      "n": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "lukov_in",
+   "when": {
+    "player_within": {
+     "point": "heart",
+     "m": 20
+    }
+   },
+   "if": [
+    {
+     "phase": 4
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "wake": {
+      "tag": "actor:boss"
+     },
+     "wait_ms": 1500
+    }
+   ]
+  },
+  {
+   "id": "feeding",
+   "when": {
+    "signal": {
+     "name": "feeding"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "phase": {
+      "n": 7
+     }
+    },
+    {
+     "spawn_wave": {
+      "id": "drain"
+     },
+     "wait_ms": 1500
+    },
+    {
+     "say": {
+      "text_id": 7520038,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 1000
+    }
+   ]
+  },
+  {
+   "id": "starved",
+   "when": {
+    "tag_dead": {
+     "tag": "wave:drain",
+     "left": 0
+    }
+   },
+   "if": [
+    {
+     "phase": 7
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "phase": {
+      "n": 8
+     }
+    },
+    {
+     "signal": {
+      "name": "starved"
+     },
+     "on": "actor:boss"
+    },
+    {
+     "drop_power_ups": {
+      "table": "healing",
+      "at": "rest_rings"
+     }
+    },
+    {
+     "say": {
+      "text_id": 7520039,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 500
+    }
+   ]
+  },
+  {
+   "id": "gripping",
+   "when": {
+    "signal": {
+     "name": "gripping"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "phase": {
+      "n": 11
+     }
+    },
+    {
+     "spawn_wave": {
+      "id": "grip"
+     },
+     "wait_ms": 1500
+    },
+    {
+     "say": {
+      "text_id": 7520040,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 1000
+    }
+   ]
+  },
+  {
+   "id": "cracked",
+   "when": {
+    "signal": {
+     "name": "held:rings"
+    }
+   },
+   "if": [
+    {
+     "phase": 11
+    }
+   ],
+   "do": [
+    {
+     "phase": {
+      "n": 12
+     }
+    },
+    {
+     "signal": {
+      "name": "cracked"
+     },
+     "on": "actor:boss"
+    },
+    {
+     "drop_power_ups": {
+      "table": "healing",
+      "at": "rest_rings"
+     }
+    },
+    {
+     "say": {
+      "text_id": 7520041,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 500
+    }
+   ]
+  },
+  {
+   "id": "last",
+   "when": {
+    "every": {
+     "ms": 16000,
+     "first_ms": 8000
+    }
+   },
+   "if": [
+    {
+     "phase": 12
+    },
+    {
+     "players": {
+      "min": 2,
+      "max": 10
+     }
+    }
+   ],
+   "max": 4,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "last"
+     }
+    }
+   ]
+  },
+  {
+   "id": "won",
+   "when": {
+    "objective_done": {
+     "id": "lukov"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "phase": {
+      "n": 0
+     }
+    },
+    {
+     "say": {
+      "text_id": 7520042,
+      "how": "green"
+     },
+     "on": "actor:boss",
+     "wait_ms": 2500
+    },
+    {
+     "say": {
+      "text_id": 7520043,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 7500
+    }
+   ]
+  },
+  {
+   "id": "opened",
+   "when": {
+    "objective_done": {
+     "id": "treasure"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "say": {
+      "text_id": 7520044,
+      "how": "green"
+     },
+     "on": "actor:iliya",
+     "wait_ms": 0
+    }
+   ]
+  },
+  {
+   "id": "more_land_4",
+   "when": {
+    "wave_left": {
+     "wave": "land_1",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "if": [
+    {
+     "players": {
+      "min": 4,
+      "max": 10
+     }
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "land_4"
+     }
+    }
+   ]
+  },
+  {
+   "id": "more_land_5",
+   "when": {
+    "wave_left": {
+     "wave": "land_3",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "if": [
+    {
+     "players": {
+      "min": 2,
+      "max": 10
+     }
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "land_5"
+     }
+    }
+   ]
+  },
+  {
+   "id": "more_hall_4",
+   "when": {
+    "wave_left": {
+     "wave": "hall_1",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "if": [
+    {
+     "players": {
+      "min": 4,
+      "max": 10
+     }
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "hall_4"
+     }
+    }
+   ]
+  },
+  {
+   "id": "more_hall_7",
+   "when": {
+    "wave_left": {
+     "wave": "hall_2",
+     "left": 3,
+     "after_ms": 0
+    }
+   },
+   "if": [
+    {
+     "players": {
+      "min": 7,
+      "max": 10
+     }
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "hall_7"
+     }
+    }
+   ]
+  },
+  {
+   "id": "more_lamp_4",
+   "when": {
+    "objective_done": {
+     "id": "lamps"
+    }
+   },
+   "if": [
+    {
+     "players": {
+      "min": 4,
+      "max": 10
+     }
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "lamp_4"
+     }
+    }
+   ]
+  },
+  {
+   "id": "more_grip_4",
+   "when": {
+    "signal": {
+     "name": "gripping"
+    }
+   },
+   "if": [
+    {
+     "players": {
+      "min": 4,
+      "max": 10
+     }
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "grip_4"
+     }
+    }
+   ]
+  },
+  {
+   "id": "alone_landing",
+   "when": {
+    "wave_left": {
+     "wave": "land_1",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "if": [
+    {
+     "players": {
+      "min": 1,
+      "max": 1
+     }
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "drop_power_ups": {
+      "table": "healing",
+      "at": "rest_landing"
+     }
+    }
+   ]
+  },
+  {
+   "id": "alone_landing_2",
+   "when": {
+    "wave_left": {
+     "wave": "land_3",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "if": [
+    {
+     "players": {
+      "min": 1,
+      "max": 1
+     }
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "drop_power_ups": {
+      "table": "healing",
+      "at": "rest_landing"
+     }
+    }
+   ]
+  },
+  {
+   "id": "alone_rings",
+   "when": {
+    "signal": {
+     "name": "gripping"
+    }
+   },
+   "if": [
+    {
+     "players": {
+      "min": 1,
+      "max": 1
+     }
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "drop_power_ups": {
+      "table": "healing",
+      "at": "rest_rings"
+     }
+    }
+   ]
+  },
+  {
+   "id": "more_cross_4",
+   "when": {
+    "every": {
+     "ms": 23000,
+     "first_ms": 9000
+    }
+   },
+   "if": [
+    {
+     "phase": 3
+    },
+    {
+     "tag_alive": {
+      "tag": "actor:keeper",
+      "min": 1
+     }
+    },
+    {
+     "players": {
+      "min": 4,
+      "max": 10
+     }
+    }
+   ],
+   "max": 3,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "cross_4"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rest_landing",
+   "when": {
+    "objective_done": {
+     "id": "landing"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "leave": {},
+     "on": "wave:land_4"
+    },
+    {
+     "leave": {},
+     "on": "wave:land_5"
+    }
+   ]
+  },
+  {
+   "id": "rest_stones",
+   "when": {
+    "objective_done": {
+     "id": "stones"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "leave": {},
+     "on": "wave:risen"
+    },
+    {
+     "leave": {},
+     "on": "wave:hall_4"
+    },
+    {
+     "leave": {},
+     "on": "wave:hall_7"
+    }
+   ]
+  },
+  {
+   "id": "rest_lamps",
+   "when": {
+    "objective_done": {
+     "id": "lamps"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "leave": {},
+     "on": "wave:lamp_a"
+    }
+   ]
+  },
+  {
+   "id": "rest_gallery",
+   "when": {
+    "objective_done": {
+     "id": "gallery"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "leave": {},
+     "on": "wave:lamp_4"
+    }
+   ]
+  },
+  {
+   "id": "rest_pieces",
+   "when": {
+    "objective_done": {
+     "id": "pieces"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "leave": {},
+     "on": "wave:cross_a"
+    },
+    {
+     "leave": {},
+     "on": "wave:cross_4"
+    }
+   ]
+  },
+  {
+   "id": "rest_lukov",
+   "when": {
+    "objective_done": {
+     "id": "lukov"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "leave": {},
+     "on": "wave:grip"
+    },
+    {
+     "leave": {},
+     "on": "wave:grip_4"
+    },
+    {
+     "leave": {},
+     "on": "wave:last"
+    },
+    {
+     "leave": {},
+     "on": "wave:drain"
+    }
+   ]
+  }
+ ],
+ "rewards": {
+  "coins": 25,
+  "job_xp": 50,
+  "wheel": [
+   {
+    "item_id": 76262,
+    "name_id": 133270,
+    "icon_id": 5361,
+    "job": 2
+   },
+   {
+    "item_id": 75423,
+    "name_id": 131167,
+    "icon_id": 3721,
+    "job": 2
+   },
+   {
+    "item_id": 75394,
+    "name_id": 131138,
+    "icon_id": 556,
+    "job": 2
+   },
+   {
+    "item_id": 75112,
+    "name_id": 131996,
+    "icon_id": 3152,
+    "job": 2
+   },
+   {
+    "item_id": 76261,
+    "name_id": 133269,
+    "icon_id": 5401,
+    "job": 2
+   },
+   {
+    "item_id": 75358,
+    "name_id": 131102,
+    "icon_id": 3721,
+    "job": 11
+   },
+   {
+    "item_id": 75329,
+    "name_id": 131073,
+    "icon_id": 556,
+    "job": 11
+   },
+   {
+    "item_id": 75082,
+    "name_id": 131966,
+    "icon_id": 3122,
+    "job": 11
+   },
+   {
+    "item_id": 76132,
+    "name_id": 133140,
+    "icon_id": 5731,
+    "job": 11
+   },
+   {
+    "item_id": 76131,
+    "name_id": 133139,
+    "icon_id": 3565,
+    "job": 11
+   },
+   {
+    "item_id": 76458,
+    "name_id": 133466,
+    "icon_id": 5032,
+    "job": 12
+   },
+   {
+    "item_id": 76457,
+    "name_id": 133465,
+    "icon_id": 5667,
+    "job": 12
+   },
+   {
+    "item_id": 75172,
+    "name_id": 132056,
+    "icon_id": 3160,
+    "job": 12
+   },
+   {
+    "item_id": 75553,
+    "name_id": 131297,
+    "icon_id": 3721,
+    "job": 12
+   },
+   {
+    "item_id": 75524,
+    "name_id": 131268,
+    "icon_id": 556,
+    "job": 12
+   },
+   {
+    "item_id": 76371,
+    "name_id": 133379,
+    "icon_id": 5460,
+    "job": 32
+   },
+   {
+    "item_id": 76372,
+    "name_id": 133380,
+    "icon_id": 5412,
+    "job": 32
+   },
+   {
+    "item_id": 75488,
+    "name_id": 131232,
+    "icon_id": 3721,
+    "job": 32
+   },
+   {
+    "item_id": 75459,
+    "name_id": 131203,
+    "icon_id": 556,
+    "job": 32
+   },
+   {
+    "item_id": 75142,
+    "name_id": 132026,
+    "icon_id": 3219,
+    "job": 32
+   },
+   {
+    "item_id": 75228,
+    "name_id": 130972,
+    "icon_id": 3721,
+    "job": 35
+   },
+   {
+    "item_id": 75022,
+    "name_id": 131906,
+    "icon_id": 3106,
+    "job": 35
+   },
+   {
+    "item_id": 75199,
+    "name_id": 130943,
+    "icon_id": 556,
+    "job": 35
+   },
+   {
+    "item_id": 75786,
+    "name_id": 132794,
+    "icon_id": 4933,
+    "job": 35
+   },
+   {
+    "item_id": 75785,
+    "name_id": 132793,
+    "icon_id": 4955,
+    "job": 35
+   },
+   {
+    "item_id": 75052,
+    "name_id": 131936,
+    "icon_id": 3126,
+    "job": 43
+   },
+   {
+    "item_id": 75293,
+    "name_id": 131037,
+    "icon_id": 3721,
+    "job": 43
+   },
+   {
+    "item_id": 75264,
+    "name_id": 131008,
+    "icon_id": 556,
+    "job": 43
+   },
+   {
+    "item_id": 75907,
+    "name_id": 132915,
+    "icon_id": 5629,
+    "job": 43
+   },
+   {
+    "item_id": 75906,
+    "name_id": 132914,
+    "icon_id": 5657,
+    "job": 43
+   }
+  ],
+  "wheel_coins": 77
+ },
+ "source": [
+  {
+   "kind": "reconstructed",
+   "evidence": "(R) Under the Isle of Tears: new content by this project, not part of the original game."
+  }
+ ]
+}
