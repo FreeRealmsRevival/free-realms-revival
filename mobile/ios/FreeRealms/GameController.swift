@@ -330,6 +330,8 @@ final class GameController: UIViewController, UIDocumentPickerDelegate, UITextFi
     // MARK: Fingers
 
     private func send(_ touches: Set<UITouch>, _ phase: UInt32) {
+        // A finger that comes or goes may open another line, and what was typed after return is not for that one.
+        if phase != 1 { returned = false }
         guard let client else { return }
         for touch in touches {
             let at = touch.location(in: view)
@@ -337,11 +339,7 @@ final class GameController: UIViewController, UIDocumentPickerDelegate, UITextFi
         }
     }
 
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        // A finger may open another line, and what was typed after return is not for that one.
-        returned = false
-        send(touches, 0)
-    }
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) { send(touches, 0) }
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) { send(touches, 1) }
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { send(touches, 2) }
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { send(touches, 3) }

@@ -441,12 +441,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     private boolean touch(MotionEvent event) {
         int action = event.getActionMasked(), index = event.getActionIndex();
+        // A finger that comes or goes may open another line, and what was typed after return is not for that one.
+        if (action != MotionEvent.ACTION_MOVE) returned = false;
         switch (action) {
-            case MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
-                // It may open another line, and what was typed after return is not for that one.
-                returned = false;
-                finger(event, index, Native.DOWN);
-            }
+            case MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> finger(event, index, Native.DOWN);
             case MotionEvent.ACTION_MOVE -> {
                 for (int i = 0; i < event.getPointerCount(); i++) finger(event, i, Native.MOVE);
             }
