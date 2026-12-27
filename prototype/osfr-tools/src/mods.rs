@@ -21,6 +21,7 @@ use std::{
 pub mod basics;
 mod items;
 pub mod named;
+mod numbers;
 use basics::{NEW_IDS, NEW_TEXT, Text, Things};
 
 /// The newest format. Format 1 has pictures, sounds and changed rows; format 2 adds new things
@@ -293,6 +294,7 @@ pub fn build(content: &Path, mods: &[PathBuf], out: &Path) -> io::Result<Vec<App
         join(&mut new, more).map_err(|error| bad(format!("{}: {error}", manifest.id)))?;
         applied.push(Applied { manifest, files });
     }
+    numbers::check(out, &applied)?;
     items::check_icons(out, &new.images)?;
     items::check_clothes(out, &new_items, &new.wear)?;
     if !stand_ins.is_empty() {
@@ -995,6 +997,35 @@ mod tests {
         assert!(scratch.build(&mods).unwrap_err().to_string().contains("there twice"));
         clothes(json!([]));
         assert!(scratch.build(&mods).unwrap_err().to_string().contains("item 3500001"), "others would see nothing");
+    }
+
+    #[test]
+    fn two_mods_with_one_number_are_both_named() {
+        let scratch = Scratch::new("numbers");
+        scratch.put("content/quests/old.json", json!({"records": [{"id": 5}]}));
+        let mods = [scratch.make("first"), scratch.make("second")];
+        for (id, name) in [("first", "First Mod"), ("second", "Second Mod")] {
+            scratch.put(&format!("mods/{id}/mod.json"), json!({"format": 2, "id": id, "name": name, "version": "1"}));
+        }
+        scratch.put("mods/first/server/quests/first.json", json!({"records": [{"id": 4100001}]}));
+        let second = |number: u32| scratch.put("mods/second/server/quests/second.json", json!({"records": [{"id": number}]}));
+        for (number, wanted) in [
+            (4100001, "the quest number 4100001 is there twice: First Mod (quests/first.json) and Second Mod (quests/second.json) both use it"),
+            (5, "the game itself (quests/old.json) and Second Mod (quests/second.json)"),
+        ] {
+            second(number);
+            let error = scratch.build(&mods).unwrap_err().to_string();
+            assert!(error.contains(wanted), "{error}");
+        }
+        second(4100002);
+        // A change to a row of the game is not a second one.
+        scratch.put("mods/second/server/quests/old.json", json!({"records": [{"id": 5, "enabled": false}]}));
+        scratch.build(&mods).unwrap();
+        for id in ["first", "second"] {
+            scratch.put(&format!("mods/{id}/server/npcs/{id}.json"), json!({"records": [{"npc_id": 9790123401_u64}]}));
+        }
+        let error = scratch.build(&mods).unwrap_err().to_string();
+        assert!(error.contains("the person number 9790123401 is there twice: First Mod"), "{error}");
     }
 
     #[test]
