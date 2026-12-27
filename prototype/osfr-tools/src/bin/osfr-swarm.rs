@@ -3,7 +3,8 @@
 //!
 //! `osfr-swarm --make-store ACCOUNTS.json --count N --plan PLAN.json` writes N throwaway accounts,
 //! each with one character that stands where the plan puts it. With `--saves FOLDER --content DATA`
-//! each also gets a save, and those with a `target` are on a job that can fight.
+//! each also gets a save, and those with a `target` are on a job that can fight. `--diary FILE` keeps
+//! what each player was told and where it went, for `scripts/stress/kill.py`.
 //! `osfr-swarm --gateway 127.0.0.1:PORT --account-store ACCOUNTS.json --handoff-key-file KEY
 //! --count N --plan PLAN.json [--join-per-second 8] [--seconds 90]` plays them and prints one JSON
 //! line with what they felt. `scripts/stress/scale.py` drives both.
@@ -22,10 +23,11 @@ use osfr_tools::{
     account_store::AccountStore,
     character_store::CharacterState,
     chat, game_store::{self, Snapshot}, gameplay::Gameplay, login,
+    player_radial::TRADE_ENTRY_ID,
 };
 use serde_json::{Value, json};
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, VecDeque},
     error::Error,
     path::Path,
     sync::{
@@ -33,7 +35,7 @@ use std::{
         atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed},
         mpsc,
     },
-    time::{Duration, Instant},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
 const VERSION: &str = "1.910.1.530630";
@@ -56,6 +58,9 @@ struct Place {
     radius: f32,
     #[serde(default)]
     target: u64,
+    /// This many coins to begin with, and trades with the row before or after it (rows 0 and 1, 2 and 3...).
+    #[serde(default)]
+    coins: u32,
 }
 
 /// Letters only, as a character's name must be.
@@ -91,6 +96,7 @@ fn make_saves(folder: &Path, content: &Path, count: usize, plan: &[Place]) -> Re
             game.handle(&[&[26, 0, 13, 0][..], &BRAWLER.to_le_bytes()].concat(), guid, place.at, 0)?;
             state = game.state();
         }
+        state.inventory.coins += place.coins;
         let snapshot = Snapshot { character, gameplay: Some(state), pets: None };
         game_store::save(&folder.join(format!("{guid}.json")), &snapshot)?;
     }
@@ -156,6 +162,20 @@ struct Player {
     /// Words that were said and not heard back yet.
     said: Option<(Instant, String)>,
     random: Random,
+    trade: Trade,
+    /// The coins the server last told of (38/19).
+    told_coins: Option<u32>,
+    /// Unix milliseconds and place of the last poses sent, for `--diary`.
+    path: VecDeque<(u64, [f32; 3])>,
+}
+
+/// One trade after the other with the same partner: each offers a few coins, both lock and accept.
+struct Trade {
+    due: Instant,
+    session: u32,
+    counter: u32,
+    offers: u8,
+    accept: Option<Instant>,
 }
 
 /// What everybody felt while it counted.
@@ -169,6 +189,7 @@ struct Felt {
     lost: BTreeMap<String, usize>,
     knockouts: usize,
     messages: u64,
+    diaries: Vec<Value>,
 }
 
 impl Player {
@@ -183,6 +204,8 @@ impl Player {
         Self {
             bot, guid: FIRST_GUID + n as u64, at: place.at, goal: place.at, place, rest_until: now,
             pose: now, ping, waiting: None, hit, talk, said: None, random,
+            trade: Trade { due: now + Duration::from_secs(2), session: 0, counter: 0, offers: 0, accept: None },
+            told_coins: None, path: VecDeque::new(),
         }
     }
 
@@ -216,6 +239,12 @@ impl Player {
                 }
                 self.at[1] = self.place.at[1];
                 (self.goal, self.rest_until) = (self.place.at, now);
+            }
+            if message.starts_with(&[38, 0, 19, 0]) && let Some(coins) = word(&message, 4) {
+                self.told_coins = Some(coins);
+            }
+            if message.starts_with(&[59, 0]) {
+                self.traded(&message, now)?;
             }
             if message.starts_with(&[41, 0, 125, 0]) {
                 felt.knockouts += usize::from(counts);
@@ -259,12 +288,20 @@ impl Player {
                     self.at[axis] += heading[axis] * step;
                 }
                 self.bot.send_message(&wrap(&move_request(self.guid, self.at, heading)), "move")?;
+                let since = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default();
+                self.path.push_back((since.as_millis() as u64, self.at));
+                if self.path.len() > 600 {
+                    self.path.pop_front();
+                }
             }
             busy = true;
         }
         if self.place.target != 0 && now >= self.hit {
             self.hit = now + HIT_EVERY;
             self.bot.send_message(&wrap(&ability_request(0, self.place.target)), "hit")?;
+        }
+        if self.place.coins > 0 {
+            self.trade_on(now)?;
         }
         if now >= self.talk {
             self.talk = now + CHAT_EVERY;
@@ -274,6 +311,76 @@ impl Player {
         }
         Ok(busy)
     }
+
+    fn partner(&self) -> u64 {
+        FIRST_GUID + ((self.guid - FIRST_GUID) ^ 1)
+    }
+
+    /// A trade message of the server (`trade.rs` has the layouts).
+    fn traded(&mut self, message: &[u8], now: Instant) -> Result<(), String> {
+        let trade = &mut self.trade;
+        // The invite and the start end with the session's id, the others begin with it.
+        let last = message.len().saturating_sub(4);
+        match message.get(2) {
+            Some(2) => {
+                let answer = trade_request(3, word(message, last).unwrap_or(0), &[1]);
+                self.bot.send_message(&wrap(&answer), "trade")?;
+            }
+            Some(4) => {
+                trade.session = word(message, last).unwrap_or(0);
+                (trade.offers, trade.accept) = (0, None);
+                let coins = 1 + (self.random.next() * 9.0) as u32;
+                let offer = trade_request(10, trade.session, &coins.to_le_bytes());
+                self.bot.send_message(&wrap(&offer), "trade")?;
+            }
+            Some(11) => {
+                trade.counter = word(message, 7).unwrap_or(0);
+                trade.offers += 1;
+                if trade.offers == 2 {
+                    let mut lock = trade.counter.to_le_bytes().to_vec();
+                    lock.push(1);
+                    let lock = trade_request(8, trade.session, &lock);
+                    self.bot.send_message(&wrap(&lock), "trade")?;
+                }
+            }
+            // The game waits ten seconds before it lets a player accept.
+            Some(18) => trade.accept = Some(now + Duration::from_millis(10_200)),
+            Some(5) => {
+                trade.accept = None;
+                trade.due = now + Duration::from_secs(1);
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    fn trade_on(&mut self, now: Instant) -> Result<(), String> {
+        if self.trade.accept.is_some_and(|at| now >= at) {
+            self.trade.accept = None;
+            let accept = trade_request(6, self.trade.session, &self.trade.counter.to_le_bytes());
+            self.bot.send_message(&wrap(&accept), "trade")?;
+        }
+        if self.guid < self.partner() && now >= self.trade.due {
+            self.trade.due = now + Duration::from_secs(25);
+            let (own, other) = (self.guid.to_le_bytes(), self.partner().to_le_bytes());
+            self.bot.send_message(&wrap(&[&[26, 0, 19, 0][..], &own, &other].concat()), "trade")?;
+            let choice = [&[26, 0, 10, 0][..], &other, &TRADE_ENTRY_ID.to_le_bytes()].concat();
+            self.bot.send_message(&wrap(&choice), "trade")?;
+        }
+        Ok(())
+    }
+
+    fn diary(&self) -> Value {
+        json!({"guid": self.guid, "coins": self.told_coins, "path": self.path})
+    }
+}
+
+fn word(bytes: &[u8], at: usize) -> Option<u32> {
+    Some(u32::from_le_bytes(bytes.get(at..at + 4)?.try_into().ok()?))
+}
+
+fn trade_request(sub: u8, session: u32, body: &[u8]) -> Vec<u8> {
+    [&[59, 0, sub][..], &session.to_le_bytes(), body].concat()
 }
 
 /// Count, median, 99th percentile and longest, in milliseconds.
@@ -342,6 +449,7 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
                                 at += 1;
                             }
                             Err(why) => {
+                                felt.diaries.push(here[at].diary());
                                 *felt.lost.entry(why).or_default() += 1;
                                 here.remove(at);
                                 if let Some(before) = &mut traffic
@@ -367,6 +475,7 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
                         felt.ping_us.push(sent.elapsed().as_micros() as u32);
                     }
                 }
+                felt.diaries.extend(here.iter().map(Player::diary));
                 let still = here.len();
                 here.iter_mut().for_each(|player| player.bot.hang_up());
                 (felt, ended, still)
@@ -434,6 +543,7 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
                 *all.families.entry(family).or_default() += times;
             }
             all.messages += felt.messages;
+            all.diaries.extend(felt.diaries);
             for (why, times) in felt.lost {
                 *all.lost.entry(why).or_default() += times;
             }
@@ -441,6 +551,9 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
             for (total, one) in traffic.iter_mut().zip(ended) {
                 *total += one;
             }
+        }
+        if let Some(path) = args.get("--diary") {
+            std::fs::write(path, serde_json::to_vec(&all.diaries)?)?;
         }
         let mut kinds: Vec<_> = all.families.iter().map(|([a, b, c, d], times)| {
             (*times, format!("{}/{}", u16::from_le_bytes([*a, *b]), u16::from_le_bytes([*c, *d])))
