@@ -129,6 +129,9 @@ Before you go public, know this:
 Open only these ports, and nothing else: **UDP 20041**, **UDP 20042**, **TCP 20043** and **TCP 17782**. The last one is for the
 card game: if it stays closed, players who join cannot play cards, and the rest works.
 
+A second world on the same computer, or another program, may already use TCP 17782. Then the server starts without card
+games and says so, and players who try one are told. The card games start by themselves once the port is free.
+
 On a public server only people you invited can make an account. `setup --anyone` changes that.
 
 ## Invite a friend

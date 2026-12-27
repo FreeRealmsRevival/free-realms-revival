@@ -773,8 +773,18 @@ fn nobody_answers(broker: SocketAddr) -> io::Result<()> {
     }
 }
 
+/// Whether the card games of a gateway that just started have no port (its `card_listener`).
+fn cards_are_shut(log: &[u8]) -> bool {
+    let log = String::from_utf8_lossy(log);
+    let event = |line: &str| serde_json::from_str::<serde_json::Value>(line).ok()?["event"].as_str().map(str::to_owned);
+    let mut events = log.lines().rev().filter(|line| line.contains("card_")).filter_map(event);
+    events.find(|event| ["card_listening", "card_unavailable"].contains(&event.as_str())).is_some_and(|event| event == "card_unavailable")
+}
+
 /// The gateway's own reasons that a player can do something about, in the player's words.
 fn why_refused(log: &str) -> Option<&'static str> {
+    // Not its events: a card game without its port (`card_unavailable`) is no reason to stop.
+    let log: String = log.lines().filter(|line| !line.starts_with('{')).flat_map(|line| [line, "\n"]).collect();
     if log.contains("a world is still being moved in here") {
         Some("A move of your world was cut off. Press PLAY again: the launcher finishes the move first, then starts the game.")
     } else if ["(os error 48)", "(os error 98)", "(os error 10048)"].iter().any(|taken| log.contains(taken)) {
@@ -885,6 +895,8 @@ pub struct LocalRealm {
     pub broker: SocketAddr,
     /// Only the loopback listener announced by this gateway child.
     pub admin_addr: Option<SocketAddr>,
+    /// Another program has the port of the card games. The gateway tries again until it is free.
+    pub cards_shut: bool,
     pub log_dir: PathBuf,
     /// The server identity friends compare with what their launcher shows.
     pub identity: [u8; 32],
@@ -994,6 +1006,7 @@ impl LocalRealm {
             login: reach(plan.login),
             broker: reach(plan.broker),
             admin_addr: None,
+            cards_shut: false,
             log_dir,
             identity,
         };
@@ -1027,6 +1040,7 @@ impl LocalRealm {
         } else {
             realm.wait(|| udp_taken(plan.gateway), "gateway", watch)?;
         }
+        realm.cards_shut = cards_are_shut(&fs::read(realm.log_dir.join("gateway.log")).unwrap_or_default());
         // Not earlier: for a second window with the same world the gateway has the better answer.
         nobody_answers(realm.broker)?;
         let login = login_args(settings, client, &plan);
@@ -1257,6 +1271,11 @@ mod tests {
         nobody_answers(held.local_addr().unwrap()).unwrap();
         // A server that found the port taken by itself, and no second try without the mods.
         assert_eq!(why_refused("osfr-login: Address already in use (os error 48)\n"), Some(PORTS_TAKEN));
+        // Only the card games are without a port: that is told, and a mod's mistake stays the mod's.
+        let cards = "{\"event\":\"card_unavailable\",\"port\":17782,\"reason\":\"Address already in use (os error 48)\"}\n";
+        assert_eq!(why_refused(&format!("{cards}osfr-gateway: the quest number 4100001 is there twice\n")), None);
+        assert!(cards_are_shut(cards.as_bytes()));
+        assert!(!cards_are_shut(format!("{cards}{{\"event\":\"card_listening\",\"port\":17782}}\n").as_bytes()));
         let mut tries = 0;
         let failed = without_faulty::<()>(&["one".into()], |_| {
             tries += 1;
@@ -1278,7 +1297,7 @@ mod tests {
             let any = SocketAddr::from(([127, 0, 0, 1], 9));
             let mut realm = LocalRealm {
                 children: Vec::new(), gateway: any, login: any, broker: any, admin_addr: None,
-                log_dir: dir.clone(), identity: [0; 32],
+                cards_shut: false, log_dir: dir.clone(), identity: [0; 32],
             };
             let _ = fs::remove_file(dir.join("gateway.log"));
             realm.spawn(&exe, &[], "gateway", true).unwrap();
@@ -1594,7 +1613,7 @@ mod tests {
             let any = SocketAddr::from(([127, 0, 0, 1], 9));
             let mut realm = LocalRealm {
                 children: Vec::new(), gateway: any, login: any, broker: any, admin_addr: None,
-                log_dir: dir.clone(), identity: [0; 32],
+                cards_shut: false, log_dir: dir.clone(), identity: [0; 32],
             };
             let _ = fs::remove_file(dir.join("gateway.log"));
             realm.spawn(&exe, &[], "gateway", false).unwrap();
@@ -1647,6 +1666,7 @@ mod tests {
         let realm = LocalRealm {
             children: vec![child],
             admin_addr: None,
+            cards_shut: false,
             gateway: "127.0.0.1:1".parse().unwrap(),
             login: "127.0.0.1:1".parse().unwrap(),
             broker: "127.0.0.1:1".parse().unwrap(),

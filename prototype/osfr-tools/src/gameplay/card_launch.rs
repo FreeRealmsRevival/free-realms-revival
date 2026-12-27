@@ -9,6 +9,8 @@
 //! duel purse, once.
 use super::*;
 
+const SHUT: &str = "Card games are closed right now, because another program on the server's computer uses their port. They open by themselves once it's free.";
+
 impl Gameplay {
     /// Play on an admitted Trading Card Game row: offer its run. `admit` already refused busy
     /// players and rows without a launch block.
@@ -26,8 +28,20 @@ impl Gameplay {
         let (Some(row), Some(launches)) = (cards.row(activity), self.card_launches.as_mut()) else {
             return Ok(());
         };
+        if launches.shut {
+            out.replies.push(chat::system(SHUT));
+            return Ok(());
+        }
         out.replies.extend(launches.begin(row)?.replies);
         Ok(())
+    }
+
+    /// Whether another program on the server's computer has the port of the card game. The card
+    /// window would then wait for an answer that never comes, so it stays closed.
+    pub fn card_games_are(&mut self, shut: bool) {
+        if let Some(launches) = &mut self.card_launches {
+            launches.shut = shut;
+        }
     }
 
     /// (R) An NPC's deck, picked from its menu: the same run as a Games-window row, refused

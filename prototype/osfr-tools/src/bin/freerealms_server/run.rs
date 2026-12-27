@@ -498,7 +498,11 @@ fn readable(line: &str, event: &Value) -> Option<String> {
             "a new player has to wait: too many new accounts from their internet connection (new_accounts_per_address in server.conf)".into(),
         ),
         "admission_refused" => Some(format!("turned away {} connection attempts{reason}", event["count"])),
-        "card_unavailable" => Some("the card game is off, because another program uses its port".into()),
+        "card_unavailable" => Some(format!(
+            "card games are off, because another program uses TCP port {}. They start by themselves once it is free",
+            event["port"].as_u64().unwrap_or(17782)
+        )),
+        "card_listening" => Some("card games are on".into()),
         "player_reports_numbers_unchecked" => Some(format!(
             "the account numbers in the player reports could not be checked{reason}: after an old backup, look at the characters before you ban by number"
         )),
@@ -630,6 +634,8 @@ mod tests {
         let removed = line(json!({"event": "field_player_removed", "guid": 7, "character": null, "instance": 0, "reason": "internal_error"}));
         assert_eq!(removed.unwrap(), "character 7 was sent out, because something of theirs broke the shared area 0 (internal_error)");
         assert_eq!(line(json!({"event": "account_enrolled", "account_id": 3, "peer": "203.0.113.9"})).unwrap(), "a new account was made (number 3)");
+        let cards = line(json!({"event": "card_unavailable", "port": 17782, "reason": "in use"})).unwrap();
+        assert!(cards.contains("card games are off") && cards.contains("TCP port 17782"), "{cards}");
         let held = line(json!({"event": "new_account_held", "listed": false}));
         assert_eq!(held.unwrap(), "a new player has to wait: too many new accounts from their internet connection (new_accounts_per_address in server.conf)");
         let hostile = line(json!({"event": "arena_faulted", "reason": "\u{1b}[31mBob\n"})).unwrap();
