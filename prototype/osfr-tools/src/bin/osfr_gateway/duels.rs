@@ -47,7 +47,10 @@ pub(super) fn load(options: &Options) -> io::Result<World> {
     let Some(dir) = options.content.as_deref().filter(|_| options.rules.duels != DuelRule::Off) else {
         return Ok(World::default());
     };
-    let mut tuning = Tuning::load(&osfr_tools::content::npc_content(dir))?;
+    let Some(mut tuning) = Tuning::load(&osfr_tools::content::npc_content(dir))? else {
+        event(json!({"event":"duels_unavailable","reason":"no duels.json in the content folder"}));
+        return Ok(World::default());
+    };
     tuning.arena.even_health = options.rules.duels == DuelRule::Even;
     Ok(World { questions: Duels::new(tuning), ..World::default() })
 }
