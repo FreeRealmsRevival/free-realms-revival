@@ -6,7 +6,7 @@
   "description_id": 442888,
   "icon_id": 11409,
   "difficulty": 3,
-  "entry": {"starter": {"definition": "general", "at": [-78.52924, 69.5702, -322.4223], "roam": 0}, "quest_ids": [3958747], "min_combat_level": 6},
+  "entry": {"starter": {"definition": "general", "at": [-78.52924, 69.5702, -322.4223], "roam": 0}, "quest_ids": [3958747], "min_combat_level": 5},
   "place": {"zone": 1294, "arena": "wc_invasion", "arrive": [424, 70.66, 612], "heading": [0.4, 0, 1], "exit_door": [418, 71.35, 606]},
   "rules": {
     "knockouts": 3,
@@ -192,7 +192,7 @@
     {"kind": "wiki", "evidence": "The general falls, his riders come back until the second blast breaks the obelisk, then he turns friend."},
     {
       "kind": "reconstructed",
-      "evidence": "(R) Two waves stand for the endless riders. The goal rows reuse the nearest client goals; places, numbers, ranks, level 6 and rewards are chosen."
+      "evidence": "(R) Two waves stand for the endless riders. The goal rows reuse the nearest client goals; places, numbers, ranks, level 5 (as the start card says) and rewards are chosen."
     }
   ]
 }

@@ -51909,7 +51909,7 @@
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) 9 kills x 7 coins, the field rate at level 6 (field_kill_rewards.json); the ninjawugs themselves pay nothing. No payout is recorded."
+              "evidence": "(R) 9 kills x 7 coins, the field rate at level 6 (field_kill_rewards.json), paid once; no payout is recorded."
             }
           ]
         }
