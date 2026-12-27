@@ -1218,7 +1218,7 @@ impl Session {
         let Some((guid, ticket)) = login_character_binding(message)? else {
             return Ok(None);
         };
-        let store = AccountStore::load(store)?;
+        let store = AccountStore::load_shared(store)?;
         let Some(account) =
             store.character(guid).and_then(|record| store.account(record.owner_account_id))
         else {
@@ -1246,7 +1246,7 @@ impl Session {
         let Some((guid, ticket)) = login_character_binding(message)? else {
             return Ok(());
         };
-        let store = AccountStore::load(options.account_store.as_ref().unwrap())?;
+        let store = AccountStore::load_shared(options.account_store.as_ref().unwrap())?;
         let record = store
             .character(guid)
             .ok_or("login selected a character absent from the account store")?;

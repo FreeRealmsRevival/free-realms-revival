@@ -14,14 +14,16 @@ use std::{
     fs::{File, OpenOptions},
     io::{self, Read, Write},
     path::{Path, PathBuf},
+    sync::{Arc, Mutex, PoisonError},
+    time::{Duration, SystemTime},
 };
 
 // (R) Local envelope version; no original account save format was recovered.
 const SCHEMA_VERSION: u32 = 3;
 const ROLE_SCHEMA_VERSION: u32 = 2;
 const LEGACY_SCHEMA_VERSION: u32 = 1;
-// (R) Local defensive file bound.
-pub const MAX_FILE_BYTES: usize = 1024 * 1024;
+// (R) Local defensive file bound: ten thousand accounts, the most an owner may allow, fit.
+pub const MAX_FILE_BYTES: usize = 32 * 1024 * 1024;
 // (R) A small rotation/recovery allowance per account; no historical key model.
 pub const MAX_PUBLIC_KEYS: usize = 4;
 
@@ -253,6 +255,29 @@ impl Drop for AccountStoreLock {
                 self.0.display()
             );
         }
+    }
+}
+
+/// What tells one version of a file from the next without reading it. Every save replaces the file,
+/// so on Unix its number changes too.
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct Stamp {
+    modified: SystemTime,
+    len: u64,
+    number: (u64, i64, i64),
+}
+
+impl Stamp {
+    fn of(path: &Path) -> io::Result<Self> {
+        let file = std::fs::metadata(path)?;
+        #[cfg(unix)]
+        let number = {
+            use std::os::unix::fs::MetadataExt;
+            (file.ino(), file.ctime(), file.ctime_nsec())
+        };
+        #[cfg(not(unix))]
+        let number = (0, 0, 0);
+        Ok(Self { modified: file.modified()?, len: file.len(), number })
     }
 }
 
@@ -642,7 +667,7 @@ impl AccountStore {
         })
         .map_err(invalid_data)?;
         if bytes.len() > MAX_FILE_BYTES {
-            return Err(invalid_data("account store exceeds 1 MiB"));
+            return Err(invalid_data("account store exceeds 32 MiB"));
         }
         character_store::replace_bytes(path, &bytes)
     }
@@ -653,7 +678,7 @@ impl AccountStore {
         file.take((MAX_FILE_BYTES + 1) as u64)
             .read_to_end(&mut bytes)?;
         if bytes.len() > MAX_FILE_BYTES {
-            return Err(invalid_data("account store exceeds 1 MiB"));
+            return Err(invalid_data("account store exceeds 32 MiB"));
         }
         let document: Document = serde_json::from_slice(&bytes).map_err(invalid_data)?;
         let mut data = document.store;
@@ -680,6 +705,36 @@ impl AccountStore {
         }
         let store = Self { data };
         store.validate()?;
+        Ok(store)
+    }
+
+    /// [`Self::load`] for the paths a running server takes on every message: the parsed store is
+    /// kept until the file changes. A demotion or a mute still counts from the next message, and a
+    /// store that cannot be read is an error each time, never the last good copy.
+    pub fn load_shared(path: &Path) -> io::Result<Arc<Self>> {
+        /// (R) A clock tick of a coarse file system could hide a second write of the same size, so
+        /// a file is read anew each time until it is this old.
+        const SETTLED: Duration = Duration::from_secs(2);
+        /// (R) A server has one store; tests have many.
+        const KEPT: usize = 4;
+        type Kept = Vec<(PathBuf, Stamp, Arc<AccountStore>)>;
+        static KEPT_STORES: Mutex<Kept> = Mutex::new(Vec::new());
+
+        let stamp = Stamp::of(path)?;
+        let mut kept = KEPT_STORES.lock().unwrap_or_else(PoisonError::into_inner);
+        let at = kept.iter().position(|(kept, ..)| kept == path);
+        if let Some(at) = at {
+            if kept[at].1 == stamp {
+                return Ok(Arc::clone(&kept[at].2));
+            }
+            kept.swap_remove(at);
+        }
+        let store = Arc::new(Self::load(path)?);
+        // Taken before the read: a write in between leaves an older stamp, which never matches.
+        if stamp.modified.elapsed().is_ok_and(|age| age >= SETTLED) {
+            kept.truncate(KEPT - 1);
+            kept.push((path.to_owned(), stamp, Arc::clone(&store)));
+        }
         Ok(store)
     }
 
@@ -969,6 +1024,34 @@ mod tests {
         }
         assert_eq!(std::fs::read(fixture).unwrap(), before);
         std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn a_shared_store_is_kept_only_while_its_file_stays_the_same() {
+        let path = std::env::temp_dir().join(format!("osfr-shared-store-{}.json", std::process::id()));
+        let mut store = AccountStore::new();
+        let id = store
+            .create_account([1; 32], AccountFlags::default(), SlotPolicy { max_characters: 2 })
+            .unwrap();
+        let role = || AccountStore::load_shared(&path).unwrap().account_role(id);
+        for wanted in [AccountRole::Admin, AccountRole::Player, AccountRole::Admin] {
+            store.set_account_role_offline(id, wanted).unwrap();
+            store.save(&path).unwrap();
+            assert_eq!(role(), Some(wanted), "a demotion counts at once");
+        }
+        let age = |hours: u64| {
+            let file = OpenOptions::new().write(true).open(&path).unwrap();
+            file.set_modified(SystemTime::now() - Duration::from_secs(hours * 3600)).unwrap();
+        };
+        age(2);
+        let first = AccountStore::load_shared(&path).unwrap();
+        assert!(Arc::ptr_eq(&first, &AccountStore::load_shared(&path).unwrap()), "an old file is read once");
+        store.set_account_role_offline(id, AccountRole::Player).unwrap();
+        store.save(&path).unwrap();
+        age(1);
+        assert_eq!(role(), Some(AccountRole::Player));
+        std::fs::remove_file(&path).unwrap();
+        assert!(AccountStore::load_shared(&path).is_err(), "a missing store is no old copy");
     }
 
     #[test]

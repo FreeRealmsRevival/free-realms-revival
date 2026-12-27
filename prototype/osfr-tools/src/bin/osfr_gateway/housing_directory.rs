@@ -154,7 +154,7 @@ fn resolve<'a>(
     world: &'a SharedWorld,
     sessions: &'a SessionMap,
 ) -> impl Fn(u64) -> Option<Owner> + 'a {
-    let accounts = LazyCell::new(move || AccountStore::load(options.account_store.as_ref()?).ok());
+    let accounts = LazyCell::new(move || AccountStore::load_shared(options.account_store.as_ref()?).ok());
     move |guid| {
         if world.trade_recovery.contains_key(&guid) {
             return None;

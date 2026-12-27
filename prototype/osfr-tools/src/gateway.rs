@@ -1199,7 +1199,7 @@ impl Gateway {
     /// An unreadable store, missing account or missing role fails closed.
     pub fn refresh_role(&mut self) {
         if let Some((path, id)) = &self.role_account {
-            let store = crate::account_store::AccountStore::load(path).ok();
+            let store = crate::account_store::AccountStore::load_shared(path).ok();
             // L042: a mute applies from the next message; an unreadable store mutes (R).
             let sanctions = store.as_ref().map(|store| store.sanctions(*id));
             self.sanctions = sanctions.unwrap_or(crate::moderation::Sanctions::FAIL_CLOSED);
