@@ -1,29 +1,51 @@
 //! Why the server let the player go, read from the client's own log after the game has closed.
 //! The client writes these lines to `Logs/NetInfo.log`, which it empties at every start: 009480f5 (the
-//! server's words), 0090d480 (the line was closed) and 00904850 (the server has gone quiet). A player
-//! who leaves by themselves gets none of them.
+//! server's words), 0090d480 (the line was closed) and 00904850 (the server has gone quiet).
 use std::fs::File;
-use std::io::Read;
+use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
 
 const TOLD: &str = "RECEIVED=KickedFromServer: ";
 const LOST: [&str; 2] = ["RECEIVED=OnDisconnect ", "BaseClient::IdleKick - "];
 /// The server chooses its words, so they are shown short and as a quotation (R).
 const LONGEST: usize = 160;
+/// Only the end of a log counts.
 const MOST_LOG: u64 = 1 << 20;
+
+/// The client also closes its line when the player leaves by themselves, and then shuts down at once. After a lost
+/// line it waits for the player to close the box that says so (measured: 0.1 s against several seconds).
+const LEFT_BY_THEMSELVES_MS: u64 = 1_000;
 
 /// What the launcher adds to "The game has closed.", if anything.
 pub(crate) fn reason(root: &Path) -> Option<String> {
-    let mut log = Vec::new();
-    File::open(root.join("Logs").join("NetInfo.log")).ok()?.take(MOST_LOG).read_to_end(&mut log).ok()?;
-    let log = String::from_utf8_lossy(&log);
-    if let Some((_, words)) = log.lines().rev().find_map(|line| line.split_once(TOLD)) {
+    let net = read(root, "NetInfo.log")?;
+    if let Some((_, words)) = net.lines().rev().find_map(|line| line.split_once(TOLD)) {
         let words: String = words.trim().chars().filter(|c| !c.is_control()).take(LONGEST).collect();
         return (!words.is_empty()).then(|| format!("The server said: \"{words}\""));
     }
-    LOST.iter().any(|lost| log.contains(lost)).then(|| {
-        "It lost the connection to the server. The host may have stopped, or the network was cut. Press Play to try again.".into()
-    })
+    let lost = net.lines().rev().find(|line| LOST.iter().any(|lost| line.contains(lost)))?;
+    let log = read(root, "FreeRealms.log").unwrap_or_default();
+    let shut = log.lines().rev().find(|line| line.ends_with("Starting Client Shutdown."));
+    if let (Some(lost), Some(shut)) = (clock(lost), shut.and_then(clock))
+        && shut.saturating_sub(lost) < LEFT_BY_THEMSELVES_MS
+    {
+        return None;
+    }
+    Some("It lost the connection to the server. The host may have stopped, or the network was cut. Press Play to try again.".into())
+}
+
+fn read(root: &Path, name: &str) -> Option<String> {
+    let mut file = File::open(root.join("Logs").join(name)).ok()?;
+    let start = file.metadata().ok()?.len().saturating_sub(MOST_LOG);
+    file.seek(SeekFrom::Start(start)).ok()?;
+    let mut log = Vec::new();
+    file.take(MOST_LOG).read_to_end(&mut log).ok()?;
+    Some(String::from_utf8_lossy(&log).into_owned())
+}
+
+/// The client's own clock in a log line: milliseconds, before the text.
+fn clock(line: &str) -> Option<u64> {
+    line.rsplit('\t').nth(1)?.parse().ok()
 }
 
 #[cfg(test)]
@@ -39,11 +61,20 @@ mod tests {
             std::fs::write(root.join("Logs/NetInfo.log"), format!("{start}{lines}")).unwrap();
             reason(&root)
         };
+        let shut = |clock: u64| {
+            let line = format!("2026-12-26\t23:34:28\t\t1\t864\t4\t{clock}\tStarting Client Shutdown.\r\n");
+            std::fs::write(root.join("Logs/FreeRealms.log"), line).unwrap();
+        };
         assert_eq!(after(""), None, "the player left");
-        assert!(after("1\tRECEIVED=OnDisconnect 1\r\n").unwrap().contains("lost the connection"));
+        let lost = "2026-12-26\t23:34:28\t\t1\t861\t4\t4637337442\tRECEIVED=OnDisconnect 1\r\n";
+        assert!(after(lost).unwrap().contains("lost the connection"), "no word of a shutdown");
+        shut(4_637_337_535);
+        assert_eq!(after(lost), None, "the player left through the menu");
+        shut(4_637_349_000);
+        assert!(after(lost).unwrap().contains("lost the connection"));
         assert!(after("1\tBaseClient::IdleKick - You\r\n").unwrap().contains("lost the connection"));
-        let told = "1\tRECEIVED=KickedFromServer: You were removed by the host.\r\n1\tRECEIVED=OnDisconnect 1\r\n";
-        assert_eq!(after(told).unwrap(), "The server said: \"You were removed by the host.\"");
+        let told = "1\tRECEIVED=KickedFromServer: The host removed you.\r\n1\tRECEIVED=OnDisconnect 1\r\n";
+        assert_eq!(after(told).unwrap(), "The server said: \"The host removed you.\"");
         let long = after(&format!("1\tRECEIVED=KickedFromServer: {}\u{7}\r\n", "a".repeat(900))).unwrap();
         assert!(long.len() < 200 && !long.contains('\u{7}'));
         std::fs::remove_dir_all(&root).unwrap();

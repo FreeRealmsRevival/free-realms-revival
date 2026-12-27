@@ -502,6 +502,8 @@ struct Session {
     bundle_budget: BundleBudget,
     /// L042: a moderator's kick or ban; `Server::step` ends the session through `end_session`.
     kicked: bool,
+    /// Since when that waits for a client that is still loading (`farewell`).
+    kick_waits: Option<Instant>,
     /// Why this session must end, found outside its own turn (`Session::fail`); ended like `kicked`.
     fault: Option<io::Error>,
     /// L1177 (security): the CRC-32 this session's client announced in its 115 just before a
@@ -1200,6 +1202,7 @@ impl Session {
             trace,
             bundle_budget: BundleBudget::outside(),
             kicked: false,
+            kick_waits: None,
             fault: None,
             portrait_crc: None,
         })
@@ -1663,7 +1666,7 @@ impl Session {
         sessions: &mut SessionMap,
         transport: Option<(u16, Option<u16>, &'static str, bool)>,
     ) -> Result<(), Box<dyn std::error::Error>> {
-        if self.kicked || self.fault.is_some() {
+        if self.kicked && self.gateway.is_world_loaded() || self.fault.is_some() {
             return Ok(()); // L042: dropped unread until `step` ends the session.
         }
         // One reply budget for the whole client message: `commit_outcome` charges the replies it
@@ -1744,6 +1747,9 @@ impl Session {
             let mut security = world.security.lock().unwrap_or_else(|e| e.into_inner());
             children.retain(|_| {
                 requests.next().into_iter().flatten().all(|request| {
+                    if self.kicked {
+                        return false; // It may finish loading (`may_part`) and nothing else.
+                    }
                     let allowed = security.budgets.allow(self.account_guid, request, now);
                     if !allowed {
                         security.refuse_request(self.account_guid, self.id.0, request);
@@ -3339,7 +3345,7 @@ impl Server {
             } else if self.is_idle(&current) {
                 self.tell_silence(&current);
                 self.end_session(key, current, "idle_timeout");
-            } else if current.kicked {
+            } else if current.kicked && current.may_part() {
                 self.end_removed(key, current);
             } else {
                 self.sessions.insert(key, current);

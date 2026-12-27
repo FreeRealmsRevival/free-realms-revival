@@ -9,7 +9,25 @@ use osfr_tools::moderation::unix_now;
 /// acknowledges anything then, and one lost datagram must not leave it in a frozen world.
 const PARTING_MS: u64 = 1_000;
 
+/// How long a kick waits for a client that is still loading (R). Its box needs the world (00904560 returns
+/// when byte +0x8e is 0), so a farewell sent before that would leave the player at the loading screen.
+const LOADING: Duration = Duration::from_secs(30);
+
+impl Session {
+    /// Whether a kick or a ban can end this visit now.
+    pub(super) fn may_part(&mut self) -> bool {
+        let since = *self.kick_waits.get_or_insert_with(Instant::now);
+        self.gateway.is_world_loaded() || since.elapsed() > LOADING
+    }
+
+    #[cfg(test)]
+    pub(crate) fn waited_for_loading(&mut self) {
+        self.kick_waits = Instant::now().checked_sub(LOADING * 2);
+    }
+}
+
 /// PacketClientKickedFromServer (81), reader 008e4d10: one string, a locale key or the words themselves.
+/// The box says "You have been kicked from the server for the following reason:" (locale 1732668761) before them.
 fn kicked_from_server(text: &str) -> Vec<u8> {
     let mut packet = vec![81, 0];
     packet.extend((text.len() as u32).to_le_bytes());
@@ -28,16 +46,16 @@ fn closed(saved: bool) -> &'static str {
 /// `banned_until` only while a ban is in force. The launcher counts the time in the same steps.
 fn removed(banned_until: Option<u64>, now: u64) -> String {
     let Some(until) = banned_until else {
-        return "You were removed by the host.".into();
+        return "The host removed you.".into();
     };
     let minutes = until.saturating_sub(now).div_ceil(60).max(1);
     let (count, unit) = match minutes {
         0..120 => (minutes, "minute"),
         120..2880 => (minutes.div_ceil(60), "hour"),
         2880..5_256_000 => (minutes.div_ceil(1440), "day"),
-        _ => return "You were banned from this server by the host.".into(), // (R) ten years
+        _ => return "The host banned you for good.".into(), // (R) ten years
     };
-    format!("You were banned by the host for {count} {unit}{}.", if count == 1 { "" } else { "s" })
+    format!("The host banned you for {count} {unit}{}.", if count == 1 { "" } else { "s" })
 }
 
 impl Server {
@@ -93,9 +111,9 @@ fn the_words_fit_what_happened() {
     assert!(closed(true).ends_with("Your progress is saved."));
     assert!(!closed(false).contains("is saved"));
     let ban = |seconds: u64| removed(Some(1_000 + seconds), 1_000);
-    assert_eq!(removed(None, 1_000), "You were removed by the host.");
-    assert_eq!(ban(20), "You were banned by the host for 1 minute.");
-    assert_eq!(ban(3_600), "You were banned by the host for 60 minutes.");
-    assert_eq!(ban(86_400), "You were banned by the host for 24 hours.");
-    assert_eq!(removed(Some(u64::MAX), 1_000), "You were banned from this server by the host.");
+    assert_eq!(removed(None, 1_000), "The host removed you.");
+    assert_eq!(ban(20), "The host banned you for 1 minute.");
+    assert_eq!(ban(3_600), "The host banned you for 60 minutes.");
+    assert_eq!(ban(86_400), "The host banned you for 24 hours.");
+    assert_eq!(removed(Some(u64::MAX), 1_000), "The host banned you for good.");
 }

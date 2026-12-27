@@ -192,6 +192,14 @@ impl Rig {
     /// A new connection binds `index`'s character with a valid ticket and enters the world.
     /// A refused binding ends the session through the production close path.
     pub(crate) fn join(&mut self, index: usize) -> Result<SessionKey, String> {
+        let key = self.start_loading(index)?;
+        self.send(key, &wrap_application(&[10, 0]))?;
+        self.drain(key);
+        Ok(key)
+    }
+
+    /// The same up to the loading screen.
+    fn start_loading(&mut self, index: usize) -> Result<SessionKey, String> {
         self.next += 1;
         let id = 7_000 + self.next;
         let peer: SocketAddr = format!("127.0.0.1:{}", 30_000 + id).parse().unwrap();
@@ -225,8 +233,7 @@ impl Rig {
         );
         let result = self
             .send(key, &bind(guid(index), &ticket))
-            .and_then(|()| self.send(key, &wrap_application(&[13, 0])))
-            .and_then(|()| self.send(key, &wrap_application(&[10, 0])));
+            .and_then(|()| self.send(key, &wrap_application(&[13, 0])));
         if let Err(error) = result {
             let session = self.server.sessions.remove(&key).unwrap();
             self.server.end_session(key, session, &error);
@@ -529,6 +536,33 @@ fn mute_blocks_chat_and_survives_relog() {
     assert!(!said(&rig.say(mo, &chat_on(0, "l042 readable")), MUTED));
 }
 
+/// The client cannot show its box before it is in the world, so the kick waits for that, but not for ever.
+#[test]
+fn a_kick_waits_until_the_client_has_loaded() {
+    if !super::super::tests::test_support::bin_test_target("l042") {
+        return;
+    }
+    let files = Files::new("loading");
+    let mut rig = Rig::new(&files);
+    let mo = rig.join(MO).unwrap();
+    for loads in [true, false] {
+        let pip = rig.start_loading(PIP).unwrap();
+        assert!(said(&rig.command(mo, "realm kick Pip Player"), "Player kicked."));
+        rig.step();
+        assert!(rig.server.sessions.contains_key(&pip), "still loading");
+        rig.say(pip, &chat_on(0, "l042 while kicked"));
+        assert!(!said(&rig.drain(mo), "l042 while kicked"));
+        if loads {
+            rig.send(pip, &wrap_application(&[10, 0])).unwrap();
+        } else {
+            rig.server.sessions.get_mut(&pip).unwrap().waited_for_loading();
+        }
+        rig.step();
+        assert!(!rig.server.sessions.contains_key(&pip));
+        assert_eq!(rig.farewell(pip), "The host removed you.");
+    }
+}
+
 #[test]
 fn ban_kicks_only_the_target() {
     if !super::super::tests::test_support::bin_test_target("l042") {
@@ -549,7 +583,7 @@ fn ban_kicks_only_the_target() {
     assert!(!rig.server.sessions.contains_key(&pip));
     assert!([ada, mo, bea].iter().all(|key| rig.live(*key)));
     assert!(!rig.server.world.active_sessions.contains_key(&guid(PIP)));
-    assert_eq!(rig.farewell(pip), "You were banned by the host for 30 minutes.");
+    assert_eq!(rig.farewell(pip), "The host banned you for 30 minutes.");
     // The close path saved the kicked character.
     assert!(character_state_path(&files.dir().join("state.json"), guid(PIP)).is_file());
 
@@ -575,7 +609,7 @@ fn ban_kicks_only_the_target() {
     ));
     rig.step();
     assert!(!rig.server.sessions.contains_key(&pip));
-    assert_eq!(rig.farewell(pip), "You were removed by the host.");
+    assert_eq!(rig.farewell(pip), "The host removed you.");
     assert!([ada, mo, bea].iter().all(|key| rig.live(*key)));
     let pip = rig.join(PIP).unwrap();
     assert!(rig.live(pip));
