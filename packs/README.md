@@ -12,8 +12,7 @@ programs in `packs/tools`, never made from the game's own files. How packs work:
 | `plus-ui-postcards` | 1 | Seven new loading pictures in place of the old shop adverts |
 | `plus-outfits-oddjobs` | 2 | Eight outfits, sold for play money by Odette Oddsock |
 | `plus-story-littlest-seed` | 2 | The Littlest Seed: a new story of thirty quests in five chapters, and ten side quests |
-| `plus-expansion-unfinished-tales` | 3 | The Unfinished Tales: quests that carry on stories the original left open. So far: Come Back Later, five quests for level 13 and up |
-| `plus-story-other-half` | 2 | The Other Half: a new main story of thirty quests in five chapters, for players who know nothing of the old one |
+| `plus-expansion-unfinished-tales` | 3 | The Unfinished Tales: quests that carry on stories the original left open. So far: Come Back Later (level 13 and up), Wake Up, Dorn (14 and up) and The Other Half (18 and up), eighteen quests and four battles |
 | `plus-foes-big-nap` | 2 | Six grumpy new foes, five quests and a battle: help a giant yeti fall asleep |
 | `plus-home-open-door` | 2 | Twenty-two things for the home, and a clock that ran away in eight parts |
 | `plus-area-lost-property-room` | 3 | A new place to visit: shelves up to a dark ceiling, a stocktaker, giggling jars |

@@ -26,8 +26,6 @@ STRETCHES = {  # the numbers each story pack keeps to
                                  "npc": (9790100000, 9790199999)},
     "plus-expansion-unfinished-tales": {"text": (7400000, 7499999), "small": (3530000, 3539999), "quest": (4120000, 4129999),
                                         "npc": (9790200000, 9790299999)},
-    "plus-story-other-half": {"text": (7400000, 7499999), "small": (3530000, 3539999), "quest": (4120000, 4129999),
-                              "npc": (9790200000, 9790299999)},
 }
 RANGES = {}
 # Mod format 2 (prototype/osfr-tools/src/mods.rs and mods/basics.rs hold a pack to the same numbers).

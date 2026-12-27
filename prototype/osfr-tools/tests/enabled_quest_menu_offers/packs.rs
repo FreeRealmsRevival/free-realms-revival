@@ -4,9 +4,8 @@
 use super::*;
 use std::{path::{Path, PathBuf}, process::Command};
 
-/// The packs whose every goal has a driver here, and the level each of the three players has. The first is the
-/// level that opens every battle of the pack; the battle test below begins at each battle's own.
-const PACKS: &[(&str, [&str; 3])] = &[("plus-story-other-half", ["1", "20", "20"]), ("plus-expansion-unfinished-tales", ["14", "16", "20"])];
+/// The packs whose every goal has a driver here, and the level each of the three players has.
+const PACKS: &[(&str, [&str; 3])] = &[("plus-expansion-unfinished-tales", ["13", "16", "20"])];
 const PLAY: &str = "packs::play_the_pack_of_this_world";
 const PACK: &str = "OSFR_TEST_PACK";
 /// Quests of mods (docs/Modding.md, Numbers).
@@ -127,6 +126,22 @@ fn quests_of(pack: &str) -> Vec<u32> {
     file["records"].as_array().unwrap().iter().map(|quest| quest["id"].as_u64().unwrap() as u32).collect()
 }
 
+/// The quests of a pack that a player of this level can finish: a tale (a hundred numbers) opens with its hardest battle.
+fn quests_open_at(pack: &str, level: u32) -> Vec<u32> {
+    let mut needed = std::collections::BTreeMap::<u32, u32>::new();
+    for file in std::fs::read_dir(folder(pack).join("server/fights")).unwrap() {
+        let entry = read_json(&file.unwrap().path())["entry"].clone();
+        let least = entry["min_combat_level"].as_u64().unwrap() as u32;
+        for quest in entry["quest_ids"].as_array().unwrap() {
+            let tale = needed.entry(quest.as_u64().unwrap() as u32 / 100).or_default();
+            *tale = least.max(*tale);
+        }
+    }
+    let mut ids = quests_of(pack);
+    ids.retain(|id| needed.get(&(id / 100)).is_none_or(|least| *least <= level));
+    ids
+}
+
 #[test]
 #[ignore = "started by the test above, with and without the pack"]
 fn a_half_done_quest_waits_while_its_pack_is_away() {
@@ -170,7 +185,8 @@ fn play_the_pack_of_this_world() {
     let pack = std::env::var(PACK).expect("started by the test above");
     let level = std::env::var("OSFR_TEST_LEVEL").unwrap().parse().unwrap();
     let chapter = std::env::var("OSFR_TEST_CHAPTER").unwrap();
-    let ids = quests_of(&pack);
+    let ids = quests_open_at(&pack, level);
+    assert!(level < 20 || ids == quests_of(&pack), "the strongest player plays everything");
     let fixture = world();
     let book = shipped();
     let mut state = fixture.game(None).state();
