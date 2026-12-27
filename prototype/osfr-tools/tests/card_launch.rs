@@ -602,6 +602,13 @@ fn the_card_start_order_runs_end_to_end_through_the_gateway() {
     let mut gateway = player(&fixture, 5_064);
     gateway.set_trace_enabled(true);
 
+    // Another program has the card service's port: a plain line, no window that waits forever.
+    gateway.gameplay_mut().unwrap().card_games_are(true);
+    let shut = send(&mut gateway, &portal_play(TCG_ROW), 900);
+    assert!(field_battle_fixture::chat_text(&shut).contains("Card games are closed right now"));
+    assert!(!bodies(&shut).iter().any(|p| p.starts_with(&[39, 0, 16])));
+    gateway.gameplay_mut().unwrap().card_games_are(false);
+
     let offered = bodies(&send(&mut gateway, &portal_play(TCG_ROW), 1_000));
     let offer = offered
         .iter()

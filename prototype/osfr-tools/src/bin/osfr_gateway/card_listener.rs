@@ -87,8 +87,11 @@ const INBOX: usize = card_service::MAX_FRAME + 4;
 const LOGGED_PER_KIND: u32 = 16;
 
 pub(super) struct CardListener {
-    /// None in a phone's app, whose own lines are the only way in ([`CardListener::join`]).
+    /// None in a phone's app, whose own lines are the only way in ([`CardListener::join`]), and
+    /// while another program has the port (`taken`).
     listener: Option<TcpListener>,
+    /// The address that another program had, and when to try it again.
+    taken: Option<(SocketAddr, u64)>,
     host: String,
     port: u16,
     connections: Vec<Connection>,
@@ -213,6 +216,9 @@ enum AnsweredKind {
     SinglePlayer,
 }
 
+/// (R) How long until a port that another program has is tried again.
+const TRY_AGAIN_MS: u64 = 2_000;
+
 type Settings = (u16, Option<osfr_tools::card_game::Lobby>, Vec<(i32, u32, u32)>);
 
 /// The card service settings the content asks for: the launch block's port and lobby, read from
@@ -236,9 +242,9 @@ fn launch_settings(options: &Options) -> io::Result<Option<Settings>> {
 }
 
 /// The listener the card content asks for, on the gateway's own address (loopback, or the
-/// private address `--allow-lan` admits), with room for `players`. A port that cannot be bound is
-/// logged, not fatal. Without `with_port` an app runs this server on a thread and brings its own
-/// lines.
+/// private address `--allow-lan` admits), with room for `players`. A port that another program has
+/// is logged, not fatal, and tried again until it is free. Without `with_port` an app runs this
+/// server on a thread and brings its own lines.
 pub(super) fn open(options: &Options, players: usize, with_port: bool) -> io::Result<Option<CardListener>> {
     let Some((port, lobby, sales)) = launch_settings(options)? else {
         return Ok(None);
@@ -248,37 +254,59 @@ pub(super) fn open(options: &Options, players: usize, with_port: bool) -> io::Re
         let lobby = lobby.map(|lobby| osfr_tools::card_game::Lobby { events: None, ..lobby });
         return Ok(Some(CardListener { lobby, sales, ..CardListener::new(None, String::new(), 0) }));
     }
-    Ok(match CardListener::bind(options.bind.ip(), port) {
-        Ok(mut card) => {
+    let ip = options.bind.ip();
+    let mut card = match CardListener::bind(ip, port) {
+        Ok(card) => {
             println!("{}", json!({"event":"card_listening","port":card.port}));
-            card.room = players * PER_PLAYER;
-            if let Some(lobby) = &lobby {
-                card.matches = super::card_matches::CardMatches::new(lobby, &options.state);
-            }
-            card.lobby = lobby;
-            Some(card)
+            card
         }
         Err(error) => {
-            println!(
-                "{}",
-                json!({"event":"card_unavailable","reason":osfr_tools::udp_wait::in_words((options.bind.ip(), port).into(), error).to_string()})
-            );
-            None
+            let reason = osfr_tools::udp_wait::in_words(SocketAddr::new(ip, port), error).to_string();
+            println!("{}", json!({"event":"card_unavailable","port":port,"reason":reason}));
+            let taken = Some((SocketAddr::new(ip, port), TRY_AGAIN_MS));
+            CardListener { taken, ..CardListener::new(None, ip.to_string(), port) }
         }
-    })
+    };
+    card.room = players * PER_PLAYER;
+    if let Some(lobby) = &lobby {
+        card.matches = super::card_matches::CardMatches::new(lobby, &options.state);
+    }
+    card.lobby = lobby;
+    Ok(Some(card))
+}
+
+fn listen(address: SocketAddr) -> io::Result<TcpListener> {
+    let listener = TcpListener::bind(address)?;
+    listener.set_nonblocking(true)?;
+    Ok(listener)
 }
 
 impl CardListener {
     pub(super) fn bind(ip: IpAddr, port: u16) -> io::Result<Self> {
-        let listener = TcpListener::bind((ip, port))?;
-        listener.set_nonblocking(true)?;
+        let listener = listen(SocketAddr::new(ip, port))?;
         let local = listener.local_addr()?;
         Ok(Self::new(Some(listener), local.ip().to_string(), local.port()))
+    }
+
+    /// Whether another program has the port, after another try when it is time for one.
+    fn is_shut(&mut self, now_ms: u64) -> bool {
+        let Some((address, at)) = self.taken.filter(|(_, at)| *at <= now_ms) else {
+            return self.taken.is_some();
+        };
+        match listen(address) {
+            Ok(listener) => {
+                (self.listener, self.taken) = (Some(listener), None);
+                self.events.push(json!({"event":"card_listening","port":address.port()}));
+            }
+            Err(_) => self.taken = Some((address, at.max(now_ms) + TRY_AGAIN_MS)),
+        }
+        self.taken.is_some()
     }
 
     fn new(listener: Option<TcpListener>, host: String, port: u16) -> Self {
         Self {
             listener,
+            taken: None,
             host,
             port,
             connections: Vec::new(),
@@ -987,6 +1015,12 @@ impl Server {
     }
 
     fn serve_card(&mut self, card: &mut CardListener, now_ms: u64) {
+        let shut = card.is_shut(now_ms);
+        for session in self.sessions.values_mut() {
+            if let Some(game) = session.gateway.gameplay_mut() {
+                game.card_games_are(shut);
+            }
+        }
         card.poll(now_ms, |ticket, character| {
             self.redeem_card_ticket(ticket, character, now_ms)
         });
@@ -1549,11 +1583,31 @@ pub(super) mod tests {
                 serde_json::to_vec(&cards).unwrap(),
             )
             .unwrap();
-            if let Some(card) = open(&options, MAX_SESSIONS, true).unwrap() {
+            if let Some(card) = open(&options, MAX_SESSIONS, true).unwrap().filter(|card| card.listener.is_some()) {
                 return card;
             }
         }
         panic!("no free port for the card service");
+    }
+
+    /// The port of another program is tried again, and card games open once it is free.
+    #[test]
+    fn a_taken_port_is_tried_again_until_it_is_free() {
+        if !test_support::bin_test_target("card") {
+            return;
+        }
+        let other = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = other.local_addr().unwrap();
+        let taken = Some((address, TRY_AGAIN_MS));
+        let mut card = CardListener { taken, ..CardListener::new(None, address.ip().to_string(), address.port()) };
+        assert!(card.is_shut(0) && card.is_shut(TRY_AGAIN_MS) && card.events.is_empty());
+        drop(other);
+        assert!(card.is_shut(2 * TRY_AGAIN_MS - 1), "not at every step");
+        assert!(!card.is_shut(2 * TRY_AGAIN_MS));
+        assert_eq!(card.events, [json!({"event":"card_listening","port":address.port()})]);
+        client(&card);
+        wait_for(&mut card, "card_connected");
+        assert!(!card.is_shut(u64::MAX));
     }
 
     /// T813: login -> lobby over the real socket: after the 81 come 94 and 92. F824 (T813

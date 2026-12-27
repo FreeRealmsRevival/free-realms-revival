@@ -2710,14 +2710,20 @@ impl eframe::App for Launcher {
                     match result {
                         Ok((child, responder, realm)) => {
                             self.child = Some((child, responder));
+                            self.message = match realm.kept_world {
+                                Some(_) => "Your world now runs on a newer version.".into(),
+                                None => "Playing on this computer. Your own world stops when you close the game.".into(),
+                            };
+                            if realm.cards_shut {
+                                self.message += &format!(" Card games are closed for now, because another program uses port {}. They open by themselves once it's free.", osfr_launcher::CARD_PORT);
+                            }
+                            self.message += self.modding.told();
+                            if let Some(copy) = &realm.kept_world {
+                                self.message += &format!(" A copy from before the update is kept in {}", copy.display());
+                            }
                             self.local = Some(realm);
                             self.count_start();
                             self.start_announcer();
-                            let kept = self.local.as_ref().and_then(|realm| realm.kept_world.as_ref());
-                            self.message = kept.map_or_else(
-                                || "Playing on this computer. Your own world stops when you close the game.".into(),
-                                |copy| format!("Your world now runs on a newer version. A copy from before the update is kept in {}", copy.display()),
-                            );
                             self.tell_size_trouble();
                         }
                         Err(error) if self.runner.takes(&error, &self.starting) => self.message = "The game was not started.".into(),
@@ -2760,6 +2766,7 @@ impl eframe::App for Launcher {
                                 Some(hint) => format!("The game is starting. Keep the launcher open while you play. {hint}"),
                                 None => "The game is starting. Keep the launcher open while you play.".into(),
                             };
+                            self.message += self.modding.told();
                             self.tell_size_trouble();
                         }
                         Err(error) if error.starts_with(UNPROTECTED) => {

@@ -99,6 +99,14 @@ impl Modding {
         None
     }
 
+    /// For the Play page: that the last start had something to say. The Mods page has it in full.
+    pub fn told(&self) -> &'static str {
+        match self.notes.lock() {
+            Ok(notes) if !notes.is_empty() => " Something about your mods needs a look: the Mods page says what.",
+            _ => "",
+        }
+    }
+
     pub fn asks(&self) -> bool {
         self.offer.is_some() || self.removing.is_some()
     }
@@ -507,6 +515,14 @@ pub(crate) mod tests {
         assert_eq!((&later.yes, &later.no), (&modding.yes, &modding.no));
         later.load(&serde_json::json!({"yes": ["junk", 3], "no": 1}));
         assert!(later.yes.is_empty() && later.no.is_empty());
+    }
+
+    #[test]
+    fn the_play_page_says_that_there_is_something_to_read() {
+        let modding = Modding::default();
+        assert_eq!(modding.told(), "");
+        modding.notes.lock().unwrap().push("Hats was left out: ...".into());
+        assert!(modding.told().contains("Mods page"));
     }
 
     #[test]

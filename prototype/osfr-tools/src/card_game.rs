@@ -599,6 +599,8 @@ pub struct Launches {
     /// L935: the newest game start accepted; a start record must be newer, so a replayed record
     /// of an earlier game pays nothing.
     last_started: Option<i32>,
+    /// The card service has no port, so no game starts (`Gameplay::card_games_are`).
+    pub shut: bool,
 }
 
 impl Launches {
@@ -611,6 +613,7 @@ impl Launches {
             entered: None,
             playing: None,
             last_started: None,
+            shut: false,
         })
     }
 
