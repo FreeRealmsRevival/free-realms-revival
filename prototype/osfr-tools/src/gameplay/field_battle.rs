@@ -14,7 +14,7 @@ pub(super) const UNAVAILABLE_BATTLE_PRIZE: &str =
     "This battle is unavailable because one of its rewards cannot be granted.";
 
 /// (R) A team dungeon has one run for the group; the invitation into it follows.
-const GROUP_INSIDE: &str = "Your group is already inside. Accept the invitation to join them.";
+pub(super) const GROUP_INSIDE: &str = "Your group is already inside. Accept the invitation to join them.";
 
 /// The client's own advice to a player without a fighting job (Global.Text 76893).
 const NO_COMBAT_JOB: i32 = 76893;

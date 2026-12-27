@@ -41,6 +41,13 @@ def rule_steps(steps):
     return out
 
 
+def errand(route, *rules):
+    """It has no eyes for players and goes to a place. In a dungeon the way a creature starts with ends as soon
+    as it notices somebody; a way given by a rule holds until another rule replaces it."""
+    way = {"stance": {"move": "route", "id": route}}
+    return {**way, "rules": [{"id": "errand", "when": {"spawned": {"after_ms": 0}}, "once": True, "do": [way]}, *rules]}
+
+
 def finish_kinds(kinds):
     for kind in kinds.values():
         for rule in kind.get("behaviour", {}).get("rules", []):

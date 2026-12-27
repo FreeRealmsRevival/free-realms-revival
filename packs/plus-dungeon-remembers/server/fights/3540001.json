@@ -879,15 +879,33 @@
    "rank": "minion",
    "behaviour": {
     "use": "melee",
-    "stance": {
-     "move": "route",
-     "id": "to_seed"
-    },
     "reach": 2.5,
     "move_speed": 3.4,
     "notice": 60,
     "chase_limit": 200,
-    "rules": []
+    "stance": {
+     "move": "route",
+     "id": "to_seed"
+    },
+    "rules": [
+     {
+      "id": "errand",
+      "when": {
+       "spawned": {
+        "after_ms": 0
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "stance": {
+         "move": "route",
+         "id": "to_seed"
+        }
+       }
+      ]
+     }
+    ]
    }
   },
   "minute": {
