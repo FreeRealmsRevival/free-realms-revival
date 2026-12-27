@@ -105,6 +105,7 @@ pub(super) const ROUTES: &[(u32, &[u32])] = &[
     (3_958_807, &[12311]),
     (3_958_808, &[14151, 14151, 14151]),
     (3_958_810, &[14152]),
+    (world_hunts::HAMMERING, &[14154]),
 ];
 /// Enemies that open a fight of their own where they stand: the quest-gated ones of the invaded
 /// Glade, the unmasked one of Seaside, the ninjawugs, and the camps two lines hunt.
@@ -677,4 +678,17 @@ fn merry_vale_is_rid_of_the_kidnappers() {
     for id in (3_958_806..=3_958_810).chain([3_958_813, 3_958_814]) {
         play(&fixture, &mut client, id, &[]);
     }
+}
+
+/// Red's search for her apprentice: ore and Sunstones of the valley's gold veins, badges of the
+/// Skullz near them, then his battle.
+#[test]
+fn red_sends_her_apprentice_after_jarvus() {
+    let fixture = world(gathering::fixture());
+    fixture.copy_content("mining_nodes.json");
+    let mut client = hero(&fixture, world_hunts::HAMMERING, 20);
+    let mut state = client.game.state();
+    gathering::train(&mut state, std::iter::once(&shipped().records[&world_hunts::HAMMERING]), &fixture);
+    client.game = fixture.game(Some(state));
+    play(&fixture, &mut client, world_hunts::HAMMERING, &[]);
 }

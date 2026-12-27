@@ -14,6 +14,8 @@ const SKULLZ_GEAR: u32 = 3_020_035;
 const SCRAP: u32 = 3_020_037;
 const GRAVE: u32 = 3_020_042;
 const DRAKE: u32 = 1_415_905;
+pub(super) const HAMMERING: u32 = 3_020_039;
+const GUARD: u32 = 1_415_906;
 
 pub(super) const ROUTES: &[(u32, &[u32])] = &[
     (3957433, &[KABOOMER]),
@@ -60,7 +62,7 @@ fn sunstone_world_hunts_count_only_ordered_kills_and_pay_once_across_relogin() {
 }
 
 pub(crate) fn drops_samples(id: u32) -> bool {
-    matches!(id, SKULLZ_GEAR | SCRAP | GRAVE)
+    matches!(id, SKULLZ_GEAR | SCRAP | GRAVE | HAMMERING)
 }
 
 #[test]
@@ -73,7 +75,7 @@ fn red_gets_her_ore_and_the_samples_of_the_valley_tribes() {
     for id in [SKULLZ_GEAR, SCRAP, GRAVE] {
         assert!(shipped().engine.is_enabled(id), "missing sample quest {id}");
     }
-    check_records(fixture, "valley samples", |q| drops_samples(q.id));
+    check_records(fixture, "valley samples", |q| drops_samples(q.id) && q.id != HAMMERING);
 }
 
 // A camp takes over existing Legacy bodies; the other targets are individual
@@ -112,6 +114,7 @@ impl Client {
             96_000_011 => (BRAWLER, true),
             96_000_012 => (KABOOMER, false),
             96_000_013 => (DRAKE, false),
+            96_000_014 => (GUARD, true),
             other => panic!("quest {id}: nobody carries {other}"),
         };
         let needed = goal["quantity"].as_u64().unwrap() as u32;

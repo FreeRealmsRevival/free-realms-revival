@@ -470,6 +470,28 @@
           "evidence": "(R) Feathered Drake Ambusher stands in the field only during quest 3020042. Defeats count for the quest without repeatable coins or job XP; the quest pays."
         }
       ]
+    },
+    {
+      "definition_id": 1415906,
+      "coins": 0,
+      "job_xp": 0,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Skullz Thug (this body) stands in the field only during quest 3020039. Defeats count for the quest without repeatable coins or job XP; the quest pays."
+        }
+      ]
+    },
+    {
+      "definition_id": 1415907,
+      "coins": 0,
+      "job_xp": 0,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Skullz Roughrider (this body) stands in the field only during quest 3020039. Defeats count for the quest without repeatable coins or job XP; the quest pays."
+        }
+      ]
     }
   ],
   "quest_drops": [
@@ -801,6 +823,38 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) Feathered Drake Defender; half of the kills drop one, the usual chance of a quest drop."
+        }
+      ]
+    },
+    {
+      "definition_id": 1415906,
+      "item_id": 96000014,
+      "chance": 100,
+      "quest_id": 3020039,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440044: Skullz Biker Badges."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Only four Skullz stand near Jarvus, so each carries one."
+        }
+      ]
+    },
+    {
+      "definition_id": 1415907,
+      "item_id": 96000014,
+      "chance": 100,
+      "quest_id": 3020039,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 440044: Skullz Biker Badges."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Only four Skullz stand near Jarvus, so each carries one."
         }
       ]
     }
