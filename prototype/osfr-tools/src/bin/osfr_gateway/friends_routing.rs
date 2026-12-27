@@ -36,12 +36,24 @@ pub(super) struct OfflineStore {
 }
 
 #[derive(Debug)]
-struct OfflineIndex {
+pub(super) struct OfflineIndex {
     modified: SystemTime,
     /// Lower-cased display name -> guid; 0 marks a name several characters share, which
     /// `AccountStore::character_by_display_name` refuses too.
     by_name: BTreeMap<String, u64>,
-    identities: BTreeMap<u64, SocialIdentity>,
+    pub(super) identities: BTreeMap<u64, SocialIdentity>,
+    /// Banned accounts, until when (unix seconds).
+    banned: BTreeMap<u64, u64>,
+}
+
+impl OfflineIndex {
+    /// The present name a High Scores page may show: `stored` for a character newer than this
+    /// index, nothing for a banned account's.
+    pub(super) fn name_on_a_board(&self, guid: u64, stored: &str, now: u64) -> Option<String> {
+        let Some(identity) = self.identities.get(&guid) else { return Some(stored.to_owned()) };
+        let banned = self.banned.get(&identity.account_id).is_some_and(|until| now < *until);
+        (!banned).then(|| identity.name.display())
+    }
 }
 
 impl OfflineStore {
@@ -54,7 +66,7 @@ impl OfflineStore {
     }
 
     /// The index of the store file as it is now; rebuilt only when the file changed.
-    fn index(&mut self) -> Option<Arc<OfflineIndex>> {
+    pub(super) fn index(&mut self) -> Option<Arc<OfflineIndex>> {
         let modified = fs::metadata(&self.accounts).ok()?.modified().ok()?;
         if let Some(index) = &self.index
             && index.modified == modified
@@ -84,10 +96,12 @@ impl OfflineStore {
                 },
             );
         }
+        let until = |id| Some((id, store.sanctions(id).banned_until?));
         let index = Arc::new(OfflineIndex {
             modified,
             by_name,
             identities,
+            banned: store.account_ids().filter_map(until).collect(),
         });
         self.index = Some(Arc::clone(&index));
         Some(index)
@@ -821,6 +835,52 @@ mod tests {
         std::thread::sleep(std::time::Duration::from_millis(20));
         store.save(&accounts).unwrap();
         assert_eq!(route(&mut rig, 0, &add_request("Delta Fixture"))[0].3[3], 5);
+    }
+
+    /// A board shows present names, hides a banned player until the ban ends, and forgets a
+    /// deleted character for good.
+    #[test]
+    fn a_board_follows_new_names_bans_and_deletions() {
+        if !test_support::bin_test_target("friends_") {
+            return;
+        }
+        use osfr_tools::account_store::AccountRole;
+        use osfr_tools::leaderboards::{Leaderboards, Question};
+        use osfr_tools::moderation::{Action, Command, run};
+        let rig = rig();
+        let (accounts, people) = store_with(&rig.scratch, &["Alpha", "Beta", "Gamma"]);
+        let [alpha, beta, gamma] = people[..] else { panic!() };
+        let change = |work: &dyn Fn(&mut AccountStore)| {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+            let mut store = AccountStore::load(&accounts).unwrap();
+            work(&mut store);
+            store.save(&accounts).unwrap();
+        };
+        change(&|store| store.set_account_role_offline(alpha.1, AccountRole::Admin).unwrap());
+        let mut offline = OfflineStore::new(accounts.clone(), rig.scratch.state());
+        let mut boards = Leaderboards::default();
+        for (score, (guid, _)) in (1..).zip([alpha, beta, gamma]) {
+            boards.record(91, guid, "Old Name", Some(score), None).unwrap();
+        }
+        let question = Question::parse(b"GET /leaderboard?leaderboardId=91 HTTP/1.1").unwrap();
+        let mut names = |boards: &mut Leaderboards| {
+            let index = offline.index().unwrap();
+            boards.forget(|guid| !index.identities.contains_key(&guid)).unwrap();
+            let page = boards.page(&question, &[], |guid, stored| index.name_on_a_board(guid, stored, 1_000));
+            assert!(!page.contains("Old Name"), "{page}");
+            ["Alpha", "Beta", "Gamma"].map(|name| page.contains(&format!("name=\"{name} Fixture\"")))
+        };
+        assert_eq!(names(&mut boards), [true; 3]);
+        for (action, shown) in [(Action::Ban, false), (Action::Unban, true)] {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+            run(&accounts, alpha.1, &Command::for_account(action, beta.1, None).unwrap(), 1_000).unwrap();
+            assert_eq!(names(&mut boards), [true, shown, true]);
+        }
+        change(&|store| {
+            osfr_tools::account::delete_character(store, gamma.1, gamma.0);
+        });
+        assert_eq!(names(&mut boards), [true, true, false]);
+        assert!(!format!("{boards:?}").contains(&gamma.0.to_string()), "nothing of a deleted character stays");
     }
 
     /// After a restart only the target is online: their pop-up (saved as `pending_from`) is

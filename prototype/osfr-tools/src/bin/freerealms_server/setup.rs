@@ -232,6 +232,7 @@ fn rules(rules: &mut ServerRules, args: &Arguments, input: &mut Input) -> Result
             "Station Cash a new character starts with, or game",
             "Coins earned, in percent (100 is normal, 200 is double)",
             "XP earned, in percent",
+            "High Scores pages with the best runs of your players: on or off",
         ];
         for ((key, ask), now) in server_rules::KEYS.iter().zip(asks).zip(rules.values()).filter(|_| change) {
             let now = if now.is_empty() { "game".into() } else { now };
@@ -451,8 +452,8 @@ mod tests {
 
     #[test]
     fn rules_are_asked_only_when_wanted_and_flags_set_single_ones() {
-        let asked = answers("\n\nyes\nmaybe\non\n500\n2000000\n0\n\n300\n", &[]).unwrap().rules;
-        let wanted = ServerRules { cheats: true, starting_coins: Some(500), starting_station_cash: Some(0), coin_rate: 100, xp_rate: 300 };
+        let asked = answers("\n\nyes\nmaybe\non\n500\n2000000\n0\n\n300\noff\n", &[]).unwrap().rules;
+        let wanted = ServerRules { cheats: true, starting_coins: Some(500), starting_station_cash: Some(0), coin_rate: 100, xp_rate: 300, leaderboards: false };
         assert_eq!(asked, wanted);
         let one = answers("\n\n", &["--starting-coins", "250"]).unwrap().rules;
         assert_eq!(one, ServerRules { starting_coins: Some(250), ..Default::default() });

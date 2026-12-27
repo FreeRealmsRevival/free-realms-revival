@@ -89,7 +89,7 @@ fn facts(rig: &Rig, first: &str) -> String {
 }
 
 const ON: ServerRules =
-    ServerRules { cheats: true, starting_coins: None, starting_station_cash: None, coin_rate: 100, xp_rate: 100 };
+    ServerRules { cheats: true, starting_coins: None, starting_station_cash: None, coin_rate: 100, xp_rate: 100, leaderboards: true };
 
 #[test]
 fn server_rules_cheats_are_for_admins_only_when_off() {

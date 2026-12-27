@@ -22,7 +22,7 @@ impl Launch {
         let mut player_reports = None;
         let bind: SocketAddr = args
             .next()
-            .ok_or("usage: osfr-gateway 127.0.0.1:PORT --state FILE [--reference DIR] [--content DIR] [--identity FILE] [--account-store FILE] [--seconds N] [--max-sessions 1..1024] [--portrait-uploads] [--trace FILE] [--tick-stats-seconds N] [--terrain DIR [--paged-terrain]] [--security-log FILE] [--player-reports FILE] [--group-invite-ttl-ms N] [--guild-invite-ttl-ms N] [--cheats on|off] [--starting-coins N] [--starting-station-cash N] [--coin-rate 100..1000] [--xp-rate 100..1000] [--stop-with-stdin] [--dev-tools] [--admin-port N | --admin-bind IP:PORT] [--admin-web DIR] [--admin-client DIR]")?
+            .ok_or("usage: osfr-gateway 127.0.0.1:PORT --state FILE [--reference DIR] [--content DIR] [--identity FILE] [--account-store FILE] [--seconds N] [--max-sessions 1..1024] [--portrait-uploads] [--trace FILE] [--tick-stats-seconds N] [--terrain DIR [--paged-terrain]] [--security-log FILE] [--player-reports FILE] [--group-invite-ttl-ms N] [--guild-invite-ttl-ms N] [--cheats on|off] [--starting-coins N] [--starting-station-cash N] [--coin-rate 100..1000] [--xp-rate 100..1000] [--leaderboards on|off] [--stop-with-stdin] [--dev-tools] [--admin-port N | --admin-bind IP:PORT] [--admin-web DIR] [--admin-client DIR]")?
             .parse()?;
         let (mut reference, mut state, mut seconds, mut content, mut identity, mut account_store) =
             (None, None, 0, None, None, None);

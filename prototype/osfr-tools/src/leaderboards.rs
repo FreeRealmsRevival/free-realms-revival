@@ -34,7 +34,7 @@ pub enum Measure {
     Time,
 }
 
-#[derive(Default)]
+#[derive(Debug, Default)]
 pub struct Leaderboards {
     /// One file per game; without a folder the boards live in memory.
     folder: Option<PathBuf>,
@@ -79,10 +79,12 @@ impl Best {
     }
 }
 
-/// The best rows: rank, guid, row and value.
-fn ranked(board: &Board, measure: Measure) -> Vec<(usize, u64, &Best, u32)> {
-    let mut rows: Vec<_> =
-        board.iter().filter_map(|(guid, best)| Some((0, *guid, best, best.value(measure)?))).collect();
+/// The best rows: rank, guid, name and value. `name` gives the present name, or nothing for a
+/// player who isn't shown.
+fn ranked(board: &Board, measure: Measure, name: impl Fn(u64, &str) -> Option<String>) -> Vec<(usize, u64, String, u32)> {
+    let mut rows: Vec<_> = (board.iter())
+        .filter_map(|(guid, best)| Some((0, *guid, name(*guid, &best.name)?, best.value(measure)?)))
+        .collect();
     rows.sort_by_key(|(_, _, _, value)| match measure {
         Measure::Score => u32::MAX - value,
         Measure::Time => *value,
@@ -157,21 +159,40 @@ impl Leaderboards {
         if board.len() > MAX_PLAYERS {
             let kept: std::collections::BTreeSet<u64> = [Measure::Score, Measure::Time]
                 .into_iter()
-                .flat_map(|measure| ranked(board, measure).into_iter().map(|row| row.1).collect::<Vec<_>>())
+                .flat_map(|measure| ranked(board, measure, |_, _| Some(String::new())))
+                .map(|row| row.1)
                 .collect();
             board.retain(|guid, _| kept.contains(guid));
         }
-        if let Some(folder) = &self.folder {
-            fs::create_dir_all(folder)?;
-            let bytes = serde_json::to_vec(board).map_err(io::Error::other)?;
-            crate::character_store::replace_bytes(&folder.join(format!("{game}.json")), &bytes)?;
-        }
+        self.save(game)?;
         Ok(true)
     }
 
-    /// The answer to `question` from one of the players `asking`.
-    pub fn page(&self, question: &Question, asking: &[u64]) -> String {
-        let rows = self.boards.get(&question.board).map(|board| ranked(board, question.measure)).unwrap_or_default();
+    fn save(&self, game: u32) -> io::Result<()> {
+        let (Some(folder), Some(board)) = (&self.folder, self.boards.get(&game)) else { return Ok(()) };
+        fs::create_dir_all(folder)?;
+        let bytes = serde_json::to_vec(board).map_err(io::Error::other)?;
+        crate::character_store::replace_bytes(&folder.join(format!("{game}.json")), &bytes)
+    }
+
+    /// Take the rows of deleted characters away. A board that can't be saved is tried again after
+    /// the next start.
+    pub fn forget(&mut self, gone: impl Fn(u64) -> bool) -> io::Result<()> {
+        let mut changed = Vec::new();
+        for (game, board) in &mut self.boards {
+            let before = board.len();
+            board.retain(|guid, _| !gone(*guid));
+            if board.len() != before {
+                changed.push(*game);
+            }
+        }
+        changed.into_iter().map(|game| self.save(game)).fold(Ok(()), Result::and)
+    }
+
+    /// The answer to `question` from one of the players `asking`; `name` as in [`ranked`]. Only
+    /// their own rows carry the guid, by which the client lights up a player's own row.
+    pub fn page(&self, question: &Question, asking: &[u64], name: impl Fn(u64, &str) -> Option<String>) -> String {
+        let rows = self.boards.get(&question.board).map(|board| ranked(board, question.measure, name)).unwrap_or_default();
         let page = if question.mine {
             // (R) A player without a row sees the top.
             rows.iter().position(|row| asking.contains(&row.1)).map_or(0, |at| at / question.rows)
@@ -180,12 +201,13 @@ impl Leaderboards {
         };
         let kind = if question.measure == Measure::Time { 2 } else { 1 };
         let mut out = format!("<result totalPages=\"{}\">", rows.len().div_ceil(question.rows));
-        for (rank, guid, best, value) in rows.iter().skip(page * question.rows).take(question.rows) {
+        for (rank, guid, name, value) in rows.iter().skip(page * question.rows).take(question.rows) {
+            let guid = if asking.contains(guid) { *guid } else { 0 };
             let _ = write!(
                 out,
                 "<entry guid=\"{guid}\" rank=\"{rank}\" id=\"{}\" score=\"{value}\" name=\"{}\" type=\"{kind}\"/>",
                 question.board,
-                escaped(&best.name),
+                escaped(name),
             );
         }
         out + "</result>"
@@ -200,31 +222,35 @@ mod tests {
         Question::parse(format!("GET /leaderboard?{query} HTTP/1.1\r\nHost: x\r\n\r\n").as_bytes()).unwrap()
     }
 
+    fn stored(_: u64, name: &str) -> Option<String> {
+        Some(name.to_owned())
+    }
+
     #[test]
     fn the_best_run_counts_and_equal_ones_share_a_rank() {
         let mut boards = Leaderboards::default();
         for (guid, name, score, seconds) in
-            [(1, "Ann", 400, 90), (2, "Bo & Co", 900, 70), (3, "Cy", 400, 70), (1, "Ann", 300, 80), (4, "Di", 100, 0)]
+            [(1, "Ann", 400, 90), (2, "Bo <&> \"Co\"", 900, 70), (3, "Cy", 400, 70), (1, "Ann", 300, 80), (4, "Di", 100, 0)]
         {
             assert!(boards.record(91, guid, name, Some(score), Some(seconds)).unwrap());
         }
-        assert!(!boards.record(91, 2, "Bo & Co", Some(1), Some(500)).unwrap());
+        assert!(!boards.record(91, 2, "Bo <&> \"Co\"", Some(1), Some(500)).unwrap());
         assert!(!boards.record(91, 5, "Ed", Some(0), None).unwrap(), "nothing was measured");
-        let top = boards.page(&ask("login=false&leaderboardType=1&leaderboardId=91&pageSize=10&page=1&topRank=true"), &[]);
+        let top = boards.page(&ask("login=false&leaderboardType=1&leaderboardId=91&pageSize=10&page=1&topRank=true"), &[3], stored);
         assert_eq!(
             top,
             "<result totalPages=\"1\">\
-             <entry guid=\"2\" rank=\"1\" id=\"91\" score=\"900\" name=\"Bo &amp; Co\" type=\"1\"/>\
-             <entry guid=\"1\" rank=\"2\" id=\"91\" score=\"400\" name=\"Ann\" type=\"1\"/>\
+             <entry guid=\"0\" rank=\"1\" id=\"91\" score=\"900\" name=\"Bo &lt;&amp;&gt; &quot;Co&quot;\" type=\"1\"/>\
+             <entry guid=\"0\" rank=\"2\" id=\"91\" score=\"400\" name=\"Ann\" type=\"1\"/>\
              <entry guid=\"3\" rank=\"2\" id=\"91\" score=\"400\" name=\"Cy\" type=\"1\"/>\
-             <entry guid=\"4\" rank=\"4\" id=\"91\" score=\"100\" name=\"Di\" type=\"1\"/></result>"
+             <entry guid=\"0\" rank=\"4\" id=\"91\" score=\"100\" name=\"Di\" type=\"1\"/></result>"
         );
-        let fastest = boards.page(&ask("leaderboardType=2&leaderboardId=91"), &[]);
+        let fastest = boards.page(&ask("leaderboardType=2&leaderboardId=91"), &[], stored);
         let ranks: Vec<_> = fastest.match_indices("rank=\"").map(|(at, _)| &fastest[at + 6..at + 7]).collect();
         assert_eq!(ranks, ["1", "1", "3"], "the shortest time leads: {fastest}");
-        let mine = boards.page(&ask("leaderboardType=1&leaderboardId=91&pageSize=2&page=1&topRank=false&guids=9"), &[4]);
+        let mine = boards.page(&ask("leaderboardType=1&leaderboardId=91&pageSize=2&page=1&topRank=false&guids=9"), &[4], stored);
         assert!(mine.contains("name=\"Di\"") && !mine.contains("name=\"Ann\""), "{mine}");
-        assert_eq!(boards.page(&ask("leaderboardId=7"), &[]), "<result totalPages=\"0\"></result>");
+        assert_eq!(boards.page(&ask("leaderboardId=7"), &[], stored), "<result totalPages=\"0\"></result>");
     }
 
     #[test]

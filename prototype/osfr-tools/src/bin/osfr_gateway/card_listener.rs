@@ -113,6 +113,7 @@ pub(super) struct CardListener {
     pub(super) matches: super::card_matches::CardMatches,
     /// The High Scores pages, asked for over this port too (`leaderboard_http.rs`).
     pub(super) boards: Leaderboards,
+    pub(super) people: leaderboard_http::People,
 }
 
 /// T825: where a connection's collection sync stands; each client Update advances it.
@@ -293,6 +294,7 @@ impl CardListener {
             lobby: None,
             matches: Default::default(),
             boards: Leaderboards::default(),
+            people: Default::default(),
         }
     }
 
@@ -399,9 +401,16 @@ impl CardListener {
     /// Answer and close the connections that asked for a High Scores page.
     pub(super) fn answer_questions(&mut self, mut answer: impl FnMut(IpAddr, &[u8], &Leaderboards) -> Vec<u8>) {
         let (events, boards) = (&mut self.events, &self.boards);
+        let mut open = BTreeMap::new();
         self.connections.retain_mut(|c| {
             if !c.asks_for_scores() {
                 return true;
+            }
+            let of_address = open.entry(c.peer.ip()).or_insert(0);
+            *of_address += 1;
+            if *of_address > leaderboard_http::PER_ADDRESS && !c.peer.ip().is_loopback() {
+                events.push(c.closed("too_many_questions"));
+                return false;
             }
             let Some(request) = leaderboard_http::request(&c.inbox) else { return true };
             let page = answer(c.peer.ip(), request, boards);
@@ -559,6 +568,9 @@ impl Connection {
             }
         }
         if self.asks_for_scores() {
+            if now_ms.saturating_sub(self.opened_ms) > leaderboard_http::DEADLINE_MS {
+                return Some("deadline");
+            }
             return (self.inbox.len() > leaderboard_http::MAX_REQUEST).then_some("bad_request");
         }
         loop {
@@ -1032,7 +1044,7 @@ impl Server {
             }
         }
         self.poll_card_matches(card, now_ms);
-        self.serve_leaderboards(card);
+        self.serve_leaderboards(card, now_ms);
     }
 
     /// Match the particular login, not just a character (or an unbound template guid).
@@ -1234,7 +1246,7 @@ pub(super) mod tests {
                 card.poll(now, refuse);
                 card.answer_questions(|_, request, boards| {
                     let question = osfr_tools::leaderboards::Question::parse(request).unwrap();
-                    boards.page(&question, &[7]).into_bytes()
+                    boards.page(&question, &[7], |_, name| Some(name.to_owned())).into_bytes()
                 });
                 std::thread::sleep(Duration::from_millis(2));
             }
@@ -1246,6 +1258,28 @@ pub(super) mod tests {
         let mut reasons = closed(&card);
         reasons.sort();
         assert_eq!(reasons, ["bad_request", "leaderboard"]);
+    }
+
+    /// Nobody can hold up the card service with questions: only a GET is one, an address has two
+    /// open at once, and an unfinished one ends soon.
+    #[test]
+    fn questions_for_the_high_scores_are_kept_few_and_short() {
+        let mut card = CardListener::new(None, String::new(), 0);
+        let mut lines = Vec::new();
+        for (ip, text) in [(5, "POST /leaderboard?"), (5, "GET /a"), (5, "GET /b"), (5, "GET /c"), (6, "GET /d")] {
+            let (mut app, server) = card_line::line();
+            app.write_all(text.as_bytes()).unwrap();
+            card.admit(Stream::App(server), (Ipv4Addr::new(203, 0, 113, ip), 1).into(), 1);
+            lines.push(app);
+        }
+        let mut step = |now| {
+            card.poll(now, refuse);
+            card.answer_questions(|_, _, _| panic!("no question is complete"));
+            closed(&card)
+        };
+        assert_eq!(step(2), ["bad_frame", "too_many_questions"]);
+        assert_eq!(step(leaderboard_http::DEADLINE_MS).len(), 2);
+        assert_eq!(step(leaderboard_http::DEADLINE_MS + 2)[2..], ["deadline"; 3]);
     }
 
     /// A phone's app plays over a line of its own: no port is open, and either end sees the other

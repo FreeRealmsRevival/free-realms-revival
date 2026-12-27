@@ -158,7 +158,7 @@ impl Config {
 
     pub fn text(&self) -> String {
         let [game, login, accounts] = self.ports;
-        let [cheats, coins, station_cash, coin_rate, xp_rate] = self.rules.values();
+        let [cheats, coins, station_cash, coin_rate, xp_rate, leaderboards] = self.rules.values();
         format!(
             "# Free Realms Revival server settings (unofficial fan project).\n\
              # Change a line and start the server again, or run: freerealms-server setup\n\
@@ -187,6 +187,8 @@ impl Config {
              # Coins and XP earned, in percent of the usual game: 100 to 1000 (200 is double).\n\
              coin_rate = {coin_rate}\n\
              xp_rate = {xp_rate}\n\
+             # Whether the High Scores pages keep and show the best runs of your players: on or off.\n\
+             leaderboards = {leaderboards}\n\
              \n\
              # Leave the ports alone unless you must: other launchers expect these.\n\
              game_port = {game}\n\
@@ -301,7 +303,7 @@ mod tests {
             new_accounts_per_address: 50,
             ports: [21041, 21042, 21043],
             programs: Some(std::env::temp_dir()),
-            rules: ServerRules { cheats: true, starting_coins: Some(0), starting_station_cash: Some(1_000_000), coin_rate: 250, xp_rate: 1000 },
+            rules: ServerRules { cheats: true, starting_coins: Some(0), starting_station_cash: Some(1_000_000), coin_rate: 250, xp_rate: 1000, leaderboards: false },
             ..Config::default()
         };
         assert_eq!(Config::parse(&public.text()).unwrap(), public);
