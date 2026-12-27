@@ -228,7 +228,8 @@ firewall.
 | more | - | not promised |
 
 Measured on 27 December 2026 with the coming version 0.8.0, **on a Mac with an M4 Pro, not on a rented computer**. The players were test programs that walked,
-chatted, fought, travelled and entered battles. They did not play minigames, visit houses or trade. **We have not tried it with real people,** and they may need more.
+chatted, fought, travelled and entered battles. They did not play minigames, visit houses or trade.
+There were three runs, each with one minute of measuring after all 100 were in. **We have not tried it with real people,** and they may need more.
 
 | | Nobody playing | 100 simulated players |
 |---|---|---|
@@ -244,8 +245,9 @@ chatted, fought, travelled and entered battles. They did not play minigames, vis
   while people play.
   A file without this line means 40 players, and one without `max_accounts` means 1000 accounts (up to 0.7.4 it was 16 and 64). Numbers you have
   set yourself stay as they are.
-- **Traffic to the players:** about 20 to 40 MB per player for each hour. Ten players for three hours every day come to about 20 to 40 GB per month. That
-  fits in what most providers include.
+- **Traffic to the players:** about 12 MB per player for each hour in the same test with 100 simulated players. An older test, on 23 December with ten
+  who walked and chatted, gave 20 to 40 MB, so count with 40. Ten players for three hours every day then come to about 40 GB per month. That
+  fits in what most providers include. Google Cloud charges for all of it, AWS and Azure when it is much.
 - **Disk:** about 0.7 GB for the server and its world, plus Ubuntu and the backups.
 
 ## Stop paying
