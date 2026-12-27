@@ -222,6 +222,20 @@ fn who_accepts_after_the_leader_was_lost_is_asked_again_by_the_group_inside() {
     assert_eq!(members(&rig, run), Some(BTreeSet::from([B, C])));
 }
 
+/// The question can stand on a loading screen for longer than the server waits.
+#[test]
+fn who_accepts_when_the_time_is_up_is_asked_again_by_the_group_inside() {
+    let mut rig = Rig::party_with_fight(2, &dungeon(10, 180));
+    let run = leader_on_the_way(&mut rig);
+    rig.ready(A);
+    rig.host(|s| s.test_advance_clock(TTL_MS + 1_000));
+    rig.until("the old question gone", |rig| !rig.has_invite(B));
+    rig.answers(B, yes(B));
+    rig.until("a new one", |rig| rig.has_invite(B));
+    joins(&mut rig, B, run);
+    assert_eq!(members(&rig, run), Some(BTreeSet::from([A, B])));
+}
+
 #[test]
 fn who_can_not_come_yet_changes_the_job_and_is_asked_anew_by_their_go() {
     let mut fight = dungeon(10, 180);
