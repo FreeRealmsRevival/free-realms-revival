@@ -609,6 +609,20 @@ fn journal_requests_route_through_the_npc_quest_engine() {
     assert!(!out.changed);
     assert_eq!(out.replies, [back.unwrap()]);
     assert_eq!(state(&game), before);
+
+    // Closing the journal fills the panel with the tracked quest, once, and only after that.
+    let closed = [&[194, 0, 4, 9, 0, 0, 0][..], b"StoryBook", &[4, 0, 0, 0], b"Hide", &[0; 4]].concat();
+    let fill = crate::base_ui::execute_script(
+        "QuestHelper.PopulateHelper",
+        &[INTRODUCE_YOURSELF_ID as i32],
+    );
+    let out = game.handle_in_world(&closed, &character, 1_007).unwrap();
+    assert_eq!(out.replies, [fill.unwrap()]);
+    assert!(game.handle_in_world(&closed, &character, 1_007).unwrap().replies.is_empty());
+    game.handle_in_world(&forged, &character, 1_007).unwrap();
+    game.handle_in_world(&select, &character, 1_007).unwrap();
+    assert!(game.handle_in_world(&closed, &character, 1_007).unwrap().replies.is_empty());
+    assert_eq!(state(&game), before);
     assert!(
         game.handle_in_world(&[47, 0, 12, 1, 0, 0], &character, 1_008)
             .is_err()

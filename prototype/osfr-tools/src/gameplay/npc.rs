@@ -632,7 +632,32 @@ impl Gameplay {
         Ok(None)
     }
 
+    /// The quest the client should follow: the tracked one, else the open opening stage.
+    fn followed_quest(&self) -> Option<i32> {
+        let tracked = self.npc_quests.as_ref().and_then(|engine| engine.state().selected_quest_id);
+        tracked.or_else(|| self.open_opening_quests().next()).and_then(|id| i32::try_from(id).ok())
+    }
+
+    /// The opening stages the player holds; the client lists them, the quest engine does not.
+    fn open_opening_quests(&self) -> impl Iterator<Item = u32> + use<> {
+        let entries = self.opening.as_ref().map(|opening| opening.journal_entries());
+        (entries.into_iter().flatten())
+            .filter(|entry| entry.accepted && !entry.rewarded)
+            .map(|entry| entry.quest_id)
+    }
+
     fn npc_journal_49_15(&mut self, inner: &[u8]) -> io::Result<Option<Outcome>> {
+        // The book can select its chapter quest again without a new 47/12, because the client
+        // sends only a changed id. So the last word comes when the book is closed: filling the
+        // panel anew also sets the client's own selection. Never while it is open: a changed
+        // selection could make the page select its quest again.
+        if crate::quest_journal::closes_book(inner) {
+            let mut out = Outcome::default();
+            if std::mem::take(&mut self.tracked_pin.stray) && let Some(id) = self.followed_quest() {
+                out.replies.push(crate::base_ui::execute_script("QuestHelper.PopulateHelper", &[id])?);
+            }
+            return Ok(Some(out));
+        }
         if let Some(request) = crate::quest_journal::decode(inner)
             .map_err(|_| invalid("invalid quest journal request"))?
         {
@@ -647,6 +672,8 @@ impl Gameplay {
                     ..Outcome::default()
                 }));
             };
+            let opening = matches!(request, crate::quest_journal::JournalRequest::Select { quest_id }
+                if self.open_opening_quests().any(|id| id == quest_id));
             let Some(engine) = self.npc_quests.as_mut() else {
                 return Ok(Some(Outcome::default()));
             };
@@ -661,10 +688,8 @@ impl Gameplay {
             // selection hands the tracked quest back. Only the field is set: the panel reads it
             // when the journal closes, and the page being read stays as it is
             // (`QuestHelper.lua` `setHelperCurrentQuest`, `HUD.lua` `showMain`).
-            let tracked = (matches!(request, crate::quest_journal::JournalRequest::Select { .. })
-                && result.denial.is_some())
-                .then(|| engine.state().selected_quest_id)
-                .flatten();
+            let select = matches!(request, crate::quest_journal::JournalRequest::Select { .. });
+            let stray = select && result.denial.is_some() && !opening;
             npc_event(serde_json::json!({
                 "event": "quest_journal",
                 "request": format!("{request:?}"),
@@ -678,7 +703,10 @@ impl Gameplay {
             }));
             let mut out = Outcome::default();
             self.append_npc_quest_outcome(result, &mut out)?;
-            if let Some(id) = tracked.and_then(|id| i32::try_from(id).ok()) {
+            if select {
+                self.tracked_pin.stray = stray;
+            }
+            if stray && let Some(id) = self.followed_quest() {
                 out.replies.push(crate::base_ui::execute_script(
                     "QuestHelper.setHelperCurrentQuest",
                     &[id],
