@@ -214,6 +214,9 @@ pub struct OpeningJournalEntry {
     pub objectives: Vec<OpeningJournalObjective>,
 }
 
+/// Hero's Journal, the book of the first stage in `opening.json` (sg_book_01.adr).
+pub(crate) const HEROS_JOURNAL: i32 = 920010;
+
 #[derive(Clone, Debug)]
 pub struct OpeningEngine {
     content: Arc<OpeningContent>,
@@ -803,7 +806,49 @@ impl OpeningEngine {
             })?
         };
         outcome.accepted = true;
+        if !outcome.changed {
+            outcome.messages.extend(self.prop_hint(actor_guid));
+        }
         Ok(outcome)
+    }
+
+    /// (R) What a prop with an "Interact" goal answers while that goal is not open: what comes
+    /// first. The book opens its page whenever it is clicked, so once read it needs no line.
+    fn prop_hint(&self, guid: u64) -> Option<String> {
+        let uses = |goal: &OpeningObjective| {
+            matches!(goal.trigger, OpeningTrigger::Interact { actor_guid } if actor_guid == guid)
+        };
+        let named = |guid| self.actors().iter().find(|actor| actor.guid == guid);
+        let prop = named(guid)?;
+        let own = self.stages().iter().find(|stage| stage.objectives.iter().any(uses))?;
+        let counts = &self.state.stages.get(&own.id)?.counts;
+        let used = (own.objectives.iter().zip(counts)).all(|(goal, n)| !uses(goal) || *n >= goal.required);
+        let first = if used {
+            if prop.definition_id == HEROS_JOURNAL {
+                return None;
+            }
+            "there's nothing left to do here.".to_owned()
+        } else {
+            let stage = self.active_stage()?;
+            let progress = self.state.stages.get(&stage.id)?;
+            if !progress.accepted {
+                format!("talk to {} first.", named(stage.giver_guid)?.name)
+            } else if stage.id != own.id {
+                format!("finish \"{}\" first.", stage.title)
+            } else {
+                let mut goals = stage.objectives.iter().zip(&progress.counts);
+                match goals.find(|(goal, n)| **n < goal.required)?.0.trigger {
+                    OpeningTrigger::ClassSelected { profile_id } => {
+                        format!("switch to {} first.", crate::profiles::job_name(profile_id)?)
+                    }
+                    OpeningTrigger::Interact { actor_guid } if named(actor_guid)?.name != prop.name => {
+                        format!("use the {} first.", named(actor_guid)?.name)
+                    }
+                    _ => "try another one first.".to_owned(),
+                }
+            }
+        };
+        Some(format!("{}: {first}", prop.name))
     }
 
     pub fn on_event(&mut self, event: OpeningEvent) -> io::Result<OpeningOutcome> {

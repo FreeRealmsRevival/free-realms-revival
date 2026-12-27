@@ -4031,6 +4031,7 @@ impl Gameplay {
                                 if *actor_guid == guid
                         )
                     {
+                        out.replies.extend(OpeningWorld::page(&actor));
                         self.npc_quest_event(
                             crate::quest_engine::QuestEvent::InteractNpc { npc_id: guid },
                             &mut out,

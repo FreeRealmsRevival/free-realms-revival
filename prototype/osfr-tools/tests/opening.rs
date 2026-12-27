@@ -208,6 +208,51 @@ fn shipped_cave_resume_points_to_the_next_guide_and_pays_only_at_turnin() {
 }
 
 #[test]
+fn a_prop_outside_its_goal_says_what_comes_first() {
+    let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release");
+    let mut engine = OpeningEngine::load(&directory, None).unwrap();
+    let (giver, farmer) = (engine.stages()[0].giver_guid, engine.stages()[2].giver_guid);
+    let prop = |stage: usize, goal: usize| match engine.stages()[stage].objectives[goal].trigger {
+        OpeningTrigger::Interact { actor_guid } => actor_guid,
+        _ => panic!("expected an interaction"),
+    };
+    let (book, well, fires) = (prop(0, 1), prop(2, 0), [prop(2, 1), prop(2, 2)]);
+    let click = |engine: &mut OpeningEngine, guid| {
+        let actor = engine.actors().iter().find(|a| a.guid == guid).unwrap();
+        engine.on_position(actor.zone_id, actor.position).unwrap();
+        engine.on_interaction(guid).unwrap()
+    };
+    let hint = |engine: &mut OpeningEngine, guid| {
+        let result = click(engine, guid);
+        assert!(!result.changed && result.rewards.is_empty());
+        result.messages.join("|")
+    };
+    assert_eq!(hint(&mut engine, book), "Hero's Journal: talk to Darkthorne first.");
+    assert_eq!(hint(&mut engine, well), "Water Well: talk to Darkthorne first.");
+    click(&mut engine, giver);
+    assert_eq!(hint(&mut engine, book), "Hero's Journal: switch to Brawler first.");
+    assert_eq!(hint(&mut engine, well), "Water Well: finish \"Hero's Journal\" first.");
+    engine.on_event(OpeningEvent::ClassSelected { profile_id: 43 }).unwrap();
+    assert!(click(&mut engine, book).changed);
+    assert_eq!(hint(&mut engine, book), "", "the page is the answer");
+
+    // On to the farm.
+    let mut state = engine.state().clone();
+    for stage in &engine.stages()[..2] {
+        let progress = state.stages.get_mut(&stage.id).unwrap();
+        (progress.accepted, progress.completed, progress.rewarded) = (true, true, true);
+        progress.counts = stage.objectives.iter().map(|goal| goal.required).collect();
+    }
+    let mut engine = OpeningEngine::load(&directory, Some(state)).unwrap();
+    click(&mut engine, farmer);
+    assert_eq!(hint(&mut engine, fires[0]), "Fire: use the Water Well first.");
+    assert!(click(&mut engine, well).changed);
+    assert_eq!(hint(&mut engine, well), "Water Well: there's nothing left to do here.");
+    assert_eq!(hint(&mut engine, fires[1]), "Fire: try another one first.");
+    assert!(click(&mut engine, fires[0]).changed);
+}
+
+#[test]
 fn gathering_requires_correct_job_zone_and_proximity() {
     let reference = Reference::new();
     let mut engine = reference.engine();
