@@ -55037,7 +55037,6 @@
         "appears_after": 3958854,
         "leaves_after": 3958855
       },
-      "greeting_string_id": 389499,
       "field_sources": {
         "npc_id": [
           {
@@ -55281,13 +55280,14 @@
             "evidence": "(R) The spot beside Tugaboom and the body are chosen; there until he has tasted the new recipe."
           }
         ],
-        "greeting_string_id": [
+        "greeting_reason": [
           {
             "kind": "client",
             "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
           }
         ]
-      }
+      },
+      "greeting_reason": "The quest's own text carries the talk."
     },
     {
       "npc_id": 9500006073,

@@ -1290,6 +1290,7 @@
   {"npc_id": 9500006065, "name": "Unicorn", "town": "spawned", "string_ids": [6303792]},
   {"npc_id": 9500006066, "name": "Unicorn", "town": "spawned", "string_ids": [6303793]},
   {"npc_id": 9500006067, "name": "Unicorn", "town": "spawned", "string_ids": [6303794]},
+  {"npc_id": 9500006072, "name": "Captured Bixie", "town": "spawned", "string_ids": [6303797]},
   {"npc_id": 9500006073, "name": "A Chugawug Guard", "town": "spawned", "string_ids": [6303796]}
  ],
  "texts": {
@@ -3181,6 +3182,7 @@
   "6303793": "The moss on this side tastes like rain.",
   "6303794": "If you see something sparkle in the grass, that's just us passing by.",
   "6303795": "Act natural. Talk about the weather. Druids never listen to weather talk.",
-  "6303796": "He buzzes. I stand. We have an understanding."
+  "6303796": "He buzzes. I stand. We have an understanding.",
+  "6303797": "I'm not talking. Not to you, and not to the big one with the zpear."
  }
 }
