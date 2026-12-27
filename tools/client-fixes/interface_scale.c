@@ -227,6 +227,12 @@ static int WINAPI place_window(HANDLE window, HANDLE after, int x, int y, int w,
     return follow || EXE(int (WINAPI *)(HANDLE, HANDLE, int, int, int, int, DWORD), 0x017514a0)(window, after, x, y, w, h, flags);
 }
 
+#define LOCK_INIT EXE(void (WINAPI *)(void *), 0x01751168)
+#define LOCK_ENTER EXE(void (WINAPI *)(void *), 0x017512bc)
+#define LOCK_LEAVE EXE(void (WINAPI *)(void *), 0x017512b8)
+#define PROTECT EXE(int (WINAPI *)(void *, DWORD, DWORD, DWORD *), 0x017513bc)
+#include "font_lock.h"
+
 /* places in the program that come here */
 
 static void __thiscall init(void *gui, float one) {          // 008a684d, was SetUiScale(1)
@@ -235,6 +241,7 @@ static void __thiscall init(void *gui, float one) {          // 008a684d, was Se
     if (gfx) {
         redirect(gfx + 0x5382, 0x3c, &render_scale_at);
         redirect(gfx + 0x2153, 0x2c, &viewport_scale_at);
+        lock_fonts(gfx);
     }
     char *window = EXE(char *, 0x01be11d0);
     RECT r;

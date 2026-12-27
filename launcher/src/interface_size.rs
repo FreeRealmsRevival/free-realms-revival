@@ -169,6 +169,31 @@ mod tests {
     }
 
     #[test]
+    fn every_way_to_a_letter_is_locked() {
+        // Place in the font's tables and the method the original GFxWrap.dll has there, as in font_lock.h.
+        let methods: [(u32, u32); 12] = [
+            (0x2b_0e84, 0x06_88d0),
+            (0x2b_0e90, 0x06_85f0),
+            (0x2b_0e9c, 0x06_8980),
+            (0x2b_0ea0, 0x06_6e30),
+            (0x2b_0ea4, 0x06_6e80),
+            (0x2b_0ea8, 0x06_6ed0),
+            (0x2b_0eac, 0x06_80d0),
+            (0x2b_0eb0, 0x06_6f80),
+            (0x2b_0eb4, 0x06_69a0),
+            (0x2b_0eb8, 0x06_6fb0),
+            (0x2b_0ebc, 0x06_6ff0),
+            (0x2b_0ec0, 0x06_73a0),
+        ];
+        let edits = edits();
+        let code = edits[&25_067_520];
+        for (slot, method) in methods {
+            let pair = [slot.to_le_bytes(), method.to_le_bytes()].concat();
+            assert!(code.windows(8).any(|bytes| bytes == pair), "{slot:x}");
+        }
+    }
+
+    #[test]
     fn saved_sizes_are_steps_and_an_unknown_program_is_left_alone() {
         for (size, label) in InterfaceSize::STEPS {
             assert_eq!(InterfaceSize::from_saved(Some(size.percent().into())), size);

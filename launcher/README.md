@@ -188,6 +188,11 @@ It also moves one compare in the code that lets an effect's particles circle. Th
 of positions and crash. In tests on a Mac with 200 effects a second the program without this change crashed in all four
 runs, after 14 to 38 seconds; with only this change it kept running in both runs of 201 seconds. That the compare's result is lost
 on the way is a guess; it was not seen directly.
+It also lets only one thread at a time load letters. The loading screen draws from a thread of its own while windows already
+open, both read `FreeRealms.ttf` through the same font, and the original has nothing that keeps them apart; now and then the game
+ended at `GFxWrap.dll+0x23b0a8` while a world loaded. The lock (`../tools/client-fixes/font_lock.h`) is put in only when every
+place in the library is the expected one.
+
 *Original* is the untouched program and has neither this nor any other repair of the program.
 
 **Fill the screen**, under Window size, opens the game maximised: all but the taskbar, or the Mac's menu bar and Dock. It is
