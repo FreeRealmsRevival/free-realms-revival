@@ -105,6 +105,9 @@ pub struct ChessRow {
     /// built-in chooser even with an engine configured.
     #[serde(default)]
     pub engine: Option<crate::chess_engine::Strength>,
+    /// Absent on the two-player row: a friend could lose on purpose for the best score.
+    #[serde(default)]
+    pub score: Option<crate::minigame::BoardScore>,
 }
 
 /// `chess.json`: a bounded, strict content file.
@@ -192,6 +195,9 @@ impl ChessContent {
             }
             if row.engine.is_some_and(|strength| !strength.valid()) {
                 return Err(invalid("chess engine strength is out of range"));
+            }
+            if row.score.is_some_and(|score| !score.valid()) {
+                return Err(invalid("chess score is out of range"));
             }
             if row.success_coins > MAX_COINS_PER_WIN {
                 return Err(invalid("chess coin award exceeds the local bound"));
@@ -694,8 +700,9 @@ impl ChessService {
             .started_ms
             .map_or(0, |start| now_ms.saturating_sub(start) / 1000);
         let elapsed = u32::try_from(elapsed).unwrap_or(u32::MAX);
-        // (R) Chess score and stars were never recovered; the results page
-        // shows zero while the coin award comes from content.
+        // (R) Chess score and stars were never recovered: the score is our own and pays
+        // nothing, the results page shows no stars, and the coin award comes from content.
+        let score = row.score.filter(|_| won).map_or(0, |score| score.points(plies));
         // The daily cap is checked before the grant is staged: a capped win
         // still settles the run but pays nothing.
         let day = self.today();
@@ -718,7 +725,7 @@ impl ChessService {
                 table_id,
                 player_id,
                 &mut self.runs,
-                0,
+                score,
                 0,
                 elapsed,
                 settlement,

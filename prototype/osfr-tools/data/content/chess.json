@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source": "client MiniGameData.txt type-6 rows 20/66/67 (NAME_ID 950, DESCRIPTION_ID 951, ICON_ID 917, difficulty 1/3/5) and the pack manifest's game_chess.gfx; the portal row ids, human colour, coin awards, scoring weights and near-equal window are reconstructed (R); L105 (R): the host engine strengths per row (Stockfish Skill Level 0, UCI_Elo 1600, UCI_Elo 2200) and its 250 ms move time",
+  "source": "client MiniGameData.txt type-6 rows 20/66/67 (NAME_ID 950, DESCRIPTION_ID 951, ICON_ID 917, difficulty 1/3/5) and the pack manifest's game_chess.gfx; the portal row ids, human colour, coin awards, scoring weights and near-equal window are reconstructed (R); L105 (R): the host engine strengths per row (Stockfish Skill Level 0, UCI_Elo 1600, UCI_Elo 2200) and its 250 ms move time; (R) score: our own points for a win, see BoardScore in minigame.rs, so that any win over a harder computer beats every win over an easier one",
   "goals": [
     {"id": 1, "name_id": 47799, "description_id": 47800, "category": 1},
     {"id": 2, "name_id": 93580, "description_id": 93589, "category": 2, "bonus": false, "total": 2},
@@ -31,6 +31,7 @@
       "difficulty": 1,
       "skill": 20,
       "success_coins": 10,
+      "score": {"win": 1000, "per_move": 10, "moves": 200},
       "engine": {
         "skill_level": 0
       }
@@ -40,6 +41,7 @@
       "difficulty": 3,
       "skill": 60,
       "success_coins": 25,
+      "score": {"win": 3000, "per_move": 10, "moves": 200},
       "engine": {
         "elo": 1600
       }
@@ -49,6 +51,7 @@
       "difficulty": 5,
       "skill": 100,
       "success_coins": 50,
+      "score": {"win": 5000, "per_move": 10, "moves": 200},
       "engine": {
         "elo": 2200
       }

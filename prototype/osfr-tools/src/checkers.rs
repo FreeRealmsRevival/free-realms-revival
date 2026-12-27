@@ -431,13 +431,14 @@ pub struct CheckersTable {
 
 struct Finish {
     won: bool,
+    score: u32,
     elapsed_seconds: u32,
     moves: u32,
 }
 
 impl Activity for Finish {
     fn score(&self) -> u32 {
-        0
+        self.score
     }
     fn moves(&self) -> Option<u32> {
         Some(self.moves)
@@ -652,8 +653,10 @@ impl CheckersTable {
                 return Ok(out);
             };
             let elapsed = now_ms.saturating_sub(self.started_ms) / 1000;
+            let score = self.rewards.game(GAME_ID).and_then(|game| game.score).filter(|_| won);
             let finish = Finish {
                 won,
+                score: score.map_or(0, |score| score.points(self.tally.turns)),
                 elapsed_seconds: u32::try_from(elapsed).unwrap_or(u32::MAX),
                 moves: self.tally.turns,
             };
@@ -746,6 +749,8 @@ impl CheckersTable {
             let elapsed = now_ms.saturating_sub(self.started_ms) / 1000;
             let finish = Finish {
                 won,
+                // A friend could lose on purpose for the best score.
+                score: 0,
                 elapsed_seconds: u32::try_from(elapsed).unwrap_or(u32::MAX),
                 moves: tally.turns,
             };
@@ -1129,9 +1134,12 @@ mod tests {
     fn a_win_pays_its_coins_and_a_loss_pays_nothing() {
         let player = 7;
         let state = rewards(player);
-        for (won, coins) in [(true, WIN_COINS), (false, 0)] {
-            let (mut table, instance) = opened(9);
+        for (won, turns, coins, score) in [(true, 60, WIN_COINS, 2_400), (true, 300, WIN_COINS, 1_000), (false, 60, 0, 0)] {
+            let (table, instance) = opened(9);
+            let points = br#"{"schema_version":1,"games":[{"game_id":21,"score":{"win":1000,"per_move":10,"moves":200}}]}"#;
+            let mut table = table.with_rewards(crate::minigame::MinigameRewards::parse(points).unwrap());
             table.won = Some(won);
+            table.tally.turns = turns;
             let over = payload_packet(instance, GAME_ID, "FRServer_GameOver").unwrap();
             let out = table
                 .route_with(&over, 9_000, Some((player, &state)))
@@ -1142,6 +1150,8 @@ mod tests {
                 .map_or(0, |next| next.inventory.state().coins);
             assert_eq!(paid, coins, "won {won}");
             assert_eq!(out.reward_packets.is_empty(), !won);
+            let result = out.replies.iter().find(|p| p.starts_with(&[39, 0, 18])).unwrap();
+            assert_eq!(crate::le::i32(result, 24), Some(score), "{turns} moves, won {won}");
         }
     }
 
@@ -1236,6 +1246,8 @@ mod tests {
 
         let (won, _) = say(&mut alpha, &mut game, ALPHA, "FRServer_GameOver", &state);
         assert_eq!(won.reward_state.map(|next| next.inventory.state().coins), Some(WIN_COINS));
+        let result = won.replies.iter().find(|p| p.starts_with(&[39, 0, 18])).unwrap();
+        assert_eq!(crate::le::i32(result, 24), Some(0), "a friend's defeat is worth no points");
         assert!(!game.all_settled(), "the loser is still to finish");
         let (lost, _) = say(&mut beta, &mut game, BETA, "FRServer_GameOver", &state);
         assert!(lost.reward_state.is_none() && lost.changed, "a loss settles and pays nothing");
