@@ -8,7 +8,9 @@ About two minutes, on this computer only. Two worlds side by side, each with sim
   - locks: two game servers without a login server. Characters of the first are tried in the second; the first is
     killed in the middle of a trade and its characters go to the second at once; the killed one starts again.
   - hangs: `freerealms-server` with two worlds. The first is paused, not killed, until `freerealms-server` ends it. Its
-    characters stay out of the second until then, and get in afterwards. Not on Windows.
+    characters stay out of the second until then, and get in afterwards.
+  - waits, crashes: the second world hangs with the lock for gifts. It is ended, and not the first one, which only waits.
+  - stops: one world that hangs, and how long Ctrl+C takes then. These four are not for Windows.
 At the end a game server without copies takes over the same world, `--alone` too: one of an older version.
 SPDX-License-Identifier: AGPL-3.0-or-later
 """
@@ -235,91 +237,168 @@ def locks(tools: Path, folder: Path, older: Path | None) -> list:
     return world.checks
 
 
-def free_ports(count: int) -> list[int]:
-    """Ports in a row, below those that systems hand out."""
-    for first in range(23_000 + os.getpid() % 100 * 50, 30_000, count):
+class Hosted(World):
+    """`freerealms-server` with one or two worlds, as a host runs it."""
+
+    def __init__(self, tools: Path, folder: Path, players: int, worlds: int = 2):
+        super().__init__(tools, folder, standing(players))
+        self.data, self.log, self.swarms = folder / "host", folder / "run.log", []
+        self.data.mkdir()
+        (folder / "state").rename(self.data / "state")
+        self.accounts = self.accounts.rename(self.data / "state/identity.accounts.json")
+        self.characters = self.data / "state/characters"
+        rush.tables(self.data / "client/Resources")
+        for name, content in (("client/locale/en_us_data.dat", b"1\tucdt\tBriarwood\n"), ("keys/client-login-key.bin", bytes(16))):
+            (self.data / name).parent.mkdir(exist_ok=True)
+            (self.data / name).write_bytes(content)
+        game, login, accounts, further = self.ports()
+        made = self.host("setup", "--yes", "--name", "Test Realm", "--private", "--game-port", game, "--login-port", login,
+                         "--account-port", accounts, "--content", self.content)
+        if made.returncode:
+            raise SystemExit(f"setup: {made.stdout}{made.stderr}")
+        if worlds > 1:
+            with (self.data / "server.conf").open("a", encoding="utf-8") as settings:
+                settings.write(f"\nworlds = {worlds}\nworlds_port = {further}\n")
+        self.one, self.two = f"127.0.0.1:{game}", f"127.0.0.1:{further}"
+        with self.log.open("w") as file:
+            self.run = subprocess.Popen(self.command("run"), stdin=subprocess.DEVNULL, stdout=file, stderr=file)
+        if not self.wait_for(lambda: self.said("  Ready ") or self.run.poll() is not None, 60) or self.run.poll() is not None:
+            self.end()
+            raise SystemExit(f"freerealms-server did not start, see {self.log}")
+        # Every run makes a new one.
+        key = (self.data / "keys/handoff.key").read_bytes()
+        (folder / "key").write_bytes(key)
+        (folder / "key-2").write_bytes(hashlib.sha256(b"copy" + struct.pack("<I", 2) + key).digest())
+
+    taken, one_at_a_time = 0, threading.Lock()
+
+    @classmethod
+    def ports(cls) -> list[int]:
+        """Four in a row, below those that systems hand out, and never the same for two parts."""
+        with cls.one_at_a_time:
+            while cls.taken < 1_500:
+                first = 23_000 + (os.getpid() % 100 * 50 + 4 * cls.taken) % 6_000
+                cls.taken += 1
+                try:
+                    for port in range(first, first + 4):
+                        for kind in (socket.SOCK_DGRAM, socket.SOCK_STREAM):
+                            with socket.socket(socket.AF_INET, kind) as probe:
+                                probe.bind(("127.0.0.1", port))
+                    return list(range(first, first + 4))
+                except OSError:
+                    continue
+        raise SystemExit("no free ports")
+
+    def command(self, *words: object) -> list[str]:
+        return [str(self.tools / "freerealms-server"), *map(str, words), "--data", str(self.data), "--allow-root"]
+
+    def host(self, *words: object) -> subprocess.CompletedProcess:
+        return subprocess.run(self.command(*words), capture_output=True, text=True)
+
+    def said(self, words: str) -> bool:
+        return words in self.log.read_text("utf-8", "replace")
+
+    def pid(self, copy: int) -> int:
+        """Its game server now, among the programs that `freerealms-server` has started."""
+        rows = subprocess.run(["ps", "-axwwo", "pid=,ppid=,command="], capture_output=True, text=True).stdout.splitlines()
+        for row in rows:
+            pid, parent, command = row.split(None, 2)
+            if int(parent) == self.run.pid and "osfr-gateway" in command and (copy == 1) != (" --copy 2 " in command + " "):
+                return int(pid)
+        return 0
+
+    def end(self) -> int:
+        for swarm in self.swarms:
+            swarm.kill()
+            swarm.wait()
+        if self.run.poll() is None:
+            self.host("stop")
         try:
-            for port in range(first, first + count):
-                for kind in (socket.SOCK_DGRAM, socket.SOCK_STREAM):
-                    with socket.socket(socket.AF_INET, kind) as probe:
-                        probe.bind(("127.0.0.1", port))
-            return list(range(first, first + count))
-        except OSError:
-            continue
-    raise SystemExit("no free ports")
+            return self.run.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            self.run.kill()
+            return self.run.wait()
 
 
 def hangs(tools: Path, folder: Path) -> list:
-    world = World(tools, folder, standing(6))
-    data, log = folder / "host", folder / "run.log"
-    game, login, accounts, further = free_ports(4)
-    data.mkdir()
-    (folder / "state").rename(data / "state")
-    world.accounts = world.accounts.rename(data / "state/identity.accounts.json")
-    world.characters = data / "state/characters"
-    rush.tables(data / "client/Resources")
-    for name, content in (("client/locale/en_us_data.dat", b"1\tucdt\tBriarwood\n"), ("keys/client-login-key.bin", bytes(16))):
-        (data / name).parent.mkdir(exist_ok=True)
-        (data / name).write_bytes(content)
-
-    def host(*words: object) -> list[str]:
-        return [str(tools / "freerealms-server"), *map(str, words), "--data", str(data), "--allow-root"]
-
-    def pids() -> list[int]:
-        try:
-            return json.loads((data / "run/server.json").read_text("utf-8"))["servers"]
-        except (OSError, ValueError, KeyError):
-            return [0, 0]
-
-    made = subprocess.run(host("setup", "--yes", "--name", "Test Realm", "--private", "--game-port", game, "--login-port", login,
-                               "--account-port", accounts, "--content", world.content), capture_output=True, text=True)
-    if made.returncode:
-        raise SystemExit(f"setup: {made.stdout}{made.stderr}")
-    with (data / "server.conf").open("a", encoding="utf-8") as settings:
-        settings.write(f"\nworlds = 2\nworlds_port = {further}\n")
-    one, two = f"127.0.0.1:{game}", f"127.0.0.1:{further}"
-    swarms, paused = [], 0
-    with log.open("w") as file:
-        run = subprocess.Popen(host("run"), stdin=subprocess.DEVNULL, stdout=file, stderr=file)
+    world = Hosted(tools, folder, 6)
     try:
-        if not world.wait_for(lambda: "  Ready " in log.read_text("utf-8") or run.poll() is not None, 60) or run.poll() is not None:
-            raise SystemExit(f"freerealms-server did not start, see {log}")
-        # Every run makes a new one.
-        key = (data / "keys/handoff.key").read_bytes()
-        (folder / "key").write_bytes(key)
-        (folder / "key-2").write_bytes(hashlib.sha256(b"copy" + struct.pack("<I", 2) + key).digest())
         theirs = set(range(1001, 1005))
-        swarms += [world.swarm(0, 4, one, 300), world.swarm(4, 2, two, 85, copy=2)]
+        world.swarms += [world.swarm(0, 4, world.one, 300), world.swarm(4, 2, world.two, 85, copy=2)]
         world.check("freerealms-server runs two worlds with players in both",
                     world.wait_for(lambda: world.playing(1) == theirs and len(world.playing(2)) == 2))
-        paused, began = pids()[0], time.time()
+        paused, began = world.pid(1), time.time()
         os.kill(paused, signal.SIGSTOP)
-        swarms[0].kill()
-        early = world.result(world.swarm(0, 4, two, 0.1, "--patience", 4, copy=2))
+        world.swarms[0].kill()
+        early = world.result(world.swarm(0, 4, world.two, 0.1, "--patience", 4, copy=2))
         world.check("while the first world hangs, its players stay out of the second", early["in_at_end"] == 0, early["refused"])
-        ended = world.wait_for(lambda: "does not answer any more" in log.read_text("utf-8"), 80)
+        ended = world.wait_for(lambda: world.said("The game server does not answer any more"), 80)
         world.check("freerealms-server ends the world that hangs", ended, {"after_s": round(time.time() - began)})
-        if ended:
-            paused = 0
-        moved = world.result(world.swarm(0, 4, two, 0.1, copy=2))
+        moved = world.result(world.swarm(0, 4, world.two, 0.1, copy=2))
         world.check("then its players get into the second", moved["in_at_end"] == 4, [moved["refused"], moved["lost"]])
-        others = world.result(swarms[1])
+        others = world.result(world.swarms[1])
         world.check("whose own players noticed nothing", others["in_at_end"] == 2 and not others["lost"], others["lost"])
-        world.check("the first world runs again", world.wait_for(lambda: pids()[0] not in (0, paused) and "Starting it again" in
-                                                                  log.read_text("utf-8") and world.playing(1) == set()))
+        world.check("the first world runs again", world.wait_for(lambda: world.pid(1) not in (0, paused) and world.playing(1) == set()))
     finally:
-        for swarm in swarms:
-            swarm.kill()
-            swarm.wait()
-        if paused and paused in pids():
-            os.kill(paused, signal.SIGCONT)
-        subprocess.run(host("stop"), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        try:
-            code = run.wait(timeout=60)
-        except subprocess.TimeoutExpired:
-            run.kill()
-            code = run.wait()
+        code = world.end()
     world.check("everything stops cleanly", code == 0, code)
+    return world.checks
+
+
+def waits(tools: Path, folder: Path, crash: bool = False) -> list:
+    """The second world hangs with the gift lock. This program holds the lock in its place, until that world is ended."""
+    import fcntl
+    world = Hosted(tools, folder, 1)
+    how = "a first world that crashes meanwhile" if crash else "a first world that only waits for it"
+    first, second = world.pid(1), world.pid(2)
+    gifts = (world.data / "state.playing/gifts").open("r+b")
+    try:
+        fcntl.flock(gifts, fcntl.LOCK_EX)
+        began = time.time()
+        # Whoever comes in needs the lock, so the first world stops here, and before the second one: the hard order.
+        world.swarms.append(world.swarm(0, 1, world.one, 1, "--patience", 5))
+        said = world.wait_for((world.data / "state.playing/waits-1").exists, 10)
+        world.check("the first world says that it waits", said)
+        time.sleep(6)
+        os.kill(second, signal.SIGSTOP)
+        if crash:
+            os.kill(first, signal.SIGKILL)
+        ended = world.wait_for(lambda: world.pid(2) != second, 100)
+        world.check(f"the world that hangs with the gift lock is ended, beside {how}", ended, {"after_s": round(time.time() - began)})
+        fcntl.flock(gifts, fcntl.LOCK_UN)  # As the system does it for a program that has ended.
+        if crash:
+            good = world.wait_for(lambda: world.pid(1) not in (0, first) and world.playing(1) == set(), 30)
+            world.check("the first world has started again", good)
+        else:
+            world.check("the first world was not ended", world.pid(1) == first and not world.said("The game server"))
+        came = world.result(world.swarm(0, 1, world.one, 0.1))
+        world.check("and lets players in", came["in_at_end"] == 1, came["refused"])
+        world.check("the second world runs again", world.wait_for(lambda: world.pid(2) not in (0, second)))
+    finally:
+        gifts.close()
+        code = world.end()
+    world.check("everything stops cleanly", code == 0, code)
+    return world.checks
+
+
+def crashes(tools: Path, folder: Path) -> list:
+    return waits(tools, folder, crash=True)
+
+
+def stops(tools: Path, folder: Path) -> list:
+    """A server with one world, as most hosts have it."""
+    world = Hosted(tools, folder, 1, worlds=1)
+    try:
+        os.kill(world.pid(1), signal.SIGSTOP)
+        time.sleep(7)  # By then it has been asked who is online, and has not answered.
+        began = time.time()
+        world.run.send_signal(signal.SIGINT)
+        ended = world.wait_for(lambda: world.run.poll() is not None, 80)
+        took = round(time.time() - began, 1)
+        world.check("Ctrl+C ends a server whose only world hangs, 30 s for saving included", ended and took < 36, {"after_s": took})
+        world.check("and says that the world was ended", world.said("did not stop in time and was ended"))
+    finally:
+        world.end()
     return world.checks
 
 
@@ -328,7 +407,7 @@ def main() -> int:
     parser.add_argument("--bin", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--alone", type=Path, help="a gateway of an older version")
-    parser.add_argument("--only", choices=("doors", "locks", "hangs"), help="one part")
+    parser.add_argument("--only", choices=("doors", "locks", "hangs", "waits", "crashes", "stops"), help="one part")
     args = parser.parse_args()
     tools, out, results, began = args.bin.resolve(), args.out.resolve(), [], time.time()
 
@@ -339,7 +418,7 @@ def main() -> int:
             results.append((run.__name__, False, repr(error)))
             print(f"WRONG {run.__name__}: {error!r}", flush=True)
 
-    parts = [(doors,), (locks, args.alone)] + ([(hangs,)] if os.name == "posix" else [])
+    parts = [(doors,), (locks, args.alone)] + ([(hangs,), (waits,), (crashes,), (stops,)] if os.name == "posix" else [])
     parts = [threading.Thread(target=part, args=row) for row in parts if args.only in (None, row[0].__name__)]
     for thread in parts:
         thread.start()
