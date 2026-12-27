@@ -162,8 +162,10 @@ fn nobody_keeps_the_ducks_from_the_kettles_by_standing_there() {
     let kettles: Vec<_> = run.definition().roster.iter().filter(|slot| slot.key.starts_with("kettle_")).map(|slot| slot.spot).collect();
     assert_eq!(kettles.len(), 3);
     let mut reached = [false; 3];
-    for _ in 0..240 {
-        rig.wait(1_000).unwrap();
+    let mut told = Vec::new();
+    for _ in 0..2_400 {
+        rig.step(100).unwrap();
+        told.extend(rig.seats[0].replies.iter().filter_map(|p| osfr_tools::chat::broadcast_text(p)));
         for (kettle, reached) in kettles.iter().zip(&mut reached) {
             *reached |= rig.arena.enemies().iter().any(|e| {
                 e.health > 0 && !e.dormant && (e.position[0] - kettle[0]).hypot(e.position[2] - kettle[2]) < 4.0
@@ -176,6 +178,8 @@ fn nobody_keeps_the_ducks_from_the_kettles_by_standing_there() {
     println!("kettles reached {reached:?} after {} ms", rig.now);
     assert_eq!(reached, [true; 3]);
     assert!(rig.run().is_none_or(|run| run.team_restarts() > 0), "a broken kettle starts the room again");
+    assert!(told.iter().any(|line| line.starts_with("This room is lost.")), "{told:?}");
+    assert!(!told.iter().any(|line| line.contains("knocked out")), "nobody lay on the ground: {told:?}");
 }
 
 /// Which part of its script the run is in.

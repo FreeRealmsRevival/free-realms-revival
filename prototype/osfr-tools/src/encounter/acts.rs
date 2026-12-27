@@ -108,6 +108,7 @@ impl EncounterEngine {
                 self.field_sim.moving.remove(&guid);
                 out.replies.push(animation(guid, 1, true));
                 set_disposition(guid, YIELDED_DISPOSITION, field, out);
+                self.stands_as_a_friend(guid, field, out);
             }
             Act::Drop(table) => {
                 if let Some(at) = self.enemy(guid).map(|(_, s)| s.position) {
@@ -149,6 +150,16 @@ impl EncounterEngine {
             }
         }
         out.changed = true;
+    }
+
+    /// The client keeps an enemy's red name, empty bar and X prompt through a change of
+    /// disposition, so who gave up in a battle is drawn anew, as a friend without them.
+    fn stands_as_a_friend(&self, guid: u64, field: bool, out: &mut EncounterOutcome) {
+        let Some((actor, state)) = self.enemy(guid).filter(|(_, state)| !field && state.health == 0) else { return };
+        out.replies.push(wire::remove(guid));
+        out.replies.push(wire::spawn_actor(
+            &self.content.template, actor, state.position, 1, None, wire::OBJECT_REACH, wire::STANDING,
+        ));
     }
 
     /// `wire::say`, but a `speak` line is the actor's own chat: only here is its name known.
