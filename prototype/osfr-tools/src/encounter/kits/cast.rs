@@ -461,9 +461,11 @@ impl EncounterEngine {
         if ability.heal_pct > 0 && !landed.is_empty() {
             self.kit_heal_self(self.max_health.saturating_mul(ability.heal_pct) / 100, now_ms, &mut out);
         }
+        self.kit_state.buff_face = Some((ability.icon_id, ability.name_id));
         for (guid, status, ms) in &strike.statuses {
             self.apply_status(*guid, status, *ms, now_ms, &mut out);
         }
+        self.kit_state.buff_face = None;
         for dot in &strike.dots {
             self.apply_dot(
                 &[dot.target],

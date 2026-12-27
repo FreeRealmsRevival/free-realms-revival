@@ -48,6 +48,9 @@ pub struct KitState {
     /// Each job's equipped weapon by profile id, as gameplay last reported it (`equip_weapon`).
     pub weapons: BTreeMap<i32, WeaponFacts>,
     pub cast: Option<Cast>,
+    /// Icon and name of the skill whose buffs are being put on the player. The first of them
+    /// without an icon of its own shows it, with its time, in the buff bar.
+    pub(super) buff_face: Option<(i32, i32)>,
     pub(super) gear: equipment::Gear,
 }
 
@@ -210,11 +213,13 @@ impl EncounterEngine {
         if self.state.player_health < self.max_health {
             self.kit_heal_self(*amount, now_ms, &mut out);
         }
+        self.kit_state.buff_face = Some((ability.icon_id, ability.name_id));
         for (id, group, ms) in &ability.buffs {
             if *group {
                 self.apply_status(status::ME, id, *ms, now_ms, &mut out);
             }
         }
+        self.kit_state.buff_face = None;
         if effect.percent > 0 {
             let heal = self.receive_group_heal(effect.percent);
             out.changed |= heal.changed;

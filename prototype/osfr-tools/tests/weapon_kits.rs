@@ -842,6 +842,34 @@ fn the_effect_of_a_defeating_cast_follows_the_removal() {
     }
 }
 
+/// A skill's buff shows the skill's icon and name with its time in the buff bar, once, and goes
+/// when the buff ends.
+#[test]
+fn a_buff_shows_its_skills_icon_with_its_time() {
+    use osfr_tools::encounter::wire;
+    for (job, kit, icon_id, name_id) in [
+        (11, "medic/wound+vitamins", 22960, 24061),
+        (2, "ninja/mystic_rush+mystical_blade", 22981, 421279),
+        (35, "archer/perfect_shot+archer_s_advantage", 39861, 439524),
+    ] {
+        let f = Fixture::new(100_000, 0, false);
+        let mut e = f.load(job, 20);
+        let (item_id, _) = item_of(kit);
+        e.equip_weapon(job, WeaponFacts { item_id, ..Default::default() });
+        let out = e.cast_slot(1, 101, [0.0; 3], job, 1000).unwrap();
+        let rows: Vec<_> = out.replies.iter().filter(|p| p.starts_with(&[38, 0, 16, 0])).collect();
+        assert_eq!(rows.len(), 1, "{kit}: one icon, also with two buffs");
+        let id = i32::from_le_bytes(rows[0][4..8].try_into().unwrap());
+        assert_eq!(rows[0], &wire::tag_add(&wire::Tag { id, duration_ms: 10_000, icon_id, name_id }), "{kit}");
+        let gone = |e: &mut osfr_tools::encounter::EncounterEngine, now| {
+            let out = e.tick([0.0; 3], job, now).unwrap();
+            out.replies.iter().filter(|p| **p == wire::tag_remove(id)).count()
+        };
+        assert_eq!(gone(&mut e, 10_900), 0, "{kit}: still there");
+        assert_eq!(gone(&mut e, 11_100), 1, "{kit}: gone at the end");
+    }
+}
+
 #[test]
 fn wizard_circles_refuse_a_distant_target_without_spending_the_nearby_cast() {
     let f = Fixture::new(100_000, 0, false);
