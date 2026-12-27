@@ -226,7 +226,7 @@ impl Hall {
             out.push(("Demote", Sure::new(&format!("Demote {name}?"), "", "Demote", social::promote(guild.guid, guid, false))));
         }
         let remove = social::remove_from_guild(guild.guid, guid);
-        out.push(("Remove", Sure::new(&format!("Remove {name} from the guild?"), "They'll need an invitation to come back.", "Remove", remove)));
+        out.push(("Remove from guild", Sure::new(&format!("Remove {name} from the guild?"), "They'll need an invitation to come back.", "Remove", remove)));
         out
     }
 }

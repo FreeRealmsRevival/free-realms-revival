@@ -211,7 +211,7 @@ impl Circle {
         foot.right(GAP);
         let done = ui.entry("social.name", foot, &mut self.name, "First and last name", 70, (Entry::Word, TEXT));
         let ready = !self.name.trim().is_empty();
-        let label = if self.tab == 1 { "Send friend request" } else { "Invite" };
+        let label = if self.tab == 1 { "Add friend" } else { "Invite" };
         if ui.main_if(ready, ask, label) || done && ready {
             let name = std::mem::take(&mut self.name);
             ui.stop_writing();
