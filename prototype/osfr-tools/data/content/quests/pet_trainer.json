@@ -427,7 +427,22 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 34086,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Pet Trainer Cap (green) (wiki:fr_quest_pet_trainer_speak_up_27f428)."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) This name has 4 rows (colors), and no source names their dyes; the quests take them in turn."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "121": 210
           },
@@ -503,7 +518,32 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 34052,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Pet Trainer Apron (purple) (wiki:fr_quest_pet_trainer_to_sanctuary_f4433a)."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) This name has 6 rows (colors), and no source names their dyes; the quests take them in turn."
+                }
+              ]
+            },
+            {
+              "definition_id": 37017,
+              "count": 5,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Buddy Bubbles Shampoo (wiki:fr_quest_pet_trainer_to_sanctuary_f4433a)."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "121": 79
           },
@@ -617,7 +657,22 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 34114,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Pet Trainer Pants (black) (wiki:fr_quest_pet_trainer_sit_up_and_take_notice_78e5da)."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) This name has 3 rows (colors), and no source names their dyes; the quests take them in turn."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "121": 226
           },
@@ -735,7 +790,36 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 35408,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Doggy Leather Collar (yellow) (wiki:fr_quest_pet_trainer_jump_high_eeb9ff)."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) This name has 36 rows (colors), and no source names their dyes; the quests take them in turn."
+                }
+              ]
+            },
+            {
+              "definition_id": 34708,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Kitty Leather Collar (yellow) (wiki:fr_quest_pet_trainer_jump_high_eeb9ff)."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) This name has 36 rows (colors), and no source names their dyes; the quests take them in turn."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "121": 226
           },
@@ -846,7 +930,32 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 34091,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Pet Trainer Cap (brown) (wiki:fr_quest_pet_trainer_mosey_on_up_f0bbef)."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) This name has 4 rows (colors), and no source names their dyes; the quests take them in turn."
+                }
+              ]
+            },
+            {
+              "definition_id": 37061,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Basic Pet Food (wiki:fr_quest_pet_trainer_mosey_on_up_f0bbef)."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "121": 105
           },
@@ -961,7 +1070,22 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 34053,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Pet Trainer Apron (yellow) (wiki:fr_quest_pet_trainer_peek_a_who_5e56ac)."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) This name has 6 rows (colors), and no source names their dyes; the quests take them in turn."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "121": 230
           },
@@ -1079,7 +1203,22 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 2205,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Doggy Horizon Sweater (red) (wiki:fr_quest_pet_trainer_a_rolling_good_time_92692f)."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) This name has 36 rows (colors), and no source names their dyes; the quests take them in turn."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "121": 230
           },
@@ -1193,7 +1332,22 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 34120,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Pet Trainer Pants (green) (wiki:fr_quest_pet_trainer_go_with_the_punches_9575f8)."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) This name has 3 rows (colors), and no source names their dyes; the quests take them in turn."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "121": 241
           },
@@ -1311,7 +1465,22 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 34498,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Kitty Sporty Stripe Sweater (blue) (wiki:fr_quest_pet_trainer_making_a_champ_136ba4)."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) This name has 36 rows (colors), and no source names their dyes; the quests take them in turn."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "121": 241
           },
@@ -1462,7 +1631,32 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 37061,
+              "count": 5,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Basic Pet Food (wiki:fr_quest_pet_trainer_all_aboard_to_highroad_junction_429f92)."
+                }
+              ]
+            },
+            {
+              "definition_id": 34108,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Pet Trainer Cap (grey) (wiki:fr_quest_pet_trainer_all_aboard_to_highroad_junction_429f92)."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) This name has 4 rows (colors), and no source names their dyes; the quests take them in turn."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "121": 125
           },
@@ -1569,7 +1763,22 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 35093,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Doggy Highland Sweater (Blue) (wiki:fr_quest_pet_trainer_can_you_give_me_a_hand_stand_2f9451)."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) This name has 36 rows (colors), and no source names their dyes; the quests take them in turn."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "121": 250
           },
@@ -1695,7 +1904,22 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 34533,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Kitty Triple Stripe Sweater (Green) (wiki:fr_quest_pet_trainer_spinning_tails_e8afdc)."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) This name has 36 rows (colors), and no source names their dyes; the quests take them in turn."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "121": 250
           },
@@ -1801,7 +2025,22 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 34709,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Kitty Leather Collar (green) (wiki:fr_quest_pet_trainer_skills_for_stars_b18351)."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) This name has 36 rows (colors), and no source names their dyes; the quests take them in turn."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "121": 250
           },
@@ -2018,7 +2257,22 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 34056,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Pet Trainer Apron (Brown) (wiki:fr_quest_pet_trainer_amaze_me_787f54)."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) This name has 6 rows (colors), and no source names their dyes; the quests take them in turn."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "121": 250
           },
@@ -2094,7 +2348,32 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 34110,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Pet Trainer Cap (Brown) (wiki:fr_quest_pet_trainer_down_by_the_bay_8b263e)."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) This name has 4 rows (colors), and no source names their dyes; the quests take them in turn."
+                }
+              ]
+            },
+            {
+              "definition_id": 37018,
+              "count": 5,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Super Buddy Bubbles Shampoo (wiki:fr_quest_pet_trainer_down_by_the_bay_8b263e)."
+                }
+              ]
+            }
+          ],
           "job_xp": {},
           "source": [
             {
@@ -2183,7 +2462,22 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 34069,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Pet Trainer Apron (Red) (wiki:fr_quest_pet_trainer_shake_your_groove_thing_8cc0b6)."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) This name has 6 rows (colors), and no source names their dyes; the quests take them in turn."
+                }
+              ]
+            }
+          ],
           "job_xp": {},
           "source": [
             {
@@ -2253,7 +2547,32 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 34218,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Kitty Argyle Pink Sweater (blue) (wiki:fr_quest_pet_trainer_seek_the_master_f208ae)."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) This name has 36 rows (colors), and no source names their dyes; the quests take them in turn."
+                }
+              ]
+            },
+            {
+              "definition_id": 37062,
+              "count": 5,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Super Pet Food (wiki:fr_quest_pet_trainer_seek_the_master_f208ae)."
+                }
+              ]
+            }
+          ],
           "job_xp": {},
           "source": [
             {
@@ -2349,7 +2668,22 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 34883,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Doggy Argyle Gold Sweater (blue) (wiki:fr_quest_pet_trainer_nearly_departed_e226a5)."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) This name has 36 rows (colors), and no source names their dyes; the quests take them in turn."
+                }
+              ]
+            }
+          ],
           "job_xp": {},
           "source": [
             {
@@ -2551,7 +2885,52 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 55830,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Doggy Graduation Cap (wiki:fr_quest_pet_trainer_show_off_9e14cc)."
+                }
+              ]
+            },
+            {
+              "definition_id": 55829,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Kitty Graduation Cap (wiki:fr_quest_pet_trainer_show_off_9e14cc)."
+                }
+              ]
+            },
+            {
+              "definition_id": 55814,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Pet Trainer Diploma (wiki:fr_quest_pet_trainer_show_off_9e14cc)."
+                }
+              ]
+            },
+            {
+              "definition_id": 34072,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Pet Trainer Apron (Blue) (wiki:fr_quest_pet_trainer_show_off_9e14cc)."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) This name has 6 rows (colors), and no source names their dyes; the quests take them in turn."
+                }
+              ]
+            }
+          ],
           "job_xp": {},
           "source": [
             {

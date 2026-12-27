@@ -274,10 +274,11 @@ impl StaffJob {
             offset: 0,
             length: bytes.len(),
             sha256: digest(&bytes),
-            serialized_hex: bytes.iter().map(|byte| format!("{byte:02x}")).collect(),
+            serialized_hex: String::new(),
             rank_offset: equipment - 20,
             equipment_offset: equipment,
             equipment_length: 4,
+            added: Some(bytes),
         }
     }
 
@@ -327,6 +328,15 @@ struct Profile {
     rank_offset: usize,
     equipment_offset: usize,
     equipment_length: usize,
+    /// The record of an added job, which no captured login holds.
+    #[serde(skip)]
+    added: Option<Vec<u8>>,
+}
+
+impl Profile {
+    fn record(&self) -> io::Result<Vec<u8>> {
+        self.added.clone().map_or_else(|| decode(&self.serialized_hex), Ok)
+    }
 }
 
 #[derive(Deserialize)]
@@ -527,7 +537,7 @@ impl Profiles {
         }
         let mut ids = BTreeSet::new();
         for profile in &content.profiles {
-            let bytes = decode(&profile.serialized_hex)?;
+            let bytes = profile.record()?;
             if profile.length != bytes.len()
                 || digest(&bytes) != profile.sha256
                 || profile
@@ -857,10 +867,12 @@ impl Profiles {
         )
     }
 
-    /// Apply before inventory splices, while original profile offsets are valid.
+    /// Apply before inventory splices, while original profile offsets are valid. The template is a
+    /// captured login, so it has no place for an added job; the live login writes that one's row
+    /// itself (`added_rows`).
     pub fn patch_self(&self, template: &[u8]) -> io::Result<Vec<u8>> {
         let mut bytes = template.to_vec();
-        for profile in &self.content.profiles {
+        for profile in self.content.profiles.iter().filter(|profile| profile.added.is_none()) {
             let end = profile
                 .offset
                 .checked_add(profile.length)
@@ -940,7 +952,7 @@ impl Profiles {
                     .iter()
                     .find(|p| p.id == id)
                     .ok_or_else(|| invalid("unknown active class"))?;
-                let mut payload = decode(&profile.serialized_hex)?;
+                let mut payload = profile.record()?;
                 payload[profile.rank_offset..profile.rank_offset + 12]
                     .copy_from_slice(&self.progression_bytes(id));
                 payload.splice(

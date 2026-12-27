@@ -217,10 +217,13 @@ fn extra_rows() -> Vec<Value> {
     json["records"].as_array().unwrap().clone()
 }
 
-/// The existing "must be drawn in game" rule: the regional row is data-backed, or an
-/// `npc_spawns_extra` spawn with a real model binds the same content key (T201 Dewey).
+/// The "must be drawn in game" rule: the regional row is data-backed, or an `npc_spawns_extra`
+/// spawn with a real model binds the same content key (T201 Dewey), or the row stands at its
+/// area's anchor and has a body, a model and a name (`world.rs`, `drawn`).
 fn is_drawn(extras: &[Value], npc: &Value, trainer: &Trainer) -> bool {
+    let some = |field: &str| npc[field].as_u64().is_some_and(|id| id > 0);
     npc["placement"] == "legacy_data"
+        || (npc["placement"] == "poi_anchor" && some("model_id") && some("name_string_id"))
         || extras.iter().any(|row| {
             row["content_key"].as_u64() == Some(trainer.npc)
                 && row["model_id"].as_u64().is_some_and(|model| model > 0)
@@ -957,14 +960,14 @@ fn every_added_trainer_teaches_its_job_through_the_ordinary_frame_path() {
     let profiles = Profiles::load(&content.0, None).unwrap();
     let mut last_drawn = std::collections::BTreeMap::new();
     for trainer in trainers(&content) {
-        if is_drawn(&extras, npc(&npcs, trainer.npc), &trainer) {
+        if is_drawn(&extras, npc(&npcs, trainer.npc), &trainer) && !trainer.source.contains(DORMANT) {
             last_drawn.insert(trainer.profile, trainer);
         }
     }
     assert_eq!(
         last_drawn.len(),
-        14,
-        "12 jobs with added trainers plus 2 with original rows only (Soccer Star)"
+        15,
+        "13 jobs with added trainers plus 2 with original rows only (Soccer Star)"
     );
     for trainer in last_drawn.values() {
         let position = trainer_position(&npcs, trainer);

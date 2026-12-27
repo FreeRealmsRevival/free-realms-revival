@@ -1705,17 +1705,21 @@ fn every_authored_pet_trick_step_names_a_bundled_trick() {
     let mut steps = 0;
     for quest in read_quests(&root) {
         for goal in &quest.objectives {
-            if goal["kind"].as_str() != Some("perform_pet_trick") {
-                continue;
+            // A goal with a choice of tricks names each of them.
+            let choices = goal["alternatives"].as_array().into_iter().flatten();
+            for step in std::iter::once(goal).chain(choices) {
+                if step["kind"].as_str() != Some("perform_pet_trick") {
+                    continue;
+                }
+                steps += 1;
+                let trick = as_u32(&step["trick_id"]).unwrap_or(0);
+                assert!(
+                    targets.pet_tricks.contains(&trick),
+                    "quest {} objective {}: trick {trick} is not a bundled pets.json trick id",
+                    quest.id,
+                    goal["id"].as_u64().unwrap_or(0)
+                );
             }
-            steps += 1;
-            let trick = as_u32(&goal["trick_id"]).unwrap_or(0);
-            assert!(
-                targets.pet_tricks.contains(&trick),
-                "quest {} objective {}: trick {trick} is not a bundled pets.json trick id",
-                quest.id,
-                goal["id"].as_u64().unwrap_or(0)
-            );
         }
     }
     assert!(
