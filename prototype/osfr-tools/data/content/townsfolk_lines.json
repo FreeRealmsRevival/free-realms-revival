@@ -1289,7 +1289,8 @@
   {"npc_id": 9500006064, "name": "Unicorn", "town": "spawned", "string_ids": [6303791]},
   {"npc_id": 9500006065, "name": "Unicorn", "town": "spawned", "string_ids": [6303792]},
   {"npc_id": 9500006066, "name": "Unicorn", "town": "spawned", "string_ids": [6303793]},
-  {"npc_id": 9500006067, "name": "Unicorn", "town": "spawned", "string_ids": [6303794]}
+  {"npc_id": 9500006067, "name": "Unicorn", "town": "spawned", "string_ids": [6303794]},
+  {"npc_id": 9500006073, "name": "A Chugawug Guard", "town": "spawned", "string_ids": [6303796]}
  ],
  "texts": {
   "6300000": "I hide the eggs, I count the eggs, and I still find one in my shoe every spring.",
@@ -3179,6 +3180,7 @@
   "6303792": "Yes, it's a real horn. No, you can't hang your hat on it.",
   "6303793": "The moss on this side tastes like rain.",
   "6303794": "If you see something sparkle in the grass, that's just us passing by.",
-  "6303795": "Act natural. Talk about the weather. Druids never listen to weather talk."
+  "6303795": "Act natural. Talk about the weather. Druids never listen to weather talk.",
+  "6303796": "He buzzes. I stand. We have an understanding."
  }
 }

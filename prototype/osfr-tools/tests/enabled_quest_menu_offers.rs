@@ -1471,6 +1471,9 @@ fn play_route(
             assert_eq!(bundles(client), before.map(|count| count - 3));
             assert_eq!(pending_turnin(&client.game), None, "Bilter still needs the report");
         }
+        if id == 3958848 && delivery.is_some() {
+            assert_eq!(npc_quest_chain::dialogue_body(&talked), [413422, 413426][i - 2], "Marzipan's taste test");
+        }
         if id == 3010027 && i < 2 {
             assert_eq!(npc_quest_chain::dialogue_body(&talked), [100892, 100894][i]);
             assert_eq!(counts(&client.game, id)[i], 0, "hear the confession first");

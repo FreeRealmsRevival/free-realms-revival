@@ -9963,6 +9963,114 @@
         "placement_y_offset": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
         "drop_table": "(R) Personal quest interaction; no inventory drop."
       }
+    },
+    {
+      "key": "quest-stolen-barrel-first",
+      "name": "Stolen Sasparilla",
+      "name_id": 389549,
+      "model_id": 83,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "name": "Global.Text 389549.",
+        "name_id": "Global.Text 389549.",
+        "model_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "scale": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-stolen-barrel-second",
+      "name": "Stolen Sasparilla",
+      "name_id": 389549,
+      "model_id": 83,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "name": "Global.Text 389549.",
+        "name_id": "Global.Text 389549.",
+        "model_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "scale": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-stolen-barrel-third",
+      "name": "Stolen Sasparilla",
+      "name_id": 389549,
+      "model_id": 83,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "name": "Global.Text 389549.",
+        "name_id": "Global.Text 389549.",
+        "model_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "scale": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
+    },
+    {
+      "key": "quest-stolen-barrel-fourth",
+      "name": "Stolen Sasparilla",
+      "name_id": 389549,
+      "model_id": 83,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "name": "Global.Text 389549.",
+        "name_id": "Global.Text 389549.",
+        "model_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "scale": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "composite_effect_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "interact_range": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "cursor_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "hide_nameplate": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "placement_y_offset": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
     }
   ],
   "pools": [
@@ -15609,6 +15717,66 @@
         "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
         "node_type": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
         "max_active_nodes": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-stolen-barrel-first",
+      "zone_definition_id": 1,
+      "node_type": "quest-stolen-barrel-first",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "node_type": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-stolen-barrel-second",
+      "zone_definition_id": 1,
+      "node_type": "quest-stolen-barrel-second",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "node_type": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-stolen-barrel-third",
+      "zone_definition_id": 1,
+      "node_type": "quest-stolen-barrel-third",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "node_type": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
+      }
+    },
+    {
+      "key": "quest-stolen-barrel-fourth",
+      "zone_definition_id": 1,
+      "node_type": "quest-stolen-barrel-fourth",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "zone_definition_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "node_type": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
+        "max_active_nodes": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen.",
         "respawn_seconds": "(R) As the other personal quest nodes."
       }
     }
@@ -37928,6 +38096,74 @@
         "position": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen. Height from the terrain files.",
         "heading": "(R) Unrotated.",
         "zone_definition_id": "(R) Quest 3958852: one of Xeydia's plants, scattered through the forest; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101479,
+      "pool_key": "quest-stolen-barrel-first",
+      "zone_definition_id": 1,
+      "position": [
+        -300.0,
+        3.0,
+        -460.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101480,
+      "pool_key": "quest-stolen-barrel-second",
+      "zone_definition_id": 1,
+      "position": [
+        -320.0,
+        7.9,
+        -380.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101481,
+      "pool_key": "quest-stolen-barrel-third",
+      "zone_definition_id": 1,
+      "position": [
+        -360.0,
+        12.5,
+        -420.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen."
+      }
+    },
+    {
+      "id": 101482,
+      "pool_key": "quest-stolen-barrel-fourth",
+      "zone_definition_id": 1,
+      "position": [
+        -340.0,
+        10.1,
+        -400.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen. Height from the terrain files.",
+        "heading": "(R) Unrotated.",
+        "zone_definition_id": "(R) Quest 3958856: a stolen barrel in the wilderness below Wugachug; spot and body are chosen."
       }
     }
   ]

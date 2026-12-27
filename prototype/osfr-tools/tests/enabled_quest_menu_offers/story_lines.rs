@@ -755,7 +755,8 @@ fn briarheart_palace_gets_its_vitamins_its_frogs_and_a_food_tester() {
 }
 
 /// Pony Vale: thirteen tasks from Peppermint's welcome to Xeydia's flowers. Sadie spies on the
-/// druids while the player helps her, and Xeydia comes to Green Watch only for the end.
+/// druids while the player helps her, and Xeydia comes to Green Watch only for the end. Yarith and
+/// Xeydia are asked twice in vain (answers 0 and 1) and once well (2); every walk reaches the end.
 #[test]
 fn pony_vale_cures_its_unicorns_and_xeydia_grows_flowers() {
     const SADIE: u64 = 9_500_000_849;
@@ -764,16 +765,33 @@ fn pony_vale_cures_its_unicorns_and_xeydia_grows_flowers() {
     const RAZZLE: u64 = 9_500_000_845;
     let fixture = world(gathering::fixture());
     fixture.copy_content("vendors.json");
-    let mut client = hero(&fixture, 3_958_840, 5);
-    for id in 3_958_840..=3_958_852 {
-        if id == 3_958_848 {
-            for flavor in [2895, 2896] {
-                client.buy_supply(RAZZLE, flavor, 1, 12);
+    for answer in 0..3 {
+        packs::ANSWER.set(answer);
+        let mut client = hero(&fixture, 3_958_840, 5);
+        for id in 3_958_840..=3_958_852 {
+            if id == 3_958_848 {
+                for flavor in [2895, 2896] {
+                    client.buy_supply(RAZZLE, flavor, 1, 12);
+                }
             }
+            let spying = (3_958_842..3_958_845).contains(&id);
+            let gone = (3_958_842..3_958_850).contains(&id);
+            assert_eq!(play(&fixture, &mut client, id, &[SADIE, SADIE_SPIES, XEYDIA]),
+                [!spying, spying, !gone], "answer {answer}, after {id}");
         }
-        let spying = (3_958_842..3_958_845).contains(&id);
-        let gone = (3_958_842..3_958_850).contains(&id);
-        assert_eq!(play(&fixture, &mut client, id, &[SADIE, SADIE_SPIES, XEYDIA]),
-            [!spying, spying, !gone], "after {id}");
+    }
+}
+
+/// Tugaboom after Sasparilla Thieves: four bixies to catch, choychoy for the recipe, a captive who
+/// tastes it, and the stolen barrels. The captive and his guard go once he has tasted it.
+#[test]
+fn wugachug_keeps_its_sasparilla_from_the_bixies() {
+    const CAPTIVE: u64 = 9_500_006_072;
+    const GUARD: u64 = 9_500_006_073;
+    let fixture = world(gathering::fixture());
+    let mut client = hero(&fixture, 3_958_853, 10);
+    for id in 3_958_853..=3_958_856 {
+        let caught = id == 3_958_854;
+        assert_eq!(play(&fixture, &mut client, id, &[CAPTIVE, GUARD]), [caught; 2], "after {id}");
     }
 }

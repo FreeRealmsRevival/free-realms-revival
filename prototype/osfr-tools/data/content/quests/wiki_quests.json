@@ -57188,6 +57188,492 @@
         }
       ],
       "enabled": true
+    },
+    {
+      "id": 3958853,
+      "title_string_id": 389225,
+      "intro_text_string_id": 389224,
+      "description_string_id": 389226,
+      "end_text_string_id": 389227,
+      "giver_npc_id": 9500001001,
+      "prerequisite_quest_ids": [
+        3958538
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 389271,
+          "npc_id": 9500006068,
+          "dialogue_string_id": 389363,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 389363
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389271, spoken 389363."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 389271,
+          "npc_id": 9500006069,
+          "dialogue_string_id": 389365,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 389365
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389271, spoken 389365."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 389271,
+          "npc_id": 9500006070,
+          "dialogue_string_id": 389367,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 389367
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389271, spoken 389367."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 389271,
+          "npc_id": 9500006071,
+          "dialogue_string_id": 389369,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 389369
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389271, spoken 389369."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 389220,
+          "npc_id": 9500001001,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389220."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 42,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Forty-two coins, as The Plans, Boss!, his other search in the wilderness; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 389224, 389225, 389226, 389227: offer, title, summary and ending."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) After Sasparilla Thieves, whose ending says that the troubles are not over. Four bixies, one for each line 389363 to 389369."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958854,
+      "title_string_id": 389372,
+      "intro_text_string_id": 389371,
+      "description_string_id": 389373,
+      "end_text_string_id": 389374,
+      "giver_npc_id": 9500001001,
+      "prerequisite_quest_ids": [
+        3958853
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 389377,
+          "npc_id": 9500000904,
+          "dialogue_string_id": 389414,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 389414
+            },
+            {
+              "text_id": 389418
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389377, spoken 389414 and 389418."
+            }
+          ]
+        },
+        {
+          "kind": "gather_resource",
+          "id": 2,
+          "text_string_id": 389379,
+          "resource_id": 2879,
+          "quantity": 4,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389379, 389389: harvest choychoy in Wugachug."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Four, as in the drink of Funnel Bindweed (38365)."
+            }
+          ]
+        },
+        {
+          "kind": "deliver_item",
+          "id": 3,
+          "text_string_id": 389383,
+          "npc_id": 9500001001,
+          "item_id": 2879,
+          "quantity": 4,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389383, 389391: he takes the choychoy."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 15,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Fifteen coins, as four choychoy for Funnel Bindweed; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 389371, 389372, 389373, 389374: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958855,
+      "title_string_id": 389451,
+      "intro_text_string_id": 389450,
+      "description_string_id": 389452,
+      "end_text_string_id": 389453,
+      "giver_npc_id": 9500001001,
+      "prerequisite_quest_ids": [
+        3958854
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 389495,
+          "npc_id": 9500006072,
+          "dialogue_string_id": 389499,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 389499
+            },
+            {
+              "text_id": 389501
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389495, spoken 389499 and 389501."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 389220,
+          "npc_id": 9500001001,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389220."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 12,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Twelve coins, a little more than an errand; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 389450, 389451, 389452, 389453: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958856,
+      "title_string_id": 389551,
+      "intro_text_string_id": 389550,
+      "description_string_id": 389552,
+      "end_text_string_id": 389553,
+      "giver_npc_id": 9500001001,
+      "prerequisite_quest_ids": [
+        3958855
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 389556,
+          "node_type": "quest-stolen-barrel-first",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389556, 389555, 389588: a stolen barrel in the wilderness."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Its place is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 389616,
+          "node_type": "quest-stolen-barrel-second",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389616, 389555, 389588: a stolen barrel in the wilderness."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Its place is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 3,
+          "text_string_id": 389621,
+          "node_type": "quest-stolen-barrel-third",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389621, 389555, 389588: a stolen barrel in the wilderness."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Its place is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 4,
+          "text_string_id": 389622,
+          "node_type": "quest-stolen-barrel-fourth",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389622, 389555, 389588: a stolen barrel in the wilderness."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Its place is chosen."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 389558,
+          "npc_id": 9500001001,
+          "dialogue_string_id": 389590,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 389590
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389558, spoken 389590."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 6,
+          "text_string_id": 389575,
+          "npc_id": 9500006074,
+          "dialogue_string_id": 389598,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 389598
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389575, spoken 389598."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 7,
+          "text_string_id": 389577,
+          "npc_id": 9500006075,
+          "dialogue_string_id": 389600,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 389600
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389577, spoken 389600."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 8,
+          "text_string_id": 389579,
+          "npc_id": 9500006076,
+          "dialogue_string_id": 389602,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 389602
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389579, spoken 389602."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 9,
+          "text_string_id": 389581,
+          "npc_id": 9500006077,
+          "dialogue_string_id": 389604,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 389604
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389581, spoken 389604."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 10,
+          "text_string_id": 389558,
+          "npc_id": 9500001001,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 389558."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 42,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Forty-two coins, as The Plans, Boss!, his other search in the wilderness; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 389550, 389551, 389552, 389553: offer, title, summary and ending."
+        }
+      ],
+      "enabled": true
     }
   ]
 }

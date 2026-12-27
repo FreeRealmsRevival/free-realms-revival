@@ -53653,6 +53653,3292 @@
           }
         ]
       }
+    },
+    {
+      "npc_id": 9500006068,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Rebel Bixie",
+      "name_reason": null,
+      "name_string_id": 389268,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 389268
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": null,
+      "zone_id": null,
+      "zone_reason": "The guide explicitly leaves the standing place unproven or gives no place.",
+      "region_pages": [
+        "Wugachug"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Rebel bixie who flees with stolen sasparilla"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -160.0,
+        12.7,
+        -440.0
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.681639,
+        0.0,
+        0.731689
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+        }
+      ],
+      "heading": -1.5,
+      "model_id": 219,
+      "model_file_name": "bixie_m_gatherer.adr",
+      "quest_gate": {
+        "quest": 3958853,
+        "objectives": [
+          1
+        ]
+      },
+      "greeting_string_id": 389363,
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part A. The entrance, the Sasparilla Brewery and the Party Tent, row 41; source cell: [client]"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006069,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Rebel Bixie",
+      "name_reason": null,
+      "name_string_id": 389268,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 389268
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": null,
+      "zone_id": null,
+      "zone_reason": "The guide explicitly leaves the standing place unproven or gives no place.",
+      "region_pages": [
+        "Wugachug"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Rebel bixie who flees with stolen sasparilla"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -200.0,
+        9.7,
+        -440.0
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.681639,
+        0.0,
+        0.731689
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+        }
+      ],
+      "heading": -1.5,
+      "model_id": 219,
+      "model_file_name": "bixie_m_gatherer.adr",
+      "quest_gate": {
+        "quest": 3958853,
+        "objectives": [
+          2
+        ]
+      },
+      "greeting_string_id": 389365,
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part A. The entrance, the Sasparilla Brewery and the Party Tent, row 41; source cell: [client]"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006070,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Rebel Bixie",
+      "name_reason": null,
+      "name_string_id": 389268,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 389268
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": null,
+      "zone_id": null,
+      "zone_reason": "The guide explicitly leaves the standing place unproven or gives no place.",
+      "region_pages": [
+        "Wugachug"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Rebel bixie who flees with stolen sasparilla"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -240.0,
+        11.7,
+        -400.0
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.681639,
+        0.0,
+        0.731689
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+        }
+      ],
+      "heading": -1.5,
+      "model_id": 219,
+      "model_file_name": "bixie_m_gatherer.adr",
+      "quest_gate": {
+        "quest": 3958853,
+        "objectives": [
+          3
+        ]
+      },
+      "greeting_string_id": 389367,
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part A. The entrance, the Sasparilla Brewery and the Party Tent, row 41; source cell: [client]"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006071,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Rebel Bixie",
+      "name_reason": null,
+      "name_string_id": 389268,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 389268
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": null,
+      "zone_id": null,
+      "zone_reason": "The guide explicitly leaves the standing place unproven or gives no place.",
+      "region_pages": [
+        "Wugachug"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Rebel bixie who flees with stolen sasparilla"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -280.0,
+        2.5,
+        -400.0
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.681639,
+        0.0,
+        0.731689
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+        }
+      ],
+      "heading": -1.5,
+      "model_id": 219,
+      "model_file_name": "bixie_m_gatherer.adr",
+      "quest_gate": {
+        "quest": 3958853,
+        "objectives": [
+          4
+        ]
+      },
+      "greeting_string_id": 389369,
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part A. The entrance, the Sasparilla Brewery and the Party Tent, row 41; source cell: [client]"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot below Wugachug and the body are chosen; drawn only while the player is to catch this one."
+          }
+        ],
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389226, 389270: bixies flee from Sweetwater Climb into the wilderness."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006072,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Captured Bixie",
+      "name_reason": null,
+      "name_string_id": 389473,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 389473
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": null,
+      "zone_id": null,
+      "zone_reason": "The guide explicitly leaves the standing place unproven or gives no place.",
+      "region_pages": [
+        "Wugachug"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Rebel bixie whom the guards caught"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 389450, 389473: some guards captured a rebel bixie."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        147.0,
+        33.025,
+        -441.0
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.198669,
+        0.0,
+        0.980067
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The spot beside Tugaboom and the body are chosen; there until he has tasted the new recipe.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The spot beside Tugaboom and the body are chosen; there until he has tasted the new recipe."
+        }
+      ],
+      "heading": 0.4,
+      "model_id": 219,
+      "model_file_name": "bixie_m_gatherer.adr",
+      "quest_gate": {
+        "appears_after": 3958854,
+        "leaves_after": 3958855
+      },
+      "greeting_string_id": 389499,
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part A. The entrance, the Sasparilla Brewery and the Party Tent, row 41; source cell: [client]"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot beside Tugaboom and the body are chosen; there until he has tasted the new recipe."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot beside Tugaboom and the body are chosen; there until he has tasted the new recipe."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot beside Tugaboom and the body are chosen; there until he has tasted the new recipe."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot beside Tugaboom and the body are chosen; there until he has tasted the new recipe."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot beside Tugaboom and the body are chosen; there until he has tasted the new recipe."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot beside Tugaboom and the body are chosen; there until he has tasted the new recipe."
+          }
+        ],
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389473: some guards captured a rebel bixie."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006073,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "A Chugawug Guard",
+      "name_reason": null,
+      "name_string_id": 389480,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 389480
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": null,
+      "zone_id": null,
+      "zone_reason": "The guide explicitly leaves the standing place unproven or gives no place.",
+      "region_pages": [
+        "Wugachug"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Guard of the captured bixie"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 389450, 389480: the guards who captured him."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        145.0,
+        33.3,
+        -438.0
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.717356,
+        0.0,
+        0.696707
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The spot beside the captive is chosen; there as long as the captive.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 389450, 389480: the guards who captured him."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The spot beside the captive is chosen; there as long as the captive."
+        }
+      ],
+      "heading": 1.6,
+      "model_id": 65,
+      "model_file_name": "chugawug_m_greenwood_soldier.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "appears_after": 3958854,
+        "leaves_after": 3958855
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part A. The entrance, the Sasparilla Brewery and the Party Tent, row 41; source cell: [client]"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot beside the captive is chosen; there as long as the captive."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot beside the captive is chosen; there as long as the captive."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot beside the captive is chosen; there as long as the captive."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot beside the captive is chosen; there as long as the captive."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot beside the captive is chosen; there as long as the captive."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389450, 389480: the guards who captured him."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot beside the captive is chosen; there as long as the captive."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006074,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Rebel Bixie",
+      "name_reason": null,
+      "name_string_id": 389268,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 389268
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": null,
+      "zone_id": null,
+      "zone_reason": "The guide explicitly leaves the standing place unproven or gives no place.",
+      "region_pages": [
+        "Wugachug"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Rebel bixie who drank from the barrel"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 389575, 389590: go back and see whether the bixies drank."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -297.8,
+        2.794,
+        -458.8
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.841471,
+        0.0,
+        0.540302
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Beside the barrel; drawn only while the player is to check this one.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+        }
+      ],
+      "heading": -2.0,
+      "model_id": 219,
+      "model_file_name": "bixie_m_gatherer.adr",
+      "quest_gate": {
+        "quest": 3958856,
+        "objectives": [
+          6
+        ]
+      },
+      "greeting_string_id": 389598,
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part A. The entrance, the Sasparilla Brewery and the Party Tent, row 41; source cell: [client]"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389575, 389590: go back and see whether the bixies drank."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006075,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Rebel Bixie",
+      "name_reason": null,
+      "name_string_id": 389268,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 389268
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": null,
+      "zone_id": null,
+      "zone_reason": "The guide explicitly leaves the standing place unproven or gives no place.",
+      "region_pages": [
+        "Wugachug"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Rebel bixie who drank from the barrel"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 389577, 389590: go back and see whether the bixies drank."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -317.8,
+        7.86,
+        -378.8
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.841471,
+        0.0,
+        0.540302
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Beside the barrel; drawn only while the player is to check this one.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+        }
+      ],
+      "heading": -2.0,
+      "model_id": 219,
+      "model_file_name": "bixie_m_gatherer.adr",
+      "quest_gate": {
+        "quest": 3958856,
+        "objectives": [
+          7
+        ]
+      },
+      "greeting_string_id": 389600,
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part A. The entrance, the Sasparilla Brewery and the Party Tent, row 41; source cell: [client]"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389577, 389590: go back and see whether the bixies drank."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006076,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Rebel Bixie",
+      "name_reason": null,
+      "name_string_id": 389268,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 389268
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": null,
+      "zone_id": null,
+      "zone_reason": "The guide explicitly leaves the standing place unproven or gives no place.",
+      "region_pages": [
+        "Wugachug"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Rebel bixie who drank from the barrel"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 389579, 389590: go back and see whether the bixies drank."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -357.8,
+        12.54,
+        -418.8
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.841471,
+        0.0,
+        0.540302
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Beside the barrel; drawn only while the player is to check this one.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+        }
+      ],
+      "heading": -2.0,
+      "model_id": 219,
+      "model_file_name": "bixie_m_gatherer.adr",
+      "quest_gate": {
+        "quest": 3958856,
+        "objectives": [
+          8
+        ]
+      },
+      "greeting_string_id": 389602,
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part A. The entrance, the Sasparilla Brewery and the Party Tent, row 41; source cell: [client]"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389579, 389590: go back and see whether the bixies drank."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006077,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Rebel Bixie",
+      "name_reason": null,
+      "name_string_id": 389268,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 389268
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": null,
+      "zone_id": null,
+      "zone_reason": "The guide explicitly leaves the standing place unproven or gives no place.",
+      "region_pages": [
+        "Wugachug"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Rebel bixie who drank from the barrel"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 389581, 389590: go back and see whether the bixies drank."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -337.8,
+        9.884,
+        -398.8
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.841471,
+        0.0,
+        0.540302
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Beside the barrel; drawn only while the player is to check this one.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+        }
+      ],
+      "heading": -2.0,
+      "model_id": 219,
+      "model_file_name": "bixie_m_gatherer.adr",
+      "quest_gate": {
+        "quest": 3958856,
+        "objectives": [
+          9
+        ]
+      },
+      "greeting_string_id": 389604,
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part A. The entrance, the Sasparilla Brewery and the Party Tent, row 41; source cell: [client]"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Beside the barrel; drawn only while the player is to check this one."
+          }
+        ],
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 389581, 389590: go back and see whether the bixies drank."
+          }
+        ]
+      }
     }
   ]
 }
