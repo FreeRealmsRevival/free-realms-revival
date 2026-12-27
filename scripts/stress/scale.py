@@ -41,7 +41,7 @@ def plan(mode: str, count: int) -> list[dict]:
                for guid in camp["members"]]
     points = [row["id"] for row in json.loads((CONTENT / "travel.json").read_text("utf-8"))["points"]]
     battles = [row for row in json.loads((CONTENT / "field_battles.json").read_text("utf-8"))["battles"]
-               if row["id"] in (12301, 12302, 12310, 12311, 12350)]
+               if row["id"] in (12301, 12302, 12311)]
     rows = []
     for n in range(count):
         errand = n % 10 if mode == "errands" else 9 if mode == "both" else 5
@@ -50,7 +50,7 @@ def plan(mode: str, count: int) -> list[dict]:
             rows.append({"at": first, "radius": 8, "tours": rng.sample(points[:15], 6)})
             continue
         if errand in (2, 3):
-            battle = battles[n // 5 % len(battles)]
+            battle = battles[n // 10 % len(battles)]
             rows.append({"at": battle["spawner"]["position"], "radius": 1, "battle": battle["spawner"]["guid"],
                          "enemies": [enemy["guid"] for enemy in battle["enemies"]],
                          "enemy_at": battle["enemies"][0]["position"]})
