@@ -1,9 +1,9 @@
 // The page's half of the demo: loading, input, sound, and what is written over the picture.
-// The world and the drawing are in WebAssembly (see SOURCE.md here, and mobile/web in the repository). Use: mount(element, { more: "address of the full game" }).
+// The world and the drawing are in WebAssembly (see SOURCE.md here, and mobile/web in the repository). Use: mount(element, { more: "address of the full game", home: "address of the website" }).
 
 const FILES = new URL("./files/", import.meta.url);
 /** What the two downloads weigh, for the bar. build.py fills this in. */
-const WEIGHT = 4788125;
+const WEIGHT = 4818964;
 
 const LOADING = `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs><linearGradient id="fr-sky" x2="0" y2="1"><stop stop-color="#2a7fd0"/><stop offset=".62" stop-color="#9fdcf5"/><stop offset=".8" stop-color="#fdf3cf"/></linearGradient></defs>
@@ -14,14 +14,14 @@ const LOADING = `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" 
 <path fill="#8a5735" d="M104 52c-2-10 0-22 7-27 6 6 7 18 4 28-3 2-8 2-11-1z"/><path fill="none" stroke="#7ff1ff" stroke-width="1.1" stroke-linecap="round" d="M111 29c-4 6-4 12 0 15 4-1 4-6 0-7M106.500 46c1-4 2-5 4.500-2"/>
 <path fill="#e6cf94" d="M43 73c-3-8 1-14 13-14s16 6 13 14z"/><path fill="#1f7f8d" d="M52.500 73v-6a3.500 3.500 0 0 1 7 0v6z"/><circle cx="47.500" cy="67" r="1.800" fill="#ffd36a"/><circle cx="64.500" cy="67" r="1.800" fill="#ffd36a"/>
 <path fill="#58b336" d="M56 55c-9 0-17 5-19 11 4-1 6-2 8-1 2-2 4-2 6-1 2-2 8-2 10 0 2-1 4-1 6 1 2-1 4 0 8 1-2-6-10-11-19-11z"/><path fill="none" stroke="#7a4a2c" stroke-width="1.200" d="M52.500 55a3.500 3.500 0 1 1 7 0"/></svg>`;
-const ABOUT = `A small demo with our own art, running the revival's own code for drawing, quests, abilities and rewards. The full game is bigger and uses the original world.<br>
-No account, nothing to install, nothing is saved. An unofficial, free fan project. Chatty is a character from Free Realms; this drawing of him is ours. <a href="SOURCE.md">Source</a> and <a href="THIRD-PARTY.txt">licences</a>.`;
+const ABOUT = `A small demo with our own art, running the revival's own graphics, quest, ability and reward code. The full game is much bigger and takes place in the original world.<br>
+No account, no install, and nothing gets saved. This is a free, unofficial fan project. Not affiliated with Daybreak Game Company or Sony. Chatty, treebles and warpstones come from Free Realms; the artwork here is our own. <a href="SOURCE.md">Source</a> and <a href="THIRD-PARTY.txt">licenses</a>.`;
 const ICONS = [
   '<path d="M20 4L11 13M11 13l-3-2-5 6 4 4 6-5-2-3M5.500 15.500l3 3"/>',
   '<path d="M12 12a2.500 2.500 0 1 1 2.500 2.500A5 5 0 1 1 19.500 9.500M12 12a5 5 0 1 1-5-5M4 18c4 4 12 4 16-1"/>',
   '<path d="M3 9h10a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7a2 2 0 1 1-2 2"/>',
 ];
-const SKILLS = ["Sweep", "Spring Clean: a big sweep, needs energy", "Deep Breath: heals you, needs energy"];
+const SKILLS = ["Sweep", "Spring Clean: a big sweep that uses energy", "Deep Breath: heals you and uses energy"];
 const RESTS = [0.65, 4, 9], COSTS = [0, 35, 40];
 
 const make = (tag, name, html = "") => Object.assign(document.createElement(tag), { className: name, innerHTML: html });
@@ -133,14 +133,15 @@ class Noise {
   }
 }
 
-export async function mount(place, { more = "../download.html" } = {}) {
+export async function mount(place, { more = "../download.html", home = "../index.html" } = {}) {
   const root = make("div", "fr-demo");
   root.setAttribute("role", "application");
   root.setAttribute("aria-label", "Lights Out, a small game");
   place.replaceChildren(root);
   let canvas = root.appendChild(make("canvas", ""));
-  const load = root.appendChild(make("div", "fr-load", `${LOADING}<h1>Lights Out</h1><p>The warpstone on Snooze Isle has gone dark. Somebody should do something about the dust.</p><div><progress max="1" value="0" aria-label="Loading"></progress></div>`));
+  const load = root.appendChild(make("div", "fr-load", `${LOADING}<h1>Lights Out</h1><p>The warpstone on Snooze Isle has gone dark, and there's dust everywhere. Time to clean up!</p><div><progress max="1" value="0" aria-label="Loading"></progress></div>`));
   const foot = load.lastElementChild;
+  Object.assign(load.appendChild(make("a", "fr-home", "← Back to the website")), { href: home, target: "_top" });
   const small = foot.appendChild(make("small", ""));
   const failed = (why, error) => {
     console.error(error);
@@ -152,7 +153,7 @@ export async function mount(place, { more = "../download.html" } = {}) {
   };
 
   if (typeof WebAssembly !== "object" || typeof DecompressionStream !== "function" || !(navigator.gpu || window.WebGL2RenderingContext)) {
-    return failed("This browser is too old for the demo. It runs in a current Chrome, Edge, Firefox or Safari (16.4 or later).", "missing: WebAssembly, DecompressionStream or WebGL 2");
+    return failed("Your browser is too old for this demo. Try a current version of Chrome, Edge, Firefox or Safari (16.4 or later).", "missing: WebAssembly, DecompressionStream or WebGL 2");
   }
   let pack, code;
   try {
@@ -161,9 +162,9 @@ export async function mount(place, { more = "../download.html" } = {}) {
     const progress = (bytes) => { got += bytes; bar.value = Math.min(got / WEIGHT, 1); small.textContent = `${(got / 1e6).toFixed(1)} MB`; };
     [code, pack] = await Promise.all([fetched("demo.wasm.gz", progress), fetched("demo.pack.gz", progress)]);
   } catch (error) {
-    return failed("The demo could not be loaded. Is the connection still there?", error);
+    return failed("The demo couldn't load. Check your internet connection and try again.", error);
   }
-  small.textContent = "Raising the island…";
+  small.textContent = "Setting up the island…";
   await new Promise((go) => setTimeout(go, 30));
   const sharp = () => Math.min(window.devicePixelRatio || 1, matchMedia("(pointer: coarse)").matches ? 1.5 : 2);
   const size = () => [root.clientWidth, root.clientHeight].map((side) => Math.max(1, Math.round(side * sharp())));
@@ -195,7 +196,7 @@ export async function mount(place, { more = "../download.html" } = {}) {
       demo = await begin(webgl);
       break;
     } catch (error) {
-      if (webgl) return failed("The demo needs WebGPU or WebGL 2, and here neither works. Often it helps to turn on hardware acceleration, or to use another browser.", error);
+      if (webgl) return failed("This demo needs WebGPU or WebGL 2, and neither one is working in your browser. Try turning on hardware acceleration, or use a different browser.", error);
       console.warn("WebGPU did not work, now WebGL 2:", error);
       // A canvas keeps the first kind of drawing it was asked for.
       const fresh = make("canvas", "");
@@ -249,19 +250,19 @@ function play(root, canvas, demo, pack, { load, foot, failed, more, size, query 
   const next = button(words.lastElementChild, "", "", "Next", () => turnPage());
   next.removeAttribute("aria-label");
   next.removeAttribute("title");
-  const down = make("div", "fr-down", "<div>Out of breath.<br>Chatty is coming, and has a lot to say about it.</div>");
+  const down = make("div", "fr-down", "<div>You're out of breath!<br>Chatty's on the way, and he has plenty to say about it.</div>");
   for (const one of [tracker, boss, ask, stick, words, down]) one.hidden = true;
 
   // --- input
   const keys = new Set();
   let jump = false, turn = [0, 0], zoom = 1, moved = false, talk = null, page = 0, ended = false, begun = false;
   const fingers = new Map();
-  let walking = null;
+  let walking = null, stopped = false;
   const touch = (yes) => root.classList.toggle("fr-touch", yes);
   touch(matchMedia("(pointer: coarse)").matches);
   const KEYS = { KeyW: "up", ArrowUp: "up", KeyS: "down", ArrowDown: "down", KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right" };
   const onKey = (e) => {
-    if (!begun || e.ctrlKey || e.metaKey || e.altKey || !root.contains(document.activeElement) && document.activeElement !== document.body) return;
+    if (!begun || stopped || e.ctrlKey || e.metaKey || e.altKey || !root.contains(document.activeElement) && document.activeElement !== document.body) return;
     const pressed = e.type === "keydown", way = KEYS[e.code];
     if (way) {
       pressed ? keys.add(way) : keys.delete(way);
@@ -358,7 +359,7 @@ function play(root, canvas, demo, pack, { load, foot, failed, more, size, query 
     if (then === "accept") {
       demo.act("accept", 0);
       noise.play("accept");
-      say(root.classList.contains("fr-touch") ? "Big button: sweep. The others need energy." : "Click or 1: sweep. 2 and 3 need energy. Drag to look.", 9);
+      say(root.classList.contains("fr-touch") ? "Tap the big button to sweep. The next two use energy." : "Click or press 1 to sweep. 2 and 3 use energy. Drag to look around.", 9);
     } else if (then === "finish") {
       demo.act("finish", 0);
     } else if (then === "end") {
@@ -380,17 +381,28 @@ function play(root, canvas, demo, pack, { load, foot, failed, more, size, query 
   const card = (title, html, stay) => {
     ended = true;
     keys.clear();
-    const card = root.appendChild(make("div", "fr-card", `<section class="fr-box" role="dialog" aria-label="${title}"><h1>${title}</h1>${html}
+    const card = root.appendChild(make("div", "fr-card", `<section class="fr-box" role="dialog" aria-modal="true" aria-label="${title}"><h1>${title}</h1>${html}
       <div class="fr-row"><a class="fr-link" target="_top">Get the full game</a><button type="button" class="fr-quiet">${stay}</button></div></section>`));
     card.querySelector("a").href = more;
-    card.querySelector("button").onclick = () => { card.remove(); ended = false; canvas.focus({ preventScroll: true }); };
+    const ways = [...card.querySelectorAll("a, button")];
+    const close = () => { removeEventListener("keydown", hold, true); card.remove(); ended = false; canvas.focus({ preventScroll: true }); };
+    // The keyboard stays in the box until it is closed.
+    const hold = (e) => {
+      if (!card.isConnected) return removeEventListener("keydown", hold, true);
+      if (e.code === "Escape") close();
+      else if (e.code === "Tab") ways[(ways.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + ways.length) % ways.length].focus();
+      else return;
+      e.preventDefault();
+    };
+    addEventListener("keydown", hold, true);
+    ways[1].onclick = close;
     card.querySelector("a").focus({ preventScroll: true });
   };
   const finish = (paid) => {
     if (ended) return;
     card("The warpstone shines!", `
       <div class="fr-pay"${paid ? "" : " hidden"}><span><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#a86a12"/><circle cx="16" cy="15" r="13" fill="#f6bf3c"/><circle cx="16" cy="15" r="9.500" fill="#e09f22"/><path fill="#fbe08a" d="M16 8l2 4.600 5 .4-3.800 3.300 1.200 4.900L16 18.600l-4.400 2.600 1.200-4.900L9 13l5-.4z"/></svg>${paid?.coins} coins</span><span><svg viewBox="0 0 32 32"><path fill="#1f5fb0" d="M16 1l4.700 9.700L31 12l-7.600 7.300L25.400 30 16 24.800 6.600 30l2-10.700L1 12l10.300-1.300z"/><path fill="#7cc6ff" d="M16 5l3.500 7.200 7.800 1-5.700 5.500 1.400 7.900-7-3.900-7 3.900 1.400-7.900-5.700-5.500 7.800-1z"/></svg>${paid?.stars} stars</span><span><svg viewBox="0 0 32 32"><path fill="#8d9db3" d="M11 3h10v4H11z"/><path fill="#dff1fa" d="M9 7h14l2 6v13q0 4-4 4H11q-4 0-4-4V13z"/><circle cx="16" cy="19" r="8" fill="#ffd98a"/><circle cx="16" cy="19" r="4.500" fill="#ffab2e"/></svg>a little light</span></div>
-      <p>That was one small island of our own. The full game is bigger, uses the original world, and is free as well.</p>`, "Stay a little");
+      <p>That's our little island! The full game is much bigger, takes place in the original world, and it's free too. The full game is an early preview.</p>`, "Keep exploring");
   };
   /** Said once: five seconds of play with fewer than eight pictures in each. */
   let slow = { frames: 0, seconds: -1 };
@@ -401,8 +413,13 @@ function play(root, canvas, demo, pack, { load, foot, failed, more, size, query 
     if (slow.seconds < 5) return;
     const crawls = slow.frames / slow.seconds < 8;
     slow = crawls ? null : { frames: 0, seconds: 0 };
-    if (crawls) card("This is hard work here", "<p>The browser draws the island very slowly on this computer. Often it helps to turn on hardware acceleration in its settings, or to use another browser.</p>", "Play anyway");
+    if (crawls) card("Your computer is having a hard time", "<p>The demo is running very slowly. Try turning on hardware acceleration in your browser's settings, or use a different browser.</p>", "Keep playing");
   };
+
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const calm = () => demo.calm(still.matches);
+  still.addEventListener("change", calm);
+  calm();
 
   // --- each frame
   const marks = new Map();
@@ -457,9 +474,20 @@ function play(root, canvas, demo, pack, { load, foot, failed, more, size, query 
   };
 
   let last = 0, running = false, [w, h] = [0, 0];
+  const LOST = "The demo lost its graphics connection. Reload to try again.";
+  /** For good: nothing is drawn or heard any more, and only the reason is on the page. */
+  const stop = (why, error) => {
+    if (stopped) return;
+    stopped = true;
+    running = false;
+    for (const one of [hud, over, down, root.querySelector(".fr-card")]) one?.remove();
+    noise.context?.suspend();
+    failed(why, error);
+  };
   const times = [];
   const step = (now) => {
     if (!running) return;
+    if (demo.lost()) return stop(LOST, "the device was lost");
     try {
       const [width, height] = size();
       if (width !== w || height !== h) demo.resize(([w, h] = [width, height])[0], height);
@@ -474,16 +502,13 @@ function play(root, canvas, demo, pack, { load, foot, failed, more, size, query 
       [jump, turn, zoom] = [false, [0, 0], 1];
       if (begun) noise.tune();
     } catch (error) {
-      running = false;
-      hud.remove();
-      over.remove();
-      noise.context?.suspend();
-      return failed("Something in the demo broke. That is our fault, not yours.", error);
+      return stop("Oops! Something went wrong in the demo. It's our fault, not yours.", error);
     }
     requestAnimationFrame(step);
   };
   /** Nothing moves and nothing sounds where nobody looks. */
   const wake = () => {
+    if (stopped) return;
     const awake = !document.hidden;
     if (awake && !running) {
       running = true;
@@ -496,22 +521,20 @@ function play(root, canvas, demo, pack, { load, foot, failed, more, size, query 
     if (begun) awake ? noise.context?.resume() : noise.context?.suspend();
   };
   document.addEventListener("visibilitychange", wake);
-  canvas.addEventListener("webglcontextlost", () => {
-    running = false;
-    failed("The computer took the graphics away from the demo.", "webglcontextlost");
-  });
+  canvas.addEventListener("webglcontextlost", () => stop(LOST, "webglcontextlost"));
 
   const start = make("button", "");
   start.type = "button";
   start.textContent = "Play";
   start.onclick = () => {
+    if (stopped) return;
     begun = true;
     noise.start(pack);
     pack = null;
     load.hidden = true;
     root.append(over, hud, down);
     canvas.focus({ preventScroll: true });
-    say(root.classList.contains("fr-touch") ? "Left thumb walks, right thumb looks. Somebody waits up the path." : "W A S D walks, drag looks around. Somebody waits up the path.", 12);
+    say(root.classList.contains("fr-touch") ? "Move with your left thumb, look around with your right. Someone's waiting up the path." : "Use WASD to move and drag to look around. Someone's waiting up the path.", 12);
   };
   foot.replaceChildren(start, Object.assign(make("small", ""), { innerHTML: ABOUT }));
   if (query.has("test")) window.frDemo = { demo, times, noise, state: () => JSON.parse(demo.report()), use, get talk() { return talk; } };
