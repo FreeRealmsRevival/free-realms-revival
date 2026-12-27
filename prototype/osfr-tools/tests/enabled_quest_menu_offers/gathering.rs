@@ -106,6 +106,8 @@ pub(super) fn board(quest: &RawQuest, step: &Value) -> Option<i32> {
                 .count()
         })
         .map(|(&id, _)| id)
+        // Sunstones come from the valley veins only, which have no Games row.
+        .or_else(|| (step["kind"] == "gather_resource").then(|| BOARDS.iter().find(|(_, b)| offers(b, target)).map(|(&id, _)| id))?)
 }
 
 pub(super) fn smelt_recipe(goal: &Value) -> Option<u32> {
