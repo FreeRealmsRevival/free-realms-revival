@@ -6,6 +6,7 @@
 //!
 //! Only what the server measured itself gets here (`gameplay/minigame_credit.rs`). (R) A won run, or
 //! any finished race, counts, the best one of each player; equal values share a rank; a board never starts over.
+use crate::playing;
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, fmt::Write as _, fs, io, path::{Path, PathBuf}};
 
@@ -56,7 +57,21 @@ pub struct Leaderboards {
     /// world that couldn't be moved yet, or `None` for a file that couldn't be read or set aside
     /// yet. Nobody sees these rows, and `boards` holds only what was played since.
     stuck: BTreeMap<u32, Option<Board>>,
+    /// Only with copies of a world: runs that couldn't be saved, for the next [`Self::settle`] or [`Self::follow`].
+    late: Vec<Run>,
 }
+
+#[derive(Clone, Debug)]
+struct Run {
+    game: u32,
+    guid: u64,
+    name: String,
+    score: Option<u32>,
+    seconds: Option<u32>,
+}
+
+/// Copies of a world change the boards only with this lock (`playing::alone`), and read a board again before that.
+const LOCK: &str = "leaderboards";
 
 /// One page the client asks for.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -165,11 +180,73 @@ impl Leaderboards {
                 }
             }
         }
-        Self { folder: Some(folder), boards, stuck }
+        Self { folder: Some(folder), boards, stuck, late: Vec::new() }
     }
 
     /// A finished run. `Ok(true)`: it was the player's best so far, and it is saved.
     pub fn record(&mut self, game: u32, guid: u64, name: &str, score: Option<u32>, seconds: Option<u32>) -> io::Result<bool> {
+        let done = playing::alone(LOCK).and_then(|_copies| {
+            if playing::shared() {
+                self.reread(game);
+            }
+            self.keep(game, guid, name, score, seconds)
+        });
+        if done.is_err() && playing::shared() && self.late.len() < MAX_ROWS {
+            self.late.push(Run { game, guid, name: name.to_owned(), score, seconds });
+        }
+        done
+    }
+
+    /// What other copies of the world have added to a board. The caller holds [`LOCK`].
+    fn reread(&mut self, game: u32) {
+        let Some(folder) = self.folder.as_ref().filter(|_| !self.stuck.contains_key(&game)) else { return };
+        match read(folder, game) {
+            Ok(board) => {
+                self.boards.insert(game, board);
+            }
+            Err(error) => {
+                eprintln!("leaderboard {game} has to wait for its file: {error}");
+                self.stuck.insert(game, None);
+            }
+        }
+    }
+
+    /// Every board again, then the runs that wait. The caller holds [`LOCK`].
+    fn catch_up(&mut self) -> io::Result<()> {
+        let Some(folder) = self.folder.clone() else { return Ok(()) };
+        let now = Self::open(folder);
+        for (game, board) in now.boards {
+            if !self.stuck.contains_key(&game) {
+                self.boards.insert(game, board);
+            }
+        }
+        for game in now.stuck.into_keys() {
+            self.stuck.entry(game).or_insert(None);
+        }
+        let mut result = Ok(());
+        for run in std::mem::take(&mut self.late) {
+            if let Err(error) = self.keep(run.game, run.guid, &run.name, run.score, run.seconds) {
+                self.late.push(run);
+                result = Err(error);
+            }
+        }
+        result
+    }
+
+    /// What [`Self::settle`] is for every copy of a world but the first, which alone takes rows away: the boards as the
+    /// others left them.
+    pub fn follow(&mut self) -> io::Result<()> {
+        let _copies = playing::alone(LOCK)?;
+        // What was played while a file couldn't be read comes behind it.
+        for game in std::mem::take(&mut self.stuck).into_keys() {
+            for (guid, best) in self.boards.remove(&game).unwrap_or_default() {
+                self.late.push(Run { game, guid, name: best.name, score: best.score, seconds: best.seconds });
+            }
+        }
+        self.catch_up()
+    }
+
+    fn keep(&mut self, game: u32, guid: u64, name: &str, score: Option<u32>, seconds: Option<u32>) -> io::Result<bool> {
         // Some results carry a 0 where nothing was measured.
         let (score, seconds) = (score.filter(|score| *score > 0), seconds.filter(|seconds| *seconds > 0));
         if name.is_empty() || (score.is_none() && seconds.is_none()) {
@@ -220,7 +297,8 @@ impl Leaderboards {
     /// program holds it open on Windows), it is empty and the next call tries again. One that can't
     /// be saved is tried again after the next start. `now`: unix seconds.
     pub fn settle(&mut self, now: u64, owner: impl Fn(u64) -> Owner) -> io::Result<()> {
-        let (mut changed, mut result) = (Vec::new(), Ok(()));
+        let _copies = playing::alone(LOCK)?;
+        let (mut changed, mut result) = (Vec::new(), if playing::shared() { self.catch_up() } else { Ok(()) });
         // Of the games that waited: whether the file is another world's, and what was played since.
         let mut since: Vec<(u32, bool, Board)> = Vec::new();
         for (game, old) in std::mem::take(&mut self.stuck) {
@@ -394,6 +472,25 @@ mod tests {
         for boards in [boards, Leaderboards::open(folder.clone())] {
             let rows = |game| boards.boards[&game].iter().map(|(guid, row)| (*guid, row.score)).collect::<Vec<_>>();
             assert_eq!((rows(91), rows(93)), (vec![(1, Some(400)), (2, Some(7))], vec![(2, Some(7))]));
+        }
+        fs::remove_dir_all(&folder).unwrap();
+    }
+
+    /// Two copies of a world: neither takes the other's rows away, and a run that couldn't be saved comes later.
+    #[test]
+    fn copies_of_a_world_keep_one_board_together() {
+        let folder = std::env::temp_dir().join(format!("osfr-leaderboards-copies-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&folder);
+        let (mut first, mut second) = (Leaderboards::open(folder.clone()), Leaderboards::open(folder.clone()));
+        first.record(91, 1, "Ann", Some(400), None).unwrap();
+        second.reread(91);
+        second.record(91, 2, "Bo", Some(7), None).unwrap();
+        second.late.push(Run { game: 93, guid: 2, name: "Bo".into(), score: Some(5), seconds: None });
+        second.follow().unwrap();
+        first.follow().unwrap();
+        for boards in [&first, &second] {
+            let rows: Vec<_> = boards.boards.iter().map(|(game, rows)| (*game, rows.len())).collect();
+            assert_eq!(rows, [(91, 2), (93, 1)]);
         }
         fs::remove_dir_all(&folder).unwrap();
     }

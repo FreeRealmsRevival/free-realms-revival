@@ -158,6 +158,15 @@ pub fn is_first() -> bool {
     number() <= 1
 }
 
+/// For the files a host builds the world with: people, marks, coins and texts. The first copy alone changes them; the
+/// others read them again.
+pub fn may_build() -> io::Result<()> {
+    if is_first() {
+        return Ok(());
+    }
+    Err(io::Error::new(io::ErrorKind::PermissionDenied, "only world 1 can change this"))
+}
+
 /// Which copy this is; 1 for a server that is alone.
 pub fn number() -> u32 {
     LOCKS.get().map_or(1, |locks| locks.number)

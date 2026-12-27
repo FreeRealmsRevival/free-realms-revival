@@ -865,6 +865,11 @@ fn waypoint(
         .parent()
         .unwrap_or_else(|| Path::new("."))
         .join(WAYPOINT_FILE);
+    // Copies of the world have one file.
+    let _copies = matches!(op, WaypointOp::Save(_) | WaypointOp::Delete(_))
+        .then(|| osfr_tools::playing::alone("waypoints"))
+        .transpose()
+        .map_err(|_| "the waypoints were not saved")?;
     let mut book = Waypoints::load(&path).map_err(|_| "the waypoint file is unreadable")?;
     let account = staff.account_guid;
     let here = staff.gateway.state().clone();

@@ -694,6 +694,7 @@ pub fn write_toggle(
     toggle: Option<(Mode, Option<u64>)>,
     unix_ms: u64,
 ) -> io::Result<bool> {
+    let _copies = crate::playing::alone("events")?;
     let mut file = read_file(live_dir)?;
     let before = (file.modes.get(key).copied()).map(|mode| (mode, file.until.get(key).copied()));
     // The same toggle again is no write, unless the stored one may have lapsed since.

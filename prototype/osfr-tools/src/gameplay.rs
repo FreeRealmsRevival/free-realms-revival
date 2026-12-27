@@ -3613,6 +3613,7 @@ impl Gameplay {
     }
 
     fn save_marks(&self, marks: Vec<Mark>) -> io::Result<()> {
+        crate::playing::may_build()?;
         let file = MarkFile {
             schema_version: 1,
             marks,

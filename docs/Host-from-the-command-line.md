@@ -283,7 +283,8 @@ full, the launcher says so.
 | characters, items, coins, houses and mail | creating or changing a club (every world shows it) |
 | friends list, with friends in other worlds shown as online | community goals and events |
 | shops, the marketplace and gift codes | the admin panel's list of who is online, its announcements and its warnings |
-| bans, mutes and kicks | |
+| bans, mutes and kicks | card tournaments and their prizes; a prize waits until its winner is in world 1 |
+| the High Scores pages, where a result from another world shows up within a minute | building with `realm place`, `realm mark`, `realm coin` and `realm text` (the other worlds follow a moment later) |
 
 If one world crashes, the others keep running, and its players can press PLAY to join one of them right away. They lose no more than in a crash with one world.
 The crashed world starts again by itself, up to five times in ten minutes. After the sixth crash in ten minutes, world 2 or higher stays off and the

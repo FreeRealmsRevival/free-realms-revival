@@ -380,6 +380,7 @@ impl Gameplay {
         let Some(installed) = self.collections.clone() else {
             return Err("No collection content is loaded. Nothing changed.".into());
         };
+        crate::playing::may_build().map_err(refuse)?;
         let next = installed.with_edits(file.records.clone()).map_err(refuse)?;
         let bytes = crate::collection_coins::overlay_bytes(file).map_err(refuse)?;
         crate::character_store::replace_bytes(&self.coin_edits_path(), &bytes).map_err(refuse)?;

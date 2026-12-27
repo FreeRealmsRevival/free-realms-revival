@@ -253,9 +253,10 @@ pub(super) fn open(options: &Options, players: usize, with_port: bool) -> io::Re
     let Some((port, lobby, sales)) = launch_settings(options)? else {
         return Ok(None);
     };
+    // An app has nobody else to play an event with. Of the copies of a world only the first holds events, and their book.
+    let events = with_port && osfr_tools::playing::is_first();
+    let lobby = lobby.map(|lobby| osfr_tools::card_game::Lobby { events: lobby.events.clone().filter(|_| events), ..lobby });
     if !with_port {
-        // Nobody else is there to play an event with.
-        let lobby = lobby.map(|lobby| osfr_tools::card_game::Lobby { events: None, ..lobby });
         return Ok(Some(CardListener { lobby, sales, ..CardListener::new(None, String::new(), 0) }));
     }
     // Each copy of a world has its own: the client asks its game server for the number.
