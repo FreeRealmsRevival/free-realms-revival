@@ -2565,8 +2565,9 @@ impl QuestEngine {
         }
     }
 
-    /// Forgets an offer the player walked away from: Escape closes the window with no reply,
-    /// and a window does not outlive its session, yet an open offer refuses every other.
+    /// Forgets an offer whose window is gone without a reply: it does not outlive its session or
+    /// scene, and the client drops one that comes at the end of a battle (`queststart.lua`
+    /// `AfterHideEndTween`). An open offer refuses every other. Escape sends the decline.
     pub fn drop_open_offer(&mut self) {
         if let Some(open) = self.state.pending_offer.take() {
             self.state.quests.remove(&open);
@@ -2765,13 +2766,9 @@ impl QuestEngine {
             .requirement_denial(definition)
             .filter(|_| !developer_offer)
         {
-            // An expired membership closes the card just like a closed event.
-            if denial == QuestDenial::Membership {
-                let mut outcome = self.decline(quest_id);
-                outcome.denial = Some(denial);
-                return outcome;
-            }
-            return denied(denial);
+            let mut outcome = self.decline(quest_id);
+            outcome.denial = Some(denial);
+            return outcome;
         }
         let active_limit = if self.eligibility.member {
             self.eligibility.member_quest_limit
@@ -2786,7 +2783,10 @@ impl QuestEngine {
             .count()
             >= active_limit
         {
-            let mut outcome = denied(QuestDenial::Limit);
+            // A developer's offer waits for a free place.
+            let mut outcome =
+                if developer_offer { QuestOutcome::default() } else { self.decline(quest_id) };
+            outcome.denial = Some(QuestDenial::Limit);
             outcome
                 .outbound
                 .push(OutboundMessage::Quest(QuestMessage::QuestLimit {

@@ -1857,6 +1857,9 @@ impl Gameplay {
         self.noggle_flight = None;
         self.harley = None;
         self.quest_markers.spawned.clear();
+        if self.direct_quests && let Some(engine) = &mut self.npc_quests {
+            engine.drop_open_offer();
+        }
         // Login catch-up is not a new in-world celebration.
         self.achievement_session.player = None;
         if let Some(replies) = self.housing_loaded().or_else(|| self.minigame_scene_loaded()) {
