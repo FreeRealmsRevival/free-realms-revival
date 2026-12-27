@@ -883,7 +883,7 @@ fn the_existing_camps_and_wolf_quest_are_unchanged() {
     let field = shipped_field();
     let enemies = field["enemies"].as_array().unwrap();
     let groups = field["spawn_groups"].as_array().unwrap();
-    assert_eq!(groups.len(), EXISTING_GROUPS.len() + CAMPS.len() + 1);
+    assert_eq!(groups.len(), EXISTING_GROUPS.len() + CAMPS.len() + 2);
     assert_eq!(
         enemies[..EXISTING_ACTORS.len()]
             .iter()
@@ -921,8 +921,8 @@ fn the_existing_camps_and_wolf_quest_are_unchanged() {
             .iter()
             .map(|row| row["id"].as_str().unwrap())
             .collect::<Vec<_>>(),
-        ["mid_highroad_tent_hooligans"],
-        "T889 appended the tent group after the elite three"
+        ["mid_highroad_tent_hooligans", "mid_wugachug_ninjawugs"],
+        "T889 appended the tent group after the elite three, the Wugachug line its ninjawugs after that"
     );
 
     // Seven always-on definition-3156 wolves are live: three starter, two
