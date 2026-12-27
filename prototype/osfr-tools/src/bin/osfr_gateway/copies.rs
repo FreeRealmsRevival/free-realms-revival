@@ -32,9 +32,13 @@ pub(super) fn enter(options: &Options, world: &mut SharedWorld, account: u64, gu
 }
 
 /// To change the files of a character who is not in this copy.
-pub(super) fn borrow(options: &Options, guid: u64) -> io::Result<Entered> {
+pub(super) fn borrow(options: &Options, world: &SharedWorld, guid: u64) -> io::Result<Entered> {
     let entered = playing::borrow(guid)?;
     if playing::shared() {
+        if world.trade_recovery.contains_key(&guid) {
+            // This copy finishes it itself (`tick`), once neither of the two plays.
+            return Err(io::Error::other("a trade is still being finished"));
+        }
         settle(options, guid)?;
     }
     Ok(entered)
