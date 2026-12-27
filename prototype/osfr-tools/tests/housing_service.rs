@@ -360,6 +360,7 @@ fn lot_definition(property: PropertyDefinition) -> HousingLotDefinition {
         bounds_source: "test fixture only".to_string(),
         disabled_reason: None,
         deed: None,
+        picture: String::new(),
         source_tag: "test fixture only".to_string(),
         enabled: true,
         granted_with_starter: false,
@@ -2077,6 +2078,7 @@ fn enabled_lots_have_distinct_scenes_and_shipped_skies() {
     let mut scenes = BTreeSet::new();
     for lot in content.lots.iter().filter(|lot| lot.enabled) {
         let scene = lot.scene.as_ref().expect("an enabled lot has a scene");
+        assert!(!lot.picture.is_empty(), "property {} has no directory picture", lot.property_id);
         assert!(
             scenes.insert(scene.name.as_str()),
             "property {} reuses scene {}",

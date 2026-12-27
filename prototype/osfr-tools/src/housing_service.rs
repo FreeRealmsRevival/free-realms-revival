@@ -219,6 +219,9 @@ pub struct HousingLotDefinition {
     /// recorded. A deed names at most one lot (`HousingContent::validate`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub deed: Option<LotDeed>,
+    /// The client's own picture of this lot for the housing directory, without `_thumb.dds`.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub picture: String,
     /// P-housing (R): granted beside the starter on the first 127/23, once per character. The
     /// wiki lists the Wilds Farm as free and its tutorial quest ("Click the Wilds Farm option in
     /// your Houses Browser", client text 435268) expects it in the list already. Its deed is
@@ -2318,6 +2321,13 @@ impl HousingService {
             actors: Vec::new(),
             changed: false,
         })
+    }
+
+    /// The housing directory's picture of this kind of lot; empty when the content names none.
+    pub fn lot_picture(&self, property_id: i32) -> &str {
+        self.house_definitions
+            .get(&property_id)
+            .map_or("", |lot| &lot.picture)
     }
 
     /// Every lot of one owner this service holds, a visit's foreign copies included (127/14 for
