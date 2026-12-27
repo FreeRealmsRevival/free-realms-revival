@@ -1,0 +1,408 @@
+//! Many `osfr-bot` players in one process, to find out how many a server holds. Use it on your own
+//! server only: it refuses any gateway that is not on this computer.
+//!
+//! `osfr-swarm --make-store ACCOUNTS.json --count N --plan PLAN.json` writes N throwaway accounts,
+//! each with one character that stands where the plan puts it.
+//! `osfr-swarm --gateway 127.0.0.1:PORT --account-store ACCOUNTS.json --handoff-key-file KEY
+//! --count N --plan PLAN.json [--join-per-second 8] [--seconds 90]` plays them and prints one JSON
+//! line with what they felt. `scripts/stress/scale.py` drives both.
+//!
+//! The plan is a list of `{"at":[x,y,z],"radius":m,"target":guid or 0}`; bot n takes row n modulo
+//! its length. A bot walks two thirds of the time and reports its pose ten times a second while it
+//! does (R: the phone's rate), says something about once a minute, and with a `target` it hits that
+//! enemy and asks for its free revive when it falls.
+#[allow(dead_code)]
+#[path = "osfr-bot.rs"]
+mod bot;
+
+use bot::{Bot, BotConfig, ability_request, move_request, wrap};
+use osfr_tools::{
+    account::{AccountFlags, SlotPolicy},
+    account_store::AccountStore,
+    chat, login,
+};
+use serde_json::{Value, json};
+use std::{
+    collections::BTreeMap,
+    error::Error,
+    path::Path,
+    sync::{
+        Mutex,
+        atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed},
+        mpsc,
+    },
+    time::{Duration, Instant},
+};
+
+const VERSION: &str = "1.910.1.530630";
+const FIRST_GUID: u64 = 1001;
+const POSE_EVERY: Duration = Duration::from_millis(100);
+const PING_EVERY: Duration = Duration::from_secs(1);
+const HIT_EVERY: Duration = Duration::from_millis(1200);
+const CHAT_EVERY: Duration = Duration::from_secs(60);
+/// (R) A run of the game; the server's speed check allows far more.
+const SPEED: f32 = 7.0;
+/// Threads that log bots in, and threads that play the ones that are in.
+const DOORS: usize = 24;
+const PLAYERS: usize = 4;
+
+#[derive(Clone, serde::Deserialize)]
+struct Place {
+    at: [f32; 3],
+    radius: f32,
+    #[serde(default)]
+    target: u64,
+}
+
+/// Letters only, as a character's name must be.
+fn letters(mut n: usize) -> String {
+    let mut out = String::from("Bot");
+    for _ in 0..4 {
+        out.push(char::from(b'a' + (n % 26) as u8));
+        n /= 26;
+    }
+    out
+}
+
+fn make_store(path: &Path, count: usize, plan: &[Place]) -> Result<(), Box<dyn Error>> {
+    let mut store = AccountStore::new();
+    for n in 0..count {
+        let hash = osfr_tools::login_auth::login_handle_hash(&format!("swarm{n:05}"))?;
+        store.create_account(hash, AccountFlags::default(), SlotPolicy { max_characters: 1 })?;
+    }
+    store.save(path)?;
+    // Characters are made by the login server only, so they are added to the file.
+    let mut file: Value = serde_json::from_slice(&std::fs::read(path)?)?;
+    for n in 0..count {
+        let (guid, first) = (FIRST_GUID + n as u64, letters(n));
+        let place = &plan[n % plan.len()];
+        file["store"]["accounts"][(n + 1).to_string()]["character_guids"] = json!([guid]);
+        file["store"]["characters"][guid.to_string()] = json!({
+            "guid": guid, "owner_account_id": n + 1,
+            "identity": {
+                "guid": 1, "first_name": first, "last_name": "Test", "model": 1, "head": "head.adr",
+                "hair": "hair.adr", "model_customization": "beard.adr", "face_paint": "none",
+                "skin_tone": "skin.adr", "eye_color": 1, "hair_color": 1, "gender": 1,
+                "creation": {"first_name": first, "last_name": "Test", "temporary_first_name": first,
+                    "temporary_last_name": "Test", "choices": vec![0; 21]},
+                "attachments": [],
+            },
+            "world_state": {"guid": guid, "zone_id": 0, "position": place.at, "rotation": [0.0, 0.0, 1.0]},
+        });
+    }
+    file["store"]["next_character_guid"] = json!(FIRST_GUID + count as u64);
+    std::fs::write(path, serde_json::to_vec(&file)?)?;
+    AccountStore::load(path)?;
+    Ok(())
+}
+
+struct Random(u64);
+
+impl Random {
+    fn next(&mut self) -> f32 {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        (self.0 >> 40) as f32 / (1u64 << 24) as f32
+    }
+}
+
+struct Player {
+    bot: Bot,
+    guid: u64,
+    place: Place,
+    at: [f32; 3],
+    goal: [f32; 3],
+    rest_until: Instant,
+    pose: Instant,
+    ping: Instant,
+    /// The KeepAlive that is not answered yet, and `Bot::answers` before it.
+    waiting: Option<(Instant, u64)>,
+    hit: Instant,
+    talk: Instant,
+    /// Words that were said and not heard back yet.
+    said: Option<(Instant, String)>,
+    random: Random,
+}
+
+/// What everybody felt while it counted.
+#[derive(Default)]
+struct Felt {
+    ping_us: Vec<u32>,
+    chat_us: Vec<u32>,
+    lost: BTreeMap<String, usize>,
+    knockouts: usize,
+    messages: u64,
+}
+
+impl Player {
+    fn new(bot: Bot, n: usize, place: Place) -> Self {
+        let (now, mut random) = (Instant::now(), Random(0x9E37_79B9_7F4A_7C15 ^ (n as u64 + 1)));
+        for _ in 0..8 {
+            random.next();
+        }
+        // Not all at once: each starts somewhere in its own round.
+        let mut later = |every: Duration| now + every.mul_f32(random.next());
+        let (ping, hit, talk) = (later(PING_EVERY), later(HIT_EVERY), later(CHAT_EVERY));
+        Self {
+            bot, guid: FIRST_GUID + n as u64, at: place.at, goal: place.at, place, rest_until: now,
+            pose: now, ping, waiting: None, hit, talk, said: None, random,
+        }
+    }
+
+    fn play(&mut self, counts: bool, felt: &mut Felt) -> Result<bool, String> {
+        let mut busy = self.bot.turn()?;
+        let now = Instant::now();
+        for message in self.bot.take_messages() {
+            felt.messages += u64::from(counts);
+            if let Some((at, words)) = &self.said
+                && message.starts_with(&[15, 0])
+                && message.windows(words.len()).any(|part| part == words.as_bytes())
+            {
+                if counts {
+                    felt.chat_us.push(at.elapsed().as_micros() as u32);
+                }
+                self.said = None;
+            }
+            if message.starts_with(&[41, 0, 125, 0]) {
+                felt.knockouts += usize::from(counts);
+                let mut revive = vec![41, 0, 122, 0];
+                revive.extend([0; 9]);
+                self.bot.send_message(&wrap(&revive), "revive")?;
+            }
+        }
+        if let Some((sent, before)) = self.waiting
+            && self.bot.answers > before
+        {
+            if counts {
+                felt.ping_us.push(sent.elapsed().as_micros() as u32);
+            }
+            self.waiting = None;
+        }
+        if self.waiting.is_none() && now >= self.ping {
+            self.waiting = Some((now, self.bot.answers));
+            self.ping = now + PING_EVERY;
+            self.bot.keep_alive()?;
+            busy = true;
+        }
+        if now >= self.pose && now >= self.rest_until {
+            self.pose = now + POSE_EVERY;
+            let step = SPEED * POSE_EVERY.as_secs_f32();
+            let way = [self.goal[0] - self.at[0], self.goal[2] - self.at[2]];
+            let far = way[0].hypot(way[1]);
+            if far <= step {
+                // Walk about 6 s, rest about 3.
+                self.rest_until = now + Duration::from_secs_f32(6.0 * self.random.next());
+                for axis in [0, 2] {
+                    self.goal[axis] = self.place.at[axis] + (self.random.next() * 2.0 - 1.0) * self.place.radius;
+                }
+            } else {
+                let heading = [way[0] / far, 0.0, way[1] / far];
+                for axis in [0, 2] {
+                    self.at[axis] += heading[axis] * step;
+                }
+                self.bot.send_message(&wrap(&move_request(self.guid, self.at, heading)), "move")?;
+            }
+            busy = true;
+        }
+        if self.place.target != 0 && now >= self.hit {
+            self.hit = now + HIT_EVERY;
+            self.bot.send_message(&wrap(&ability_request(0, self.place.target)), "hit")?;
+        }
+        if now >= self.talk {
+            self.talk = now + CHAT_EVERY;
+            let words = format!("hello from {} at {}", letters(self.guid as usize), self.random.next());
+            self.bot.send_message(&wrap(&chat::local_request(&words)), "chat")?;
+            self.said = Some((now, words));
+        }
+        Ok(busy)
+    }
+}
+
+/// Count, median, 99th percentile and longest, in milliseconds.
+fn spread(mut all: Vec<u32>) -> Value {
+    all.sort_unstable();
+    let rank = |percent: usize| {
+        let at = (all.len() * percent).div_ceil(100).max(1) - 1;
+        all.get(at).map(|us| f64::from(*us) / 1000.0)
+    };
+    json!({"count": all.len(), "p50": rank(50), "p99": rank(99), "max": rank(100)})
+}
+
+fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
+    let get = |name: &str| args.get(name).ok_or(format!("{name} is missing"));
+    let number = |name: &str, usual: f32| args.get(name).map_or(Ok(usual), |text| text.parse::<f32>());
+    let count: usize = get("--count")?.parse()?;
+    let plan: Vec<Place> = serde_json::from_slice(&std::fs::read(get("--plan")?)?)?;
+    if plan.is_empty() || !(1..=1024).contains(&count) {
+        return Err("a plan needs a row, and --count is 1 to 1024".into());
+    }
+    if let Some(path) = args.get("--make-store") {
+        return make_store(Path::new(path), count, &plan);
+    }
+    let gateway: std::net::SocketAddr = get("--gateway")?.parse()?;
+    if !gateway.ip().is_loopback() {
+        return Err("a load test runs against this computer only".into());
+    }
+    let store = AccountStore::load(Path::new(get("--account-store")?))?;
+    let key = std::fs::read(get("--handoff-key-file")?)?;
+    let seconds = Duration::from_secs_f32(number("--seconds", 90.0)?);
+    let apart = Duration::from_secs_f32(1.0 / number("--join-per-second", 8.0)?.max(0.1));
+
+    let (next, inside) = (AtomicUsize::new(0), AtomicUsize::new(0));
+    let (counting, over) = (AtomicBool::new(false), AtomicBool::new(false));
+    let (joined_us, refused) = (Mutex::new(Vec::new()), Mutex::new(BTreeMap::<String, usize>::new()));
+    let began = Instant::now();
+    let (senders, receivers): (Vec<_>, Vec<_>) = (0..PLAYERS).map(|_| mpsc::channel::<Player>()).unzip();
+    let report = std::thread::scope(|scope| {
+        let players: Vec<_> = receivers.into_iter().map(|arrivals| {
+            let (counting, over) = (&counting, &over);
+            scope.spawn(move || {
+                let (mut here, mut felt) = (Vec::<Player>::new(), Felt::default());
+                let mut traffic: Option<Vec<[u64; 4]>> = None;
+                let mut ended = [0u64; 4];
+                let read = |player: &Player| {
+                    let [received, sent, sent_packets] = player.bot.traffic;
+                    [received, sent, player.bot.heard, sent_packets]
+                };
+                while !over.load(Relaxed) {
+                    let counts = counting.load(Relaxed);
+                    let mut busy = false;
+                    for player in arrivals.try_iter() {
+                        here.push(player);
+                    }
+                    if counts && traffic.is_none() {
+                        traffic = Some(here.iter().map(read).collect());
+                    }
+                    let mut at = 0;
+                    while at < here.len() {
+                        match here[at].play(counts, &mut felt) {
+                            Ok(more) => {
+                                busy |= more;
+                                at += 1;
+                            }
+                            Err(why) => {
+                                *felt.lost.entry(why).or_default() += 1;
+                                here.remove(at);
+                                if let Some(before) = &mut traffic
+                                    && at < before.len()
+                                {
+                                    before.remove(at);
+                                }
+                            }
+                        }
+                    }
+                    if !busy {
+                        std::thread::sleep(Duration::from_millis(1));
+                    }
+                }
+                for (player, before) in here.iter().zip(traffic.iter().flatten()) {
+                    for (total, (now, then)) in ended.iter_mut().zip(read(player).iter().zip(before)) {
+                        *total += now - then;
+                    }
+                }
+                // A ping still open at the end is late by at least this much.
+                for player in &here {
+                    if let Some((sent, _)) = player.waiting.filter(|(sent, _)| sent.elapsed() > PING_EVERY) {
+                        felt.ping_us.push(sent.elapsed().as_micros() as u32);
+                    }
+                }
+                let still = here.len();
+                here.iter_mut().for_each(|player| player.bot.hang_up());
+                (felt, ended, still)
+            })
+        }).collect();
+        for _ in 0..DOORS {
+            let (senders, store, key, plan) = (senders.clone(), &store, &key, &plan);
+            let (next, inside, joined_us, refused) = (&next, &inside, &joined_us, &refused);
+            scope.spawn(move || {
+                loop {
+                    let n = next.fetch_add(1, Relaxed);
+                    if n >= count {
+                        return;
+                    }
+                    std::thread::sleep((began + apart * n as u32).saturating_duration_since(Instant::now()));
+                    let start = Instant::now();
+                    let guid = FIRST_GUID + n as u64;
+                    let entered = (|| {
+                        let owner = store.account(n as u64 + 1).ok_or("no such account")?;
+                        let mut bot = Bot::connect_silent(BotConfig {
+                            gateway,
+                            name: letters(n),
+                            connection_id: 0x5000_0000 + n as u32,
+                            guid,
+                            ticket: login::gateway_binding_ticket(key, owner, guid),
+                            version: VERSION.into(),
+                            expect_timeout_ms: 30_000,
+                            quiet: true,
+                        })?;
+                        bot.tap = Some(Vec::new());
+                        bot.login()?;
+                        Ok::<_, String>(bot)
+                    })();
+                    match entered {
+                        Ok(bot) => {
+                            joined_us.lock().unwrap().push(start.elapsed().as_micros() as u32);
+                            let place = plan[n % plan.len()].clone();
+                            let _ = senders[n % PLAYERS].send(Player::new(bot, n, place));
+                        }
+                        Err(why) => *refused.lock().unwrap().entry(why).or_default() += 1,
+                    }
+                    inside.fetch_add(1, Relaxed);
+                }
+            });
+        }
+        while inside.load(Relaxed) < count {
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        // The last ones' welcome is not what a full server feels like.
+        std::thread::sleep(Duration::from_secs(10));
+        println!("{}", json!({"event": "all_in", "seconds": began.elapsed().as_secs_f32()}));
+        counting.store(true, Relaxed);
+        let measured = Instant::now();
+        std::thread::sleep(seconds);
+        over.store(true, Relaxed);
+        let measured = measured.elapsed().as_secs_f64();
+        let (mut all, mut traffic, mut still) = (Felt::default(), [0u64; 4], 0);
+        for player in players {
+            let (felt, ended, here) = player.join().map_err(|_| "a swarm thread broke")?;
+            all.ping_us.extend(felt.ping_us);
+            all.chat_us.extend(felt.chat_us);
+            all.knockouts += felt.knockouts;
+            all.messages += felt.messages;
+            for (why, times) in felt.lost {
+                *all.lost.entry(why).or_default() += times;
+            }
+            still += here;
+            for (total, one) in traffic.iter_mut().zip(ended) {
+                *total += one;
+            }
+        }
+        let each = |total: u64| total as f64 / measured / f64::from(still.max(1) as u32);
+        Ok::<_, Box<dyn Error>>(json!({
+            "event": "swarm", "wanted": count, "in_at_end": still, "seconds": measured,
+            "login_ms": spread(std::mem::take(&mut *joined_us.lock().unwrap())),
+            "refused": *refused.lock().unwrap(), "lost": all.lost,
+            "ping_ms": spread(all.ping_us), "chat_ms": spread(all.chat_us), "knockouts": all.knockouts,
+            // Payload; each datagram also has 28 bytes of IP and UDP.
+            "player_down_bytes_s": each(traffic[0] + 28 * traffic[2]),
+            "player_up_bytes_s": each(traffic[1] + 28 * traffic[3]),
+            "player_down_packets_s": each(traffic[2]), "player_up_packets_s": each(traffic[3]),
+            "player_messages_s": each(all.messages),
+        }))
+    })?;
+    println!("{report}");
+    Ok(())
+}
+
+fn main() {
+    let mut args = std::env::args().skip(1);
+    let mut options = BTreeMap::new();
+    while let Some(name) = args.next() {
+        options.insert(name, args.next().unwrap_or_default());
+    }
+    if let Err(error) = run(&options) {
+        eprintln!("osfr-swarm: {error}");
+        std::process::exit(1);
+    }
+}
