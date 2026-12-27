@@ -210,8 +210,8 @@ freerealms-server setup --yes --cheats on --starting-coins 500 --starting-statio
 | `coin_rate`, `xp_rate` | `--coin-rate N`, `--xp-rate N` | Coins and XP earned by playing, in percent: 100 is normal, 200 is double, 1000 is the maximum. Trades, sales, refunds and codes don't change. |
 | `team_dungeons` | `--team-dungeons on` or `off` | `on` (the default): groups can enter team dungeons. `off`: nobody can start one. |
 | `team_size` | `--team-size N` | The most players in one team dungeon, 1 to 10 (the default is 10). A dungeon made for fewer players keeps its own limit. |
-| `duels` | `--duels on`, `off` or `even` | `on` (the start): a player can challenge another one to a duel from the click wheel. Both have to agree, and nothing is won or lost. `off`: nobody can. `even`: they can, and a low level has the same chance as a high one. |
-| `leaderboards` | `--leaderboards on` or `off` | `on` (the start): the High Scores page of a minigame shows the best scores and times of your players. The server shows them to any device that shares an internet address with somebody who is playing on it at that moment, and to nobody else. `off`: the pages are closed and no new runs are kept. What was saved stays in the `leaderboards` folder beside the character saves until you delete it. |
+| `duels` | `--duels on`, `off` or `even` | `on` (the default): a player can challenge another one to a duel from the click wheel. Both have to agree, and nothing is won or lost. `off`: nobody can. `even`: they can, and a low level has the same chance as a high one. |
+| `leaderboards` | `--leaderboards on` or `off` | `on` (the default): the High Scores page of a minigame shows the best scores and times of your players. The server shows them to any device that shares an internet address with somebody who is playing on it at that moment, and to nobody else. `off`: the pages are closed and no new runs are kept. What was saved stays in the `leaderboards` folder beside the character saves until you delete it. |
 
 To clear old leaderboards, stop the server and delete the files in the `leaderboards` folder that end in `.other-world`
 (boards of a world that was here before this one) or `.damaged` (boards the server couldn't read). Deleting a character
@@ -327,9 +327,10 @@ example by a power outage, `run` or `setup` finishes it or puts the earlier worl
 folder after that, it doesn't change anything and shows you how to keep either one. `doctor` only checks. It never moves a world.
 Don't go back to an older version while a restore is unfinished, because the older `restore` deletes the earlier world in `state.previous`.
 
-**Going back from 0.8.0 to 0.7.3 or older:**
+**Going back from 0.8.0 to 0.7.4 or older:**
 
-Before you start an older `freerealms-server`, delete the lines `team_dungeons` and `team_size` from `server.conf`.
+Before you start an older `freerealms-server`, delete the lines `team_dungeons`, `team_size`, `duels`,
+`leaderboards` and `listed` from `server.conf`, if they are there.
 An older version refuses to start with them.
 
 ## Bring your launcher world along (Windows)
@@ -384,5 +385,5 @@ If you change the rules, make the file again and send us the change.
 
 With `listed = yes` in `server.conf`, a player who presses Check in the list also sees how many people are on your server,
 how many players it has room for, its version and whether it has mod packs. Anyone can request these numbers, but no names are
-shared. Before you go back to version 0.7.3 or older yourself, delete this line, because those versions don't know it and
+shared. Before you go back to version 0.7.4 or older yourself, delete this line, because those versions don't know it and
 won't start.

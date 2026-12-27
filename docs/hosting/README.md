@@ -144,7 +144,7 @@ new_accounts_per_address = 10
 
 Without this line, the number is three. Players who already have an account never have to wait. If you ever go back to version
 0.7.1 or older yourself, delete this line first: those versions don't know it and won't start. The same goes
-for the line `listed` with version 0.7.3 or older.
+for the line `listed` with version 0.7.4 or older.
 
 All other commands are in [Host a server from the command line](../Host-from-the-command-line.md).
 
