@@ -791,9 +791,49 @@ fn wugachug_keeps_its_sasparilla_from_the_bixies() {
     const GUARD: u64 = 9_500_006_073;
     let fixture = world(gathering::fixture());
     let mut client = hero(&fixture, 3_958_853, 10);
+    // The scripted player takes the choychoy from the farm game, which is a Chef's. Without that
+    // job it is picked from the plants in the village: see the next test.
+    let mut state = client.game.state();
+    gathering::train(&mut state, std::iter::once(&shipped().records[&3_958_854]), &fixture);
+    client.game = fixture.game(Some(state));
     for id in 3_958_853..=3_958_856 {
         let caught = id == 3_958_854;
         assert_eq!(play(&fixture, &mut client, id, &[CAPTIVE, GUARD]), [caught; 2], "after {id}");
+    }
+}
+
+/// The plants of Wugachug count for the goal, so nobody has to become a Chef for it. One plant
+/// counts once until it has grown back.
+#[test]
+fn choychoy_picked_in_wugachug_counts_without_the_chef_job() {
+    const QUEST: u32 = 3_958_854;
+    let fixture = world(gathering::fixture());
+    let mut client = hero(&fixture, QUEST, 10);
+    assert!(!client.game.state().profiles.unwrap().unlocked.contains(&osfr_tools::harvesting::CHEF_PROFILE_ID));
+    let book = shipped();
+    let quest = &book.records[&QUEST];
+    let (at, giver) = book.giver(CHARACTER, quest.giver_npc_id).unwrap();
+    client.at = at;
+    client.walk(giver, Some(QUEST)).unwrap();
+    client.send(quest_reply(QUEST, true)).unwrap();
+    let mut state = client.game.state();
+    state.npc_quests.as_mut().unwrap().quests.get_mut(&QUEST).unwrap().counts[0] = 1;
+    client.game = fixture.game(Some(state));
+    let picked = |client: &Client| client.game.state().npc_quests.unwrap().quests[&QUEST].counts[1];
+    let extras: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(content_dir().join("npc_spawns_extra.json")).unwrap()).unwrap();
+    let plants: Vec<_> = extras["records"].as_array().unwrap().iter()
+        .filter(|row| row["name"] == "Choychoy Plant").take(4).collect();
+    assert_eq!(plants.len(), 4);
+    for (n, plant) in (1..).zip(plants) {
+        let position = serde_json::from_value(plant["position"].clone()).unwrap();
+        client.at = character_at_for(CHARACTER, 0, position);
+        client.game.update_npc_visibility(&client.at).unwrap();
+        for _ in 0..2 {
+            client.now += 10;
+            client.send(npc_interact(plant["spawn_guid"].as_u64().unwrap())).unwrap();
+            assert_eq!(picked(&client), n);
+        }
     }
 }
 
