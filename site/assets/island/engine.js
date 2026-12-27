@@ -6,7 +6,7 @@ import { DARK_F, DARK_V, DOT_F, DOT_V, SOLID_F, SOLID_V, WATER_F, WATER_V } from
 
 const FOV = .5, MAX_DOTS = 900, GLIDE = 1.9, TALL = 1.4; // seconds that a glide lasts, and how large Chatty stands
 
-const HELMETS = new Set(["kart_driver", "demo_derby_driver", "ninja", "warrior"]);
+const DEEP = new Set(["kart_driver", "demo_derby_driver", "ninja"]), HELMETS = new Set([...DEEP, "warrior"]); // deep ones sit a little higher, clear of his eyes
 
 // The colours of a day, hour by hour: light of sun or moon, light from the sky and from below, and the page's own sky.
 const DAY = [
@@ -84,7 +84,7 @@ export async function openIsland({ canvas, stage, calm = false, small = false, s
   await wait();
   const world = upload(gl, mesh);
   await wait();
-  const parts = Object.fromEntries(Object.entries(buildChatty()).map(([k, m]) => [k, upload(gl, m)]));
+  const parts = Object.fromEntries(Object.entries(buildChatty(small)).map(([k, m]) => [k, upload(gl, m)]));
   const hats = {}, kart = upload(gl, buildKart());
   const clouds = [0, 1, 2].map((i) => upload(gl, buildCloud(i))), islets = [0, 1].map((i) => upload(gl, buildIslet(i)));
   await wait();
@@ -257,7 +257,7 @@ export async function openIsland({ canvas, stage, calm = false, small = false, s
     const host = poseChatty(parts, stand, { t, look: now.look, shut, arms, air, hat: hats[now.hat] && (HELMETS.has(now.hat) ? "helmet" : true), calm });
     list.push(...host);
     const pop = 1 + (now.hatPop < .5 ? Math.sin(now.hatPop / .5 * Math.PI) * .22 : 0);
-    if (hats[now.hat]) list.push([hats[now.hat], hatSeat(host.head, now.hatPop < .3 ? (.3 - now.hatPop) * 1.3 : 0, pop)]);
+    if (hats[now.hat]) list.push([hats[now.hat], hatSeat(host.head, (DEEP.has(now.hat) ? .03 : 0) + (now.hatPop < .3 ? (.3 - now.hatPop) * 1.3 : 0), pop)]);
     const s = kartAt(), shake = now.rush > 0 ? Math.sin(t * 40) * .012 : 0;
     list.push([kart, M.all(M.move(...s.at), M.ry(s.face + now.turnKart * Math.PI), M.rx(shake * 2), M.size(1, 1 + shake, 1))]);
     for (const one of lost) if (!one.found || t - one.found < 1) list.push([one.mesh, lostMatrix(one), one.id === now.hint ? .5 + .5 * Math.sin(t * 6) : hover === one.id ? .35 : 0]);

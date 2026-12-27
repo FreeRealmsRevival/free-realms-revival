@@ -10,8 +10,8 @@ const { all, move, size, rx, ry, rz } = M;
 // Quiet, dusty paints. `paint` darkens them for the bright light of the island.
 const paint = (list, by) => Object.fromEntries(Object.entries(list).map(([k, v]) => [k, hex(v).map((x) => x * by)]));
 export const COAT = {
-  ...paint({ fur: "#a05526", furDark: "#673216", furLight: "#b0652f", cream: "#ead0c6", creamDark: "#a9857e", blush: "#cb9c94", ear: "#b9805e", brow: "#6b4722" }, .5),
-  ...paint({ crest: "#30364e", crestDark: "#181b2b", crestLight: "#494f6e", streak: "#24648f", streakLight: "#3a8ab4", paw: "#3b4048", nose: "#171a20", eye: "#e4dcd8", line: "#1d1512", iris: "#2a8f80", irisDark: "#135450" }, .55),
+  ...paint({ fur: "#a05526", furDark: "#673216", furLight: "#b0652f", cream: "#ead0c6", creamDark: "#a9857e", blush: "#cb9c94", pink: "#dc9c90", ear: "#bd8468", brow: "#6b4722" }, .62),
+  ...paint({ crest: "#30364e", crestDark: "#181b2b", crestLight: "#494f6e", streak: "#24648f", streakLight: "#3a8ab4", paw: "#3b4048", nose: "#171a20", eye: "#e4dcd8", line: "#1d1512", iris: "#2a8f80", irisDark: "#135450" }, .66),
 };
 // The last number, 2, asks the shader for strokes of fur that run along y. FLAT things are painted plain.
 const FUR = [.02, 0, .2, 2], FLAT = [.02, 0, 0, 0], WET = [.02, 0, 0, .55];
@@ -43,12 +43,17 @@ function loft(rows, sides) {
   for (let j = 0; j < rows.length; j++) { const a = j * w, b = a + sides, n = unit(add(s.n[a], s.n[b])); s.n[a] = n; s.n[b] = n; }
   return s;
 }
+// The light version, for small screens, is made of fewer pieces: `cut` tells how many
+let light = false;
+const cut = (n, least = 3) => (light ? Math.max(least, Math.round(n * .55)) : n);
+const thin = (rows) => (light ? rows.filter((_, i) => i % 2 === 0) : rows);
+const round = () => ball(light ? 2 : 3), pipe = (path, fat, sides, steps) => tube(path, fat, cut(sides), cut(steps, 5));
 // Uneven like the edge between two colours of fur
 const ragged = (a, b) => .55 * (Math.abs(((a * 1 + 50) % 1) - .5) * 2 - .5) + .45 * Math.sin(a * 9.7 + b * 3);
 
 const HEAD = soften([
-  [-.12, .06, .01, .08, 0], [-.07, .122, .03, .14, 0], [-.018, .148, .075, .166, .3], [.0, .152, .165, .169, .6], [.018, .154, .198, .17, .62], [.045, .157, .203, .168, .56], [.085, .16, .199, .16, .46], [.125, .161, .197, .145, .4],
-  [.165, .158, .193, .14, .32], [.205, .146, .178, .132, .2], [.245, .116, .146, .108, .1], [.275, .072, .092, .066, 0], [.29, .001, .001, .001, 0],
+  [-.07, .125, .02, .15, .4], [-.022, .146, .08, .169, .78], [-.002, .149, .146, .171, .78], [.014, .151, .174, .171, .72], [.036, .153, .188, .17, .63], [.065, .154, .192, .167, .53], [.098, .159, .191, .162, .43], [.13, .16, .189, .153, .36],
+  [.165, .156, .184, .143, .3], [.2, .144, .17, .133, .2], [.235, .12, .145, .114, .1], [.265, .084, .104, .08, 0], [.284, .04, .05, .04, 0], [.289, .001, .001, .001, 0],
 ], 64).map((r) => r.map((v, i) => (i ? Math.max(i === 4 ? 0 : .0005, v) : v)));
 // A place on the face: height and angle from the nose, with the way it looks
 function onFace(y, a, lift = 0) {
@@ -60,20 +65,20 @@ const seat = (y, a, lift) => { const { p, n, u, v } = onFace(y, a, lift); return
 
 function buildHead(head) {
   const C = COAT;
-  head.put(loft(HEAD, 128), null, (p, n) => {
+  head.put(loft(thin(HEAD), cut(128)), null, (p, n) => {
     const x = Math.abs(p[0]), y = p[1], z = p[2], tooth = ragged(y * 42 + z * 9, x * 30);
     let c = blend(C.fur, C.furDark, .6 * smooth(.05, -.01, y) * smooth(.0, .06, z));
     c = blend(c, C.furLight, .75 * smooth(.1, .25, y) + .35 * smooth(.05, .0, x) * smooth(.1, .19, z));
     // The pale mask on both sides of the nose
-    const inner = lerpRows([[-.05, .02], [.025, .031], [.06, .04], [.105, .056], [.145, .08], [.18, .104], [.2, .125], [.3, .3]], y)[1];
-    const back = lerpRows([[-.05, .03], [.02, .03], [.08, .026], [.13, .05], [.17, .08], [.2, .12]], y)[1];
-    const top = .196 - 9 * (x - .126) ** 2;
-    const mask = smooth(-.004, .005, x - inner + tooth * .0015) * smooth(-.007, .007, z - back + tooth * .009) * smooth(.006, -.006, y - top + tooth * .002);
-    const under = smooth(.0, -.012, y) * smooth(.05, .08, z);
+    const inner = lerpRows([[-.05, .02], [.025, .028], [.06, .037], [.112, .05], [.15, .064], [.18, .082], [.205, .104], [.3, .3]], y)[1];
+    const back = lerpRows([[-.05, .1], [.0, .08], [.035, .048], [.075, .03], [.11, .032], [.135, .056], [.17, .066], [.2, .092]], y)[1];
+    const top = .211 - 11 * (x - .116) ** 2;
+    const mask = smooth(-.004, .005, x - inner + tooth * .0015) * smooth(-.009, .009 + .03 * smooth(.08, .03, y), z - back + tooth * .009) * smooth(.006, -.006, y - top + tooth * .002);
+    const under = smooth(.022, .008, y) * smooth(.1, .15, z);
     // darker above the eye, as if the brow threw a shadow; lightest on the cheek
-    const pale = blend(blend(C.cream, C.blush, .95 * smooth(.095, .15, y)), C.creamDark, .8 * smooth(.016, -.006, y) + .35 * smooth(.012, .0, x - inner));
-    const rim = Math.min(x - inner, top - y), brow = smooth(-.017, -.005, rim) * smooth(.008, .0, rim) * smooth(.112, .14, y) * smooth(.03, .07, z);
-    c = blend(c, C.brow, .85 * brow);
+    const pale = blend(blend(C.cream, C.blush, .9 * smooth(.1, .16, y) + .5 * smooth(.05, .02, y) * smooth(.12, .06, z)), C.creamDark, .55 * smooth(.016, -.004, y) + .35 * smooth(.012, .0, x - inner) + .3 * smooth(.17, .2, y));
+    const rim = Math.min(x - inner, top - y), brow = smooth(-.017, -.012, rim) * smooth(.001, -.003, rim) * smooth(.15, .18, y) * smooth(.03, .06, z);
+    c = blend(c, C.brow, .95 * brow);
     c = blend(c, pale, Math.max(mask, under));
     // The parting of the crest
     const band = z > 0 ? .06 * smooth(.2, .275, y) : .066;
@@ -81,13 +86,13 @@ function buildHead(head) {
   }, FUR);
   // Nose, a plain small mouth, thin whiskers
   const tip = onFace(.022, 0);
-  head.put(ball(3, (v) => (v[1] < 0 ? -.42 * Math.abs(v[0]) * -v[1] : .04)), all(move(0, .024, tip.p[2] - .006), rx(-.12), size(.028, .02, .017)), (q) => blend(C.nose, blend(C.nose, "#8090a0", .1), smooth(.022, .04, q[1])), [.02, 0, 0, .25]);
+  head.put(ball(light ? 2 : 3, (v) => (v[1] < 0 ? -.42 * Math.abs(v[0]) * -v[1] : .04)), all(move(0, .024, tip.p[2] - .006), rx(-.12), size(.0255, .0195, .016)), (q) => blend(C.nose, blend(C.nose, "#8090a0", .1), smooth(.022, .04, q[1])), [.02, 0, 0, .25]);
   for (const s of [-1, 1]) {
     const mouth = [[.006, .12], [-.001, .3], [.0, .5], [.006, .68], [.014, .82]].map(([y, a]) => onFace(y, s * a, .0005).p);
-    head.put(tube(mouth, (t) => .0022 * (1 - t * .6), 5, 18), null, C.line, FLAT);
+    head.put(pipe(mouth, (t) => .0022 * (1 - t * .6), 5, 18), null, C.line, FLAT);
     for (const [y, a, long, drop, up] of [[.03, .5, .13, .012, .012], [.022, .46, .17, .075, .0], [.014, .42, .14, .1, -.01]]) {
       const from = onFace(y, s * a, -.002).p;
-      head.put(tube([from, add(from, [s * long * .5, up - drop * .25, .03]), add(from, [s * long, up - drop, .0])], (t) => .0009 * (1 - t * .75), 4, 10), null, C.brow, FLAT);
+      head.put(pipe([from, add(from, [s * long * .5, up - drop * .25, .03]), add(from, [s * long, up - drop, .0])], (t) => .0009 * (1 - t * .75), 4, 10), null, C.brow, FLAT);
     }
   }
 }
@@ -103,33 +108,33 @@ const almond = (w, h, bulge, n = 14) => {
   for (let i = 0; i < n; i++) for (let k = 0; k < c - 1; k++) { const a = i * c + k, b = a + 1, d = a + c; f.push([a, b, d], [b, d + 1, d]); }
   return withNormals(p, f);
 };
-const EYE = [.122, .86]; // height and angle on the face
+const EYE = [.139, .8]; // height and angle on the face
 
-const EARW = (u) => .088 * (1 - u) ** .8 * (1 + .8 * u) + .0006;
+const EARW = (u) => .076 * (1 - u) ** .95 * (.62 + 2.1 * u) + .0006; // a leaf
 function buildEar(ear) {
-  const C = COAT, across = 14, along = 18, long = .245;
+  const C = COAT, across = cut(24), along = cut(30), long = .238;
   const layer = (inner) => {
     const p = [], f = [];
     for (let i = 0; i <= along; i++) for (let k = 0; k <= across; k++) {
       const u = i / along, v = (k / across) * 2 - 1, w = EARW(u);
       const cup = .052 * (1 - v * v) * (1 - u) ** .8;
-      p.push([v * w * (inner ? .985 : 1) + .045 * u * u, u * long, (inner ? .0035 : -.0035) - cup + .012 * u]);
+      p.push([v * w * (inner ? .985 : 1) + .012 * u * u, u * long, (inner ? .0035 : -.0035) - cup + .012 * u]);
     }
     for (let i = 0; i < along; i++) for (let k = 0; k < across; k++) { const a = i * (across + 1) + k, b = a + across + 1; f.push([a, a + 1, b], [a + 1, b + 1, b]); }
     const s = withNormals(p, f);
     return { p, n: s.n.map((v) => scale(v, inner ? 1 : -1)), f };
   };
-  const at = (q) => { const u = q[1] / long, w = EARW(u); return [u, Math.abs(q[0] - .045 * u * u) / w]; };
+  const at = (q) => { const u = q[1] / long, w = EARW(u); return [u, Math.abs(q[0] - .012 * u * u) / w]; };
   ear.put(layer(false), null, (q) => { const [u, v] = at(q); return blend(blend(C.furDark, C.fur, smooth(0, .3, u)), C.paw, smooth(.66, .8, u + v * .1)); }, FUR);
   ear.put(layer(true), null, (q) => {
-    const [u, v] = at(q), rim = Math.max(smooth(.7, .88, v) * smooth(.12, .3, u), smooth(.66, .8, u + v * .12));
-    return blend(blend(C.furDark, blend(C.ear, C.furLight, .5 * smooth(.2, .7, u) * (1 - v)), smooth(.02, .3, u)), C.paw, rim);
+    const [u, v] = at(q), rim = Math.max(smooth(.74, .84, v) * smooth(.1, .2, u), smooth(.74, .84, u + v * .14));
+    return blend(blend(C.furDark, blend(C.ear, C.blush, .35 * smooth(.25, .6, u) * (1 - v)), smooth(.02, .3, u)), C.paw, rim);
   }, FUR);
 }
 
 // One blade of the crest: flat, bent, pointed, with strands painted along it. Places are [z, y] in the middle plane.
 function blade(m, root, tip, { x = 0, lean = 0, wide = .06, thick = .05, bow = .03, base, light, dark }) {
-  const n = 12, sides = 14, p = [], f = [], paint = [], d = [tip[0] - root[0], tip[1] - root[1]], l = Math.hypot(...d), side = [-d[1] / l, d[0] / l];
+  const n = cut(12), sides = cut(14), p = [], f = [], paint = [], d = [tip[0] - root[0], tip[1] - root[1]], l = Math.hypot(...d), side = [-d[1] / l, d[0] / l];
   for (let i = 0; i <= n; i++) {
     const u = i / n, b = bow * (Math.sin(u * Math.PI * .8) - .55 * u ** 3), w = wide * (1 - u) ** 1.05 * (1 + .5 * u) * mix(.2, 1, smooth(-.04, .3, u)) + .0006, t = thick * (1 - u) ** .85 * mix(.15, 1, smooth(-.04, .3, u)) + .0005;
     const c = [root[0] + d[0] * u + side[0] * b, root[1] + d[1] * u + side[1] * b];
@@ -175,18 +180,18 @@ function buildCrest(front, top, nape, fringe) {
 
 const BODY = soften([
   [.15, .02, .02, .02, 0], [.175, .1, .055, .065, 0], [.225, .148, .1, .098, 0], [.29, .164, .134, .122, 0], [.355, .163, .148, .127, 0], [.42, .155, .144, .118, 0], [.485, .15, .13, .112, 0],
-  [.54, .155, .113, .136, 0], [.6, .162, .088, .168, 0], [.65, .158, .066, .176, 0], [.7, .152, .06, .17, 0], [.76, .14, .05, .155, 0], [.82, .09, .03, .1, 0], [.84, .01, .01, .01, 0],
+  [.54, .157, .115, .138, 0], [.6, .165, .092, .168, 0], [.645, .16, .074, .175, 0], [.685, .15, .066, .171, 0], [.725, .14, .062, .164, 0], [.765, .13, .058, .153, 0], [.82, .09, .03, .1, 0], [.84, .01, .01, .01, 0],
 ], 64).map((r) => r.map((v, i) => (i && i < 4 ? Math.max(.0005, v) : v)));
 
 function buildBody(body) {
   const C = COAT;
-  body.put(loft(BODY, 112), null, (p) => {
+  body.put(loft(thin(BODY), cut(112)), null, (p) => {
     const x = Math.abs(p[0]), y = p[1], z = p[2], tooth = ragged(y * 40 + x * 10, z * 30);
     let c = C.fur;
     c = blend(c, C.furDark, .6 * smooth(.07, .13, x) * smooth(.56, .46, y) * smooth(.27, .42, y) * smooth(-.1, .03, z));
     const wide = lerpRows([[.1, .03], [.17, .055], [.22, .092], [.3, .125], [.4, .135], [.54, .136], [.6, .115], [.64, .07], [.67, .03]], y)[1];
     const belly = smooth(-.006, .007, wide - x + tooth * .007) * smooth(.0, .03, z);
-    const shade = blend(blend(C.cream, C.blush, smooth(.075, .0, wide - x)), C.creamDark, .65 * smooth(.3, .17, y) + .6 * smooth(.6, .67, y));
+    const shade = blend(blend(C.cream, C.blush, smooth(.075, .0, wide - x)), C.creamDark, .65 * smooth(.3, .17, y));
     c = blend(c, shade, belly);
     const stripe = lerpRows([[.15, .05], [.3, .045], [.42, .026], [.5, .03], [.6, .05], [.9, .06]], y)[1];
     return blend(c, blend(C.crestDark, C.crest, .7), smooth(-.005, .006, stripe - x + tooth * .008) * smooth(0, -.03, z));
@@ -195,34 +200,34 @@ function buildBody(body) {
 
 // Arms and legs hang down along -y; the pose turns them
 function claws(m, at, colour, list) {
-  for (const [x, z, out, down, fat] of list) m.put(tube([[x * .4, .012, z * .4], [x * .8, -.012, z * .8 + out * .3], [x, -down * .6, z + out * .8], [x * 1.05, -down, z + out]], (t) => fat * (1 - t) ** .8 + .0012, 7, 12), at, colour, FLAT);
+  for (const [x, z, out, down, fat] of list) m.put(pipe([[x * .4, .012, z * .4], [x * .8, -.012, z * .8 + out * .3], [x, -down * .6, z + out * .8], [x * 1.05, -down, z + out]], (t) => fat * (1 - t) ** .8 + .0012, 7, 12), at, colour, FLAT);
 }
 function buildArm(arm) {
   const C = COAT;
-  arm.put(tube([[0, .05, -.01], [.0, -.03, -.004], [.004, -.13, -.006], [.002, -.23, -.004], [0, -.32, .004], [0, -ARM - .01, .006]], (t) => lerpRows([[0, .04], [.14, .07], [.35, .055], [.6, .038], [.85, .026], [1, .02]], t)[1], 18, 26), size(.92, 1, 1.05),
+  arm.put(pipe([[.034, .085, -.012], [.014, -.02, -.006], [.004, -.13, -.006], [.002, -.23, -.004], [0, -.32, .004], [0, -ARM - .01, .006]], (t) => lerpRows([[0, .05], [.16, .076], [.36, .057], [.6, .038], [.85, .026], [1, .02]], t)[1], 18, 26), size(.92, 1, 1.05),
     (p, n) => blend(blend(C.fur, C.furDark, .6 * smooth(.2, -.8, n[0]) * smooth(0, -.1, p[1])), C.paw, smooth(-ARM * .9, -ARM * .98, p[1] + .01 * ragged(p[0] * 90, p[2] * 90))), FUR);
-  arm.put(tube([[0, -.2, -.02], [0, -.215, -.045], [0, -.235, -.075]], (t) => .02 * (1 - t) + .001, 7, 7), null, C.fur, FUR); // a tuft at the elbow
-  arm.put(ball(3), all(move(0, -ARM - .022, .008), size(.023, .032, .023)), C.paw, FLAT);
+  arm.put(pipe([[0, -.2, -.02], [0, -.215, -.045], [0, -.235, -.075]], (t) => .02 * (1 - t) + .001, 7, 7), null, C.fur, FUR); // a tuft at the elbow
+  arm.put(round(), all(move(0, -ARM - .022, .008), size(.023, .032, .023)), C.paw, FLAT);
   claws(arm, move(0, -ARM - .04, .008), C.paw, [[-.022, -.018, -.004, .07, .0115], [-.004, -.004, .006, .083, .012], [.014, .008, .01, .074, .0115]]);
   claws(arm, all(move(-.004, -ARM - .012, .026), rx(-.35)), C.paw, [[-.03, .004, .006, .06, .011]]);
 }
 function buildLeg(leg) {
   const C = COAT;
-  leg.put(tube([[-.02, .06, .005], [.0, -.01, .012], [.025, -.09, .006], [.045, -.155, -.004], [.052, -LEG + .035, -.012]], (t) => lerpRows([[0, .04], [.2, .056], [.5, .058], [.8, .04], [1, .031]], t)[1], 18, 22), size(1, 1, 1.12),
+  leg.put(pipe([[-.02, .06, .005], [.0, -.01, .012], [.025, -.09, .006], [.045, -.155, -.004], [.052, -LEG + .035, -.012]], (t) => lerpRows([[0, .04], [.2, .056], [.5, .058], [.8, .04], [1, .031]], t)[1], 18, 22), size(1, 1, 1.12),
     (p, n) => blend(blend(C.fur, C.furDark, .6 * smooth(.1, -.8, n[0]) * smooth(.02, -.06, p[1]) + .3 * smooth(-.1, -.2, p[1])), C.paw, smooth(-.172, -.2, p[1] + .012 * ragged(p[0] * 80, p[2] * 80))), FUR);
-  leg.put(ball(3, (v) => (v[2] > .3 ? .12 * (v[2] - .3) : 0)), all(move(.054, -LEG + .024, .012), ry(.12), size(.033, .024, .062)), C.paw, FLAT);
-  for (const k of [-1, 0, 1]) leg.put(tube([[.056 + k * .012, -LEG + .032, .045], [.058 + k * .021, -LEG + .034, .075], [.06 + k * .025, -LEG + .018, .1], [.061 + k * .026, -LEG + .002, .115]], (t) => .0145 * (1 - t) ** .7 + .001, 8, 12), null, C.paw, FLAT);
+  leg.put(ball(light ? 2 : 3, (v) => (v[2] > .3 ? .12 * (v[2] - .3) : 0)), all(move(.054, -LEG + .024, .012), ry(.12), size(.033, .024, .062)), C.paw, FLAT);
+  for (const k of [-1, 0, 1]) leg.put(pipe([[.056 + k * .012, -LEG + .032, .045], [.058 + k * .021, -LEG + .034, .075], [.06 + k * .025, -LEG + .018, .1], [.061 + k * .026, -LEG + .002, .115]], (t) => .0145 * (1 - t) ** .7 + .001, 8, 12), null, C.paw, FLAT);
 }
 
 // The gliding skin is a cloth with three corners: [1,0] at the wrist, [0,1] at the ankle, [0,0] at the shoulder.
 function buildSail(sail) {
-  const C = COAT, n = 18, p = [], f = [], at = (i, k) => i * (n + 1) + k;
-  const bay = (a) => 1 - .13 * Math.sin(a * Math.PI) ** .8 - .05 * Math.sin(a * Math.PI * 2);
+  const C = COAT, n = cut(18), p = [], f = [], at = (i, k) => i * (n + 1) + k;
+  const bay = (a) => 1 - .06 * Math.sin(a * Math.PI) ** .8 - .05 * Math.sin(a * Math.PI * 2);
   for (let i = 0; i <= n; i++) for (let k = 0; k <= n; k++) { const a = i / n, r = (k / n) * bay(a); p.push([(1 - a) * r, a * r, 0]); }
   for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) f.push([at(i, k), at(i, k + 1), at(i + 1, k + 1)], [at(i, k), at(i + 1, k + 1), at(i + 1, k)]);
   const where = (q) => { const s = q[0] + q[1], a = s ? q[1] / s : 0; return [s / bay(a), a]; };
   sail.put({ p, n: p.map(() => [0, 0, 1]), f }, move(0, 0, .003), (q) => {
-    const [r, a] = where(q), inner = blend(C.blush, C.cream, .4 * smooth(.35, .85, r) * smooth(1, .5, a));
+    const [r, a] = where(q), inner = blend(C.pink, C.cream, .25 * smooth(.35, .85, r) * smooth(1, .5, a));
     return blend(blend(inner, C.creamDark, .7 * smooth(.62, .98, a) + .5 * smooth(.45, .15, r)), C.furDark, smooth(.945, .985, r + .012 * ragged(a * 17, 1)));
   }, FUR);
   sail.put({ p, n: p.map(() => [0, 0, -1]), f }, move(0, 0, -.003), (q) => { const [r] = where(q); return blend(C.fur, C.furDark, .5 * smooth(.6, .2, r) + .6 * smooth(.94, 1, r)); }, FUR);
@@ -231,7 +236,7 @@ function buildSail(sail) {
 // The tail: long, thick and low. Each piece ends in a ragged edge over the root of the next. +y along it, +z its blue upper side.
 const THICK = [[0, .04], [.12, .062], [.3, .1], [.5, .128], [.66, .134], [.82, .1], [1, .003]];
 function buildTail(i) {
-  const C = COAT, last = i === TAIL.length - 1, sides = 72, rows = 20, m = new Mesh(), p = [], f = [];
+  const C = COAT, last = i === TAIL.length - 1, sides = cut(72), rows = cut(20), m = new Mesh(), p = [], f = [];
   const from = TAIL.slice(0, i).reduce((a, b) => a + b, 0), whole = TAIL.reduce((a, b) => a + b, 0), long = TAIL[i];
   for (let j = 0; j <= rows; j++) for (let k = 0; k <= sides; k++) {
     const u = j / rows, a = (k / sides) * TAU, t = last ? u * 1.32 : u * 1.1, w = clamp((from + t * long) / (whole * 1.055));
@@ -255,7 +260,8 @@ function buildTail(i) {
   return m;
 }
 
-export function buildChatty() {
+export function buildChatty(small = false) {
+  light = small;
   const C = COAT, parts = {};
   const make = (id, build) => { parts[id] = new Mesh(); build(parts[id]); };
   make("body", buildBody); make("head", buildHead); make("ear", buildEar);
@@ -264,19 +270,19 @@ export function buildChatty() {
   make("arm", buildArm); make("leg", buildLeg); make("sail", buildSail);
   TAIL.forEach((_, i) => { parts["tail" + i] = buildTail(i); });
   make("eye", (m) => {
-    m.put(almond(.0345, .0275, .003), move(0, .0022, 0), C.line, FLAT);
+    m.put(almond(.0338, .0262, .003), move(0, .0008, 0), C.line, FLAT);
     m.put(almond(.0312, .0232, .0045), move(0, -.0006, .0008), (q) => blend(C.eye, C.creamDark, .85 * smooth(.0, .02, q[1])), WET);
   });
   make("pupil", (m) => {
     const disc = (r, z, colour, mat = FLAT) => m.put(ball(2), all(move(0, 0, z), size(r, r, .0012)), colour, mat);
     disc(.0205, 0, C.irisDark);
     disc(.0178, .0005, (q) => blend(C.irisDark, C.iris, smooth(.016, -.012, q[1])), WET);
-    disc(.0092, .001, "#0a0d10");
-    m.put(ball(1), all(move(-.0045, .0085, .0024), size(.0042, .0046, .0006)), "#e8f2f0", [.7, 0, 0, 0]);
+    disc(.0102, .001, "#0a0d10");
+    m.put(ball(1), all(move(-.002, .0095, .0024), size(.0056, .006, .0006)), "#e8f2f0", [.7, 0, 0, 0]);
   });
   make("lid", (m) => { // hangs from the upper edge of the eye
     m.put(almond(.0335, .0262, .0085), null, (q) => blend(C.blush, C.creamDark, smooth(-.02, .03, q[1])), FLAT);
-    m.put(tube([-1, -.6, -.2, .2, .6, 1].map((t) => [t * .032, .12 * .026 * t - .84 * .026 * Math.max(0, 1 - Math.abs(t) ** 2.3) ** .72, .003 + .006 * (1 - t * t)]), .0018, 5, 14), null, C.line, FLAT);
+    m.put(pipe([-1, -.6, -.2, .2, .6, 1].map((t) => [t * .032, .12 * .026 * t - .84 * .026 * Math.max(0, 1 - Math.abs(t) ** 2.3) ** .72, .003 + .006 * (1 - t * t)]), .0018, 5, 14), null, C.line, FLAT);
   });
   return parts;
 }
@@ -298,10 +304,10 @@ export function poseChatty(parts, root, how) {
   if (hat === "helmet") ; else if (hat) put("fringe", head); else { put("front", head); put("top", head); }
   for (const s of [-1, 1]) {
     const twitch = breeze * (Math.sin(t * 1.3 + s) * .025 + .2 * Math.max(0, Math.sin(t * .9 + s * 1.9) - .96) * Math.sin(t * 40) * 4);
-    put("ear", all(head, move(s * JOINTS.ear[0], JOINTS.ear[1], JOINTS.ear[2]), flip(s), rz(-.7 + twitch - air * .15), ry(.85)));
-    const eye = all(head, flip(s), seat(EYE[0], EYE[1], .0008), rz(.24));
+    put("ear", all(head, move(s * JOINTS.ear[0], JOINTS.ear[1], JOINTS.ear[2]), flip(s), rx(-.28), rz(-.8 + twitch - air * .15), ry(.75)));
+    const eye = all(head, flip(s), seat(EYE[0], EYE[1], .0008), rz(.2), size(1.18));
     put("eye", eye);
-    if (shut < .6) put("pupil", all(eye, move(s * look[0] * .0085 - .002, look[1] * -.004 + .0005, .0062), rz(-.24), flip(s)));
+    if (shut < .6) put("pupil", all(eye, move(s * look[0] * .0085 - .002, look[1] * -.004 + .0005, .0062), rz(-.2), flip(s)));
     if (shut > .03) put("lid", all(eye, move(0, .026 * (1 - shut), .001), size(1, Math.max(.02, shut), 1)));
 
     const up = arms[s < 0 ? 0 : 1];

@@ -56,7 +56,8 @@ void main() {
   bool leaf = vKind.w < -.7, fur = vKind.w > 1.2, hair = fur && vKind.w < 1.75;
   if (hair) {
     float at = vKind.z * 5.5 + length(vHere) * 5., a = soft(vec2(at, length(vHere.yz) * 5.)), b = soft(vec2(at * 3.1 + 7., length(vHere.yz) * 9.));
-    base *= .5 + .75 * a + .35 * b; base = mix(base, base * .45, smoothstep(.12, .0, abs(a - .42)) * .7);
+    float far = smoothstep(.15, .7, fwidth(at)); // seen from afar the strands melt into one colour
+    base *= mix(.5 + .75 * a + .35 * b, 1.05, far); base = mix(base, base * .45, smoothstep(.12, .0, abs(a - .42)) * .7 * (1. - far));
   } else if (fur) { // short strokes along y, laid with a dry brush
     vec3 p = vHere; float turn = smoothstep(.35, .75, abs(normalize(vWay).x)), bent = soft(p.xy * 9. + p.z * 7.) * 2.;
     float wide = mix(soft(vec2(p.x * 75. + bent, p.y * 24. + p.z * 9.)), soft(vec2(p.z * 75. + bent, p.y * 24.)), turn);
