@@ -52313,6 +52313,192 @@
         }
       ],
       "enabled": true
+    },
+    {
+      "id": 3958751,
+      "title_string_id": 385490,
+      "intro_text_string_id": 385489,
+      "description_string_id": 385491,
+      "end_text_string_id": 385571,
+      "giver_npc_id": 9500000658,
+      "prerequisite_quest_ids": [
+        3954876
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 385501,
+          "npc_id": 9500000708,
+          "dialogue_string_id": 385492,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 385492
+            },
+            {
+              "text_id": 385497
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 385501, spoken 385492, 385497."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 385507,
+          "npc_id": 9500000666,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 385507."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 385489, 385490, 385491, 385571: offer, title, summary and ending."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) After Feel Better Flowers, where he speaks of the weak Arch Druid. The closing words are Daphne's own line about the locker, for the quest ends with her; the client's block gives her no other."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958752,
+      "title_string_id": 385562,
+      "intro_text_string_id": 385554,
+      "description_string_id": 385556,
+      "end_text_string_id": 385557,
+      "giver_npc_id": 9500000666,
+      "prerequisite_quest_ids": [
+        3958751
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 385562,
+          "node_type": "quest-lavenders-locker",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 384252, 385556, 385561-385563."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The locker is hidden in the hermit's cave."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 385567,
+          "npc_id": 9500000666,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 385567."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 38,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 38 coins, as Hidden in Mugwort's Hollow for the same druids; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 385554, 385562, 385556, 385557: offer, title, summary and ending."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The locale has no text 385555, where the title would stand; the goal's short text serves as the title."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958753,
+      "title_string_id": 385574,
+      "intro_text_string_id": 385573,
+      "description_string_id": 385575,
+      "end_text_string_id": 385576,
+      "giver_npc_id": 9500000666,
+      "prerequisite_quest_ids": [
+        3958752
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 385583,
+          "npc_id": 9500000658,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 385583."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins, the errand convention of this file; no payout is recorded."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 385573, 385574, 385575, 385576: offer, title, summary and ending."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 385582-385584: the goal."
+        }
+      ],
+      "enabled": true
     }
   ]
 }

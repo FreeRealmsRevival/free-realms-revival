@@ -246,6 +246,15 @@ fn the_rainbow_ends_in_the_den_of_secrets() {
     play(&fixture, &mut client, 3_958_750, &[]);
 }
 
+#[test]
+fn the_potion_for_the_arch_druid_costs_a_trip_up_misty_mountain() {
+    let fixture = world(battles::battle_fixture());
+    let mut client = hero(&fixture, 3_958_751, 20);
+    for id in 3_958_751..=3_958_753 {
+        play(&fixture, &mut client, id, &[]);
+    }
+}
+
 /// House Cleaning: until the gladiators are down, touching the traps does nothing.
 #[test]
 fn the_rumbledome_traps_open_after_the_gladiators() {

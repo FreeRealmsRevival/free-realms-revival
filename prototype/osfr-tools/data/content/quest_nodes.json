@@ -9030,6 +9030,33 @@
         "placement_y_offset": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
         "drop_table": "(R) Personal quest interaction; no inventory drop."
       }
+    },
+    {
+      "key": "quest-lavenders-locker",
+      "name": "Lavender's Locker",
+      "name_id": 384252,
+      "model_id": 151,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 5,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "name": "Global.Text 384252.",
+        "name_id": "Global.Text 384252.",
+        "model_id": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "scale": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "composite_effect_id": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "interact_range": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "cursor_id": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "hide_nameplate": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "placement_y_offset": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "drop_table": "(R) Personal quest interaction; no inventory drop."
+      }
     }
   ],
   "pools": [
@@ -14167,6 +14194,21 @@
         "zone_definition_id": "FabledRealms, the Wilds.",
         "max_active_nodes": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen.",
         "respawn_seconds": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen."
+      }
+    },
+    {
+      "key": "quest-lavenders-locker",
+      "zone_definition_id": 1228,
+      "node_type": "quest-lavenders-locker",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "zone_definition_id": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "node_type": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "max_active_nodes": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen.",
+        "respawn_seconds": "(R) As the other personal quest nodes."
       }
     }
   ],
@@ -34134,6 +34176,23 @@
       "source_tags": {
         "position": "(R) Quest 3958745: kegs left on the road from the town towards Sanctuary; spots are chosen. Height from the terrain files.",
         "heading": "(R) Unrotated."
+      }
+    },
+    {
+      "id": 101343,
+      "pool_key": "quest-lavenders-locker",
+      "zone_definition_id": 1228,
+      "position": [
+        376,
+        37.19,
+        500
+      ],
+      "heading": 2.4,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) In the hermit's cave, zone_1228.obs floor 37.19.",
+        "heading": "(R) Chosen.",
+        "zone_definition_id": "(R) Quest 3958752: the stolen chest in Misty Mountain; body and place are chosen."
       }
     }
   ]

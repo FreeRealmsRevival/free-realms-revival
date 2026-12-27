@@ -202,7 +202,8 @@ fn instance_node(node_type: &str) -> bool {
         | MAC_ARTIFACT | TOMMY_RESEARCH | "quest-temple-boril-greybeard"
         | "quest-dirt-pile-q3958561" | "quest-ice-lotus-q3090031" | "quest-clovers-gear-q3090012"
         | "quest-kluggenkrush-stash" | "quest-tanglewood-axes"
-        | "quest-druid-stone-q3958570" | "quest-rare-flower-q3958571" | "quest-fastvi-weapons-q3150020")
+        | "quest-druid-stone-q3958570" | "quest-rare-flower-q3958571" | "quest-lavenders-locker"
+        | "quest-fastvi-weapons-q3150020")
         || mission_site(node_type).is_some()
         || grexan::is_grexan(node_type)
         || trail_medic::personal(node_type)
