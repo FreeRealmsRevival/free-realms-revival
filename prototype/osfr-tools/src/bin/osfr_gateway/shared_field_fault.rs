@@ -53,7 +53,9 @@ fn a_broken_player_leaves_alone_and_a_broken_field_starts_anew_when_empty() {
     assert!(server.sessions.contains_key(&fourth));
     let mut field = server.membership.field(0).unwrap().clone();
     // Later than 4,500 when the step's own tick fell due as well.
-    assert!(u64::MAX - field.due(u64::MAX).unwrap() >= 4_500, "and runs for the next player");
+    // A field that never ran answers with a time near `u64::MAX`.
+    let ran = u64::MAX - field.due(u64::MAX).unwrap();
+    assert!((4_500..1_000_000).contains(&ran), "and runs for the next player: {ran}");
 }
 
 #[test]
@@ -81,6 +83,7 @@ fn a_field_frozen_by_a_lone_broken_player_runs_again_when_a_healthy_one_arrives(
     let full = table.field().health(ENEMY);
     table.send(0, &attack(), 2_100);
     assert_eq!(table.field().health(ENEMY), full);
+    assert_eq!(FRAME_PANICS.get(), 1, "and not tried again for it");
 
     // A whole server step also brings the second player in.
     let server = &mut table.server;
