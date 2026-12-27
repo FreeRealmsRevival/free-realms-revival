@@ -16,7 +16,8 @@
     "exit_requires_use": true
   },
   "rules": {
-    "knockouts": 5,
+    "knockouts": 15,
+    "alone_damage_percent": 60,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -97,7 +98,7 @@
       "scale": 1.5,
       "target_radius": 1.3,
       "max_health": 82000,
-      "damage": 966,
+      "damage": 268,
       "behaviour": {
         "notice": 19,
         "reach": 3.5,
@@ -718,6 +719,7 @@
     {"kind": "reconstructed", "evidence": "(R) Fit the single time row using the existing loss of 500 per second. Job XP uses the reported ceiling. Bonus pools use the release-compatible entries for the same 18 sets as 14024. Retain base coins and the six later wheels, not the older win-grid membership bonuses."},
     {"kind": "reconstructed", "evidence": "(R) Keep quest target 950088 for Get Some Sleep (3957765). The fork’s seven-wave order, Yeti Sentries and all-guard boss unlock conflict with the captured route. Use Ice Troll 930061, Yeti 930073 and the labelled Yeti Pounder and Icetroll Champion; the Warrior contract can span visits."},
     {"kind": "reference", "evidence": "Dungeons_Battles Doc.pdf p.137 lists Canyon Combat as an open question, without a spawn route. The supplied Snowy Canyon guide covers the two goals and class wheels."},
-    {"kind": "wiki", "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class), A72 2026-11-30: the wheel is this fight's own, from our guide record data/content/dungeons/snowy_canyon.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. Its cached fanbyte page (lab/references/fanbyte-battles-20261112/FR_Place_Snowy_Canyon.html) lists only 3 of the 6 classes, which L1194 took, so the other classes spun only the Battle Item Mystery Pack; the source with more class lists wins. It replaces every earlier note in this record about the prize wheel or its prizes."}
+    {"kind": "wiki", "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class), A72 2026-11-30: the wheel is this fight's own, from our guide record data/content/dungeons/snowy_canyon.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. Its cached fanbyte page (lab/references/fanbyte-battles-20261112/FR_Place_Snowy_Canyon.html) lists only 3 of the 6 classes, which L1194 took, so the other classes spun only the Battle Item Mystery Pack; the source with more class lists wins. It replaces every earlier note in this record about the prize wheel or its prizes."},
+    {"kind": "reconstructed", "evidence": "(R) knockouts 15 (filmed: 5), alone_damage_percent 60, and Unga hits for 268 instead of the filmed 966, which was a level-20 Ninja: 268 is what a dungeon boss of this place's own entry level hits for. With the old numbers a simulated player alone at level 13 won in none of 18 tries (six jobs, three sets of shop gear). A shared run keeps the full damage. The score is unchanged: it takes the penalty from the knockouts used, never from the number allowed. Local balance."}
   ]
 }

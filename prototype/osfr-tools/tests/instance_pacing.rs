@@ -354,6 +354,50 @@ fn every_combat_job_wins_the_fights_of_the_two_story_lines_at_their_level() {
     assert!(bad.is_empty(), "lost: {bad:?}");
 }
 
+/// The four longest dungeons at the level their doors ask for, alone, with the necklace and the shard
+/// the job shops sell at level 12 and no potion: each combat job wins within the allowed knockouts.
+#[test]
+fn every_combat_job_wins_the_four_long_dungeons_alone_at_their_doors_level() {
+    const LIMIT_MS: u64 = 900_000;
+    let engine = engine();
+    let mut abilities = OpeningAbilities::load(&content()).unwrap();
+    abilities.load_job_abilities(&content().join("job_abilities.json")).unwrap();
+    let mut bad = Vec::new();
+    for id in [14003, 14008, 14024, 14034] {
+        let level = level(&json(&format!("fights/{id}.json"))["entry"]["min_combat_level"]);
+        for job in [2, 11, 12, 32, 35, BRAWLER] {
+            let sim = engine
+                .simulate_clear_worn(id, level, job, &bar(&abilities, job, level), &[(8, 4544), (12, 4532)], LIMIT_MS, home())
+                .unwrap();
+            println!("{id} level {level} job {job}: {:?} {} s, {} knockouts", sim.end, sim.seconds, sim.knockouts);
+            if sim.end != SimEnd::Won {
+                bad.push((id, job, sim.seconds, sim.knockouts));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "not won: {bad:?}");
+}
+
+/// Ten more allowed knockouts give no points: what a player used up counts, not what is left.
+#[test]
+fn more_allowed_knockouts_leave_the_score_of_the_four_long_dungeons_as_it_was() {
+    use osfr_tools::encounter::director::{fight::Fight, run::ScoreCard};
+    for id in [14003, 14008, 14024, 14034] {
+        let fight: Fight = serde_json::from_value(json(&format!("fights/{id}.json"))).unwrap();
+        assert_eq!(fight.knockouts(), 15, "{id}");
+        let points = |allowed: u32, used: u32| {
+            let card = ScoreCard { knockouts_allowed: allowed, knockouts_left: allowed - used, ..ScoreCard::default() };
+            card.scored(&fight.rules.score, true).knockout_points
+        };
+        for used in 0..=5 {
+            assert_eq!(points(15, used), points(5, used), "{id}: {used} used");
+        }
+        for used in 6..=15 {
+            assert_eq!(points(15, used), points(5, 5), "{id}: {used} used");
+        }
+    }
+}
+
 /// The owner: pacing is for the fights entered from the overworld; dungeons keep their pace.
 #[test]
 fn pacing_rows_are_overworld_fights_only() {
