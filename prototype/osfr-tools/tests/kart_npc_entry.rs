@@ -1862,6 +1862,46 @@ fn the_client_quit_mid_race_ends_it_unpaid_in_the_kart_job_and_a_replay_changes_
     assert_eq!(reloaded.state().profiles, after.profiles);
 }
 
+/// Every other way out of a running race sends the same 41/121 before the scene change, or the
+/// player stands in the world without the game's bars: `realm exit`, a stray 26/42 and the time
+/// limit, whose flag 1 shows the client's "took too long" line. It goes out once: neither the
+/// next tick nor a later login sends another.
+#[test]
+fn a_running_race_that_ends_without_a_quit_still_tells_the_client() {
+    let ended = |replies: &[Vec<u8>]| -> Vec<Vec<u8>> {
+        replies.iter().filter(|reply| reply.starts_with(&[41, 0, 121, 0])).cloned().collect()
+    };
+    for (way, flag) in [("realm exit", 0u8), ("26/42", 0), ("time limit", 1)] {
+        let fixture = GameplayFixture::new();
+        let character = character();
+        let mut game = fixture.load(None);
+        game.set_dev_tools(true);
+        game.set_role(osfr_tools::account_store::AccountRole::Admin);
+        let green = enter_to_green(&mut game, &character);
+        let entry = game.state().kart_entry.unwrap();
+        let context = entry.active.unwrap().context;
+        let race = entry.race.unwrap();
+        let limit = race.race_started_ms + race.bounds.max_race_ms + 1;
+        let (out, now) = match way {
+            "time limit" => (game.tick(&character, limit), limit),
+            "26/42" => (game.handle_in_world(&[26, 0, 42, 0], &character, green + 10), green + 10),
+            _ => (game.handle_in_world(&chat_request(way), &character, green + 10), green + 10),
+        };
+        let out = out.unwrap();
+        let mut end = vec![41, 0, 121, 0];
+        end.extend(context.encounter_id.to_le_bytes());
+        end.extend(context.instance_id.to_le_bytes());
+        end.push(flag);
+        assert_eq!(ended(&out.replies), [end], "{way}");
+        assert!(out.changed && out.scene_zoning.is_some(), "{way}");
+
+        assert!(ended(&game.tick(&character, now + 50).unwrap().replies).is_empty(), "{way}");
+        let mut later = fixture.load(Some(game.state()));
+        let login = later.initialize_world(&character, now + 1_000).unwrap();
+        assert!(ended(&login.replies).is_empty(), "{way}: a stray end after a login");
+    }
+}
+
 /// Closing the start window before Go, in the client's own order: X sends 26/42 and then 41/124,
 /// Escape 41/124 and then 26/42 (`00938fe0`). The first ends the entry with one 41/121 and one way
 /// home; the rest of the client's messages find nothing. The race opens again, and once it has

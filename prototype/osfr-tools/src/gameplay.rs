@@ -1859,7 +1859,7 @@ impl Gameplay {
         self.quest_markers.spawned.clear();
         // Login catch-up is not a new in-world celebration.
         self.achievement_session.player = None;
-        if let Some(replies) = self.housing_loaded().or_else(|| self.minigame_scene_loaded()) {
+        if let Some(replies) = self.housing_loaded().or_else(|| self.minigame_scene_loaded(now_ms)) {
             return Ok(Outcome {
                 replies,
                 ..Outcome::default()
@@ -2811,7 +2811,7 @@ impl Gameplay {
             || quit.is_some()
             || kart.accepts_close(inner)?;
         if exit {
-            out.replies.extend(quit);
+            out.replies.extend(quit.or_else(|| kart.break_off()));
             let closed = command.is_none() && kart.waits_for_go();
             let previous_job = self.job_before_game.take().filter(|_| closed).or(kart.previous_job());
             let return_location = kart.exit().ok_or_else(|| invalid("no kart race"))?;

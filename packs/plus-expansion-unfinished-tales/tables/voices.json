@@ -1,0 +1,2662 @@
+{
+  "voices": [
+    {
+      "text": 7410102,
+      "file": "plus_expansion_unfinished_tales_voice_7410102.mp3",
+      "ms": 16073,
+      "speaker": "Guard Snapdragon"
+    },
+    {
+      "text": 7410103,
+      "file": "plus_expansion_unfinished_tales_voice_7410103.mp3",
+      "ms": 8203,
+      "speaker": "Quartermaster Fizzi"
+    },
+    {
+      "text": 7410105,
+      "file": "plus_expansion_unfinished_tales_voice_7410105.mp3",
+      "ms": 7803,
+      "speaker": "Quartermaster Fizzi"
+    },
+    {
+      "text": 7410107,
+      "file": "plus_expansion_unfinished_tales_voice_7410107.mp3",
+      "ms": 7628,
+      "speaker": "Quartermaster Fizzi"
+    },
+    {
+      "text": 7410109,
+      "file": "plus_expansion_unfinished_tales_voice_7410109.mp3",
+      "ms": 5133,
+      "speaker": "Quartermaster Fizzi"
+    },
+    {
+      "text": 7410112,
+      "file": "plus_expansion_unfinished_tales_voice_7410112.mp3",
+      "ms": 5744,
+      "speaker": "Quartermaster Fizzi"
+    },
+    {
+      "text": 7410115,
+      "file": "plus_expansion_unfinished_tales_voice_7410115.mp3",
+      "ms": 6441,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7410117,
+      "file": "plus_expansion_unfinished_tales_voice_7410117.mp3",
+      "ms": 5730,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7410119,
+      "file": "plus_expansion_unfinished_tales_voice_7410119.mp3",
+      "ms": 7676,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7410121,
+      "file": "plus_expansion_unfinished_tales_voice_7410121.mp3",
+      "ms": 5066,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7410124,
+      "file": "plus_expansion_unfinished_tales_voice_7410124.mp3",
+      "ms": 6981,
+      "speaker": "Quartermaster Fizzi"
+    },
+    {
+      "text": 7410202,
+      "file": "plus_expansion_unfinished_tales_voice_7410202.mp3",
+      "ms": 9456,
+      "speaker": "Quartermaster Fizzi"
+    },
+    {
+      "text": 7410203,
+      "file": "plus_expansion_unfinished_tales_voice_7410203.mp3",
+      "ms": 9247,
+      "speaker": "Virtalot"
+    },
+    {
+      "text": 7410205,
+      "file": "plus_expansion_unfinished_tales_voice_7410205.mp3",
+      "ms": 5288,
+      "speaker": "Virtalot"
+    },
+    {
+      "text": 7410207,
+      "file": "plus_expansion_unfinished_tales_voice_7410207.mp3",
+      "ms": 6659,
+      "speaker": "Virtalot"
+    },
+    {
+      "text": 7410209,
+      "file": "plus_expansion_unfinished_tales_voice_7410209.mp3",
+      "ms": 6099,
+      "speaker": "Virtalot"
+    },
+    {
+      "text": 7410212,
+      "file": "plus_expansion_unfinished_tales_voice_7410212.mp3",
+      "ms": 4301,
+      "speaker": "Virtalot"
+    },
+    {
+      "text": 7410214,
+      "file": "plus_expansion_unfinished_tales_voice_7410214.mp3",
+      "ms": 7121,
+      "speaker": "Virtalot"
+    },
+    {
+      "text": 7410217,
+      "file": "plus_expansion_unfinished_tales_voice_7410217.mp3",
+      "ms": 7098,
+      "speaker": "Tugaboom"
+    },
+    {
+      "text": 7410219,
+      "file": "plus_expansion_unfinished_tales_voice_7410219.mp3",
+      "ms": 6205,
+      "speaker": "Tugaboom"
+    },
+    {
+      "text": 7410221,
+      "file": "plus_expansion_unfinished_tales_voice_7410221.mp3",
+      "ms": 3829,
+      "speaker": "Tugaboom"
+    },
+    {
+      "text": 7410224,
+      "file": "plus_expansion_unfinished_tales_voice_7410224.mp3",
+      "ms": 4405,
+      "speaker": "Tugaboom"
+    },
+    {
+      "text": 7410227,
+      "file": "plus_expansion_unfinished_tales_voice_7410227.mp3",
+      "ms": 3986,
+      "speaker": "Virtalot"
+    },
+    {
+      "text": 7410302,
+      "file": "plus_expansion_unfinished_tales_voice_7410302.mp3",
+      "ms": 14437,
+      "speaker": "Virtalot"
+    },
+    {
+      "text": 7410303,
+      "file": "plus_expansion_unfinished_tales_voice_7410303.mp3",
+      "ms": 5738,
+      "speaker": "Virtalot"
+    },
+    {
+      "text": 7410305,
+      "file": "plus_expansion_unfinished_tales_voice_7410305.mp3",
+      "ms": 7072,
+      "speaker": "Tugaboom"
+    },
+    {
+      "text": 7410307,
+      "file": "plus_expansion_unfinished_tales_voice_7410307.mp3",
+      "ms": 6746,
+      "speaker": "Tugaboom"
+    },
+    {
+      "text": 7410311,
+      "file": "plus_expansion_unfinished_tales_voice_7410311.mp3",
+      "ms": 6116,
+      "speaker": "Virtalot"
+    },
+    {
+      "text": 7410313,
+      "file": "plus_expansion_unfinished_tales_voice_7410313.mp3",
+      "ms": 2779,
+      "speaker": "Virtalot"
+    },
+    {
+      "text": 7410315,
+      "file": "plus_expansion_unfinished_tales_voice_7410315.mp3",
+      "ms": 3704,
+      "speaker": "Virtalot"
+    },
+    {
+      "text": 7410318,
+      "file": "plus_expansion_unfinished_tales_voice_7410318.mp3",
+      "ms": 3462,
+      "speaker": "Virtalot"
+    },
+    {
+      "text": 7410402,
+      "file": "plus_expansion_unfinished_tales_voice_7410402.mp3",
+      "ms": 9935,
+      "speaker": "Virtalot"
+    },
+    {
+      "text": 7410403,
+      "file": "plus_expansion_unfinished_tales_voice_7410403.mp3",
+      "ms": 10555,
+      "speaker": "Quartermaster Fizzi"
+    },
+    {
+      "text": 7410405,
+      "file": "plus_expansion_unfinished_tales_voice_7410405.mp3",
+      "ms": 5816,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7410407,
+      "file": "plus_expansion_unfinished_tales_voice_7410407.mp3",
+      "ms": 5918,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7410409,
+      "file": "plus_expansion_unfinished_tales_voice_7410409.mp3",
+      "ms": 4600,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7410412,
+      "file": "plus_expansion_unfinished_tales_voice_7410412.mp3",
+      "ms": 4408,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7410415,
+      "file": "plus_expansion_unfinished_tales_voice_7410415.mp3",
+      "ms": 5387,
+      "speaker": "Quartermaster Fizzi"
+    },
+    {
+      "text": 7410417,
+      "file": "plus_expansion_unfinished_tales_voice_7410417.mp3",
+      "ms": 5930,
+      "speaker": "Quartermaster Fizzi"
+    },
+    {
+      "text": 7410502,
+      "file": "plus_expansion_unfinished_tales_voice_7410502.mp3",
+      "ms": 13687,
+      "speaker": "Quartermaster Fizzi"
+    },
+    {
+      "text": 7410503,
+      "file": "plus_expansion_unfinished_tales_voice_7410503.mp3",
+      "ms": 8342,
+      "speaker": "Guard Snapdragon"
+    },
+    {
+      "text": 7410505,
+      "file": "plus_expansion_unfinished_tales_voice_7410505.mp3",
+      "ms": 4841,
+      "speaker": "Snorg"
+    },
+    {
+      "text": 7410507,
+      "file": "plus_expansion_unfinished_tales_voice_7410507.mp3",
+      "ms": 8574,
+      "speaker": "Snorg"
+    },
+    {
+      "text": 7410509,
+      "file": "plus_expansion_unfinished_tales_voice_7410509.mp3",
+      "ms": 9612,
+      "speaker": "Snorg"
+    },
+    {
+      "text": 7410511,
+      "file": "plus_expansion_unfinished_tales_voice_7410511.mp3",
+      "ms": 7529,
+      "speaker": "Snorg"
+    },
+    {
+      "text": 7410514,
+      "file": "plus_expansion_unfinished_tales_voice_7410514.mp3",
+      "ms": 3305,
+      "speaker": "Snorg"
+    },
+    {
+      "text": 7410516,
+      "file": "plus_expansion_unfinished_tales_voice_7410516.mp3",
+      "ms": 5597,
+      "speaker": "Snorg"
+    },
+    {
+      "text": 7410519,
+      "file": "plus_expansion_unfinished_tales_voice_7410519.mp3",
+      "ms": 3997,
+      "speaker": "Guard Snapdragon"
+    },
+    {
+      "text": 7410521,
+      "file": "plus_expansion_unfinished_tales_voice_7410521.mp3",
+      "ms": 1735,
+      "speaker": "Guard Snapdragon"
+    },
+    {
+      "text": 7410523,
+      "file": "plus_expansion_unfinished_tales_voice_7410523.mp3",
+      "ms": 4994,
+      "speaker": "Guard Snapdragon"
+    },
+    {
+      "text": 7410526,
+      "file": "plus_expansion_unfinished_tales_voice_7410526.mp3",
+      "ms": 4411,
+      "speaker": "Guard Snapdragon"
+    },
+    {
+      "text": 7410530,
+      "file": "plus_expansion_unfinished_tales_voice_7410530.mp3",
+      "ms": 7903,
+      "speaker": "Guard Snapdragon"
+    },
+    {
+      "text": 7410532,
+      "file": "plus_expansion_unfinished_tales_voice_7410532.mp3",
+      "ms": 5554,
+      "speaker": "Guard Snapdragon"
+    },
+    {
+      "text": 7420102,
+      "file": "plus_expansion_unfinished_tales_voice_7420102.mp3",
+      "ms": 18876,
+      "speaker": "Laggosh"
+    },
+    {
+      "text": 7420103,
+      "file": "plus_expansion_unfinished_tales_voice_7420103.mp3",
+      "ms": 10728,
+      "speaker": "Laggosh"
+    },
+    {
+      "text": 7420105,
+      "file": "plus_expansion_unfinished_tales_voice_7420105.mp3",
+      "ms": 5263,
+      "speaker": "Troggers"
+    },
+    {
+      "text": 7420107,
+      "file": "plus_expansion_unfinished_tales_voice_7420107.mp3",
+      "ms": 3288,
+      "speaker": "Troggers"
+    },
+    {
+      "text": 7420109,
+      "file": "plus_expansion_unfinished_tales_voice_7420109.mp3",
+      "ms": 6620,
+      "speaker": "Troggers"
+    },
+    {
+      "text": 7420112,
+      "file": "plus_expansion_unfinished_tales_voice_7420112.mp3",
+      "ms": 6146,
+      "speaker": "Troggers"
+    },
+    {
+      "text": 7420115,
+      "file": "plus_expansion_unfinished_tales_voice_7420115.mp3",
+      "ms": 7445,
+      "speaker": "Voggun"
+    },
+    {
+      "text": 7420117,
+      "file": "plus_expansion_unfinished_tales_voice_7420117.mp3",
+      "ms": 9527,
+      "speaker": "Voggun"
+    },
+    {
+      "text": 7420119,
+      "file": "plus_expansion_unfinished_tales_voice_7420119.mp3",
+      "ms": 7262,
+      "speaker": "Voggun"
+    },
+    {
+      "text": 7420122,
+      "file": "plus_expansion_unfinished_tales_voice_7420122.mp3",
+      "ms": 6528,
+      "speaker": "Voggun"
+    },
+    {
+      "text": 7420124,
+      "file": "plus_expansion_unfinished_tales_voice_7420124.mp3",
+      "ms": 10202,
+      "speaker": "Voggun"
+    },
+    {
+      "text": 7420127,
+      "file": "plus_expansion_unfinished_tales_voice_7420127.mp3",
+      "ms": 6238,
+      "speaker": "Laggosh"
+    },
+    {
+      "text": 7420202,
+      "file": "plus_expansion_unfinished_tales_voice_7420202.mp3",
+      "ms": 14903,
+      "speaker": "Laggosh"
+    },
+    {
+      "text": 7420203,
+      "file": "plus_expansion_unfinished_tales_voice_7420203.mp3",
+      "ms": 9964,
+      "speaker": "Laggosh"
+    },
+    {
+      "text": 7420205,
+      "file": "plus_expansion_unfinished_tales_voice_7420205.mp3",
+      "ms": 7082,
+      "speaker": "Bluerose"
+    },
+    {
+      "text": 7420207,
+      "file": "plus_expansion_unfinished_tales_voice_7420207.mp3",
+      "ms": 6037,
+      "speaker": "Bluerose"
+    },
+    {
+      "text": 7420209,
+      "file": "plus_expansion_unfinished_tales_voice_7420209.mp3",
+      "ms": 7137,
+      "speaker": "Bluerose"
+    },
+    {
+      "text": 7420212,
+      "file": "plus_expansion_unfinished_tales_voice_7420212.mp3",
+      "ms": 5342,
+      "speaker": "Bluerose"
+    },
+    {
+      "text": 7420214,
+      "file": "plus_expansion_unfinished_tales_voice_7420214.mp3",
+      "ms": 8371,
+      "speaker": "Bluerose"
+    },
+    {
+      "text": 7420216,
+      "file": "plus_expansion_unfinished_tales_voice_7420216.mp3",
+      "ms": 7337,
+      "speaker": "Bluerose"
+    },
+    {
+      "text": 7420220,
+      "file": "plus_expansion_unfinished_tales_voice_7420220.mp3",
+      "ms": 7388,
+      "speaker": "Laggosh"
+    },
+    {
+      "text": 7420222,
+      "file": "plus_expansion_unfinished_tales_voice_7420222.mp3",
+      "ms": 6696,
+      "speaker": "Laggosh"
+    },
+    {
+      "text": 7420224,
+      "file": "plus_expansion_unfinished_tales_voice_7420224.mp3",
+      "ms": 5441,
+      "speaker": "Laggosh"
+    },
+    {
+      "text": 7420227,
+      "file": "plus_expansion_unfinished_tales_voice_7420227.mp3",
+      "ms": 4826,
+      "speaker": "Laggosh"
+    },
+    {
+      "text": 7420302,
+      "file": "plus_expansion_unfinished_tales_voice_7420302.mp3",
+      "ms": 12726,
+      "speaker": "Laggosh"
+    },
+    {
+      "text": 7420303,
+      "file": "plus_expansion_unfinished_tales_voice_7420303.mp3",
+      "ms": 8570,
+      "speaker": "Laggosh"
+    },
+    {
+      "text": 7420305,
+      "file": "plus_expansion_unfinished_tales_voice_7420305.mp3",
+      "ms": 4868,
+      "speaker": "Hogosh"
+    },
+    {
+      "text": 7420307,
+      "file": "plus_expansion_unfinished_tales_voice_7420307.mp3",
+      "ms": 5596,
+      "speaker": "Hogosh"
+    },
+    {
+      "text": 7420309,
+      "file": "plus_expansion_unfinished_tales_voice_7420309.mp3",
+      "ms": 3987,
+      "speaker": "Hogosh"
+    },
+    {
+      "text": 7420312,
+      "file": "plus_expansion_unfinished_tales_voice_7420312.mp3",
+      "ms": 5709,
+      "speaker": "Hogosh"
+    },
+    {
+      "text": 7420314,
+      "file": "plus_expansion_unfinished_tales_voice_7420314.mp3",
+      "ms": 6027,
+      "speaker": "Hogosh"
+    },
+    {
+      "text": 7420317,
+      "file": "plus_expansion_unfinished_tales_voice_7420317.mp3",
+      "ms": 9291,
+      "speaker": "Voggun"
+    },
+    {
+      "text": 7420319,
+      "file": "plus_expansion_unfinished_tales_voice_7420319.mp3",
+      "ms": 9515,
+      "speaker": "Voggun"
+    },
+    {
+      "text": 7420321,
+      "file": "plus_expansion_unfinished_tales_voice_7420321.mp3",
+      "ms": 5979,
+      "speaker": "Voggun"
+    },
+    {
+      "text": 7420324,
+      "file": "plus_expansion_unfinished_tales_voice_7420324.mp3",
+      "ms": 8354,
+      "speaker": "Voggun"
+    },
+    {
+      "text": 7420327,
+      "file": "plus_expansion_unfinished_tales_voice_7420327.mp3",
+      "ms": 7722,
+      "speaker": "Laggosh"
+    },
+    {
+      "text": 7420402,
+      "file": "plus_expansion_unfinished_tales_voice_7420402.mp3",
+      "ms": 13930,
+      "speaker": "Laggosh"
+    },
+    {
+      "text": 7420403,
+      "file": "plus_expansion_unfinished_tales_voice_7420403.mp3",
+      "ms": 15622,
+      "speaker": "Laggosh"
+    },
+    {
+      "text": 7420406,
+      "file": "plus_expansion_unfinished_tales_voice_7420406.mp3",
+      "ms": 6026,
+      "speaker": "Troggers"
+    },
+    {
+      "text": 7420408,
+      "file": "plus_expansion_unfinished_tales_voice_7420408.mp3",
+      "ms": 7607,
+      "speaker": "Troggers"
+    },
+    {
+      "text": 7420410,
+      "file": "plus_expansion_unfinished_tales_voice_7420410.mp3",
+      "ms": 3047,
+      "speaker": "Troggers"
+    },
+    {
+      "text": 7420413,
+      "file": "plus_expansion_unfinished_tales_voice_7420413.mp3",
+      "ms": 4902,
+      "speaker": "Troggers"
+    },
+    {
+      "text": 7420416,
+      "file": "plus_expansion_unfinished_tales_voice_7420416.mp3",
+      "ms": 8058,
+      "speaker": "Laggosh"
+    },
+    {
+      "text": 7420418,
+      "file": "plus_expansion_unfinished_tales_voice_7420418.mp3",
+      "ms": 4288,
+      "speaker": "Laggosh"
+    },
+    {
+      "text": 7420420,
+      "file": "plus_expansion_unfinished_tales_voice_7420420.mp3",
+      "ms": 6282,
+      "speaker": "Laggosh"
+    },
+    {
+      "text": 7420423,
+      "file": "plus_expansion_unfinished_tales_voice_7420423.mp3",
+      "ms": 4654,
+      "speaker": "Laggosh"
+    },
+    {
+      "text": 7430102,
+      "file": "plus_expansion_unfinished_tales_voice_7430102.mp3",
+      "ms": 15240,
+      "speaker": "Mayor Crystalline"
+    },
+    {
+      "text": 7430103,
+      "file": "plus_expansion_unfinished_tales_voice_7430103.mp3",
+      "ms": 13468,
+      "speaker": "Silversnow"
+    },
+    {
+      "text": 7430106,
+      "file": "plus_expansion_unfinished_tales_voice_7430106.mp3",
+      "ms": 6319,
+      "speaker": "Smitty"
+    },
+    {
+      "text": 7430108,
+      "file": "plus_expansion_unfinished_tales_voice_7430108.mp3",
+      "ms": 4614,
+      "speaker": "Smitty"
+    },
+    {
+      "text": 7430110,
+      "file": "plus_expansion_unfinished_tales_voice_7430110.mp3",
+      "ms": 7992,
+      "speaker": "Smitty"
+    },
+    {
+      "text": 7430112,
+      "file": "plus_expansion_unfinished_tales_voice_7430112.mp3",
+      "ms": 5067,
+      "speaker": "Smitty"
+    },
+    {
+      "text": 7430115,
+      "file": "plus_expansion_unfinished_tales_voice_7430115.mp3",
+      "ms": 4234,
+      "speaker": "Smitty"
+    },
+    {
+      "text": 7430117,
+      "file": "plus_expansion_unfinished_tales_voice_7430117.mp3",
+      "ms": 5421,
+      "speaker": "Smitty"
+    },
+    {
+      "text": 7430120,
+      "file": "plus_expansion_unfinished_tales_voice_7430120.mp3",
+      "ms": 6108,
+      "speaker": "Brandywine"
+    },
+    {
+      "text": 7430122,
+      "file": "plus_expansion_unfinished_tales_voice_7430122.mp3",
+      "ms": 5313,
+      "speaker": "Brandywine"
+    },
+    {
+      "text": 7430124,
+      "file": "plus_expansion_unfinished_tales_voice_7430124.mp3",
+      "ms": 4754,
+      "speaker": "Brandywine"
+    },
+    {
+      "text": 7430127,
+      "file": "plus_expansion_unfinished_tales_voice_7430127.mp3",
+      "ms": 5154,
+      "speaker": "Brandywine"
+    },
+    {
+      "text": 7430130,
+      "file": "plus_expansion_unfinished_tales_voice_7430130.mp3",
+      "ms": 7308,
+      "speaker": "Silversnow"
+    },
+    {
+      "text": 7430202,
+      "file": "plus_expansion_unfinished_tales_voice_7430202.mp3",
+      "ms": 13845,
+      "speaker": "Silversnow"
+    },
+    {
+      "text": 7430203,
+      "file": "plus_expansion_unfinished_tales_voice_7430203.mp3",
+      "ms": 15045,
+      "speaker": "Silversnow"
+    },
+    {
+      "text": 7430206,
+      "file": "plus_expansion_unfinished_tales_voice_7430206.mp3",
+      "ms": 5778,
+      "speaker": "Brandywine"
+    },
+    {
+      "text": 7430208,
+      "file": "plus_expansion_unfinished_tales_voice_7430208.mp3",
+      "ms": 4774,
+      "speaker": "Brandywine"
+    },
+    {
+      "text": 7430210,
+      "file": "plus_expansion_unfinished_tales_voice_7430210.mp3",
+      "ms": 5649,
+      "speaker": "Brandywine"
+    },
+    {
+      "text": 7430213,
+      "file": "plus_expansion_unfinished_tales_voice_7430213.mp3",
+      "ms": 5415,
+      "speaker": "Brandywine"
+    },
+    {
+      "text": 7430215,
+      "file": "plus_expansion_unfinished_tales_voice_7430215.mp3",
+      "ms": 6207,
+      "speaker": "Brandywine"
+    },
+    {
+      "text": 7430218,
+      "file": "plus_expansion_unfinished_tales_voice_7430218.mp3",
+      "ms": 5420,
+      "speaker": "Silversnow"
+    },
+    {
+      "text": 7430220,
+      "file": "plus_expansion_unfinished_tales_voice_7430220.mp3",
+      "ms": 6812,
+      "speaker": "Silversnow"
+    },
+    {
+      "text": 7430222,
+      "file": "plus_expansion_unfinished_tales_voice_7430222.mp3",
+      "ms": 8045,
+      "speaker": "Silversnow"
+    },
+    {
+      "text": 7430225,
+      "file": "plus_expansion_unfinished_tales_voice_7430225.mp3",
+      "ms": 5714,
+      "speaker": "Silversnow"
+    },
+    {
+      "text": 7430227,
+      "file": "plus_expansion_unfinished_tales_voice_7430227.mp3",
+      "ms": 3830,
+      "speaker": "Silversnow"
+    },
+    {
+      "text": 7430302,
+      "file": "plus_expansion_unfinished_tales_voice_7430302.mp3",
+      "ms": 20709,
+      "speaker": "Silversnow"
+    },
+    {
+      "text": 7430303,
+      "file": "plus_expansion_unfinished_tales_voice_7430303.mp3",
+      "ms": 10839,
+      "speaker": "Silversnow"
+    },
+    {
+      "text": 7430305,
+      "file": "plus_expansion_unfinished_tales_voice_7430305.mp3",
+      "ms": 6011,
+      "speaker": "Yaren Sunstare"
+    },
+    {
+      "text": 7430307,
+      "file": "plus_expansion_unfinished_tales_voice_7430307.mp3",
+      "ms": 7250,
+      "speaker": "Yaren Sunstare"
+    },
+    {
+      "text": 7430309,
+      "file": "plus_expansion_unfinished_tales_voice_7430309.mp3",
+      "ms": 5684,
+      "speaker": "Yaren Sunstare"
+    },
+    {
+      "text": 7430312,
+      "file": "plus_expansion_unfinished_tales_voice_7430312.mp3",
+      "ms": 6353,
+      "speaker": "Yaren Sunstare"
+    },
+    {
+      "text": 7430314,
+      "file": "plus_expansion_unfinished_tales_voice_7430314.mp3",
+      "ms": 5334,
+      "speaker": "Yaren Sunstare"
+    },
+    {
+      "text": 7430318,
+      "file": "plus_expansion_unfinished_tales_voice_7430318.mp3",
+      "ms": 3973,
+      "speaker": "Yaren Sunstare"
+    },
+    {
+      "text": 7430320,
+      "file": "plus_expansion_unfinished_tales_voice_7430320.mp3",
+      "ms": 4946,
+      "speaker": "Yaren Sunstare"
+    },
+    {
+      "text": 7430322,
+      "file": "plus_expansion_unfinished_tales_voice_7430322.mp3",
+      "ms": 5744,
+      "speaker": "Yaren Sunstare"
+    },
+    {
+      "text": 7430325,
+      "file": "plus_expansion_unfinished_tales_voice_7430325.mp3",
+      "ms": 3324,
+      "speaker": "Yaren Sunstare"
+    },
+    {
+      "text": 7430328,
+      "file": "plus_expansion_unfinished_tales_voice_7430328.mp3",
+      "ms": 6197,
+      "speaker": "Silversnow"
+    },
+    {
+      "text": 7430330,
+      "file": "plus_expansion_unfinished_tales_voice_7430330.mp3",
+      "ms": 7339,
+      "speaker": "Silversnow"
+    },
+    {
+      "text": 7430402,
+      "file": "plus_expansion_unfinished_tales_voice_7430402.mp3",
+      "ms": 16089,
+      "speaker": "Silversnow"
+    },
+    {
+      "text": 7430403,
+      "file": "plus_expansion_unfinished_tales_voice_7430403.mp3",
+      "ms": 12675,
+      "speaker": "Silversnow"
+    },
+    {
+      "text": 7430405,
+      "file": "plus_expansion_unfinished_tales_voice_7430405.mp3",
+      "ms": 3762,
+      "speaker": "Carrie"
+    },
+    {
+      "text": 7430407,
+      "file": "plus_expansion_unfinished_tales_voice_7430407.mp3",
+      "ms": 5210,
+      "speaker": "Carrie"
+    },
+    {
+      "text": 7430409,
+      "file": "plus_expansion_unfinished_tales_voice_7430409.mp3",
+      "ms": 5914,
+      "speaker": "Carrie"
+    },
+    {
+      "text": 7430412,
+      "file": "plus_expansion_unfinished_tales_voice_7430412.mp3",
+      "ms": 4007,
+      "speaker": "Carrie"
+    },
+    {
+      "text": 7430414,
+      "file": "plus_expansion_unfinished_tales_voice_7430414.mp3",
+      "ms": 6176,
+      "speaker": "Carrie"
+    },
+    {
+      "text": 7430419,
+      "file": "plus_expansion_unfinished_tales_voice_7430419.mp3",
+      "ms": 5315,
+      "speaker": "Brandywine"
+    },
+    {
+      "text": 7430421,
+      "file": "plus_expansion_unfinished_tales_voice_7430421.mp3",
+      "ms": 5663,
+      "speaker": "Brandywine"
+    },
+    {
+      "text": 7430423,
+      "file": "plus_expansion_unfinished_tales_voice_7430423.mp3",
+      "ms": 5071,
+      "speaker": "Brandywine"
+    },
+    {
+      "text": 7430426,
+      "file": "plus_expansion_unfinished_tales_voice_7430426.mp3",
+      "ms": 4413,
+      "speaker": "Brandywine"
+    },
+    {
+      "text": 7430428,
+      "file": "plus_expansion_unfinished_tales_voice_7430428.mp3",
+      "ms": 5441,
+      "speaker": "Brandywine"
+    },
+    {
+      "text": 7430432,
+      "file": "plus_expansion_unfinished_tales_voice_7430432.mp3",
+      "ms": 4396,
+      "speaker": "Silversnow"
+    },
+    {
+      "text": 7430434,
+      "file": "plus_expansion_unfinished_tales_voice_7430434.mp3",
+      "ms": 4390,
+      "speaker": "Silversnow"
+    },
+    {
+      "text": 7430436,
+      "file": "plus_expansion_unfinished_tales_voice_7430436.mp3",
+      "ms": 6583,
+      "speaker": "Silversnow"
+    },
+    {
+      "text": 7430439,
+      "file": "plus_expansion_unfinished_tales_voice_7430439.mp3",
+      "ms": 8005,
+      "speaker": "Silversnow"
+    },
+    {
+      "text": 7440102,
+      "file": "plus_expansion_unfinished_tales_voice_7440102.mp3",
+      "ms": 20407,
+      "speaker": "Iliya"
+    },
+    {
+      "text": 7440103,
+      "file": "plus_expansion_unfinished_tales_voice_7440103.mp3",
+      "ms": 9796,
+      "speaker": "Iliya"
+    },
+    {
+      "text": 7440105,
+      "file": "plus_expansion_unfinished_tales_voice_7440105.mp3",
+      "ms": 6712,
+      "speaker": "Mucklewhump"
+    },
+    {
+      "text": 7440107,
+      "file": "plus_expansion_unfinished_tales_voice_7440107.mp3",
+      "ms": 6767,
+      "speaker": "Mucklewhump"
+    },
+    {
+      "text": 7440109,
+      "file": "plus_expansion_unfinished_tales_voice_7440109.mp3",
+      "ms": 5694,
+      "speaker": "Mucklewhump"
+    },
+    {
+      "text": 7440112,
+      "file": "plus_expansion_unfinished_tales_voice_7440112.mp3",
+      "ms": 4251,
+      "speaker": "Mucklewhump"
+    },
+    {
+      "text": 7440114,
+      "file": "plus_expansion_unfinished_tales_voice_7440114.mp3",
+      "ms": 8494,
+      "speaker": "Mucklewhump"
+    },
+    {
+      "text": 7440117,
+      "file": "plus_expansion_unfinished_tales_voice_7440117.mp3",
+      "ms": 7383,
+      "speaker": "Iliya"
+    },
+    {
+      "text": 7440119,
+      "file": "plus_expansion_unfinished_tales_voice_7440119.mp3",
+      "ms": 7672,
+      "speaker": "Iliya"
+    },
+    {
+      "text": 7440202,
+      "file": "plus_expansion_unfinished_tales_voice_7440202.mp3",
+      "ms": 16880,
+      "speaker": "Iliya"
+    },
+    {
+      "text": 7440203,
+      "file": "plus_expansion_unfinished_tales_voice_7440203.mp3",
+      "ms": 13636,
+      "speaker": "Iliya"
+    },
+    {
+      "text": 7440207,
+      "file": "plus_expansion_unfinished_tales_voice_7440207.mp3",
+      "ms": 6506,
+      "speaker": "Man Without a Name"
+    },
+    {
+      "text": 7440209,
+      "file": "plus_expansion_unfinished_tales_voice_7440209.mp3",
+      "ms": 9033,
+      "speaker": "Man Without a Name"
+    },
+    {
+      "text": 7440211,
+      "file": "plus_expansion_unfinished_tales_voice_7440211.mp3",
+      "ms": 6346,
+      "speaker": "Man Without a Name"
+    },
+    {
+      "text": 7440213,
+      "file": "plus_expansion_unfinished_tales_voice_7440213.mp3",
+      "ms": 5049,
+      "speaker": "Man Without a Name"
+    },
+    {
+      "text": 7440216,
+      "file": "plus_expansion_unfinished_tales_voice_7440216.mp3",
+      "ms": 3389,
+      "speaker": "Man Without a Name"
+    },
+    {
+      "text": 7440218,
+      "file": "plus_expansion_unfinished_tales_voice_7440218.mp3",
+      "ms": 8517,
+      "speaker": "Man Without a Name"
+    },
+    {
+      "text": 7440220,
+      "file": "plus_expansion_unfinished_tales_voice_7440220.mp3",
+      "ms": 8430,
+      "speaker": "Man Without a Name"
+    },
+    {
+      "text": 7440223,
+      "file": "plus_expansion_unfinished_tales_voice_7440223.mp3",
+      "ms": 8168,
+      "speaker": "Iliya"
+    },
+    {
+      "text": 7440225,
+      "file": "plus_expansion_unfinished_tales_voice_7440225.mp3",
+      "ms": 6780,
+      "speaker": "Iliya"
+    },
+    {
+      "text": 7440302,
+      "file": "plus_expansion_unfinished_tales_voice_7440302.mp3",
+      "ms": 23034,
+      "speaker": "Iliya"
+    },
+    {
+      "text": 7440303,
+      "file": "plus_expansion_unfinished_tales_voice_7440303.mp3",
+      "ms": 9359,
+      "speaker": "Iliya"
+    },
+    {
+      "text": 7440305,
+      "file": "plus_expansion_unfinished_tales_voice_7440305.mp3",
+      "ms": 4564,
+      "speaker": "Anata Caliburn"
+    },
+    {
+      "text": 7440307,
+      "file": "plus_expansion_unfinished_tales_voice_7440307.mp3",
+      "ms": 6554,
+      "speaker": "Anata Caliburn"
+    },
+    {
+      "text": 7440309,
+      "file": "plus_expansion_unfinished_tales_voice_7440309.mp3",
+      "ms": 2632,
+      "speaker": "Anata Caliburn"
+    },
+    {
+      "text": 7440311,
+      "file": "plus_expansion_unfinished_tales_voice_7440311.mp3",
+      "ms": 2348,
+      "speaker": "Anata Caliburn"
+    },
+    {
+      "text": 7440314,
+      "file": "plus_expansion_unfinished_tales_voice_7440314.mp3",
+      "ms": 3798,
+      "speaker": "Anata Caliburn"
+    },
+    {
+      "text": 7440316,
+      "file": "plus_expansion_unfinished_tales_voice_7440316.mp3",
+      "ms": 6175,
+      "speaker": "Anata Caliburn"
+    },
+    {
+      "text": 7440318,
+      "file": "plus_expansion_unfinished_tales_voice_7440318.mp3",
+      "ms": 3439,
+      "speaker": "Anata Caliburn"
+    },
+    {
+      "text": 7440321,
+      "file": "plus_expansion_unfinished_tales_voice_7440321.mp3",
+      "ms": 4206,
+      "speaker": "Man Without a Name"
+    },
+    {
+      "text": 7440323,
+      "file": "plus_expansion_unfinished_tales_voice_7440323.mp3",
+      "ms": 7194,
+      "speaker": "Man Without a Name"
+    },
+    {
+      "text": 7440325,
+      "file": "plus_expansion_unfinished_tales_voice_7440325.mp3",
+      "ms": 9892,
+      "speaker": "Man Without a Name"
+    },
+    {
+      "text": 7440327,
+      "file": "plus_expansion_unfinished_tales_voice_7440327.mp3",
+      "ms": 9218,
+      "speaker": "Man Without a Name"
+    },
+    {
+      "text": 7440329,
+      "file": "plus_expansion_unfinished_tales_voice_7440329.mp3",
+      "ms": 9038,
+      "speaker": "Man Without a Name"
+    },
+    {
+      "text": 7440332,
+      "file": "plus_expansion_unfinished_tales_voice_7440332.mp3",
+      "ms": 6606,
+      "speaker": "Iliya"
+    },
+    {
+      "text": 7440334,
+      "file": "plus_expansion_unfinished_tales_voice_7440334.mp3",
+      "ms": 4804,
+      "speaker": "Iliya"
+    },
+    {
+      "text": 7440337,
+      "file": "plus_expansion_unfinished_tales_voice_7440337.mp3",
+      "ms": 5046,
+      "speaker": "Iliya"
+    },
+    {
+      "text": 7440402,
+      "file": "plus_expansion_unfinished_tales_voice_7440402.mp3",
+      "ms": 17649,
+      "speaker": "Iliya"
+    },
+    {
+      "text": 7440403,
+      "file": "plus_expansion_unfinished_tales_voice_7440403.mp3",
+      "ms": 16196,
+      "speaker": "Iliya"
+    },
+    {
+      "text": 7440405,
+      "file": "plus_expansion_unfinished_tales_voice_7440405.mp3",
+      "ms": 6357,
+      "speaker": "Chloe"
+    },
+    {
+      "text": 7440407,
+      "file": "plus_expansion_unfinished_tales_voice_7440407.mp3",
+      "ms": 6667,
+      "speaker": "Chloe"
+    },
+    {
+      "text": 7440409,
+      "file": "plus_expansion_unfinished_tales_voice_7440409.mp3",
+      "ms": 2591,
+      "speaker": "Chloe"
+    },
+    {
+      "text": 7440411,
+      "file": "plus_expansion_unfinished_tales_voice_7440411.mp3",
+      "ms": 3294,
+      "speaker": "Chloe"
+    },
+    {
+      "text": 7440414,
+      "file": "plus_expansion_unfinished_tales_voice_7440414.mp3",
+      "ms": 4983,
+      "speaker": "Chloe"
+    },
+    {
+      "text": 7440420,
+      "file": "plus_expansion_unfinished_tales_voice_7440420.mp3",
+      "ms": 6057,
+      "speaker": "Iliya"
+    },
+    {
+      "text": 7440422,
+      "file": "plus_expansion_unfinished_tales_voice_7440422.mp3",
+      "ms": 3893,
+      "speaker": "Iliya"
+    },
+    {
+      "text": 7440502,
+      "file": "plus_expansion_unfinished_tales_voice_7440502.mp3",
+      "ms": 16854,
+      "speaker": "Iliya"
+    },
+    {
+      "text": 7440503,
+      "file": "plus_expansion_unfinished_tales_voice_7440503.mp3",
+      "ms": 7766,
+      "speaker": "Brenden Caliburn"
+    },
+    {
+      "text": 7440506,
+      "file": "plus_expansion_unfinished_tales_voice_7440506.mp3",
+      "ms": 6611,
+      "speaker": "Iliya"
+    },
+    {
+      "text": 7440508,
+      "file": "plus_expansion_unfinished_tales_voice_7440508.mp3",
+      "ms": 6067,
+      "speaker": "Iliya"
+    },
+    {
+      "text": 7440510,
+      "file": "plus_expansion_unfinished_tales_voice_7440510.mp3",
+      "ms": 9207,
+      "speaker": "Iliya"
+    },
+    {
+      "text": 7440513,
+      "file": "plus_expansion_unfinished_tales_voice_7440513.mp3",
+      "ms": 2423,
+      "speaker": "Lukov"
+    },
+    {
+      "text": 7440515,
+      "file": "plus_expansion_unfinished_tales_voice_7440515.mp3",
+      "ms": 5245,
+      "speaker": "Lukov"
+    },
+    {
+      "text": 7440518,
+      "file": "plus_expansion_unfinished_tales_voice_7440518.mp3",
+      "ms": 4913,
+      "speaker": "Lukov"
+    },
+    {
+      "text": 7440520,
+      "file": "plus_expansion_unfinished_tales_voice_7440520.mp3",
+      "ms": 8690,
+      "speaker": "Lukov"
+    },
+    {
+      "text": 7440522,
+      "file": "plus_expansion_unfinished_tales_voice_7440522.mp3",
+      "ms": 6922,
+      "speaker": "Lukov"
+    },
+    {
+      "text": 7440525,
+      "file": "plus_expansion_unfinished_tales_voice_7440525.mp3",
+      "ms": 4460,
+      "speaker": "Brenden Caliburn"
+    },
+    {
+      "text": 7440527,
+      "file": "plus_expansion_unfinished_tales_voice_7440527.mp3",
+      "ms": 7872,
+      "speaker": "Brenden Caliburn"
+    },
+    {
+      "text": 7440529,
+      "file": "plus_expansion_unfinished_tales_voice_7440529.mp3",
+      "ms": 7461,
+      "speaker": "Brenden Caliburn"
+    },
+    {
+      "text": 7450102,
+      "file": "plus_expansion_unfinished_tales_voice_7450102.mp3",
+      "ms": 18910,
+      "speaker": "Headmaster Merk"
+    },
+    {
+      "text": 7450103,
+      "file": "plus_expansion_unfinished_tales_voice_7450103.mp3",
+      "ms": 10363,
+      "speaker": "Arch Druid Camellia"
+    },
+    {
+      "text": 7450105,
+      "file": "plus_expansion_unfinished_tales_voice_7450105.mp3",
+      "ms": 5450,
+      "speaker": "Golmie Greasebeard"
+    },
+    {
+      "text": 7450107,
+      "file": "plus_expansion_unfinished_tales_voice_7450107.mp3",
+      "ms": 9144,
+      "speaker": "Golmie Greasebeard"
+    },
+    {
+      "text": 7450109,
+      "file": "plus_expansion_unfinished_tales_voice_7450109.mp3",
+      "ms": 4867,
+      "speaker": "Golmie Greasebeard"
+    },
+    {
+      "text": 7450112,
+      "file": "plus_expansion_unfinished_tales_voice_7450112.mp3",
+      "ms": 4111,
+      "speaker": "Golmie Greasebeard"
+    },
+    {
+      "text": 7450115,
+      "file": "plus_expansion_unfinished_tales_voice_7450115.mp3",
+      "ms": 7165,
+      "speaker": "Headmaster Merk"
+    },
+    {
+      "text": 7450117,
+      "file": "plus_expansion_unfinished_tales_voice_7450117.mp3",
+      "ms": 8078,
+      "speaker": "Headmaster Merk"
+    },
+    {
+      "text": 7450119,
+      "file": "plus_expansion_unfinished_tales_voice_7450119.mp3",
+      "ms": 6549,
+      "speaker": "Headmaster Merk"
+    },
+    {
+      "text": 7450122,
+      "file": "plus_expansion_unfinished_tales_voice_7450122.mp3",
+      "ms": 7924,
+      "speaker": "Arch Druid Camellia"
+    },
+    {
+      "text": 7450124,
+      "file": "plus_expansion_unfinished_tales_voice_7450124.mp3",
+      "ms": 2193,
+      "speaker": "Arch Druid Camellia"
+    },
+    {
+      "text": 7450126,
+      "file": "plus_expansion_unfinished_tales_voice_7450126.mp3",
+      "ms": 4355,
+      "speaker": "Arch Druid Camellia"
+    },
+    {
+      "text": 7450129,
+      "file": "plus_expansion_unfinished_tales_voice_7450129.mp3",
+      "ms": 4099,
+      "speaker": "Arch Druid Camellia"
+    },
+    {
+      "text": 7450202,
+      "file": "plus_expansion_unfinished_tales_voice_7450202.mp3",
+      "ms": 10760,
+      "speaker": "Arch Druid Camellia"
+    },
+    {
+      "text": 7450203,
+      "file": "plus_expansion_unfinished_tales_voice_7450203.mp3",
+      "ms": 9363,
+      "speaker": "Arch Druid Camellia"
+    },
+    {
+      "text": 7450205,
+      "file": "plus_expansion_unfinished_tales_voice_7450205.mp3",
+      "ms": 5793,
+      "speaker": "Ceard Bauchlog"
+    },
+    {
+      "text": 7450207,
+      "file": "plus_expansion_unfinished_tales_voice_7450207.mp3",
+      "ms": 7858,
+      "speaker": "Ceard Bauchlog"
+    },
+    {
+      "text": 7450209,
+      "file": "plus_expansion_unfinished_tales_voice_7450209.mp3",
+      "ms": 3877,
+      "speaker": "Ceard Bauchlog"
+    },
+    {
+      "text": 7450212,
+      "file": "plus_expansion_unfinished_tales_voice_7450212.mp3",
+      "ms": 2970,
+      "speaker": "Ceard Bauchlog"
+    },
+    {
+      "text": 7450214,
+      "file": "plus_expansion_unfinished_tales_voice_7450214.mp3",
+      "ms": 7113,
+      "speaker": "Ceard Bauchlog"
+    },
+    {
+      "text": 7450217,
+      "file": "plus_expansion_unfinished_tales_voice_7450217.mp3",
+      "ms": 4391,
+      "speaker": "Daphne"
+    },
+    {
+      "text": 7450219,
+      "file": "plus_expansion_unfinished_tales_voice_7450219.mp3",
+      "ms": 6379,
+      "speaker": "Daphne"
+    },
+    {
+      "text": 7450221,
+      "file": "plus_expansion_unfinished_tales_voice_7450221.mp3",
+      "ms": 5282,
+      "speaker": "Daphne"
+    },
+    {
+      "text": 7450224,
+      "file": "plus_expansion_unfinished_tales_voice_7450224.mp3",
+      "ms": 5064,
+      "speaker": "Daphne"
+    },
+    {
+      "text": 7450226,
+      "file": "plus_expansion_unfinished_tales_voice_7450226.mp3",
+      "ms": 6560,
+      "speaker": "Daphne"
+    },
+    {
+      "text": 7450229,
+      "file": "plus_expansion_unfinished_tales_voice_7450229.mp3",
+      "ms": 5990,
+      "speaker": "Arch Druid Camellia"
+    },
+    {
+      "text": 7450231,
+      "file": "plus_expansion_unfinished_tales_voice_7450231.mp3",
+      "ms": 6444,
+      "speaker": "Arch Druid Camellia"
+    },
+    {
+      "text": 7450233,
+      "file": "plus_expansion_unfinished_tales_voice_7450233.mp3",
+      "ms": 6476,
+      "speaker": "Arch Druid Camellia"
+    },
+    {
+      "text": 7450235,
+      "file": "plus_expansion_unfinished_tales_voice_7450235.mp3",
+      "ms": 3378,
+      "speaker": "Arch Druid Camellia"
+    },
+    {
+      "text": 7450238,
+      "file": "plus_expansion_unfinished_tales_voice_7450238.mp3",
+      "ms": 5217,
+      "speaker": "Arch Druid Camellia"
+    },
+    {
+      "text": 7450302,
+      "file": "plus_expansion_unfinished_tales_voice_7450302.mp3",
+      "ms": 18595,
+      "speaker": "Arch Druid Camellia"
+    },
+    {
+      "text": 7450303,
+      "file": "plus_expansion_unfinished_tales_voice_7450303.mp3",
+      "ms": 15142,
+      "speaker": "Arch Druid Camellia"
+    },
+    {
+      "text": 7450305,
+      "file": "plus_expansion_unfinished_tales_voice_7450305.mp3",
+      "ms": 5235,
+      "speaker": "Edvard Leafsnipper"
+    },
+    {
+      "text": 7450307,
+      "file": "plus_expansion_unfinished_tales_voice_7450307.mp3",
+      "ms": 5494,
+      "speaker": "Edvard Leafsnipper"
+    },
+    {
+      "text": 7450309,
+      "file": "plus_expansion_unfinished_tales_voice_7450309.mp3",
+      "ms": 3486,
+      "speaker": "Edvard Leafsnipper"
+    },
+    {
+      "text": 7450312,
+      "file": "plus_expansion_unfinished_tales_voice_7450312.mp3",
+      "ms": 5625,
+      "speaker": "Perci Perriweather"
+    },
+    {
+      "text": 7450314,
+      "file": "plus_expansion_unfinished_tales_voice_7450314.mp3",
+      "ms": 5481,
+      "speaker": "Perci Perriweather"
+    },
+    {
+      "text": 7450316,
+      "file": "plus_expansion_unfinished_tales_voice_7450316.mp3",
+      "ms": 4464,
+      "speaker": "Perci Perriweather"
+    },
+    {
+      "text": 7450319,
+      "file": "plus_expansion_unfinished_tales_voice_7450319.mp3",
+      "ms": 2803,
+      "speaker": "Perci Perriweather"
+    },
+    {
+      "text": 7450321,
+      "file": "plus_expansion_unfinished_tales_voice_7450321.mp3",
+      "ms": 4754,
+      "speaker": "Perci Perriweather"
+    },
+    {
+      "text": 7450324,
+      "file": "plus_expansion_unfinished_tales_voice_7450324.mp3",
+      "ms": 5690,
+      "speaker": "Suni Sorrowsmile"
+    },
+    {
+      "text": 7450326,
+      "file": "plus_expansion_unfinished_tales_voice_7450326.mp3",
+      "ms": 6376,
+      "speaker": "Suni Sorrowsmile"
+    },
+    {
+      "text": 7450328,
+      "file": "plus_expansion_unfinished_tales_voice_7450328.mp3",
+      "ms": 3149,
+      "speaker": "Suni Sorrowsmile"
+    },
+    {
+      "text": 7450332,
+      "file": "plus_expansion_unfinished_tales_voice_7450332.mp3",
+      "ms": 5783,
+      "speaker": "Arch Druid Camellia"
+    },
+    {
+      "text": 7450334,
+      "file": "plus_expansion_unfinished_tales_voice_7450334.mp3",
+      "ms": 4912,
+      "speaker": "Arch Druid Camellia"
+    },
+    {
+      "text": 7450336,
+      "file": "plus_expansion_unfinished_tales_voice_7450336.mp3",
+      "ms": 6631,
+      "speaker": "Arch Druid Camellia"
+    },
+    {
+      "text": 7450402,
+      "file": "plus_expansion_unfinished_tales_voice_7450402.mp3",
+      "ms": 16523,
+      "speaker": "Arch Druid Camellia"
+    },
+    {
+      "text": 7450403,
+      "file": "plus_expansion_unfinished_tales_voice_7450403.mp3",
+      "ms": 10562,
+      "speaker": "Headmaster Merk"
+    },
+    {
+      "text": 7450405,
+      "file": "plus_expansion_unfinished_tales_voice_7450405.mp3",
+      "ms": 6746,
+      "speaker": "Golmie Greasebeard"
+    },
+    {
+      "text": 7450407,
+      "file": "plus_expansion_unfinished_tales_voice_7450407.mp3",
+      "ms": 7510,
+      "speaker": "Golmie Greasebeard"
+    },
+    {
+      "text": 7450411,
+      "file": "plus_expansion_unfinished_tales_voice_7450411.mp3",
+      "ms": 6062,
+      "speaker": "Golmie Greasebeard"
+    },
+    {
+      "text": 7450413,
+      "file": "plus_expansion_unfinished_tales_voice_7450413.mp3",
+      "ms": 1155,
+      "speaker": "Golmie Greasebeard"
+    },
+    {
+      "text": 7450415,
+      "file": "plus_expansion_unfinished_tales_voice_7450415.mp3",
+      "ms": 6318,
+      "speaker": "Golmie Greasebeard"
+    },
+    {
+      "text": 7450418,
+      "file": "plus_expansion_unfinished_tales_voice_7450418.mp3",
+      "ms": 6050,
+      "speaker": "Headmaster Merk"
+    },
+    {
+      "text": 7450420,
+      "file": "plus_expansion_unfinished_tales_voice_7450420.mp3",
+      "ms": 7670,
+      "speaker": "Headmaster Merk"
+    },
+    {
+      "text": 7450422,
+      "file": "plus_expansion_unfinished_tales_voice_7450422.mp3",
+      "ms": 6797,
+      "speaker": "Headmaster Merk"
+    },
+    {
+      "text": 7450502,
+      "file": "plus_expansion_unfinished_tales_voice_7450502.mp3",
+      "ms": 15881,
+      "speaker": "Headmaster Merk"
+    },
+    {
+      "text": 7450503,
+      "file": "plus_expansion_unfinished_tales_voice_7450503.mp3",
+      "ms": 13695,
+      "speaker": "Dorn Geargrinder"
+    },
+    {
+      "text": 7450506,
+      "file": "plus_expansion_unfinished_tales_voice_7450506.mp3",
+      "ms": 6862,
+      "speaker": "Dorn Geargrinder"
+    },
+    {
+      "text": 7450508,
+      "file": "plus_expansion_unfinished_tales_voice_7450508.mp3",
+      "ms": 7859,
+      "speaker": "Dorn Geargrinder"
+    },
+    {
+      "text": 7450510,
+      "file": "plus_expansion_unfinished_tales_voice_7450510.mp3",
+      "ms": 3369,
+      "speaker": "Dorn Geargrinder"
+    },
+    {
+      "text": 7450512,
+      "file": "plus_expansion_unfinished_tales_voice_7450512.mp3",
+      "ms": 4549,
+      "speaker": "Dorn Geargrinder"
+    },
+    {
+      "text": 7450515,
+      "file": "plus_expansion_unfinished_tales_voice_7450515.mp3",
+      "ms": 4178,
+      "speaker": "Dorn Geargrinder"
+    },
+    {
+      "text": 7450518,
+      "file": "plus_expansion_unfinished_tales_voice_7450518.mp3",
+      "ms": 5334,
+      "speaker": "Golmie Greasebeard"
+    },
+    {
+      "text": 7450520,
+      "file": "plus_expansion_unfinished_tales_voice_7450520.mp3",
+      "ms": 4163,
+      "speaker": "Golmie Greasebeard"
+    },
+    {
+      "text": 7450523,
+      "file": "plus_expansion_unfinished_tales_voice_7450523.mp3",
+      "ms": 6329,
+      "speaker": "Dorn Geargrinder"
+    },
+    {
+      "text": 7450525,
+      "file": "plus_expansion_unfinished_tales_voice_7450525.mp3",
+      "ms": 7894,
+      "speaker": "Dorn Geargrinder"
+    },
+    {
+      "text": 7460102,
+      "file": "plus_expansion_unfinished_tales_voice_7460102.mp3",
+      "ms": 19538,
+      "speaker": "Kai"
+    },
+    {
+      "text": 7460103,
+      "file": "plus_expansion_unfinished_tales_voice_7460103.mp3",
+      "ms": 11428,
+      "speaker": "Kai"
+    },
+    {
+      "text": 7460105,
+      "file": "plus_expansion_unfinished_tales_voice_7460105.mp3",
+      "ms": 4140,
+      "speaker": "Pim Quickbroom"
+    },
+    {
+      "text": 7460107,
+      "file": "plus_expansion_unfinished_tales_voice_7460107.mp3",
+      "ms": 3942,
+      "speaker": "Pim Quickbroom"
+    },
+    {
+      "text": 7460109,
+      "file": "plus_expansion_unfinished_tales_voice_7460109.mp3",
+      "ms": 3143,
+      "speaker": "Pim Quickbroom"
+    },
+    {
+      "text": 7460112,
+      "file": "plus_expansion_unfinished_tales_voice_7460112.mp3",
+      "ms": 3554,
+      "speaker": "Pim Quickbroom"
+    },
+    {
+      "text": 7460114,
+      "file": "plus_expansion_unfinished_tales_voice_7460114.mp3",
+      "ms": 5669,
+      "speaker": "Pim Quickbroom"
+    },
+    {
+      "text": 7460118,
+      "file": "plus_expansion_unfinished_tales_voice_7460118.mp3",
+      "ms": 5037,
+      "speaker": "Pim Quickbroom"
+    },
+    {
+      "text": 7460120,
+      "file": "plus_expansion_unfinished_tales_voice_7460120.mp3",
+      "ms": 4162,
+      "speaker": "Pim Quickbroom"
+    },
+    {
+      "text": 7460123,
+      "file": "plus_expansion_unfinished_tales_voice_7460123.mp3",
+      "ms": 6362,
+      "speaker": "Kai"
+    },
+    {
+      "text": 7460202,
+      "file": "plus_expansion_unfinished_tales_voice_7460202.mp3",
+      "ms": 17132,
+      "speaker": "Kai"
+    },
+    {
+      "text": 7460203,
+      "file": "plus_expansion_unfinished_tales_voice_7460203.mp3",
+      "ms": 14525,
+      "speaker": "Kai"
+    },
+    {
+      "text": 7460205,
+      "file": "plus_expansion_unfinished_tales_voice_7460205.mp3",
+      "ms": 6585,
+      "speaker": "Ty"
+    },
+    {
+      "text": 7460207,
+      "file": "plus_expansion_unfinished_tales_voice_7460207.mp3",
+      "ms": 7331,
+      "speaker": "Ty"
+    },
+    {
+      "text": 7460209,
+      "file": "plus_expansion_unfinished_tales_voice_7460209.mp3",
+      "ms": 6731,
+      "speaker": "Ty"
+    },
+    {
+      "text": 7460212,
+      "file": "plus_expansion_unfinished_tales_voice_7460212.mp3",
+      "ms": 6756,
+      "speaker": "Ty"
+    },
+    {
+      "text": 7460214,
+      "file": "plus_expansion_unfinished_tales_voice_7460214.mp3",
+      "ms": 6858,
+      "speaker": "Ty"
+    },
+    {
+      "text": 7460217,
+      "file": "plus_expansion_unfinished_tales_voice_7460217.mp3",
+      "ms": 5836,
+      "speaker": "Sakka"
+    },
+    {
+      "text": 7460219,
+      "file": "plus_expansion_unfinished_tales_voice_7460219.mp3",
+      "ms": 4210,
+      "speaker": "Sakka"
+    },
+    {
+      "text": 7460221,
+      "file": "plus_expansion_unfinished_tales_voice_7460221.mp3",
+      "ms": 6434,
+      "speaker": "Sakka"
+    },
+    {
+      "text": 7460224,
+      "file": "plus_expansion_unfinished_tales_voice_7460224.mp3",
+      "ms": 4378,
+      "speaker": "Sakka"
+    },
+    {
+      "text": 7460226,
+      "file": "plus_expansion_unfinished_tales_voice_7460226.mp3",
+      "ms": 5898,
+      "speaker": "Sakka"
+    },
+    {
+      "text": 7460229,
+      "file": "plus_expansion_unfinished_tales_voice_7460229.mp3",
+      "ms": 4910,
+      "speaker": "Kai"
+    },
+    {
+      "text": 7460231,
+      "file": "plus_expansion_unfinished_tales_voice_7460231.mp3",
+      "ms": 8144,
+      "speaker": "Kai"
+    },
+    {
+      "text": 7460233,
+      "file": "plus_expansion_unfinished_tales_voice_7460233.mp3",
+      "ms": 8338,
+      "speaker": "Kai"
+    },
+    {
+      "text": 7460236,
+      "file": "plus_expansion_unfinished_tales_voice_7460236.mp3",
+      "ms": 7119,
+      "speaker": "Kai"
+    },
+    {
+      "text": 7460302,
+      "file": "plus_expansion_unfinished_tales_voice_7460302.mp3",
+      "ms": 16480,
+      "speaker": "Kai"
+    },
+    {
+      "text": 7460303,
+      "file": "plus_expansion_unfinished_tales_voice_7460303.mp3",
+      "ms": 11854,
+      "speaker": "Kai"
+    },
+    {
+      "text": 7460306,
+      "file": "plus_expansion_unfinished_tales_voice_7460306.mp3",
+      "ms": 4636,
+      "speaker": "Pim Quickbroom"
+    },
+    {
+      "text": 7460308,
+      "file": "plus_expansion_unfinished_tales_voice_7460308.mp3",
+      "ms": 4508,
+      "speaker": "Pim Quickbroom"
+    },
+    {
+      "text": 7460310,
+      "file": "plus_expansion_unfinished_tales_voice_7460310.mp3",
+      "ms": 2597,
+      "speaker": "Pim Quickbroom"
+    },
+    {
+      "text": 7460313,
+      "file": "plus_expansion_unfinished_tales_voice_7460313.mp3",
+      "ms": 4486,
+      "speaker": "Pim Quickbroom"
+    },
+    {
+      "text": 7460315,
+      "file": "plus_expansion_unfinished_tales_voice_7460315.mp3",
+      "ms": 1017,
+      "speaker": "Pim Quickbroom"
+    },
+    {
+      "text": 7460318,
+      "file": "plus_expansion_unfinished_tales_voice_7460318.mp3",
+      "ms": 4288,
+      "speaker": "Kai"
+    },
+    {
+      "text": 7460320,
+      "file": "plus_expansion_unfinished_tales_voice_7460320.mp3",
+      "ms": 5523,
+      "speaker": "Kai"
+    },
+    {
+      "text": 7460322,
+      "file": "plus_expansion_unfinished_tales_voice_7460322.mp3",
+      "ms": 6959,
+      "speaker": "Kai"
+    },
+    {
+      "text": 7460325,
+      "file": "plus_expansion_unfinished_tales_voice_7460325.mp3",
+      "ms": 6901,
+      "speaker": "Kai"
+    },
+    {
+      "text": 7460402,
+      "file": "plus_expansion_unfinished_tales_voice_7460402.mp3",
+      "ms": 13528,
+      "speaker": "Kai"
+    },
+    {
+      "text": 7460403,
+      "file": "plus_expansion_unfinished_tales_voice_7460403.mp3",
+      "ms": 8841,
+      "speaker": "Kai"
+    },
+    {
+      "text": 7460406,
+      "file": "plus_expansion_unfinished_tales_voice_7460406.mp3",
+      "ms": 5793,
+      "speaker": "Pim Quickbroom"
+    },
+    {
+      "text": 7460408,
+      "file": "plus_expansion_unfinished_tales_voice_7460408.mp3",
+      "ms": 3839,
+      "speaker": "Pim Quickbroom"
+    },
+    {
+      "text": 7460410,
+      "file": "plus_expansion_unfinished_tales_voice_7460410.mp3",
+      "ms": 4178,
+      "speaker": "Pim Quickbroom"
+    },
+    {
+      "text": 7460413,
+      "file": "plus_expansion_unfinished_tales_voice_7460413.mp3",
+      "ms": 4442,
+      "speaker": "Pim Quickbroom"
+    },
+    {
+      "text": 7460415,
+      "file": "plus_expansion_unfinished_tales_voice_7460415.mp3",
+      "ms": 5200,
+      "speaker": "Pim Quickbroom"
+    },
+    {
+      "text": 7460419,
+      "file": "plus_expansion_unfinished_tales_voice_7460419.mp3",
+      "ms": 5651,
+      "speaker": "Kai"
+    },
+    {
+      "text": 7460421,
+      "file": "plus_expansion_unfinished_tales_voice_7460421.mp3",
+      "ms": 5838,
+      "speaker": "Kai"
+    },
+    {
+      "text": 7460423,
+      "file": "plus_expansion_unfinished_tales_voice_7460423.mp3",
+      "ms": 5996,
+      "speaker": "Kai"
+    },
+    {
+      "text": 7460426,
+      "file": "plus_expansion_unfinished_tales_voice_7460426.mp3",
+      "ms": 7258,
+      "speaker": "Kai"
+    },
+    {
+      "text": 7460428,
+      "file": "plus_expansion_unfinished_tales_voice_7460428.mp3",
+      "ms": 8772,
+      "speaker": "Kai"
+    },
+    {
+      "text": 7470102,
+      "file": "plus_expansion_unfinished_tales_voice_7470102.mp3",
+      "ms": 16545,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470103,
+      "file": "plus_expansion_unfinished_tales_voice_7470103.mp3",
+      "ms": 5500,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470105,
+      "file": "plus_expansion_unfinished_tales_voice_7470105.mp3",
+      "ms": 6590,
+      "speaker": "Lorna"
+    },
+    {
+      "text": 7470107,
+      "file": "plus_expansion_unfinished_tales_voice_7470107.mp3",
+      "ms": 7788,
+      "speaker": "Lorna"
+    },
+    {
+      "text": 7470109,
+      "file": "plus_expansion_unfinished_tales_voice_7470109.mp3",
+      "ms": 4918,
+      "speaker": "Lorna"
+    },
+    {
+      "text": 7470112,
+      "file": "plus_expansion_unfinished_tales_voice_7470112.mp3",
+      "ms": 6064,
+      "speaker": "Lorna"
+    },
+    {
+      "text": 7470115,
+      "file": "plus_expansion_unfinished_tales_voice_7470115.mp3",
+      "ms": 5095,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470117,
+      "file": "plus_expansion_unfinished_tales_voice_7470117.mp3",
+      "ms": 6543,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470119,
+      "file": "plus_expansion_unfinished_tales_voice_7470119.mp3",
+      "ms": 2346,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470122,
+      "file": "plus_expansion_unfinished_tales_voice_7470122.mp3",
+      "ms": 3587,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470124,
+      "file": "plus_expansion_unfinished_tales_voice_7470124.mp3",
+      "ms": 6452,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470202,
+      "file": "plus_expansion_unfinished_tales_voice_7470202.mp3",
+      "ms": 13563,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470203,
+      "file": "plus_expansion_unfinished_tales_voice_7470203.mp3",
+      "ms": 8787,
+      "speaker": "Tori"
+    },
+    {
+      "text": 7470205,
+      "file": "plus_expansion_unfinished_tales_voice_7470205.mp3",
+      "ms": 5845,
+      "speaker": "Tori"
+    },
+    {
+      "text": 7470207,
+      "file": "plus_expansion_unfinished_tales_voice_7470207.mp3",
+      "ms": 7254,
+      "speaker": "Tori"
+    },
+    {
+      "text": 7470209,
+      "file": "plus_expansion_unfinished_tales_voice_7470209.mp3",
+      "ms": 5991,
+      "speaker": "Tori"
+    },
+    {
+      "text": 7470213,
+      "file": "plus_expansion_unfinished_tales_voice_7470213.mp3",
+      "ms": 5252,
+      "speaker": "Tori"
+    },
+    {
+      "text": 7470215,
+      "file": "plus_expansion_unfinished_tales_voice_7470215.mp3",
+      "ms": 7891,
+      "speaker": "Tori"
+    },
+    {
+      "text": 7470217,
+      "file": "plus_expansion_unfinished_tales_voice_7470217.mp3",
+      "ms": 5911,
+      "speaker": "Tori"
+    },
+    {
+      "text": 7470219,
+      "file": "plus_expansion_unfinished_tales_voice_7470219.mp3",
+      "ms": 5701,
+      "speaker": "Tori"
+    },
+    {
+      "text": 7470222,
+      "file": "plus_expansion_unfinished_tales_voice_7470222.mp3",
+      "ms": 5596,
+      "speaker": "Tori"
+    },
+    {
+      "text": 7470302,
+      "file": "plus_expansion_unfinished_tales_voice_7470302.mp3",
+      "ms": 7936,
+      "speaker": "Tori"
+    },
+    {
+      "text": 7470303,
+      "file": "plus_expansion_unfinished_tales_voice_7470303.mp3",
+      "ms": 7117,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470305,
+      "file": "plus_expansion_unfinished_tales_voice_7470305.mp3",
+      "ms": 6947,
+      "speaker": "Feldman"
+    },
+    {
+      "text": 7470307,
+      "file": "plus_expansion_unfinished_tales_voice_7470307.mp3",
+      "ms": 7049,
+      "speaker": "Feldman"
+    },
+    {
+      "text": 7470309,
+      "file": "plus_expansion_unfinished_tales_voice_7470309.mp3",
+      "ms": 8094,
+      "speaker": "Feldman"
+    },
+    {
+      "text": 7470311,
+      "file": "plus_expansion_unfinished_tales_voice_7470311.mp3",
+      "ms": 4959,
+      "speaker": "Feldman"
+    },
+    {
+      "text": 7470314,
+      "file": "plus_expansion_unfinished_tales_voice_7470314.mp3",
+      "ms": 4103,
+      "speaker": "Feldman"
+    },
+    {
+      "text": 7470316,
+      "file": "plus_expansion_unfinished_tales_voice_7470316.mp3",
+      "ms": 6872,
+      "speaker": "Feldman"
+    },
+    {
+      "text": 7470318,
+      "file": "plus_expansion_unfinished_tales_voice_7470318.mp3",
+      "ms": 6808,
+      "speaker": "Feldman"
+    },
+    {
+      "text": 7470321,
+      "file": "plus_expansion_unfinished_tales_voice_7470321.mp3",
+      "ms": 4457,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470323,
+      "file": "plus_expansion_unfinished_tales_voice_7470323.mp3",
+      "ms": 6410,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470325,
+      "file": "plus_expansion_unfinished_tales_voice_7470325.mp3",
+      "ms": 4879,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470328,
+      "file": "plus_expansion_unfinished_tales_voice_7470328.mp3",
+      "ms": 4493,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470402,
+      "file": "plus_expansion_unfinished_tales_voice_7470402.mp3",
+      "ms": 14475,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470403,
+      "file": "plus_expansion_unfinished_tales_voice_7470403.mp3",
+      "ms": 14042,
+      "speaker": "Darkthorne"
+    },
+    {
+      "text": 7470405,
+      "file": "plus_expansion_unfinished_tales_voice_7470405.mp3",
+      "ms": 4550,
+      "speaker": "Flitter"
+    },
+    {
+      "text": 7470407,
+      "file": "plus_expansion_unfinished_tales_voice_7470407.mp3",
+      "ms": 5506,
+      "speaker": "Flitter"
+    },
+    {
+      "text": 7470409,
+      "file": "plus_expansion_unfinished_tales_voice_7470409.mp3",
+      "ms": 3262,
+      "speaker": "Flitter"
+    },
+    {
+      "text": 7470412,
+      "file": "plus_expansion_unfinished_tales_voice_7470412.mp3",
+      "ms": 6059,
+      "speaker": "Flitter"
+    },
+    {
+      "text": 7470414,
+      "file": "plus_expansion_unfinished_tales_voice_7470414.mp3",
+      "ms": 5747,
+      "speaker": "Flitter"
+    },
+    {
+      "text": 7470417,
+      "file": "plus_expansion_unfinished_tales_voice_7470417.mp3",
+      "ms": 10080,
+      "speaker": "Spinnerette"
+    },
+    {
+      "text": 7470419,
+      "file": "plus_expansion_unfinished_tales_voice_7470419.mp3",
+      "ms": 10697,
+      "speaker": "Spinnerette"
+    },
+    {
+      "text": 7470421,
+      "file": "plus_expansion_unfinished_tales_voice_7470421.mp3",
+      "ms": 9041,
+      "speaker": "Spinnerette"
+    },
+    {
+      "text": 7470424,
+      "file": "plus_expansion_unfinished_tales_voice_7470424.mp3",
+      "ms": 4605,
+      "speaker": "Darkthorne"
+    },
+    {
+      "text": 7470426,
+      "file": "plus_expansion_unfinished_tales_voice_7470426.mp3",
+      "ms": 2612,
+      "speaker": "Darkthorne"
+    },
+    {
+      "text": 7470428,
+      "file": "plus_expansion_unfinished_tales_voice_7470428.mp3",
+      "ms": 6342,
+      "speaker": "Darkthorne"
+    },
+    {
+      "text": 7470431,
+      "file": "plus_expansion_unfinished_tales_voice_7470431.mp3",
+      "ms": 2448,
+      "speaker": "Darkthorne"
+    },
+    {
+      "text": 7470502,
+      "file": "plus_expansion_unfinished_tales_voice_7470502.mp3",
+      "ms": 13804,
+      "speaker": "Darkthorne"
+    },
+    {
+      "text": 7470503,
+      "file": "plus_expansion_unfinished_tales_voice_7470503.mp3",
+      "ms": 14501,
+      "speaker": "Darkthorne"
+    },
+    {
+      "text": 7470506,
+      "file": "plus_expansion_unfinished_tales_voice_7470506.mp3",
+      "ms": 5638,
+      "speaker": "Darkthorne"
+    },
+    {
+      "text": 7470508,
+      "file": "plus_expansion_unfinished_tales_voice_7470508.mp3",
+      "ms": 8282,
+      "speaker": "Darkthorne"
+    },
+    {
+      "text": 7470510,
+      "file": "plus_expansion_unfinished_tales_voice_7470510.mp3",
+      "ms": 3503,
+      "speaker": "Darkthorne"
+    },
+    {
+      "text": 7470513,
+      "file": "plus_expansion_unfinished_tales_voice_7470513.mp3",
+      "ms": 6335,
+      "speaker": "Darkthorne"
+    },
+    {
+      "text": 7470515,
+      "file": "plus_expansion_unfinished_tales_voice_7470515.mp3",
+      "ms": 10280,
+      "speaker": "Darkthorne"
+    },
+    {
+      "text": 7470519,
+      "file": "plus_expansion_unfinished_tales_voice_7470519.mp3",
+      "ms": 5898,
+      "speaker": "Darkthorne"
+    },
+    {
+      "text": 7470521,
+      "file": "plus_expansion_unfinished_tales_voice_7470521.mp3",
+      "ms": 6785,
+      "speaker": "Darkthorne"
+    },
+    {
+      "text": 7470602,
+      "file": "plus_expansion_unfinished_tales_voice_7470602.mp3",
+      "ms": 15407,
+      "speaker": "Darkthorne"
+    },
+    {
+      "text": 7470603,
+      "file": "plus_expansion_unfinished_tales_voice_7470603.mp3",
+      "ms": 5969,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470605,
+      "file": "plus_expansion_unfinished_tales_voice_7470605.mp3",
+      "ms": 6876,
+      "speaker": "Captain Chugug"
+    },
+    {
+      "text": 7470607,
+      "file": "plus_expansion_unfinished_tales_voice_7470607.mp3",
+      "ms": 7396,
+      "speaker": "Captain Chugug"
+    },
+    {
+      "text": 7470609,
+      "file": "plus_expansion_unfinished_tales_voice_7470609.mp3",
+      "ms": 6713,
+      "speaker": "Captain Chugug"
+    },
+    {
+      "text": 7470612,
+      "file": "plus_expansion_unfinished_tales_voice_7470612.mp3",
+      "ms": 6826,
+      "speaker": "Spinnerette"
+    },
+    {
+      "text": 7470614,
+      "file": "plus_expansion_unfinished_tales_voice_7470614.mp3",
+      "ms": 11765,
+      "speaker": "Spinnerette"
+    },
+    {
+      "text": 7470617,
+      "file": "plus_expansion_unfinished_tales_voice_7470617.mp3",
+      "ms": 4404,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470619,
+      "file": "plus_expansion_unfinished_tales_voice_7470619.mp3",
+      "ms": 2506,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470622,
+      "file": "plus_expansion_unfinished_tales_voice_7470622.mp3",
+      "ms": 4063,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470624,
+      "file": "plus_expansion_unfinished_tales_voice_7470624.mp3",
+      "ms": 5119,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470626,
+      "file": "plus_expansion_unfinished_tales_voice_7470626.mp3",
+      "ms": 3758,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470702,
+      "file": "plus_expansion_unfinished_tales_voice_7470702.mp3",
+      "ms": 12110,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470703,
+      "file": "plus_expansion_unfinished_tales_voice_7470703.mp3",
+      "ms": 18717,
+      "speaker": "Spinnerette"
+    },
+    {
+      "text": 7470706,
+      "file": "plus_expansion_unfinished_tales_voice_7470706.mp3",
+      "ms": 5193,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470708,
+      "file": "plus_expansion_unfinished_tales_voice_7470708.mp3",
+      "ms": 3884,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470711,
+      "file": "plus_expansion_unfinished_tales_voice_7470711.mp3",
+      "ms": 4533,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470713,
+      "file": "plus_expansion_unfinished_tales_voice_7470713.mp3",
+      "ms": 5858,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470715,
+      "file": "plus_expansion_unfinished_tales_voice_7470715.mp3",
+      "ms": 4606,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470717,
+      "file": "plus_expansion_unfinished_tales_voice_7470717.mp3",
+      "ms": 8409,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470720,
+      "file": "plus_expansion_unfinished_tales_voice_7470720.mp3",
+      "ms": 3354,
+      "speaker": "Spinnerette"
+    },
+    {
+      "text": 7470722,
+      "file": "plus_expansion_unfinished_tales_voice_7470722.mp3",
+      "ms": 10034,
+      "speaker": "Spinnerette"
+    },
+    {
+      "text": 7470724,
+      "file": "plus_expansion_unfinished_tales_voice_7470724.mp3",
+      "ms": 6071,
+      "speaker": "Spinnerette"
+    },
+    {
+      "text": 7470726,
+      "file": "plus_expansion_unfinished_tales_voice_7470726.mp3",
+      "ms": 5198,
+      "speaker": "Spinnerette"
+    },
+    {
+      "text": 7470729,
+      "file": "plus_expansion_unfinished_tales_voice_7470729.mp3",
+      "ms": 5471,
+      "speaker": "Spinnerette"
+    },
+    {
+      "text": 7470802,
+      "file": "plus_expansion_unfinished_tales_voice_7470802.mp3",
+      "ms": 21506,
+      "speaker": "Spinnerette"
+    },
+    {
+      "text": 7470803,
+      "file": "plus_expansion_unfinished_tales_voice_7470803.mp3",
+      "ms": 7420,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470806,
+      "file": "plus_expansion_unfinished_tales_voice_7470806.mp3",
+      "ms": 8612,
+      "speaker": "Spinnerette"
+    },
+    {
+      "text": 7470808,
+      "file": "plus_expansion_unfinished_tales_voice_7470808.mp3",
+      "ms": 9286,
+      "speaker": "Spinnerette"
+    },
+    {
+      "text": 7470811,
+      "file": "plus_expansion_unfinished_tales_voice_7470811.mp3",
+      "ms": 6537,
+      "speaker": "Darkthorne"
+    },
+    {
+      "text": 7470813,
+      "file": "plus_expansion_unfinished_tales_voice_7470813.mp3",
+      "ms": 3818,
+      "speaker": "Darkthorne"
+    },
+    {
+      "text": 7470815,
+      "file": "plus_expansion_unfinished_tales_voice_7470815.mp3",
+      "ms": 6165,
+      "speaker": "Darkthorne"
+    },
+    {
+      "text": 7470818,
+      "file": "plus_expansion_unfinished_tales_voice_7470818.mp3",
+      "ms": 5819,
+      "speaker": "Darkthorne"
+    },
+    {
+      "text": 7470820,
+      "file": "plus_expansion_unfinished_tales_voice_7470820.mp3",
+      "ms": 6701,
+      "speaker": "Darkthorne"
+    },
+    {
+      "text": 7470823,
+      "file": "plus_expansion_unfinished_tales_voice_7470823.mp3",
+      "ms": 8248,
+      "speaker": "Spinnerette"
+    },
+    {
+      "text": 7470825,
+      "file": "plus_expansion_unfinished_tales_voice_7470825.mp3",
+      "ms": 9346,
+      "speaker": "Spinnerette"
+    },
+    {
+      "text": 7470828,
+      "file": "plus_expansion_unfinished_tales_voice_7470828.mp3",
+      "ms": 4229,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470830,
+      "file": "plus_expansion_unfinished_tales_voice_7470830.mp3",
+      "ms": 5546,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7470832,
+      "file": "plus_expansion_unfinished_tales_voice_7470832.mp3",
+      "ms": 5836,
+      "speaker": "Queen Valerian"
+    },
+    {
+      "text": 7480001,
+      "file": "plus_expansion_unfinished_tales_voice_7480001.mp3",
+      "ms": 3781,
+      "speaker": "The Story So Far"
+    },
+    {
+      "text": 7480003,
+      "file": "plus_expansion_unfinished_tales_voice_7480003.mp3",
+      "ms": 24748,
+      "speaker": "The Story So Far"
+    },
+    {
+      "text": 7480005,
+      "file": "plus_expansion_unfinished_tales_voice_7480005.mp3",
+      "ms": 16798,
+      "speaker": "The Story So Far"
+    },
+    {
+      "text": 7480007,
+      "file": "plus_expansion_unfinished_tales_voice_7480007.mp3",
+      "ms": 16548,
+      "speaker": "The Story So Far"
+    },
+    {
+      "text": 7480009,
+      "file": "plus_expansion_unfinished_tales_voice_7480009.mp3",
+      "ms": 21591,
+      "speaker": "The Story So Far"
+    },
+    {
+      "text": 7480011,
+      "file": "plus_expansion_unfinished_tales_voice_7480011.mp3",
+      "ms": 4793,
+      "speaker": "Nana Yarnwell"
+    },
+    {
+      "text": 7480013,
+      "file": "plus_expansion_unfinished_tales_voice_7480013.mp3",
+      "ms": 25010,
+      "speaker": "Nana Yarnwell"
+    },
+    {
+      "text": 7480015,
+      "file": "plus_expansion_unfinished_tales_voice_7480015.mp3",
+      "ms": 17597,
+      "speaker": "Nana Yarnwell"
+    },
+    {
+      "text": 7480017,
+      "file": "plus_expansion_unfinished_tales_voice_7480017.mp3",
+      "ms": 28754,
+      "speaker": "Nana Yarnwell"
+    },
+    {
+      "text": 7480019,
+      "file": "plus_expansion_unfinished_tales_voice_7480019.mp3",
+      "ms": 29288,
+      "speaker": "Nana Yarnwell"
+    },
+    {
+      "text": 7480401,
+      "file": "plus_expansion_unfinished_tales_voice_7480401.mp3",
+      "ms": 7815,
+      "speaker": "Moggalug"
+    },
+    {
+      "text": 7480403,
+      "file": "plus_expansion_unfinished_tales_voice_7480403.mp3",
+      "ms": 5969,
+      "speaker": "Pipperwug"
+    },
+    {
+      "text": 7480405,
+      "file": "plus_expansion_unfinished_tales_voice_7480405.mp3",
+      "ms": 6030,
+      "speaker": "Old Barrumbug"
+    },
+    {
+      "text": 7481602,
+      "file": "plus_expansion_unfinished_tales_voice_7481602.mp3",
+      "ms": 2548,
+      "speaker": "Man Without a Name"
+    },
+    {
+      "text": 7481604,
+      "file": "plus_expansion_unfinished_tales_voice_7481604.mp3",
+      "ms": 3425,
+      "speaker": "Brenden Caliburn"
+    },
+    {
+      "text": 7481605,
+      "file": "plus_expansion_unfinished_tales_voice_7481605.mp3",
+      "ms": 1408,
+      "speaker": "Brenden Caliburn"
+    },
+    {
+      "text": 7481607,
+      "file": "plus_expansion_unfinished_tales_voice_7481607.mp3",
+      "ms": 3638,
+      "speaker": "Lukov"
+    },
+    {
+      "text": 7482002,
+      "file": "plus_expansion_unfinished_tales_voice_7482002.mp3",
+      "ms": 2043,
+      "speaker": "Dorn Geargrinder"
+    },
+    {
+      "text": 7482403,
+      "file": "plus_expansion_unfinished_tales_voice_7482403.mp3",
+      "ms": 4447,
+      "speaker": "Pim Quickbroom"
+    }
+  ]
+}

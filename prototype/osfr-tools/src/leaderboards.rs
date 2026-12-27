@@ -1,8 +1,9 @@
 //! Best scores and times of this server's players, for the High Scores page of a minigame's start
 //! screen. The page is no game packet: the client fetches `GameLeaderBoardUrl` with a query and
-//! reads an XML answer (`00b85e80`, `00b86720`, `00b86390`). It asks for the board number of the
-//! game's `MiniGameData.txt` row, and for the game's own number where that row has none
-//! (`00c468c0`), so a board's number here is always the number the game is played under.
+//! reads an XML answer (`00b85e80`, `00b86720`, `00b86390`). It asks for the number our
+//! start message (39/16 or 41/114) names, unless that number's `MiniGameData.txt` row has a board
+//! of its own (`00c468c0`). Only rows 715 to 725 have one, and nothing here starts those. So the
+//! start message has to name the number the result is kept under, in a race as well.
 //!
 //! Only what the server measured itself gets here (`gameplay/minigame_credit.rs`). (R) A won run, or
 //! any finished race, counts, the best one of each player; equal values share a rank; a board never starts over.

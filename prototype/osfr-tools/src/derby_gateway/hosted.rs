@@ -540,6 +540,16 @@ impl DerbyGateway {
         self.hosting.offered = true;
     }
 
+    /// The seat went while the arena loaded: the start records stay unsent, so there is no game
+    /// on the client to take away.
+    pub(super) fn start_lost_in_load(&mut self) -> bool {
+        let lost = self.hosted_lost();
+        if lost {
+            self.hosting.offered = false;
+        }
+        lost
+    }
+
     /// 39/19 for the match this driver lost their seat in; none when they were never offered it.
     pub fn lost_packet(&self) -> Option<Vec<u8>> {
         let service = self.service.as_ref().filter(|_| self.hosting.offered)?;

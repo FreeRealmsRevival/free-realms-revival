@@ -250,7 +250,7 @@ impl Bot {
                 self.heading = 0.0;
                 self.stepped_ms = None;
                 self.down = Some(Down::Refloating(now_ms.saturating_add(WHIRLPOOL_HOLD_MS)));
-                vec![reset_ship(self.guid, home, 0.0)]
+                battle::respawn(self.guid, self.hull.health(&self.ship), home).to_vec()
             }
             Some(Down::Refloating(until)) if until <= now_ms => {
                 self.down = None;

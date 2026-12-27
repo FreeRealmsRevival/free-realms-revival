@@ -32,7 +32,7 @@ There are no dates here, because we don't want to promise something we can't kee
 | Racing Tutorial and Advanced Racing Tutorial | Closed. | Planned. We thought their tracks were lost, but two old videos show them: Frost Ridge and Tangletrack. |
 | Pet Trainer job | Not there. The original game removed it on December 14, 2009. | Planned: we're bringing it back. Its quests and tricks are still in the game's files. How many points and coins you earn will be (R). |
 | Tower Defense | It has 44 games. We've recorded a win in only 10 of them, and 17 quests need one of the others. | Being built. |
-| Achievements | You can't earn about 50 of the 331 yet, so the game doesn't show them. | Being built. |
+| Achievements | You can't earn 61 of the 331 yet, so the game doesn't show them. 30 are about the card game, and our server can't count what they ask for. Five belong to the Pet Trainer job. The other 26 wait for quests, battles and other things that aren't in the game yet. | Being built. |
 | Quests | 1,195 of 1,296 are switched on. See [the quests that are off](#the-quests-that-are-off). | Being built. |
 | "Tides of Change" (Seaside) and "A Brewing Darkness" (Wugachug) | Off. | Built, and tested by a program. We still have to see them in the game. |
 | Pet items | You can't find 143 of them anywhere. | Being built. |
@@ -45,6 +45,8 @@ There are no dates here, because we don't want to promise something we can't kee
 | Balance of battles | In our simulator, a hero alone lost 29 battles and ran out of time in 10. We've made some easier since then. | Being built. |
 | Battle effects | A few never go away, such as the glow next to Brienne in "This Glade is Ours!". Some attacks don't show an effect on the enemies they hit. | Being built. |
 | "Take Me There" | Sometimes it only turns your character. Press it again. | Being built. |
+| Quest arrow after a challenge | Once you start a challenge out in the world, the quest arrow, the dots on the ground and "Take Me There" can stay away until you restart the game. | Being repaired. |
+| Lots of furniture | If one character has about 1,300 pieces placed, counting all its lots, its save is full. The server then disconnects you when you place another piece or get a new item. What's already saved is safe. To fix it, log in again and pick up some pieces. We've only seen this with a test program, so the number is approximate. | Being repaired. |
 | Your journal | With 100 open quests, you don't get new ones until you finish one or give one up. That's our own limit, not the original's. | Being built. |
 | Playing with friends | Small problems. For example, when the host quits, nobody tells you, and leaving a card duel makes the other player wait three minutes. | Being built. |
 | Joining a friend by address | You have to type numbers, such as 203.0.113.5. A name such as friend.example.org doesn't work. | Being built. |
@@ -58,7 +60,7 @@ There are no dates here, because we don't want to promise something we can't kee
 | What | Today | What's next |
 |---|---|---|
 | Playing with real people | AI agents and test programs did most of our testing. Groups, trades and card duels need real evenings with real friends. | Needs players. |
-| Windows | We've only tried test builds made shortly before 0.7 was finished. As far as we know, nobody has entered the world on Windows with a finished 0.7 version yet. | We'll test 0.7.4 there. Reports help, too. |
+| Windows | A test program played 0.7.4 on one PC, in an installation that was already there. It entered the world with an old and a new character, took a quest, won a challenge, and found its progress again after a restart. We haven't tried the installer or a fresh installation of a finished 0.7 version there. | Needs players. |
 | Linux | Experimental. We haven't heard from anyone who's played on it. | Needs players. |
 | Macs with an Intel chip | We don't have one, so we don't know if it works. | Needs players. |
 | Rented servers | We've only tried hosting on computers at home, not with any of the companies in our guide. | Needs someone who rents one. |

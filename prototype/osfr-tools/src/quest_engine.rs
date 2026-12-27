@@ -4789,6 +4789,15 @@ impl QuestEngine {
             .collect()
     }
 
+    /// The same goals, but only of the quests that `npc_id` gives.
+    pub fn open_minigame_ids_given_by(&self, npc_id: u64) -> Vec<u32> {
+        self.state.quests.keys()
+            .filter(|&&id| self.giver_npc_id(id) == Some(npc_id))
+            .flat_map(|&id| self.current_objectives(id))
+            .flat_map(|objective| objective.kind.minigames())
+            .collect()
+    }
+
     fn field_objectives_enabled(&self, quest_id: u32) -> bool {
         // At login the calendar is known before the first tick cleans the journal.
         self.is_enabled(quest_id) && !self.event_closed(quest_id)

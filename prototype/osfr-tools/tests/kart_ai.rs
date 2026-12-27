@@ -853,3 +853,22 @@ fn a_rival_rows_claim_says_whether_the_rival_was_beaten() {
     assert!(fast.result().meets(&any_place));
     assert!(!slow.result().meets(&any_place), "behind Verve McNichols the goal stays open");
 }
+
+/// Every start message of a race names the race's own row: the start screen asks for the High
+/// Scores of that number, and the time is kept under it. The later messages all said 28.
+#[test]
+fn every_start_message_names_the_race_it_starts() {
+    for row in shipped().minigame_ids() {
+        let mut kart = shipped();
+        kart.choose_row(&[], Some(row));
+        let mut sent = kart.begin(&character()).unwrap().0;
+        sent.extend(kart.initialize().unwrap());
+        sent.retain(|frame| frame.starts_with(&[41, 0, 114, 0]));
+        assert_eq!(sent.len(), 3, "row {row}");
+        for (index, frame) in sent.iter().enumerate() {
+            // After MiniGameInfo's five flags, its empty string, the word 1 and the byte 1.
+            assert_eq!(frame[354..368], [1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1], "row {row}, message {index}");
+            assert_eq!(u32_at(frame, 368), row, "message {index}");
+        }
+    }
+}

@@ -89,6 +89,12 @@ computer paints slightly other pictures (a Windows PC did, for 38 files of 0.6.0
 `packs.py --check` also works without the pictures and names the packs whose pictures it did not check. So "Packaging checks" cannot see a
 picture list that is newer than `packs.json`; `sign_release.py` does, and refuses.
 
+**Spoken lines** are not in Git either, because a changed sound would stay in the history for ever. `packs/VOICES-SHA256SUMS` lists them, and
+both tools take them from `packs/build/voices/<pack>/client`, so they travel with the copy of `packs/build`. **No program here makes them again:**
+keep that folder. If it is lost, take the sounds from the pack's zip on the release that has this version: unpack `client/*.mp3` there. A
+pack whose text changed after its voice was made is refused. Then the line needs a new recording, or its row, its hash in
+`source/voice_texts.json` and its line in the list go.
+
 ## Cut a release
 
 1. Set the new version in `launcher/Cargo.toml` and in `launcher/Cargo.lock` (the `osfr-launcher` entry), commit,

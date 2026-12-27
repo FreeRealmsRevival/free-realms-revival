@@ -14,6 +14,11 @@ static NEXT_RUN: AtomicI32 = AtomicI32::new(63_000_001);
 
 /// (R) The line a player reads when the match went on before they pressed Go.
 pub const PIRATES_SEAT_LOST: &str = "The match started without you.";
+/// The least boarding time an offer needs (R, tunable). An offer whose removal follows at once
+/// leaves the client half in the game: its map stays black, and the first window it closes puts
+/// it in the game's screen, where J does nothing (native 2026-12-27). An offer that stood for
+/// some seconds is taken away cleanly.
+const OFFER_MARGIN_MS: u64 = 5_000;
 /// (R) The line a player reads on joining the line for a match.
 pub const PIRATES_QUEUED: &str = "You're in line for Pirate's Plunder.";
 
@@ -368,9 +373,22 @@ impl Gameplay {
         Ok(())
     }
 
-    /// After the arena loads: the offer, once. Go sends the start packets.
-    pub(super) fn pirates_arena_loaded(&mut self) -> Option<Vec<Vec<u8>>> {
-        self.pirates.as_mut()?.offer.take()
+    /// After the arena loads: the offer, once. Go sends the start packets. A player who loaded
+    /// past the boarding time, or to its last moments, hears why instead, and
+    /// `supervise_pirates` takes them home when the match counts its players.
+    pub(super) fn pirates_arena_loaded(&mut self, now_ms: u64) -> Option<Vec<Vec<u8>>> {
+        let arena = self.pirates.as_mut()?;
+        let offer = arena.offer.take()?;
+        let me = arena.me();
+        let late = arena.fleet.as_ref().is_none_or(|fleet| {
+            fleet.exiting(me).is_some()
+                || fleet.game.boarding_left(now_ms).is_some_and(|left| left < OFFER_MARGIN_MS)
+        });
+        if late {
+            arena.told_exit = true;
+            return Some(vec![chat::system(PIRATES_SEAT_LOST)]);
+        }
+        Some(offer)
     }
 
     /// Go starts this player's part of the match; the X or a cancel leaves it, a quit in play
@@ -392,7 +410,7 @@ impl Gameplay {
         let me = arena.me();
         let exiting = arena.fleet.as_ref().is_none_or(|fleet| fleet.exiting(me).is_some());
         if inner.starts_with(&[39, 0, 5]) {
-            if exiting || !arena.waiting_go || arena.fleet.as_ref().is_none_or(|fleet| {
+            if exiting || arena.told_exit || !arena.waiting_go || arena.fleet.as_ref().is_none_or(|fleet| {
                 fleet.game.state() != ship_combat::WAITING_FOR_CLIENTS
             }) {
                 return Ok(out);
@@ -659,7 +677,7 @@ impl Gameplay {
             arena.told_exit = true;
             if arena.waiting_go {
                 // The match went on without this player: the offer closes, and home.
-                out.replies.push(crate::minigame::state_remove_packet(arena.run_id, arena.game_id));
+                out.replies.extend(crate::minigame::unstarted_end_packets(arena.run_id, arena.game_id));
                 out.replies.push(chat::system(PIRATES_SEAT_LOST));
             } else {
                 out.replies.push(ship_combat::game_state(ship_combat::EXITING));
@@ -779,7 +797,11 @@ impl Gameplay {
             // The World no longer has the match: home, as from a quit.
             let back = arena.return_to.clone();
             out.replies.push(crate::kart_gateway::player_status(back.guid, ship_combat::STATUS_NORMAL));
-            out.replies.push(crate::minigame::state_remove_packet(arena.run_id, arena.game_id));
+            if arena.waiting_go && !arena.told_exit {
+                out.replies.extend(crate::minigame::unstarted_end_packets(arena.run_id, arena.game_id));
+            } else if !arena.waiting_go {
+                out.replies.push(crate::minigame::state_remove_packet(arena.run_id, arena.game_id));
+            }
             out.scene_zoning = Some(self.world_zoning(&back)?);
             out.changed = true;
             self.pirates = None;
@@ -809,7 +831,7 @@ impl Gameplay {
         let mut guns = None;
         if !arena.waiting_go && fleet.exiting(me).is_none() {
             if let Some(place) = place.filter(|_| playing) {
-                told.extend(fleet.plunder.refloat(me, now_ms, place, &content));
+                told.extend(fleet.plunder.refloat(me, now_ms, place, &content).into_iter().flatten());
                 told.extend(fleet.plunder.release(me, now_ms));
             }
             if flying {
