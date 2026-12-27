@@ -300,9 +300,14 @@ impl Gameplay {
         Ok(())
     }
 
-    /// What the journal's sticker page shows as done.
+    /// What the journal shows as done: its stickers and its chapters. The chapters' rows are in
+    /// `startup/snapshot.json`, `hub_quests`: 57 of the original's 58, each with our quest of the
+    /// same chapter, place and text (R; only 2513, Hero's Journal, is proven). Left out is 2538,
+    /// The Way of the Wilds: ours can be skipped, and the page would then wait for it for ever.
     pub(crate) fn finished_quests_packet(&self) -> Option<Vec<u8>> {
-        Some(self.npc_quests.as_ref()?.finished_quests_packet())
+        let stages = self.opening.iter().flat_map(|opening| &opening.state().stages);
+        let opening = stages.filter(|(_, progress)| progress.completed).map(|(id, _)| *id);
+        Some(self.npc_quests.as_ref()?.finished_quests_packet(opening))
     }
 
     fn sync_quest_actors(&mut self) -> bool {
