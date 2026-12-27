@@ -73,6 +73,7 @@ fn story_packs_play_from_the_first_offer_to_the_last_payment() {
         start(FIGHTS, true, &[]);
         start(HELPERS, true, &[]);
         start(LEVEL, true, &[]);
+        start(SAVED, true, &[]);
         if *pack == TALES {
             start(HOLDS, true, &[]);
         }
@@ -232,6 +233,57 @@ fn the_second_hold_on_lukov_lasts_its_full_time() {
     println!("battle {FIGHT}: held at {first} and {second}, hurt again at {freed}");
     let lasted = freed - second;
     assert!((hum("held_grip_again")..hum("held_grip_again") + 3_000).contains(&lasted), "the second hold lasted {lasted} ms");
+}
+
+const SAVED: &str = "packs::a_battle_left_in_a_save_begins_again_whole";
+
+/// Who logs out in a battle and comes back after an update stands where it began, and enters it anew: nobody who
+/// was beaten or hurt in the save is missing, dead or wounded in the new battle.
+#[test]
+#[ignore = "started by the test above, on a world with a pack"]
+fn a_battle_left_in_a_save_begins_again_whole() {
+    use osfr_tools::encounter::EncounterEngine;
+    for fight in fights_of_the_pack() {
+        let id = fight["id"].as_u64().unwrap() as u32;
+        let home = character_at_for(CHARACTER, 0, [-1300.0, -14.9, 337.0]);
+        let mut engine = battle_engine();
+        engine.set_player_guid(CHARACTER);
+        engine.set_player_job(43, 20);
+        engine.toggle_god();
+        engine.begin(id, home.clone(), 43).unwrap();
+        engine.on_zone_ready(43, 1_000).unwrap();
+        engine.set_consumable_buff(1_000, 0, u64::MAX);
+        let whole = |engine: &EncounterEngine| engine.state().active.as_ref().unwrap().enemies.iter().map(|foe| foe.health).collect::<Vec<_>>();
+        let at_first = whole(&engine);
+        let boss = engine.fight_run().unwrap().definition().roster.iter().position(|slot| slot.key == "boss").unwrap();
+        let boss = engine.fight_run().unwrap().definition().guid(Some(boss));
+        let mut now = 1_000;
+        // Until a helper has fallen or the boss is badly hurt.
+        for _ in 0..600 {
+            now += 250;
+            let foe = engine.standing_enemies().into_iter().filter(|foe| !foe.2).min_by_key(|foe| foe.0 == boss);
+            let at = foe.map_or(engine.fight_run().unwrap().definition().place.arrive, |foe| foe.1);
+            engine.tick(at, 43, now).unwrap();
+            if let Some((guid, at, _)) = foe {
+                engine.attack(guid, at, 43, 0, now).unwrap();
+            }
+            if whole(&engine).iter().zip(&at_first).any(|(left, full)| *left < full / 2) {
+                break;
+            }
+        }
+        println!("battle {id}: saved with {:?} of {at_first:?}", whole(&engine));
+        assert_ne!(whole(&engine), at_first, "battle {id}: nobody was hurt");
+        let mut saved = serde_json::to_value(engine.state()).unwrap();
+        // The battle of an older pack had a rule less.
+        saved["active"]["run_save"]["rules"].as_array_mut().expect("the save knows the rules").pop();
+        let mut engine = EncounterEngine::load(&content_dir(), Some(serde_json::from_value(saved).unwrap())).unwrap();
+        assert!(engine.state().active.is_none(), "battle {id} is over");
+        let back = engine.take_dropped_return().expect("back to where it began");
+        assert_eq!(back.position, home.position);
+        engine.begin(id, back, 43).unwrap();
+        engine.on_zone_ready(43, 1_000).unwrap();
+        assert_eq!(whole(&engine), at_first, "battle {id}: everybody is there and whole");
+    }
 }
 
 /// One Brawler alone, with the real abilities of the level (`EncounterEngine::simulate_clear`).
