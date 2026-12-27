@@ -42,8 +42,8 @@ The download doesn't include the shape of the land (570 MB). Without it, creatur
 this computer before, `setup` copies the land from there. Otherwise, copy the folder
 `%LOCALAPPDATA%\FreeRealmsExpanded\server\terrain` from a computer that has it into your server folder.
 
-**To update:** stop the server and make a backup first. Once someone has played on the new version, the old one can't
-open their character anymore, so this backup is the only way back.
+**To update:** stop the server and make a backup first. An older version can't always open what a newer one has saved, so this
+backup is the safe way back. For 0.8.0, see "Going back" under [Backups](#backups).
 
 ```powershell
 .\freerealms-server stop
@@ -336,11 +336,13 @@ A server with fewer than about 150 accounts can also go back with the world as i
 With more accounts only the copy works, because older versions can't read a longer list of accounts.
 
 Either way, delete the lines `team_dungeons`, `team_size`, `duels`, `leaderboards` and `listed` from `server.conf` before you start
-the older `freerealms-server`, if they are there. An older version refuses to start with them.
+the older `freerealms-server`, if they are there. An older version refuses to start with them. The older version also needs its own
+world content: unpack its whole download, not only the program, and run `freerealms-server setup --yes --content content` there.
 
 If you keep your present world, this is different for your players until the server runs 0.8.0 again:
 
-- Quests that are new in 0.8.0 are missing from the quest list. They come back with their progress.
+- Quests that are new in 0.8.0 are missing from the quest list. Most come back with their progress. 56 of them, 25 for the Pet
+  Trainer, were already in 0.7.4 but switched off: if one of those is running, it starts over in 0.8.0. Finished quests stay finished.
 - Crops on the farm are out of sight. The topsoil stays, and the plants are back in 0.8.0.
 - New seeds and items stay in the bag, but the seeds can't be planted.
 - Players keep the Pet Trainer job and its stars, but not its new activities.
