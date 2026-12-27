@@ -147,7 +147,7 @@ impl Duel {
         let seat = match self.now {
             Now::Turn { seat, .. } => Some(seat),
             // Its last turn; the seats take turns from the first one on.
-            Now::Over(_) if !self.chosen.is_empty() => Some(run.world.turn as usize % 2),
+            Now::Over(_) if run.world.turn < LAST_TURN => Some(run.world.turn as usize % 2),
             _ => None,
         };
         if let Some(seat) = seat {

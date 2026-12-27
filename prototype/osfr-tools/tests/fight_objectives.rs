@@ -935,13 +935,14 @@ fn the_goals_panel_starts_over_when_the_seventh_goal_opens() {
         let shown: Vec<i32> = if done < 6 { (101..=101 + done).collect() } else { (107..=101 + done).collect() };
         assert_eq!(panel, shown, "after goal {done}");
     }
-    assert_eq!(listed, (101..=108).collect::<Vec<_>>(), "the card's list");
     // The scene loads again in the same run: every row is back, so the panel starts over once more.
     read(&engine.on_zone_ready(BRAWLER, now + 300).unwrap().replies, &mut panel);
     for ms in [400, 900, 1_500, 2_000] {
         read(&engine.tick([0.0, 0.0, 138.0], BRAWLER, now + ms).unwrap().replies, &mut panel);
     }
     assert_eq!(panel, [108], "after the reload");
+    let list = (101..=108).chain(101..=108).collect::<Vec<_>>();
+    assert_eq!(listed, list, "the card's list, told once more by the reload");
     assert_eq!(drawn, 2, "the panel is drawn again once each time");
     let _ = std::fs::remove_dir_all(dir);
 }

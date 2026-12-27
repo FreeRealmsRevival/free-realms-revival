@@ -549,9 +549,15 @@ impl EncounterEngine {
         true
     }
 
-    /// A reload put every goal's row back into the panel; the next step starts a full one over.
+    /// A reload put the row of every goal that no longer waits back into the panel; the next step
+    /// starts a full one over.
     pub(in crate::encounter) fn panel_reloaded(&mut self) {
-        self.fight_state.seen.panel.clone_from(&self.fight_state.seen.opened);
+        let Some(run) = self.run.run.as_ref() else {
+            return;
+        };
+        let told = |i: &usize| run.goals.get(*i).is_some_and(|g| g.state != GoalState::Waiting);
+        let seen = &mut self.fight_state.seen;
+        seen.panel = seen.opened.iter().copied().filter(told).collect();
     }
 
     fn guardian_links(run: &Run, appeared: Option<&[u64]>, out: &mut EncounterOutcome) {
