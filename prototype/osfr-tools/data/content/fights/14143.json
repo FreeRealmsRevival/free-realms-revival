@@ -12,6 +12,7 @@
     "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
+    "alone_damage_percent": 80,
     "retry": true,
     "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}
   },
@@ -35,7 +36,7 @@
       "nameplate": "normal",
       "behaviour": {"notice": 30, "chase_limit": 60, "move_speed": 4.5, "stance": {"move": "chase", "attack": "bixie_mage_cast"}}
     },
-    "raven": {"definition_id": 1414304, "name": "Raven", "name_id": 5159, "model_id": 4510, "rank": "boss", "boss": true, "nameplate": "normal"},
+    "raven": {"definition_id": 1414304, "name": "Raven", "name_id": 5159, "model_id": 4510, "rank": "boss", "boss": true, "nameplate": "normal", "max_health": 12000},
     "stump": {"definition_id": 1414305, "name": "Giant stump", "name_id": 0, "model_id": 4471, "rank": "object", "side": "ally", "nameplate": "hidden"}
   },
   "actors": {
@@ -77,9 +78,9 @@
   },
   "points": {"hive": [[-650, 2.45, 262], [-668, 2.45, 258], [-664, 2.45, 240]]},
   "waves": [
-    {"id": "help_1", "when": {"health_below": {"tag": "actor:boss", "pct": 75}}, "spawn": [{"definition": "magus", "count": 2, "at": "hive"}, {"definition": "guardian", "count": 1, "at": "hive"}]},
-    {"id": "help_2", "when": {"health_below": {"tag": "actor:boss", "pct": 50}}, "spawn": [{"definition": "magus", "count": 2, "at": "hive"}, {"definition": "guardian", "count": 1, "at": "hive"}]},
-    {"id": "help_3", "when": {"health_below": {"tag": "actor:boss", "pct": 25}}, "spawn": [{"definition": "magus", "count": 2, "at": "hive"}, {"definition": "guardian", "count": 1, "at": "hive"}]}
+    {"id": "help_1", "when": {"health_below": {"tag": "actor:boss", "pct": 75}}, "spawn": [{"definition": "magus", "count": 2, "at": "hive"}, {"definition": "guardian", "count": 2, "at": "hive"}]},
+    {"id": "help_2", "when": {"health_below": {"tag": "actor:boss", "pct": 50}}, "spawn": [{"definition": "magus", "count": 2, "at": "hive"}, {"definition": "guardian", "count": 2, "at": "hive"}]},
+    {"id": "help_3", "when": {"health_below": {"tag": "actor:boss", "pct": 25}}, "spawn": [{"definition": "magus", "count": 2, "at": "hive"}, {"definition": "guardian", "count": 2, "at": "hive"}]}
   ],
   "objectives": [
     {"id": "court", "kind": "defeat", "text_id": 441759, "target": {"tag": "court"}, "count": 4, "primary": true},
@@ -120,7 +121,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) She was a world boss on top of the stumps; here the quest opens its own copy of the clearing, the stumps stand at its edge and she fights on the ground. Her guards, their number, ranks, level 5 (as the start card says) and rewards are chosen."
+      "evidence": "(R) She was a world boss on top of the stumps; here the quest opens its own copy of the clearing, the stumps stand at its edge and she fights on the ground. Her guards, their number, ranks, level 5 (as the start card says) and rewards are chosen. Two guards with each call for help, max_health and alone_damage_percent set the length and the danger for one player."
     }
   ]
 }
