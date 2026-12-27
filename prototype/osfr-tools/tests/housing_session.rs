@@ -1037,6 +1037,62 @@ fn a_race_starts_at_the_first_checkpoint_and_ends_at_the_last() {
     assert_eq!(run(21.0, 15_000), None, "the race is over");
 }
 
+/// A Jackpot Plant is watered by its owner, stays in the house, and outlives a save.
+#[test]
+fn a_jackpot_plant_lives_in_the_house_and_cannot_go_back_into_the_bag() {
+    const PLANT: i32 = 4977;
+    let content = Content::with_fixtures();
+    let shipped = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content/farm.json");
+    fs::copy(shipped, content.0.join("farm.json")).unwrap();
+    item_catalogue::write(
+        &content.0,
+        &[KIT_BLOCK, PLANT].map(|id| item_catalogue::sized_row(id as u32, 64)),
+    );
+    let mut game = owning(&content, &[PLANT]);
+    let lot = granted(&mut game).instance_guid;
+    let go_in = |game: &mut Gameplay| {
+        game.handle_in_world(&enter(lot), &character(), 2_000).unwrap();
+        game.initialize_world(&character(), 3_000).unwrap()
+    };
+    go_in(&mut game);
+    game.handle_in_world(&edit(true), &character(), 4_000).unwrap();
+    let item = owned(&game, PLANT)[0].0 as u32;
+    let plant = place_item(&mut game, item);
+    let kept = game.handle_in_world(&pickup(plant), &character(), 7_000).unwrap().unwrap();
+    assert_eq!(
+        osfr_tools::chat::broadcast_text(&kept.replies[0]).as_deref(),
+        Some("You can move a Jackpot Plant, but you can't put it back in your bag.")
+    );
+    game.handle_in_world(&PICKUP_ALL, &character(), 8_000).unwrap();
+    let left: Vec<u64> = standing(&game).iter().map(|fixture| fixture.fixture_guid).collect();
+    assert_eq!(left, [plant]);
+    game.handle_in_world(&edit(false), &character(), 9_000).unwrap();
+
+    let click = [&[26, 0, 8, 0][..], &fixture_actor_guid(plant).to_le_bytes(), &[0]].concat();
+    let said = |game: &mut Gameplay| {
+        let out = game.handle_in_world(&click, &character(), 10_000).unwrap().unwrap();
+        out.replies.iter().find_map(|packet| osfr_tools::chat::system_text(packet)).unwrap()
+    };
+    assert!(said(&mut game).starts_with("You just watered this plant."), "fresh from the bag");
+
+    // Through the written form of a save; the bag has no second one.
+    let path = content.0.join("character.json");
+    let snapshot = osfr_tools::game_store::Snapshot {
+        character: character(),
+        gameplay: Some(game.state()),
+        pets: None,
+    };
+    osfr_tools::game_store::save(&path, &snapshot).unwrap();
+    let saved = osfr_tools::game_store::read_snapshot(&path).unwrap().gameplay.unwrap();
+    let plants = |state: &osfr_tools::gameplay::GameplayState| {
+        let lots = &state.housing.as_ref().unwrap().lots;
+        lots.iter().find(|saved| saved.lot_guid == lot).unwrap().farm.clone().unwrap().plants
+    };
+    assert_eq!(plants(&saved), plants(&game.state()));
+    assert!(plants(&saved).contains_key(&plant));
+    assert!(owned(&game, PLANT).is_empty());
+}
+
 /// A live edit and a re-entry use the same native actor GUID and material. Furniture,
 /// including the starter blocks, and the reusable inventory items stay independent.
 #[test]

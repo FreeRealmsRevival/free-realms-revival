@@ -4,6 +4,7 @@
 //! `FactoryRanks.txt`); `farm.json` holds what the server needs of them. A growth point is one
 //! second. No clock here: the caller passes the time. The packets (client family 188, dispatcher
 //! 009e9d40) are at the end.
+use crate::coin_plant::{Plant, PlantContent};
 use crate::gameplay::GameplayState;
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, io, path::Path};
@@ -64,6 +65,9 @@ pub struct FarmContent {
     /// The farm points each farm level needs, from level 1.
     pub level_points: Vec<u32>,
     pub crops: Vec<Crop>,
+    /// The Jackpot Plant, which grows in every house.
+    #[serde(default)]
+    pub coin_plant: Option<PlantContent>,
 }
 
 impl FarmContent {
@@ -79,6 +83,7 @@ impl FarmContent {
             points.first() == Some(&0) && points.is_sorted_by(|a, b| a < b)
         };
         if content.schema_version != 1
+            || content.coin_plant.as_ref().is_some_and(|plant| !plant.sound())
             || !rising(&mut content.level_points.iter().map(|p| u64::from(*p)))
             || (content.crops.iter()).any(|crop| !rising(&mut crop.stages.iter().map(|s| s.points)))
         {
@@ -120,6 +125,10 @@ pub struct Farm {
     pub seen: u64,
     /// By the guid of the placed topsoil.
     pub beds: BTreeMap<u64, Bed>,
+    /// The Jackpot Plants, by the guid of the piece. A note of its own (`stow`): 0.8.0 reads the
+    /// farm's note and would drop them from it.
+    #[serde(skip)]
+    pub plants: BTreeMap<u64, Plant>,
 }
 
 impl Farm {
@@ -135,6 +144,9 @@ impl Farm {
 
     /// The model of what stands in a bed; `None` for fresh soil.
     pub fn model(&self, content: &FarmContent, bed: u64) -> Option<i32> {
+        if let Some(plant) = self.plants.get(&bed) {
+            return Some(plant.model);
+        }
         let bed = self.beds.get(&bed)?;
         if bed.fallow {
             return Some(content.fallow_model);
@@ -183,6 +195,10 @@ fn note(lot: u64) -> String {
     format!("farm:{lot}:")
 }
 
+fn plants_note(lot: u64) -> String {
+    format!("coin-plants:{lot}:")
+}
+
 /// Before a save: write each lot's farm as a note that older releases pass through.
 pub(crate) fn stow(game: &mut GameplayState) {
     let lots = game.housing.iter().flat_map(|housing| &housing.lots);
@@ -190,7 +206,13 @@ pub(crate) fn stow(game: &mut GameplayState) {
         let farm = serde_json::to_string(lot.farm.as_ref()?).ok()?;
         Some((note(lot.lot_guid) + &farm, 1))
     });
-    let farms: Vec<(String, u32)> = farms.collect();
+    let lots = game.housing.iter().flat_map(|housing| &housing.lots);
+    let plants = lots.filter_map(|lot| {
+        let plants = &lot.farm.as_ref()?.plants;
+        let text = serde_json::to_string(plants).ok().filter(|_| !plants.is_empty())?;
+        Some((plants_note(lot.lot_guid) + &text, 1))
+    });
+    let farms: Vec<(String, u32)> = farms.chain(plants).collect();
     if !farms.is_empty() {
         game.progression_extras.get_or_insert_default().notes().extend(farms);
     }
@@ -207,6 +229,16 @@ pub(crate) fn unstow(game: &mut GameplayState) {
             let farm = saved.strip_prefix(&key).and_then(|farm| serde_json::from_str(farm).ok());
             let read = farm.is_some();
             lot.farm = farm.or(lot.farm.take());
+            !read
+        });
+        // After the farm, which would take their place.
+        let key = plants_note(lot.lot_guid);
+        extras.notes().retain(|saved, _| {
+            let plants = saved.strip_prefix(&key).and_then(|text| serde_json::from_str(text).ok());
+            let read = plants.is_some();
+            if let Some(plants) = plants {
+                lot.farm.get_or_insert_default().plants = plants;
+            }
             !read
         });
     }

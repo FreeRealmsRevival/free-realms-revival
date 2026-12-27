@@ -290,9 +290,16 @@ impl Gameplay {
             })
         } else {
             if let Ok(Request::Enter { house_guid }) = request {
+                session.service.start_plants(character.guid, house_guid, current_unix_seconds());
                 (session.service).catch_up_farm(character.guid, house_guid, current_unix_seconds());
             }
-            session.service.handle(character.guid, inner, &mut inventory)
+            let result = session.service.handle(character.guid, inner, &mut inventory);
+            if let (Ok(done), Some(house)) = (&result, session.house)
+                && done.changed
+            {
+                session.service.start_plants(character.guid, house, current_unix_seconds());
+            }
+            result
         };
         let outcome = match result {
             Ok(outcome) => outcome,

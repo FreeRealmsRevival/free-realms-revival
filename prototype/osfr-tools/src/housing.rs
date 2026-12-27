@@ -1022,9 +1022,11 @@ impl Housing {
         Ok(lot.farm.get_or_insert_default())
     }
 
-    /// Clear used-up topsoil away: the piece is gone, and its bed with it.
+    /// Clear used-up topsoil or an old Jackpot Plant away: the piece is gone, and its bed with it.
     pub(crate) fn clear_soil(&mut self, actor: u64, house: u64, fixture: u64) -> Result<(), HousingError> {
-        self.owner_farm(actor, house)?.beds.remove(&fixture);
+        let farm = self.owner_farm(actor, house)?;
+        farm.beds.remove(&fixture);
+        farm.plants.remove(&fixture);
         let lot = self.lots.get_mut(&house).ok_or(HousingError::LotNotFound)?;
         lot.fixtures.remove(&fixture).map(|_| ()).ok_or(HousingError::UnknownFixture)
     }
@@ -1190,6 +1192,7 @@ impl Housing {
         lot.fixtures.remove(&fixture_guid);
         if let Some(farm) = &mut lot.farm {
             farm.beds.remove(&fixture_guid);
+            farm.plants.remove(&fixture_guid);
         }
         *inventory = staged_inventory;
         Ok(PickupOutcome {

@@ -2709,6 +2709,9 @@ impl HousingService {
         let house_guid = self.house_of(actor_guid)?;
         self.housing.can_enter(actor_guid, house_guid)?;
         self.require_edit_mode(actor_guid)?;
+        if self.is_plant(house_guid, fixture_guid) {
+            return Err(ServiceError::Refused("You can move a Jackpot Plant, but you can't put it back in your bag."));
+        }
         let lot = self.housing.saved_fixtures(house_guid)?;
         let mut staged = self.housing.clone();
         let mut ledger = self.derive_ledger(&lot, stock);
@@ -2762,8 +2765,9 @@ impl HousingService {
 
         let mut staged = self.housing.clone();
         let mut ledger = self.derive_ledger(&lot, stock);
-        // What the player cannot see stays where it is.
-        let shown = self.shown(&lot);
+        // What the player cannot see stays where it is, and so does a Jackpot Plant.
+        let mut shown = self.shown(&lot);
+        shown.fixtures.retain(|fixture| !self.is_plant(house_guid, fixture.fixture_guid));
         let mut returns = Vec::with_capacity(shown.fixtures.len());
         let mut removed = Vec::with_capacity(shown.fixtures.len());
         let mut actors = fixture_removals(&shown);

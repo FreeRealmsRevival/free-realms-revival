@@ -8,6 +8,17 @@
   "soil_limit": 500,
   "fallow_model": 3453,
   "level_points": [0, 180, 540, 990, 1530, 2370, 3330, 4410, 5910, 7710, 10230, 13110, 16890, 21930, 28410, 35700, 45000, 57600, 72810, 90000],
+  "coin_plant": {
+    "fixture": 4977, "golden_item": 15914, "golden_model": 2193,
+    "life": 2592000, "half_empty": 14400, "empty": 50400, "withers": 86400, "buds": 43200, "blooms": 86400, "rest": 900,
+    "harvests_to_grow": 7, "coins": [500, 700, 1000],
+    "models": [
+      [[2173, 2174, 2190], [2177, 2178, 3000], [2175, 2176, 2199]],
+      [[2166, 2167, 2189], [2170, 2171, 2198], [2168, 2169, 2197]],
+      [[2160, 2161, 2188], [2164, 2165, 2195], [2162, 2163, 2196]]
+    ],
+    "withered": [2179, 2172]
+  },
   "crops": [
     {"blueprint": 2, "name": "Bumbleberry", "seed_item": 38715, "item": 38753, "farm_level": 1, "stages": [{"points": 0, "model": 3417}, {"points": 75, "model": 3562}, {"points": 150, "model": 3451}, {"points": 225, "model": 3446}, {"points": 300, "model": 3445}], "harvest": {"crops": 5, "farm_points": 30}},
     {"blueprint": 3, "name": "Spiralmint", "seed_item": 38716, "item": 38754, "farm_level": 1, "stages": [{"points": 0, "model": 3417}, {"points": 225, "model": 3562}, {"points": 450, "model": 3475}, {"points": 675, "model": 3419}, {"points": 900, "model": 3420}], "harvest": {"crops": 5, "farm_points": 34}},

@@ -54,7 +54,7 @@ fn with_farm(mut snapshot: osfr_tools::game_store::Snapshot) -> osfr_tools::game
         build_areas: Vec::new(),
         fixtures: Vec::new(),
         surfaces: Default::default(),
-        farm: Some(Farm { farm_points: 30, seen: 1_000, beds: [(7, bed)].into() }),
+        farm: Some(Farm { farm_points: 30, seen: 1_000, beds: [(7, bed)].into(), ..Farm::default() }),
         permissions: Vec::new(),
         locked: false,
         options: Default::default(),
