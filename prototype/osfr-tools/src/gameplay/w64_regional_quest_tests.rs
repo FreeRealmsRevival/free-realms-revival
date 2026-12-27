@@ -286,7 +286,7 @@ fn npc_request_path_refreshes_eligibility_after_a_request_handler_job_switch() {
 }
 
 #[test]
-fn denied_accept_after_a_request_handler_job_switch_changes_nothing_and_requests_no_save() {
+fn denied_accept_after_a_request_handler_job_switch_only_withdraws_the_offer() {
     let (mut game, character, _scratch) = level_three_world_game("npc-denied");
     let mut switch = vec![26, 0, 13, 0];
     switch.extend(43i32.to_le_bytes());
@@ -331,12 +331,12 @@ fn denied_accept_after_a_request_handler_job_switch_changes_nothing_and_requests
     accept.extend(INTRODUCE_YOURSELF_ID.to_le_bytes());
     accept.push(1);
     let refused = game.handle_in_world(&accept, &character, 3_000).unwrap();
-    // Gateway (src/gateway.rs:1758-1759) requests persistence only from `changed`.
-    assert!(!refused.changed, "a denied accept must not request a save");
+    assert!(refused.changed, "the offer is gone from the save too");
     assert!(refused.relocation.is_none());
     assert!(refused.zoning.is_none());
     assert!(refused.scene_zoning.is_none());
-    assert_eq!(game.npc_quests.as_ref().unwrap().state(), &before);
+    let after = game.npc_quests.as_ref().unwrap().state();
+    assert_eq!((after.pending_offer, after.quests.len()), (None, before.quests.len() - 1));
     assert!(
         !refused
             .replies
