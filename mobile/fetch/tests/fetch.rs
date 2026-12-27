@@ -43,6 +43,10 @@ enum Mood {
     SaysPacked,
     /// Takes the question and says nothing.
     Silent,
+    /// Ends every connection at once, as a network does that goes away for a moment.
+    Cuts,
+    /// Has enough of us.
+    Refuses,
 }
 
 type Files = Arc<Mutex<HashMap<String, Vec<u8>>>>;
@@ -107,6 +111,12 @@ fn answer(mut out: TcpStream, files: &Files, mood: &Mutex<Mood>, asked: &Mutex<V
     let Some(mut body) = body else {
         return write!(out, "HTTP/1.1 404 No\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").ok();
     };
+    if mood == Mood::Cuts {
+        return None;
+    }
+    if mood == Mood::Refuses {
+        return write!(out, "HTTP/1.1 429 Enough\r\nRetry-After: 1\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").ok();
+    }
     if mood == Mood::Silent {
         std::thread::sleep(Duration::from_secs(30));
         return None;
@@ -470,7 +480,8 @@ fn a_hostile_host_gets_nothing_in() {
         let (fetcher, status) = game.run(&sources);
         assert_eq!((status.phase, status.problem), (Phase::Failed, Problem::Damaged), "{mood:?}");
         assert_eq!(fetcher.folder(), None);
-        assert!(game.host.asked().len() <= 9, "three tries for each of three files at once");
+        let asked = game.host.asked();
+        assert!(asked.len() <= 9, "three tries for each of three files at once: {mood:?} {asked:?}");
     }
     // Another address is never visited; pausing ends the tries.
     game.host.set(Mood::Redirects);
@@ -505,6 +516,63 @@ fn a_hostile_host_gets_nothing_in() {
     assert_eq!(fetcher.folder(), Some(folder));
 }
 
+impl Game {
+    /// A download whose list is here already, so all connections ask at once.
+    fn listed(name: &str) -> (Self, Fetcher) {
+        let game = Self::new(name);
+        let sources = game.version("v1.0.0", b"<blue/>", "");
+        fs::create_dir_all(&game.root).unwrap();
+        for (name, kept) in [("server-manifest.json", "v1.0.0.json"), ("server-manifest.json.sig", "v1.0.0.sig")] {
+            fs::write(game.root.join(kept), &game.host.files.lock().unwrap()[&format!("/releases/v1.0.0/{name}")]).unwrap();
+        }
+        let fetcher = Fetcher::with(&game.root, sources).unwrap();
+        (game, fetcher)
+    }
+}
+
+/// Look at the download until this is true, at most so long; every state on the way.
+fn until(fetcher: &Fetcher, seconds: u64, done: impl Fn(&Status) -> bool) -> Vec<Status> {
+    let (since, mut seen) = (Instant::now(), vec![fetcher.status()]);
+    while !done(seen.last().unwrap()) {
+        assert!(since.elapsed() < Duration::from_secs(seconds), "{:?} {:?}", seen.last(), fetcher.reason());
+        std::thread::sleep(Duration::from_millis(20));
+        seen.push(fetcher.status());
+    }
+    seen
+}
+
+/// Three connections that a network loses together are one break, not a server in trouble.
+#[test]
+fn a_short_break_of_all_connections_is_no_news() {
+    let (game, mut fetcher) = Game::listed("break");
+    game.host.set(Mood::Cuts);
+    fetcher.start(false, false);
+    std::thread::sleep(Duration::from_millis(700));
+    assert!(game.host.asked().len() >= 3);
+    game.host.set(Mood::Honest);
+    let seen = until(&fetcher, 5, |status| status.phase == Phase::Ready);
+    assert!(seen.iter().all(|status| status.phase != Phase::Waiting));
+}
+
+/// Neither a long pause nor a connection of the network before holds back a download that can go on.
+#[test]
+fn another_network_or_the_player_brings_the_next_try_at_once() {
+    let (game, mut fetcher) = Game::listed("hurry");
+    game.host.set(Mood::Refuses);
+    fetcher.start(false, false);
+    until(&fetcher, 10, |status| (status.phase, status.problem) == (Phase::Waiting, Problem::Host));
+    assert_eq!(fetcher.reason().unwrap(), "test server: HTTP 429");
+    // The next question gets no answer, which would take twenty seconds to notice.
+    game.host.set(Mood::Silent);
+    fetcher.hurry();
+    std::thread::sleep(Duration::from_millis(3500));
+    assert!(!game.host.asked().is_empty());
+    game.host.set(Mood::Honest);
+    fetcher.hurry();
+    until(&fetcher, 5, |status| status.phase == Phase::Ready);
+    assert_eq!(fetcher.reason(), None);
+}
+
 /// The same first half over and over is no progress, however many bytes it is.
 #[test]
 fn a_host_that_always_starts_over_is_given_up() {
@@ -521,7 +589,7 @@ fn a_host_that_always_starts_over_is_given_up() {
     fetcher.wait();
     let mut asked = game.host.asked();
     asked.retain(|line| !line.contains("chunks") && !line.contains("server-manifest"));
-    // One for the short file. The pauses for the long one grow: 1, 2, 2, 4 seconds.
+    // One for the short file. The pauses for the long one grow: 1, 2, 4 seconds.
     assert!((4..=7).contains(&asked.len()), "{asked:?}");
 }
 
@@ -618,5 +686,20 @@ fn the_sources_are_the_launchers() {
     for base in [&sources.releases, &sources.upstream] {
         let repository = base.strip_prefix("https://github.com/").unwrap().strip_suffix("/releases/download").unwrap();
         assert!(release.contains(&format!("\"{repository}\"")), "{repository}");
+    }
+}
+
+#[test]
+fn a_failure_says_what_kind_it_is() {
+    let (game, _) = Game::listed("kinds");
+    // Nobody listens on the first; the second does not speak TLS.
+    let secure = game.host.address.replace("http:", "https:");
+    for (address, reason) in [("https://127.0.0.1:1", "connection failed"), (&secure, "secure connection failed")] {
+        let mut sources = game.version("v1.0.0", b"<blue/>", "");
+        (sources.client, sources.releases) = (address.into(), address.into());
+        let mut fetcher = Fetcher::with(&game.root, sources).unwrap();
+        fetcher.start(true, false);
+        until(&fetcher, 15, |status| status.phase == Phase::Waiting);
+        assert!(fetcher.reason().is_some_and(|said| said.starts_with(&format!("test server: {reason} ("))));
     }
 }

@@ -23,7 +23,7 @@ use std::{
     path::Path,
     sync::{
         Arc,
-        atomic::{AtomicBool, Ordering::Relaxed},
+        atomic::{AtomicBool, AtomicU32, Ordering::Relaxed},
     },
     time::Duration,
 };
@@ -51,7 +51,7 @@ pub fn program(downloads: &Path, stop: &AtomicBool) -> Option<Vec<u8>> {
         if stop.load(Relaxed) || late.load(Relaxed) {
             break;
         }
-        match net::chunk(&sources, chunk, true, [stop, &late], |_| {}) {
+        match net::chunk(&sources, chunk, true, &AtomicU32::new(0), [stop, &late], |_| {}) {
             Ok(bytes) => return Some(bytes),
             Err(fault) => log::warn!("the login key: {fault:?}"),
         }

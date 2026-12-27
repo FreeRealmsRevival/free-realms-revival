@@ -33,6 +33,8 @@ bool fr_fetch_foreign(const FRFetch *fetch, const char *own); // of another rele
 void fr_fetch_bring(FRFetch *fetch, const char *own); // null: the app's own copy
 void fr_fetch_start(FRFetch *fetch, bool mobile_data, bool repair);
 void fr_fetch_pause(FRFetch *fetch);
+void fr_fetch_hurry(const FRFetch *fetch); // try again now
+const char *fr_fetch_reason(FRFetch *fetch); // which host failed how, or null
 FRFetchStatus fr_fetch_status(const FRFetch *fetch);
 void fr_fetch_tidy(FRFetch *fetch);
 void fr_fetch_end(FRFetch *fetch);

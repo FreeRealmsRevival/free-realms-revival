@@ -3,7 +3,7 @@
 //! network.
 use crate::{
     Fetcher,
-    net::{AGENT, Ask, Fault, Head},
+    net::{AGENT, Ask, Fault, Head, Miss, Why},
 };
 use jni::{
     Env, EnvUnowned, JavaVM,
@@ -34,19 +34,24 @@ static JAVA: OnceLock<Java> = OnceLock::new();
 
 /// Call Java from any thread. An exception there is a bug here, for `Web.java` catches its own.
 fn java<T>(run: impl FnOnce(&mut Env, &Java) -> jni::errors::Result<T>) -> Result<T, Fault> {
-    let java = JAVA.get().ok_or(Fault::Host(None))?;
+    let none = Fault::Host(Miss::new(Why::System, ""));
+    let java = JAVA.get().ok_or(none)?;
     java.machine.attach_current_thread(|env| run(env, java)).map_err(|error| {
         log::error!("download: {error}");
-        Fault::Host(None)
+        none
     })
 }
 
 /// A number from `Web.java`: below zero it is why there is none.
-fn number(n: i32) -> Result<usize, Fault> {
+fn number(n: i32, url: &str) -> Result<usize, Fault> {
+    let miss = |why| Fault::Host(Miss::new(why, url));
     usize::try_from(n).map_err(|_| match n {
         -1 => Fault::Offline,
         -2 => Fault::NotAllowed,
-        _ => Fault::Host(None),
+        -4 => miss(Why::Name),
+        -5 => miss(Why::Silent),
+        -6 => miss(Why::Unsafe(0)),
+        _ => miss(Why::Connection(0)),
     })
 }
 
@@ -55,10 +60,12 @@ pub struct Answer {
     web: Global<JObject<'static>>,
     piece: Global<JByteArray<'static>>,
     since: Instant,
+    url: String,
 }
 
 impl Answer {
     pub fn open(url: &str, ask: &Ask) -> Result<Self, Fault> {
+        let address = url.to_owned();
         java(|env, java| {
             let (url, agent) = (JString::from_str(env, url)?, JString::from_str(env, AGENT)?);
             let sig = jni_sig!("(Ljava/lang/String;Ljava/lang/String;JZ)V");
@@ -66,7 +73,7 @@ impl Answer {
             let args = [url, agent, JValue::Long(ask.from as jlong), JValue::Bool(ask.mobile_data)];
             let web = env.new_object(&java.web, sig, &args)?;
             let piece = JByteArray::new(env, PIECE)?;
-            Ok(Self { web: env.new_global_ref(&web)?, piece: env.new_global_ref(&piece)?, since: Instant::now() })
+            Ok(Self { web: env.new_global_ref(&web)?, piece: env.new_global_ref(&piece)?, since: Instant::now(), url: address })
         })
     }
 
@@ -79,7 +86,7 @@ impl Answer {
         Self::stopped(ask)?;
         let status = java(|env, _| env.call_method(&self.web, jni_str!("head"), jni_sig!("()I"), &[])?.i())?;
         Self::stopped(ask)?;
-        let status = number(status)?.try_into().unwrap_or(0);
+        let status = number(status, &self.url)?.try_into().unwrap_or(0);
         java(|env, _| {
             let mut header = |name: &str| -> jni::errors::Result<Option<String>> {
                 let name = JString::from_str(env, name)?;
@@ -105,14 +112,14 @@ impl Answer {
         Self::stopped(ask)?;
         if self.since.elapsed() > LONGEST {
             log::warn!("download: the host is too slow");
-            return Err(Fault::Host(None));
+            return Err(Fault::Host(Miss::new(Why::Silent, &self.url)));
         }
         let read = java(|env, _| {
             let args = [JValue::Object(&self.piece)];
             env.call_method(&self.web, jni_str!("read"), jni_sig!("([B)I"), &args)?.i()
         })?;
         Self::stopped(ask)?;
-        let read = number(read)?.min(PIECE).min(buffer.len());
+        let read = number(read, &self.url)?.min(PIECE).min(buffer.len());
         java(|env, _| self.piece.get_region(env, 0, bytemuck::cast_slice_mut(&mut buffer[..read])))?;
         Ok(read)
     }
@@ -278,6 +285,30 @@ unsafe extern "system" fn Java_org_freerealmsrevival_client_Fetch_bring(
 unsafe extern "system" fn Java_org_freerealmsrevival_client_Fetch_pause(_: EnvUnowned, _: JClass, fetch: jlong) {
     // SAFETY: `Fetch.java` keeps the promise.
     unsafe { fetcher(fetch) }.pause();
+}
+
+/// Try again now instead of after a pause: another network, the app is back on the screen, or the player asks for it.
+#[unsafe(no_mangle)]
+unsafe extern "system" fn Java_org_freerealmsrevival_client_Fetch_hurry(_: EnvUnowned, _: JClass, fetch: jlong) {
+    // SAFETY: `Fetch.java` keeps the promise.
+    unsafe { fetcher(fetch) }.hurry();
+}
+
+/// Which host did not give what, in a few words, or null.
+#[unsafe(no_mangle)]
+unsafe extern "system" fn Java_org_freerealmsrevival_client_Fetch_reason<'local>(
+    mut env: EnvUnowned<'local>,
+    _: JClass,
+    fetch: jlong,
+) -> JString<'local> {
+    env.with_env(|env| -> jni::errors::Result<JString> {
+        // SAFETY: `Fetch.java` keeps the promise.
+        match unsafe { fetcher(fetch) }.reason() {
+            Some(text) => JString::from_str(env, text),
+            None => Ok(JString::null()),
+        }
+    })
+    .resolve::<ThrowRuntimeExAndDefault>()
 }
 
 /// [`crate::Status`]: phase, problem, done, total, need, disk.
