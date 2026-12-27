@@ -221,6 +221,18 @@ fn pick(chosen: Option<(u64, f32)>, near: Option<(u64, f32)>) -> Option<u64> {
     who.map(|(guid, _)| guid)
 }
 
+/// Those beside the player among whom one can choose: who stands farther off than another would lose the button to
+/// them at once.
+fn in_turn(game: &Game) -> Vec<u64> {
+    let all: Vec<_> = beside(game, None).into_iter().filter_map(|(_, guid)| Some((guid, away(game, guid)?))).collect();
+    keep(&all)
+}
+
+fn keep(all: &[(u64, f32)]) -> Vec<u64> {
+    let keeps = |one: &&(u64, f32)| all.iter().all(|other| pick(Some(**one), Some(*other)) == Some(one.0));
+    all.iter().filter(keeps).map(|(guid, _)| *guid).collect()
+}
+
 /// Whether the player went away from the one they tapped, to somebody else or far enough.
 pub(super) fn left(game: &Game, chosen: u64) -> bool {
     let near = beside(game, None).first().map(|(_, guid)| *guid);
@@ -245,7 +257,7 @@ impl Talk {
 
     /// The next one of several who stand together.
     fn next(&mut self, game: &mut Game) {
-        let mut all: Vec<_> = beside(game, None).into_iter().map(|(_, guid)| guid).collect();
+        let mut all = in_turn(game);
         all.sort_unstable();
         let after = self.held.and_then(|held| all.iter().position(|guid| *guid == held)).map_or(0, |at| at + 1);
         if let Some(guid) = all.get(after).or(all.first()) {
@@ -311,6 +323,10 @@ impl Feature for Talk {
         let Some(reply) = reply(packet, &name, undrawn) else { return };
         if talk::QUEST_OFFER.matches(packet) {
             game.desk.offers = Some(with);
+        }
+        // Its card may wait until a fight is over.
+        if let Some(asked) = self.asked.as_mut().filter(|_| card(packet)) {
+            asked.enough = true;
         }
         let asked = self.answered(with, reply == Reply::Close);
         match reply {
@@ -428,11 +444,10 @@ impl Feature for Talk {
     fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
         let walks = game.desk.mode() == Mode::Walk && !game.desk.goals && game.input.buttons();
         // With an enemy near, the attack is in the action button's place: a finger taps the person, and a controller
-        // chooses them with this, also a single one. Where it chooses among enemies, that goes first.
+        // chooses them with this, also a single one.
         let armed = game.desk.armed;
         let least = if armed { 1 } else { 2 };
-        let taken = armed && (ui.pad().is_none() || game.desk.turns);
-        if !walks || taken || self.held.is_none() || beside(game, None).len() < least {
+        if !walks || armed && ui.pad().is_none() || self.held.is_none() || in_turn(game).len() < least {
             return;
         }
         // Beside the name over the action button, or beside the button that a fight has for it.
@@ -581,10 +596,13 @@ fn reply(packet: &[u8], name: &str, undrawn: impl Fn(&Choice) -> bool) -> Option
     } else if let Some(said) = talk::dialogue(packet) {
         Some(Reply::Show(dialogue(&said, name, undrawn)))
     } else {
-        // An offer and an end are cards of the quests.
-        let over = [talk::CLOSE, talk::QUEST_OFFER, quests::QUEST_END].iter().any(|op| op.matches(packet));
-        over.then_some(Reply::Close)
+        (talk::CLOSE.matches(packet) || card(packet)).then_some(Reply::Close)
     }
+}
+
+/// An offer and an end are cards of the quests.
+fn card(packet: &[u8]) -> bool {
+    [talk::QUEST_OFFER, quests::QUEST_END].iter().any(|op| op.matches(packet))
 }
 
 /// Whether a message tells what a click did without a word of its own: a step of a quest, or something
@@ -687,6 +705,9 @@ mod tests {
         assert_eq!(pick(Some((1, 3.0)), Some((2, 1.0))), Some(1));
         assert_eq!(pick(Some((1, 14.0)), None), Some(1));
         assert_eq!(pick(None, Some((2, 4.0))), Some(2));
+        // The arrow leaves out who would lose the button at once.
+        assert_eq!(keep(&[(1, 0.9), (2, 2.5), (3, 6.0)]), [1, 2]);
+        assert_eq!(keep(&[(1, 5.0), (3, 6.0)]), [1, 3]);
         // Two at the same distance: the one ahead, and who has it keeps it.
         let (ahead, side) = (Vec2::X, Vec2::new(0.0, 3.0));
         assert!(rank(Vec2::new(3.0, 0.0), ahead, true, false) < rank(side, ahead, true, false));

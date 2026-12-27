@@ -10,10 +10,11 @@ use crate::{
     stage::{On, Shape},
     classic::{self, Socket, foes},
     ui::{Edge, GAP, ROW, Spot, Ui},
+    worlds,
 };
 use super::talk::{REACH, left};
 use freerealms_net::{
-    Event, text,
+    ActorKind, Event, text,
     wire::{
         Op,
         combat::{self, Ability, Blow, Cursor, News},
@@ -298,7 +299,7 @@ impl Combat {
         let yaw = &mut game.desk.follow.yaw;
         let off = (way.z.atan2(way.x) - *yaw + PI).rem_euclid(TAU) - PI;
         let turn = TURN * game.dt;
-        *yaw += off.clamp(-turn, turn);
+        *yaw += off.max(-turn).min(turn);
         forward(game, off.abs() < 0.5);
     }
 
@@ -400,11 +401,12 @@ impl Combat {
         if !game.input.buttons() || self.bar.is_empty() || !self.fighting && near.is_empty() {
             return false;
         }
-        if let Some(thing) = game.desk.selected.filter(|guid| self.usable(game, *guid)) {
+        if let Some(thing) = game.desk.selected.filter(|guid| self.usable(game, *guid) || self.asked_for(game, *guid)) {
             self.thing = Some(thing);
         }
         // It keeps its button for as long as it can be reached, whoever is fought meanwhile.
-        let stays = |guid: &u64| self.usable(game, *guid) && game.distance(*guid).is_some_and(|away| away <= REACH);
+        let near_by = |guid: u64| self.usable(game, guid) && game.distance(guid).is_some_and(|away| away <= REACH);
+        let stays = |guid: &u64| near_by(*guid) || self.asked_for(game, *guid);
         self.thing = self.thing.filter(stays);
         let (mut used, orb) = (None, self.orb());
         game.desk.high_buttons = (ROW_ONE..self.bar.len()).any(|slot| self.ability(slot).is_some());
@@ -433,8 +435,7 @@ impl Combat {
             }
         }
         // Before a fight the bar at the bottom needs the place, and a tap on an enemy chooses them.
-        game.desk.turns = self.fighting && (near.len() > 1 || self.target(game).is_none() && !near.is_empty());
-        if game.desk.turns {
+        if self.fighting && (near.len() > 1 || self.target(game).is_none() && !near.is_empty()) {
             let disc = switch(&ui.screen);
             if ui.round(disc, None, "Next", 0.0) {
                 self.next(game);
@@ -523,6 +524,14 @@ impl Combat {
     fn usable(&self, game: &Game, guid: u64) -> bool {
         let fought = self.foe(guid).is_some_and(|foe| foe.fights() || foe.starts());
         !fought && game.person(guid).is_some_and(|person| person.actor.interactable)
+    }
+
+    /// While they are chosen it is also for who starts a battle, and in somebody else's world for a player however
+    /// far away.
+    fn asked_for(&self, game: &Game, guid: u64) -> bool {
+        let player = || game.person(guid).is_some_and(|person| person.actor.kind == ActorKind::Player);
+        let starts = || self.foe(guid).is_some_and(Foe::starts) && !left(game, guid);
+        game.desk.selected == Some(guid) && (starts() || worlds::visiting().is_some() && player())
     }
 }
 
@@ -803,7 +812,6 @@ impl Feature for Combat {
                 ui.line(place, Face::Title, 17.0, WHITE, &line, 0.5);
             }
         }
-        game.desk.turns = false;
         let arc = self.buttons(game, ui);
         game.desk.armed = arc;
         self.tray(game, ui, arc);

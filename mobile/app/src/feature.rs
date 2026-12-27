@@ -259,8 +259,6 @@ pub struct Desk {
     pub given_up: Option<i32>,
     /// The buttons of a fight are there, also while an enemy is only near.
     pub armed: bool,
-    /// Among them is the one for the next enemy.
-    pub turns: bool,
     /// The button of a fight for what is no enemy was pressed: it does what the action button does outside of one.
     pub uses: bool,
     /// How strongly a controller is to shake, 0 to 1.
@@ -299,7 +297,6 @@ impl Desk {
             boss: None,
             given_up: None,
             armed: false,
-            turns: false,
             uses: false,
             shake: 0.0,
             testing: false,
@@ -321,7 +318,7 @@ impl Desk {
         (self.speaker, self.offers) = (None, None);
         self.foes.clear();
         self.boss = None;
-        (self.armed, self.turns, self.uses) = (false, false, false);
+        (self.armed, self.uses) = (false, false);
         self.screens.clear();
         self.modes = Modes::default();
         self.stage.clear();
@@ -342,6 +339,12 @@ impl Desk {
         self.stage.shot = self.stage.shot.filter(|(one, _)| *one != owner);
         (self.show_me, self.goals) = (true, false);
         self.speaker = None;
+        // Only the fight says these, and nobody would take them back.
+        if owner == "combat" {
+            self.foes.clear();
+            self.boss = None;
+            (self.armed, self.uses) = (false, false);
+        }
     }
 
     pub fn say(&mut self, line: impl Into<String>) {
