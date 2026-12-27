@@ -68,6 +68,7 @@ pub struct Drag {
 pub struct Label {
     pub text: String,
     pub rect: Rect,
+    pub layer: u32,
 }
 
 #[derive(Default)]
@@ -135,6 +136,8 @@ pub struct Memory {
     /// The buttons and the words of the last frame.
     pub labels: Vec<Label>,
     pub words: Vec<String>,
+    /// The lines among them that did not fit.
+    pub cut: Vec<String>,
     /// The panels of the last frame, with their layers.
     panels: Vec<(u32, Rect)>,
     /// The places given out at the edges in the last frame.
@@ -181,6 +184,7 @@ impl Memory {
         self.clicked = false;
         self.labels.clear();
         self.words.clear();
+        self.cut.clear();
         let frame = self.frame;
         self.scrolls.retain(|_, scroll| scroll.seen + 2 > frame);
         self.panels.clear();
@@ -480,7 +484,7 @@ impl<'a> Ui<'a> {
     fn note(&mut self, rect: Rect, text: &str) {
         let shown = self.visible(rect);
         if shown.size().min_element() > 8.0 {
-            self.memory.labels.push(Label { text: text.into(), rect: shown });
+            self.memory.labels.push(Label { text: text.into(), rect: shown, layer: self.layer });
         }
     }
 
@@ -506,6 +510,7 @@ impl<'a> Ui<'a> {
         if wide <= room + 0.5 {
             return self.hud.write(at, face, em, color, text);
         }
+        self.memory.cut.push(text.into());
         let mut left = room - self.hud.width(face, em, "...");
         let mut fits = |letter: char| {
             left -= self.hud.width(face, em, letter.encode_utf8(&mut [0; 4]));
@@ -948,7 +953,7 @@ mod tests {
         let place = Rect::new(Vec2::ZERO, Vec2::splat(10.0));
         let drawn = |memory: &mut Memory| {
             memory.line = Some(Line { rect: place, em: TEXT, entry: Entry::Name });
-            memory.labels.push(Label { text: "First name".into(), rect: place });
+            memory.labels.push(Label { text: "First name".into(), rect: place, layer: 0 });
         };
         drawn(&mut memory);
         memory.begin(down(5.0));

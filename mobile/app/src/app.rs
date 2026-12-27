@@ -375,6 +375,8 @@ pub struct App {
     hidden: bool,
     time: f32,
     frame_s: f32,
+    /// How long building the interface takes.
+    interface_s: f32,
     stats: Stats,
     pace: Pace,
     /// Seconds that a whole picture of the world takes longer, as on a weak device. For tests.
@@ -416,6 +418,7 @@ impl App {
             hidden: false,
             time: 0.0,
             frame_s: 0.0,
+            interface_s: 0.0,
             stats: Stats::default(),
             pace: Pace::default(),
             brake: 0.0,
@@ -1220,6 +1223,7 @@ impl App {
 
     /// Build the features' interface, and do what the player pressed in it.
     fn interface(&mut self, dt: f32) {
+        let start = std::time::Instant::now();
         self.fonts.borrow_mut().tidy();
         if let Some(icons) = &mut self.icons {
             icons.collect();
@@ -1286,6 +1290,7 @@ impl App {
             cast.sound.play_named("UI_ButtonPress", At::Everywhere);
         }
         self.ui = memory;
+        self.interface_s += (start.elapsed().as_secs_f32() - self.interface_s) * 0.05;
     }
 
     /// What the features and the shell put into the main menu. Test screens show only in a test.
@@ -1623,6 +1628,12 @@ impl App {
             let doing = if play.session.abroad() { "Entering the other world..." } else { "Returning to your world..." };
             hud.centered(Vec2::new(screen.size.x * 0.5, screen.size.y * 0.3), 12.0, WHITE, doing);
         }
+    }
+
+    /// One line about the interface alone.
+    pub fn interface_cost(&self) -> String {
+        let Layer { vertices, runs } = &self.layer;
+        format!("interface: {} boxes, {} draws, {:.3} ms", vertices.len() / 6, runs.len(), self.interface_s * 1e3)
     }
 
     /// One line about what is loaded and drawn.
