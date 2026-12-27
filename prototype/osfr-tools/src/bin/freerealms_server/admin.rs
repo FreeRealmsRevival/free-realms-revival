@@ -49,6 +49,10 @@ pub fn status(world: &World) -> Result<u8, String> {
         println!("{} is starting.", config.name);
         return Ok(0);
     };
+    if running.admin.is_none() {
+        println!("{} is starting again, because its game server stopped.", config.name);
+        return Ok(0);
+    }
     let status = with(world, |session| session.get("/status"))?;
     let minutes = now().saturating_sub(running.started) / 60;
     println!("{} is running.", config.name);

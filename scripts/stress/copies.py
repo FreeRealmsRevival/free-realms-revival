@@ -188,6 +188,13 @@ def doors(tools: Path, folder: Path) -> list:
     return world.checks
 
 
+def send(pid: int, what: int) -> None:
+    """0 is "not found", and to the system it means this script and whoever started it."""
+    if pid <= 1:
+        raise RuntimeError("the program to stop does not run")
+    os.kill(pid, what)
+
+
 def locks(tools: Path, folder: Path, older: Path | None) -> list:
     pairs = kill.plan(8)[:4]
     world = World(tools, folder, pairs * 3)
@@ -210,12 +217,14 @@ def locks(tools: Path, folder: Path, older: Path | None) -> list:
         twice = world.result(world.swarm(0, 8, two, 0.1, "--patience", 4, copy=2))
         world.check("nobody who plays in the first world gets into the second", twice["in_at_end"] == 0 and len(world.playing(1)) == 8,
                     twice["refused"])
+        # `trade-SESSION-ONE-OTHER`. The second world's own players trade too, and it finishes those by itself.
+        mine = lambda: [name for name in os.listdir(world.characters) if name.endswith(".trade-journal") and int(name.split(".")[0].split("-")[-1]) < 1009]
         until, journal = time.time() + 15, False
         while time.time() < until and not journal:
-            journal = any(name.endswith(".trade-journal") for name in os.listdir(world.characters))
-        os.kill(first.pid, signal.SIGKILL)
+            journal = bool(mine())
+        send(first.pid, signal.SIGKILL)
         first.wait()
-        left = len(list(world.characters.glob("*.trade-journal")))
+        left = len(mine())
         swarms[0].kill()
         began = time.time()
         moved = world.swarm(0, 8, two, 0.1, copy=2)
@@ -385,7 +394,7 @@ def hangs(tools: Path, folder: Path) -> list:
         world.check("freerealms-server runs two worlds with players in both",
                     world.wait_for(lambda: world.playing(1) == theirs and len(world.playing(2)) == 2))
         paused, began = world.pid(1), time.time()
-        os.kill(paused, signal.SIGSTOP)
+        send(paused, signal.SIGSTOP)
         world.swarms[0].kill()
         early = world.result(world.swarm(0, 4, world.two, 0.1, "--patience", 4, copy=2))
         world.check("while the first world hangs, its players stay out of the second", early["in_at_end"] == 0, early["refused"])
@@ -417,9 +426,9 @@ def waits(tools: Path, folder: Path, crash: bool = False) -> list:
         said = world.wait_for((world.data / "state.playing/waits-1").exists, 10)
         world.check("the first world says that it waits", said)
         time.sleep(6)
-        os.kill(second, signal.SIGSTOP)
+        send(second, signal.SIGSTOP)
         if crash:
-            os.kill(first, signal.SIGKILL)
+            send(first, signal.SIGKILL)
         ended = world.wait_for(lambda: world.pid(2) != second, 100)
         world.check(f"the world that hangs with the gift lock is ended, beside {how}", ended, {"after_s": round(time.time() - began)})
         fcntl.flock(gifts, fcntl.LOCK_UN)  # As the system does it for a program that has ended.
@@ -451,10 +460,10 @@ def loops(tools: Path, folder: Path) -> list:
         for _ in range(4):  # Its next starts are 1, 2, 4 and 8 seconds later.
             world.wait_for(lambda: world.pid(2) not in (0, last), 20)
             last = world.pid(2)
-            os.kill(last, signal.SIGKILL)
+            send(last, signal.SIGKILL)
         waits = world.wait_for(lambda: world.said("Starting it again in 8 s (4 of 5)"), 5)
         first, began = world.pid(1), time.time()
-        os.kill(first, signal.SIGKILL)
+        send(first, signal.SIGKILL)
         report = world.accounts.with_name("identity.accounts.places.json")  # Taken away after a crash, written when it is ready.
         back = world.wait_for(lambda: world.pid(1) not in (0, first) and report.exists(), 30)
         alone = world.pid(2) == 0
@@ -506,7 +515,7 @@ def invited(tools: Path, folder: Path) -> list:
         world.host("invite", "somebody")
         failed = world.wait_for(lambda: world.said("The login server did not start"), 15)
         first, began = world.pid(1), time.time()
-        os.kill(first, signal.SIGKILL)
+        send(first, signal.SIGKILL)
         back = world.wait_for(lambda: world.pid(1) not in (0, first), 5)
         away.rename(login)
         world.check("a changed list whose login server does not start stops nothing", failed and world.run.poll() is None)
@@ -524,7 +533,7 @@ def stops(tools: Path, folder: Path) -> list:
     """A server with one world, as most hosts have it."""
     world = Hosted(tools, folder, 1, worlds=1)
     try:
-        os.kill(world.pid(1), signal.SIGSTOP)
+        send(world.pid(1), signal.SIGSTOP)
         time.sleep(7)  # By then it has been asked who is online, and has not answered.
         began = time.time()
         world.run.send_signal(signal.SIGINT)
@@ -534,6 +543,35 @@ def stops(tools: Path, folder: Path) -> list:
         world.check("and says that the world was ended", world.said("did not stop in time and was ended"))
     finally:
         world.end()
+    return world.checks
+
+
+def starts(tools: Path, folder: Path) -> list:
+    """The game server crashes and is slow to start again: `status` says so, and a stop does not wait for it."""
+    own = folder.parent / "starts-bin"
+    shutil.copytree(tools, own)
+    real, moved, slow = own / "osfr-gateway", own / "osfr-gateway-real", own / "slow"
+    real.rename(moved)
+    real.write_text(f'#!/bin/sh\n[ -e "{slow}" ] && exec sleep 60\nexec "{moved}" "$@"\n', "utf-8")
+    real.chmod(0o755)
+    world = Hosted(own, folder, 1, worlds=1)
+    try:
+        slow.touch()
+        first = world.pid(1)
+        send(first, signal.SIGKILL)
+        world.wait_for(lambda: world.said("Starting it again in 1 s"), 5)
+        time.sleep(2)
+        told = world.host("status")
+        world.check("status says in one line that it is starting again", told.returncode == 0 and "starting again" in told.stdout
+                    and len(told.stdout.splitlines()) == 1 and not told.stderr, [told.stdout, told.stderr])
+        began = time.time()
+        code = world.end()
+        took = round(time.time() - began, 1)
+        world.check("a stop meanwhile takes about 5 s and is no error", code == 0 and took < 8 and not world.said("did not stop in time"),
+                    {"after_s": took, "code": code})
+    finally:
+        world.end()
+        shutil.rmtree(own)
     return world.checks
 
 
@@ -800,7 +838,7 @@ def falls(tools: Path, folder: Path) -> list:
         world.swarms += [world.swarm(crowd[0] - 1001, 4, world.one, 300), world.swarm(crowd[1] - 1001, 4, world.two, 30, copy=2)]
         ready = world.wait_for(lambda: len(world.playing(1)) == 4 and len(world.playing(2)) == 4)
         crashed = world.pid(1)
-        os.kill(crashed, signal.SIGKILL)
+        send(crashed, signal.SIGKILL)
         world.swarms[0].kill()
         began = time.time()
         back = world.wait_for(lambda: world.pid(1) not in (0, crashed), 30)
@@ -840,7 +878,7 @@ def main() -> int:
     parser.add_argument("--bin", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--alone", type=Path, help="the folder of an older version")
-    parser.add_argument("--only", action="append", choices=("doors", "locks", "hangs", "waits", "crashes", "loops", "stops", "damaged", "invited", "meets", "writes", "tables", "falls"), help="this part; may be repeated")
+    parser.add_argument("--only", action="append", choices=("doors", "locks", "hangs", "waits", "crashes", "loops", "stops", "starts", "damaged", "invited", "meets", "writes", "tables", "falls"), help="this part; may be repeated")
     args = parser.parse_args()
     tools, out, results, began = args.bin.resolve(), args.out.resolve(), [], time.time()
 
@@ -852,7 +890,7 @@ def main() -> int:
             print(f"WRONG {run.__name__}: {error!r}", flush=True)
 
     posix = os.name == "posix"
-    turns = [[(doors,), (locks, args.alone)] + ([(hangs,), (waits,), (crashes,), (loops,), (stops,), (damaged,), (invited,)] if posix else []),
+    turns = [[(doors,), (locks, args.alone)] + ([(hangs,), (waits,), (crashes,), (loops,), (stops,), (starts,), (damaged,), (invited,)] if posix else []),
              [(meets,), (writes,), (tables,), (falls,)] if posix else []]
     for turn in turns:
         parts = [threading.Thread(target=part, args=row) for row in turn if not args.only or row[0].__name__ in args.only]

@@ -27,6 +27,8 @@ use std::time::{Duration, Instant, SystemTime};
 const START_LIMIT: Duration = Duration::from_secs(120);
 /// Saving takes well under a second; a disk that is slow for this long is broken.
 const STOP_LIMIT: Duration = Duration::from_secs(30);
+/// (R) For a server that is not ready yet: nobody has played there, so nothing waits to be saved.
+const STOP_LIMIT_STARTING: Duration = Duration::from_secs(5);
 /// More crashes than this within the window end the run: something is really wrong.
 const CRASHES: usize = 5;
 const CRASH_WINDOW: Duration = Duration::from_secs(600);
@@ -264,8 +266,11 @@ impl Supervisor<'_> {
             Report::remove(&self.world.accounts(), copy_number(which));
         }
         if which == GAME {
-            // Nobody answers there now.
+            // Nobody answers there now, and `status` can say why.
             self.admin = None;
+            if let Err(error) = self.note() {
+                say(&error);
+            }
         }
         let server = &mut self.servers[which];
         server.starting = None;
@@ -421,6 +426,12 @@ impl Supervisor<'_> {
         }
     }
 
+    /// As of now, not of the last look at its log.
+    fn is_ready(&mut self, which: usize) -> bool {
+        self.show(which);
+        self.servers[which].ready
+    }
+
     /// Close a server's input and wait until it has saved and gone.
     fn end(&mut self, which: usize) -> Result<(), String> {
         let Some(mut child) = self.servers[which].child.take() else { return Ok(()) };
@@ -435,6 +446,11 @@ impl Supervisor<'_> {
                         plain(which),
                         self.servers[which].log.display()
                     ));
+                }
+                _ if begun.elapsed() > STOP_LIMIT_STARTING && !self.is_ready(which) => {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    break Ok(());
                 }
                 _ if begun.elapsed() > STOP_LIMIT => {
                     let _ = child.kill();
