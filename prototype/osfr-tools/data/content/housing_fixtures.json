@@ -15313,6 +15313,17 @@
       "tint_alias": "dyetint",
       "default_tint_id": 0,
       "provenance": "B3 scripts/event_items.py row 911299; client Models.txt id 3822 (R)"
+    },
+    {
+      "fixture_definition_id": 10226,
+      "item_definition_id": 911400,
+      "model_id": 3417,
+      "category": "147",
+      "lua_call": "",
+      "texture_alias": "",
+      "tint_alias": "",
+      "default_tint_id": 0,
+      "provenance": "client FactoryFoundations.txt row 1 (FIXTURE_ID 10226) and Models.txt id 3417; local item 911400 (R)"
     }
   ]
 }

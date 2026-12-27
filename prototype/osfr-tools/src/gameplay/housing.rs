@@ -16,11 +16,11 @@ const FAMILY: [u8; 2] = [127, 0];
 
 #[derive(Clone, Debug)]
 pub(super) struct HousingSession {
-    service: HousingService,
+    pub(super) service: HousingService,
     /// The world pose captured on entry; `Some` exactly while the player is inside a house.
     return_to: Option<CharacterState>,
     /// House packets for the lot being entered, sent once the client reports the scene loaded.
-    pending: Vec<Vec<u8>>,
+    pub(super) pending: Vec<Vec<u8>>,
     /// The lot scene sent on entry: the server's membership registry places the player in it.
     scene: Option<crate::zone_transition::ZoneTransition>,
     /// T872: the lot entered, own or visited; it keys the shared house instance.
@@ -43,7 +43,7 @@ impl HousingSession {
         if !path.is_file() {
             return Ok(None);
         }
-        let (content, config, creative, upright) = cloned(directory, "housing", || {
+        let (content, config, creative, upright, farm) = cloned(directory, "housing", || {
             let content = HousingContent::load(&path).map_err(|e| invalid(format!("{e:?}")))?;
             // The generated table (T518) when the content directory ships it; the historical captured
             // rows stay the fallback for content packages without one.
@@ -57,7 +57,8 @@ impl HousingSession {
                 .map_err(|e| invalid(format!("{e:?}")))?;
             let upright = crate::housing_service::creative::upright_models(directory)
                 .map_err(|e| invalid(format!("{e:?}")))?;
-            Ok((content, config, creative, upright))
+            let farm = crate::farm::FarmContent::load(directory)?;
+            Ok((content, config, creative, upright, farm))
         })?;
         let service = match saved {
             Some(state) => {
@@ -71,6 +72,7 @@ impl HousingSession {
             teleporters: Teleporters::new(service.config()),
             service: service
                 .with_creative_catalog(creative)
+                .with_farm(farm)
                 .with_upright_models(upright),
             return_to: None,
             pending: Vec::new(),
@@ -136,7 +138,7 @@ pub(super) fn scene_zone(
 
 /// The housing records, then the fixtures' actors: the client draws a fixture only from its NPC
 /// (35/2), which a retail server sends after the 127/40 and 127/44, and removes with a 35/3.
-fn encode_replies(outcome: &ServiceOutcome) -> io::Result<Vec<Vec<u8>>> {
+pub(super) fn encode_replies(outcome: &ServiceOutcome) -> io::Result<Vec<Vec<u8>>> {
     let records = outcome.replies.iter().map(|reply| reply.encode_inner());
     let actors = outcome.actors.iter().map(|actor| actor.encode_inner());
     records.chain(actors).collect()
@@ -145,7 +147,7 @@ fn encode_replies(outcome: &ServiceOutcome) -> io::Result<Vec<Vec<u8>>> {
 /// T872: what an owner's lot edit shows the lot's visitors: the fixture records (127/40, 127/41,
 /// 127/51) and the fixtures' actors, with the new snapshot their copies are replaced with. The
 /// owner-only replies (item list, house info, place answers, denials) stay with the owner.
-fn house_broadcast(
+pub(super) fn house_broadcast(
     session: &HousingSession,
     outcome: &ServiceOutcome,
 ) -> io::Result<Option<crate::housing_service::HouseBroadcast>> {
@@ -238,7 +240,7 @@ impl Gameplay {
                     ..Outcome::default()
                 }));
             }
-            return Ok(None);
+            return self.handle_farm(inner, character);
         }
         let Some(session) = self.housing.as_ref() else {
             return Ok(None);
@@ -268,6 +270,9 @@ impl Gameplay {
                 actor_guid: character.guid,
             })
         } else {
+            if let Ok(Request::Enter { house_guid }) = request {
+                (session.service).catch_up_farm(character.guid, house_guid, current_unix_seconds());
+            }
             session.service.handle(character.guid, inner, &mut inventory)
         };
         let outcome = match result {

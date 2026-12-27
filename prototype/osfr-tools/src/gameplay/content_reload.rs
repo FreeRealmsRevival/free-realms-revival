@@ -238,6 +238,7 @@ mod tests {
                     build_areas: Vec::new(),
                     fixtures: Vec::new(),
                     surfaces: Default::default(),
+                    farm: None,
                     permissions: Vec::new(),
                     locked: false,
                     options: Default::default(),

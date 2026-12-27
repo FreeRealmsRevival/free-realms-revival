@@ -333,6 +333,7 @@ mod tests {
             build_areas: Vec::new(),
             fixtures: Vec::new(),
             surfaces: Default::default(),
+            farm: None,
             permissions: (permission.into_iter())
                 .map(|level| LotPermission { guid: GUEST, level })
                 .collect(),

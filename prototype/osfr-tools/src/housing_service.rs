@@ -66,6 +66,7 @@ use std::{
 mod wire;
 
 pub mod creative;
+mod farming;
 mod surfaces;
 mod teleport;
 pub(crate) use teleport::Teleporters;
@@ -908,6 +909,8 @@ pub enum StockOperation {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum ServiceError {
+    /// A seed that can't be planted, in the player's words.
+    Farm(&'static str),
     /// The datagram is not a recovered housing request this build can route.
     MalformedRequest(RequestError),
     /// A recovered request whose remaining fields are not decoded; `missing` names them.
@@ -1016,6 +1019,7 @@ impl ServiceError {
     /// message always fits the codec's string bound.
     pub fn denial_message(&self) -> String {
         let text = match self {
+            Self::Farm(text) => text,
             Self::Housing(
                 HousingError::NotPropertyOwner
                 | HousingError::InvalidOwner
@@ -1159,6 +1163,8 @@ pub enum FixtureActor {
     Spawn(Box<NpcSpawn>),
     /// 35/3 RemoveNpc of this actor guid.
     Remove(u64),
+    /// A complete farm packet (family 188).
+    Packet(Vec<u8>),
     /// 35/46 or 35/48, targeting only a server-bound house surface.
     Customize {
         guid: u64,
@@ -1172,6 +1178,7 @@ impl FixtureActor {
     pub fn encode_inner(&self) -> io::Result<Vec<u8>> {
         match self {
             Self::Spawn(npc) => world::unframe_tunnel(&startup_world::build_add_npc(npc)),
+            Self::Packet(packet) => Ok(packet.clone()),
             Self::Customize {
                 guid,
                 remove,
@@ -1501,6 +1508,8 @@ pub struct HousingService {
     creative_catalog: bool,
     /// Pictures that are hung upright when they are put on a wall (`creative::upright`). Content.
     upright_models: BTreeSet<i32>,
+    /// The farm table; content too. `None` without `farm.json`.
+    farm: Option<Arc<crate::farm::FarmContent>>,
 }
 
 impl HousingService {
@@ -1517,6 +1526,7 @@ impl HousingService {
             foreign: BTreeMap::new(),
             creative_catalog: false,
             upright_models: BTreeSet::new(),
+            farm: None,
         }
     }
 
@@ -2198,6 +2208,7 @@ impl HousingService {
             actors.push(self.fixture_actor(&placed, saved.fixture_definition_id)?);
         }
         surfaces::replay(&mut actors, &scene.name, &lot, true)?;
+        actors.extend(self.farm_info(&shown));
         let (spawn_position, spawn_rotation) =
             (definition.arrival_position(), definition.spawn_rotation);
         self.entered.insert(actor_guid, house_guid);
@@ -2514,7 +2525,10 @@ impl HousingService {
                 HousingReply::FixtureUpdate(update),
                 HousingReply::HouseInfo(self.house_info(actor_guid, &saved)),
             ],
-            actors: vec![actor],
+            actors: [Some(actor), self.soil_changed(&saved, fixture_definition_id)]
+                .into_iter()
+                .flatten()
+                .collect(),
             changed: true,
         })
     }
@@ -2554,7 +2568,9 @@ impl HousingService {
                 HousingReply::FixtureRemove(FixtureRemove { fixture_guid }),
                 HousingReply::HouseInfo(self.house_info(actor_guid, &saved)),
             ],
-            actors: vec![FixtureActor::Remove(fixture_actor_guid(fixture_guid))],
+            actors: std::iter::once(FixtureActor::Remove(fixture_actor_guid(fixture_guid)))
+                .chain(self.soil_changed(&saved, proposal.definition_id))
+                .collect(),
             changed: true,
         })
     }
@@ -2583,7 +2599,7 @@ impl HousingService {
         let shown = self.shown(&lot);
         let mut returns = Vec::with_capacity(shown.fixtures.len());
         let mut removed = Vec::with_capacity(shown.fixtures.len());
-        let actors = fixture_removals(&shown);
+        let mut actors = fixture_removals(&shown);
         for fixture in &shown.fixtures {
             let outcome =
                 staged.pickup_fixture(actor_guid, house_guid, fixture.fixture_guid, &mut ledger)?;
@@ -2608,6 +2624,7 @@ impl HousingService {
         self.selections.retain(|&(actor, _), _| actor != actor_guid);
         let saved = self.housing.saved_fixtures(house_guid)?;
         removed.push(HousingReply::HouseInfo(self.house_info(actor_guid, &saved)));
+        actors.extend(self.farm_info(&saved));
         Ok(ServiceOutcome {
             zone_change: None,
             replies: removed,
@@ -2791,6 +2808,7 @@ impl HousingService {
             unknown22: String::new(),
             unknown23: String::new(),
             unknown24: false,
+            farm: self.farm_record(lot),
         })
     }
 
@@ -2991,7 +3009,7 @@ impl HousingService {
         };
         let mut npc = NpcSpawn {
             actor_id: fixture_actor_guid(placed.fixture_guid),
-            model_id: row.model_id,
+            model_id: self.crop_model(placed).unwrap_or(row.model_id),
             scale: placed.transform.scale,
             position: [x, y, z, 1.0],
             rotation: FixtureTransform::facing(placed.transform.rotation),

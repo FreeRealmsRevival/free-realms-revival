@@ -75,6 +75,7 @@ mod encounter_rewards;
 mod field_battle;
 mod fishing_scene;
 mod group_arena;
+mod farming;
 mod housing;
 mod item_requests;
 mod item_use;
@@ -2053,6 +2054,7 @@ impl Gameplay {
         self.tick_snowman(now_ms, &mut out)?;
         self.tick_gathering_nodes(now_ms, &mut out)?;
         self.tick_live_placements(now_ms, &mut out); // world visibility only, never saved
+        self.tick_farm(character.guid, &mut out)?;
         self.tick_live_coin_edits(now_ms, &mut out); // T525 coin overlay; never saved
         self.tick_consumable_effects(character.guid, now_ms, &mut out);
         self.tick_area(character, now_ms, &mut out);

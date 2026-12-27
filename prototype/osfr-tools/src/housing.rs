@@ -317,6 +317,9 @@ pub struct LotSnapshot {
     pub fixtures: Vec<SavedFixture>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub surfaces: BTreeMap<Surface, SurfaceFinish>,
+    /// What grows in the lot's topsoil; `None` until the first seed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub farm: Option<Farm>,
     #[serde(default)]
     pub permissions: Vec<LotPermission>,
     #[serde(default)]
@@ -647,6 +650,7 @@ struct Lot {
     build_areas: Vec<[f32; 6]>,
     fixtures: BTreeMap<u64, SavedFixture>,
     surfaces: BTreeMap<Surface, SurfaceFinish>,
+    farm: Option<Farm>,
     permissions: BTreeMap<u64, i32>,
 }
 
@@ -664,6 +668,7 @@ impl Lot {
             build_areas: self.build_areas.clone(),
             fixtures: self.fixtures.values().cloned().collect(),
             surfaces: self.surfaces.clone(),
+            farm: self.farm.clone(),
             permissions: self
                 .permissions
                 .iter()
@@ -782,6 +787,7 @@ impl Housing {
                 build_areas,
                 fixtures: BTreeMap::new(),
                 surfaces: BTreeMap::new(),
+                farm: None,
                 permissions: BTreeMap::new(),
             },
         );
@@ -855,6 +861,7 @@ impl Housing {
         lot.locked = snapshot.locked;
         lot.options = snapshot.options;
         lot.surfaces = snapshot.surfaces;
+        lot.farm = snapshot.farm;
         Ok(())
     }
 
@@ -995,6 +1002,19 @@ impl Housing {
             return Err(HousingError::NotPropertyOwner);
         }
         Ok((lot.property_id, &mut lot.surfaces))
+    }
+
+    pub(crate) fn farm(&self, house: u64) -> Option<&Farm> {
+        self.lots.get(&house)?.farm.as_ref()
+    }
+
+    /// Only the owner farms.
+    pub(crate) fn owner_farm(&mut self, actor: u64, house: u64) -> Result<&mut Farm, HousingError> {
+        let lot = self.lots.get_mut(&house).ok_or(HousingError::LotNotFound)?;
+        if actor == 0 || lot.owner_guid != actor {
+            return Err(HousingError::NotPropertyOwner);
+        }
+        Ok(lot.farm.get_or_insert_default())
     }
 
     /// Reconstructed edit gate: owner or explicit level-3 editor. Client permission semantics beyond
@@ -1156,6 +1176,9 @@ impl Housing {
             .get_mut(&house_guid)
             .ok_or(HousingError::LotNotFound)?;
         lot.fixtures.remove(&fixture_guid);
+        if let Some(farm) = &mut lot.farm {
+            farm.beds.remove(&fixture_guid);
+        }
         *inventory = staged_inventory;
         Ok(PickupOutcome {
             removed,
@@ -1470,6 +1493,7 @@ impl Housing {
                 build_areas: snapshot.build_areas,
                 fixtures,
                 surfaces: snapshot.surfaces,
+                farm: snapshot.farm,
                 permissions: snapshot
                     .permissions
                     .into_iter()
@@ -1500,6 +1524,7 @@ impl Clone for Lot {
             build_areas: self.build_areas.clone(),
             fixtures: self.fixtures.clone(),
             surfaces: self.surfaces.clone(),
+            farm: self.farm.clone(),
             permissions: self.permissions.clone(),
         }
     }

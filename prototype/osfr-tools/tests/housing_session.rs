@@ -2265,3 +2265,74 @@ fn a_ride_works_on_a_lot_and_edit_mode_ends_and_refuses_it() {
     game.handle_in_world(&spawn, &character(), 18_000).unwrap();
     assert!(game.ride_view(OWNER).is_some(), "allowed again after edit mode");
 }
+
+/// One bed on the free Wilds Farm through the real packets: placed, planted, watered, grown while
+/// the world is closed, and harvested once.
+#[test]
+fn a_seed_grows_on_the_farm_while_the_world_is_closed() {
+    const SOIL: i32 = 911_400;
+    const SEED: i32 = 38_715;
+    const CROP: i32 = 38_753;
+    let content = Content::with_fixtures();
+    fs::copy(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content/farm.json"),
+        content.0.join("farm.json"),
+    )
+    .unwrap();
+    item_catalogue::write(
+        &content.0,
+        &[KIT_BLOCK, SOIL, SEED, CROP].map(|id| item_catalogue::sized_row(id as u32, 64)),
+    );
+    let farm_packets = |replies: &[Vec<u8>], sub: u8| {
+        replies.iter().filter(|r| r.starts_with(&[188, 0, sub, 0])).count()
+    };
+    let mut game = owning(&content, &[SOIL, SEED]);
+    let list = only_list(&game.handle_in_world(&GRANT, &character(), 1_000).unwrap().replies);
+    let farm = list.records.iter().find(|lot| lot.name_id == WILDS_FARM).unwrap().instance_guid;
+    let visit = |game: &mut Gameplay| {
+        game.handle_in_world(&enter(farm), &character(), 2_000).unwrap();
+        game.initialize_world(&character(), 3_000).unwrap().replies
+    };
+    assert_eq!(farm_packets(&visit(&mut game), 1), 1);
+
+    let soil = owned(&game, SOIL)[0].0 as u32;
+    game.handle_in_world(&edit(true), &character(), 4_000).unwrap();
+    game.handle_in_world(&ask(soil), &character(), 5_000).unwrap();
+    let mut placing = place(soil);
+    for (at, value) in [(8, 1_380.0f32), (12, 0.0), (16, 750.0)] {
+        placing[at..at + 4].copy_from_slice(&value.to_le_bytes());
+    }
+    let placed = game.handle_in_world(&placing, &character(), 6_000).unwrap();
+    assert_eq!(farm_packets(&placed.replies, 1), 1, "the client learns of the bed");
+    let bed = updates(&placed.replies)[0].instance.guid;
+    game.handle_in_world(&edit(false), &character(), 7_000).unwrap();
+
+    let click = [vec![26, 0, 8, 0], fixture_actor_guid(bed).to_le_bytes().to_vec(), vec![0]].concat();
+    let empty = game.handle_in_world(&click, &character(), 8_000).unwrap();
+    assert_eq!(farm_packets(&empty.replies, 24), 1, "an empty bed opens the seed browser");
+    let plant = [vec![188, 0, 2, 0], SEED.to_le_bytes().to_vec(), bed.to_le_bytes().to_vec()].concat();
+    assert!(game.handle_in_world(&plant, &character(), 9_000).unwrap().changed);
+    assert!(owned(&game, SEED).is_empty(), "the seed is in the ground");
+    let again = game.handle_in_world(&plant, &character(), 9_500).unwrap();
+    assert!(!again.changed && again.replies.len() == 1, "nothing left to plant");
+    assert!(game.handle_in_world(&click, &character(), 10_000).unwrap().changed, "watered");
+    assert!(!game.handle_in_world(&click, &character(), 11_000).unwrap().changed, "not ripe yet");
+
+    // An hour passes while the world is closed.
+    let mut state = game.state();
+    let lots = &mut state.housing.as_mut().unwrap().lots;
+    let saved = lots.iter_mut().find(|lot| lot.lot_guid == farm).unwrap();
+    saved.farm.as_mut().unwrap().seen -= 3_600;
+    let mut game = Gameplay::load(&content.0, Some(state)).unwrap();
+    let ripe = actors(&visit(&mut game));
+    let model = |spawns: &[NpcSpawn]| {
+        spawns.iter().find(|npc| npc.actor_id == fixture_actor_guid(bed)).map(|npc| npc.model_id)
+    };
+    assert_eq!(model(&ripe), Some(3_445), "a ripe Bumbleberry bush");
+    let harvest = game.handle_in_world(&click, &character(), 12_000).unwrap();
+    assert_eq!(model(&actors(&harvest.replies)), Some(3_417), "bare soil again");
+    let crops = |game: &Gameplay| owned(game, CROP).iter().map(|item| item.1).sum::<u32>();
+    assert_eq!(crops(&game), 5);
+    game.handle_in_world(&click, &character(), 13_000).unwrap();
+    assert_eq!(crops(&game), 5, "harvested once");
+}

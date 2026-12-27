@@ -2,7 +2,8 @@
 //!
 //! The client ships the tables (`FactoryBlueprints.txt`, `FactoryBlueprintRanks.txt`,
 //! `FactoryRanks.txt`); `farm.json` holds what the server needs of them. A growth point is one
-//! second. No packets and no clock here: the caller passes the time.
+//! second. No clock here: the caller passes the time. The packets (client family 188, dispatcher
+//! 009e9d40) are at the end.
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, io, path::Path};
 
@@ -29,6 +30,8 @@ pub struct Crop {
     pub blueprint: u32,
     pub name: String,
     pub seed_item: i32,
+    /// What the harvest puts into the bag.
+    pub item: i32,
     pub farm_level: u32,
     /// By rising points; the last one is ripe.
     pub stages: Vec<Stage>,
@@ -50,7 +53,8 @@ pub struct FarmContent {
     /// The field's row of the client's `FactoryPlots.txt`.
     pub plot_id: u32,
     pub foundation_id: u32,
-    pub soil_model: i32,
+    /// The housing fixture that is a bed (`FIXTURE_ID` of `FactoryFoundations.txt`).
+    pub soil_fixture: i32,
     /// The farm points each farm level needs, from level 1.
     pub level_points: Vec<u32>,
     pub crops: Vec<Crop>,
@@ -81,12 +85,17 @@ impl FarmContent {
         self.crops.iter().find(|crop| crop.blueprint == blueprint)
     }
 
+    pub fn crop_of_seed(&self, item: i32) -> Option<&Crop> {
+        self.crops.iter().find(|crop| crop.seed_item == item)
+    }
+
     pub fn level(&self, farm_points: u32) -> u32 {
         self.level_points.iter().filter(|need| **need <= farm_points).count() as u32
     }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Bed {
     /// The crop's blueprint; 0 for an empty bed.
     pub crop: u32,
@@ -135,6 +144,12 @@ impl Farm {
         Ok(())
     }
 
+    /// Seconds until a watered crop is ripe.
+    pub fn time_left(&self, content: &FarmContent, bed: u64) -> u64 {
+        let bed = self.beds.get(&bed).copied().unwrap_or_default();
+        content.crop(bed.crop).map_or(0, |crop| crop.ripe_at().saturating_sub(bed.points))
+    }
+
     /// True when the bed was dry.
     pub fn water(&mut self, bed: u64) -> bool {
         let dry = self.beds.get_mut(&bed).filter(|bed| bed.crop != 0 && !bed.watered);
@@ -148,6 +163,97 @@ impl Farm {
         *bed = Bed::default();
         self.farm_points = self.farm_points.saturating_add(crop.harvest.farm_points);
         Some(crop.harvest)
+    }
+}
+
+const FAMILY: u16 = 188;
+
+/// What a farm packet from the client asks for.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Request {
+    /// 188/2 (writer 009e7020): plant this seed item in this bed.
+    Plant { seed_item: i32, bed: u64 },
+    /// Tools, tooltips and the seed machine aren't served yet.
+    Other,
+}
+
+/// `None` when the packet isn't of the farm family or is malformed.
+pub fn decode(inner: &[u8]) -> Option<Request> {
+    let body = inner.strip_prefix(&FAMILY.to_le_bytes())?;
+    if !body.starts_with(&[2, 0]) {
+        return Some(Request::Other);
+    }
+    let seed_item = i32::try_from(crate::le::u32(body, 2)?).ok()?;
+    Some(Request::Plant { seed_item, bed: crate::le::u64(body, 6)? })
+}
+
+fn packet(subtype: u16) -> Vec<u8> {
+    [FAMILY.to_le_bytes(), subtype.to_le_bytes()].concat()
+}
+
+fn ints(out: &mut Vec<u8>, values: &[u32]) {
+    out.extend(values.iter().flat_map(|value| value.to_le_bytes()));
+}
+
+fn longs(out: &mut Vec<u8>, values: &[u64]) {
+    out.extend(values.iter().flat_map(|value| value.to_le_bytes()));
+}
+
+impl FarmContent {
+    /// The farm record of a lot (reader 009e9640), at the end of the house's 127/28 and in 188/1.
+    /// `soils` are the placed topsoil: fixture and actor guid. A bed's guid is its fixture's (R).
+    /// The fields without a known meaning are zero.
+    pub fn record(&self, farm: &Farm, lot: u64, soils: &[(u64, u64)]) -> Vec<u8> {
+        let mut out = Vec::new();
+        // Experience by category: key, name, points, level (R: the order of the last two).
+        ints(&mut out, &[1, 1, 7]);
+        out.extend(b"FARMING");
+        ints(&mut out, &[farm.farm_points, self.level(farm.farm_points)]);
+        longs(&mut out, &[lot]);
+        // One plot (009e7880): its key, its row, then the beds (009e6f00).
+        ints(&mut out, &[1, self.plot_id, self.plot_id, soils.len() as u32]);
+        for &(fixture, actor) in soils {
+            let bed = farm.beds.get(&fixture).copied().unwrap_or_default();
+            longs(&mut out, &[fixture, fixture]);
+            // The bed's row, then the crop (009e6690).
+            ints(&mut out, &[self.foundation_id, bed.crop, bed.points.min(u64::from(u32::MAX)) as u32]);
+            longs(&mut out, &[0; 3]);
+            out.push(0);
+            longs(&mut out, &[0; 4]);
+            ints(&mut out, &[0; 3]);
+            longs(&mut out, &[fixture, actor]);
+            out.push(0);
+        }
+        // No misfortunes, a u64, no placed objects, two u32 and a flag; then no placements.
+        ints(&mut out, &[0]);
+        longs(&mut out, &[0]);
+        ints(&mut out, &[0; 3]);
+        out.push(0);
+        ints(&mut out, &[0]);
+        out.push(0);
+        out
+    }
+
+    /// 188/1 (reader 009e9a70): replaces the client's whole farm record.
+    pub fn info(&self, farm: &Farm, record: &[u8]) -> Vec<u8> {
+        let mut out = packet(1);
+        out.extend(record);
+        ints(&mut out, &[farm.farm_points, self.level(farm.farm_points)]);
+        out
+    }
+
+    /// 188/24 (reader 009e6620): open the seed browser on an empty bed. `owned` counts the seeds by
+    /// crop (R: the meaning of that table); the crops of the second table stay out of the list.
+    pub fn seed_browser(&self, bed: u64, owned: impl Fn(i32) -> u32) -> Vec<u8> {
+        let mut out = packet(24);
+        longs(&mut out, &[bed]);
+        ints(&mut out, &[self.crops.len() as u32]);
+        for crop in &self.crops {
+            ints(&mut out, &[crop.blueprint, owned(crop.seed_item)]);
+        }
+        // The Briarapple grows on another lot only.
+        ints(&mut out, &[1, 1, 0]);
+        out
     }
 }
 
