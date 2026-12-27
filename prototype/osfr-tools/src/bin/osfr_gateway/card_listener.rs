@@ -396,13 +396,13 @@ impl CardListener {
         self.connections.iter().filter_map(|c| c.window).collect()
     }
 
-    /// Whether one more connection from `ip` fits. An address gets what the game server gives it
-    /// in players, so a family behind one address can play; as there, this computer itself is not
-    /// held to that.
+    /// Whether one more connection from `ip` fits. An address gets (R) half of the room, so a family or a
+    /// school behind one address can play and still cannot shut out the others; this computer itself is
+    /// not held to that.
     fn has_room(&self, ip: IpAddr) -> bool {
         let from_there = self.connections.iter().filter(|c| c.peer.ip() == ip).count();
         self.connections.len() < self.room
-            && (ip.is_loopback() || from_there < MAX_SESSIONS_PER_IP * PER_PLAYER)
+            && (ip.is_loopback() || from_there < (self.room / 2).max(MAX_SESSIONS_PER_IP * PER_PLAYER))
     }
 
     /// Keeps what waits to be sent within bounds, however many windows there are.
@@ -1927,8 +1927,8 @@ pub(super) mod tests {
             std::thread::sleep(Duration::from_millis(5));
         }
         assert_eq!(card.connections.len(), card.room);
-        // Another address gets no more than a family's share of a larger room.
-        card.room = 100;
+        // Another address gets no more than half of a larger room.
+        card.room = 2 * MAX_SESSIONS_PER_IP * PER_PLAYER;
         let home: IpAddr = [192, 0, 2, 7].into();
         for c in &mut card.connections {
             c.peer.set_ip(home);
