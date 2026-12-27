@@ -173,7 +173,7 @@ fn every_join_is_refused_without_state_and_the_list_still_works() {
         assert!(!out.changed, "queue {queue_id} changed gameplay");
         assert!(out.zoning.is_none() && out.scene_zoning.is_none());
         assert!(
-            chat_text(&out).contains("isn't available"),
+            chat_text(&out).contains("You can't look for a match in that game right now."),
             "queue {queue_id}: {}",
             chat_text(&out)
         );
