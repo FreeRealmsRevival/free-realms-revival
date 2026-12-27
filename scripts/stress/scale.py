@@ -5,7 +5,7 @@
     python3 scripts/stress/scale.py --bin TARGET/release --out DIR --mode mixed --steps 50,100,200
 
 Modes: spread (all over the overworld), crowd (all within 40 m in Sanctuary), fight (groups of four on the
-overworld's always-on enemies), mixed (half spread, a quarter each of the others).
+overworld's camps, following their enemy), mixed (half spread, a quarter each of the others).
 Never points at another computer: the swarm refuses that."""
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ import json
 import math
 import os
 import random
+import shutil
 import subprocess
 import sys
 import threading
@@ -30,8 +31,13 @@ def plan(mode: str, count: int) -> list[dict]:
     spots = [row["position"] for path in sorted((CONTENT / "npcs").glob("*.json"))
              for row in json.loads(path.read_text("utf-8")).get("records", [])
              if row.get("position") and row.get("placement") == "legacy_data"]
-    enemies = [row for row in json.loads((CONTENT / "field_enemies.json").read_text("utf-8"))["enemies"]
-               if not row.get("quest_ids") and int(row.get("level", 1)) <= 5]
+    # These camps are the enemies that everybody meets and can hit where they stand. Those of `field_enemies.json`
+    # show with their quest only, and an `instance_enemy` opens a battle of its own.
+    bodies = {row["spawn_guid"]: row["position"]
+              for row in json.loads((CONTENT / "npc_spawns_extra.json").read_text("utf-8"))["records"]}
+    enemies = [(guid, bodies[guid]) for camp in json.loads((CONTENT / "field_camps.json").read_text("utf-8"))["camps"]
+               if camp["level"] <= 8 and not camp.get("instance_enemy") and camp.get("attacks_in_overworld", True)
+               for guid in camp["members"]]
     rows = []
     for n in range(count):
         kind = mode if mode != "mixed" else ("spread", "crowd", "spread", "fight")[n % 4]
@@ -42,10 +48,8 @@ def plan(mode: str, count: int) -> list[dict]:
             at = [SANCTUARY[0] + far * math.cos(angle), SANCTUARY[1], SANCTUARY[2] + far * math.sin(angle)]
             rows.append({"at": at, "radius": 10})
         else:
-            enemy = enemies[n // (16 if mode == "mixed" else 4) % len(enemies)]
-            x, y, z = enemy["position"]
-            rows.append({"at": [x + rng.uniform(-3, 3), y, z + rng.uniform(-3, 3)], "radius": 2,
-                         "target": enemy["guid"]})
+            enemy, (x, y, z) = enemies[n // (16 if mode == "mixed" else 4) % len(enemies)]
+            rows.append({"at": [x + rng.uniform(-3, 3), y, z + rng.uniform(-3, 3)], "radius": 2, "target": enemy})
     return rows
 
 
@@ -67,10 +71,11 @@ def step(args, count: int) -> dict:
     (run / "plan.json").write_text(json.dumps(plan(args.mode, count)), "utf-8")
     (run / "key").write_bytes(os.urandom(32))
     swarm = [str(args.bin / "osfr-swarm"), "--count", str(count), "--plan", str(run / "plan.json")]
-    subprocess.run([*swarm, "--make-store", str(run / "accounts.json")], check=True)
+    subprocess.run([*swarm, "--make-store", str(run / "accounts.json"), "--content", str(args.content),
+                    "--saves", str(run / "state/characters")], check=True)
     log = (run / "gateway.log").open("w")
     command = [str(args.gateway or args.bin / "osfr-gateway"), "127.0.0.1:0", "--state", str(run / "state/character.json"),
-               "--account-store", str(run / "accounts.json"), "--content", str(CONTENT),
+               "--account-store", str(run / "accounts.json"), "--content", str(args.content),
                "--handoff-key-file", str(run / "key"), "--security-log", str(run / "security.jsonl"),
                "--max-sessions", str(min(1024, count + 8)), "--tick-stats-seconds", "10", "--stop-with-stdin",
                *args.gateway_args.split()]
@@ -154,10 +159,21 @@ def step(args, count: int) -> dict:
         "save_ms": round(sum(row.get("save_total_us", 0) for row in ticks) / 1000 / written, 2) if written else None,
         "save_max_ms": top("save_max_us") if written else None,
         "save_share": round(sum(row.get("save_total_us", 0) for row in ticks) / 1e6 / seconds, 3),
+        "position_saves_per_s": round(sum(row.get("position_saves", 0) for row in ticks) / seconds, 1),
+        "positions_waiting": max((row.get("positions_waiting", 0) for row in ticks), default=0),
         "slow_saves": len(events("slow_save")), "knockouts": felt["knockouts"],
+        "enemies_beaten": len(events("gameplay_saved")), "pings_lost": felt["pings_lost"], "kinds": felt["kinds"],
         "stop_s": round(leaving, 1), "stopped_clean": gateway.returncode == 0,
         "saves": len(saves), "unreadable_saves": unread,
     }
+
+
+def release_content(folder: Path) -> Path:
+    """What a released server loads: data/content with data/release over it."""
+    if not folder.is_dir():
+        shutil.copytree(CONTENT, folder)
+        shutil.copytree(CONTENT.parent / "release", folder, dirs_exist_ok=True)
+    return folder
 
 
 def main() -> int:
@@ -175,6 +191,7 @@ def main() -> int:
     args = parser.parse_args()
     args.out = args.out.resolve()
     args.out.mkdir(parents=True, exist_ok=True)
+    args.content = release_content(args.out / "content")
     for count in map(int, args.steps.split(",")):
         row = step(args, count)
         with (args.out / "results.jsonl").open("a") as out:

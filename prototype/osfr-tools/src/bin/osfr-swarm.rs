@@ -2,7 +2,8 @@
 //! server only: it refuses any gateway that is not on this computer.
 //!
 //! `osfr-swarm --make-store ACCOUNTS.json --count N --plan PLAN.json` writes N throwaway accounts,
-//! each with one character that stands where the plan puts it.
+//! each with one character that stands where the plan puts it. With `--saves FOLDER --content DATA`
+//! each also gets a save, and those with a `target` are on a job that can fight.
 //! `osfr-swarm --gateway 127.0.0.1:PORT --account-store ACCOUNTS.json --handoff-key-file KEY
 //! --count N --plan PLAN.json [--join-per-second 8] [--seconds 90]` plays them and prints one JSON
 //! line with what they felt. `scripts/stress/scale.py` drives both.
@@ -19,7 +20,8 @@ use bot::{Bot, BotConfig, ability_request, move_request, wrap};
 use osfr_tools::{
     account::{AccountFlags, SlotPolicy},
     account_store::AccountStore,
-    chat, login,
+    character_store::CharacterState,
+    chat, game_store::{self, Snapshot}, gameplay::Gameplay, login,
 };
 use serde_json::{Value, json};
 use std::{
@@ -38,6 +40,8 @@ const VERSION: &str = "1.910.1.530630";
 const FIRST_GUID: u64 = 1001;
 const POSE_EVERY: Duration = Duration::from_millis(100);
 const PING_EVERY: Duration = Duration::from_secs(1);
+/// A ping is sent once, so one whose datagram was dropped is given up and counted.
+const PING_LOST: Duration = Duration::from_secs(10);
 const HIT_EVERY: Duration = Duration::from_millis(1200);
 const CHAT_EVERY: Duration = Duration::from_secs(60);
 /// (R) A run of the game; the server's speed check allows far more.
@@ -62,6 +66,35 @@ fn letters(mut n: usize) -> String {
         n /= 26;
     }
     out
+}
+
+/// (R) Any job with a basic attack would do; new characters start on one without.
+const BRAWLER: i32 = 43;
+
+/// A save for each bot, as after the first visit. Those that fight are on a job that can.
+fn make_saves(folder: &Path, content: &Path, count: usize, plan: &[Place]) -> Result<(), Box<dyn Error>> {
+    std::fs::create_dir_all(folder)?;
+    let fresh = Gameplay::load(content, None)?;
+    for n in 0..count {
+        let place = &plan[n % plan.len()];
+        let guid = FIRST_GUID + n as u64;
+        let character = CharacterState { guid, zone_id: 0, position: place.at, rotation: [0.0, 0.0, 1.0] };
+        let mut game = fresh.clone();
+        game.initialize_world(&character, 0)?;
+        let mut state = game.state();
+        let jobs = state.profiles.as_mut().ok_or("the content has no jobs")?;
+        if place.target != 0 {
+            // The class change is the client's own message, so that the job's first outfit is put on.
+            jobs.unlocked.extend([BRAWLER]);
+            game = Gameplay::load(content, Some(state))?;
+            game.initialize_world(&character, 0)?;
+            game.handle(&[&[26, 0, 13, 0][..], &BRAWLER.to_le_bytes()].concat(), guid, place.at, 0)?;
+            state = game.state();
+        }
+        let snapshot = Snapshot { character, gameplay: Some(state), pets: None };
+        game_store::save(&folder.join(format!("{guid}.json")), &snapshot)?;
+    }
+    Ok(())
 }
 
 fn make_store(path: &Path, count: usize, plan: &[Place]) -> Result<(), Box<dyn Error>> {
@@ -130,6 +163,9 @@ struct Player {
 struct Felt {
     ping_us: Vec<u32>,
     chat_us: Vec<u32>,
+    pings_lost: usize,
+    /// Messages by family and first two bytes of their body.
+    families: BTreeMap<[u8; 4], u64>,
     lost: BTreeMap<String, usize>,
     knockouts: usize,
     messages: u64,
@@ -155,6 +191,12 @@ impl Player {
         let now = Instant::now();
         for message in self.bot.take_messages() {
             felt.messages += u64::from(counts);
+            if counts && let &[a, b, mut c, mut d, ..] = &message[..] {
+                if a == 125 {
+                    (c, d) = (0, 0); // a position has a guid here, not a kind
+                }
+                *felt.families.entry([a, b, c, d]).or_default() += 1;
+            }
             if let Some((at, words)) = &self.said
                 && message.starts_with(&[15, 0])
                 && message.windows(words.len()).any(|part| part == words.as_bytes())
@@ -163,6 +205,17 @@ impl Player {
                     felt.chat_us.push(at.elapsed().as_micros() as u32);
                 }
                 self.said = None;
+            }
+            // Enemies walk about: go where the target is, as a player would.
+            if message.starts_with(&[125, 0])
+                && let Some((guid, at)) = message.get(2..10).zip(message.get(10..22))
+                && guid == self.place.target.to_le_bytes()
+            {
+                for axis in 0..3 {
+                    self.place.at[axis] = f32::from_le_bytes([at[4 * axis], at[4 * axis + 1], at[4 * axis + 2], at[4 * axis + 3]]);
+                }
+                self.at[1] = self.place.at[1];
+                (self.goal, self.rest_until) = (self.place.at, now);
             }
             if message.starts_with(&[41, 0, 125, 0]) {
                 felt.knockouts += usize::from(counts);
@@ -177,6 +230,10 @@ impl Player {
             if counts {
                 felt.ping_us.push(sent.elapsed().as_micros() as u32);
             }
+            self.waiting = None;
+        }
+        if self.waiting.is_some_and(|(sent, _)| sent.elapsed() > PING_LOST) {
+            felt.pings_lost += usize::from(counts);
             self.waiting = None;
         }
         if self.waiting.is_none() && now >= self.ping {
@@ -238,6 +295,9 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
         return Err("a plan needs a row, and --count is 1 to 1024".into());
     }
     if let Some(path) = args.get("--make-store") {
+        if let Some(folder) = args.get("--saves") {
+            make_saves(Path::new(folder), Path::new(get("--content")?), count, &plan)?;
+        }
         return make_store(Path::new(path), count, &plan);
     }
     let gateway: std::net::SocketAddr = get("--gateway")?.parse()?;
@@ -369,6 +429,10 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
             all.ping_us.extend(felt.ping_us);
             all.chat_us.extend(felt.chat_us);
             all.knockouts += felt.knockouts;
+            all.pings_lost += felt.pings_lost;
+            for (family, times) in felt.families {
+                *all.families.entry(family).or_default() += times;
+            }
             all.messages += felt.messages;
             for (why, times) in felt.lost {
                 *all.lost.entry(why).or_default() += times;
@@ -378,12 +442,18 @@ fn run(args: &BTreeMap<String, String>) -> Result<(), Box<dyn Error>> {
                 *total += one;
             }
         }
+        let mut kinds: Vec<_> = all.families.iter().map(|([a, b, c, d], times)| {
+            (*times, format!("{}/{}", u16::from_le_bytes([*a, *b]), u16::from_le_bytes([*c, *d])))
+        }).collect();
+        kinds.sort_unstable_by(|a, b| b.cmp(a));
+        kinds.truncate(25);
         let each = |total: u64| total as f64 / measured / f64::from(still.max(1) as u32);
         Ok::<_, Box<dyn Error>>(json!({
             "event": "swarm", "wanted": count, "in_at_end": still, "seconds": measured,
             "login_ms": spread(std::mem::take(&mut *joined_us.lock().unwrap())),
             "refused": *refused.lock().unwrap(), "lost": all.lost,
             "ping_ms": spread(all.ping_us), "chat_ms": spread(all.chat_us), "knockouts": all.knockouts,
+            "pings_lost": all.pings_lost, "kinds": kinds,
             // Payload; each datagram also has 28 bytes of IP and UDP.
             "player_down_bytes_s": each(traffic[0] + 28 * traffic[2]),
             "player_up_bytes_s": each(traffic[1] + 28 * traffic[3]),
