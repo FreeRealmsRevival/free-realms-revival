@@ -116,7 +116,8 @@ fn a_finished_stage_settles_its_regional_twin_once_without_paying() {
     game.apply_opening(settle.clone(), &mut out).unwrap();
     assert!(out.changed);
     assert_eq!(status(&game, twin), Some(QuestStatus::Completed));
-    assert!(out.replies.is_empty(), "the twin pays and says nothing; the stage paid");
+    let page = game.finished_quests_packet().expect("a finished quest");
+    assert_eq!(out.replies, [page], "only the sticker page; the twin pays nothing, the stage paid");
     // The settled record is a valid completion: a reload of the saved state accepts it.
     let fresh = OpeningEngine::load(&release(), None).unwrap();
     let reloaded = game_with(fresh, game.npc_quest_state());
