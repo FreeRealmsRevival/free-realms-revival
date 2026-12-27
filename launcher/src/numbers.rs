@@ -126,9 +126,22 @@ impl Asker {
         self.asked.get(broker).filter(|asked| asked.shown).map(|asked| &asked.said)
     }
 
+    /// How old the shown numbers are.
+    pub fn age(&self, broker: &str) -> String {
+        aged(self.asked.get(broker).map_or(0, |asked| asked.at.elapsed().as_secs() / 60))
+    }
+
     /// The player left the list: old numbers are not shown again.
     pub fn leave(&mut self) {
         self.asked.values_mut().for_each(|asked| asked.shown = false);
+    }
+}
+
+fn aged(minutes: u64) -> String {
+    match minutes {
+        0 => "Checked just now".into(),
+        1 => "Checked 1 minute ago".into(),
+        _ => format!("Checked {minutes} minutes ago"),
     }
 }
 
@@ -164,6 +177,11 @@ mod tests {
         long[10] = 200;
         assert_eq!(Numbers::read(&long), None);
         assert_eq!(Numbers::read(&[0; 69]), None);
+    }
+
+    #[test]
+    fn old_numbers_are_not_called_new() {
+        assert_eq!([0, 1, 20].map(aged), ["Checked just now", "Checked 1 minute ago", "Checked 20 minutes ago"]);
     }
 
     /// A new server, an older one that refuses, and one that hangs up. Each is asked once, and only after a press.

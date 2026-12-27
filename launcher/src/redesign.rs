@@ -1199,14 +1199,18 @@ impl Launcher {
                         }
                         if listed {
                             let at = egui::pos2(left, row.top() + base - 6.0);
+                            let age = self.numbers.age(&listing.broker);
                             let words = match self.numbers.said(&listing.broker) {
                                 None => "Asks this server how many play. It sees your internet address.".to_owned(),
                                 Some(Said::Asking) => "Asking...".to_owned(),
                                 Some(Said::Nothing) => "It gave no numbers.".to_owned(),
-                                Some(Said::Numbers(numbers)) => match numbers.notes(env!("CARGO_PKG_VERSION")) {
-                                    notes if notes.is_empty() => format!("{}, just now", numbers.players()),
-                                    notes => format!("{}, just now \u{b7} {notes}", numbers.players()),
-                                },
+                                Some(Said::Numbers(numbers)) => {
+                                    ui.ctx().request_repaint_after(std::time::Duration::from_secs(60)); // The age goes on.
+                                    match numbers.notes(env!("CARGO_PKG_VERSION")) {
+                                        notes if notes.is_empty() => format!("{} \u{b7} {age}", numbers.players()),
+                                        notes => format!("{} \u{b7} {age} \u{b7} {notes}", numbers.players()),
+                                    }
+                                }
                             };
                             let words = line(&words, small(), INK, right - left - 98.0);
                             ui.painter().galley(at + Vec2::new(98.0, (30.0 - words.size().y) / 2.0), words, INK);
