@@ -23,7 +23,6 @@ const PADS: [(&str, &str); 3] = [
     ("Everything else", "the menu button"),
 ];
 const LINE: f32 = 22.0;
-const PAD: f32 = 12.0;
 
 #[derive(Default)]
 pub struct Hints {
@@ -49,17 +48,21 @@ impl Feature for Hints {
         if !*self.due.get_or_insert_with(|| file().is_some_and(|file| !file.exists())) {
             return;
         }
-        let around = |disc: Disc| Rect::around(disc.center, Vec2::splat(2.4 * disc.radius));
-        let [stick, jump, act] = [ui.screen.stick_rest(), ui.screen.jump(), ui.screen.act()].map(around);
-        // With the name of who stands near, over the action.
-        let controls = [stick, jump, Rect { min: act.min - Vec2::new(60.0, 44.0), ..act }];
-        let size = Vec2::new(330.0f32.min(ui.safe().size().x), HINTS.len() as f32 * LINE + GAP + ROW + 2.0 * PAD);
-        let Some(room) = ui.free_room(&controls, size) else { return };
-        let frame = Rect::around(room.center(), size);
+        // Closer together where a small phone has no other room, and to the controls.
+        let place = |line: f32, pad: f32, reach: f32| {
+            let around = |disc: Disc| Rect::around(disc.center, Vec2::splat(reach * disc.radius));
+            let [stick, jump, act] = [ui.screen.stick_rest(), ui.screen.jump(), ui.screen.act()].map(around);
+            // With the name of who stands near, over the action.
+            let controls = [stick, jump, Rect { min: act.min - Vec2::new(60.0, 44.0), ..act }];
+            let size = Vec2::new(330.0f32.min(ui.safe().size().x), HINTS.len() as f32 * line + GAP + ROW + 2.0 * pad);
+            let room = ui.free_room(&controls, size)?;
+            Some((Rect::around(room.center(), size), line, pad))
+        };
+        let Some((frame, line, pad)) = place(LINE, 12.0, 2.4).or_else(|| place(19.0, 9.0, 2.0)) else { return };
         ui.panel(frame);
-        let mut body = frame.shrink(PAD);
+        let mut body = frame.shrink(pad);
         for (what, how) in if ui.pad().is_some() { PADS } else { HINTS } {
-            let mut row = body.top(LINE);
+            let mut row = body.top(line);
             ui.line(row.left(116.0), Face::Bold, TEXT, GOLD, what, 0.0);
             ui.line(row, Face::Body, TEXT, WHITE, how, 0.0);
         }
