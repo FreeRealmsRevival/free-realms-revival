@@ -22,7 +22,8 @@
     "fall_below": 4
   },
   "rules": {
-    "knockouts": 5,
+    "knockouts": 15,
+    "alone_damage_percent": 75,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -368,6 +369,7 @@
       "kind": "reconstructed",
       "evidence": "(R) The measured route does not account for the group scorecard's 190 opponents; the bonus counts the authored enemies. Guarded chest uses the shared model, poses and effect; the nearby 9-coin pickup is not proven to be its payout. Base coins, time and goal scoring remain estimates. The observed 311-star award is the documented maximum; member coins are separate."
     },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Briarheart Caverns' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Briarheart_Caverns.html). Each class's wheel holds its own items and the shared items; the coins are the page's. (R) The wiki's spelling read as the client's item: 'Critical Hit Warrior Guantlets' as 'Critical Hit Warrior Gauntlets'. It replaces every earlier note in this record about the prize wheel or its prizes."}
+    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Briarheart Caverns' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Briarheart_Caverns.html). Each class's wheel holds its own items and the shared items; the coins are the page's. (R) The wiki's spelling read as the client's item: 'Critical Hit Warrior Guantlets' as 'Critical Hit Warrior Gauntlets'. It replaces every earlier note in this record about the prize wheel or its prizes."},
+    {"kind": "reconstructed", "evidence": "(R) knockouts 15 (filmed: 5) and alone_damage_percent 75: at 5 and 75 a simulated player alone at level 13 won in 1 of 18 tries (six jobs, three sets of shop gear), at 15 and 75 in 15. A shared run keeps the full damage. The score is unchanged: it takes the penalty from the knockouts used, never from the number allowed. Local balance."}
   ]
 }

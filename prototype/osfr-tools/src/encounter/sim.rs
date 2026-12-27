@@ -77,13 +77,29 @@ impl EncounterEngine {
         slots: &[JobAbility],
         home: CharacterState,
     ) -> io::Result<SimClear> {
+        self.simulate_clear_worn(id, level, profile, slots, &[], LIMIT_MS, home)
+    }
+
+    /// The same with worn items, each as (slot, PassiveAbilityId): see `kits/equipment.rs`, and with a time
+    /// limit of its own.
+    #[allow(clippy::too_many_arguments)]
+    pub fn simulate_clear_worn(
+        &self,
+        id: u32,
+        level: u32,
+        profile: i32,
+        slots: &[JobAbility],
+        worn: &[(i32, i32)],
+        limit_ms: u64,
+        home: CharacterState,
+    ) -> io::Result<SimClear> {
         let mut e = self.clone();
         // The drops roll on a generator of their own; seeded per fight and level, every run of
         // the simulator plays the same fight.
         if e.power_up_rng.is_some() {
             e.power_up_rng = Some(Rng::seeded(u64::from(id) << 8 | u64::from(level)));
         }
-        e.set_player_job(profile, level);
+        e.set_worn_job(profile, level, true, worn.iter().copied(), &mut Vec::new());
         e.begin(id, home.clone(), profile)?;
         e.on_zone_ready(profile, 0)?;
         let heal = (slots.iter()).find(|a| a.heal > 0 && a.damage_multiplier == 0.0);
@@ -98,7 +114,7 @@ impl EncounterEngine {
         let (mut knockouts, mut down, mut clear_of_door) = (0_u32, false, false);
         let phase = |e: &Self| e.state.active.as_ref().map(|a| a.phase.clone());
         let mut end = SimEnd::Timeout;
-        while t < LIMIT_MS {
+        while t < limit_ms {
             t += STEP_MS;
             match phase(&e) {
                 Some(EncounterPhase::Won) => end = SimEnd::Won,
