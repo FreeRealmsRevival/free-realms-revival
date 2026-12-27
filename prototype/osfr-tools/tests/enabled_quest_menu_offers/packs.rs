@@ -66,6 +66,7 @@ fn story_packs_play_from_the_first_offer_to_the_last_payment() {
             assert!(run.status.success() && said.contains("1 passed"), "{pack}: {test} {more:?}");
         };
         start(FIGHTS, true, &[]);
+        start(LEVEL, true, &[]);
         for (level, (chapter, answer)) in levels.iter().zip([(BEFORE, "0"), (DURING, "1"), (AFTER, "2")]) {
             start(PLAY, true, &[("OSFR_TEST_LEVEL", level), ("OSFR_TEST_CHAPTER", chapter), ("OSFR_TEST_ANSWER", answer)]);
         }
@@ -117,6 +118,35 @@ fn one_player_wins_every_battle_of_this_world() {
         }
     }
     assert!(bad.is_empty(), "too hard, too long or too short: {bad:?}");
+}
+
+const LEVEL: &str = "packs::a_tale_begins_at_the_level_of_its_battle";
+
+/// Come Back Later has a battle for level 13. One level below, its giver names the level and offers nothing.
+#[test]
+#[ignore = "started by the test above, on a world with a pack"]
+fn a_tale_begins_at_the_level_of_its_battle() {
+    const TALE: u32 = 4_120_401;
+    let (fixture, book) = (world(), shipped());
+    let curves = osfr_tools::profiles::load_curves(fixture.path()).unwrap();
+    let (at, giver) = book.giver(CHARACTER, book.records[&TALE].giver_npc_id).unwrap();
+    for level in [12, 13] {
+        let mut state = book.eligible(&fixture.game(None).state(), &[TALE]).0;
+        seed_active_profile(&mut state, 43, &[]);
+        state.profiles.as_mut().unwrap().experience.insert(43, curves[&43].xp_for(level));
+        let mut client = Client::new(fixture.game(Some(state)), at.clone());
+        let menu = client.send(npc_interact(giver)).unwrap();
+        let heard = client.send(npc_select(giver, menu_option(&menu, TALK_LABEL))).unwrap();
+        let said: Vec<_> = heard.replies.iter().filter_map(|packet| osfr_tools::chat::system_text(packet)).collect();
+        let offered = client.walk(giver, Some(TALE));
+        if level == 13 {
+            assert_eq!(offered.err(), None);
+            assert!(said.is_empty(), "{said:?}");
+        } else {
+            assert!(offered.is_err(), "offered at level {level}");
+            assert_eq!(said, ["There is a quest here for you. Come back playing a job of level 13 or higher."]);
+        }
+    }
 }
 
 const PART: &str = "packs::a_half_done_quest_waits_while_its_pack_is_away";
