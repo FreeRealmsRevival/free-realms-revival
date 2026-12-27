@@ -6,7 +6,7 @@ use osfr_tools::{
     character_store::CharacterState,
     encounter::{
         EncounterEngine,
-        director::fight::{GoalState, Side},
+        director::{Life, fight::{GoalState, Side}},
         sim_team::{Skill, TeamClear, TeamRig},
         wire,
     },
@@ -378,6 +378,16 @@ fn guard_reli_walks_her_way_when_she_is_asked() {
     }
     assert_eq!(rig.run().unwrap().goal("pim").unwrap().0, GoalState::Done, "she stopped at {here:?}");
     assert_eq!(last, way.len() - 1);
+
+    // The group ran past the fights: with her arrival the last of them leave, and no later ones come.
+    let walkers = |rig: &TeamRig| {
+        let run = rig.run().unwrap();
+        def.roster.iter().enumerate()
+            .filter(|(i, slot)| slot.tags.iter().any(|tag| tag.starts_with("wave:walk_")) && run.life(def.guid(Some(*i))) == Some(Life::Alive))
+            .count()
+    };
+    walk(&mut rig, 15_000);
+    assert_eq!(walkers(&rig), 0, "enemies of the way down after she has arrived");
 }
 
 /// What member `who` is sent when their client asks for the whole scene again.

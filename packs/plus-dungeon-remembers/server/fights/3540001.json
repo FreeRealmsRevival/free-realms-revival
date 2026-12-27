@@ -1960,13 +1960,7 @@
   },
   {
    "id": "walk_2",
-   "when": {
-    "wave_left": {
-     "wave": "walk_1",
-     "left": 1,
-     "after_ms": 0
-    }
-   },
+   "when": "manual",
    "spawn": [
     {
      "definition": "wheel",
@@ -1982,13 +1976,7 @@
   },
   {
    "id": "walk_3",
-   "when": {
-    "wave_left": {
-     "wave": "walk_2",
-     "left": 1,
-     "after_ms": 0
-    }
-   },
+   "when": "manual",
    "spawn": [
     {
      "definition": "wheel",
@@ -2004,13 +1992,7 @@
   },
   {
    "id": "walk_4",
-   "when": {
-    "wave_left": {
-     "wave": "walk_3",
-     "left": 1,
-     "after_ms": 0
-    }
-   },
+   "when": "manual",
    "spawn": [
     {
      "definition": "copy",
@@ -2666,6 +2648,75 @@
    ]
   },
   {
+   "id": "walk_2",
+   "when": {
+    "wave_left": {
+     "wave": "walk_1",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "if": [
+    {
+     "phase": 1
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "walk_2"
+     }
+    }
+   ]
+  },
+  {
+   "id": "walk_3",
+   "when": {
+    "wave_left": {
+     "wave": "walk_2",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "if": [
+    {
+     "phase": 1
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "walk_3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "walk_4",
+   "when": {
+    "wave_left": {
+     "wave": "walk_3",
+     "left": 1,
+     "after_ms": 0
+    }
+   },
+   "if": [
+    {
+     "phase": 1
+    }
+   ],
+   "once": true,
+   "do": [
+    {
+     "spawn_wave": {
+      "id": "walk_4"
+     }
+    }
+   ]
+  },
+  {
    "id": "down",
    "when": {
     "objective_done": {
@@ -2674,6 +2725,11 @@
    },
    "once": true,
    "do": [
+    {
+     "phase": {
+      "n": 0
+     }
+    },
     {
      "drop_power_ups": {
       "table": "healing",
@@ -3294,6 +3350,9 @@
    },
    "if": [
     {
+     "phase": 1
+    },
+    {
      "players": {
       "min": 4,
       "max": 10
@@ -3319,6 +3378,9 @@
     }
    },
    "if": [
+    {
+     "phase": 1
+    },
     {
      "players": {
       "min": 7,
