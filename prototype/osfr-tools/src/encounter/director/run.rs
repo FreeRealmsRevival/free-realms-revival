@@ -708,7 +708,7 @@ impl Run {
             }
             GoalKind::Hold => {
                 let place = goal.target.point.as_deref().unwrap_or_default();
-                let of = self.def.holds.get(place).map_or(1, |hold| hold.need(self.group));
+                let of = self.def.holds.get(place).map_or(1, |hold| self.hold_need(hold));
                 if self.inside.contains(&format!("held:{}", goal.id)) {
                     (of, of, false)
                 } else {

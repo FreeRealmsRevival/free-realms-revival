@@ -194,7 +194,7 @@ fn drawn(rig: &TeamRig, marks: &str) -> bool {
 /// they count, or they would call players away from what they have to do.
 fn a_shielded_boss_waits_for_nobody(pack: &str, id: u32, lowest: u32, shielded: [(u64, bool); 2], marks: &str) {
     let world = world(pack);
-    for players in [1, 3, 5] {
+    for players in [1, 3, 5, 10] {
         let jobs = jobs(&world, players, lowest);
         let bars: Vec<_> = jobs.iter().map(|job| bar(&world.abilities, *job)).collect();
         let mut rig = TeamRig::enter(&world.engine, id, &home(), &jobs).unwrap();
@@ -216,7 +216,7 @@ fn a_shielded_boss_waits_for_nobody(pack: &str, id: u32, lowest: u32, shielded: 
             (1..players).for_each(|i| alone.drop_member(i));
             let clear = alone.play(&bars, &Skill::GOOD, 40 * 60_000).unwrap();
             report(&alone, &format!("{id} alone of {players} from part {part}"), &clear);
-            assert!(clear.still < STILL_S, "nothing moves on after part {part}");
+            assert!(clear.won && clear.still < STILL_S, "nothing moves on after part {part}");
         }
     }
 }
@@ -256,7 +256,7 @@ fn one_of_five_stays(pack: &str, id: u32, lowest: u32) {
         (1..5).for_each(|i| alone.drop_member(i));
         let clear = alone.play(&bars, &Skill::GOOD, 40 * 60_000).unwrap();
         report(&alone, &format!("{id} alone from {goal}"), &clear);
-        if clear.still >= STILL_S {
+        if !clear.won || clear.still >= STILL_S {
             stuck.push(goal);
         }
     }
