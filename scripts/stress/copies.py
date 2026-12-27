@@ -565,6 +565,17 @@ def meets(tools: Path, folder: Path) -> list:
         told = world.play((ada, 2, "wait 2500", "chat moved over", "wait 1000"), (cyd, 2, "wait 200", f"expect-text {first}", "expect-text moved over"))
         world.check("until they go to that world", good(told), tails(told))
 
+        # The chat settings are read once at each visit: 26/33 switches a channel off, 26/18 is the bubble.
+        off = struct.pack("<HH", 26, 33) + text("WorldTrade")
+        bubble = lambda color: struct.pack("<HHiiiQ", 26, 18, color, 0, 2, bob)
+        told = world.play((bob, 1, "wait 500", bubble(1), "wait 500"))
+        told += world.play((bob, 2, "wait 500", off, bubble(2), "wait 500"))
+        told += world.play((bob, 1, "wait 500", bubble(3), "wait 500"))
+        saved = [json.loads(file.read_text("utf-8")) for file in state.rglob("*chat*.json")]
+        mine = [row["settings"] for row in saved if row.get("character_guid") == bob]
+        world.check("chat settings changed in one world stay when the player goes back to the other",
+                    good(told) and len(mine) == 1 and mine[0]["muted"] == [6] and mine[0]["bubble"]["foreground"] == 3, tails(told) or mine)
+
         # A club.
         world.check("the founder's level", "refused" not in (seen := world.ask(f"/players/{ada}/jobs", {"job_id": 1, "level": 15})), seen)
         found = struct.pack("<HH", 129, 1) + text("Two Worlds") + text("en_US") + text("Two Worlds")

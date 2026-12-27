@@ -32,7 +32,7 @@ pub(super) fn join(options: &Options, number: u32) -> Result<Vec<fs::File>, Box<
 pub(super) fn enter(options: &Options, world: &mut SharedWorld, account: u64, guid: u64) -> io::Result<Entered> {
     let entered = playing::enter(account, guid)?;
     if playing::shared() {
-        world.social.forget(guid);
+        forget(&mut world.social, &mut world.chat_settings, guid);
         if !world.trade_recovery.contains_key(&guid) {
             settle(options, guid)?;
         }
@@ -113,13 +113,19 @@ pub(super) fn left(world: &mut SharedWorld, options: &Options, session: &mut Ses
         // Reading writes a position that still waits, so that none comes after the next copy's saves.
         let _ = osfr_tools::game_store::read_snapshot(&path);
     }
-    world.social.forget(guid);
+    forget(&mut world.social, &mut world.chat_settings, guid);
 }
 
-/// Another copy may have the character from now on, and change the friends list that is still in the memory here.
-pub(super) fn give_up(social: &mut SocialService, guid: u64) {
+/// What this copy has read of a character's own files and would keep after they left. Another copy changes them.
+fn forget(social: &mut SocialService, chat: &mut social_chat::ChatSettingsBook, guid: u64) {
+    social.forget(guid);
+    chat.forget(guid);
+}
+
+/// Another copy may have the character from now on.
+pub(super) fn give_up(social: &mut SocialService, chat: &mut social_chat::ChatSettingsBook, guid: u64) {
     if playing::shared() {
-        social.forget(guid);
+        forget(social, chat, guid);
         playing::give_up(guid);
     }
 }
@@ -143,7 +149,7 @@ pub(super) fn tick(server: &mut Server) {
         world.pending_placements.retain(|path, pose| {
             let waits = retry_placement(path, pose).is_err();
             if !waits && !world.trade_recovery.contains_key(&pose.guid) {
-                give_up(&mut world.social, pose.guid);
+                give_up(&mut world.social, &mut world.chat_settings, pose.guid);
             }
             waits
         });
