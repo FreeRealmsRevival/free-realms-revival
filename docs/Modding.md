@@ -517,9 +517,11 @@ sound in `client/`, and name it in `tables/voices.json`:
   offer that is the text in the speech bubble (`intro_text_string_id`).
 - Only the player who is talking hears it. It stops when they answer, close the window, walk away, go to another place
   or start a battle.
-- In a battle, the line plays when a speech bubble with that text appears, and everyone in the battle hears it. Each
-  player hears one voice at a time. A new line cuts off the last one, but only a red one cuts off a red one. When the
-  body of the speaker goes, its voice ends too, so keep last words short. Voices in battles need version 0.8.1.
+- In a battle, the line plays when a speech bubble with that text appears, and everyone in the battle hears it. Only
+  the player who clicked hears an answer to a click. Bubbles outside battles stay silent, and so do those of world
+  events and world challenges. Each player hears one voice at a time. A new line cuts off the last one, but only a red
+  one cuts off a red one. When the body of the speaker goes, its voice ends too, so keep last words short. Voices in
+  battles need version 0.8.1.
 - Whoever does not have your mod reads the line and hears nothing. So does everybody if the file is missing.
 - Mono, 24 kHz and 64 kbit/s is plenty for a voice, and keeps your mod small.
 - Two mods cannot both have a voice for one text. The server does not start and names both, and a launcher leaves the

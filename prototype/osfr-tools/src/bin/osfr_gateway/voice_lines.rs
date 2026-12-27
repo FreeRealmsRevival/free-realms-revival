@@ -31,6 +31,8 @@ pub(super) struct VoiceLine {
     replaced: Option<Instant>,
     /// The same, and the next page or offer is there: the client's answer is still to come.
     closed: Option<Instant>,
+    /// When the bodies go of those who were taken away in the last minute.
+    going: BTreeMap<u64, Instant>,
 }
 
 struct Playing {
@@ -131,17 +133,21 @@ impl VoiceLine {
                 self.page |= inner[0] == 26;
                 self.closed = self.replaced.take();
                 let actor = if actor == 0 { me } else { actor };
-                if self.playing.as_ref().is_some_and(|line| (line.actor, line.text) == (actor, text)) {
-                    return [None, None]; // The same window, sent again.
+                if let Some(line) = self.playing.as_mut().filter(|line| (line.actor, line.text) == (actor, text)) {
+                    line.said = Said::Window; // The same window, sent again, or a bubble that said it before.
+                    return [None, None];
                 }
                 self.next(actor, text, Said::Window, voice, here, now)
             }
             Some(Window::Draws { actor }) => {
+                self.going.remove(&actor);
                 let again = self.playing.as_ref().is_some_and(|line| line.actor == actor);
                 [if again { self.stop() } else { self.check(here, now) }, None]
             }
             Some(Window::Goes { actor, after }) => {
                 // So that a warning nobody hears any more does not keep the others silent.
+                self.going.retain(|_, gone| now < *gone + Duration::from_secs(60));
+                self.going.insert(actor, now + after);
                 if let Some(line) = self.playing.as_mut().filter(|line| line.actor == actor) {
                     line.until = line.until.min(now + after + SPARE);
                 }
@@ -149,18 +155,31 @@ impl VoiceLine {
             }
             Some(Window::Speaks { actor, text, said }) => {
                 let over = self.check(here, now);
+                let gone = self.going.get(&actor).map(|gone| *gone + SPARE);
+                if !here.battle || gone.is_some_and(|gone| now >= gone) {
+                    return [over, None];
+                }
+                if let Some(line) = self.playing.as_mut().filter(|line| (line.actor, line.text) == (actor, text)) {
+                    // Many fights say a line in a bubble and then at once in red.
+                    if line.said == Said::Bubble {
+                        line.said = said;
+                    }
+                    return [over, None];
+                }
                 let busy = self.playing.as_ref().is_some_and(|line| match line.said {
                     Said::Window => true,
                     Said::Warning => said != Said::Warning,
                     Said::Bubble => false,
                 });
-                let again = self.playing.as_ref().is_some_and(|line| (line.actor, line.text) == (actor, text));
                 // Another one's bubble without a voice, such as a chest's, leaves this line as it is.
                 let silent = voice(text).is_none() && self.playing.as_ref().is_some_and(|line| line.actor != actor);
-                if !here.battle || busy || again || silent {
+                if busy || silent {
                     return [over, None];
                 }
                 let [stop, start] = self.next(actor, text, said, voice, here, now);
+                if let (Some(line), Some(gone)) = (&mut self.playing, gone) {
+                    line.until = line.until.min(gone);
+                }
                 [over.or(stop), start]
             }
         }
@@ -360,6 +379,12 @@ mod tests {
         assert_eq!(send(&mut line, &bubble(NPC, 7_000_001, false), battle, now), [None, None], "said again");
         assert_eq!(send(&mut line, &[26, 0, 4, 0], battle, now), [None, None], "a window closes");
         assert_eq!(line.heard(&[26, 0, 4, 0], now), None);
+        // The same words in red right after the bubble, and in a window after that.
+        assert_eq!(send(&mut line, &bubble(NPC, 7_000_001, true), battle, now), [None, None]);
+        assert_eq!(send(&mut line, &bubble(5, 7_000_003, false), battle, now), [None, None], "it is a warning now");
+        assert_eq!(send(&mut line, &talk(7_000_001), battle, now), [None, None]);
+        assert_eq!(send(&mut line, &[26, 0, 4, 0], battle, now), [off(), None], "a window's line ends with it");
+        send(&mut line, &bubble(NPC, 7_000_001, false), battle, now);
         assert_eq!(send(&mut line, &bubble(NPC, 7_000_002, true), battle, now), [off(), on(7_000_002)]);
         assert_eq!(send(&mut line, &bubble(5, 7_000_003, false), battle, now), [None, None], "a warning goes on");
         assert_eq!(send(&mut line, &bubble(NPC, 7_000_004, true), battle, now), [off(), on(7_000_004)], "the next warning");
@@ -381,6 +406,15 @@ mod tests {
         assert_eq!(send(&mut line, &gone, battle, later), [None, None]);
         assert_eq!(send(&mut line, &bubble(5, 7_000_003, false), battle, later + Duration::from_secs(4)), [None, None]);
         assert_eq!(send(&mut line, &bubble(5, 7_000_003, false), battle, later + Duration::from_secs(6)), [off(), Some(effect_packets::encode_add_composite_effect(5, TAG, 7_000_003, 5))]);
+        // The same for a warning after that. Nobody hears one whose speaker is gone, until it is drawn again.
+        let later = later + Duration::from_secs(20);
+        send(&mut line, &gone, battle, later);
+        assert_eq!(send(&mut line, &bubble(NPC, 7_000_002, true), battle, later), [Some(effect_packets::encode_remove_composite_effect(5, TAG)), on(7_000_002)]);
+        assert_eq!(line.check(battle, later + Duration::from_secs(4)), None);
+        assert_eq!(line.check(battle, later + Duration::from_secs(5)), off());
+        assert_eq!(send(&mut line, &bubble(NPC, 7_000_002, true), battle, later + Duration::from_secs(5)), [None, None]);
+        send(&mut line, &drawn(NPC), battle, later + Duration::from_secs(6));
+        assert_eq!(send(&mut line, &bubble(NPC, 7_000_002, true), battle, later + Duration::from_secs(6)), [None, on(7_000_002)]);
         let later = later + Duration::from_secs(60);
         send(&mut line, &bubble(NPC, 7_000_001, false), battle, later);
         assert_eq!(line.check(Place { zone: 9, ..HERE }, later), off());
