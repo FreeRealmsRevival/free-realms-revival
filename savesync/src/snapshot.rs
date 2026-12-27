@@ -284,7 +284,8 @@ fn number(bytes: &[u8]) -> Result<(u32, &[u8])> {
 pub(crate) enum Kind {
     /// Travels.
     Progress,
-    /// Belongs to this device and stays: who may join, staff logs, developer and damaged copies.
+    /// Belongs to this device and stays: who may join, staff logs, leaderboards (they name the other
+    /// players of this server), developer and damaged copies.
     Local,
     /// Locks and leftovers.
     Junk,
@@ -305,7 +306,7 @@ pub(crate) fn kind(path: &str) -> Kind {
         || matches!(name, "thumbs.db" | "desktop.ini" | ".ds_store" | LINEAGE) {
         return Kind::Junk;
     }
-    if folder("admin-audit") || folder("admin-backups") || folder("savestates")
+    if folder("admin-audit") || folder("admin-backups") || folder("savestates") || folder("leaderboards")
         || matches!(plain.as_str(), "whitelist.txt" | "whitelist-off.txt")
         || name.contains(".corrupt-")
     {
@@ -346,7 +347,8 @@ mod tests {
         for path in ["identity.json", "characters/1.json", "characters/1.json.last-good", "gifts/1.json", "guilds.json"] {
             assert_eq!(kind(path), Kind::Progress, "{path}");
         }
-        for path in ["whitelist.txt", "admin-audit/1.json", "characters/savestates/a.json", "characters/1.json.corrupt-5"] {
+        for path in ["whitelist.txt", "admin-audit/1.json", "characters/savestates/a.json", "characters/1.json.corrupt-5",
+            "leaderboards/91.json", "leaderboards/91.damaged"] {
             assert_eq!(kind(path), Kind::Local, "{path}");
         }
         for path in ["characters/.osfr-gateway.lock", "character.json.gateway.lock", "savesync.json", "Savesync.JSON", "a.json.1.2.tmp", PACKS] {
