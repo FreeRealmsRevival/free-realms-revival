@@ -786,9 +786,8 @@ fn a_click_on_a_piece_that_can_do_something_plays_it() {
         let block = fixture_actor_guid(standing(&game)[0].fixture_guid);
         let click = [vec![26, 0, 8, 0], block.to_le_bytes().to_vec(), vec![0]].concat();
         // 35/8: the actor, then the animation.
-        let played = |out: Option<osfr_tools::gameplay::Outcome>| {
-            let nearby = out.map(|out| out.nearby).unwrap_or_default();
-            let play = nearby.iter().find(|p| p.starts_with(&[35, 0, 8, 0]))?;
+        let played = |out: osfr_tools::gameplay::Outcome| {
+            let play = out.nearby.iter().find(|p| p.starts_with(&[35, 0, 8, 0]))?;
             assert_eq!(play[4..12], block.to_le_bytes());
             Some(i32::from_le_bytes(play[12..16].try_into().unwrap()))
         };
@@ -818,7 +817,7 @@ fn a_jukebox_goes_through_its_songs_and_plays_on_for_the_next_visitor() {
         Some(i32::from_le_bytes(play[12..16].try_into().unwrap()))
     };
     let played = [20_000, 20_500, 21_000, 22_000, 23_000].map(|now| {
-        song(&game.handle_in_world(&click, &character(), now).unwrap().unwrap().nearby)
+        song(&game.handle_in_world(&click, &character(), now).unwrap().nearby)
     });
     assert_eq!(played, [Some(2100), None, Some(2110), Some(2190), Some(2100)]);
 
@@ -1015,7 +1014,7 @@ fn a_race_starts_at_the_first_checkpoint_and_ends_at_the_last() {
         let actor = fixture_actor_guid(fixture).to_le_bytes();
         let packet = [&[26, 0, 8, 0][..], &actor, &[0]].concat();
         let out = game.handle_in_world(&packet, &character(), now).unwrap();
-        out.and_then(|out| osfr_tools::chat::broadcast_text(out.replies.first()?))
+        out.replies.first().and_then(|line| osfr_tools::chat::broadcast_text(line))
     };
     game.handle_in_world(&edit(false), &character(), 6_000).unwrap();
     assert_eq!(
