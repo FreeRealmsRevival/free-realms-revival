@@ -497,6 +497,12 @@ fn readable(line: &str, event: &Value) -> Option<String> {
         "new_account_held" => Some(
             "a new player has to wait: too many new accounts from their internet connection (new_accounts_per_address in server.conf)".into(),
         ),
+        "server_busy" => Some(format!(
+            "this computer cannot keep up with {} players: new ones are turned away until it can. Set max_players lower, or use a faster computer", event["players"]
+        )),
+        "server_busy_over" => Some(format!("the load is ordinary again ({} players): new ones can join", event["players"])),
+        "login_turned_away" if event["busy"] == true => Some("a player was turned away at the login: too much load".into()),
+        "login_turned_away" => Some(format!("a player was turned away at the login: all {} places are taken (max_players in server.conf)", event["places"])),
         "admission_refused" => Some(format!("turned away {} connection attempts{reason}", event["count"])),
         "card_unavailable" => Some("the card game is off, because another program uses its port".into()),
         "player_reports_numbers_unchecked" => Some(format!(

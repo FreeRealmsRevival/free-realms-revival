@@ -116,6 +116,8 @@ mod t006_guilds;
 mod travel_routing;
 #[path = "osfr_gateway/loop_pace.rs"]
 mod loop_pace;
+#[path = "osfr_gateway/door.rs"]
+mod door;
 #[path = "osfr_gateway/tick_stats.rs"]
 mod tick_stats;
 #[path = "osfr_gateway/room_routing.rs"]
@@ -514,6 +516,9 @@ struct Session {
 #[derive(Clone, Debug)]
 struct SharedWorld {
     max_sessions: usize,
+    /// How many players may be in at once, and until when a place is kept for an account whose line broke (`door`).
+    places: usize,
+    kept_places: Staged<BTreeMap<u64, Instant>>,
     players: PlayerRegistry,
     /// What a stranger may see of each joined character, keyed by character guid (W143).
     /// Filled at join and on profile/equipment change; empty means no Inspect entry (R).
@@ -658,6 +663,8 @@ impl SharedWorld {
         // (R) Local runner defaults; native visibility radius and group cap are unknown.
         Self {
             max_sessions,
+            places: usize::MAX,
+            kept_places: Staged::default(),
             trades: TradeService::new().into(),
             trade_settlements: Vec::new(),
             trade_recovery: BTreeMap::new(),
@@ -1271,6 +1278,7 @@ impl Session {
         }
         // L042: checked after the ticket, so an unverified peer learns nothing about bans.
         moderation::refuse_banned(&store, account.id)?;
+        door::refuse_full(world, sessions, account.id, store.account_role(account.id) == Some(osfr_tools::account_store::AccountRole::Admin))?;
         // (R) First selected session owns the account and character, including
         // before Ready/Loaded. Reject duplicates before reading or writing a
         // save; a snapshot loaded here could otherwise outlive its active owner
@@ -1340,6 +1348,9 @@ impl Session {
         self.is_member = account.flags.membership;
         self.quick_chat = self.gateway.quick_chat_catalog();
         self.selected_character = true;
+        if world.kept_places.contains_key(&self.account_guid) {
+            world.kept_places.remove(&self.account_guid);
+        }
         Ok(())
     }
 
@@ -2985,6 +2996,8 @@ pub struct Server {
     security_flushed: Instant,
     next_tick_ms: u64,
     next_ban_check_ms: u64,
+    /// Only in a server that `run` started.
+    door: Option<door::Door>,
     pace: loop_pace::LoopPace,
     retired_handshakes: BTreeMap<SessionKey, Instant>,
     socket: UdpSocket,
@@ -3098,6 +3111,7 @@ impl Server {
             sessions: BTreeMap::new(),
             next_tick_ms: 0,
             next_ban_check_ms: 0,
+            door: None,
             pace: loop_pace::LoopPace::new(),
             retired_handshakes: BTreeMap::new(),
             world,
@@ -3170,6 +3184,9 @@ impl Server {
             }
         }
         self.flush_security();
+        if let (Some(_), Some(accounts)) = (&self.door, &self.options.account_store) {
+            osfr_tools::places::Report::remove(accounts);
+        }
         if let Some(totals) = self.tick_stats.sessions.take() {
             event(totals.report());
         }
@@ -3192,8 +3209,13 @@ impl Server {
         let (mut buffer, bind, lan) = ([0; 65_535], self.options.bind.ip(), self.options.allow_lan);
         let (can_wait, yield_at) = tick_stats::receive_window(clock_ms(), self.next_tick_ms);
         for index in 0..tick_stats::INPUT_BATCH {
-            let read = recv(&self.socket, &mut buffer, index == 0 && can_wait)?;
+            let waits = index == 0 && can_wait;
+            let asked = Instant::now();
+            let read = recv(&self.socket, &mut buffer, waits)?;
             let began = Instant::now();
+            if waits {
+                self.pace.rested += began.duration_since(asked);
+            }
             match read {
                 Some((length, peer)) if osfr_tools::net_policy::admits(bind, peer.ip(), lan) => {
                     let wire = &buffer[..length];
@@ -3333,6 +3355,7 @@ impl Server {
             cake_routing::tick(&mut self.world, &mut self.sessions, now_ms);
             mail_routing::tick(&mut self.sessions, &self.options);
             moderation::tick(self, now_ms);
+            door::tick(self);
             report_routing::tick(&self.world);
         }
         let keys = self.sessions.keys().copied().collect::<Vec<_>>();
@@ -4066,6 +4089,7 @@ impl Server {
             .get(&session.character_guid)
             .is_some_and(|owner| *owner != session.id);
         gm_powers_routing::end(&mut self.world, &mut session);
+        door::left(&mut self.world, &session, reason);
         if session.selected_character && !another_owns
             && !self.world.trade_recovery.contains_key(&session.character_guid)
         {
@@ -4180,7 +4204,9 @@ pub fn run(
     let stop = launch.stop_with_stdin.then(osfr_tools::supervised::stop_with_stdin).transpose()?;
     let leases = control.as_mut().and_then(|control| control.leases.take());
     let card_port = control.as_ref().is_none_or(|control| control.card_port);
-    let mut server = Server::with_leases(launch.options, launch.max_sessions, leases, card_port)?;
+    let mut server = Server::with_leases(launch.options, launch.max_sessions + door::SPARE, leases, card_port)?;
+    server.world.places = launch.max_sessions;
+    server.door = Some(door::Door::new());
     if let Some(file) = &launch.player_reports {
         server.world.reports = report_routing::open(file);
     }
@@ -4191,7 +4217,7 @@ pub fn run(
     server.tick_stats = tick_stats::TickStats::new(tick_window);
     server.admin = admin_http::open_from_args(args(), &server.options)?;
     event(
-        json!({"event":"listening","address":server.local_addr()?.to_string(),"max_sessions":server.world.max_sessions,"dev_tools":server.options.dev_tools}),
+        json!({"event":"listening","address":server.local_addr()?.to_string(),"max_sessions":server.world.places,"dev_tools":server.options.dev_tools}),
     );
     ready(server.local_addr()?);
     while (server.options.seconds == 0
