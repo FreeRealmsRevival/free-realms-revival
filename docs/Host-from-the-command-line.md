@@ -131,7 +131,8 @@ Open only these ports, and nothing else: **UDP 20041**, **UDP 20042**, **TCP 200
 card game and the High Scores pages. If it stays closed, players who join don't get either one, but everything else works.
 
 A second world on the same computer, or another program, may already use TCP 17782. Then the server starts without card
-games and says so, and players who try one get a message. The card games start on their own once the port is free.
+games and High Scores and says so, and players who try a card game get a message. Both start on their own once the port is
+free.
 
 On a public server, only people you invite can make an account. `setup --anyone` changes that.
 

@@ -670,6 +670,7 @@ impl EncounterEngine {
     pub(super) fn regenerate_health(&mut self, now_ms: u64, out: &mut EncounterOutcome) {
         let (health, max) = (self.state.player_health, self.max_health);
         let (percent, after_ms) = self.scale.health_regen();
+        let share = self.rest_share();
         let regen = &mut self.fight_state.regen;
         if health < regen.seen {
             regen.hit_at = now_ms;
@@ -677,14 +678,14 @@ impl EncounterEngine {
         regen.seen = health;
         if health == 0
             || health >= max
-            || percent <= 0.0
+            || percent * share <= 0.0
             || now_ms < regen.hit_at.saturating_add(after_ms)
             || now_ms < regen.next_at
         {
             return;
         }
-        let step = ((max as f32 * percent * self.skills.kit.passive.regen / 100.0).round() as u32).max(1);
-        let health = health.saturating_add(step).saturating_add(self.kit_state.gear.regen).min(max);
+        let step = max as f32 * percent * self.skills.kit.passive.regen / 100.0 + self.kit_state.gear.regen as f32;
+        let health = health.saturating_add(((step * share).round() as u32).max(1)).min(max);
         (regen.seen, regen.next_at) = (health, now_ms.saturating_add(1_000));
         // No save of its own, as a heal over time: the next change saves the health with it.
         self.state.player_health = health;
