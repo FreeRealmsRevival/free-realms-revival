@@ -144,7 +144,7 @@ impl Drop for Control {
 }
 
 impl Server {
-    /// What `shutdown` writes, with everyone still playing. Only poses wait to be written
+    /// What `shutdown` writes, with everyone still playing. Only poses and wounds wait to be written
     /// (`POSITION_SAVE_MS`); every other change was saved when it happened.
     fn save_all(&mut self) -> Result<(), Box<dyn std::error::Error>> {
         let now_ms = self.start.elapsed().as_millis() as u64;

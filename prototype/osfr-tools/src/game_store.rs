@@ -379,6 +379,13 @@ mod tests {
             "version": 1, "content_sha256": "", "active": null, "world_stage": 0, "player_health": 90,
             "world_enemies": [{"guid": 5, "health": 80, "position": [1.0, 2.0, 3.0]}], "rewarded": [], "next_instance_id": 1,
         })).unwrap();
+        state.npc_quests = serde_json::from_value(serde_json::json!({
+            "version": 1, "character_id": 1, "quests": {}, "pending_offer": null, "pending_turnin": null,
+            "selected_quest_id": null, "auto_switch_selected": true,
+        })).unwrap();
+        state.profiles = Some(crate::profiles::ProfileState {
+            version: 1, active: 1, unlocked: [1].into(), experience: Default::default(),
+        });
         let character = CharacterState { guid: 1, zone_id: 0, position: [1.0; 3], rotation: [0.0, 0.0, 1.0] };
         let before = Snapshot { character, gameplay: Some(state), pets: None };
         let after = |change: fn(&mut Snapshot, &mut GameplayState)| {
@@ -398,6 +405,14 @@ mod tests {
         assert!(!after(|_, state| state.encounter.as_mut().unwrap().world_enemies[0].health = 0));
         assert!(!after(|_, state| state.encounter.as_mut().unwrap().player_health = 0));
         assert!(!after(|_, state| state.inventory.coins += 1));
+        assert!(!after(|_, state| state.inventory.items.push(serde_json::from_value(serde_json::json!({
+            "definition_id": 1, "tint": 0, "id": 99, "count": 1, "consumed_count": 0, "last_cast_time": 0, "rental": null,
+            "ability_count": 0, "activate_enabled": false,
+        })).unwrap())));
+        assert!(!after(|_, state| state.quests.trial_completions += 1));
+        assert!(!after(|_, state| state.npc_quests.as_mut().unwrap().pending_offer = Some(1)));
+        assert!(!after(|_, state| *state.profiles.as_mut().unwrap().experience.entry(2).or_default() += 1));
+        assert!(!after(|_, state| assert!(state.encounter.as_mut().unwrap().rewarded.insert(1))));
         assert!(!after(|all, _| all.character.position = [5.0; 3]), "sent elsewhere by a journey or the host");
     }
 
