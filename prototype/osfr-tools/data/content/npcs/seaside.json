@@ -12188,8 +12188,23 @@
       "location_evidence": [
         "Merry Vale"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 2606,
+          "title": "A Hop, Skip, and a Bounce",
+          "title_string_id": 442855,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442855, 442861, 442867 and 442873; the journal's sticker page names quest 2606 (data/content/startup/snapshot.json)."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        2606
+      ],
       "quests_given_text": [
         "Legendary Seaside Coin hunt: \"Help Diana Jones find the Legendary Seaside Coin somewhere in Seaside\" (3848255152, 2498771021, 1039560827; title 821104648 \"Legendary Seaside Coin\"); the earlier coin hunt is under Sanctuary (3782462027)"
       ],
@@ -12200,16 +12215,16 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -1181.926802,
-        -34.879,
-        -425.802902
+        -134.0,
+        -45.19,
+        -1206.9
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.6954169800098072,
+        -0.7187888529438387,
         0.0,
-        0.7186064457782433
+        0.6952284407902778
       ],
       "placement": "poi_anchor",
       "placement_source": "reconstructed_poi_name_match",
@@ -12222,7 +12237,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 14 by longest normalized whole-name score 10; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) On the northern shore of Seaside: 442867 'I've already started searching the northern portion of the area' and 5101786 'I'll keep checking around here'. The exact spot is ours, beside the road. The body is the client's Models.txt 321, human_f_diana.adr.",
       "source": [
         {
           "kind": "client",
@@ -12234,6 +12249,24 @@
         }
       ],
       "field_sources": {
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) faces the road; not recorded"
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 321 = human_f_diana.adr, the body with her name"
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 321 = human_f_diana.adr, the body with her name"
+          }
+        ],
         "npc_id": [
           {
             "kind": "client",
@@ -12483,8 +12516,18 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 442867 and 442873 are the legendary coin's offer and thanks, not a separate greeting."
+          }
         ]
-      }
+      },
+      "heading": -1.6041,
+      "model_id": 321,
+      "model_file_name": "human_f_diana.adr",
+      "greeting_reason": "Global.Text 442867 and 442873 are the legendary coin's offer and thanks, not a separate greeting."
     },
     {
       "npc_id": 9000000070,
@@ -12556,12 +12599,25 @@
               "evidence": "Bucket O'Fish (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_bucket_o_fish_503c93)."
             }
           ]
+        },
+        {
+          "quest_id": 2605,
+          "title": "Quality Ingredients",
+          "title_string_id": 442854,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442854, 442860, 442866 and 442872; the journal's sticker page names quest 2605 (data/content/startup/snapshot.json)."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
         3951668,
         3951724,
-        3954516
+        3954516,
+        2605
       ],
       "quests_given_text": [
         "Farewell Feast (title 3030398973, a feast for Jolly Roger's retiring pirate crew, 2493573445); Hasty Food Delivery (title 1798567334, a dish for Seaspray); Bucket O'Fish (title 211779048, repeatable; \"Collect buckets of fish from the Seaside beach\", 740224499); Helping the Local Chef (title 2980787396, repeatable); appears in Touring Seaside, Forcing the Food (title 1601016891), Craving Something Tasty (title 811105456), Hungry Hungry Troll (title 254473930), Cakey Clue (title 2930939421) and the event quest Birthday Cake Bake-off (title 2440607895; client: help cook Crispy Choychoy Delight, 2224135702). Clams from the Cray Caves (853566351, 614981641, 947918158; title not found). Diggy's Shopping List (title 1746864794): harvest Rainleaf, Gummyfruit and Spiralmint from Queensfields and Farnum's Farm (185453723) [inferred]. See Chef"
@@ -14777,8 +14833,23 @@
       "location_evidence": [
         "Near the Seaside Post Office (2554331766)"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 2602,
+          "title": "Truth, Ore, Dare",
+          "title_string_id": 442851,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 442851, 442857, 442863 and 442869; the journal's sticker page names quest 2602 (data/content/startup/snapshot.json)."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        2602
+      ],
       "quests_given_text": [
         "Finding the Raiders (title 3524069531; night Snatching Snapper raids, Snatching Snappers); Truth, Ore, Dare (title 3258523625; find the Rare Metal Vein and return the ore to Duane, Miner); autograph target (3301340280)"
       ],

@@ -59488,6 +59488,346 @@
         }
       ],
       "enabled": true
+    },
+    {
+      "id": 2587,
+      "title_string_id": 5101187,
+      "intro_text_string_id": 5101186,
+      "description_string_id": 5101188,
+      "end_text_string_id": 5101189,
+      "giver_npc_id": 9000000120,
+      "job": 4,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "text_string_id": 5101192,
+          "npc_id": 9000000189,
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Samantha: one of five townspeople, met in this order; no source says how many packages there are or who gets them."
+            }
+          ],
+          "id": 1
+        },
+        {
+          "kind": "talk_to_npc",
+          "text_string_id": 5101192,
+          "npc_id": 9500000255,
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Roosey: one of five townspeople, met in this order; no source says how many packages there are or who gets them."
+            }
+          ],
+          "id": 2
+        },
+        {
+          "kind": "talk_to_npc",
+          "text_string_id": 5101192,
+          "npc_id": 9000000021,
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Bartle: one of five townspeople, met in this order; no source says how many packages there are or who gets them."
+            }
+          ],
+          "id": 3
+        },
+        {
+          "kind": "talk_to_npc",
+          "text_string_id": 5101192,
+          "npc_id": 9500000254,
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Ricky Danger: one of five townspeople, met in this order; no source says how many packages there are or who gets them."
+            }
+          ],
+          "id": 4
+        },
+        {
+          "kind": "talk_to_npc",
+          "text_string_id": 5101192,
+          "npc_id": 9000000121,
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Jones: one of five townspeople, met in this order; no source says how many packages there are or who gets them."
+            }
+          ],
+          "id": 5
+        },
+        {
+          "kind": "talk_to_npc",
+          "text_string_id": 5101196,
+          "npc_id": 9000000120,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101196."
+            }
+          ],
+          "id": 6
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 25,
+          "items": [],
+          "job_xp": {
+            "4": 100
+          },
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) the pay of Margin of Victory, the only sticker quest the wiki has: wiki:fr_quest_margin_of_victory (25 coins, 100 stars)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5101186 to 5101196 (offer, title, description, end and goals); the journal's sticker page names quest 2587 (data/content/startup/snapshot.json)."
+        },
+        {
+          "kind": "client",
+          "evidence": "5101186 'As an authorized Postman': only a Postman is offered it."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 2602,
+      "title_string_id": 442851,
+      "intro_text_string_id": 442863,
+      "description_string_id": 442857,
+      "end_text_string_id": 442869,
+      "giver_npc_id": 9500000576,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "text_string_id": 5101744,
+          "node_type": "quest-rare-metal-vein",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101744. YouTube -MqKL9895kc and WjpJl2U5OK0: the tracker and the map's legend name the quest with this goal."
+            }
+          ],
+          "id": 1
+        },
+        {
+          "kind": "talk_to_npc",
+          "text_string_id": 5101746,
+          "npc_id": 9500000576,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101746; 442857 'return the ore from it to Duane near the Seaside Post Office'."
+            }
+          ],
+          "id": 2
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 25,
+          "items": [],
+          "job_xp": {
+            "1": 100
+          },
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) the pay of Margin of Victory, the only sticker quest the wiki has: wiki:fr_quest_margin_of_victory (25 coins, 100 stars)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442850 to 442873 and the goals 5101742 to 5101786, the sticker quests of Seaside; the journal's sticker page names quest 2602 (data/content/startup/snapshot.json)."
+        },
+        {
+          "kind": "client",
+          "evidence": "YouTube -MqKL9895kc: an Adventurer has the quest, so it needs no Miner."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The stars go to the Adventurer, whose quest it is in the video."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 2605,
+      "title_string_id": 442854,
+      "intro_text_string_id": 442866,
+      "description_string_id": 442860,
+      "end_text_string_id": 442872,
+      "giver_npc_id": 9000000070,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "gather_resource",
+          "text_string_id": 5101762,
+          "resource_id": 2884,
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Rainleaf is output 2884 of harvesting.json, Queensfields Harvesting (109)."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) five, as The Concoction (3953669) asks for five Gummyfruit; no source has the number."
+            }
+          ],
+          "id": 1
+        },
+        {
+          "kind": "gather_resource",
+          "text_string_id": 5101764,
+          "resource_id": 2875,
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Gummyfruit is output 2875 of harvesting.json, Queensfields Harvesting (109)."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) five, as The Concoction (3953669) asks for five Gummyfruit; no source has the number."
+            }
+          ],
+          "id": 2
+        },
+        {
+          "kind": "gather_resource",
+          "text_string_id": 5101766,
+          "resource_id": 2877,
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Spiralmint is output 2877 of harvesting.json, Farnum's Farm Harvesting (111)."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) five, as The Concoction (3953669) asks for five Gummyfruit; no source has the number."
+            }
+          ],
+          "id": 3
+        },
+        {
+          "kind": "talk_to_npc",
+          "text_string_id": 5101768,
+          "npc_id": 9000000070,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101768."
+            }
+          ],
+          "id": 4
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 25,
+          "items": [],
+          "job_xp": {
+            "45": 100
+          },
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) the pay of Margin of Victory, the only sticker quest the wiki has: wiki:fr_quest_margin_of_victory (25 coins, 100 stars)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442850 to 442873 and the goals 5101742 to 5101786, the sticker quests of Seaside; the journal's sticker page names quest 2605 (data/content/startup/snapshot.json)."
+        },
+        {
+          "kind": "client",
+          "evidence": "5101784: 'at the farms in Queensfields and Farnum's Farm'."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 2606,
+      "title_string_id": 442855,
+      "intro_text_string_id": 442867,
+      "description_string_id": 442861,
+      "end_text_string_id": 442873,
+      "giver_npc_id": 9500000573,
+      "prerequisite_quest_ids": [
+        2568
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "text_string_id": 5101772,
+          "node_type": "quest-legendary-seaside-coin",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101772."
+            }
+          ],
+          "id": 1
+        },
+        {
+          "kind": "talk_to_npc",
+          "text_string_id": 5101774,
+          "npc_id": 9500000573,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101774."
+            }
+          ],
+          "id": 2
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 25,
+          "items": [],
+          "job_xp": {
+            "1": 100
+          },
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) the pay of Margin of Victory, the only sticker quest the wiki has: wiki:fr_quest_margin_of_victory (25 coins, 100 stars)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442850 to 442873 and the goals 5101742 to 5101786, the sticker quests of Seaside; the journal's sticker page names quest 2606 (data/content/startup/snapshot.json)."
+        },
+        {
+          "kind": "client",
+          "evidence": "442867 'Thanks again for helping me find my lost coin under Sanctuary': after In Memoriam (2568)."
+        }
+      ],
+      "enabled": true
     }
   ]
 }
