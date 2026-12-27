@@ -142,7 +142,8 @@ pub struct CombatRules {
     pub death_delay_ms: DeathDelay,
     pub pay: Pay,
     pub exit: ExitDoor,
-    /// (R) By difficulty 1..5: how many enemies may swing at once at a player who came alone.
+    /// (R) By difficulty 1..5: how many enemies may swing at once at a player who is alone
+    /// in the battle, in a shared run too unless it is a team dungeon's.
     /// 0 sets no limit.
     pub alone_attackers: [u32; 5],
     /// P1's switch: `true` sends a player hit in the live shape (36/3, 36/4, 35/35, 36/14),

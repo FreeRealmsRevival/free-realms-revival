@@ -257,7 +257,7 @@ pub struct Rules {
     pub recover_s: u32,
     /// (R) Percent of enemy damage that lands while one player is in the battle, in a shared run
     /// too; from the second one on all of it lands. A knocked-out member counts as in the battle,
-    /// one who left or was disconnected does not.
+    /// one who left or was disconnected does not. A team dungeon's shared run never eases.
     pub alone_damage_percent: u32,
     /// The battle grows with its players above its own level (`Fight::level`): the enemies' health with
     /// the damage of the highest level in the run, and each hit with the health of the player it meets.

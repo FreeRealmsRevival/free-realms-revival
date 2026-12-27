@@ -34,7 +34,7 @@
     {
       "field": "alone_attackers",
       "kind": "reconstructed",
-      "evidence": "(R) By difficulty 1..5; 0 sets no limit. In the first battle, played in the original client, about 11 enemies struck a lone new player at once, 25 each of 575 health: five knock-outs and one of two tries lost. In level 1 fights at most three swing at a time now; the others stand by until a turn is free. A group has no limit. Local balance: tune here"
+      "evidence": "(R) By difficulty 1..5; 0 sets no limit. In the first battle, played in the original client, about 11 enemies struck a lone new player at once, 25 each of 575 health: five knock-outs and one of two tries lost. In level 1 fights at most three swing at a time now; the others stand by until a turn is free. A group has no limit until only one of it is left in the battle, and a team dungeon has none for its group of one either. Local balance: tune here"
     },
     {
       "field": "exit",

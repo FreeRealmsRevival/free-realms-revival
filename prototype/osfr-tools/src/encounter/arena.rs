@@ -429,6 +429,14 @@ impl EncounterEngine {
         self.run_end(false, now_ms, out);
     }
 
+    /// Whether one player is in this battle right now: no shared run, or one with a single member,
+    /// since a member who left is out of it before its next step. A shared run of a team dungeon
+    /// is made for a group and makes nothing easier for one player.
+    pub(super) fn fights_alone(&self) -> bool {
+        self.arena.acting.is_none()
+            || self.arena.party == 1 && self.fight_run().is_none_or(|run| run.def.rules.team.is_none())
+    }
+
     /// Enemy damage to the player: the fight log, god mode, health, and the knockout (results
     /// screen in a run; a shared run's stuns and target buffs are the arena's, so a knockout
     /// clears only the member's own effects).
@@ -438,9 +446,7 @@ impl EncounterEngine {
         now_ms: u64,
         out: &mut EncounterOutcome,
     ) {
-        // A member who left is out of the run before its next step, so whoever stays is alone again.
-        let alone = self.arena.acting.is_none() || self.arena.party == 1;
-        if alone && !self.fight_state.full_damage && let Some(run) = self.fight_run() {
+        if self.fights_alone() && !self.fight_state.full_damage && let Some(run) = self.fight_run() {
             let share = u64::from(run.def.rules.alone_damage_percent);
             total_damage = (u64::from(total_damage) * share).div_ceil(100) as u32;
         }
