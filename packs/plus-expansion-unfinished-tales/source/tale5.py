@@ -13,7 +13,7 @@ SAVING_A_FRIEND, FEEL_BETTER_FLOWERS = 3958684, 3954876
 MERK, GOLMIE, CAMELLIA, CEARD = 9500000690, 9500000821, 9500000650, 9500000658
 DAPHNE, EDVARD, PERCI, SUNI = 9500000666, 9500000674, 9500000708, 9500000715
 STATUE = [100.6, 69.2, 1235.1]  # the client's own gl_gus_statue_01.adr
-BEDSIDE, BY_THE_HOUSE = [476, 65.3, 1748], [486, 65.5, 1743]
+BEDSIDE, BEFORE_THE_HOUSE = [476, 65.3, 1748], [472, 65.3, 1749]  # between Golmie and Tommy, on open ground
 
 pickup("part", "Shiny Motorcycle Part", 1628, 60, [
     [470, 66.6, 1762], [455, 65.47, 1755], [440, 66.7, 1735], [488, 69.35, 1795], [462, 69.5, 1800], [500, 70.0, 1790]], scale=0.6)
@@ -113,7 +113,7 @@ quest(4, "Louder!", CAMELLIA,
            ("He's back in the Glade, in the battle where we lost his brother. He runs and runs, and every time he comes too late.", "That's terrible!"),
            ("And then it starts all over again. A dream like that doesn't stop by itself. Something in there won't let it.", "The Gloam?")])],
       "Only a memory of it. But it's been locked in with him all this time, and it bites.<br><br>"
-      "I'll put the flower down beside the house. <b>Talk to me again</b> when you're ready to go in there.", coins=20, stars=150)
+      "I'll put the flower down in front of the house. <b>Talk to me again</b> when you're ready to go in there.", coins=20, stars=150)
 
 BOSS, GUS, DORN = {"on": "actor:boss"}, {"on": "actor:gus"}, {"on": "actor:dorn"}
 attacks["tales_crack"] = {
@@ -126,7 +126,7 @@ general = {
         {"id": "crack", "when": {"every": {"ms": 12000, "first_ms": 9000}}, "if": [{"target_within": 9}], "do": [
             {"telegraph": {**say("The dream is cracking! Step back from him!", "notice_red"), "ms": 2000, "attack": "tales_crack"}}]},
         {"id": "again", "when": {"health_below": {"pct": 66}}, "once": True, "do": [say("Again. From the beginning."), {"signal": {"name": "again"}}]},
-        {"id": "once_more", "when": {"health_below": {"pct": 33}}, "once": True, "do": [say("Again. And again. And again."), {"signal": {"name": "again"}}]}]}}
+        {"id": "once_more", "when": {"health_below": {"pct": 33}}, "once": True, "do": [say("Again. And again. And again."), {"signal": {"name": "once_more"}}]}]}}
 memory = {"definition_id": foe(21), "name": "Bad Memory", "name_id": label("Bad Memory"), "model_id": 177, "rank": "minion", "tags": ["memories"],
           "behaviour": {"notice": 40, "chase_limit": 90, "move_speed": 5.2, "stance": {"move": "chase", "attack": "melee"}}}
 brother = {"definition_id": foe(22), "name": "Gus Geargrinder", "name_id": label("Gus Geargrinder"), "model_id": 1639, "rank": "object", "side": "ally",
@@ -134,6 +134,7 @@ brother = {"definition_id": foe(22), "name": "Gus Geargrinder", "name_id": label
 dreamer = {"definition_id": foe(23), "name": "Dorn Geargrinder", "name_id": label("Dorn Geargrinder"), "model_id": 1640, "rank": "object", "side": "ally",
            "nameplate": "normal"}
 SCENE = "gl_gloam_invasion"
+AGAIN = ("again", "once_more")
 dream = fight(
     1, "The Dream That Won't End", "Dorn's dream starts over again and again. As long as a Bad Memory is there, nothing can hurt the General. "
     "Defeat the Bad Memories first!", 39979,
@@ -145,13 +146,14 @@ dream = fight(
      "dorn": {"definition": "dorn", "at": [612, 69.05, 486], "heading": 3.142}},
     {"dark": [[598, 69.05, 458], [596, 69.05, 470], [622, 69.05, 458]]},
     [{"id": "first", "when": {"fight_started": {"after_ms": 2500}}, "spawn": [{"definition": "memory", "count": 2, "at": "dark"}]},
-     {"id": "over", "when": {"signal": {"name": "again"}}, "spawn": [{"definition": "memory", "count": 3, "at": "dark"}]}],
+     *({"id": name, "when": {"signal": {"name": name}}, "spawn": [{"definition": "memory", "count": 3, "at": "dark"}]} for name in AGAIN)],
     [{"id": "boss", "kind": "defeat", "text_id": battle("Defeat Nightmare Drahk"), "target": {"actor": "boss"}, "primary": True},
      {"id": "goodbye", "kind": "collect", "text_id": battle("Click Gus so the brothers can talk"),
       "target": {"pickup": "goodbye", "actor": "gus"}, "count": 1, "primary": True}],
     [{"id": "running", "when": {"fight_started": {"after_ms": 3500}}, "once": True, "do": [{**DORN, **say("I'm almost there! Hold on, Gus! Hold on!")}]},
-     {"id": "over_again", "when": {"signal": {"name": "again"}}, "do": [
-         say("It starts over! Defeat the Bad Memories!", "notice_yellow"), {**DORN, **say("Not again! I'm always too late!"), "wait_ms": 2500}]},
+     {"id": "over_again", "when": {"signal": {"name": "again"}}, "do": (over := [
+         say("It starts over! Defeat the Bad Memories!", "notice_yellow"), {**DORN, **say("Not again! I'm always too late!"), "wait_ms": 2500}])},
+     {"id": "over_once_more", "when": {"signal": {"name": "once_more"}}, "do": over},
      {"id": "enough", "when": {"objective_done": {"id": "boss"}}, "once": True, "do": [
          {**GUS, **say("Quit running, you big lug. I'm right here.")}, {**say("It's quiet now. Click Gus!", "notice_green"), "wait_ms": 1500}]},
      {"id": "goodbye", "when": {"talked": {"tag": "actor:gus"}}, "once": True, "do": [
@@ -159,14 +161,14 @@ dream = fight(
          {**GUS, **say("I'd have done it anyway. Every time."), "wait_ms": 3500},
          {**GUS, **say("Now wake up. The gang needs you. And fix that idle!"), "wait_ms": 3500},
          {"credit": {"id": "goodbye"}, "wait_ms": 3500}]}],
-    {"definition": "dorn", "at": BY_THE_HOUSE, "roam": 0}, 5, level=14, difficulty=5, alone=60, prizes=14104)
-door(20, "Wake Up, Dorn", "Camellia's Flower", 670, BY_THE_HOUSE, 0.0, dream, SCENE, (5, [1]), scale=1.5)
+    {"definition": "dorn", "at": BEFORE_THE_HOUSE, "roam": 0}, 5, level=14, difficulty=5, alone=60, prizes=14104)
+door(20, "Wake Up, Dorn", "Camellia's Flower", 670, BEFORE_THE_HOUSE, 0.0, dream, SCENE, (5, [1]), scale=1.5)
 
 quest(5, "Wake Up, Dorn", MERK,
       "Walk into Dorn's dream, put an end to it, and let the brothers say goodbye.",
-      "The flower is <b>right beside the house</b>. Touch it, and you'll walk straight into his dream. Go in a <b>fighting job</b>.<br><br>"
+      "The flower is <b>in front of the house, near Golmie</b>. Touch it, and you'll walk straight into his dream. Go in a <b>fighting job</b>.<br><br>"
       "And listen. You can't change how that battle ended. Nobody can. But this time, Dorn won't be alone in there.",
-      [win(3530501, "Touch the flower beside the house and end the dream"),
+      [win(3530501, "Touch the flower in front of the house and end the dream"),
        talk(dorn, "Talk to Dorn", [
            ("Who started my bike? That idle's way too high. I could hear it all the way from... Huh. Where was I?", "With Gus."),
            ("Yeah. With Gus. I was always too late. And then somebody stopped the whole mess, and I just got to talk to him.", "What did he say?"),

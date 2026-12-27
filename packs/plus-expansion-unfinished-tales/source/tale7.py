@@ -20,7 +20,7 @@ HOLE, MIDDLE = [35.5, -30.79, 2825], [-674.5, -67.87, 2018.5]
 pickup("note", "Old Folded Note", 584, 60, [  # one behind each of the first five murals of the Memorial Caverns
     [-970.8, -35.26, 365.7], [-1017.1, -34.09, 375.2], [-1059.1, -32.14, 357.0], [-1081.7, -31.86, 316.6], [-1076.4, -30.31, 269.5]])
 pickup("shoot", "Green Shoot", 3562, 70, [
-    [70, -30.0, 2806], [60, -30.0, 2845], [40.8, -30.0, 2837.7], [28.5, -30.56, 2825], [53.5, -30.95, 2807], [35.8, -30.0, 2842.7]], scale=1.4)
+    [70, -30.0, 2806], [60, -30.0, 2845], [38.8, -30.0, 2839.7], [28.5, -30.56, 2825], [56.5, -30.65, 2804], [35.8, -30.0, 2842.7]], scale=1.4)
 
 crown = item(90, "Third Paper Crown", "Two princesses made three crowns: one for each of them, and one for whoever comes to play. It shines like a real one.", 2610)
 

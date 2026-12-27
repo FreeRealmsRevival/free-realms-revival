@@ -135,7 +135,7 @@
        },
        {
         "signal": {
-         "name": "ask"
+         "name": "ask_again"
         }
        }
       ]
@@ -285,10 +285,25 @@
    ]
   },
   {
-   "id": "called",
+   "id": "ask",
    "when": {
     "signal": {
      "name": "ask"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "talon",
+     "count": 2,
+     "at": "shadows"
+    }
+   ]
+  },
+  {
+   "id": "ask_again",
+   "when": {
+    "signal": {
+     "name": "ask_again"
     }
    },
    "spawn": [
