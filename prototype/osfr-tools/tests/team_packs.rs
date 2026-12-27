@@ -6,6 +6,7 @@ use osfr_tools::{
     character_store::CharacterState,
     encounter::{
         EncounterEngine,
+        director::fight::GoalState,
         sim_team::{Skill, TeamClear, TeamRig},
     },
     opening_abilities::{JobAbility, OpeningAbilities},
@@ -70,9 +71,15 @@ fn play(world: &World, id: u32, players: usize, lowest: u32, skill: &Skill) -> T
     let bars: Vec<_> = jobs.iter().map(|job| bar(&world.abilities, *job)).collect();
     let mut rig = TeamRig::enter(&world.engine, id, &home(), &jobs).unwrap();
     let clear = rig.play(&bars, skill, 60 * 60_000).unwrap();
+    report(&rig, &format!("{id} players {players:>2} {skill:?}"), &clear);
+    clear
+}
+
+fn report(rig: &TeamRig, who: &str, clear: &TeamClear) {
     println!(
-        "{id} players {players:>2} {skill:?}: {} in {:.0} s, falls {:?}, room restarts {}, rooms {:?}, at most {} enemies and {} packets a step",
-        if clear.won { "won" } else { "LOST" }, clear.seconds, clear.falls, clear.restarts, clear.rooms, clear.most_enemies, clear.busiest
+        "{who}: {} in {:.0} s, still for {:.0} s, falls {:?}, room restarts {}, rooms {:?}, at most {} enemies and {} packets a step",
+        if clear.won { "won" } else { "LOST" }, clear.seconds, clear.still, clear.falls, clear.restarts, clear.rooms,
+        clear.most_enemies, clear.busiest
     );
     if !clear.won {
         let run = rig.run().unwrap();
@@ -84,8 +91,10 @@ fn play(world: &World, id: u32, players: usize, lowest: u32, skill: &Skill) -> T
         }
         println!("  players at {:?}", rig.seats.iter().map(|s| (s.at, s.engine.player_health().0)).collect::<Vec<_>>());
     }
-    clear
 }
+
+/// (R) Longer than any fight for a goal takes a clumsy group. Whoever meets it has nothing left to do.
+const STILL_S: f32 = 150.0;
 
 /// Plays every row side by side, prints them all, and only then complains.
 fn play_all(pack: &str, id: u32, lowest: u32, rows: &[(usize, Skill)]) -> Vec<TeamClear> {
@@ -93,6 +102,8 @@ fn play_all(pack: &str, id: u32, lowest: u32, rows: &[(usize, Skill)]) -> Vec<Te
     let clears: Vec<_> = rows.iter().map(|(players, skill)| play(&world, id, *players, lowest, skill)).collect();
     let lost: Vec<_> = rows.iter().zip(&clears).filter(|(_, clear)| !clear.won).map(|(row, _)| row).collect();
     assert!(lost.is_empty(), "lost: {lost:?}");
+    let still: Vec<_> = clears.iter().map(|clear| clear.still).collect();
+    assert!(still.iter().all(|s| *s < STILL_S), "nothing moved on for {still:?} s");
     clears
 }
 
@@ -163,4 +174,46 @@ fn nobody_keeps_the_ducks_from_the_kettles_by_standing_there() {
     println!("kettles reached {reached:?} after {} ms", rig.now);
     assert_eq!(reached, [true; 3]);
     assert!(rig.run().is_none_or(|run| run.team_restarts() > 0), "a broken kettle starts the room again");
+}
+
+/// In every room four of five players leave for good. Whoever is left can still win, or falls and may try
+/// again: no room waits for people who are gone.
+fn one_of_five_stays(pack: &str, id: u32, lowest: u32) {
+    let world = world(pack);
+    let jobs = jobs(&world, 5, lowest);
+    let bars: Vec<_> = jobs.iter().map(|job| bar(&world.abilities, *job)).collect();
+    let mut rig = TeamRig::enter(&world.engine, id, &home(), &jobs).unwrap();
+    let goals: Vec<String> = rig.run().unwrap().definition().objectives.iter().map(|goal| goal.id.clone()).collect();
+    let mut stuck = Vec::new();
+    for goal in goals {
+        // Ten seconds into the goal the others are gone.
+        while rig.run().is_some_and(|run| run.goal(&goal).unwrap().0 == GoalState::Waiting) {
+            let clear = rig.play(&bars, &Skill::GOOD, 5_000).unwrap();
+            assert!(rig.now < 3_600_000 && !clear.won, "{goal} never begins");
+        }
+        rig.play(&bars, &Skill::GOOD, 10_000).unwrap();
+        let mut alone = rig.clone();
+        (1..5).for_each(|i| alone.drop_member(i));
+        let clear = alone.play(&bars, &Skill::GOOD, 40 * 60_000).unwrap();
+        report(&alone, &format!("{id} alone from {goal}"), &clear);
+        if clear.still >= STILL_S {
+            stuck.push(goal);
+        }
+    }
+    assert!(stuck.is_empty(), "nothing moves on after {stuck:?}");
+}
+
+#[test]
+fn who_is_left_alone_in_a_room_of_the_seal_can_go_on() {
+    one_of_five_stays("plus-dungeon-remembers", 3_540_001, 18);
+}
+
+#[test]
+fn who_is_left_alone_in_a_room_of_the_isle_can_go_on() {
+    one_of_five_stays("plus-dungeon-tears", 3_540_021, 13);
+}
+
+#[test]
+fn who_is_left_alone_in_the_soup_can_go_on() {
+    one_of_five_stays("plus-dungeon-soup", 3_540_011, 4);
 }

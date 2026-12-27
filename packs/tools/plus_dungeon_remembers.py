@@ -252,7 +252,7 @@ objectives = [
      "checkpoint": {"at": [-62, 18.61, -197], "heading": [-1, 0, 0]}},
     {"id": "reach_bay", "kind": "reach", "text_id": t("Go up to Darkthorne in the pass"), "target": {"point": "bay"}, "primary": True},
     {"id": "seed", "kind": "defend", "text_id": t("Defend Darkthorne while she renews the seal"), "target": {"actor": "sprout"},
-     "ms": 130000, "pressure": {"within": 4, "damage": 1, "every_ms": 1000}, "primary": True,
+     "ms": 130000, "pressure": {"within": 4, "damage": 1, "every_ms": 1600}, "primary": True,
      "checkpoint": {"at": [-112, 16.91, -222], "heading": [-1, 0, 0]}},
     {"id": "council", "kind": "defeat", "text_id": t("Defeat Latchwick, the Gloam Locksmith"), "target": {"actor": "boss"}, "primary": True,
      "delay_ms": 2500, "checkpoint": {"at": [-162, 20.24, -205], "heading": [-0.8, 0, 0.6]}},

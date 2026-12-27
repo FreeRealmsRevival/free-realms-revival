@@ -63,7 +63,12 @@ pub struct TeamClear {
     /// The worst of the run for the server: enemies standing at once, packets for one player in one step.
     pub most_enemies: usize,
     pub busiest: usize,
+    /// The longest time in which nothing moved on: no goal, no boss's health, no new try. Seconds.
+    pub still: f32,
 }
+
+/// (R) A run in which nothing moves on for so long is stuck, and the simulation gives up.
+const STUCK_MS: u64 = 300_000;
 
 impl TeamRig {
     /// `jobs` (job, level) enter battle `id` together. The first of them starts it.
@@ -194,6 +199,7 @@ impl TeamRig {
         let pause = 1 + skill.react_ms / 100;
         let mut task_since = None;
         let mut rooms = Vec::new();
+        let mut moved = (Vec::new(), begun);
         while self.now < begun + limit_ms {
             let phases: Vec<_> = self.seats.iter().filter(|s| s.here).map(|s| s.engine.run_phase()).collect();
             if phases.iter().all(|phase| *phase == Some(EncounterPhase::Won)) {
@@ -211,6 +217,16 @@ impl TeamRig {
                 }
             }
             out.restarts = run.team_restarts();
+            let mut mark: Vec<u32> = run.goals.iter().flat_map(|goal| [goal.state as u32, goal.done]).collect();
+            mark.push(out.restarts);
+            mark.extend(self.arena.enemies().iter().filter(|e| run.slot_of(e.guid).is_some_and(|i| def.roster[i].boss)).map(|e| e.health));
+            if mark != moved.0 {
+                moved = (mark, self.now);
+            }
+            out.still = out.still.max((self.now - moved.1) as f32 / 1_000.0);
+            if self.now - moved.1 > STUCK_MS {
+                break;
+            }
             let enemies = self.seats.iter().find(|s| s.here).map_or_else(Vec::new, |s| {
                 let mut engine = s.engine.clone();
                 engine.enter_arena(&self.arena, s.guid);
