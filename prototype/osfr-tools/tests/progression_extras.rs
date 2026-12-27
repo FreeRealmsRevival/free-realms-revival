@@ -1043,6 +1043,8 @@ fn item_rewards_are_queued_as_claims_for_the_items_the_tables_hold() {
             .find(|(k, _)| k.contains(&format!(":{n}:")))
             .map(|(_, v)| v.clone())
     };
+    assert_eq!(by_number("089"), Some(vec![911314])); // Hat of Hats
+    assert_eq!(by_number("242"), Some(vec![911315])); // Quester Hat
     assert_eq!(by_number("309"), Some(vec![911083])); // Mini Holiday Tree
     assert_eq!(by_number("311"), Some(vec![911084])); // Green Santa Hat
     assert_eq!(by_number("313"), Some(vec![76623])); // Lump of Coal

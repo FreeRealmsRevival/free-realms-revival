@@ -2634,7 +2634,7 @@
         "trophy_points": 40,
         "title_names": [],
         "client_trophy_id": 9,
-        "item_ids": null,
+        "item_ids": [911314],
         "source_tag": "wiki"
       },
       "wiki_section": "Jobs",
@@ -6348,7 +6348,7 @@
         "trophy_points": 40,
         "title_names": [],
         "client_trophy_id": 9,
-        "item_ids": null,
+        "item_ids": [911315],
         "source_tag": "wiki"
       },
       "wiki_section": "Quests",
@@ -10912,6 +10912,8 @@
     "event_notes": "Event counters add amounts. Rows that mean a maximum (tcg_battle_margin, tcg_game_turns, tcg_point_margin) must be raised by a later hook as a value to compare, not as increments. Every group member gets +1 for each battle kill, the same as quest credit (R): in a group of four the 500-kill rows fill four times as fast.",
     "item_rewards": {
       "bound_as_claims": {
+        "Hat of Hats 911314": "row 089",
+        "Quester Hat 911315": "row 242",
         "Mini Holiday Tree 911083": "row 309",
         "Green Santa Hat 911084": "row 311",
         "Lump of Coal 76623": "row 313",
@@ -10920,10 +10922,8 @@
         "Black Rose Arrangement 911046": "live:achievement:1075:botanist (A69, the live reward)"
       },
       "dropped_with_reason": {
-        "Hat of Hats (row 089)": "no item row (locale 10022)",
-        "Quester Hat (row 242)": "no item row (locale 10023)",
         "Character Name Change (row 243)": "a service, not an item (locale 436312)",
-        "Guild Name Change (row 088)": "a service, not an item (locale 442619)",
+        "Guild Name Change (row 088)": "a service, not an item (locale 442619); a guild's leader renames it for free in the Social window",
         "TCG cards (rows 264, 274, 279, 284, 289, 294, 299)": "card collection, not inventory; no item row",
         "Pumpkin Carver (row 301)": "no item row (locale 5102449)",
         "Epic Gleam Hero or Epic Gloam Villain outfit (row 317)": "no item row",
