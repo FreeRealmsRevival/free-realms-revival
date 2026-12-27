@@ -91,6 +91,11 @@
       "quest_id": 3000049,
       "check": "giver",
       "reason": "The wiki names Eggert by his camp key 9000000315. The story moves him to the southern graveyard, where he gives this quest under his own key 9500006001 (Global.Text 90949, 90952, 90962)."
+    },
+    {
+      "quest_id": 3040053,
+      "check": "giver",
+      "reason": "The wiki names Madam Zelda by her place in Blackspore, 9000000136. (R) She says this line where the Baron just was, so a second Zelda, 9500006083, stands by him in Snowhill from his defeat until this quest is done."
     }
   ]
 }
