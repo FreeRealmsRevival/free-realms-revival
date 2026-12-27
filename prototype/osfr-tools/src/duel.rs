@@ -71,7 +71,8 @@ pub struct Tuning {
     source: serde_json::Value,
     /// How long a question stays open on the server.
     pub question_ms: u64,
-    /// After a no, the same player can't ask the same player again for this long.
+    /// After a question that did not end in a yes, the same player can't ask the same player again
+    /// for this long.
     pub pause_after_no_ms: u64,
     /// Both must have loaded the arena by then, or there is no duel.
     pub load_ms: u64,
@@ -140,15 +141,30 @@ impl Duels {
             return false;
         }
         self.open.remove(&challenged);
-        if !yes && let Some(tuning) = &self.tuning {
-            self.paused.insert((challenger, challenged), now_ms.saturating_add(tuning.pause_after_no_ms));
+        if !yes {
+            self.pause([(challenger, challenged)], now_ms);
         }
         true
     }
 
-    /// Drop the questions `keep` refuses, as (challenger, challenged).
-    pub fn retain(&mut self, mut keep: impl FnMut(u64, u64) -> bool) {
-        self.open.retain(|challenged, (challenger, _)| keep(*challenger, *challenged));
+    fn pause(&mut self, pairs: impl IntoIterator<Item = (u64, u64)>, now_ms: u64) {
+        let Some(tuning) = &self.tuning else { return };
+        let until = now_ms.saturating_add(tuning.pause_after_no_ms);
+        self.paused.extend(pairs.into_iter().map(|pair| (pair, until)));
+    }
+
+    /// Drop the questions `keep` refuses, given as (challenger, challenged). They count as asked, so
+    /// that nobody gets the pop-up again and again from a player who walks in and out.
+    pub fn retain(&mut self, now_ms: u64, mut keep: impl FnMut(u64, u64) -> bool) {
+        let mut dropped = Vec::new();
+        self.open.retain(|challenged, (challenger, _)| {
+            let stays = keep(*challenger, *challenged);
+            if !stays {
+                dropped.push((*challenger, *challenged));
+            }
+            stays
+        });
+        self.pause(dropped, now_ms);
     }
 
     /// Forget what is over; the questions nobody answered, as (challenger, challenged).
@@ -162,6 +178,7 @@ impl Duels {
             }
             live
         });
+        self.pause(over.iter().copied(), now_ms);
         over
     }
 }
@@ -205,5 +222,18 @@ mod tests {
         assert!(!duels.answer(1, 2, true, 1_020), "too late");
         assert_eq!(duels.expire(1_020), [(2, 1)]);
         assert!(!duels.busy(1));
+    }
+
+    #[test]
+    fn a_question_without_an_answer_starts_the_pause_too() {
+        let mut duels = table();
+        assert!(duels.ask(1, 2, 0));
+        duels.retain(10, |_, _| true);
+        assert!(duels.busy(1) && !duels.paused(1, 2, 10));
+        duels.retain(10, |_, _| false);
+        assert!(!duels.busy(1) && duels.paused(1, 2, 5_009) && !duels.paused(1, 2, 5_010));
+        assert!(duels.ask(3, 2, 20));
+        assert_eq!(duels.expire(1_020), [(3, 2)]);
+        assert!(duels.paused(3, 2, 6_019) && !duels.paused(3, 2, 6_020));
     }
 }

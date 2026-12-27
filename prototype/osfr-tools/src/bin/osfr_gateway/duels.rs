@@ -521,7 +521,7 @@ pub(super) fn tick(server: &mut Server, now_ms: u64) {
         }
     }
     let mut questions = std::mem::take(&mut world.duels.questions);
-    questions.retain(|challenger, challenged| {
+    questions.retain(now_ms, |challenger, challenged| {
         let zone = |guid: u64| world.players.get(*world.active_sessions.get(&guid)?).map(|player| player.zone);
         let together = zone(challenger).is_some() && zone(challenger) == zone(challenged);
         together && !world.social.ignores_either(challenger, challenged)
