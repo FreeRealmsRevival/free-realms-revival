@@ -258,12 +258,12 @@ impl Combat {
         }
     }
 
-    /// One step of the way to an enemy. A thumb on the stick has the last word.
+    /// One step of the way to an enemy. Who leads the player has the last word.
     fn approach(&mut self, game: &mut Game) {
         /// (R) How fast the camera turns to the enemy, in radians per second.
         const TURN: f32 = 7.0;
         let Some(Approach { guid, slot, until }) = self.approach else { return };
-        let free = game.input.buttons() && game.input.stick().is_none() && self.health.is_none_or(|(now, _)| now > 0);
+        let free = game.input.buttons() && !game.input.led() && self.health.is_none_or(|(now, _)| now > 0);
         let there = game.person(guid).map(|person| person.feet - game.player.feet);
         let (Some(way), Some(away)) = (there, game.distance(guid)) else { return self.stop(game) };
         if !free || self.target(game) != Some(guid) {

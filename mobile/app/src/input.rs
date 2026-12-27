@@ -356,6 +356,11 @@ impl Input {
         })
     }
 
+    /// Whether a thumb or the stick of a controller leads the player.
+    pub fn led(&self) -> bool {
+        self.stick().is_some() || self.pushed != Vec2::ZERO
+    }
+
     /// Walking or steering as (right, forward), up to length 1; nothing over a board or a window.
     pub fn walk(&self) -> Vec2 {
         if let Some((_, offset)) = self.stick() {
@@ -395,6 +400,14 @@ impl Input {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_stick_of_a_controller_ends_a_walk_as_a_thumb_does() {
+        let mut input = Input::default();
+        assert!(!input.led());
+        input.pushed = Vec2::new(-0.4, 0.0);
+        assert!(input.led());
+    }
 
     const PHONE: Screen = Screen { size: Vec2::new(852.0, 393.0), insets: [59.0, 0.0, 59.0, 21.0], scale: 3.0 };
 
