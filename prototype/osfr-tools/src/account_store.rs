@@ -661,7 +661,7 @@ impl AccountStore {
         {
             std::fs::create_dir_all(parent)?;
         }
-        let bytes = serde_json::to_vec_pretty(&Document {
+        let bytes = serde_json::to_vec(&Document {
             schema_version: SCHEMA_VERSION,
             store: self.data.clone(),
         })

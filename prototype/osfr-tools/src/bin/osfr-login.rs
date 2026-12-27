@@ -472,7 +472,7 @@ impl Broker {
             if body.get(..5)? != b"AUTH2" {
                 return None;
             }
-            let store = AccountStore::load(path).ok()?;
+            let store = AccountStore::load_shared(path).ok()?;
             match *body.get(5)? {
                 1 => {
                     let length = u32::from_le_bytes(body.get(6..10)?.try_into().ok()?) as usize;
@@ -1178,7 +1178,7 @@ impl Session {
             // Validate both strings and exact end before spending the token.
             let token = native_session(bytes)?;
             let redeemed = if broker.native_ips.allow(self.peer.ip(), Instant::now()) {
-                let store = AccountStore::load(&options.account_store)?;
+                let store = AccountStore::load_shared(&options.account_store)?;
                 let packs = broker.auth.packs(token);
                 let redeemed = broker.auth.redeem_identity(&store, token, Instant::now());
                 if let Ok((account, _)) = &redeemed {
@@ -1208,7 +1208,7 @@ impl Session {
             .principal
             .as_ref()
             .ok_or_else(|| io::Error::other("login required"))?;
-        let store = AccountStore::load(&options.account_store)?;
+        let store = AccountStore::load_shared(&options.account_store)?;
         if store.account_id_by_login_hash(&login_handle_hash(handle).map_err(io::Error::other)?)
             != Some(*id)
             || !store.public_keys(*id).is_some_and(|keys| !keys.is_empty())
