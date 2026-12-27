@@ -637,16 +637,22 @@ impl Gameplay {
         Ok(None)
     }
 
-    /// The quest the client should follow: the chosen one while it is open, else any open one.
-    pub(super) fn followed_quest(&self) -> Option<i32> {
-        use crate::quest_engine::QuestStatus;
+    /// The quest the Take Me There pin belongs to: the chosen one while it is open, else an open
+    /// opening quest. No other quest is guessed: after a hand-in the client itself picks the one
+    /// with the most progress (`00c7ab20`), and the pin must not name another than the panel.
+    pub(super) fn chosen_quest(&self) -> Option<u32> {
         let chosen = self.tracked_pin.opening;
-        let state = self.npc_quests.as_ref().map(|engine| engine.state());
         (self.open_opening_quests().find(|id| Some(*id) == chosen))
-            .or_else(|| state?.selected_quest_id)
+            .or_else(|| self.npc_quests.as_ref()?.state().selected_quest_id)
             .or_else(|| self.open_opening_quests().next())
+    }
+
+    /// The quest to fill the panel with: the chosen one, else any open one.
+    fn followed_quest(&self) -> Option<i32> {
+        use crate::quest_engine::QuestStatus;
+        self.chosen_quest()
             .or_else(|| {
-                let mut quests = state?.quests.iter();
+                let mut quests = self.npc_quests.as_ref()?.state().quests.iter();
                 quests.find(|(_, quest)| quest.status == QuestStatus::Active).map(|(&id, _)| id)
             })
             .and_then(|id| i32::try_from(id).ok())
@@ -870,6 +876,8 @@ impl Gameplay {
                     .with_boost(self.payout_boost())
                     .with_curves(self.reward_curves())
                     .with_gender(self.gender);
+            // Who showed the end screen: often the person a quest sends the player to, not its giver.
+            let speaker = engine.pending_turnin_actor();
             let mut staged_engine = engine.clone();
             let Ok(bow) = self.present_turnin(quest_id) else {
                 return Ok(Some(Outcome::default()));
@@ -937,14 +945,14 @@ impl Gameplay {
                 self.teach_quest_recipes(&mut out)?;
             }
             out.replies.push(END_DIALOG_26_4.to_vec());
-            // The line goes straight on (`-zp-94_-ImE` 223-224); with nothing more to offer,
-            // the HUD comes back.
+            // That person goes straight on (`-zp-94_-ImE` 223-224). (R) Nobody else does: the '!'
+            // shows the way to them, and the HUD comes back.
             if !self.direct_quests {
                 return Ok(Some(out));
             }
             let active = self.active_profile();
             let next = self.npc_quests.as_ref().and_then(|engine| {
-                let giver = engine.turnin_npc_id(quest_id)?;
+                let giver = speaker?;
                 let interaction = self.npc_interaction.as_ref()?;
                 Some((
                     giver,

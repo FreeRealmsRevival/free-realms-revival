@@ -386,11 +386,24 @@ Don't go back to an older version while a restore is unfinished, because the old
 
 **Going back from 0.8.0 to 0.7.4 or older:**
 
-Before you start an older `freerealms-server`, delete the lines `team_dungeons`, `team_size`, `duels`,
-`leaderboards` and `listed` from `server.conf`, if they are there.
-An older version refuses to start with them.
-A server with more than about 150 accounts can only go back with the copy that 0.8.0 made at its first start, because older
-versions can't read a longer list of accounts. Anything played since then is lost.
+The recommended way is the copy that 0.8.0 made at its first start, `backups/freerealms-from-0.7-or-older-...`. Restore it as
+described above. Anything played since then is lost.
+
+A server with fewer than about 150 accounts can also go back with the world as it is now. Stop the server and make a backup first.
+With more accounts only the copy works, because older versions can't read a longer list of accounts.
+
+Either way, delete the lines `team_dungeons`, `team_size`, `duels`, `leaderboards` and `listed` from `server.conf` before you start
+the older `freerealms-server`, if they are there. An older version refuses to start with them.
+
+If you keep your present world, this is different for your players until the server runs 0.8.0 again:
+
+- Quests that are new in 0.8.0 are missing from the quest list. They come back with their progress.
+- Crops on the farm are out of sight. The topsoil stays, and the plants are back in 0.8.0.
+- New seeds and items stay in the bag, but the seeds can't be planted.
+- Players keep the Pet Trainer job and its stars, but not its new activities.
+- There are no player duels, High Scores, card tournaments or team dungeons.
+
+Ask your players to change to a job other than Pet Trainer before you go back. We haven't tried it with Pet Trainer as the active job.
 
 ## Bring your launcher world along (Windows)
 

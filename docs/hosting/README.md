@@ -167,8 +167,8 @@ the old version came back with your players. Nothing is lost: type the two lines
 
 The first start of 0.8.0 saves one more copy of your world as the older version left it: `backups/freerealms-from-0.7-or-older-...`. It's
 never deleted automatically. If you ever go back to 0.7.4 or older yourself, restore that whole folder as described below, never single
-files. A server with more than about 150 accounts can only go back with this copy, because older versions can't read a longer list of accounts.
-Anything played since then is lost.
+files. Anything played since then is lost. A server with fewer than about 150 accounts can also
+[go back with its present world](../Host-from-the-command-line.md#backups); older versions can't read a longer list of accounts.
 An update never changes the server's firewall. To set the firewall up again, add `--firewall`.
 
 **Watch it.** There is no web page for this: you look when you want to, or let your provider look.

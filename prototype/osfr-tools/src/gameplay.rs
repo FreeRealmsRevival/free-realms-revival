@@ -1856,6 +1856,7 @@ impl Gameplay {
         }
         self.noggle_flight = None;
         self.harley = None;
+        self.quest_markers.spawned.clear();
         // Login catch-up is not a new in-world celebration.
         self.achievement_session.player = None;
         if let Some(replies) = self.housing_loaded().or_else(|| self.minigame_scene_loaded()) {
@@ -1956,7 +1957,9 @@ impl Gameplay {
                 .collect();
             let world = self.world.as_ref().ok_or_else(|| unloaded("world"))?;
             let actors = world.initialization(&visible, character.zone_id);
-            let markers = self.marker_packets(&npc_quests::added_npcs(&actors), &BTreeSet::new());
+            let added = npc_quests::added_npcs(&actors);
+            let markers = self.marker_packets(&added, &BTreeSet::new());
+            self.quest_markers.spawned = added;
             out.replies.extend(actors.into_iter().chain(markers));
         }
         self.sync_world_stage(&mut out)?;
@@ -2295,7 +2298,7 @@ impl Gameplay {
             battle: &battle,
             battle_enemy: &battle_enemy,
         };
-        let selected = self.followed_quest().and_then(|id| u32::try_from(id).ok());
+        let selected = self.chosen_quest();
         let open = selected.map_or_else(Vec::new, |id| engine.current_objectives(id));
         let mut wanted = crate::quest_journal::tracked_pin(selected, &open, character.zone_id, &places);
         if let (Some(id), Some(opening)) = (selected, &self.opening) {
