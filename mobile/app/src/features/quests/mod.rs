@@ -279,6 +279,10 @@ impl Quests {
         let far = if tight { 0.0 } else { far };
         let high = high(if folded { 0.0 } else { words + far });
         let rect = ui.slot(Edge::Right, Vec2::new(wide, high));
+        // On a small phone a question of another player reaches this far, and its "Yes" must stay free.
+        if ui.is_under_panel(rect) {
+            return;
+        }
         ui.cover(rect);
         let (head, mut body) = classic::side_panel(ui, rect, &Icon::file("icon_ui_gamedock_quests.dds"));
         // Folded it says only where to go, and a tap opens it again.

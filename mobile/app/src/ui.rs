@@ -472,6 +472,11 @@ impl<'a> Ui<'a> {
         Rect { min: Vec2::new(left, top) + 12.0, max: self.screen.size - Vec2::new(right, bottom) - 12.0 }
     }
 
+    /// Whether a panel of this frame, such as somebody's question, lies here already.
+    pub fn is_under_panel(&self, rect: Rect) -> bool {
+        self.memory.panels.iter().any(|(_, panel)| panel.meets(&rect))
+    }
+
     /// The largest part of the screen that is free of `others` and of what stands there already in this
     /// frame, if it is at least this large.
     pub fn free_room(&self, others: &[Rect], least: Vec2) -> Option<Rect> {
