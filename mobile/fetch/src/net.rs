@@ -4,8 +4,9 @@ use crate::{Plan, plan::Chunk, release, sha256};
 use std::{
     path::Path,
     sync::atomic::{AtomicBool, AtomicU32, Ordering},
-    time::Duration,
 };
+#[cfg(target_vendor = "apple")]
+use std::time::Duration;
 
 /// At most this many at once, to one host or to both.
 pub const CONNECTIONS: usize = 3;
