@@ -306,6 +306,36 @@ fn the_quests_bars_count_wherever_they_are_smelted() {
     assert_eq!(far.counts(FORGING_FOR_REINFORCEMENTS), [1, 5, 0, 0]);
 }
 
+/// The quest gives its supplies and the hammer once. Whoever lost them asks the giver again.
+#[test]
+fn the_giver_replaces_what_the_open_goal_needs() {
+    const HAMMER: i32 = 30_280;
+    let count = |player: &Player, id: i32| -> u32 {
+        let items = player.gateway.snapshot().gameplay.unwrap().inventory.items;
+        items.iter().filter(|item| item.definition_id == id).map(|item| item.count).sum()
+    };
+    for (quest, giver, position, counts, lost, need) in [
+        (910_004, MAE, [-2112.8, -56.5, 208.5], vec![1, 1, 1, 4, 4, 0], 2_862, 4),
+        (910_007, CLEETUS, [-2078.4, -55.6, 200.8], vec![1, 0, 0], HAMMER, 1),
+    ] {
+        let mut taker = Player::before(quest, position);
+        taker.talk(taker.farnum(giver));
+        taker.answer(quest, true);
+        let mut save = taker.gateway.snapshot();
+        let game = save.gameplay.as_mut().unwrap();
+        game.inventory.items.retain(|item| item.definition_id != lost);
+        let stage = game.opening.as_mut().unwrap().stages.get_mut(&quest).unwrap();
+        assert!(stage.accepted);
+        stage.counts = counts;
+        let mut player = Player::load(save.character, save.gameplay);
+        assert_eq!(count(&player, lost), 0);
+        for _ in 0..2 {
+            player.talk(player.farnum(giver));
+            assert_eq!(count(&player, lost), need, "quest {quest}");
+        }
+    }
+}
+
 /// Nobody sends the player to themselves: these three offers show the quest's description.
 #[test]
 fn the_farnums_do_not_offer_as_somebody_else() {

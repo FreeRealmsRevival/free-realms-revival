@@ -116,6 +116,44 @@ impl Gameplay {
         })
     }
 
+    /// (R) The giver hands over what the quest's open goal needs and the player no longer has: what
+    /// the recipe uses, or the piece to wear. Once per quest and login, so that nobody can live
+    /// off selling it.
+    pub(super) fn opening_resupply(&mut self, giver: u64, out: &mut Outcome) -> io::Result<()> {
+        let opening = self.opening()?;
+        let stage = opening.active_stage().filter(|stage| stage.giver_guid == giver);
+        let Some(stage) = stage.filter(|stage| stage.id != self.resupplied_quest) else {
+            return Ok(());
+        };
+        let Some(progress) = opening.state().stages.get(&stage.id).filter(|p| p.accepted) else {
+            return Ok(());
+        };
+        let mut goals = stage.objectives.iter().zip(&progress.counts);
+        let Some((goal, _)) = goals.find(|(goal, count)| **count < goal.required) else {
+            return Ok(());
+        };
+        let needs = match goal.trigger {
+            OpeningTrigger::Craft { recipe_id: 2001 } => self.cooking.as_ref().map(|c| c.opening_requirements().to_vec()),
+            OpeningTrigger::Craft { recipe_id: 2002 } => self.smelting.as_ref().map(|s| s.opening_requirements().to_vec()),
+            OpeningTrigger::Craft { recipe_id: 2003 } => self.forging.as_ref().map(|f| f.opening_requirements().to_vec()),
+            OpeningTrigger::CosmeticEquipped { definition_id } => Some(vec![(definition_id, 1)]),
+            _ => None,
+        };
+        let missing: Vec<_> = (needs.into_iter().flatten())
+            .map(|(id, need)| (id, u64::from(need).saturating_sub(self.material_count(id)) as u32))
+            .filter(|(_, count)| *count > 0)
+            .collect();
+        if missing.is_empty() {
+            return Ok(());
+        }
+        let name = opening.actors().iter().find(|actor| actor.guid == giver).map(|actor| actor.name.clone());
+        self.resupplied_quest = stage.id;
+        self.grant_reward(0, &missing, out)?;
+        let name = name.unwrap_or_default();
+        out.replies.push(chat::system(&format!("{name} gives you what you're missing.")));
+        Ok(())
+    }
+
     /// The answer to an opening quest's window: accept or decline (49/2), or the end screen's
     /// close (49/14), which pays. An answer to no open window changes nothing.
     pub(super) fn answer_opening_window(
