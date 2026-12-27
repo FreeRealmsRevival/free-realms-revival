@@ -622,7 +622,7 @@ z and where it faces. The rest is optional:
 - **Always give a place a door with `"to": "home"`.**
 - People who talk, sell or give quests are ordinary [people](#people-and-quests), with your place's `id` as their `house_zone_id`.
 - A goal of a quest may be to go there: `visit_zone` with your place's `id`.
-- As the host you can go there without the door. Type `/realm area my_cellar`, and `/realm area home` to come back.
+- As the host you can go there without the door. Type `realm area my_cellar` in the chat, without a slash, and `realm area home` to come back.
 - Some models of the game have a name and no shape, and stay invisible. Look at each thing in the game.
 - Who logs off inside, or comes back when the mod is off, stands outside where they went in.
 
