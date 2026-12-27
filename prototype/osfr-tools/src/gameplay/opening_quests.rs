@@ -1,6 +1,13 @@
 //! Opening quest commands and payout into inventory and the NPC journal.
 
+use super::npc::{DISMISS_QUEST_26_29, patch_npc_actor};
 use super::*;
+use crate::opening::{OpeningJournalEntry, OpeningWindow};
+use crate::quest_engine::{encode_quest_reward_bundle, end_screen_packet};
+use crate::rewards::{ItemGrant, RewardDisplay, RewardGrant};
+
+/// The job stars each opening quest pays (R).
+pub(super) const STARS: u32 = 25;
 
 impl Gameplay {
     pub(super) fn quest_command(&mut self, command: &str, now_ms: u64, out: &mut Outcome) -> io::Result<()> {
@@ -55,5 +62,130 @@ impl Gameplay {
             }
         }
         Ok(())
+    }
+
+    /// The offer or end screen of an opening quest, as the regional quests send theirs.
+    pub(super) fn opening_window_packet(&self, window: &OpeningWindow, player_guid: u64) -> io::Result<Vec<u8>> {
+        let name_id = window.title_id;
+        let reward = RewardGrant {
+            coins: window.reward.coins,
+            items: (window.reward.items.iter())
+                .map(|&(definition_id, count)| ItemGrant { definition_id, count })
+                .collect(),
+            job_xp: BTreeMap::from([(self.profiles()?.active(), STARS)]),
+            sc: 0,
+            display: RewardDisplay {
+                source_guid: window.actor,
+                player_guid,
+                reward_kind: 0,
+                icon_id: 0,
+                name_id: i32::try_from(name_id).unwrap_or(0),
+                rows: Vec::new(),
+            },
+        };
+        if window.ends {
+            return end_screen_packet(window.quest_id, window.actor, window.text_id, &reward);
+        }
+        let mut offer = npc_interaction::encode_quest_offer_49_1(&npc_interaction::QuestOfferPacket49_1 {
+            quest_id: window.quest_id,
+            intro_text_string_id: window.text_id,
+            field_2: name_id,
+            name_string_id: name_id,
+            description_string_id: window.description_id,
+            field_5: name_id,
+            members_only: false,
+            reward_bundle_body: encode_quest_reward_bundle(&reward)?,
+            trailing_dwords: [0; 2],
+            trailing_float_bits: 0,
+            trailing_flags: [false; 2],
+        })
+        .map_err(|_| invalid("an opening quest's offer could not be encoded"))?;
+        patch_npc_actor(&mut offer, window.actor);
+        Ok(offer)
+    }
+
+    /// The dungeon this giver's quest leads into now.
+    pub(super) fn pending_opening_cave(&self, giver: u64) -> Option<u32> {
+        let opening = self.opening.as_ref()?;
+        let stage = opening.active_stage().filter(|stage| stage.giver_guid == giver)?;
+        let progress = opening.state().stages.get(&stage.id).filter(|p| p.accepted)?;
+        let goals = stage.objectives.iter().zip(&progress.counts);
+        goals.filter(|(goal, count)| **count < goal.required).find_map(|(goal, _)| match goal.trigger {
+            OpeningTrigger::DungeonCompleted { encounter_id } => Some(encounter_id),
+            _ => None,
+        })
+    }
+
+    /// The answer to an opening quest's window: accept or decline (49/2), or the end screen's
+    /// close (49/14), which pays. An answer to no open window changes nothing.
+    pub(super) fn answer_opening_window(
+        &mut self,
+        inner: &[u8],
+        character: &CharacterState,
+        out: &mut Outcome,
+    ) -> io::Result<bool> {
+        let Some((quest_id, yes, ends)) = window_answer(inner)? else {
+            return Ok(false);
+        };
+        let window = self.opening()?.window_of(quest_id).filter(|window| window.ends == ends);
+        let Some(window) = window.filter(|_| yes && !self.busy_outside_housing()) else {
+            return Ok(true);
+        };
+        let result = self.opening_mut()?.on_interaction(window.actor)?;
+        self.apply_opening(result, out)?;
+        self.opening_equipment_events(out)?;
+        self.sync_world_stage(out)?;
+        if let Some(id) = self.pending_opening_cave(window.actor) {
+            self.enter_opening_cave(id, character, out)?;
+        }
+        Ok(true)
+    }
+
+    /// What follows the journal's own packets: an answered window gives the camera back, and
+    /// whoever took a quest back goes straight on with the next, as the regional givers do
+    /// (`npc_quest_end_49_14`).
+    pub(super) fn follow_opening_answer(
+        &self,
+        inner: &[u8],
+        before: &[OpeningJournalEntry],
+        player_guid: u64,
+        out: &mut Outcome,
+    ) -> io::Result<()> {
+        if !self.direct_quests {
+            return Ok(());
+        }
+        let opening = self.opening()?;
+        let answered = window_answer(inner)?.is_some();
+        if answered {
+            out.replies.push(END_DIALOG_26_4.to_vec());
+        }
+        let after = opening.journal_entries();
+        let changed = |new: fn(&OpeningJournalEntry) -> bool| {
+            after.iter().zip(before).find(|(now, then)| new(now) && !new(then)).map(|(now, _)| now.quest_id)
+        };
+        let handed_in = changed(|entry| entry.rewarded);
+        let next = handed_in
+            .and_then(|id| opening.stages().iter().find(|stage| stage.id == id))
+            .and_then(|stage| opening.window(stage.turnin_guid));
+        if let Some(offer) = next {
+            out.replies.push(self.opening_window_packet(&offer, player_guid)?);
+        } else if answered && (handed_in.is_some() || changed(|entry| entry.accepted).is_some()) {
+            out.replies.push(DISMISS_QUEST_26_29.to_vec());
+        }
+        Ok(())
+    }
+}
+
+/// `(quest, yes, whether it closes an end screen)`.
+fn window_answer(inner: &[u8]) -> io::Result<Option<(u32, bool, bool)>> {
+    let malformed = |_| invalid("invalid opening quest reply");
+    if inner.starts_with(&[49, 0, 2, 0]) {
+        let (id, yes) = npc_interaction::decode_quest_reply_49_2(inner).map_err(malformed)?;
+        Ok(Some((id, yes, false)))
+    } else if inner.starts_with(&[49, 0, 14, 0]) {
+        let id = npc_interaction::decode_quest_end_reply_49_14(inner).map_err(malformed)?;
+        Ok(Some((id, true, true)))
+    } else {
+        Ok(None)
     }
 }

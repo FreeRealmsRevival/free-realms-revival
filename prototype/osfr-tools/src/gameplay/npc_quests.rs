@@ -661,7 +661,7 @@ impl Gameplay {
     }
 
     /// The opening campaign's quest ids; its own journal lists them at login.
-    fn opening_quest_ids(&self) -> BTreeSet<u32> {
+    pub(super) fn opening_quest_ids(&self) -> BTreeSet<u32> {
         let entries = self.opening.as_ref().map(|opening| opening.journal_entries());
         entries.into_iter().flatten().map(|entry| entry.quest_id).collect()
     }
