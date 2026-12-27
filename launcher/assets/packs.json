@@ -68,35 +68,35 @@
  {
   "id": "plus-looks-candy",
   "name": "Sanctuary Goes Sweet",
-  "version": "1.0.1",
+  "version": "1.0.0",
   "author": "Free Realms Revival",
-  "description": "Someone left the wishing well alone with a cookbook. Frosting meadows, chocolate paths, hard-candy cobblestones and cotton candy trees. Please don't lick the town. Use one Sanctuary look at a time.",
+  "description": "Somebody left the wishing well alone with a cookbook. Frosting meadows, chocolate paths, boiled-sweet cobbles and cotton candy trees. Please do not lick the town. Use one Sanctuary look at a time.",
   "world": false,
-  "size": 14120839,
-  "sha256": "d7d887350d62317f15c02e5a3a13930f6c5823b9b8640f8dd88b38e92edd0c87",
-  "asset": "pack-plus-looks-candy-d7d88735.zip"
+  "size": 14120838,
+  "sha256": "10ea716e8acf301a93e5ec2edef655842ec848f1580a7a4632ca54cd09dea235",
+  "asset": "pack-plus-looks-candy-10ea716e.zip"
  },
  {
   "id": "plus-looks-painted",
   "name": "Painted Sanctuary",
-  "version": "1.0.1",
+  "version": "1.0.0",
   "author": "Free Realms Revival",
-  "description": "Sanctuary with a fresh coat of paint: crisp grass and flowers, chunky cobblestones, carved bark, new leaves and storefronts. We made every picture ourselves. Use one Sanctuary look at a time.",
+  "description": "Sanctuary with a fresh coat of paint: crisp grass and flowers, chunky cobbles, carved bark, new leaves and shop fronts. Every picture is our own. Use one Sanctuary look at a time.",
   "world": false,
-  "size": 14120832,
-  "sha256": "fc8d147a225ae360a7385f1bd8a01888365f3a857cabe2d22b7182f9e096df6f",
-  "asset": "pack-plus-looks-painted-fc8d147a.zip"
+  "size": 14120820,
+  "sha256": "d828c39b5aba11eda71b12873fbaec334f186f121662709600f78b7c46ddd6b8",
+  "asset": "pack-plus-looks-painted-d828c39b.zip"
  },
  {
   "id": "plus-looks-winter",
   "name": "Snow Day in Sanctuary",
-  "version": "1.0.1",
+  "version": "1.0.0",
   "author": "Free Realms Revival",
-  "description": "It snowed last night! There's snow on the grass, the cobblestones, the rocks, the trees and the shop roofs in Sanctuary. Bring a scarf. Use one Sanctuary look at a time.",
+  "description": "It snowed in the night! Snow on the grass, the cobbles, the rocks, the trees and the shop roofs of Sanctuary. Bring a scarf. Use one Sanctuary look at a time.",
   "world": false,
-  "size": 14120813,
-  "sha256": "1b94d1ab5208c8ba2db8f65ecf6cff2a5789190cb15ee518e433275f76f9b026",
-  "asset": "pack-plus-looks-winter-1b94d1ab.zip"
+  "size": 14120802,
+  "sha256": "a720d48a4304655f522ee6e6b32281f3222322f486daa532304db58c9a75fe90",
+  "asset": "pack-plus-looks-winter-a720d48a.zip"
  },
  {
   "id": "plus-mounts-garage",
@@ -145,13 +145,13 @@
  {
   "id": "plus-town-sanctuary",
   "name": "Sanctuary in High Detail",
-  "version": "1.0.1",
+  "version": "1.0.0",
   "author": "Free Realms Revival",
-  "description": "Sanctuary repainted in much finer detail: single blades of grass, chipped cobblestones, carved wood, new flowers, pots, lamps and lily pads. We made every picture ourselves. It needs more graphics memory, so it isn't for slower computers. If the game stutters or closes, turn this pack off in the launcher, then play again. Use one Sanctuary look at a time.",
+  "description": "Sanctuary painted anew with much finer detail: grass with single blades, chipped cobbles, carved wood, new flowers, pots, lamps and lily pads. Every picture is our own. Needs more graphics memory, so it is not for weak computers: if the game stutters or closes, turn this pack off in the launcher and press Play again. Use one Sanctuary look at a time.",
   "world": false,
-  "size": 67952470,
-  "sha256": "5b78b3a3eab70330c5af718eea59c4579b7648ec40fce6babc7130c6a1e773ac",
-  "asset": "pack-plus-town-sanctuary-5b78b3a3.zip"
+  "size": 67952465,
+  "sha256": "6fc17b84c0978f404b047825604c3fac99fc989deda666b49c26d7ba0b728888",
+  "asset": "pack-plus-town-sanctuary-6fc17b84.zip"
  },
  {
   "id": "plus-ui-postcards",
