@@ -1016,19 +1016,13 @@ impl OpeningEngine {
             _ => {}
         }
         let mut outcome = OpeningOutcome::default();
-        if matches!(
-            event,
-            OpeningEvent::Gather { .. } | OpeningEvent::Craft { .. }
-        ) {
+        // A craft needs no such check: the server settled it, at any station or from the Games window.
+        if matches!(event, OpeningEvent::Gather { .. }) {
             let authorized = self.content.actors.iter().any(|actor| {
                 self.near_actor(actor.guid)
                     && (actor.required_profile.is_none() || actor.required_profile == self.selected_profile)
                     && matches!((&actor.action, &event),
                         (Some(OpeningTrigger::Gather { resource_id: a }), OpeningEvent::Gather { resource_id: b, .. }) if a == b)
-                    || self.near_actor(actor.guid)
-                        && (actor.required_profile.is_none() || actor.required_profile == self.selected_profile)
-                        && matches!((&actor.action, &event),
-                            (Some(OpeningTrigger::Craft { recipe_id: a }), OpeningEvent::Craft { recipe_id: b, .. }) if a == b)
             });
             if !authorized {
                 return Ok(outcome);
