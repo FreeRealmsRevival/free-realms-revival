@@ -14,8 +14,9 @@ is off until somebody turns it on, and nothing in the original changes. Every qu
 | 6 The Dojo Opens | "Ninja: Restoring Honor" (Ty) and "Defeat the Kraken" (Kai) | Seaside, Lakeshore, the Pixie Nursery | 16 and up | 4120601 to 4120604 | Lights Out |
 | 7 The Other Half | "Chapter 1: The Queen's Last Hope" (Darkthorne) | Sanctuary, the Memorial Caverns, Briarwood | 18 and up | 4120701 to 4120708 | Something's Eating the Roots; Where the Roots Meet |
 
-The level is that of the tale's hardest battle. The first quest asks for it, so a tale that has begun can be finished.
-Each tale stands alone and can be finished alone. Answers change words, never the way. The head of each `source/tale*.py` says
+The level is that of the tale's hardest battle, and the first quest asks for it. Any job of that level can begin a tale, but
+the battle needs a fighting job of that level: a level 13 Chef can begin tale 4 and then has to train a fighting job for its
+battle. Each tale stands alone and can be finished by one player. Answers change words, never the way. The head of each `source/tale*.py` says
 which lines of the original it starts from; everything after them is ours (R).
 
 The JSON is written by `source/make.py`; edit `source/tale*.py`, then:

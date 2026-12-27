@@ -27,10 +27,10 @@ person(2, "Nana Yarnwell", 24, [-1390, -26.2, 366], 3.6, "Sit down, dear! The bo
      "<b>The glade:</b> look for Captain Sunspark in Shrouded Glade.<br><br><b>The bikers:</b> find Dorn Geargrinder there, after the glade. "
      "Some of them wait until you have finished other quests. Your map shows the way."),
     ("What's an unfinished tale?", "Some stories just stopped, right in the middle. So here's how they go on! Their quests begin with <b>Tales</b>. "
-     "Each one waits for older quests.<br><br><b>Come Back Later:</b> Iliya, Blackspore. After Dead Ends.<br><br>"
-     "<b>Wake Up, Dorn:</b> Headmaster Merk, Sunstone Valley. After Saving a Friend and Feel Better Flowers.<br><br>"
-     "<b>The Other Half:</b> Queen Valerian. After Chapter 1."),
-    ("Are there more tales?", "Oh, yes! Four more, dear.<br><br><b>The Exiles' Letter:</b> Guard Snapdragon, Sanctuary. After Chapter 1, The Search for Snorg and Fond Memories.<br><br>"
-     "<b>The Snow That Melts:</b> Mayor Crystalline, Snowhill. After Key to the City.<br><br>"
-     "<b>The Dojo Opens:</b> Kai, Seaside. After Restoring Honor and Defeat the Kraken.<br><br>"
-     "<b>Me Not Know Why:</b> Laggosh, the troll village. After Hungry Wolves and Flower BAD.")])
+     "Each one waits for older quests and asks for a level. Come in a <b>fighting job</b> of that level!<br><br><b>Come Back Later:</b> Iliya, Blackspore. After Dead Ends. Level 13.<br><br>"
+     "<b>Wake Up, Dorn:</b> Headmaster Merk, Sunstone Valley. After Saving a Friend and Feel Better Flowers. Level 14.<br><br>"
+     "<b>The Other Half:</b> Queen Valerian. After Chapter 1. Level 18."),
+    ("Are there more tales?", "Oh, yes! Four more, dear.<br><br><b>The Exiles' Letter:</b> Guard Snapdragon, Sanctuary. After Chapter 1, The Search for Snorg and Fond Memories. Level 5.<br><br>"
+     "<b>The Snow That Melts:</b> Mayor Crystalline, Snowhill. After Key to the City. Level 8.<br><br>"
+     "<b>The Dojo Opens:</b> Kai, Seaside. After Restoring Honor and Defeat the Kraken. Level 16.<br><br>"
+     "<b>Me Not Know Why:</b> Laggosh, the troll village. After Hungry Wolves and Flower BAD. Level 5.")])
