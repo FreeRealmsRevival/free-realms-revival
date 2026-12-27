@@ -367,6 +367,7 @@ fn leaving_and_entering_again_does_not_fill_a_chest_or_the_scripts_pile() {
     engine.load_power_ups(&content().join("power_ups.json")).unwrap();
     let mut got = Vec::new();
     for _ in 0..2 {
+        let before = engine.pile_coins(); // the engine counts them for the whole session
         let mut rig = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10)]).unwrap();
         rig.wait(300).unwrap();
         for (actor, at) in [("chest", [5., 0., 0.]), ("crate", [5., 0., 3.])] {
@@ -376,7 +377,7 @@ fn leaving_and_entering_again_does_not_fill_a_chest_or_the_scripts_pile() {
         let chest = rig.seats[0].rewards.iter().map(|reward| reward.coins).sum::<u32>();
         rig.seats[0].at = [5., 0., 40.];
         rig.wait(1_500).unwrap();
-        got.push((chest, rig.seats[0].engine.pile_coins() > 0));
+        got.push((chest, rig.seats[0].engine.pile_coins() > before));
         engine = rig.seats.remove(0).engine;
         engine.exit().unwrap();
     }
@@ -642,6 +643,14 @@ fn growing() -> Value {
     let rules = fight["rules"].as_object_mut().unwrap();
     rules.remove("team");
     rules.insert("grow_with_level".into(), json!(true));
+    // Places held together and rooms are for team dungeons only.
+    fight.as_object_mut().unwrap().remove("holds");
+    let goals = fight["objectives"].as_array_mut().unwrap();
+    goals.retain(|goal| goal["id"] != "levers");
+    for goal in goals {
+        goal.as_object_mut().unwrap().remove("checkpoint");
+    }
+    fight["script"][0]["when"] = json!({"objective_done": {"id": "guards"}});
     fight
 }
 
