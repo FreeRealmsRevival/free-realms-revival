@@ -320,7 +320,7 @@ impl Feature for Talk {
         };
         let Some(with) = self.with() else { return };
         let name = game.person(with).map_or_else(String::new, |person| person.actor.shown());
-        let Some(reply) = reply(packet, &name, undrawn) else { return };
+        let Some(reply) = reply(packet, with, &name, undrawn) else { return };
         if talk::QUEST_OFFER.matches(packet) {
             game.desk.offers = Some(with);
         }
@@ -590,9 +590,10 @@ fn portrait(game: &Game, guid: u64) -> Option<Shot> {
 }
 
 /// What a packet means for a talk; `None` when it cannot be read.
-fn reply(packet: &[u8], name: &str, undrawn: impl Fn(&Choice) -> bool) -> Option<Reply> {
+fn reply(packet: &[u8], with: u64, name: &str, undrawn: impl Fn(&Choice) -> bool) -> Option<Reply> {
     if let Some(list) = talk::menu(packet) {
-        Some(menu(&list, name, undrawn))
+        // "Meet" asks for the menu of a player, which is not for the talk.
+        (list.guid == with).then(|| menu(&list, name, undrawn))
     } else if let Some(said) = talk::dialogue(packet) {
         Some(Reply::Show(dialogue(&said, name, undrawn)))
     } else {
@@ -737,7 +738,11 @@ mod tests {
         let desk = Desk::new(crate::feature::Follow { yaw: 0.0, pitch: 0.0, distance: 5.0 });
         let asked = Asked { guid: 7, waited: 0.0, row: None, lines: Vec::new(), enough: false, before: elsewhere(&desk) };
         let close = vec![26, 0, 4, 0];
-        assert_eq!(reply(&close, "Mailbox", |_| false), Some(Reply::Close));
+        assert_eq!(reply(&close, 7, "Mailbox", |_| false), Some(Reply::Close));
+        // The menu of somebody else, whom "Meet" asked about.
+        let wheel = |guid: u64| [&[26, 0, 9, 0][..], &guid.to_le_bytes(), &[0; 5]].concat();
+        assert!(reply(&wheel(7), 7, "Mailbox", |_| false).is_some());
+        assert_eq!(reply(&wheel(8), 7, "Mailbox", |_| false), None);
         let mut talk = Talk { asked: Some(asked), ..Talk::default() };
         assert!(talk.answered(7, true).is_none());
         assert_eq!(talk.with(), Some(7));
