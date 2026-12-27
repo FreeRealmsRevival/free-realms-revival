@@ -14,8 +14,8 @@ format 4: a server and a launcher of 0.8.0 or newer.
    marks of the seal at the same time.
 6. **What the seal kept.** The treasure, and a sign of something else.
 
-How many stones and marks need somebody goes with the number of players, from one to four. If everybody falls,
-only the room starts again. The door stands beside the original one of the Briarheart Caverns, which keeps its
+How many stones and marks need somebody goes with the number of players, from one to four. If everyone falls,
+only the room starts over. The door stands beside the original one of the Briarheart Caverns, which keeps its
 own dungeon.
 
 - **Do not edit the JSON files by hand.** `python3 packs/tools/plus_dungeon_remembers.py` writes them.
