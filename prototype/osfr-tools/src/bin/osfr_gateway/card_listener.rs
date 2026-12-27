@@ -1025,7 +1025,7 @@ impl Server {
     pub(super) fn settle_card(
         &mut self,
         window: CardWindow,
-        change: impl FnOnce(&mut osfr_tools::gameplay::Gameplay) -> io::Result<Outcome>,
+        change: impl FnOnce(&mut osfr_tools::gameplay::Gameplay) -> io::Result<osfr_tools::gameplay::Outcome>,
     ) -> bool {
         let Some(session) = self.card_session(window) else {
             return false;

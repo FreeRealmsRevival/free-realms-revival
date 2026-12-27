@@ -54543,6 +54543,18 @@
       "texture_alias": "penguin_baby8bit-P",
       "members_only": false,
       "src": "(R) our own item 910310: Global.Text 5102415, ImageSets 8561 icon_item_pet_babypenguin_m_8bit, skin and tint names from penguin_baby_8bit_01.adr"
+    },
+    {
+      "item_id": 910311,
+      "model_id": 4552,
+      "name_id": 5102418,
+      "name": "Meep",
+      "image_set_id": 8561,
+      "icon_tint_id": 97,
+      "tint_alias": "dyetint-amethyst",
+      "texture_alias": "penguin_baby8bit-P",
+      "members_only": false,
+      "src": "(R) our own item 910311: Global.Text 5102418 and 5102417 ('adopt some Meeps!'), sold by Momma Meepster; (R) her own color, amethyst"
     }
   ],
   "follow": {

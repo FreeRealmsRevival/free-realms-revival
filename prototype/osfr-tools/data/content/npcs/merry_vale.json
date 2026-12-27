@@ -6491,16 +6491,16 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -1175.116593,
-        -34.879,
-        -431.037653
+        -1169.1,
+        -38.75,
+        -417.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.6954169800098072,
+        0.5472290500981982,
         0.0,
-        0.7186064457782433
+        0.8369828951230865
       ],
       "placement": "poi_anchor",
       "placement_source": "reconstructed_poi_name_match",
@@ -6513,7 +6513,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 14 by longest normalized whole-name score 10; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) In Merry Vale (5100757) beside a road; the exact spot is ours. The body is the client's Models.txt 321, human_f_diana.adr.",
       "source": [
         {
           "kind": "client",
@@ -6775,7 +6775,10 @@
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
         ]
-      }
+      },
+      "heading": 1.1581,
+      "model_id": 321,
+      "model_file_name": "human_f_diana.adr"
     },
     {
       "npc_id": 9500000380,

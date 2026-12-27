@@ -27677,6 +27677,7 @@
     {
       "npc_id": 9500000757,
       "id_kind": "reconstructed_content_key",
+      "live_event": "eight_bit_month",
       "reference_ids": [],
       "name": "Momma Meepster",
       "name_reason": null,
@@ -27699,7 +27700,8 @@
         "8-Bit Month penguin. Limited-time."
       ],
       "roles": [
-        "quest_giver"
+        "quest_giver",
+        "vendor"
       ],
       "enemy_kind": null,
       "location_evidence": [
@@ -27712,10 +27714,10 @@
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
-      "vendor_stock": null,
-      "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
+      "vendor_stock": "The Meep pet, after her quest, in 8-Bit Month.",
+      "vendor_stock_reason": null,
       "services": [
-        "Meep Pet Pal adoption after the quest (price not recorded here)."
+        "Meep Pet Pal adoption after the quest, 25,000 coins."
       ],
       "services_reason": null,
       "position": [
