@@ -278,13 +278,21 @@ for world 2, 17784 for world 3, and so on.
 world with most of their friends and club members, and if none are playing, to the fullest world that still has plenty of room. When every world is
 full, the launcher says so.
 
+**The login server chooses the world. Players can't**, and neither can you for them. This matters for everything in the right column below: whoever wants
+to found a club has to be in world 1. The best way there is to leave the game and press PLAY again while more of their friends play in world 1 than in any
+other world. If your players found clubs often, run one world for a while.
+
 | Works in every world | Only in world 1 |
 |---|---|
 | characters, items, coins, houses and mail | creating or changing a club (every world shows it) |
 | friends list, with friends in other worlds shown as online | community goals and events |
-| shops, the marketplace and gift codes | the admin panel's list of who is online, its announcements and its warnings |
+| shops, the marketplace and gift codes | the admin panel's list of who is online, its announcements, its warnings and its jail (whoever is in jail is free in another world) |
 | bans, mutes and kicks | card tournaments and their prizes; a prize waits until its winner is in world 1 |
 | the High Scores pages, where a result from another world shows up within a minute | building with `realm place`, `realm mark`, `realm coin` and `realm text` (the other worlds follow a moment later) |
+
+**Gifts and letters reach a player in any world, but the message about them doesn't.** It appears at once only if the player is in the world that sent
+them. That is world 1 for everything from the admin panel. Otherwise they see it the next time they press PLAY. A new letter is in their mailbox at once, but a new gift
+may show up in the Claim window only then, too. Letters to everyone online go to the players of every world. Letters to everyone in one area go only to the sender's world.
 
 If one world crashes, the others keep running, and its players can press PLAY to join one of them right away. They lose no more than in a crash with one world.
 The crashed world starts again by itself, up to five times in ten minutes. After the sixth crash in ten minutes, world 2 or higher stays off and the
