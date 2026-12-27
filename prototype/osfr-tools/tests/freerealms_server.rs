@@ -46,6 +46,7 @@ impl Host {
         command.arg("--allow-root");
         // Never look at this computer's own launcher, game or worlds.
         command.env_remove("LOCALAPPDATA").env_remove("APPDATA").env_remove("FREEREALMS_SERVER_DATA");
+        command.env("HOME", self.data.join("nobody")).env_remove("XDG_DATA_HOME").env_remove("XDG_CONFIG_HOME");
         command
     }
 
@@ -232,6 +233,24 @@ fn kill(pid: u64) {
         command
     };
     assert!(command.output().unwrap().status.success());
+}
+
+/// The Mac and Linux launchers keep the game in other places than the one for Windows.
+#[cfg(unix)]
+#[test]
+fn it_finds_the_launchers_game_by_itself() {
+    let host = Host::new("finds-game");
+    let home = host.data.join("nobody");
+    let export = || host.refused(&["export-game"]);
+    assert!(export().contains("The launcher's game was not found"));
+    let folder = if cfg!(target_os = "macos") { "Library/Application Support/Free Realms Revival" } else { ".local/share/free-realms-revival" };
+    let game = home.join(folder).join("client");
+    fs::create_dir_all(game.join("locale")).unwrap();
+    fs::write(game.join("FreeRealms.exe"), "no real game").unwrap();
+    fs::write(game.join("locale/en_us_data.dat"), "").unwrap();
+    // Found: now it complains about what is in it.
+    let text = export();
+    assert!(!text.contains("was not found"), "{text}");
 }
 
 #[test]

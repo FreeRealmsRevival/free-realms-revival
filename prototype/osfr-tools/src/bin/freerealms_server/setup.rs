@@ -294,10 +294,30 @@ fn private_addresses() -> Vec<Ipv4Addr> {
     found
 }
 
-/// The launcher's folder on Windows, `%LOCALAPPDATA%\FreeRealmsExpanded`.
+/// `client` or `server` in the launcher's folder: the same places as `platform::install_home` in the launcher.
 fn launcher_folder(name: &str) -> Option<PathBuf> {
-    let home = PathBuf::from(std::env::var_os("LOCALAPPDATA")?);
-    Some(home.join("FreeRealmsExpanded").join(name)).filter(|dir| home.is_absolute() && dir.is_dir())
+    let set = |name: &str| std::env::var_os(name).map(PathBuf::from).filter(|path| path.is_absolute());
+    let folder = if cfg!(windows) {
+        set("LOCALAPPDATA")?.join("FreeRealmsExpanded")
+    } else if cfg!(target_os = "macos") {
+        set("HOME")?.join("Library/Application Support/Free Realms Revival")
+    } else {
+        set("XDG_DATA_HOME").or_else(|| Some(set("HOME")?.join(".local/share")))?.join("free-realms-revival")
+    };
+    Some(folder.join(name)).filter(|dir| dir.is_dir())
+}
+
+/// The folder with the launcher's profiles and keys: `platform::config_home` in the launcher.
+fn launcher_profiles() -> Option<PathBuf> {
+    let set = |name: &str| std::env::var_os(name).map(PathBuf::from).filter(|path| path.is_absolute());
+    let home = if cfg!(windows) {
+        set("APPDATA")?
+    } else if cfg!(target_os = "macos") {
+        set("HOME")?.join("Library/Application Support")
+    } else {
+        set("XDG_CONFIG_HOME").or_else(|| Some(set("HOME")?.join(".config")))?
+    };
+    Some(home.join("FreeRealmsExpanded").join("profiles"))
 }
 
 pub fn is_game(dir: &Path) -> bool {
@@ -383,8 +403,8 @@ fn import(world: &World, source: &str) -> Result<(), String> {
     println!("Copying the world's players ...");
     copy_world(&from, world)?;
     // The launcher keeps its realm's identity with its profile; other folders keep it in keys/.
-    let profile = std::env::var_os("APPDATA")
-        .map(|home| PathBuf::from(home).join("FreeRealmsExpanded").join("profiles").join("local-realm").join("realm"))
+    let profile = launcher_profiles()
+        .map(|profiles| profiles.join("local-realm").join("realm"))
         .filter(|_| launcher_folder("server").is_some_and(|dir| dir == from));
     let mut keys = Vec::new();
     for name in ["server.id", "listing.key"] {
