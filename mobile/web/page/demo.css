@@ -104,7 +104,7 @@ body > #demo { position: fixed; inset: 0; }
 .fr-load .fr-home:hover { text-decoration: underline; }
 .fr-load h1 { color: #ffdc5e; -webkit-text-stroke: 1px #8a4f08; paint-order: stroke fill; text-shadow: 0 3px 0 #0c2f63, 0 5px 14px #0007; font-size: clamp(34px, 7vw, 64px); margin: 0; line-height: 1; letter-spacing: -.01em; }
 .fr-load p { margin: .5em 0 1.1em; max-width: 34em; }
-.fr-load button { font-size: 21px; }
+.fr-load button, .fr-load .fr-link { font-size: 21px; text-shadow: none; }
 .fr-load progress { appearance: none; width: min(320px, 70vw); height: 14px; border: 0; border-radius: 8px; overflow: hidden; background: #0004; }
 .fr-load progress::-webkit-progress-bar { background: #0004; } .fr-load progress::-webkit-progress-value { background: var(--gold); } .fr-load progress::-moz-progress-bar { background: var(--gold); }
 .fr-load small { display: block; margin: .9em auto 0; max-width: 44em; font-weight: 500; }
