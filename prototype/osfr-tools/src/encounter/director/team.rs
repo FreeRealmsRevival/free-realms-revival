@@ -192,6 +192,8 @@ pub(in crate::encounter) struct TeamRun {
     /// What the script laid on the ground so far. Each member's own step picks up from here, so
     /// that everybody has their own hearts.
     gifts: Arc<Vec<Gift>>,
+    /// Who had the coins of which of them: nobody twice in one run, also after leaving and coming back.
+    given: BTreeSet<(u64, usize)>,
     parts: BTreeMap<u64, Part>,
     fought_ms: u64,
     pub holding: BTreeMap<String, Holding>,
@@ -420,12 +422,6 @@ impl Run {
 }
 
 impl EncounterEngine {
-    /// How much more health than its file says this run's enemies have for the level, in percent.
-    pub(super) fn grown_percent(&self, run: &Run) -> u32 {
-        let own = run.def.level();
-        (100.0 * self.scale.tier_factor(run.bind.team.level.max(own)) / self.scale.tier_factor(own)).round() as u32
-    }
-
     fn my_guid(&self) -> u64 {
         self.arena.acting.unwrap_or_else(|| self.solo_guid())
     }
@@ -744,8 +740,6 @@ impl EncounterEngine {
             }
         }
         self.run.row = Some(Arc::new(row));
-        // Saved wounds are in this strength, so the save has to name it.
-        self.fight_state.saved = None;
         out.changed = true;
     }
 
@@ -912,12 +906,15 @@ impl EncounterEngine {
     }
 
     /// This member's own share of what lies there since they last looked.
-    fn take_gifts(&mut self, run: &Run, now_ms: u64, out: &mut EncounterOutcome) {
+    fn take_gifts(&mut self, run: &mut Run, now_ms: u64, out: &mut EncounterOutcome) {
         let gifts = run.bind.team.gifts.clone();
         let seen = std::mem::replace(&mut self.fight_state.seen.gifts, gifts.len());
         // Who comes in later finds only what is still fresh.
-        for gift in gifts.iter().skip(seen).filter(|gift| now_ms.saturating_sub(gift.now_ms) < FIGHT_MS) {
-            let pays = gift.pays.as_ref().is_some_and(|name| self.full_today(run, name, out));
+        let me = self.my_guid();
+        let fresh = |gift: &Gift| now_ms.saturating_sub(gift.now_ms) < FIGHT_MS;
+        for (at, gift) in gifts.iter().enumerate().skip(seen).filter(|(_, gift)| fresh(gift)) {
+            let first = run.bind.team.given.insert((me, at));
+            let pays = first && gift.pays.as_ref().is_some_and(|name| self.full_today(run, name, out));
             let kill = (run.def.guid(None), gift.now_ms);
             self.drop_power_ups(&gift.table, kill, gift.at, now_ms, 1, pays, out);
         }

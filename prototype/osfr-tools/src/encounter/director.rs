@@ -208,17 +208,6 @@ pub struct RunSave {
     run: serde_json::Value,
     #[serde(default, skip_serializing_if = "PaidCoins::empty")]
     paid: PaidCoins,
-    /// Percent of the file's health that the saved enemies were counted in (`rules.grow_with_level`).
-    #[serde(default = "whole", skip_serializing_if = "is_whole")]
-    pub(super) grown: u32,
-}
-
-fn whole() -> u32 {
-    100
-}
-
-fn is_whole(percent: &u32) -> bool {
-    *percent == 100
 }
 
 impl RunSave {

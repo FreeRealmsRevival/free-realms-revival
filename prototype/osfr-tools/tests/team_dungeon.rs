@@ -367,6 +367,7 @@ fn leaving_and_entering_again_does_not_fill_a_chest_or_the_scripts_pile() {
     engine.load_power_ups(&content().join("power_ups.json")).unwrap();
     let mut got = Vec::new();
     for _ in 0..2 {
+        let before = engine.pile_coins(); // the engine counts them for the whole session
         let mut rig = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10)]).unwrap();
         rig.wait(300).unwrap();
         for (actor, at) in [("chest", [5., 0., 0.]), ("crate", [5., 0., 3.])] {
@@ -376,11 +377,41 @@ fn leaving_and_entering_again_does_not_fill_a_chest_or_the_scripts_pile() {
         let chest = rig.seats[0].rewards.iter().map(|reward| reward.coins).sum::<u32>();
         rig.seats[0].at = [5., 0., 40.];
         rig.wait(1_500).unwrap();
-        got.push((chest, rig.seats[0].engine.pile_coins() > 0));
+        got.push((chest, rig.seats[0].engine.pile_coins() > before));
         engine = rig.seats.remove(0).engine;
         engine.exit().unwrap();
     }
     assert_eq!(got, [(500, true), (125, false)]);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// The day would pay a second pile here, but this is the same one in the same run.
+#[test]
+fn coming_back_into_the_same_run_brings_no_second_pile() {
+    let mut fight = rich();
+    fight["rules"]["team"]["full_rewards_per_day"] = json!(5);
+    let (dir, mut engine) = engine_with(&[fight]);
+    engine.load_power_ups(&content().join("power_ups.json")).unwrap();
+    let mut rig = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10), (BRAWLER, 10)]).unwrap();
+    rig.wait(300).unwrap();
+    let crate_ = guid(&rig, "crate");
+    rig.click(0, crate_, [5., 0., 3.]).unwrap();
+    rig.seats[1].at = [5., 0., 40.];
+    rig.wait(1_500).unwrap();
+    let had = rig.seats[1].engine.pile_coins();
+    assert!(had > 0, "each has their own pile");
+
+    rig.drop_member(1);
+    rig.wait(300).unwrap();
+    let mut engine = rig.seats[1].engine.clone();
+    engine.exit().unwrap();
+    let mut again = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10)]).unwrap().seats.remove(0);
+    again.engine.set_player_guid(2);
+    (again.guid, again.at) = (2, [5., 0., 40.]);
+    rig.seats[1] = again;
+    rig.arena.members.insert(2);
+    rig.wait(3_000).unwrap();
+    assert_eq!(rig.seats[1].engine.pile_coins(), had);
     let _ = std::fs::remove_dir_all(dir);
 }
 
@@ -642,6 +673,14 @@ fn growing() -> Value {
     let rules = fight["rules"].as_object_mut().unwrap();
     rules.remove("team");
     rules.insert("grow_with_level".into(), json!(true));
+    // Places held together and rooms are for team dungeons only.
+    fight.as_object_mut().unwrap().remove("holds");
+    let goals = fight["objectives"].as_array_mut().unwrap();
+    goals.retain(|goal| goal["id"] != "levers");
+    for goal in goals {
+        goal.as_object_mut().unwrap().remove("checkpoint");
+    }
+    fight["script"][0]["when"] = json!({"objective_done": {"id": "guards"}});
     fight
 }
 
@@ -680,31 +719,18 @@ fn a_battle_grows_with_the_highest_level_and_hits_each_player_by_their_own() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+/// No battle of its own file outlasts a login, so its grown enemies never have to fit a save.
 #[test]
-fn a_grown_battle_comes_back_from_its_save_with_the_same_wounds() {
+fn a_login_leaves_a_grown_battle_and_goes_back_to_its_beginning() {
     let (dir, mut engine) = engine_with(&[growing()]);
-    let at = [9., 0., 0.];
-    let first = |engine: &EncounterEngine| engine.state().active.as_ref().unwrap().enemies[0].clone();
     engine.set_player_job(BRAWLER, 20);
     engine.begin(ID, home(), BRAWLER).unwrap();
     engine.on_zone_ready(BRAWLER, 1_000).unwrap();
-    for now in [1_100, 1_200, 1_300] {
-        engine.tick(at, BRAWLER, now).unwrap();
-    }
-    let full = first(&engine).health;
-    engine.attack(first(&engine).guid, at, BRAWLER, 0, 1_400).unwrap();
-    engine.tick(at, BRAWLER, 1_500).unwrap();
-    let hurt = first(&engine).health;
-    assert!(full > 300 && 0 < hurt && hurt < full, "{hurt} of {full}");
-
+    engine.tick([9., 0., 0.], BRAWLER, 1_100).unwrap();
     let saved = serde_json::to_value(engine.state()).unwrap();
     let mut back = EncounterEngine::load(&dir, Some(serde_json::from_value(saved).unwrap())).unwrap();
-    back.set_player_job(BRAWLER, 20);
-    back.on_zone_ready(BRAWLER, 5_000).unwrap();
-    for now in [5_100, 5_200, 5_300] {
-        back.tick([0., 0., -80.], BRAWLER, now).unwrap();
-    }
-    assert!(first(&back).health.abs_diff(hurt) <= 4, "{} after {hurt}", first(&back).health);
+    assert!(back.state().active.is_none());
+    assert_eq!(back.take_dropped_return().unwrap().position, home().position);
     let _ = std::fs::remove_dir_all(dir);
 }
 
@@ -720,7 +746,9 @@ fn a_stunned_enemy_hears_a_signal_when_it_can_act_again() {
          "do": [{"signal": {"name": "go"}, "on": "actor:g1"}]},
         {"id": "in", "when": {"signal": {"name": "answer"}}, "do": [{"wake": {"tag": "actor:chief"}}]}
     ]);
-    let (dir, engine) = engine_with(&[fight]);
+    let (dir, _) = engine_with(&[fight]);
+    std::fs::copy(content().join("status_effects.json"), dir.join("status_effects.json")).unwrap();
+    let engine = EncounterEngine::load(&dir, None).unwrap();
     let mut rig = TeamRig::enter(&engine, ID, &home(), &[(BRAWLER, 10); 2]).unwrap();
     rig.wait(1_500).unwrap();
     let g1 = guid(&rig, "g1");
