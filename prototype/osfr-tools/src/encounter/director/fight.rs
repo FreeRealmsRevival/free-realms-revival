@@ -1113,6 +1113,9 @@ pub struct Fight {
     pub description_id: i32,
     pub icon_id: Option<i32>,
     pub difficulty: i32,
+    /// The tier of its coin piles and power-ups, 1..5, where the difficulty only serves the
+    /// words on the start card; 0 follows the difficulty.
+    pub loot_tier: i32,
     pub entry: Entry,
     pub place: Place,
     pub rules: Rules,
@@ -1436,6 +1439,9 @@ impl Fight {
         }
         if !(0..=5).contains(&self.difficulty) {
             return Err("/difficulty: must be 0..5".into());
+        }
+        if !(0..=5).contains(&self.loot_tier) {
+            return Err("/loot_tier: must be 0..5".into());
         }
         check_sources(&self.source)?;
         if self.place.open_world {

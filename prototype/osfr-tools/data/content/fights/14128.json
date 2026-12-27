@@ -327,7 +327,7 @@
       "do": [
         {"wake": {"tag": "actor:elder"}},
         {"on": "actor:elder", "say": {"text_id": 440315, "how": "white"}, "wait_ms": 500},
-        {"on": "blockade", "leave": {"ms": 300}, "wait_ms": 2000},
+        {"on": "blockade", "leave": {}, "wait_ms": 2000},
         {"on": "actor:elder", "say": {"text_id": 440316, "how": "white"}, "wait_ms": 1000},
         {"on": "actor:dorn", "say": {"text_id": 440178, "how": "white"}, "wait_ms": 3000}
       ]
