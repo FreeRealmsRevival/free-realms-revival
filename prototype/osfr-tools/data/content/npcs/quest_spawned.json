@@ -56961,6 +56961,1657 @@
           }
         ]
       }
+    },
+    {
+      "npc_id": 9500006078,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Sirdo \"Squirrel Chaser\"",
+      "name_reason": null,
+      "name_string_id": 390381,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 390381
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Blackspore Swamp",
+      "zone_id": 1,
+      "zone_reason": null,
+      "region_pages": [
+        "Blackspore Swamp"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Former thief fired by Donovan"
+      ],
+      "roles": [
+        "quest_giver"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 390381, 390385: the nickname he wants to lose."
+      ],
+      "quests_given": [
+        {
+          "quest_id": 3958878,
+          "title": "Bad Reputation",
+          "title_string_id": 390386,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 390385, 390386: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958879,
+          "title": "The Last Laugh",
+          "title_string_id": 390509,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 390508, 390509: this offer."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958880,
+          "title": "What's In a Name?",
+          "title_string_id": 390652,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 390651, 390652: this offer."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958878,
+        3958879,
+        3958880
+      ],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "He takes back the tasks he gives; the quest rows name him.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -2256.5,
+        -31.355,
+        1061.6
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.915577,
+        0.0,
+        0.402144
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Body of spawn 100000001585, the King of Squirrels, whom he becomes; the spot beside it is chosen.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Body of spawn 100000001585, the King of Squirrels, whom he becomes; the spot beside it is chosen."
+        }
+      ],
+      "heading": 2.313879,
+      "model_id": 669,
+      "model_file_name": "human_blackspore_thief_m.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "until_completed": 3958880
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Body of spawn 100000001585, the King of Squirrels, whom he becomes; the spot beside it is chosen."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Body of spawn 100000001585, the King of Squirrels, whom he becomes; the spot beside it is chosen."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Body of spawn 100000001585, the King of Squirrels, whom he becomes; the spot beside it is chosen."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Body of spawn 100000001585, the King of Squirrels, whom he becomes; the spot beside it is chosen."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Body of spawn 100000001585, the King of Squirrels, whom he becomes; the spot beside it is chosen."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390381, 390385: the nickname he wants to lose."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Body of spawn 100000001585, the King of Squirrels, whom he becomes; the spot beside it is chosen."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006079,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Chopper",
+      "name_reason": null,
+      "name_string_id": 410264,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 410264
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sunstone Valley",
+      "zone_id": 15,
+      "zone_reason": null,
+      "region_pages": [
+        "Sunstone Valley"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Tommy's guard dog"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 406692, 410264: awful protective of the workshop."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        471.0,
+        66.4375,
+        1757.5
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.932039,
+        0.0,
+        0.362358
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The spot in the workshop and the breed are chosen. He only stands there.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The spot in the workshop and the breed are chosen. He only stands there."
+        }
+      ],
+      "heading": 2.4,
+      "model_id": 1406,
+      "model_file_name": "dog_large_doberman.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the workshop and the breed are chosen. He only stands there."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the workshop and the breed are chosen. He only stands there."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the workshop and the breed are chosen. He only stands there."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the workshop and the breed are chosen. He only stands there."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spot in the workshop and the breed are chosen. He only stands there."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 406692, 410264: awful protective of the workshop."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006080,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Squirrel",
+      "name_reason": null,
+      "name_string_id": 4233,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 4233
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Blackspore Swamp",
+      "zone_id": 1,
+      "zone_reason": null,
+      "region_pages": [
+        "Blackspore Swamp"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Squirrel let go in front of Donovan"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 390511, 390529: the squirrels are released there."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -2002.5,
+        -27.7,
+        1140.0
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.29552,
+        0.0,
+        0.955336
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo."
+        }
+      ],
+      "heading": 0.6,
+      "model_id": 402,
+      "model_file_name": "squirrel.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "quest": 3958879,
+        "objectives": [
+          3
+        ]
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006081,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Squirrel",
+      "name_reason": null,
+      "name_string_id": 4233,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 4233
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Blackspore Swamp",
+      "zone_id": 1,
+      "zone_reason": null,
+      "region_pages": [
+        "Blackspore Swamp"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Squirrel let go in front of Donovan"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 390511, 390529: the squirrels are released there."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -2006.5,
+        -29.75,
+        1146.0
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.644218,
+        0.0,
+        0.764842
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo."
+        }
+      ],
+      "heading": 1.4,
+      "model_id": 402,
+      "model_file_name": "squirrel.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "quest": 3958879,
+        "objectives": [
+          3
+        ]
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9500006082,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Squirrel",
+      "name_reason": null,
+      "name_string_id": 4233,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 4233
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Blackspore Swamp",
+      "zone_id": 1,
+      "zone_reason": null,
+      "region_pages": [
+        "Blackspore Swamp"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Squirrel let go in front of Donovan"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Global.Text 390511, 390529: the squirrels are released there."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Story steps only; the quest rows name them.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -2005.0,
+        -28.4125,
+        1141.5
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.099833,
+        0.0,
+        0.995004
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo."
+        }
+      ],
+      "heading": 0.2,
+      "model_id": 402,
+      "model_file_name": "squirrel.adr",
+      "greeting_reason": "The quest's own text carries the talk.",
+      "quest_gate": {
+        "quest": 3958879,
+        "objectives": [
+          3
+        ]
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390511, 390529: the squirrels are released there."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spots near Donovan's house are chosen. Drawn until the player is back at Sirdo."
+          }
+        ]
+      }
     }
   ]
 }

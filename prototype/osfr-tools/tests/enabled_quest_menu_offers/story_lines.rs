@@ -111,6 +111,8 @@ pub(super) const ROUTES: &[(u32, &[u32])] = &[
     (3_958_833, &[14012, 14012]),
     (world_hunts::HAMMERING, &[14154]),
     (3_958_860, &[13019]),
+    (3_958_864, &[13078]),
+    (3_958_870, &[13078]),
 ];
 /// Enemies that open a fight of their own where they stand: the quest-gated ones of the invaded
 /// Glade, the unmasked one of Seaside, the ninjawugs, and the camps two lines hunt.
@@ -855,6 +857,43 @@ fn saedi_gets_the_mural_of_her_sister_back() {
     let fixture = world(battles::battle_fixture());
     let mut client = hero(&fixture, 3_958_860, 20);
     assert_eq!(play(&fixture, &mut client, 3_958_860, &[SAEDI]), [true]);
+}
+
+/// The mesa above the Rumbledome: Wade's diner, Tommy's workshop, the road of Finnerty, the errands
+/// of Will Bartley, Zippy's race and the dig of Hutch. Each of them goes on without the others.
+#[test]
+fn the_people_of_the_gateway_each_have_their_own_tasks() {
+    let fixture = world(gathering::fixture());
+    for line in [3_958_861..=3_958_864, 3_958_865..=3_958_867, 3_958_868..=3_958_870,
+        3_958_871..=3_958_874, 3_958_875..=3_958_875, 3_958_876..=3_958_877] {
+        let mut client = hero(&fixture, *line.start(), 10);
+        if line.contains(&3_958_873) {
+            // Bran's gummyfruit grows on a Chef's farm.
+            let mut state = client.game.state();
+            gathering::train(&mut state, std::iter::once(&shipped().records[&3_958_873]), &fixture);
+            client.game = fixture.game(Some(state));
+        }
+        for id in line {
+            play(&fixture, &mut client, id, &[]);
+        }
+    }
+}
+
+/// Sirdo calls himself Squirrel Chaser until the player finds a better name for him. The King of
+/// Squirrels, who has the older tasks, stands there from then on. Every answer reaches the end.
+#[test]
+fn sirdo_becomes_the_king_of_squirrels() {
+    const CHASER: u64 = 9_500_006_078;
+    const KING: u64 = 9_500_000_064;
+    let fixture = world(battles::battle_fixture());
+    for answer in 0..3 {
+        packs::ANSWER.set(answer);
+        let mut client = hero(&fixture, 3_958_878, 5);
+        for id in 3_958_878..=3_958_880 {
+            let king = id == 3_958_880;
+            assert_eq!(play(&fixture, &mut client, id, &[CHASER, KING]), [!king, king], "answer {answer}, after {id}");
+        }
+    }
 }
 
 /// People who share one line in the journal still say what is theirs, the last one too.

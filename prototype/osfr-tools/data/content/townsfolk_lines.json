@@ -1291,7 +1291,16 @@
   {"npc_id": 9500006066, "name": "Unicorn", "town": "spawned", "string_ids": [6303793]},
   {"npc_id": 9500006067, "name": "Unicorn", "town": "spawned", "string_ids": [6303794]},
   {"npc_id": 9500006072, "name": "Captured Bixie", "town": "spawned", "string_ids": [6303797]},
-  {"npc_id": 9500006073, "name": "A Chugawug Guard", "town": "spawned", "string_ids": [6303796]}
+  {"npc_id": 9500006073, "name": "A Chugawug Guard", "town": "spawned", "string_ids": [6303796]},
+  {"npc_id": 9500000860, "name": "Wade Shatterslag", "town": "sunstone", "string_ids": [6303798]},
+  {"npc_id": 9500000816, "name": "Finnerty Windchaser", "town": "sunstone", "string_ids": [6303799]},
+  {"npc_id": 9500000825, "name": "Hutch Diggerson", "town": "sunstone", "string_ids": [6303800]},
+  {"npc_id": 9500000862, "name": "Will Bartley", "town": "sunstone", "string_ids": [6303801]},
+  {"npc_id": 9500006078, "name": "Sirdo", "town": "spawned", "string_ids": [6303802]},
+  {"npc_id": 9500006079, "name": "Chopper", "town": "spawned", "string_ids": [6303803]},
+  {"npc_id": 9500006080, "name": "Squirrel", "town": "spawned", "string_ids": [6303804]},
+  {"npc_id": 9500006081, "name": "Squirrel", "town": "spawned", "string_ids": [6303805]},
+  {"npc_id": 9500006082, "name": "Squirrel", "town": "spawned", "string_ids": [6303806]}
  ],
  "texts": {
   "6300000": "I hide the eggs, I count the eggs, and I still find one in my shoe every spring.",
@@ -3183,6 +3192,15 @@
   "6303794": "If you see something sparkle in the grass, that's just us passing by.",
   "6303795": "Act natural. Talk about the weather. Druids never listen to weather talk.",
   "6303796": "He buzzes. I stand. We have an understanding.",
-  "6303797": "I'm not talking. Not to you, and not to the big one with the zpear."
+  "6303797": "I'm not talking. Not to you, and not to the big one with the zpear.",
+  "6303798": "Kitchen's open. The windows are open too, but that wasn't my idea.",
+  "6303799": "A cold bottle and a long road. That's all a dwarf needs.",
+  "6303800": "Watch where you step. That pebble might be somebody's toe.",
+  "6303801": "I've booked bigger crowds than this. None of them had this many motorbikes.",
+  "6303802": "They follow me everywhere. Don't make any sudden moves. Don't say the word acorn.",
+  "6303803": "Grrrr. Woof!",
+  "6303804": "Squeak!",
+  "6303805": "Chitter, chitter.",
+  "6303806": "Squeak, squeak, squeak!"
  }
 }

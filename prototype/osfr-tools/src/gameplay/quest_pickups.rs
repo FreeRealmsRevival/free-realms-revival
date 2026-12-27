@@ -206,6 +206,7 @@ fn instance_node(node_type: &str) -> bool {
         | MAC_ARTIFACT | TOMMY_RESEARCH | "quest-temple-boril-greybeard"
         | "quest-dirt-pile-q3958561" | "quest-ice-lotus-q3090031" | "quest-clovers-gear-q3090012"
         | "quest-kluggenkrush-stash" | "quest-tanglewood-axes"
+        | "quest-rumbledome-bottle"
         | "quest-druid-stone-q3958570" | "quest-rare-flower-q3958571" | "quest-lavenders-locker" | "quest-draketongue"
         | "quest-jade-tiger-scroll-q3958574" | "quest-six-moons-scroll"
         | "quest-fastvi-weapons-q3150020")
