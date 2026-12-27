@@ -2343,6 +2343,39 @@ fn a_piece_above_the_limit_stays_in_the_bag_and_pieces_can_still_be_taken_away()
     assert_eq!(soil, 2, "picked up");
 }
 
+/// A click on an empty bed at the moment another bed grows: the visitors see the growth, and the
+/// seed browser is for the player who clicked.
+#[test]
+fn visitors_do_not_get_the_seed_browser_of_the_owner() {
+    let content = farm_content(500);
+    let mut game = owning(&content, &[SOIL, SOIL, SEED]);
+    let beds = [(); 2].map(|()| updates(&lay_soil(&mut game).replies)[0].instance.guid);
+    game.handle_in_world(&edit(false), &character(), 7_000).unwrap();
+    let click = |bed: u64| [vec![26, 0, 8, 0], fixture_actor_guid(bed).to_le_bytes().to_vec(), vec![0]].concat();
+    let plant = [vec![188, 0, 2, 0], SEED.to_le_bytes().to_vec(), beds[0].to_le_bytes().to_vec()].concat();
+    assert!(game.handle_in_world(&plant, &character(), 8_000).unwrap().changed);
+    assert!(game.handle_in_world(&click(beds[0]), &character(), 9_000).unwrap().changed, "watered");
+
+    // One second before the first stage; the farm was last seen "now" when it is entered.
+    let mut state = game.state();
+    let lots = &mut state.housing.as_mut().unwrap().lots;
+    let lot = lots.iter_mut().find(|lot| lot.farm.as_ref().is_some_and(|farm| !farm.beds.is_empty())).unwrap();
+    let (house, farm) = (lot.lot_guid, lot.farm.as_mut().unwrap());
+    farm.seen = u64::MAX;
+    farm.beds.get_mut(&beds[0]).unwrap().points = 74;
+    let mut game = Gameplay::load(&content.0, Some(state)).unwrap();
+    game.handle_in_world(&enter(house), &character(), 10_000).unwrap();
+    game.initialize_world(&character(), 11_000).unwrap();
+    std::thread::sleep(std::time::Duration::from_millis(1_100));
+
+    let clicked = game.handle_in_world(&click(beds[1]), &character(), 12_000).unwrap();
+    let count = |packets: &[Vec<u8>], start: [u8; 4]| packets.iter().filter(|p| p.starts_with(&start)).count();
+    let (browser, look) = ([188, 0, 24, 0], [35, 0, 14, 0]);
+    assert_eq!((count(&clicked.replies, browser), count(&clicked.replies, look)), (1, 1));
+    let seen = clicked.house_broadcast.expect("the visitors see the growth").packets;
+    assert_eq!((count(&seen, browser), count(&seen, look)), (0, 1));
+}
+
 /// One bed on the free Wilds Farm through the real packets: placed, planted, watered, grown while
 /// the world is closed, and harvested once.
 #[test]
@@ -2375,8 +2408,8 @@ fn a_seed_grows_on_the_farm_while_the_world_is_closed() {
     let click = [vec![26, 0, 8, 0], fixture_actor_guid(bed).to_le_bytes().to_vec(), vec![0]].concat();
     let empty = game.handle_in_world(&click, &character(), 8_000).unwrap();
     assert_eq!(farm_packets(&empty.replies, 24), 1, "an empty bed opens the seed browser");
-    let first = &empty.replies[0];
-    assert!(first.starts_with(&[35, 0, 37, 0]), "the client learns the seeds before the browser lists them");
+    let at = |start: [u8; 4]| empty.replies.iter().position(|r| r.starts_with(&start)).unwrap();
+    assert!(at([35, 0, 37, 0]) < at([188, 0, 24, 0]), "the client learns the seeds before the browser lists them");
     let new_model = |outcome: &osfr_tools::gameplay::Outcome| {
         let actor = fixture_actor_guid(bed).to_le_bytes();
         assert!(!outcome.replies.contains(&removal(fixture_actor_guid(bed))), "the bed stays");

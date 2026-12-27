@@ -4,14 +4,20 @@
 use super::*;
 use crate::farm::{Deed, Farm, FarmContent, Work};
 
+/// The seed browser, for the player who clicked alone: `outcome` also goes to the visitors.
+pub struct SeedBrowser {
+    /// Every seed it lists. The client must know them all first, or it shows none.
+    pub seeds: Vec<i32>,
+    pub packet: Vec<u8>,
+}
+
 /// What a click or a seed did on a farm; the text is for the player.
 #[derive(Default)]
 pub struct FarmDone {
     pub outcome: ServiceOutcome,
     pub text: String,
     pub deed: Option<Deed>,
-    /// The seeds the opened seed browser lists; the client must know every one of them.
-    pub seeds: Vec<i32>,
+    pub browser: Option<SeedBrowser>,
 }
 
 fn name_of(content: &FarmContent, crop: u32) -> &str {
@@ -205,9 +211,9 @@ impl HousingService {
                 let stacks = owned.iter().filter(|instance| instance.definition_id == item);
                 stacks.map(|instance| instance.count).sum()
             };
-            let browser = FixtureActor::Packet(content.seed_browser(bed, count));
-            let outcome = ServiceOutcome { actors: vec![browser], ..ServiceOutcome::default() };
-            return Ok(FarmDone { outcome, seeds: content.seeds().collect(), ..FarmDone::default() });
+            let (seeds, packet) = (content.seeds().collect(), content.seed_browser(bed, count));
+            let browser = Some(SeedBrowser { seeds, packet });
+            return Ok(FarmDone { browser, ..FarmDone::default() });
         }
         let (work, text) = if farm.water(bed) {
             (Work::Water, format!("You water the {name}."))
