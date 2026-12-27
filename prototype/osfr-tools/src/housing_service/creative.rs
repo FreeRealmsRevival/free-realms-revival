@@ -99,6 +99,16 @@ impl Edge {
     }
 }
 
+/// A piece that falls and knocks over what stands in front of it. At scale 1, from middle to middle (R).
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Domino {
+    pub reach: f32,
+    /// To either side.
+    pub width: f32,
+    pub delay_ms: u64,
+}
+
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Settings {
@@ -120,6 +130,9 @@ struct Settings {
     /// Item -> the composite effect it goes off with. By item, as other blocks share the model.
     #[serde(default)]
     finales: BTreeMap<i32, i32>,
+    /// Item -> how it knocks over the next one.
+    #[serde(default)]
+    dominos: BTreeMap<i32, Domino>,
     /// Model -> pad. The radius is the model's, a little inside its edge; the heights are ours (R).
     #[serde(default)]
     launch_pads: BTreeMap<i32, LaunchPad>,
@@ -181,6 +194,20 @@ pub fn finales(directory: &Path) -> Result<BTreeMap<i32, i32>, ServiceError> {
         return Err(ServiceError::HousingContentInvalid("invalid finales"));
     }
     Ok(finales)
+}
+
+/// `dominos` from the same file; empty without it.
+pub fn dominos(directory: &Path) -> Result<BTreeMap<i32, Domino>, ServiceError> {
+    let dominos = settings(directory)?.dominos;
+    let sound = |domino: &Domino| {
+        (0.1..=20.0).contains(&domino.reach)
+            && (0.1..=20.0).contains(&domino.width)
+            && (50..=10_000).contains(&domino.delay_ms)
+    };
+    if !dominos.values().all(sound) {
+        return Err(ServiceError::HousingContentInvalid("invalid domino"));
+    }
+    Ok(dominos)
 }
 
 /// `launch_pads` from the same file; empty without it.

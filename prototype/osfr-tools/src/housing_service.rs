@@ -1539,6 +1539,7 @@ pub struct HousingService {
     click_loops: Staged<BTreeMap<i32, Vec<i32>>>,
     doors: Staged<BTreeMap<i32, i32>>,
     finales: Staged<BTreeMap<i32, i32>>,
+    dominos: Staged<BTreeMap<i32, creative::Domino>>,
     launch_pads: Staged<BTreeMap<i32, creative::LaunchPad>>,
     edges: Staged<BTreeMap<i32, creative::Edge>>,
     /// `creative::piece_limit`; content too.
@@ -1567,6 +1568,7 @@ impl HousingService {
             click_loops: Staged::default(),
             doors: Staged::default(),
             finales: Staged::default(),
+            dominos: Staged::default(),
             launch_pads: Staged::default(),
             edges: Staged::default(),
             piece_limit: creative::PIECE_LIMIT,
@@ -1625,6 +1627,16 @@ impl HousingService {
 
     pub(crate) fn finale(&self, item: i32) -> Option<i32> {
         self.finales.get(&item).copied()
+    }
+
+    /// The items that fall with a click and knock over the next one.
+    pub fn with_dominos(mut self, dominos: BTreeMap<i32, creative::Domino>) -> Self {
+        self.dominos = dominos.into();
+        self
+    }
+
+    pub(crate) fn domino(&self, item: i32) -> Option<creative::Domino> {
+        self.dominos.get(&item).copied()
     }
 
     /// The door that this fixture actor of the lot is, shut, and its open model.

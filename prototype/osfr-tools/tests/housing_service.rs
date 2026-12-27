@@ -3436,18 +3436,21 @@ fn the_doors_name_placeable_models_and_an_open_model() {
 }
 
 #[test]
-fn the_finale_is_furniture_with_an_effect() {
-    use housing_service::creative::finales;
+fn the_dominos_and_their_finale_are_furniture() {
+    use housing_service::creative::{dominos, finales};
     let shipped = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
     let config = housing_service::FixtureConfig::load(&shipped.join("housing_fixtures.json")).unwrap();
-    let shipped = finales(&shipped).unwrap();
-    assert_eq!(shipped.keys().copied().collect::<Vec<_>>(), [3077]);
-    assert!(config.rows.iter().any(|row| row.item_definition_id == 3077));
-    let scratch = scratch::Scratch::new("finales");
-    assert!(finales(scratch.path()).unwrap().is_empty());
-    let text = r#"{"schema_version":1,"creative_catalog":false,"finales":{"3077":0}}"#;
+    let (finale, yeti) = (finales(&shipped).unwrap(), dominos(&shipped).unwrap());
+    assert_eq!(finale.keys().chain(yeti.keys()).copied().collect::<Vec<_>>(), [3077, 2713]);
+    for item in [3077, 2713] {
+        assert!(config.rows.iter().any(|row| row.item_definition_id == item), "{item} is no furniture");
+    }
+    let scratch = scratch::Scratch::new("dominos");
+    assert!(finales(scratch.path()).unwrap().is_empty() && dominos(scratch.path()).unwrap().is_empty());
+    let text = r#"{"schema_version":1,"creative_catalog":false,"finales":{"3077":0},
+        "dominos":{"2713":{"reach":0.0,"width":1.0,"delay_ms":700}}}"#;
     fs::write(scratch.path().join("housing_settings.json"), text).unwrap();
-    assert!(finales(scratch.path()).is_err());
+    assert!(finales(scratch.path()).is_err() && dominos(scratch.path()).is_err());
 }
 
 /// Hygiene pass (L115): every short or long body of the hand-decoded requests is a refusal, never

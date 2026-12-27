@@ -72,6 +72,7 @@ pub(super) fn tick(world: &mut SharedWorld, sessions: &mut SessionMap, now_ms: u
         osfr_tools::gameplay::note_decorated(
             decorating.iter().filter_map(|session| session.gateway.visiting_house()).collect(),
         );
+        deliver(domino_sends(world, sessions, now_ms), None, sessions, world);
         // T537: the summoned pets ride along, so a dancer's pet dances too.
         let sends = world
             .boomboxes
@@ -86,6 +87,19 @@ pub(super) fn tick(world: &mut SharedWorld, sessions: &mut SessionMap, now_ms: u
         world.players.clear_temporary_models();
         event(json!({"event": "boombox_tick_failed", "reason": error.to_string()}));
     }
+}
+
+/// The dominos that fall now, for everybody in their house.
+fn domino_sends(world: &SharedWorld, sessions: &SessionMap, now_ms: u64) -> Sends {
+    let mut sends = Sends::new();
+    for (house, packet) in osfr_tools::gameplay::due_dominos(now_ms) {
+        for session in sessions.values() {
+            if session.gateway.visiting_house() == Some(house) && world.players.contains(session.id) {
+                sends.push((session.id, packet.clone()));
+            }
+        }
+    }
+    sends
 }
 
 /// The dance floors that run in houses with somebody in them. Whoever is still loading has no row in

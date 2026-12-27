@@ -883,25 +883,49 @@ fn a_door_opens_and_shuts_and_is_shut_for_decorating() {
     assert!(refused.nearby.is_empty(), "shut while somebody decorates");
 }
 
-/// A click on a finale block sends up its fireworks where it lies, and not again while they last.
+/// A click on a finale block sends up its fireworks where it lies, and not again while they last. A
+/// yeti falls with a click, lies there for who comes in later, and gets up with the next click. One
+/// test, as what is due is shared by all houses of the program.
 #[test]
-fn a_finale_block_sends_up_fireworks() {
-    // The kit's block stands in for the finale.
-    let content = Content::with_houses();
-    let settings = format!(r#"{{"schema_version":1,"creative_catalog":false,"finales":{{"{KIT_BLOCK}":5349}}}}"#);
-    fs::write(content.0.join("housing_settings.json"), settings).unwrap();
-    let mut game = content.game();
-    decorating(&mut game);
-    game.handle_in_world(&edit(false), &character(), 6_000).unwrap();
-    let block = standing(&game)[0].clone();
-    let actor = fixture_actor_guid(block.fixture_guid);
-    let click = [vec![26, 0, 8, 0], actor.to_le_bytes().to_vec(), vec![0]].concat();
-    let fireworks = osfr_tools::abilities::effect_packets::encode_play_composite_effect(actor, 5349, block.transform.position);
-    let shown = [20_000, 22_000, 25_000].map(|now| {
-        let out = game.handle_in_world(&click, &character(), now).unwrap();
-        out.nearby.contains(&fireworks) && out.replies.contains(&fireworks)
-    });
-    assert_eq!(shown, [true, false, true]);
+fn dominos_fall_and_get_up_and_the_finale_sends_up_fireworks() {
+    use osfr_tools::{abilities::effect_packets, encounter::animation, gameplay::due_dominos};
+    // The kit's block stands in for both.
+    let play = |piece: &str| {
+        let content = Content::with_houses();
+        let settings = format!(r#"{{"schema_version":1,"creative_catalog":false,{piece}}}"#);
+        fs::write(content.0.join("housing_settings.json"), settings).unwrap();
+        let mut game = content.game();
+        decorating(&mut game);
+        game.handle_in_world(&edit(false), &character(), 6_000).unwrap();
+        let block = standing(&game)[0].clone();
+        let actor = fixture_actor_guid(block.fixture_guid);
+        (content, game, actor, block.transform.position)
+    };
+    let click = |game: &mut Gameplay, actor: u64, now: u64| {
+        let click = [vec![26, 0, 8, 0], actor.to_le_bytes().to_vec(), vec![0]].concat();
+        game.handle_in_world(&click, &character(), now).unwrap();
+        let house = game.visiting_house().unwrap();
+        let due = due_dominos(now);
+        assert!(due.iter().all(|(at, _)| *at == house));
+        due.into_iter().map(|(_, packet)| packet).collect::<Vec<_>>()
+    };
+
+    let (_content, mut game, actor, place) = play(&format!(r#""finales":{{"{KIT_BLOCK}":5349}}"#));
+    let fireworks = vec![effect_packets::encode_play_composite_effect(actor, 5349, place)];
+    let shown = [20_000, 22_000, 25_000].map(|now| click(&mut game, actor, now));
+    assert_eq!(shown, [fireworks.clone(), Vec::new(), fireworks]);
+
+    // It reaches none of the other blocks.
+    let domino = format!(r#""dominos":{{"{KIT_BLOCK}":{{"reach":0.1,"width":0.1,"delay_ms":700}}}}"#);
+    let (_content, mut game, actor, _) = play(&domino);
+    let lies = animation(actor, 1152, true);
+    assert_eq!(click(&mut game, actor, 30_000), [lies.clone(), animation(actor, 1151, false)]);
+    let lot = game.visiting_house().unwrap();
+    game.handle_in_world(&LEAVE, &character(), 32_000).unwrap();
+    game.handle_in_world(&enter(lot), &character(), 33_000).unwrap();
+    let loaded = game.initialize_world(&character(), 34_000).unwrap();
+    assert!(loaded.replies.contains(&lies), "it still lies there");
+    assert_eq!(click(&mut game, actor, 36_000), [animation(actor, 1, true), animation(actor, 1403, false)]);
 }
 
 /// A launch pad in a house throws who steps on it, once until they step off it, and nobody who is

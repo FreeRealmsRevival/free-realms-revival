@@ -93,6 +93,7 @@ mod movie;
 mod harley;
 mod mitch;
 mod house_dominos;
+pub use house_dominos::due_dominos;
 mod house_doors;
 pub use house_doors::note_decorated;
 mod house_music;
