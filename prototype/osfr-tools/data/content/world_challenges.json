@@ -720,7 +720,7 @@
       "title": "Robgoblin Recycling Program",
       "giver": 9500002356,
       "name_id": 75969,
-      "description_id": 76937,
+      "description_id": 76066,
       "icon_id": 9550,
       "difficulty": 2,
       "profile": 0,
@@ -742,6 +742,7 @@
         "C9 2026-11-12: coins 2 from the fanbyte 'Robgoblin Recycling Program' primary goal (fanbyte harvest lab/references/fanbyte-wiki-20261102); a value the page leaves blank stays (R)",
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_robgoblin_recycling_program",
+        "description: 76066 'Find flyers scattered around the Memorial Caverns.' names no number; the original's 76937 says 10 while its own goal line counted 8 (recording fS1p4mwW9B4 at 0:12)",
         "Find all the scattered fliers: checked model for 'Find all the scattered fliers'",
         "Starter: fr_minigame_robgoblin_recycling_program_fa1cf4 names ZobsBarrel; quest 3953286 names the chest. Zobs is the hand-in, not the starter.",
         "fS1p4mwW9B4 at 0:12: 4:48 remaining, eight HUD goals despite the description saying ten. At 3:18 the game awards two coins. XP and placement remain (R)."
