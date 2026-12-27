@@ -80,3 +80,13 @@ assert goal_findings(hunt(930008, 999)) == [("model_missing", goal % 0 + ".kinds
 assert goal_findings(hunt()) == [("quest_objective_invalid", goal % 0 + ".model_id")]
 assert goal_findings(hunt(930008, 930008)) == [("quest_objective_invalid", goal % 0 + ".model_id")]
 print("ok goals")
+
+# What a quest hands over at the start: the server refuses its whole content over any other field.
+def acceptance_findings(acceptance):
+    checker = content_check.Checker(Path(__file__).with_name("no-client"))
+    checker.check_quest("quests/test.json", "records[0]", {"id": 1, "enabled": False, "objectives": [], "acceptance": acceptance})
+    return [f["path"] for f in checker.findings if "acceptance" in f["path"]]
+
+assert acceptance_findings({"items": [], "recipe_ids": []}) == []
+assert acceptance_findings({"items": [], "source": []}) == ["records[0].acceptance"]
+print("ok acceptance")
