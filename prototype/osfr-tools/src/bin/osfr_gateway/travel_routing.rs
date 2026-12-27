@@ -29,7 +29,7 @@ pub(super) fn lend(
     // A lend never outlives the message it was made for. Writing copies the player's whole game, so
     // only where there is one.
     let lent = staged.gameplay().is_some_and(|gameplay| gameplay.has_lent_friend());
-    if let Some(gameplay) = staged.gameplay_mut().filter(|_| lent) {
+    if lent && let Some(gameplay) = staged.gameplay_mut() {
         gameplay.lend_friend(None);
     }
     // Every message passes here, most of them movement: decode only one that may hold an op 58.
