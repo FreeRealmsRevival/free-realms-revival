@@ -1,7 +1,8 @@
 # Our own packs
 
 Optional packs drawn for the revival. Everything in them is new: the pictures are painted by the
-programs in `packs/tools`, never made from the game's own files. How packs work: `docs/Modding.md`.
+programs in `packs/tools`, never made from the game's own files, and the voices are made with AI (each such pack's README
+has the credits). How packs work: `docs/Modding.md`.
 
 | Pack | Format | What it does |
 | --- | --- | --- |
@@ -10,12 +11,12 @@ programs in `packs/tools`, never made from the game's own files. How packs work:
 | `plus-looks-candy` | 1 | Frosting, chocolate paths and cotton candy trees |
 | `plus-town-sanctuary` | 1 | Sanctuary with much finer detail (needs more graphics memory) |
 | `plus-ui-postcards` | 1 | Seven new loading pictures in place of the old shop adverts |
-| `plus-outfits-oddjobs` | 2 | Eight outfits, sold for play money by Odette Oddsock |
-| `plus-story-littlest-seed` | 2 | The Littlest Seed: a new story of thirty quests in five chapters, and ten side quests |
+| `plus-outfits-oddjobs` | 4 | Eight outfits, sold for play money by Odette Oddsock |
+| `plus-story-littlest-seed` | 4 | The Littlest Seed: a new story of thirty quests in five chapters, and ten side quests |
 | `plus-expansion-unfinished-tales` | 4 | The Unfinished Tales: quests that carry on stories the original left open. So far: The Exiles' Letter (level 5 and up), Me Not Know Why (5), The Snow That Melts (8), Come Back Later (13), Wake Up, Dorn (14), The Dojo Opens (16) and The Other Half (18), thirty-five quests and eight battles |
-| `plus-foes-big-nap` | 2 | Six grumpy new foes, five quests and a battle: help a giant yeti fall asleep |
-| `plus-home-open-door` | 2 | Twenty-two things for the home, and a clock that ran away in eight parts |
-| `plus-area-lost-property-room` | 3 | A new place to visit: shelves up to a dark ceiling, a stocktaker, giggling jars |
+| `plus-foes-big-nap` | 4 | Six grumpy new foes, five quests and a battle: help a giant yeti fall asleep |
+| `plus-home-open-door` | 4 | Twenty-two things for the home, and a clock that ran away in eight parts |
+| `plus-area-lost-property-room` | 4 | A new place to visit: shelves up to a dark ceiling, a stocktaker, giggling jars |
 | `plus-area-bare-hill` | 3 | A small island on ground of our own, reached by boat from Seaside |
 | `plus-creatures-attic` | 3 | Shapes and sounds only, for other packs to place: the dust bunny, the Hush, the Sprig and three giggle jars |
 | `plus-mounts-garage` | 3 | Two new rides for Station Cash in the Marketplace: Nana Gasket's kart and the Express Snail |
@@ -30,16 +31,17 @@ into the launcher's `mods` folder, and switch it on. Use one of the three `plus-
 `plus-town-sanctuary` at a time, because they replace the same pictures.
 
 Format 3 packs need a server of version 0.7.0 or newer, which knows places (`server/areas/`); an older one says so.
-Format 4 packs need 0.8.0 or newer, which knows team dungeons.
+Format 4 packs need 0.8.0 or newer, which knows team dungeons and spoken lines.
 The events pack is format 3: a server that only knows format 2 has no realm events, and refuses the lines its enemies say.
 
-Format 2 packs need a launcher and a server with format 2. The outfit pack's clothes have the game's own class "All
+The outfit pack's clothes have the game's own class "All
 Jobs" (173), so every job can wear them, boys and girls. One exception: the Portable Night Light is held
 in the hand, and the Postman and jobs 48, 49 and 52 have no place for a thing in the hand. While held,
 it takes the place of the weapon. **Never change the class or slot of a released item:** the save still
 loads, but whoever wore the item finds it in the bag and something else on.
 
 The painted pictures are not in this repository, nor are the ground pictures of the Bare Hill; the next part makes them.
+The spoken lines are not here either: see "Spoken lines" in `packaging/README.md`.
 The home pack's own pictures and shapes are small, so they are in Git (`packs/tools/plus_home.py` makes them).
 
 Pictures for other packs: 3505023 glowing jar, 3505024 and 3505025 torn note (left, right),

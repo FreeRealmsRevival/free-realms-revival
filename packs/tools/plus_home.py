@@ -327,8 +327,8 @@ def rows() -> dict[str, object]:
     }  # fmt: skip
     return {
         "mod.json": {
-            "format": 2, "id": PACK.name, "name": "Open Door Days", "version": "0.1.1", "author": "Free Realms Revival",
-            "description": "Twenty-two new things for your home, drawn for the revival, and a clock that ran away in eight parts. Three small quests. Not part of the original game.",
+            "format": 4, "id": PACK.name, "name": "Open Door Days", "version": "0.1.2", "author": "Free Realms Revival",
+            "description": "Twenty-two new things for your home, drawn for the revival, and a clock that ran away in eight parts. Three small quests. Not part of the original game. Voices made with AI.",
         },
         "tables/models.json": {"models": models},
         "tables/images.json": {"images": icons},

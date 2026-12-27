@@ -13,13 +13,13 @@
  {
   "id": "plus-area-lost-property-room",
   "name": "The Lost Property Room",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": "Free Realms Revival",
-  "description": "A new place near the waterfall outside Sanctuary: shelves up to the ceiling, jars that giggle, and biscuits, one at a time. Not part of the original game.",
+  "description": "A new place near the waterfall outside Sanctuary: shelves up to the ceiling, jars that giggle, and biscuits, one at a time. Not part of the original game. Voices made with AI.",
   "world": true,
-  "size": 44113,
-  "sha256": "683d7374c48b261e09455402c82354e66bfde7ff413b136da18ffd65d7fe109c",
-  "asset": "pack-plus-area-lost-property-room-683d7374.zip"
+  "size": 450833,
+  "sha256": "3b2859b978ad8a48a72ad84154217ad21fac9e58edab587d07c0a2448be00648",
+  "asset": "pack-plus-area-lost-property-room-3b2859b9.zip"
  },
  {
   "id": "plus-creatures-attic",
@@ -33,6 +33,39 @@
   "asset": "pack-plus-creatures-attic-95183c9e.zip"
  },
  {
+  "id": "plus-dungeon-remembers",
+  "name": "The Seal Under Briarheart",
+  "version": "0.1.0",
+  "author": "Free Realms Revival",
+  "description": "A team dungeon for one to ten players in Briarwood, from level 18: five rooms, tasks that need several players at once, and Latchwick, who picks the locks of a seal. If everyone falls, only the room starts over. Needs server version 0.8.0 or newer. Not part of the original game.",
+  "world": true,
+  "size": 57100,
+  "sha256": "1b9c6ab24e1771ed19038ccebe654ad237f2b4de9201319bdd2ff6d29e6a17fe",
+  "asset": "pack-plus-dungeon-remembers-1b9c6ab2.zip"
+ },
+ {
+  "id": "plus-dungeon-soup",
+  "name": "Soup for Everyone",
+  "version": "0.1.1",
+  "author": "Free Realms Revival",
+  "description": "A short team dungeon for one to five players by the tavern: keep three soup kettles safe from ducks, goats and The Appetite. Needs server version 0.8.0 or newer. Not part of the original game. Voices made with AI.",
+  "world": true,
+  "size": 201168,
+  "sha256": "cde54468636436320342460880307496ce88db70fd863b05f870be32b72b5d82",
+  "asset": "pack-plus-dungeon-soup-cde54468.zip"
+ },
+ {
+  "id": "plus-dungeon-tears",
+  "name": "Under the Isle of Tears",
+  "version": "0.1.0",
+  "author": "Free Realms Revival",
+  "description": "A team dungeon for one to ten players, level 13 and up. It has five rooms under the old ruins, tasks to do together, and Lukov, who has to be freed, not beaten. If everyone falls, only that room starts over. Needs server version 0.8.0 or newer. Not part of the original game.",
+  "world": true,
+  "size": 51348,
+  "sha256": "bebe59d39a21dcabcbf30000fb322c2f6e0fe7af5d44cd394e3c9c6c8d6ba159",
+  "asset": "pack-plus-dungeon-tears-bebe59d3.zip"
+ },
+ {
   "id": "plus-events-lively-days",
   "name": "Lively Days",
   "version": "0.3.1",
@@ -44,26 +77,37 @@
   "asset": "pack-plus-events-lively-days-298ab45b.zip"
  },
  {
+  "id": "plus-expansion-unfinished-tales",
+  "name": "The Unfinished Tales",
+  "version": "0.8.1",
+  "author": "Free Realms Revival",
+  "description": "Made by fans, not by the makers of Free Realms: new quests and battles that carry on stories the original game left open. Voices made with AI.",
+  "world": true,
+  "size": 26557216,
+  "sha256": "2f91410c5dd80554658181fd306db32ff7fc088799109acf977d8f4f8f330097",
+  "asset": "pack-plus-expansion-unfinished-tales-2f91410c.zip"
+ },
+ {
   "id": "plus-foes-big-nap",
   "name": "The Big Nap",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": "Free Realms Revival",
-  "description": "Six grumpy new foes for beginners and strong players, and a battle for one to four players: help a giant yeti fall asleep. Five quests and four new items. Not part of the original game.",
+  "description": "Six grumpy new foes for beginners and strong players, and a battle for one to four players: help a giant yeti fall asleep. Five quests and four new items. Not part of the original game. Voices made with AI.",
   "world": true,
-  "size": 76864,
-  "sha256": "1df52025dcdbb913ad013d5f68ce9a4baba0ddc79e787bf0cf3b2a4381dc1084",
-  "asset": "pack-plus-foes-big-nap-1df52025.zip"
+  "size": 1567519,
+  "sha256": "332bcd1c9ea2e8e0ec9816f92a92f80454280c53333fd3f53bb9c63709ff472b",
+  "asset": "pack-plus-foes-big-nap-332bcd1c.zip"
  },
  {
   "id": "plus-home-open-door",
   "name": "Open Door Days",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": "Free Realms Revival",
-  "description": "Twenty-two new things for your home, drawn for the revival, and a clock that ran away in eight parts. Three small quests. Not part of the original game.",
+  "description": "Twenty-two new things for your home, drawn for the revival, and a clock that ran away in eight parts. Three small quests. Not part of the original game. Voices made with AI.",
   "world": true,
-  "size": 6926570,
-  "sha256": "7673bc3f9e0090b55b8ac8aeb2d789ee1e8709bbaa5e370312fb4c6d8164c33f",
-  "asset": "pack-plus-home-open-door-7673bc3f.zip"
+  "size": 8274346,
+  "sha256": "39ec540fd068cca301e6baf761790fa1306208defa2ba8ad4cd37d8a476acbcd",
+  "asset": "pack-plus-home-open-door-39ec540f.zip"
  },
  {
   "id": "plus-looks-candy",
@@ -112,13 +156,13 @@
  {
   "id": "plus-outfits-oddjobs",
   "name": "Odd Jobs Outfitters",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": "Free Realms Revival",
-  "description": "Eight new outfits for play money, from the Lost Property Clerk to the Sock Detective. New for the revival, not part of the original game.",
+  "description": "Eight new outfits for play money, from the Lost Property Clerk to the Sock Detective. New for the revival, not part of the original game. Voices made with AI.",
   "world": true,
-  "size": 3876826,
-  "sha256": "64d7ffc6fcb6b5c0af3f6e3aec03b96156569c275f854b0db15bcac5ed747c8c",
-  "asset": "pack-plus-outfits-oddjobs-64d7ffc6.zip"
+  "size": 3940842,
+  "sha256": "010ecfd35924a34ba17aa8de9724e297bac0788c867f8eabaef032ca25d44620",
+  "asset": "pack-plus-outfits-oddjobs-010ecfd3.zip"
  },
  {
   "id": "plus-porters-wardrobe",
@@ -134,13 +178,13 @@
  {
   "id": "plus-story-littlest-seed",
   "name": "The Littlest Seed",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "author": "Free Realms Revival",
-  "description": "A new story for everyone, starting at level 1. Something in Sanctuary's Lost Property Office is humming. Thirty quests in five chapters, and ten side quests. Not part of the original game.",
+  "description": "A new story for everyone, starting at level 1. Something in Sanctuary's Lost Property Office is humming. Thirty quests in five chapters, and ten side quests. Not part of the original game. Voices made with AI.",
   "world": true,
-  "size": 223142,
-  "sha256": "a4558a6597c1804284a3a92948a3e833a92ef7b88f6d3b3d2c824767d57613cd",
-  "asset": "pack-plus-story-littlest-seed-a4558a65.zip"
+  "size": 19618443,
+  "sha256": "7ce6652ad8cc0db26d6d82b9ba4e55cbc7e0a82b5f65e2080f09b041e6d11ccf",
+  "asset": "pack-plus-story-littlest-seed-7ce6652a.zip"
  },
  {
   "id": "plus-town-sanctuary",

@@ -4,6 +4,9 @@
 use super::fight::*;
 use super::*;
 
+/// A mark this near a place of its `hold` belongs to it: both have the place's own numbers.
+const AT_PLACE_M: f32 = 0.5;
+
 /// Where one roster actor stands in the run.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Life {
@@ -198,6 +201,8 @@ pub(in crate::encounter) struct Bind {
     pub(in crate::encounter) team: team::TeamRun,
     /// One-shot props whose visible response has finished, not just whose click was accepted.
     pub(super) spent: BTreeSet<usize>,
+    /// Marks whose light is out, because their task is done.
+    pub(super) unlit: BTreeSet<usize>,
     pub(super) assist_due: BTreeMap<usize, u64>,
     /// Last pressure tick per ward slot, separate from named script clocks.
     pub pressure: BTreeMap<usize, u64>,
@@ -1065,9 +1070,28 @@ impl Run {
             let mut due = self.elapsed();
             for (i, step) in rule.steps.iter().enumerate() {
                 due += step.wait_ms;
-                self.queue.push((due, r, i));
+                self.queue.push((due + self.ally_delay(step), r, i));
             }
         }
+    }
+
+    /// How long an ally's `leave` waits. An enemy's delay is the arena's (`arena_upkeep`), which
+    /// knows no allies, so theirs waits in the script's own queue, which a save keeps.
+    fn ally_delay(&self, step: &Step) -> u64 {
+        match (&step.on, &step.action) {
+            (Some(tag), Action::Brain(Act::Leave(ms))) if self.tagged(tag).all(|i| self.def.roster[i].side == Side::Ally) => u64::from(*ms),
+            _ => 0,
+        }
+    }
+
+    /// Whether the task at this mark is done: it stands on a place of a `hold` goal that is met.
+    pub(super) fn task_done(&self, i: usize) -> bool {
+        self.def.objectives.iter().zip(&self.goals).any(|(goal, state)| {
+            goal.kind == GoalKind::Hold && state.state == GoalState::Done
+                && goal.target.point.as_ref()
+                    .and_then(|name| self.def.points.get(&self.def.holds.get(name)?.points))
+                    .is_some_and(|places| places.iter().any(|at| horizontal_distance(*at, self.def.roster[i].spot) < AT_PLACE_M))
+        })
     }
 
     /// Carry out every queued act that is due. Acts the fight itself performs and that an
@@ -1185,6 +1209,10 @@ impl Run {
                             // A captive just freed may still say its thanks as it leaves.
                             let says = matches!(act, Act::Say(_));
                             for (i, slot) in self.def.roster.iter().enumerate() {
+                                let act = match act {
+                                    Act::Leave(_) if slot.side == Side::Ally => Act::Leave(0),
+                                    _ => act.clone(),
+                                };
                                 let retire = matches!(act, Act::Leave(0));
                                 let can_act = match self.lives[i] {
                                     Life::Alive => true,
@@ -1204,7 +1232,7 @@ impl Run {
                                 }
                                 out.push(DirectorAct::Actor {
                                     guid: self.def.guid(Some(i)),
-                                    act: act.clone(),
+                                    act,
                                 });
                             }
                         }

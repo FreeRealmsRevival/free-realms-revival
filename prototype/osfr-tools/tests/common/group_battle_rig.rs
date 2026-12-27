@@ -175,7 +175,8 @@ impl Rig {
         let (tx, rx) = mpsc::channel::<HostAction>();
         let (addr_tx, addr_rx) = mpsc::channel();
         let handle = thread::spawn(move || {
-            let mut server = Server::new(options).unwrap();
+            // No port for the card game: a real server on this computer may have it.
+            let mut server = Server::with_leases(options, 16, None, false).unwrap();
             addr_tx.send(server.local_addr().unwrap()).unwrap();
             loop {
                 match rx.try_recv() {

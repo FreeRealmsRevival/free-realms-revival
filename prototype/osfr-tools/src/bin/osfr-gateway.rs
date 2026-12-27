@@ -3115,7 +3115,7 @@ impl Server {
 
     /// `leases`: from `osfr_tools::save_lease`, when the caller already holds this save. `card_port`: open
     /// a port for the card game; without it only the caller's own lines lead there.
-    fn with_leases(
+    pub fn with_leases(
         options: Options,
         max_sessions: usize,
         leases: Option<Vec<fs::File>>,

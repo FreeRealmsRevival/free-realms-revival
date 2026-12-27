@@ -8,7 +8,9 @@ packs/finished.txt names the packs that players may get, one id in a line. The o
 holds the list with every SHA-256, and sign_release.py puts the zips on the release, so both must make the same bytes from the
 same files: in order, without dates and without compression. They are Git's own files and, for a pack with lines in
 packs/SHA256SUMS, the painted pictures too. Those are not in Git, and not every computer paints the same bytes: take the
-folder packs/build from the computer that made the list, or paint there with `python3 packs/tools/build.py`. Each must have the SHA-256 of its line, and none may be missing or left over. Standard library only.
+folder packs/build from the computer that made the list, or paint there with `python3 packs/tools/build.py`. Each must have the SHA-256 of its line, and none may be missing or left over.
+The spoken lines are not in Git either: packs/VOICES-SHA256SUMS lists them, and they are in packs/build/voices. No program here
+makes them again; packaging/README.md says where to get them. Standard library only.
 """
 import argparse
 import hashlib
@@ -24,6 +26,8 @@ ROOT = Path(__file__).resolve().parent.parent
 FINISHED, LIST = "packs/finished.txt", "launcher/assets/packs.json"
 # The painted files: their hashes in the commit, and where PAINT puts them.
 SUMS, BUILD, PAINT = "packs/SHA256SUMS", ROOT / "packs/build", "python3 packs/tools/build.py"
+# The spoken lines, the same way. GET says where they come from.
+VOICES, SPOKEN, GET = "packs/VOICES-SHA256SUMS", BUILD / "voices", "See \"Spoken lines\" in packaging/README.md"
 SUM = re.compile(r"([0-9a-f]{64})  ([^/]+)/(.+)")
 # What players get. Beside it a pack may have `source/` and a README.md, which stay here.
 PARTS, OURS = ("client", "server", "text", "tables"), ("source", "README.md")
@@ -114,13 +118,13 @@ def pack(name, files):
     return row, data
 
 
-def hashes(text):
-    """{pack: {path in the pack: SHA-256}} of packs/SHA256SUMS."""
+def hashes(text, where=SUMS):
+    """{pack: {path in the pack: SHA-256}} of packs/SHA256SUMS or packs/VOICES-SHA256SUMS."""
     found = {}
     for line in text.splitlines():
         match = SUM.fullmatch(line)
         if not match or match[3] in found.setdefault(match[2], {}):
-            raise Wrong(f"{SUMS} has a line that cannot be read, or twice: {line}")
+            raise Wrong(f"{where} has a line that cannot be read, or twice: {line}")
         found[match[2]][match[3]] = match[1]
     return found
 
@@ -147,16 +151,42 @@ def pictures(name, files, sums, look=True):
     return painted
 
 
+def voices(name, files, sums, look=True):
+    """{path in the pack: bytes} of the spoken lines of a pack, whose files in Git are `files` and whose lines are `sums`. Without
+    `look` nothing is read from packs/build/voices, and the bytes are empty."""
+    try:
+        rows = json.loads(files.get("tables/voices.json", b'{"voices": []}'))["voices"]
+        texts, made_for = (json.loads(files.get(path, b"{}")) for path in ("text/en_us.json", "source/voice_texts.json"))
+        said = {f"client/{row['file']}": str(row["text"]) for row in rows}
+    except (KeyError, TypeError, ValueError):
+        raise Wrong(f"The tables of the spoken lines of {name} cannot be read.") from None
+    if said.keys() != sums.keys() or files.keys() & sums.keys():
+        raise Wrong(f"{name}: tables/voices.json and {VOICES} do not name the same sounds, or one of them is in Git. {GET}.")
+    for number in said.values():
+        if hashlib.sha256(texts.get(number, "").encode()).hexdigest() != made_for.get(number):
+            raise Wrong(f"{name}: the text {number} is not the one that its voice says. {GET}.")
+    spoken = dict.fromkeys(sorted(sums), b"")
+    if not look:
+        return spoken
+    home = SPOKEN / name
+    there = {path.relative_to(home).as_posix(): path.read_bytes() for path in home.rglob("*") if path.is_file()}
+    for path in sorted(there.keys() | sums.keys()):
+        if path not in there or hashlib.sha256(there[path]).hexdigest() != sums.get(path):
+            raise Wrong(f"The sound packs/build/voices/{name}/{path} is missing, or is not the one in {VOICES}. {GET}.")
+    return {path: there[path] for path in spoken}
+
+
 def make(commit=None, run=git, unpainted=None):
-    """[(row, zip)] of the finished packs at `commit`, or as they are in Git's index. Every picture must be there, except
-    when `unpainted` is a list, for a check only: it gets the ids of the packs that are not painted here, whose zips are
-    then without their pictures."""
+    """[(row, zip)] of the finished packs at `commit`, or as they are in Git's index. Every picture and sound must be there,
+    except when `unpainted` is a list, for a check only: it gets the ids of the packs whose pictures or sounds are not here,
+    whose zips are then without them."""
     files = tracked(commit, run)
     if FINISHED not in files:
         raise Wrong(f"There is no {FINISHED}.")
     lines = [line.split("#")[0].strip() for line in files[FINISHED].decode("ascii").splitlines()]
     names = sorted(filter(None, lines))
     sums = hashes(files.get(SUMS, b"").decode("utf-8"))
+    spoken = hashes(files.get(VOICES, b"").decode("utf-8"), VOICES)
     made = []
     for at, name in enumerate(names):
         inside = f"packs/{name}/"
@@ -168,6 +198,11 @@ def make(commit=None, run=git, unpainted=None):
             if not look:
                 unpainted.append(name)
             ours |= pictures(name, ours, sums[name], look)
+        if name in spoken or "tables/voices.json" in ours:
+            look = unpainted is None or (SPOKEN / name).exists()
+            if not look and name not in unpainted:
+                unpainted.append(name)
+            ours |= voices(name, ours, spoken.get(name, {}), look)
         made.append(pack(name, ours))
     return made
 
@@ -208,7 +243,7 @@ def main():
             (options.out / row["asset"]).write_bytes(data)
     print(f"{len(made)} finished packs.")
     if unpainted:
-        print(f"Not checked, because they are not painted here ({PAINT}): the pictures of {', '.join(unpainted)}.")
+        print(f"Not checked, because they are not here ({PAINT}; {GET}): the pictures or sounds of {', '.join(unpainted)}.")
 
 
 if __name__ == "__main__":

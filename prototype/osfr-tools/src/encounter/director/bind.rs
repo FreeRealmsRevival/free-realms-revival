@@ -461,8 +461,8 @@ impl EncounterEngine {
         if !joined {
             Self::guardian_links(run, None, out);
         }
-        // What the others already see: the door and the allies.
-        for &guid in &run.bind.shown {
+        // The door and the allies. A member who joins has them from run_goals, too.
+        for &guid in run.bind.shown.iter().filter(|_| !joined) {
             self.send_extra(run, guid, out);
         }
         if self.held_power_up.is_none() {
@@ -1695,8 +1695,8 @@ impl EncounterEngine {
                 }) {
                     out.replies.push(wire::hover(guid, interact.cursor));
                 }
-                // The light over a mark or a thing to use. It ends when the actor is removed.
-                if let Some(effect) = ally.overhead_effect_id {
+                // The light over a mark or a thing to use. It ends with its task, or when the actor is removed.
+                if let Some(effect) = ally.overhead_effect_id.filter(|_| !run.task_done(i)) {
                     out.replies.push(wire::attach(guid, wire::OVERHEAD_TAG, effect, 0));
                 }
                 if animation > 0 {
@@ -1733,6 +1733,13 @@ impl EncounterEngine {
                 if run.bind.shown.contains(&guid) {
                     out.replies.push(wire::clear_hover(guid));
                 }
+            }
+        }
+        for i in 0..def.roster.len() {
+            if def.resolved[&def.roster[i].kind].overhead_effect_id.is_some() && def.roster[i].side == Side::Ally
+                && run.task_done(i) && run.bind.unlit.insert(i) && run.bind.shown.contains(&def.guid(Some(i)))
+            {
+                out.replies.push(wire::detach(def.guid(Some(i)), wire::OVERHEAD_TAG));
             }
         }
         let wake: Vec<u64> = self.state.active.as_ref().map_or_else(Vec::new, |active| {
