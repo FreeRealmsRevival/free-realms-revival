@@ -36,12 +36,12 @@ pub fn zoom(size: Vec2) -> f32 {
     (size.min_element() / SHORT_SIDE).max(1.0)
 }
 
-pub const STICK_RADIUS: f32 = 56.0;
+pub const STICK_RADIUS: f32 = 45.0;
 
 impl Screen {
     pub fn stick_rest(&self) -> Disc {
         let [left, _, _, bottom] = self.insets;
-        Disc { center: Vec2::new(left + 100.0, self.size.y - bottom - 96.0), radius: STICK_RADIUS }
+        Disc { center: Vec2::new(left + 92.0, self.size.y - bottom - 88.0), radius: STICK_RADIUS }
     }
 
     pub fn jump(&self) -> Disc {

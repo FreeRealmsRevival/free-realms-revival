@@ -53,6 +53,8 @@ enum Card {
 pub struct Quests {
     /// The reminder shows no more than a name.
     folded: bool,
+    /// What it says, and for how many seconds it still says all of it.
+    said: (String, f32),
     book: Book,
     journal: Journal,
     signs: Signs,
@@ -222,7 +224,14 @@ impl Quests {
         let way = self.signs.target.map(|target| way(game, target.place));
         let wide = if ui.compact() { 200.0 } else { 240.0 };
         // All of it stands in the journal, which a tap opens.
-        let most = if ui.compact() { 3 } else { 5 };
+        /// (R) Long enough to read it.
+        const OPEN_S: f32 = 10.0;
+        if self.said.0 != line {
+            (self.said, self.folded) = ((line.clone(), OPEN_S), false);
+        }
+        self.said.1 -= game.dt;
+        self.folded |= self.said.1 < 0.0;
+        let most = if ui.compact() { 2 } else { 4 };
         let mut rows = ui.hud.wrap(Face::Body, TEXT, &line, wide - 2.0 * PAD - 12.0);
         if rows.len() > most {
             rows.truncate(most);
@@ -231,7 +240,7 @@ impl Quests {
         let line = rows.join("\n");
         let words = ui.measure(wide - 2.0 * PAD, &line);
         let high = 20.0 + words + if way.is_some() { 18.0 } else { 0.0 } + 2.0 * PAD;
-        let rect = ui.slot(Edge::Right, Vec2::new(wide, if self.folded { ROW - 8.0 } else { high }));
+        let rect = ui.slot(Edge::Right, Vec2::new(wide, if self.folded { high - words } else { high }));
         ui.hud.glass(rect, 0.62);
         // The corner folds it to its name, and that opens it again.
         let corner = Rect { min: Vec2::new(rect.max.x - ROW, rect.min.y), max: Vec2::new(rect.max.x, rect.min.y + (ROW - 8.0)) };
@@ -245,23 +254,23 @@ impl Quests {
                 }
             }
         });
-        self.folded ^= fold;
+        if fold {
+            (self.folded, self.said.1) = (!self.folded, OPEN_S);
+        }
         let tapped = !fold && ui.tapped(rect);
         let mut body = rect.shrink(PAD);
         let mut head = body.top(20.0);
         head.right(24.0);
         ui.line(head, Face::Bold, TEXT, GOLD, &name, 0.0);
-        if self.folded && !fold {
-            if tapped {
-                self.folded = false;
-            }
-            return;
+        if !self.folded {
+            ui.paragraph(body.top(words), WHITE, &line);
         }
-        ui.paragraph(body.top(words), WHITE, &line);
         if let Some(way) = way {
             ui.line(body, Face::Bold, 13.0, FAINT, &way, 0.0);
         }
-        if tapped {
+        if tapped && self.folded {
+            (self.folded, self.said.1) = (false, OPEN_S);
+        } else if tapped {
             let quest = match now {
                 Now::Quest(quest) => Some(quest.id),
                 Now::Next(_) => None,

@@ -45,8 +45,12 @@ pub struct Map {
     held: Option<Vec2>,
     /// The way to the goal: its places, and the goal it was asked for.
     path: Vec<Vec3>,
+    /// The lights along it, on the ground.
+    crumbs: Vec<Vec3>,
     goal: Option<Vec3>,
     wait: f32,
+    /// The way shows on the ground.
+    led: bool,
     /// "Get unstuck" was pressed once.
     unsure: bool,
 }
@@ -143,23 +147,52 @@ impl Map {
         ui.hud.clip = outside;
     }
 
-    /// Draw the way on the ground, the next forty metres of it.
-    fn trail(&self, game: &mut Game) {
-        const SHOWN: f32 = 40.0;
-        const WIDE: f32 = 0.35;
-        let (feet, eye) = (game.player.feet, game.view.eye);
-        let Some(from) = nearest(&self.path, feet) else { return };
-        let mut gone = 0.0;
-        for part in self.path[from..].windows(2) {
-            gone += part[0].distance(part[1]);
-            if gone > SHOWN {
-                break;
+    /// The way on the ground, as the original draws it: green lights that lie on the grass, brighter where a
+    /// wave runs along them to the goal (`breadcrumbs_green_st_pt_med_loop_w.xml`).
+    fn trail(&mut self, game: &mut Game, ui: &Ui) {
+        /// (R) Metres: how far ahead they show, and from one to the next.
+        const SHOWN: f32 = 45.0;
+        const STEP: f32 = 1.3;
+        /// (R) Half a light, and what one looks for ground above and under the way.
+        const HALF: f32 = 0.24;
+        const UP: f32 = 3.0;
+        if self.path.is_empty() {
+            return;
+        }
+        if self.crumbs.is_empty() {
+            let mut left = 0.0;
+            for part in self.path.windows(2) {
+                let long = part[0].distance(part[1]);
+                while left <= long && self.crumbs.len() < 400 {
+                    let at = part[0].lerp(part[1], left / long.max(1e-3));
+                    let floor = game.floor(at, UP).filter(|floor| (floor - at.y).abs() <= UP);
+                    self.crumbs.push(at.with_y(floor.unwrap_or(at.y) + 0.07));
+                    left += STEP;
+                }
+                left -= long;
             }
-            let up = Vec3::Y * 0.25;
-            let color = [1.0, 0.82, 0.25, 0.55 * (1.0 - gone / SHOWN)];
-            // Dashes, which show the way they lead.
-            let end = part[0].lerp(part[1], 0.6);
-            game.paint().line(eye, part[0] + up, end + up, WIDE, color);
+        }
+        let Some(from) = nearest(&self.crumbs, game.player.feet) else { return };
+        let (disc, glow) = (ui.picture(&Icon::file("circle_green.dds")), ui.picture(&Icon::file("glow_spikedot_half.dds")));
+        let (Some(disc), Some(glow)) = (disc, glow) else { return };
+        let (eye, time) = (game.view.eye, game.time);
+        // Not under the player's own feet.
+        let lights = || {
+            (1u8..).zip(self.crumbs[from..].iter().skip(1)).map_while(|(i, at)| {
+                let away = f32::from(i) * STEP;
+                let wave = ((away * 0.28 - time * 2.4).sin() * 0.5 + 0.5).powi(3);
+                (away < SHOWN).then(|| (*at, (1.0 - away / SHOWN).sqrt(), wave))
+            })
+        };
+        // All of one picture together: two draws.
+        for (at, shown, wave) in lights() {
+            let r = HALF * (1.0 + 0.25 * wave);
+            let corners = [Vec3::new(r, 0.0, -r), Vec3::new(r, 0.0, r), Vec3::new(-r, 0.0, -r), Vec3::new(-r, 0.0, r)];
+            game.paint().quad(corners.map(|corner| at + corner), [1.0, 1.0, 1.0, 0.85 * shown], Some(disc.clone()));
+        }
+        for (at, shown, wave) in lights() {
+            let color = [0.62, 0.90, 0.16, shown * (0.25 + 0.75 * wave)];
+            game.paint().board(eye, at + Vec3::Y * 0.12, 4.0 * HALF, color, glow.clone());
         }
     }
 
@@ -354,6 +387,7 @@ impl Feature for Map {
             game.open(ATLAS);
         } else if let Some(path) = map::path(packet) {
             self.path = path.into_iter().map(Vec3::from).collect();
+            self.crumbs.clear();
         }
     }
 
@@ -385,7 +419,7 @@ impl Feature for Map {
             self.path.clear();
             (self.goal, self.wait) = (goal, 0.0);
         }
-        game.desk.ahead = None;
+        (game.desk.ahead, self.led) = (None, false);
         let Some(goal) = goal else { return };
         let away = goal.distance(game.player.feet);
         if self.wait <= 0.0 && away > 8.0 && away < map::PATH_REACH - 5.0 {
@@ -398,13 +432,16 @@ impl Feature for Map {
         }
         game.desk.ahead = next(&self.path, game.player.feet);
         if game.desk.mode() == Mode::Walk {
-            self.trail(game);
+            self.led = true;
         }
     }
 
     fn hud(&mut self, game: &mut Game, ui: &mut Ui) {
         /// (R) On a lower screen the goals of a battle have no room under this map.
         const LOW: f32 = 360.0;
+        if self.led {
+            self.trail(game, ui);
+        }
         let room = !game.desk.goals || ui.safe().size().y >= LOW;
         if game.desk.mode() == Mode::Walk && room && !self.tiles.is_empty() {
             self.small(game, ui);

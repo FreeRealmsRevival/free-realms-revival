@@ -426,8 +426,16 @@ impl Hud {
     pub fn controls(&mut self, screen: &Screen, input: &Input, act: &Act) {
         let rest = screen.stick_rest();
         let (center, offset) = input.stick().unwrap_or((rest.center, Vec2::ZERO));
-        self.knob(Disc { center, radius: STICK_RADIUS }, ROUND);
-        self.knob(Disc { center: center + offset, radius: 25.0 }, [0.55, 0.76, 0.98, 0.65]);
+        let (ground, thumb) = (Disc { center, radius: STICK_RADIUS }, Disc { center: center + offset, radius: 21.0 });
+        if input.stick().is_some() {
+            self.knob(ground, ROUND);
+            self.knob(thumb, [0.55, 0.76, 0.98, 0.65]);
+        } else {
+            // No more than where to put the thumb.
+            self.disc(ground, [0.04, 0.13, 0.28, 0.16], 0.0);
+            self.disc(ground, [0.82, 0.91, 1.0, 0.34], 2.0);
+            self.disc(thumb, [0.82, 0.91, 1.0, 0.24], 0.0);
+        }
         if input.buttons() {
             self.button(screen.jump(), "JUMP");
             self.act(screen.act(), act);

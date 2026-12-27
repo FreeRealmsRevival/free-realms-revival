@@ -198,6 +198,17 @@ fn deed(cursor: Option<u8>, name: &str) -> (&'static str, &'static str) {
     }
 }
 
+/// Of the one the player tapped and the one they stand beside, both with how far they are, whom the button is about.
+fn pick(chosen: Option<(u64, f32)>, near: Option<(u64, f32)>) -> Option<u64> {
+    let who = match (chosen, near) {
+        // (R) Two steps away from the chosen one, and at somebody else.
+        (Some((_, from)), Some((_, other))) if from > 4.0 && other < from * 0.6 => near,
+        (Some((_, from)), None) if from > 2.0 * REACH => None,
+        _ => chosen.or(near),
+    };
+    who.map(|(guid, _)| guid)
+}
+
 impl Talk {
     /// Whom the action button is about: the one the player tapped, unless they went on to somebody else.
     fn meant(&self, game: &Game) -> Option<u64> {
@@ -208,13 +219,8 @@ impl Talk {
         let walks = game.desk.mode() == Mode::Walk && !game.desk.goals;
         let near = if walks { beside(game, self.held).first().map(|(_, guid)| *guid) } else { None };
         let chosen = game.desk.selected.filter(|guid| game.person(*guid).is_some_and(|person| person.actor.interactable));
-        let Some(from) = chosen.and_then(away) else { return near };
-        match near.and_then(away) {
-            // (R) Two steps away from the chosen one, and at somebody else.
-            Some(other) if from > 4.0 && other < from * 0.6 => near,
-            None if from > 2.0 * REACH => None,
-            _ => chosen,
-        }
+        let with = |guid: Option<u64>| guid.and_then(|guid| Some((guid, away(guid)?)));
+        pick(with(chosen), with(near))
     }
 
     /// The next one of several who stand together.
@@ -568,6 +574,21 @@ fn dialogue(dialogue: &Dialogue, name: &str, undrawn: impl Fn(&Choice) -> bool) 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn somebody_tapped_long_ago_does_not_keep_the_button_from_who_is_near() {
+        // Tapped, then walked on to another one: that one gets it. Alone, far away: nobody.
+        assert_eq!(pick(Some((1, 60.0)), Some((2, 4.0))), Some(2));
+        assert_eq!(pick(Some((1, 60.0)), None), None);
+        // Tapped among others who stand together, or a little out of reach.
+        assert_eq!(pick(Some((1, 3.0)), Some((2, 1.0))), Some(1));
+        assert_eq!(pick(Some((1, 14.0)), None), Some(1));
+        assert_eq!(pick(None, Some((2, 4.0))), Some(2));
+        // Two at the same distance: the one ahead, and who has it keeps it.
+        let (ahead, side) = (Vec2::X, Vec2::new(0.0, 3.0));
+        assert!(rank(Vec2::new(3.0, 0.0), ahead, true, false) < rank(side, ahead, true, false));
+        assert!(rank(Vec2::new(2.6, 1.5), ahead, true, true) < rank(Vec2::new(3.0, 0.0), ahead, true, false));
+    }
 
     #[test]
     fn every_row_is_picked_with_the_servers_number() {
