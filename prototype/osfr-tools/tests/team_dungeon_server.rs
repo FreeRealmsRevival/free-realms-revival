@@ -105,10 +105,7 @@ fn five_come_in_before_the_leader_has_loaded_and_the_sixth_is_told_it_is_full() 
     let last = PLAYERS[5];
     rig.take(5);
     rig.answers(last, yes(last));
-    let words = b"This battle is full: 5 of 5 players.";
-    rig.until("the refusal", |rig| {
-        rig.inbox[5].iter().any(|m| m.windows(words.len()).any(|part| part == words))
-    });
+    rig.reads(last, "This battle is full: 5 of 5 players.");
     assert!(!loaded(&rig, A), "the leader is the last to load");
     rig.ready(A);
     rig.pump(Duration::from_millis(400));
@@ -130,6 +127,12 @@ fn answers_before_while_and_after_the_leader_loads_lead_into_one_dungeon() {
     rig.ready(C);
     joins(&mut rig, D, run);
     rig.pump(Duration::from_millis(400));
+    // B loaded first, and what B hits is the enemy the leader sees.
+    let wheel = rig.host(|s| s.test_arena(A)).unwrap().1.enemies()[0].guid;
+    rig.take(0);
+    rig.land(B, wheel);
+    let seen = |m: &Vec<u8>| group_battle_rig::is_sub(m, 35, 5) && m.windows(8).any(|w| w == wheel.to_le_bytes());
+    rig.until("the enemy's health at the leader's", |rig| rig.inbox[0].iter().any(seen));
     assert_eq!(members(&rig, run), Some(BTreeSet::from([A, B, C, D])));
     assert_eq!(rig.host(|s| s.test_arena_count()), 1);
 }
@@ -154,8 +157,7 @@ fn a_leader_lost_before_anybody_answered_takes_nobody_into_a_dungeon_alone() {
     rig.disconnect(A);
     rig.take(1);
     rig.answers(B, yes(B));
-    let words = b"The player who invited you has left the battle";
-    rig.until("the reason", |rig| rig.inbox[1].iter().any(|m| m.windows(words.len()).any(|part| part == words)));
+    rig.reads(B, "The player who invited you has left the battle");
     rig.pump(Duration::from_millis(600));
     assert_eq!(zone(&rig, B), 0);
     assert_eq!(rig.host(|s| s.test_arena_count()), 0);

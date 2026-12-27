@@ -501,6 +501,15 @@ impl Rig {
         self.host(move |s| s.test_location(guid).unwrap().1)
     }
 
+    /// Wait until `guid` was sent a message with these words, then empty that inbox.
+    pub fn reads(&mut self, guid: u64, words: &str) {
+        let seat = Self::seat(guid);
+        self.until(words, |rig| {
+            rig.inbox[seat].iter().any(|m| m.windows(words.len()).any(|part| part == words.as_bytes()))
+        });
+        self.take(seat);
+    }
+
     /// `guid` hits `target` with the basic attack: 36/10, bar 1, slot 0, an entity target.
     pub fn hit(&mut self, guid: u64, target: u64) {
         let request = bot::ability_request(0, target);
