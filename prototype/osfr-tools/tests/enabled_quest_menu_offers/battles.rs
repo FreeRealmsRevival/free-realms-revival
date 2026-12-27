@@ -8,7 +8,7 @@ use std::sync::LazyLock;
 #[path = "claw.rs"]
 mod claw;
 #[path = "world_hunts.rs"]
-mod world_hunts;
+pub(super) mod world_hunts;
 
 static DOORS: LazyLock<Table> = LazyLock::new(|| Table::load(&content_dir()).unwrap().unwrap());
 static FIGHTS: LazyLock<Vec<Fight>> = LazyLock::new(|| director::load_dir(&content_dir()).unwrap());

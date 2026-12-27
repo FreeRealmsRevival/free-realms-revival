@@ -57,7 +57,7 @@ fn sunstone_world_hunts_count_only_ordered_kills_and_pay_once_across_relogin() {
     });
 }
 
-pub(super) fn drops_samples(id: u32) -> bool {
+pub(crate) fn drops_samples(id: u32) -> bool {
     matches!(id, SKULLZ_GEAR | SCRAP)
 }
 
@@ -102,7 +102,7 @@ fn sites(kind: u32) -> (Vec<u64>, u64) {
 
 impl Client {
     /// Kill the tribe that carries the sample until the goal is full. A kill gives one or none.
-    pub(super) fn hunt_samples(&mut self, quest: &RawQuest, i: usize) {
+    pub(crate) fn hunt_samples(&mut self, quest: &RawQuest, i: usize) {
         let id = quest.id;
         let goal = &quest.objectives[i];
         let (kind, certain) = match goal["item_id"].as_u64().unwrap() {

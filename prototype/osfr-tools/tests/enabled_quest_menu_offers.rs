@@ -1222,7 +1222,7 @@ fn play_route(
             client.pelt_snowmen(quest, i);
             continue;
         }
-        if world_hunts::drops_samples(id) && objective["kind"] == "collect_item" {
+        if battles::world_hunts::drops_samples(id) && objective["kind"] == "collect_item" {
             client.hunt_samples(quest, i);
             continue;
         }
