@@ -5511,76 +5511,6 @@
       ]
     },
     {
-      "guid": 100003200057,
-      "definition_id": 1414010,
-      "model_id": 4201,
-      "name_id": 5101588,
-      "name": "Gloamling",
-      "texture_alias": "",
-      "position": [
-        -905,
-        -30.7,
-        -1075
-      ],
-      "heading": 4.5,
-      "max_health": 120,
-      "damage": 4,
-      "boss": false,
-      "level": 4,
-      "quest_ids": [
-        3958734
-      ],
-      "respawn_seconds": 45,
-      "aggro_range": 6.0,
-      "leash_radius": 12.0,
-      "attacks_in_overworld": true,
-      "source": [
-        {
-          "kind": "client",
-          "evidence": "Global.Text 5101541, 5101588."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) Spots, number and fighting values are chosen after the Corrupted Wolves."
-        }
-      ]
-    },
-    {
-      "guid": 100003200058,
-      "definition_id": 1414010,
-      "model_id": 4201,
-      "name_id": 5101588,
-      "name": "Gloamling",
-      "texture_alias": "",
-      "position": [
-        -898,
-        -32.1,
-        -1087
-      ],
-      "heading": 5.4,
-      "max_health": 120,
-      "damage": 4,
-      "boss": false,
-      "level": 4,
-      "quest_ids": [
-        3958734
-      ],
-      "respawn_seconds": 45,
-      "aggro_range": 6.0,
-      "leash_radius": 12.0,
-      "attacks_in_overworld": true,
-      "source": [
-        {
-          "kind": "client",
-          "evidence": "Global.Text 5101541, 5101588."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) Spots, number and fighting values are chosen after the Corrupted Wolves."
-        }
-      ]
-    },
-    {
       "guid": 9500000991,
       "definition_id": 1414201,
       "model_id": 4465,
@@ -5799,6 +5729,146 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) The second of each, level 6 and the fighting values are chosen."
+        }
+      ]
+    },
+    {
+      "guid": 100003200062,
+      "definition_id": 1414011,
+      "model_id": 945,
+      "name_id": 5101517,
+      "name": "Ghost Ninja",
+      "texture_alias": "",
+      "position": [
+        -980,
+        -39.9,
+        -1138
+      ],
+      "heading": 0.9,
+      "max_health": 120,
+      "damage": 4,
+      "boss": false,
+      "level": 4,
+      "quest_ids": [
+        3958733
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100980, 5101517."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) A small group for this quest alone, on the empty beach west of the dojo: the ghosts that haunt it for everybody are level 9 and stay so. Spots, number and fighting values are chosen after the Gloamlings of the next quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200063,
+      "definition_id": 1414011,
+      "model_id": 945,
+      "name_id": 5101517,
+      "name": "Ghost Ninja",
+      "texture_alias": "",
+      "position": [
+        -974,
+        -41.2,
+        -1126
+      ],
+      "heading": 1.9,
+      "max_health": 120,
+      "damage": 4,
+      "boss": false,
+      "level": 4,
+      "quest_ids": [
+        3958733
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100980, 5101517."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) A small group for this quest alone, on the empty beach west of the dojo: the ghosts that haunt it for everybody are level 9 and stay so. Spots, number and fighting values are chosen after the Gloamlings of the next quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200064,
+      "definition_id": 1414011,
+      "model_id": 945,
+      "name_id": 5101517,
+      "name": "Ghost Ninja",
+      "texture_alias": "",
+      "position": [
+        -968,
+        -42.7,
+        -1138
+      ],
+      "heading": 2.9,
+      "max_health": 120,
+      "damage": 4,
+      "boss": false,
+      "level": 4,
+      "quest_ids": [
+        3958733
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100980, 5101517."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) A small group for this quest alone, on the empty beach west of the dojo: the ghosts that haunt it for everybody are level 9 and stay so. Spots, number and fighting values are chosen after the Gloamlings of the next quest."
+        }
+      ]
+    },
+    {
+      "guid": 100003200065,
+      "definition_id": 1414011,
+      "model_id": 945,
+      "name_id": 5101517,
+      "name": "Ghost Ninja",
+      "texture_alias": "",
+      "position": [
+        -980,
+        -39.2,
+        -1120
+      ],
+      "heading": 3.9,
+      "max_health": 120,
+      "damage": 4,
+      "boss": false,
+      "level": 4,
+      "quest_ids": [
+        3958733
+      ],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100980, 5101517."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) A small group for this quest alone, on the empty beach west of the dojo: the ghosts that haunt it for everybody are level 9 and stay so. Spots, number and fighting values are chosen after the Gloamlings of the next quest."
         }
       ]
     }

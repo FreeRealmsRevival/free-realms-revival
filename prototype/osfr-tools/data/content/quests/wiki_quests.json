@@ -50790,6 +50790,7 @@
           "id": 1,
           "text_string_id": 5100980,
           "kinds": [
+            1414011,
             930021,
             4218,
             4228
@@ -50802,7 +50803,7 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) The ghosts that already roam the dojo carry definition 930021."
+              "evidence": "(R) Kind 1414011 is the own group of this quest; the ghosts that roam the dojo for everybody (930021, level 9) count too."
             }
           ]
         },

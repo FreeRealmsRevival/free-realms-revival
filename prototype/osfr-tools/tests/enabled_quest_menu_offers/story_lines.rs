@@ -44,7 +44,7 @@ pub(super) const ROUTES: &[(u32, &[u32])] = &[
     (3_958_728, &[CRAY]),
     (3_958_731, &[14137]),
     (3_958_732, &[14138]),
-    (3_958_733, &[GHOST]),
+    (3_958_733, &[1_414_011]),
     (3_958_734, &[1_414_010]),
     (3_958_735, &[14139]),
     (3_958_736, &[14140]),
@@ -57,12 +57,11 @@ pub(super) const ROUTES: &[(u32, &[u32])] = &[
 /// Enemies that open a fight of their own where they stand: the quest-gated ones of the invaded
 /// Glade, the unmasked one of Seaside, the ninjawugs, and the camps two lines hunt.
 pub(super) const PACKS: &[u32] = &[1_414_001, 1_414_002, 1_414_003, 1_414_004, 1_414_005, 1_414_006,
-    1_414_007, 1_414_008, 1_414_009, 1_414_010, 1_414_201, 1_414_202, 1_414_203,
-    CRAY, GHOST, FLOREN];
+    1_414_007, 1_414_008, 1_414_009, 1_414_010, 1_414_011, 1_414_201, 1_414_202, 1_414_203,
+    CRAY, FLOREN];
 const SEASIDE: std::ops::RangeInclusive<u32> = 3_958_727..=3_958_737;
 const WUGACHUG: std::ops::RangeInclusive<u32> = 3_958_738..=3_958_749;
 const CRAY: u32 = 930_008;
-const GHOST: u32 = 930_021;
 const FLOREN: u32 = 930_058;
 pub(super) const HUNTER: u32 = 930_017;
 pub(super) const THUG: u32 = 1_307_660;

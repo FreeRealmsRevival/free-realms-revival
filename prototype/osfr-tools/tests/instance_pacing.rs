@@ -324,7 +324,7 @@ fn every_combat_job_wins_the_fights_of_the_two_story_lines_at_their_level() {
     abilities.load_job_abilities(&content().join("job_abilities.json")).unwrap();
     let pack = |kind: u32, level: u32| 50_000_000 + kind * 32 + level;
     let mut bad = Vec::new();
-    for (id, level) in [(pack(930038, 3), 3), (pack(930008, 5), 3), (14137, 3), (pack(930021, 4), 3), (pack(1414010, 4), 4),
+    for (id, level) in [(pack(930038, 3), 3), (pack(930008, 5), 3), (14137, 3), (pack(1414011, 4), 3), (pack(1414010, 4), 4),
         (14139, 4), (14140, 5), (14029, 10), (14141, 10), (pack(930058, 5), 10), (14037, 10),
         (pack(1414201, 6), 10), (pack(1414202, 6), 10), (pack(1414203, 6), 10), (14142, 10), (14143, 10)]
     {

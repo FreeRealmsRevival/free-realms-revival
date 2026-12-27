@@ -1349,7 +1349,7 @@
     {
       "id": "ghost-ninja-w58-stealthy-despoiler-l9-enemy",
       "definition": "w58_stealthy_despoiler_l9_enemy",
-      "level": 4,
+      "level": 9,
       "respawn_seconds": 90,
       "aggro_range": 8.0,
       "leash_radius": 12.0,
@@ -1378,7 +1378,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Stats and kill-credit definition id come from enemies.json w58_stealthy_despoiler_l9_enemy; level 4 is ours: no text, wiki or recording gives the ghosts a level, and they stand between the level 3 and level 5 battles of the Seaside line (quest 3958733); respawn 90 s, aggro 8 m and leash 12 m are local balance, no 2014 overworld spawn table was recovered."
+          "evidence": "(R) Stats and kill-credit definition id come from enemies.json w58_stealthy_despoiler_l9_enemy; level 9 is that definition; respawn 90 s, aggro 8 m and leash 12 m are local balance, no 2014 overworld spawn table was recovered."
         },
         {
           "kind": "reconstructed",
@@ -1390,7 +1390,7 @@
     {
       "id": "ghost-ninja-striker-w58-stealthy-despoiler-l9-enemy",
       "definition": "w58_stealthy_despoiler_l9_enemy",
-      "level": 4,
+      "level": 9,
       "respawn_seconds": 90,
       "aggro_range": 8.0,
       "leash_radius": 12.0,
@@ -1412,7 +1412,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Stats and kill-credit definition id come from enemies.json w58_stealthy_despoiler_l9_enemy; level 4 is ours: no text, wiki or recording gives the ghosts a level, and they stand between the level 3 and level 5 battles of the Seaside line (quest 3958733); respawn 90 s, aggro 8 m and leash 12 m are local balance, no 2014 overworld spawn table was recovered."
+          "evidence": "(R) Stats and kill-credit definition id come from enemies.json w58_stealthy_despoiler_l9_enemy; level 9 is that definition; respawn 90 s, aggro 8 m and leash 12 m are local balance, no 2014 overworld spawn table was recovered."
         },
         {
           "kind": "reconstructed",
