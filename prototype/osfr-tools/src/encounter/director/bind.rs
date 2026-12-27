@@ -42,6 +42,10 @@ const PROTECTION_TAG: i32 = 6;
 /// Rows the client's Goals panel shows at once; it scrolls from the seventh on, and each change
 /// puts it back at the top.
 const PANEL_ROWS: usize = 6;
+/// (R) How long the Goals panel stays empty before it is drawn again. The client reports the
+/// emptied list to its own script a moment after 47/5; a panel drawn before that is cleared by
+/// the report (`BaseClient_ObjectiveHelper_OnDataUpdate`) and stays away (real client, 12-27).
+const PANEL_REDRAW_MS: u64 = 1_000;
 /// (R) What the client's window counts down for a player whose team has no lives left.
 pub(super) const NO_LIVES_S: u32 = 600;
 
@@ -215,13 +219,12 @@ const EXIT_MARKER_DELAY_MS: u64 = 1_450;
 
 /// The Goals panel emptied and filled again with the goals still open, so that the current one is
 /// never below the edge; `None` when none is open. Clearing also ends the panel's updates, and
-/// only `ObjectiveWindow:ObjectiveListPopulate` draws the rows and starts them again (the order
-/// the client's own scripts use). The card's list and the score keep every goal.
+/// only `ObjectiveWindow:ObjectiveListPopulate` draws the rows and starts them again: `tell` sends
+/// it `PANEL_REDRAW_MS` later. The card's list and the score keep every goal.
 fn goal_panel_afresh(run: &Run) -> Option<(BTreeSet<usize>, Vec<Vec<u8>>)> {
     let open: BTreeSet<usize> = (0..run.goals.len())
         .filter(|&i| run.def.objectives[i].text_id > 0 && run.goals[i].state == GoalState::Active)
         .collect();
-    let draw = crate::base_ui::execute_script("ObjectiveWindow.ObjectiveListPopulate", &[]).ok()?;
     let mut packets = crate::minigame::goal_panel_clear_packets();
     for &i in &open {
         let (row, goal) = (&run.def.objectives[i], &run.goals[i]);
@@ -229,7 +232,6 @@ fn goal_panel_afresh(run: &Run) -> Option<(BTreeSet<usize>, Vec<Vec<u8>>)> {
         let [count, _] = card::goal_counted(row.text_id, goal.done as i32);
         packets.extend([line, count]);
     }
-    packets.push(draw);
     (!open.is_empty()).then_some((open, packets))
 }
 
@@ -529,10 +531,8 @@ impl EncounterEngine {
         if run.legacy {
             return false;
         }
-        let mut rows = 0;
         for (row, goal) in run.def.objectives.iter().zip(&run.goals) {
             if row.text_id > 0 && goal.state != GoalState::Waiting {
-                rows += 1;
                 let opened = card::goal_row(row.text_id, row.bonus, goal.of as i32);
                 out.replies.extend(card::goal_opened(&opened));
                 out.replies
@@ -542,14 +542,16 @@ impl EncounterEngine {
                 }
             }
         }
-        if rows > PANEL_ROWS && let Some((_, packets)) = goal_panel_afresh(run) {
-            out.replies.extend(packets);
-        }
         for guid in &run.bind.shown {
             self.send_extra(run, *guid, out);
         }
         Self::guardian_links(run, None, out);
         true
+    }
+
+    /// A reload put every goal's row back into the panel; the next step starts a full one over.
+    pub(in crate::encounter) fn panel_reloaded(&mut self) {
+        self.fight_state.seen.panel.clone_from(&self.fight_state.seen.opened);
     }
 
     fn guardian_links(run: &Run, appeared: Option<&[u64]>, out: &mut EncounterOutcome) {
@@ -1990,7 +1992,12 @@ impl EncounterEngine {
             && let Some((open, packets)) = goal_panel_afresh(run)
         {
             seen.panel = open;
+            seen.draw_panel_at = Some(run.now + PANEL_REDRAW_MS);
             out.replies.extend(packets);
+        } else if seen.draw_panel_at.is_some_and(|at| run.now >= at) {
+            seen.draw_panel_at = None;
+            let draw = crate::base_ui::execute_script("ObjectiveWindow.ObjectiveListPopulate", &[]);
+            out.replies.extend(draw.ok());
         }
         // The trophy appears with Goal Complete, not the results card. Replaying
         // a finished HUD row on join or restore must not award a clear.

@@ -1399,6 +1399,8 @@ impl EncounterEngine {
         } else if fighting && self.run.run.is_none() {
             // A relog (or any reload) into a running fight whose run is not in memory.
             self.run_resume(now_ms, &mut out);
+        } else if directed {
+            self.panel_reloaded();
         }
         self.enemies_spawned(&guids, now_ms, &mut out);
         self.present_results(now_ms, &mut out);
