@@ -57,7 +57,7 @@ python3 packs/tools/build.py
 
 This paints the first six packs of the list and the Bare Hill's ground into `packs/build`, compares each file with `packs/SHA256SUMS`, and makes one
 `.zip` per pack for a release. It takes two to three minutes and up to 7 GB of memory. The list was made
-with Python 3.14.2, numpy 2.4.2, scipy 1.17.0 and Pillow 12.1.1 on an Apple processor. If files differ, the
+with Python 3.14.2, numpy 2.4.2, scipy 1.17.0 and Pillow 13.0.0 on an Apple processor. If files differ, the
 program names them and any version that is not the one above, and zips nothing.
 
 **Another kind of computer paints other pictures.** On a Windows PC with the same versions 38 of the 252 files differed (tried
