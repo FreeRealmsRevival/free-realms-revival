@@ -43,7 +43,11 @@ impl Held {
         self.public = outcome
             .replies
             .iter()
-            .filter(|reply| combat && reply.get(7..).is_some_and(public_reply))
+            .filter(|reply| combat && reply.get(7..).is_some_and(|inner| {
+                public_reply(inner) || actor_look(inner).is_some_and(|actor| {
+                    arena.run().is_some_and(|run| run.definition().is_actor(actor))
+                })
+            }))
             .cloned()
             .collect();
     }
@@ -82,14 +86,14 @@ impl Held {
 
 /// An enemy-side packet every member's client needs, and no packet about the acting player
 /// (the arena names the player's own actor 1, which is a different character on each client):
-/// enemy health, spawn, removal, effects, motion, animation and the boss bar, and the objective
-/// count. Window dressing for one member (damage popups, results, wheel) is not.
+/// enemy health, spawn, removal, effects, motion, animation and the boss bar, what an actor says,
+/// an enemy that gives up (35/28, and 35/11 for its map dot), and the objective count. Window dressing for one member (damage popups, results, wheel) is not.
 fn public_reply(inner: &[u8]) -> bool {
     let (offset, listed) = match inner.get(..4) {
         Some([125, 0, ..]) => (2, true),
         Some([35, 0, 3, 0]) => (6, true),
-        Some([35, 0, 12, 0]) => (8, true), // after the i32 count
-        Some([35, 0, 2 | 5 | 8 | 16, 0] | [32, 0, 9, 0]) => (4, true),
+        Some([35, 0, 11 | 12, 0]) => (8, true), // after the i32 count
+        Some([35, 0, 2 | 5 | 8 | 16 | 28, 0] | [32, 0, 9, 0] | [15, 0, 4, 0]) => (4, true),
         Some([45, 0, 1 | 2, _]) => return true,
         _ => (0, false),
     };
@@ -100,6 +104,18 @@ fn public_reply(inner: &[u8]) -> bool {
             .map(u64::from_le_bytes)
             .is_some_and(|actor| actor != 1 && !is_pickup_guid(actor)
                 && !osfr_tools::gameplay::Gameplay::personal_quest_actor(actor))
+}
+
+/// Whose look a packet changes: map dot (35/10), state bits (20), speed (23), attached effect
+/// (41, 42). A member's hit that wakes a ring or stuns a guard changes it for the group; the same
+/// packets about a player or their own pickup do not, so the run must own the actor.
+fn actor_look(inner: &[u8]) -> Option<u64> {
+    let at = match inner.get(..4)? {
+        [35, 0, 10, 0] => 8, // after the i32 count
+        [35, 0, 20 | 23 | 41 | 42, 0] => 4,
+        _ => return None,
+    };
+    Some(u64::from_le_bytes(inner.get(at..at + 8)?.try_into().ok()?))
 }
 
 /// A member's own hit feedback is private. A wolf biting a shared NPC is not.
@@ -505,6 +521,26 @@ mod public_reply_tests {
         let step = osfr_tools::world_events::piece_052::movement_packet;
         assert!(!public_reply(&step(acade, [0.; 3], [0., 0., 1.])));
         assert!(public_reply(&step(0x4f50_454e_0000_0007, [0.; 3], [0., 0., 1.])));
+    }
+
+    /// Ten bots freed Lukov on a real server: only the one with the last hit heard him.
+    #[test]
+    fn last_words_and_giving_up_reach_the_whole_group() {
+        let enemy = 0x4f50_454e_0000_0007;
+        for (head, pad) in [([15, 0, 4, 0], 0), ([35, 0, 28, 0], 0), ([35, 0, 11, 0], 4)] {
+            assert!(public_reply(&packet(head, pad, enemy)), "enemy {head:?}");
+            assert!(!public_reply(&packet(head, pad, 1)), "the acting player {head:?}");
+        }
+    }
+
+    #[test]
+    fn a_look_names_its_actor_and_other_packets_none() {
+        let ring = 0x4647_0000_0000_0007;
+        for (sub, pad) in [(10, 4), (20, 0), (23, 0), (41, 0), (42, 0)] {
+            assert_eq!(actor_look(&packet([35, 0, sub, 0], pad, ring)), Some(ring), "35/{sub}");
+        }
+        assert_eq!(actor_look(&packet([32, 0, 7, 0], 0, ring)), None);
+        assert_eq!(actor_look(&[35, 0, 41, 0, 1]), None, "too short");
     }
 
     #[test]

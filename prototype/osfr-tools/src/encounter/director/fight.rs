@@ -1316,6 +1316,20 @@ impl Fight {
         !self.place.open_world
     }
 
+    /// Its `died` rule makes this actor give up (`yield`): beaten, it still stands there and may speak.
+    pub(super) fn gives_up(&self, index: usize) -> bool {
+        let slot = &self.roster[index];
+        let own = self.actors.get(&slot.key).and_then(|row| row.behaviour.as_ref());
+        own.or_else(|| self.resolved.get(&slot.kind)?.behaviour.as_ref())
+            .and_then(|b| b.get("rules")?.as_array())
+            .is_some_and(|rules| rules.iter().any(|rule| {
+                rule["when"].get("died").is_some()
+                    && rule["do"].as_array().is_some_and(|acts| {
+                        acts.iter().any(|act| act == "yield" || act.get("yield").is_some())
+                    })
+            }))
+    }
+
     pub fn knockouts(&self) -> u32 {
         self.rules.knockouts.unwrap_or(match self.kind {
             Kind::Battle => BATTLE_KNOCKOUTS,
@@ -1349,6 +1363,11 @@ impl Fight {
     /// of every authored guid (the loader checks) and of the pickup range.
     pub fn guid(&self, index: Option<usize>) -> u64 {
         0x4647_0000_0000_0000 | (u64::from(self.id) << 8) | index.map_or(0, |i| i as u64 + 1)
+    }
+
+    /// One of this fight's own: its exit door or somebody on its roster.
+    pub fn is_actor(&self, guid: u64) -> bool {
+        guid.checked_sub(self.guid(None)).is_some_and(|i| i <= self.roster.len() as u64)
     }
 
     pub fn exit_spot(&self) -> [f32; 3] {

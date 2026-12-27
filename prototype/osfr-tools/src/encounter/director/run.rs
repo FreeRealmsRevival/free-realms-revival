@@ -1190,6 +1190,8 @@ impl Run {
                                     Life::Alive => true,
                                     Life::Used => says || retire,
                                     Life::Gone => says,
+                                    // Beaten, but it gave up and still stands there.
+                                    Life::Dead => says && self.def.gives_up(i),
                                     _ => false,
                                 };
                                 if !can_act || !slot.tags.contains(&tag) {
