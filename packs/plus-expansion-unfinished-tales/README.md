@@ -10,6 +10,7 @@ is off until somebody turns it on, and nothing in the original changes. Every qu
 | 3 The Snow That Melts | "Key to the City" (Mayor Crystalline) | Snowhill | 8 and up | 4120301 to 4120304 | The King of Slush |
 | 4 Come Back Later | "Dead Ends" (Iliya, Blackspore) | Blackspore, the Isle of Tears, Stillwater | 13 and up | 4120401 to 4120405 | Bring Iliya |
 | 5 Wake Up, Dorn | "Saving a Friend" (Dorn) and "Feel Better Flowers" (Edvard) | Sunstone Valley, Shrouded Glade | 14 and up | 4120501 to 4120505 | The Dream That Won't End |
+| 6 The Dojo Opens | "Ninja: Restoring Honor" (Ty) and "Defeat the Kraken" (Kai) | Seaside, Lakeshore, the Pixie Nursery | 16 and up | 4120601 to 4120604 | Lights Out |
 | 7 The Other Half | "Chapter 1: The Queen's Last Hope" (Darkthorne) | Sanctuary, the Memorial Caverns, Briarwood | 18 and up | 4120701 to 4120708 | Something's Eating the Roots; Where the Roots Meet |
 
 Each tale stands alone and can be finished alone. Answers change words, never the way. The head of each `source/tale*.py` says

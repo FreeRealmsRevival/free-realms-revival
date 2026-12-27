@@ -1,0 +1,667 @@
+{
+ "schema_version": 1,
+ "id": 3530601,
+ "kind": "battle",
+ "title_id": 7489813,
+ "description_id": 7489814,
+ "icon_id": 9555,
+ "difficulty": 5,
+ "entry": {
+  "min_combat_level": 16,
+  "quest_ids": [
+   4120604
+  ],
+  "starter": {
+   "definition": "mari",
+   "at": [
+    -1058,
+    16.0,
+    -1167
+   ],
+   "roam": 0
+  }
+ },
+ "place": {
+  "zone": 1248,
+  "arena": "ss_random_encounter_01",
+  "arrive": [
+   139.16,
+   0.29,
+   143.9
+  ],
+  "exit_door": [
+   143.29,
+   0.49,
+   156.34
+  ]
+ },
+ "rules": {
+  "knockouts": 10,
+  "group_max": 4,
+  "time_limit_s": 0,
+  "retry": true,
+  "score": {
+   "per_enemy": 300,
+   "per_knockout_left": 25000,
+   "knockout_penalty": 5000,
+   "quick_value": 100000,
+   "quick_loss_per_s": 500
+  },
+  "alone_damage_percent": 60
+ },
+ "kinds": {
+  "mari": {
+   "definition_id": 3530620,
+   "name": "Mari Duskblade",
+   "name_id": 7482406,
+   "model_id": 354,
+   "rank": "dungeon_boss",
+   "boss": true,
+   "max_health": 75000,
+   "tags": [
+    "mari_stands"
+   ],
+   "behaviour": {
+    "notice": 60,
+    "chase_limit": 90,
+    "move_speed": 5.0,
+    "stance": {
+     "move": "chase",
+     "attack": "melee"
+    },
+    "rules": [
+     {
+      "id": "wither",
+      "when": {
+       "every": {
+        "ms": 12000,
+        "first_ms": 9000
+       }
+      },
+      "if": [
+       {
+        "target_within": 9
+       }
+      ],
+      "do": [
+       {
+        "telegraph": {
+         "say": {
+          "text_id": 7489800,
+          "how": "red"
+         },
+         "ms": 2000,
+         "attack": "tales_wither"
+        }
+       }
+      ]
+     },
+     {
+      "id": "ask",
+      "when": {
+       "health_below": {
+        "pct": 66
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7489801,
+         "how": "bubble"
+        }
+       },
+       {
+        "signal": {
+         "name": "ask"
+        }
+       }
+      ]
+     },
+     {
+      "id": "ask_again",
+      "when": {
+       "health_below": {
+        "pct": 33
+       }
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7489802,
+         "how": "bubble"
+        }
+       },
+       {
+        "signal": {
+         "name": "ask"
+        }
+       }
+      ]
+     },
+     {
+      "id": "over",
+      "when": {
+       "died": {}
+      },
+      "once": true,
+      "do": [
+       {
+        "say": {
+         "text_id": 7489803,
+         "how": "bubble"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "talon": {
+   "definition_id": 3530621,
+   "name": "Shadow Talon Ninja",
+   "name_id": 7482407,
+   "model_id": 395,
+   "rank": "minion",
+   "behaviour": {
+    "notice": 40,
+    "chase_limit": 90,
+    "move_speed": 5.2,
+    "stance": {
+     "move": "chase",
+     "attack": "melee"
+    }
+   }
+  },
+  "kai": {
+   "definition_id": 3530622,
+   "name": "Kai",
+   "name_id": 7482408,
+   "model_id": 23,
+   "rank": "object",
+   "side": "ally",
+   "nameplate": "normal",
+   "interact": {
+    "goal": "answer",
+    "cursor": 5,
+    "single_use": true
+   }
+  },
+  "listener": {
+   "definition_id": 3530624,
+   "name": "Mari Duskblade",
+   "name_id": 7482406,
+   "model_id": 354,
+   "rank": "object",
+   "side": "ally",
+   "nameplate": "normal"
+  },
+  "pim": {
+   "definition_id": 3530623,
+   "name": "Pim Quickbroom",
+   "name_id": 7482402,
+   "model_id": 241,
+   "rank": "object",
+   "side": "ally",
+   "nameplate": "normal"
+  }
+ },
+ "actors": {
+  "boss": {
+   "definition": "mari",
+   "at": [
+    121.11,
+    -0.71,
+    177.05
+   ],
+   "heading": 2.6,
+   "boss": true
+  },
+  "kai": {
+   "definition": "kai",
+   "at": [
+    126,
+    -0.7,
+    170
+   ],
+   "heading": 5.7,
+   "guarded_by": "mari_stands",
+   "guarded_text_id": 7489804
+  },
+  "listener": {
+   "definition": "listener",
+   "at": [
+    117.9,
+    -0.21,
+    170
+   ],
+   "heading": 1.571,
+   "dormant": true
+  },
+  "pim": {
+   "definition": "pim",
+   "at": [
+    141.35,
+    1.6,
+    152.88
+   ],
+   "heading": 3.4
+  }
+ },
+ "points": {
+  "shadows": [
+   [
+    141.96,
+    -0.6,
+    169.56
+   ],
+   [
+    140.04,
+    -0.87,
+    178.3
+   ],
+   [
+    108.15,
+    -0.96,
+    166.32
+   ]
+  ]
+ },
+ "waves": [
+  {
+   "id": "first",
+   "when": {
+    "fight_started": {
+     "after_ms": 2500
+    }
+   },
+   "spawn": [
+    {
+     "definition": "talon",
+     "count": 2,
+     "at": "shadows"
+    }
+   ]
+  },
+  {
+   "id": "called",
+   "when": {
+    "signal": {
+     "name": "ask"
+    }
+   },
+   "spawn": [
+    {
+     "definition": "talon",
+     "count": 2,
+     "at": "shadows"
+    }
+   ]
+  }
+ ],
+ "objectives": [
+  {
+   "id": "boss",
+   "kind": "defeat",
+   "text_id": 7489805,
+   "target": {
+    "actor": "boss"
+   },
+   "primary": true
+  },
+  {
+   "id": "answer",
+   "kind": "collect",
+   "text_id": 7489806,
+   "target": {
+    "pickup": "answer",
+    "actor": "kai"
+   },
+   "count": 1,
+   "primary": true
+  }
+ ],
+ "script": [
+  {
+   "id": "cheer",
+   "when": {
+    "fight_started": {
+     "after_ms": 4500
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "on": "actor:pim",
+     "say": {
+      "text_id": 7489807,
+      "how": "bubble"
+     }
+    }
+   ]
+  },
+  {
+   "id": "called",
+   "when": {
+    "signal": {
+     "name": "ask"
+    }
+   },
+   "do": [
+    {
+     "on": "actor:kai",
+     "say": {
+      "text_id": 7489808,
+      "how": "bubble"
+     },
+     "wait_ms": 2500
+    }
+   ]
+  },
+  {
+   "id": "quiet",
+   "when": {
+    "objective_done": {
+     "id": "boss"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "wake": {
+      "tag": "actor:listener"
+     },
+     "wait_ms": 1500
+    },
+    {
+     "on": "actor:listener",
+     "effect": {
+      "id": 46
+     }
+    },
+    {
+     "say": {
+      "text_id": 7489809,
+      "how": "notice_green"
+     },
+     "wait_ms": 1500
+    }
+   ]
+  },
+  {
+   "id": "answer",
+   "when": {
+    "talked": {
+     "tag": "actor:kai"
+    }
+   },
+   "once": true,
+   "do": [
+    {
+     "on": "actor:kai",
+     "say": {
+      "text_id": 7489810,
+      "how": "bubble"
+     }
+    },
+    {
+     "on": "actor:kai",
+     "say": {
+      "text_id": 7489811,
+      "how": "bubble"
+     },
+     "wait_ms": 4000
+    },
+    {
+     "on": "actor:listener",
+     "say": {
+      "text_id": 7489812,
+      "how": "bubble"
+     },
+     "wait_ms": 4000
+    },
+    {
+     "credit": {
+      "id": "answer"
+     },
+     "wait_ms": 4000
+    }
+   ]
+  }
+ ],
+ "rewards": {
+  "coins": 25,
+  "job_xp": 50,
+  "wheel": [
+   {
+    "item_id": 75418,
+    "name_id": 131162,
+    "icon_id": 3720,
+    "job": 2
+   },
+   {
+    "item_id": 75111,
+    "name_id": 131995,
+    "icon_id": 3152,
+    "job": 2
+   },
+   {
+    "item_id": 76251,
+    "name_id": 133259,
+    "icon_id": 2486,
+    "job": 2
+   },
+   {
+    "item_id": 75412,
+    "name_id": 131156,
+    "icon_id": 3717,
+    "job": 2
+   },
+   {
+    "item_id": 75394,
+    "name_id": 131138,
+    "icon_id": 556,
+    "job": 2
+   },
+   {
+    "item_id": 11005,
+    "name_id": 422906,
+    "icon_id": 726,
+    "job": 2
+   },
+   {
+    "item_id": 75353,
+    "name_id": 131097,
+    "icon_id": 3720,
+    "job": 11
+   },
+   {
+    "item_id": 75081,
+    "name_id": 131965,
+    "icon_id": 3122,
+    "job": 11
+   },
+   {
+    "item_id": 76121,
+    "name_id": 133129,
+    "icon_id": 2352,
+    "job": 11
+   },
+   {
+    "item_id": 75347,
+    "name_id": 131091,
+    "icon_id": 3717,
+    "job": 11
+   },
+   {
+    "item_id": 75329,
+    "name_id": 131073,
+    "icon_id": 556,
+    "job": 11
+   },
+   {
+    "item_id": 11005,
+    "name_id": 422906,
+    "icon_id": 726,
+    "job": 11
+   },
+   {
+    "item_id": 75548,
+    "name_id": 131292,
+    "icon_id": 3720,
+    "job": 12
+   },
+   {
+    "item_id": 75171,
+    "name_id": 132055,
+    "icon_id": 3160,
+    "job": 12
+   },
+   {
+    "item_id": 76443,
+    "name_id": 133451,
+    "icon_id": 2449,
+    "job": 12
+   },
+   {
+    "item_id": 75542,
+    "name_id": 131286,
+    "icon_id": 3717,
+    "job": 12
+   },
+   {
+    "item_id": 75524,
+    "name_id": 131268,
+    "icon_id": 556,
+    "job": 12
+   },
+   {
+    "item_id": 11005,
+    "name_id": 422906,
+    "icon_id": 726,
+    "job": 12
+   },
+   {
+    "item_id": 75483,
+    "name_id": 131227,
+    "icon_id": 3720,
+    "job": 32
+   },
+   {
+    "item_id": 75141,
+    "name_id": 132025,
+    "icon_id": 3219,
+    "job": 32
+   },
+   {
+    "item_id": 76361,
+    "name_id": 133369,
+    "icon_id": 2515,
+    "job": 32
+   },
+   {
+    "item_id": 75477,
+    "name_id": 131221,
+    "icon_id": 3717,
+    "job": 32
+   },
+   {
+    "item_id": 75459,
+    "name_id": 131203,
+    "icon_id": 556,
+    "job": 32
+   },
+   {
+    "item_id": 11005,
+    "name_id": 422906,
+    "icon_id": 726,
+    "job": 32
+   },
+   {
+    "item_id": 75223,
+    "name_id": 130967,
+    "icon_id": 3720,
+    "job": 35
+   },
+   {
+    "item_id": 75021,
+    "name_id": 131905,
+    "icon_id": 3106,
+    "job": 35
+   },
+   {
+    "item_id": 75775,
+    "name_id": 132783,
+    "icon_id": 2382,
+    "job": 35
+   },
+   {
+    "item_id": 75217,
+    "name_id": 130961,
+    "icon_id": 3717,
+    "job": 35
+   },
+   {
+    "item_id": 75199,
+    "name_id": 130943,
+    "icon_id": 556,
+    "job": 35
+   },
+   {
+    "item_id": 11005,
+    "name_id": 422906,
+    "icon_id": 726,
+    "job": 35
+   },
+   {
+    "item_id": 75288,
+    "name_id": 131032,
+    "icon_id": 3720,
+    "job": 43
+   },
+   {
+    "item_id": 75051,
+    "name_id": 131935,
+    "icon_id": 3126,
+    "job": 43
+   },
+   {
+    "item_id": 75896,
+    "name_id": 132904,
+    "icon_id": 4972,
+    "job": 43
+   },
+   {
+    "item_id": 75282,
+    "name_id": 131026,
+    "icon_id": 3717,
+    "job": 43
+   },
+   {
+    "item_id": 75264,
+    "name_id": 131008,
+    "icon_id": 556,
+    "job": 43
+   },
+   {
+    "item_id": 11005,
+    "name_id": 422906,
+    "icon_id": 726,
+    "job": 43
+   },
+   {
+    "item_id": 11005,
+    "name_id": 422906,
+    "icon_id": 726
+   }
+  ],
+  "drops": []
+ },
+ "source": [
+  {
+   "kind": "reconstructed",
+   "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. Waves, boss, texts and rewards are ours; coins and experience stay within the shipped battles' own range."
+  }
+ ]
+}

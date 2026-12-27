@@ -129,6 +129,38 @@
    ]
   },
   {
+   "id": "plus_expansion_unfinished_tales_601",
+   "kind": "starter",
+   "title": "Lights Out",
+   "guid": 9790200620,
+   "encounter_id": 3530651,
+   "name": "Mari Duskblade",
+   "name_id": 7482406,
+   "model_id": 354,
+   "scale": 1.0,
+   "at": [
+    -1058,
+    16.0,
+    -1167
+   ],
+   "heading": 3.142,
+   "roam": 0,
+   "fight": 3530601,
+   "scene": "ss_random_encounter_01",
+   "quest_gate": {
+    "quest": 4120604,
+    "objectives": [
+     1
+    ]
+   },
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) The Unfinished Tales: a new story by this project, not part of the original game. The person who opens the battle, in a place chosen by us."
+    }
+   ]
+  },
+  {
    "id": "plus_expansion_unfinished_tales_701",
    "kind": "starter",
    "title": "Something's Eating the Roots",

@@ -97,6 +97,54 @@
    }
   },
   {
+   "key": "plus-expansion-unfinished-tales-sword",
+   "name": "Wooden Practice Sword",
+   "name_id": 7482400,
+   "model_id": 2037,
+   "scale": 1.0,
+   "composite_effect_id": 5386,
+   "interact_range": 6,
+   "cursor_id": 17,
+   "hide_nameplate": false,
+   "notifications": [
+    {
+     "image_id": 6,
+     "name_id": 7482400,
+     "hide_overhead": true
+    }
+   ],
+   "placement_y_offset": 0.0,
+   "drop_table": [],
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-lantern",
+   "name": "Dusty Lantern",
+   "name_id": 7482401,
+   "model_id": 3188,
+   "scale": 1.0,
+   "composite_effect_id": 5386,
+   "interact_range": 6,
+   "cursor_id": 17,
+   "hide_nameplate": false,
+   "notifications": [
+    {
+     "image_id": 6,
+     "name_id": 7482401,
+     "hide_overhead": true
+    }
+   ],
+   "placement_y_offset": 0.0,
+   "drop_table": [],
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
    "key": "plus-expansion-unfinished-tales-note",
    "name": "Old Folded Note",
    "name_id": 7482800,
@@ -184,6 +232,28 @@
    "node_type": "plus-expansion-unfinished-tales-part",
    "zone_definition_id": 1,
    "max_active_nodes": 6,
+   "respawn_seconds": 30,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-sword",
+   "node_type": "plus-expansion-unfinished-tales-sword",
+   "zone_definition_id": 1,
+   "max_active_nodes": 6,
+   "respawn_seconds": 30,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "key": "(R) The Unfinished Tales: a new story by this project, not part of the original game."
+   }
+  },
+  {
+   "key": "plus-expansion-unfinished-tales-lantern",
+   "node_type": "plus-expansion-unfinished-tales-lantern",
+   "zone_definition_id": 1,
+   "max_active_nodes": 5,
    "respawn_seconds": 30,
    "source_tag": "reconstructed",
    "source_tags": {
@@ -477,6 +547,171 @@
     500,
     70.0,
     1790
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530660,
+   "pool_key": "plus-expansion-unfinished-tales-sword",
+   "zone_definition_id": 1,
+   "position": [
+    -1042,
+    16.65,
+    -1209
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530661,
+   "pool_key": "plus-expansion-unfinished-tales-sword",
+   "zone_definition_id": 1,
+   "position": [
+    -1034,
+    16.6,
+    -1188
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530662,
+   "pool_key": "plus-expansion-unfinished-tales-sword",
+   "zone_definition_id": 1,
+   "position": [
+    -1074,
+    15.95,
+    -1167
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530663,
+   "pool_key": "plus-expansion-unfinished-tales-sword",
+   "zone_definition_id": 1,
+   "position": [
+    -1090,
+    16.7,
+    -1202
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530664,
+   "pool_key": "plus-expansion-unfinished-tales-sword",
+   "zone_definition_id": 1,
+   "position": [
+    -1050,
+    16.6,
+    -1202
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530665,
+   "pool_key": "plus-expansion-unfinished-tales-sword",
+   "zone_definition_id": 1,
+   "position": [
+    -1082,
+    16.1,
+    -1174
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530670,
+   "pool_key": "plus-expansion-unfinished-tales-lantern",
+   "zone_definition_id": 1,
+   "position": [
+    -1050,
+    16.7,
+    -1209
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530671,
+   "pool_key": "plus-expansion-unfinished-tales-lantern",
+   "zone_definition_id": 1,
+   "position": [
+    -1074,
+    17.0,
+    -1216
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530672,
+   "pool_key": "plus-expansion-unfinished-tales-lantern",
+   "zone_definition_id": 1,
+   "position": [
+    -1070,
+    16.05,
+    -1171
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530673,
+   "pool_key": "plus-expansion-unfinished-tales-lantern",
+   "zone_definition_id": 1,
+   "position": [
+    -1060,
+    16.47,
+    -1184
+   ],
+   "heading": 0,
+   "source_tag": "reconstructed",
+   "source_tags": {
+    "position": "(R) Chosen by us; on the ground and reachable by the server's own terrain files."
+   }
+  },
+  {
+   "id": 3530674,
+   "pool_key": "plus-expansion-unfinished-tales-lantern",
+   "zone_definition_id": 1,
+   "position": [
+    -1090,
+    16.35,
+    -1181
    ],
    "heading": 0,
    "source_tag": "reconstructed",
