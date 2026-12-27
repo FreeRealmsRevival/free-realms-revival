@@ -1,0 +1,101 @@
+//! What a player is told when the server ends their visit: the host closes the world, a kick, a ban.
+//! The client has its own box for it, which also takes the player out of the world (its dispatcher
+//! 009471a0, case 81, then 00904560 and the popup 009025a0). Without it the world stands still.
+use super::*;
+use osfr_tools::account_store::AccountStore;
+use osfr_tools::moderation::unix_now;
+
+/// How long a farewell is resent after the session has ended (R). The client no longer
+/// acknowledges anything then, and one lost datagram must not leave it in a frozen world.
+const PARTING_MS: u64 = 1_000;
+
+/// PacketClientKickedFromServer (81), reader 008e4d10: one string, a locale key or the words themselves.
+fn kicked_from_server(text: &str) -> Vec<u8> {
+    let mut packet = vec![81, 0];
+    packet.extend((text.len() as u32).to_le_bytes());
+    packet.extend(text.as_bytes());
+    packet
+}
+
+fn closed(saved: bool) -> &'static str {
+    if saved {
+        "The host closed this world. Your progress is saved."
+    } else {
+        "The host closed this world. What you did last could not be saved."
+    }
+}
+
+/// `banned_until` only while a ban is in force. The launcher counts the time in the same steps.
+fn removed(banned_until: Option<u64>, now: u64) -> String {
+    let Some(until) = banned_until else {
+        return "You were removed by the host.".into();
+    };
+    let minutes = until.saturating_sub(now).div_ceil(60).max(1);
+    let (count, unit) = match minutes {
+        0..120 => (minutes, "minute"),
+        120..2880 => (minutes.div_ceil(60), "hour"),
+        2880..5_256_000 => (minutes.div_ceil(1440), "day"),
+        _ => return "You were banned from this server by the host.".into(), // (R) ten years
+    };
+    format!("You were banned by the host for {count} {unit}{}.", if count == 1 { "" } else { "s" })
+}
+
+impl Server {
+    /// End a visit because the server stops, and tell the player whether the character is on disk.
+    pub(super) fn end_closed(&mut self, key: SessionKey, session: Session) {
+        let guid = session.character_guid;
+        let ours = self.world.active_sessions.get(&guid).is_none_or(|owner| *owner == session.id);
+        let session = self.end_session(key, session, "server_shutdown");
+        let saved = ours && session.fault.is_none() && !self.world.trade_recovery.contains_key(&guid);
+        self.part(session, closed(saved));
+    }
+
+    /// End a visit because of a kick or a ban. The account store already holds the ban.
+    pub(super) fn end_removed(&mut self, key: SessionKey, session: Session) {
+        let now = unix_now();
+        let until = self.options.account_store.as_deref()
+            .and_then(|path| AccountStore::load(path).ok())
+            .map(|store| store.sanctions(session.account_guid))
+            .filter(|sanctions| sanctions.banned(now))
+            .and_then(|sanctions| sanctions.banned_until);
+        let session = self.end_session(key, session, "moderation");
+        self.part(session, &removed(until, now));
+    }
+
+    fn part(&mut self, mut session: Session, text: &str) {
+        if session.selected_character
+            && session.queue_shared_message(&wrap_application(&kicked_from_server(text))).is_ok()
+        {
+            let now_ms = self.start.elapsed().as_millis() as u64;
+            self.parting.push((now_ms + PARTING_MS, session));
+            self.flush_parting();
+        }
+    }
+
+    pub(super) fn flush_parting(&mut self) {
+        let now_ms = self.start.elapsed().as_millis() as u64;
+        let socket = &self.socket;
+        self.parting.retain_mut(|(until, session)| now_ms < *until && session.flush(socket, now_ms).is_ok());
+    }
+
+    /// The server stops after this: finish the farewells first.
+    pub(super) fn finish_parting(&mut self) {
+        while !self.parting.is_empty() {
+            std::thread::sleep(Duration::from_millis(20));
+            self.flush_parting();
+        }
+    }
+}
+
+#[test]
+fn the_words_fit_what_happened() {
+    assert_eq!(kicked_from_server("ab"), [81, 0, 2, 0, 0, 0, b'a', b'b']);
+    assert!(closed(true).ends_with("Your progress is saved."));
+    assert!(!closed(false).contains("is saved"));
+    let ban = |seconds: u64| removed(Some(1_000 + seconds), 1_000);
+    assert_eq!(removed(None, 1_000), "You were removed by the host.");
+    assert_eq!(ban(20), "You were banned by the host for 1 minute.");
+    assert_eq!(ban(3_600), "You were banned by the host for 60 minutes.");
+    assert_eq!(ban(86_400), "You were banned by the host for 24 hours.");
+    assert_eq!(removed(Some(u64::MAX), 1_000), "You were banned from this server by the host.");
+}

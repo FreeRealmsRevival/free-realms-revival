@@ -53,6 +53,8 @@ mod delivery;
 mod shared_field_tick;
 #[path = "osfr_gateway/save_failure.rs"]
 mod save_failure;
+#[path = "osfr_gateway/farewell.rs"]
+mod farewell;
 #[path = "osfr_gateway/silent_runner.rs"]
 mod silent_runner;
 use save_failure::{retry_placement, save, save_as};
@@ -2955,6 +2957,8 @@ pub struct Server {
     next_tick_ms: u64,
     pace: loop_pace::LoopPace,
     retired_handshakes: BTreeMap<SessionKey, Instant>,
+    /// Ended sessions whose player is still being told why, each with its end (`farewell`).
+    parting: Vec<(u64, Session)>,
     socket: UdpSocket,
     sessions: SessionMap,
     world: SharedWorld,
@@ -3067,6 +3071,7 @@ impl Server {
             next_tick_ms: 0,
             pace: loop_pace::LoopPace::new(),
             retired_handshakes: BTreeMap::new(),
+            parting: Vec::new(),
             world,
             membership,
             start: Instant::now(),
@@ -3133,9 +3138,10 @@ impl Server {
         let keys = self.sessions.keys().copied().collect::<Vec<_>>();
         for key in keys {
             if let Some(session) = self.sessions.remove(&key) {
-                self.end_session(key, session, "server_shutdown");
+                self.end_closed(key, session);
             }
         }
+        self.finish_parting();
         self.flush_security();
         if let Some(totals) = self.tick_stats.sessions.take() {
             event(totals.report());
@@ -3238,7 +3244,7 @@ impl Server {
                                     Ok(false) => {
                                         self.sessions.insert(key, current);
                                     }
-                                    Ok(true) => self.end_session(key, current, "client_disconnect"),
+                                    Ok(true) => drop(self.end_session(key, current, "client_disconnect")),
                                     Err(error) => self.end_failed(key, current, &*error),
                                 }
                             }
@@ -3334,11 +3340,12 @@ impl Server {
                 self.tell_silence(&current);
                 self.end_session(key, current, "idle_timeout");
             } else if current.kicked {
-                self.end_session(key, current, "moderation");
+                self.end_removed(key, current);
             } else {
                 self.sessions.insert(key, current);
             }
         }
+        self.flush_parting();
         self.pace.pass_ended();
         self.tick_stats
             .record(step_started, tick_started, self.sessions.len());
@@ -3996,7 +4003,7 @@ impl Server {
         Ok(())
     }
 
-    fn end_session(&mut self, key: SessionKey, mut session: Session, reason: &str) {
+    fn end_session(&mut self, key: SessionKey, mut session: Session, reason: &str) -> Session {
         if let Some(totals) = &mut self.tick_stats.sessions {
             totals.ended += 1;
             totals.sent += session.sent;
@@ -4113,6 +4120,7 @@ impl Server {
         {
             self.end_session(key, partner, "trade recovery pending");
         }
+        session
     }
 }
 

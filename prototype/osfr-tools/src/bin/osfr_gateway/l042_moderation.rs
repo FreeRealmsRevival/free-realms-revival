@@ -275,6 +275,18 @@ impl Rig {
         test_support::read_all(session, receiver, self.server.start)
     }
 
+    /// What the last session to end was told as it went (`farewell`).
+    pub(crate) fn farewell(&mut self, key: SessionKey) -> String {
+        let (_, mut session) = self.server.parting.pop().expect("nobody was told anything");
+        let receiver = self.receivers.entry(key).or_insert_with(test_support::receiver);
+        let told = test_support::read_all(&mut session, receiver, self.server.start);
+        let packet = told.iter().rev().find_map(|message| {
+            let at = message.windows(2).position(|bytes| bytes == [81, 0])?;
+            Some(String::from_utf8(message[at + 6..].to_vec()).unwrap())
+        });
+        packet.expect("no farewell packet")
+    }
+
     pub(crate) fn live(&self, key: SessionKey) -> bool {
         self.server
             .sessions
@@ -537,6 +549,7 @@ fn ban_kicks_only_the_target() {
     assert!(!rig.server.sessions.contains_key(&pip));
     assert!([ada, mo, bea].iter().all(|key| rig.live(*key)));
     assert!(!rig.server.world.active_sessions.contains_key(&guid(PIP)));
+    assert_eq!(rig.farewell(pip), "You were banned by the host for 30 minutes.");
     // The close path saved the kicked character.
     assert!(character_state_path(&files.dir().join("state.json"), guid(PIP)).is_file());
 
@@ -562,6 +575,7 @@ fn ban_kicks_only_the_target() {
     ));
     rig.step();
     assert!(!rig.server.sessions.contains_key(&pip));
+    assert_eq!(rig.farewell(pip), "You were removed by the host.");
     assert!([ada, mo, bea].iter().all(|key| rig.live(*key)));
     let pip = rig.join(PIP).unwrap();
     assert!(rig.live(pip));
@@ -581,6 +595,32 @@ fn ban_kicks_only_the_target() {
 
 /// A player whose spare slot holds a look-alike of their own name ("Quill Zed" "Vox" and
 /// "Quill" "Zed Vox") is still one target: sanctions are per account.
+/// "Your progress is saved" is said only to a player whose character is on disk.
+#[test]
+fn a_closing_host_says_whether_the_save_worked() {
+    if !super::super::tests::test_support::bin_test_target("l042") {
+        return;
+    }
+    let files = Files::new("closing");
+    let mut rig = Rig::new(&files);
+    let [mo, pip] = [MO, PIP].map(|index| rig.join(index).unwrap());
+    let end = |rig: &mut Rig, key| {
+        let session = rig.server.sessions.remove(&key).unwrap();
+        rig.server.end_closed(key, session);
+        rig.farewell(key)
+    };
+    assert_eq!(end(&mut rig, mo), "The host closed this world. Your progress is saved.");
+    assert!(character_state_path(&files.dir().join("state.json"), guid(MO)).is_file());
+    // A folder in the place of the file: this save fails.
+    let path = character_state_path(&files.dir().join("state.json"), guid(PIP));
+    let _ = fs::remove_file(&path);
+    fs::create_dir_all(path.join("in the way")).unwrap();
+    assert_eq!(end(&mut rig, pip), "The host closed this world. What you did last could not be saved.");
+    // The farewells end by themselves, so a stop is not held up.
+    rig.server.shutdown().unwrap_err();
+    assert!(rig.server.parting.is_empty());
+}
+
 #[test]
 fn one_accounts_look_alike_names_stay_mutable_kickable_and_bannable() {
     if !super::super::tests::test_support::bin_test_target("l042") {
