@@ -236,6 +236,7 @@ fn the_pumpkin_prince_can_be_fought_in_each_of_his_towns() {
     let (mut game, _) = session();
     let content = crate::content::bundled_content();
     game.encounter.as_mut().unwrap().load_field_enemies(&content.join("field_enemies.json")).unwrap();
+    game.load_live_events();
     let mut closed = |minute: u64| {
         game.set_event_clock(Some(MIDNIGHT + minute * 60_000));
         game.battle_closed(BATTLE)

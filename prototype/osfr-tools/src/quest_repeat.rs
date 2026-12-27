@@ -284,6 +284,11 @@ impl QuestEngine {
         })
     }
 
+    /// Whether a quest shares its turns with others, so that it is not the next one after itself.
+    pub fn takes_turns(&self, quest_id: u32) -> bool {
+        self.rules.turns.values().any(|quests| quests.contains(&quest_id))
+    }
+
     /// Why a quest that takes turns (`in_turn_after`) has to wait: another one comes first, or
     /// every opening so far is used up.
     pub(crate) fn turn_block(&self, quest_id: u32) -> Option<OfferBlock> {

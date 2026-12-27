@@ -474,12 +474,14 @@ impl Shipped {
     /// The first enabled quest a fresh character may take (no chain, job or
     /// level), offered through its giver's menu with the fixture's own save.
     fn root_offer(&self, fixture: &Fixture) -> (Client, u32, u64) {
+        let of_events: BTreeSet<_> = self.engine.event_quests().map(|(id, _)| id).collect();
         let quest = self
             .enabled()
             .into_iter()
             .find(|quest| {
                 let record = &self.records[quest];
-                record.prerequisite_quest_ids.is_empty()
+                !of_events.contains(quest)
+                    && record.prerequisite_quest_ids.is_empty()
                     && record.job.is_none()
                     && record.min_level.is_none()
             })
@@ -1127,7 +1129,8 @@ fn check_records(fixture: Fixture, family: &str, includes: impl Fn(&RawQuest) ->
             let mut client = Client::new(base.clone(), at.clone());
             let interval = shipped.engine.repeat_hours(id).map(|hours| u64::from(hours) * 3_600_000);
             steps += quest.objectives.len();
-            for run in 1..=if interval.is_some() { 2 } else { 1 } {
+            let again = interval.is_some() && !shipped.engine.takes_turns(id);
+            for run in 1..=if again { 2 } else { 1 } {
                 play_route(&mut client, quest, giver, &nodes, run);
                 let snapshot = game_store::Snapshot {
                     character: client.at.clone(),
@@ -1146,7 +1149,7 @@ fn check_records(fixture: Fixture, family: &str, includes: impl Fn(&RawQuest) ->
                 if let Some(ms) = interval {
                     let last = journal.repeats.get(id).expect("missing cooldown").last;
                     assert_eq!(last * 1_000, gates::OPEN_MS + u64::from(run - 1) * ms, "quest {id}");
-                    if run == 1 {
+                    if again && run == 1 {
                         repeats += 1;
                         client = gates::replay(&fixture, loaded, quest, gates::OPEN_MS + ms, at.clone());
                     }

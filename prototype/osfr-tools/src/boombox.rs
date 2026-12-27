@@ -1728,7 +1728,7 @@ mod tests {
         let moved = live.tick(1_100, &mut players);
         assert!(started(&moved, 2, 2), "it was moved to the other");
         live.follow_floors(&[]);
-        assert_eq!(idles(&live.tick(1_200, &mut players), 1), [602], "the dancer stands again");
+        assert_eq!(idles(&live.tick(1_200, &mut players), 1), [601, 602], "both dancers stand again");
         assert!(live.tick(9_000, &mut players).is_empty());
     }
 
