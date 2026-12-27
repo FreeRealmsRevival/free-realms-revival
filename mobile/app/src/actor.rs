@@ -371,6 +371,8 @@ pub struct Player {
     /// Direction faced, turning from x to z.
     pub yaw: f32,
     fall_speed: f32,
+    /// In the air: how fast it pulls down. A throw has its own.
+    pull: f32,
     standing: bool,
     emoting: bool,
     landing: bool,
@@ -385,10 +387,12 @@ pub const WALK_SPEED: f32 = 3.5;
 /// (R) Neither the jump nor gravity has been measured in the original.
 const JUMP_SPEED: f32 = 7.5;
 const GRAVITY: f32 = 20.0;
+/// The original's, by which it finds the speed of a throw (00bf9430). The server follows the same arc.
+const THROW_GRAVITY: f32 = 17.0;
 
 impl Player {
     pub fn new(feet: Vec3, yaw: f32) -> Self {
-        Self { feet, yaw, fall_speed: 0.0, standing: false, emoting: false, landing: false, moved: 0.0 }
+        Self { feet, yaw, fall_speed: 0.0, pull: GRAVITY, standing: false, emoting: false, landing: false, moved: 0.0 }
     }
 
     /// Put the player on the ground under or near a point whose height is only roughly known.
@@ -408,6 +412,16 @@ impl Player {
             self.standing = true;
         }
         floor.is_some()
+    }
+
+    /// Fly up so many metres, as from a launch pad. Whoever is in the air already isn't thrown again.
+    pub fn throw(&mut self, height: f32) {
+        /// (R) The original's highest pad has 80.
+        const MOST: f32 = 200.0;
+        if self.standing && height > 0.0 && height <= MOST {
+            self.fall_speed = -(2.0 * THROW_GRAVITY * height).sqrt();
+            (self.pull, self.standing) = (THROW_GRAVITY, false);
+        }
     }
 
     /// Stay where there is no floor.
@@ -435,6 +449,9 @@ impl Player {
     }
 
     fn small_step(&mut self, wish: Wish, grounds: &[&Ground], dt: f32) {
+        if self.standing {
+            self.pull = GRAVITY;
+        }
         if wish.jump && self.standing {
             self.fall_speed = -JUMP_SPEED;
             self.standing = false;
@@ -474,7 +491,7 @@ impl Player {
             (floor, slope) = under(to);
         }
         self.feet = to;
-        self.fall_speed += GRAVITY * dt;
+        self.fall_speed += self.pull * dt;
         self.feet.y -= self.fall_speed * dt;
         if self.fall_speed < 0.0 {
             // A run uphill can outpace the jump, which then goes along the ground and not into it.
@@ -667,6 +684,32 @@ mod tests {
             player.step(Wish { walk: -Vec2::X, ..Wish::default() }, &[&g], 0.02);
         }
         assert!(player.feet.x >= -20.1 && player.feet.y == 0.0);
+    }
+
+    /// The server follows the arc of a throw and puts back who leaves it.
+    #[test]
+    fn a_throw_follows_the_servers_arc_and_the_next_jump_is_a_usual_one() {
+        let g = yard();
+        let mut player = Player::new(Vec3::ZERO, 0.0);
+        player.settle(&[&g]);
+        player.throw(f32::NAN);
+        assert!(player.standing());
+        player.throw(80.0);
+        player.throw(80.0);
+        let (speed, mut top) = ((2.0 * 17.0 * 80.0f32).sqrt(), 0.0f32);
+        for frame in 1..=360 {
+            player.step(Wish::default(), &[&g], 1.0 / 60.0);
+            let t = frame as f32 / 60.0;
+            assert!((player.feet.y - t * (speed - 8.5 * t)).abs() < 1.0, "{} after {t} s", player.feet.y);
+            top = top.max(player.feet.y);
+        }
+        assert!((79.0..81.0).contains(&top), "{top}");
+        for _ in 0..30 {
+            player.step(Wish::default(), &[&g], 1.0 / 60.0);
+        }
+        assert_eq!((player.feet.y, player.standing()), (0.0, true));
+        player.step(Wish { jump: true, ..Wish::default() }, &[&g], 0.02);
+        assert_eq!(player.pull, GRAVITY);
     }
 
     /// A jump over the end of the land once left the player where nothing can be loaded, and that
